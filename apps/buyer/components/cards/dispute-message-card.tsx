@@ -1,6 +1,6 @@
 'use client';
 // custom
-import { formatDate } from 'apps/buyer/utils/functions';
+import { formatDate, parseHtmlString } from 'apps/buyer/utils/functions';
 // css
 import './disputeCard.css';
 
@@ -98,7 +98,7 @@ const DisputeMessageCard: React.FC<MessageCardProps> = ({
           <p>{formatDate(creationTime)}</p>
         </div>
       </div>
-      <p>{content}</p>
+      <div>{parseHtmlString(content)}</div>
       {attachments.length > 0 && (
         <div className="attachments">
           {attachments.map((attachment, index) => (

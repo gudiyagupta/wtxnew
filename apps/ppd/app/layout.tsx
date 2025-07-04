@@ -22,33 +22,51 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './(store)/store';
 
 // Function to handle logout
-const logout = () => {
-  // Perform logout actions: clear tokens, reset local state, etc.
-  Cookies.remove('accessToken')
-  localStorage.clear();
-  clearUserData()
-  toast.error('Session Timeout! Please Login.');
-  window.location.href = '/login';
-};
+// const logout = () => {
+//   // Perform logout actions: clear tokens, reset local state, etc.
+//   Cookies.remove('accessToken')
+//   localStorage.clear();
+//   MixpanelUserReset()
+//   trackMixpanelEvent(PPD_AUTH_LOGOUT)
+//   clearUserData()
+//   toast.error('Session Timeout! Please Login.');
+//   window.location.href = '/login';
+// };
+let hasLoggedOut = false;
 
-// Create an error link to handle authentication errors
-const errorLink = onError(({ graphQLErrors, networkError }) => {
+// Logout function that only runs once
+export const logout = () => {
+  if (hasLoggedOut) return;
+  hasLoggedOut = true;
+
+  // Remove session/token
+  Cookies.remove('accessToken');
+  Cookies.remove('onboardedStatus');
+  localStorage.clear();
+
+  // Mixpanel and cleanup
+  MixpanelUserReset?.();
+  trackMixpanelEvent?.(PPD_AUTH_LOGOUT);
+  clearUserData?.();
+
+  toast.error('Session Timeout! Please Login.');
+
+  // Redirect to login after a short delay
+  setTimeout(() => {
+    window.location.href = '/login';
+  }, 1000);
+};
+ const errorLink = onError(({ graphQLErrors, networkError }) => {
   if (graphQLErrors) {
-    graphQLErrors.forEach(({ message, extensions, locations, path }) => {
-      console.log(
-        `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
-      );
-      message !== 'Authentication token missing' && toast.error(message);
-      // Check if the error is related to authentication
+    for (const { message, extensions, locations, path } of graphQLErrors) {
+    
+
+      // Handle unauthenticated session
       if (extensions?.code === 'UNAUTHENTICATED') {
-        // Perform logout when authentication error is detected
         logout();
-      }
-    });
-  }
-  if (networkError) {
-    // Handle network errors if needed
-    console.log('Network error:', networkError);
+        break;
+      } 
+    }
   }
 });
 
@@ -113,6 +131,9 @@ import '../styles/index1.css';
 import '../assets/custom.css';
 import Cookies from 'js-cookie';
 import { clearUserData } from '../utils';
+import mixpanel from 'mixpanel-browser';
+import { MixpanelUserReset, trackMixpanelEvent } from '../utils/mixPanel';
+import { PPD_AUTH_LOGOUT } from '../constants/mix_panel_constant';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -139,7 +160,10 @@ export default function RootLayout({
     '/onboarding',
     '/app/dashboard',
   ];
-  
+    mixpanel.init(`${process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN}`, {
+    autocapture: true,    // enable autocapture
+    debug:true
+});
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
     if (typeof window !== 'undefined') {

@@ -21,6 +21,8 @@ import './styles.css';
 // validation
 import listOrderValidationSchema from 'apps/buyer/validations/listOrderValidation';
 import { GET_PRODUCT } from 'apps/buyer/graphql/queries';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE, BUYER_CREATE_SECONDARY_ORDER_FIXED_TYPE } from 'apps/buyer/constants/mix_panel_constant';
 
 const ListOrder = () => {
   const [showPopup, setShowPopup] = useState(false);
@@ -37,7 +39,7 @@ const ListOrder = () => {
   const [Category, SetCategory] = useState('');
   const [Subcategory, SetsubCategory] = useState('');
   const [Quantity, SetQuantity] = useState('');
-  const [productId,setProductId]=useState("")
+  const [productId, setProductId] = useState('');
   const [Poid, setPoid] = useState('');
   const [Unit, SetUnit] = useState('');
   const [createSecondaryOrder] = useMutation(CREATE_SECONDARY_ORDER);
@@ -57,8 +59,7 @@ const ListOrder = () => {
     variables: { getProductId: productId },
     skip: !productId, // Skip query execution if productId is null
   });
-  const ProductDetail=productData?.getProduct?.data
-  
+  const ProductDetail = productData?.getProduct?.data;
 
   const Secondary_Po_List = OrderList?.searchOrders;
 
@@ -120,6 +121,9 @@ const ListOrder = () => {
         const response = await createSecondaryOrder({
           variables: { input },
         });
+        trackMixpanelEvent(BUYER_CREATE_SECONDARY_ORDER_FIXED_TYPE, {
+          status: response.data?.createSecondaryOrder?.success,
+        });
 
         if (response.data?.createSecondaryOrder?.success) {
           setIsModalOpen(false);
@@ -138,14 +142,14 @@ const ListOrder = () => {
   });
   useEffect(() => {
     if (ProductDetail) {
-      formik.setValues((prevValues:any) => ({
+      formik.setValues((prevValues: any) => ({
         ...prevValues,
         brand: ProductDetail?.attributes?.brand || '',
         productType: ProductDetail?.attributes?.productType || '',
-        shelfLife:ProductDetail?.attributes?.shelfLife || '',
-        sku:ProductDetail?.attributes?.sku || '',
-        variety:ProductDetail?.attributes?.variety || '',
-        unit:`${ProductDetail?.stock} ${ProductDetail?.unitType}` || '',
+        shelfLife: ProductDetail?.attributes?.shelfLife || '',
+        sku: ProductDetail?.attributes?.sku || '',
+        variety: ProductDetail?.attributes?.variety || '',
+        unit: `${ProductDetail?.stock} ${ProductDetail?.unitType}` || '',
       }));
     }
   }, [ProductDetail]);
@@ -212,7 +216,7 @@ const ListOrder = () => {
                       (order: any) => order.id === selectedOrderId
                     );
                     setPoid(selectedOrderId);
-                    setProductId(selectedOrder?.item?.id)
+                    setProductId(selectedOrder?.item?.id);
                     if (selectedOrder) {
                       formik.setFieldValue(
                         'productName',

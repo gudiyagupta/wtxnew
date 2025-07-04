@@ -1,62 +1,68 @@
 'use client';
-
-import { useEffect, useState } from 'react';
+// third party
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
-import CloseIcon from '../../assets/Close.png';
-import ButtonSpinner from '../spinner/ButtonSpinner';
-import dynamic from 'next/dynamic';
-import { useMutation } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
-import { ADD_MANUAL_BANK, UPDATE_MANUAL_BANK } from 'apps/seller/graphql/mutation/payx';
+import { useMemo } from 'react';
+// custom
+import CloseIcon from '../../assets/Close.png';
+import TextEditor from '../text-editor/TextEditor';
+import ButtonSpinner from '../spinner/ButtonSpinner';
+// api
+import {
+  ADD_MANUAL_BANK,
+  UPDATE_MANUAL_BANK,
+  GET_BANK_ACCOUNT_DETAIL,
+} from 'apps/seller/graphql/mutation/payx';
 
 interface BankDetailsModalProps {
-  modalLoading: boolean;
   onClose: () => void;
   countriesList: any;
-  notes: any;
-  setnotes: any;
-  AccounData: any;
+  isAccountAdded: boolean;
+  refetchUserDetails: () => void;
 }
-
-const DynamicBundledEditor = dynamic(
-  () => import('../../components/text-editor/variant'),
-  { ssr: false }
-);
 
 const validationSchema = Yup.object().shape({
   country: Yup.string().required('Country is required'),
-  details: Yup.string().required('Account Detail is required'),
+  details: Yup.string().required('Account details is required'),
 });
 
 const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
-  modalLoading,
   onClose,
   countriesList,
-  notes,
-  setnotes,
-  AccounData,
+  isAccountAdded,
+  refetchUserDetails
 }) => {
-  const [addBankAccount] = useMutation(ADD_MANUAL_BANK);
-  const [updateBankAccount] = useMutation(UPDATE_MANUAL_BANK);
-  const [initialValues, setInitialValues] = useState({
-    country: '',
-    details: '',
-  });
-  const [loading, setLoading] = useState<boolean>(false);
-  console.log('country', countriesList);
-  useEffect(() => {
-    if (AccounData?.country) {
-      setInitialValues({
-        country: AccounData.country || '',
-        details: AccounData.paymentDetails || '', // or another fallback if details exist
-      });
-      setnotes(AccounData.paymentDetails || '')
+// api - get bank details
+  const { loading: BankDetailDataLoading, data: BankDetailData } = useQuery(
+    GET_BANK_ACCOUNT_DETAIL,
+    {
+      fetchPolicy: 'network-only',
     }
-  }, [AccounData]); 
+  );
+  
+  // bank account data
+  const AccountData = BankDetailData?.getBankAccount?.data;
+
+  // form values
+  const initialValues = useMemo(
+    () => ({
+      country: AccountData?.country || '',
+      details: AccountData?.paymentDetails || '',
+    }),
+    [AccountData]
+  );
+
+  // mutations
+  const [addBankAccount, { loading: addBankLoading }] =
+    useMutation(ADD_MANUAL_BANK);
+  const [updateBankAccount, { loading: updateBankLoading }] =
+    useMutation(UPDATE_MANUAL_BANK);
+
+  // function to handle add bank
   const handleAddBank = async (values: any) => {
     try {
-      setLoading(true);
       const { data } = await addBankAccount({
         variables: {
           input: {
@@ -70,25 +76,23 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
         toast.error(data?.addBankAccount?.message);
       else {
         toast.success(data?.addBankAccount?.message);
+        refetchUserDetails?.();
         onClose();
-        setTimeout(() => {
-          window.location.reload()
-        }, 1000);
       }
-
-      setLoading(false);
     } catch (err: any) {
-      toast.error(err.message);
-      setLoading(false);
+      toast.error(err?.message);
     }
   };
   const handleEditBank = async (values: any) => {
     try {
-      setLoading(true);
+      if (!AccountData?.id) {
+        toast.error('Bank account ID not available');
+        return;
+      }
       const { data } = await updateBankAccount({
         variables: {
           input: {
-            id: AccounData?.id,
+            id: AccountData?.id,
             country: values?.country,
             paymentDetails: values?.details,
           },
@@ -99,16 +103,11 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
         toast.error(data?.updateBankAccount?.message);
       else {
         toast.success(data?.updateBankAccount?.message);
+        refetchUserDetails?.();
         onClose();
-        setTimeout(() => {
-          window.location.reload()
-        }, 1000);
       }
-
-      setLoading(false);
     } catch (err: any) {
-      toast.error(err.message);
-      setLoading(false);
+      toast.error(err?.message);
     }
   };
   return (
@@ -124,7 +123,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
           <div className="modal-content position-relative">
             <div className="position-absolute top-0 end-0 p-2">
               <img
-                src={CloseIcon.src}
+                src={CloseIcon?.src}
                 alt="close"
                 className="cursor-pointer"
                 onClick={onClose}
@@ -133,15 +132,14 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
 
             <div className="modal-header border-0 justify-content-center">
               <h5 className="modal-title">
-                {AccounData?.country ? 'Edit Bank Details' : 'Add Bank Details'}
+                {isAccountAdded
+                  ? 'Edit Bank Details'
+                  : 'Add Bank Details'}
               </h5>
             </div>
-            {modalLoading ? (
+            {BankDetailDataLoading ? (
               <>
-                <div
-                  className="d-flex justify-content-center align-items-center h-100"
-                  style={{ minHeight: '300px' }}
-                >
+                <div className="d-flex justify-content-center align-items-center h-100 minH300">
                   <div className="spinner-border primary" role="status"></div>
                 </div>
               </>
@@ -153,11 +151,9 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                     validationSchema={validationSchema}
                     enableReinitialize
                     onSubmit={(values) => {
-                      console.log('Form Values:', values);
-                      AccounData?.country
+                      AccountData?.id
                         ? handleEditBank(values)
                         : handleAddBank(values);
-                      // Call your add/update API here
                     }}
                   >
                     {({ setFieldValue, values, errors, touched }) => (
@@ -183,31 +179,39 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                               </option>
                             ))}
                           </select>
-                          {errors.country && touched.country && (
-                            <div className="text-danger">{errors.country}</div>
+                          {errors?.country && touched?.country && (
+                            <div className="text-danger">
+                              {errors?.country as string}
+                            </div>
                           )}
                         </div>
 
                         {/* Text Editor */}
                         <div className="mt-3">
-                          <label className="form-label-custom" htmlFor="email">
+                          <label
+                            className="form-label-custom"
+                            htmlFor="details"
+                          >
                             <span className="form-label-custom">
                               Account Details
                             </span>
                             <span className="form-label-required">*</span>
                           </label>
-                          <DynamicBundledEditor
+                          <TextEditor
                             defaultContent={values?.details}
-                            setFieldValue={(field: string, value: any) =>
-                              setFieldValue(field, value)
-                            }
-                            setNotes={(value: string) => {
-                              setFieldValue('details', value);
-                              setnotes(value);
+                            onChange={(val: string) => {
+                              setFieldValue('details', val);
                             }}
+                            placeholder={`Account Holder Name:-<br/>
+                                Account Number:-<br/>
+                                Account Type:-<br/>
+                                Bank Name:-<br/>
+                                Routing Number:-`}
                           />
-                          {errors.details && touched.details && (
-                            <div className="text-danger">{errors.details}</div>
+                          {errors?.details && touched?.details && (
+                            <div className="text-danger">
+                              {errors?.details as string}
+                            </div>
                           )}
                         </div>
 
@@ -216,16 +220,14 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                           <button
                             type="submit"
                             className="btn-custom w-100"
-                            disabled={loading}
+                            disabled={addBankLoading || updateBankLoading}
                           >
-                            {!loading ? (
-                              AccounData?.country ? (
-                                'Update Bank Account'
-                              ) : (
-                                'Add Bank Account'
-                              )
-                            ) : (
+                            {addBankLoading || updateBankLoading ? (
                               <ButtonSpinner />
+                            ) : isAccountAdded ? (
+                              'Update Bank Account'
+                            ) : (
+                              'Add Bank Account'
                             )}
                           </button>
                         </div>

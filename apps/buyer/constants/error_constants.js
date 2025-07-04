@@ -3,6 +3,7 @@ export const DESCRIPTION_REQUIRED = 'Description is required';
 export const BUSINESS_TYPE_REQUIRED = 'Business Type is required';
 export const OLD_PASSWORD_REQUIRED = 'Old Password is required';
 export const NEW_PASSWORD_REQUIRED = 'New Password is required';
+export const PASSWORDS_MATCH_ERROR = "New Password and Confirm password don't match";
 export const PASSWORD_VALIDATION =
   'Password must contain 8 characters with atleast 1 capital, 1 number and 1 special character.';
 export const CONFIRM_PASSWORD_REQUIRED = 'Confirm password is required';
@@ -126,3 +127,4 @@ export const TINS_TYPE_REQUIRED = 'TINS type is required';
 export const MAX_TIN_TYPE = 'TINS type should not exceed 18 characters'
 export const VALID_TIN_TYPE = 'TINS type must be alphanumeric with no spaces or special characters'
 export const TIN_TYPE_ERROR = 'TIN number must contain digits only'
+export const WTX_NO_IMAGE="https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg"

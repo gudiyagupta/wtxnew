@@ -29,6 +29,8 @@ import SearchBar from 'apps/buyer/components/searchbar/SearchBar';
 import ChatbotButton from 'apps/buyer/components/chatbot-button/ChatbotButton';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetAiHistory } from 'apps/buyer/utils/functions';
+import AiSearchBar from 'apps/buyer/components/ai-searchbar/searcbBar';
+import "./ai-page.css"
 
 export default function Home() {
   const pathname = usePathname();
@@ -38,13 +40,14 @@ export default function Home() {
     const getLoggedUser = () => {
       return window.localStorage.getItem('accessToken') || '';
     };
+    const token=getLoggedUser()
     console.log("AiData",AiData)
     console.log("getBuyerID",getLoggedUser())
     useEffect(() => {
       if (getLoggedUser() && AiData?.length === 0) {
         GetAiHistory(dispatch);
       }
-    }, [AiData]);
+    }, []);
 
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
@@ -77,7 +80,7 @@ export default function Home() {
       <div
         className={`position-relative w-100 ratio ratio-16x9 shadow rounded  ${
           !pathname.includes('/app') && !pathname.includes('/onboarding')
-            ? 'mt-18 mt-md-15 '
+            ? 'layout-margin '
             : 'mt-16 mt-md-6'
         }  `}
       >
@@ -146,7 +149,8 @@ export default function Home() {
           </div>
         </div> */}
 
-      <div className="gradient-background d-flex flex-column align-items-center justify-content-center">
+      <div className="gradient-background d-flex flex-column align-items-center justify-content-center"
+      id="search-section">
         {/* Pill Badge */}
         <div className="container d-flex flex-column align-items-center justify-content-center">
           <div className="pill-badge mb-6">
@@ -173,7 +177,11 @@ export default function Home() {
 
           {/* Search Bar */}
           <div className="w-100 mb-5" style={{ maxWidth: '800px' }}>
-            <SearchBar id="search-section" />
+              <div className="search-container-wrapper">
+                        <div className="search-container-main bg-white position-relative mx-auto">
+                          <AiSearchBar />
+                        </div>
+                      </div>
           </div>
         </div>
       </div>
@@ -190,7 +198,7 @@ export default function Home() {
           <NewArrivalProducts limit={4} />
         </div>
         <div className="mt-7 container" id="new-arrivals">
-          <SecondaryMarket limit={4} />
+          <SecondaryMarket limit={4} buyertoken={getLoggedUser()} />
         </div>
       </div>
       <div className="container-fluid bg-light py-12 mt-12 ">
@@ -295,8 +303,8 @@ export default function Home() {
         </div>
       </div>
       <div className="container-fluid bg-light py-5 mt-5 d-flex justify-content-center">
-        <div className="container row align-items-center py-10 d-flex justify-content-between gap-2">
-          {/* Left Content */}
+        {/* <div className="container row align-items-center py-10 d-flex justify-content-between gap-2">
+      
           <div className="col-lg-6">
             <h2 className="fw-bold fs-1">
               Personalise your Agriculture Storefront with curated benefits
@@ -325,7 +333,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Right Image */}
           <div className="col-lg-4 d-flex justify-content-center">
             <img
               src={image4.src}
@@ -333,7 +340,7 @@ export default function Home() {
               className="img-fluid rounded"
             />
           </div>
-        </div>
+        </div> */}
       </div>
       {/* <GetStarted /> */}
       <div className="container-fluid">
@@ -449,6 +456,9 @@ export default function Home() {
           </div>
         </div>
       </div>
+      {
+        !token &&
+      
       <div className="position-relative">
         <div className="">
           <div className="position-relative">
@@ -473,6 +483,7 @@ export default function Home() {
           </div>
         </div>
       </div>
+}
       {/* Chatbot Button */}
       <ChatbotButton targetId="search-section" />
     </>

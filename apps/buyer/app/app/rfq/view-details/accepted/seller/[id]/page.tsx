@@ -7,7 +7,8 @@ import React from 'react';
 
 import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/buyer/graphql/queries';
 import { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
-import { formatDecimalPrice } from '../../../../accepted-action-needed';
+import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
+import { formattedAddress } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string };
@@ -40,11 +41,20 @@ export default function Id({ params }: Props) {
             <h2 className="table-title1 mt-2 mb-5 text-center font-size-24">
               Purchase Order
             </h2>
-            <img
-              src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
-              alt="WTX Logo"
-              className="purchase-order-img"
-            />
+            <div className="d-flex justify-content-between">
+              <img
+                src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
+                alt="WTX Logo"
+                className="purchase-order-img"
+              />
+              {Accepted_Seller_Deytail?.isSampleOrder && (
+                <div>
+                  <button className="basic-button mt-2 mt-sm-0">
+                    Sample Product
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
           <div className="container max-width-none mt-5">
             <div className="row">
@@ -58,7 +68,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          #{' '}
+                          {' '}
                           {Accepted_Seller_Deytail?.poType === 'Ppd'
                             ? Accepted_Seller_Deytail?.ppdPo?.poId
                             : Accepted_Seller_Deytail?.sellerPo?.poId}
@@ -92,7 +102,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          #{' '}
+                          {' '}
                           {Accepted_Seller_Deytail?.poType === 'Ppd'
                             ? Accepted_Seller_Deytail?.ppdPo?.rfqId
                             : Accepted_Seller_Deytail?.sellerPo?.rfqId}
@@ -107,7 +117,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          #{' '}
+                          {' '}
                           {Accepted_Seller_Deytail?.poType === 'Ppd'
                             ? Accepted_Seller_Deytail?.ppdPo?.quoteId
                             : Accepted_Seller_Deytail?.sellerPo?.quoteId}
@@ -126,17 +136,7 @@ export default function Id({ params }: Props) {
                     {Accepted_Seller_Deytail?.seller?.businessName || 'N/A'}
                   </p>
                   <p className="tit-7 m-0 mb-3 mt-1">
-                    {` ${
-                      Accepted_Seller_Deytail?.pickupAddress?.addressLine1 ?? ''
-                    }${
-                      Accepted_Seller_Deytail?.pickupAddress?.addressLine2 ?? ''
-                    }, ${Accepted_Seller_Deytail?.pickupAddress?.city ?? ''}, ${
-                      Accepted_Seller_Deytail?.pickupAddress.state ?? ''
-                    }, ${
-                      Accepted_Seller_Deytail?.pickupAddress.country ?? ''
-                    }, ${
-                      Accepted_Seller_Deytail?.pickupAddress?.zipCode ?? ''
-                    }`}
+                    {formattedAddress(Accepted_Seller_Deytail?.pickupAddress)}
                   </p>
                 </div>
                 <div className="w-100">
@@ -175,21 +175,7 @@ export default function Id({ params }: Props) {
                     {Accepted_Seller_Deytail?.buyer?.fullName || 'N/A'}
                   </p>
                   <p className="tit-7 m-0 mb-3 mt-1">
-                    {` ${
-                      Accepted_Seller_Deytail?.buyer?.address?.addressLine1 ??
-                      ''
-                    } ${
-                      Accepted_Seller_Deytail?.buyer?.address?.addressLine2 ??
-                      ''
-                    }, ${
-                      Accepted_Seller_Deytail?.buyer?.address?.city ?? ''
-                    }, ${
-                      Accepted_Seller_Deytail?.buyer?.address?.state ?? ''
-                    }, ${
-                      Accepted_Seller_Deytail?.buyer?.address?.country ?? ''
-                    }, ${
-                      Accepted_Seller_Deytail?.buyer?.address?.zipCode ?? ''
-                    }`}
+                      {formattedAddress(Accepted_Seller_Deytail?.buyer?.address)}
                   </p>
                 </div>
                 <div className="w-100">
@@ -245,14 +231,14 @@ export default function Id({ params }: Props) {
                   </p>
                 </div>
               </div>
-              <div className="col-xl-2-3 p-0 m-0">
+              {Accepted_Seller_Deytail?.item?.HSNCode && <div className="col-xl-2-3 p-0 m-0">
                 <div className="">
-                  <h2 className="table-title1 p-0">HSN Code</h2>
+                  <h2 className="table-title1 p-0">HS Code</h2>
                   <p className="tit-8 m-0">
                     {Accepted_Seller_Deytail?.item?.HSNCode || 'N/A'}
                   </p>
                 </div>
-              </div>
+              </div>}
               <div className="col-xl-2-3 p-0 m-0">
                 <div className="">
                   <h2 className="table-title1 p-0">QTY</h2>
@@ -264,9 +250,9 @@ export default function Id({ params }: Props) {
               </div>
             </div>
           </div>
-          <div className="container max-width-none mt-7">
+          <div className="max-width-none mt-7">
             <div className="row">
-              <div className="col-12">
+              {/* <div className="col-12">
                 <h2 className="table-title1 p-0 mt-n-15">Billing Details</h2>
                 <div className="d-flex align-items-center info-item1">
                   <div className="row w-100">
@@ -297,7 +283,16 @@ export default function Id({ params }: Props) {
                     </div>
                   </div>
                 </div>
-              </div>
+              </div> */}
+              {/* Price Breakdown */}
+              <PriceBreakDownCard orderType="primary"
+              IntegrityTracker={Accepted_Seller_Deytail?.integrityTracker}
+              TrackerFee={Accepted_Seller_Deytail?.trackerFee}
+              platformFee={Accepted_Seller_Deytail?.paymentFees}
+              trackerCost={Accepted_Seller_Deytail?.trackerFee}
+              total={Accepted_Seller_Deytail?.total}
+              orderAmoount={Accepted_Seller_Deytail?.subTotal}
+                            />
             </div>
           </div>
           <div className="container max-width-none mt-7">
@@ -311,7 +306,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">Payment Terms</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7">Full Payment</p>
+                        <p className="tit-7 mt-1">Full Payment</p>
                       </div>
                     </div>
                   </div>
@@ -321,7 +316,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">Payment Method</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7">
+                        <p className="tit-7 mt-1">
                           {' '}
                           {Accepted_Seller_Deytail?.paymentMethod
                             ? Accepted_Seller_Deytail?.paymentMethod
@@ -351,17 +346,7 @@ export default function Id({ params }: Props) {
                     </div>
                   </div>
                   <p className="tit-7 mt-n-15 mt-1">
-                    {` ${
-                      Accepted_Seller_Deytail?.pickupAddress?.addressLine1 ?? ''
-                    } ${
-                      Accepted_Seller_Deytail?.pickupAddress?.addressLine2 ?? ''
-                    }, ${Accepted_Seller_Deytail?.pickupAddress?.city ?? ''}, ${
-                      Accepted_Seller_Deytail?.pickupAddress?.state ?? ''
-                    }, ${
-                      Accepted_Seller_Deytail?.pickupAddress?.zipCode ?? ''
-                    }, ${
-                      Accepted_Seller_Deytail?.pickupAddress?.country ?? ''
-                    }`}
+                   {formattedAddress(Accepted_Seller_Deytail?.pickupAddress)}
                   </p>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
@@ -404,13 +389,13 @@ export default function Id({ params }: Props) {
               <p className="tit-8 mt-n-15 mt-2">
                 {Accepted_Seller_Deytail?.notes
                   ? Accepted_Seller_Deytail.notes
-                      .split('\n')
-                      .map((line: any, index: any) => (
-                        <span key={index}>
-                          {line}
-                          <br />
-                        </span>
-                      ))
+                    .split('\n')
+                    .map((line: any, index: any) => (
+                      <span key={index}>
+                        {line}
+                        <br />
+                      </span>
+                    ))
                   : 'N/A'}
               </p>
             </div>

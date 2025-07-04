@@ -1,8 +1,30 @@
 'use client';
+// third-party
+import { useEffect, useState } from 'react';
+import { Globe } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+// custom
 import PublicFooter from '../components/public-footer/public-footer';
 import PublicHeader from '../components/public-header/public-header';
+import SearchBar from '../components/aisearchBar/SearchBar';
+import ChatbotButton from '../components/chatbotButton/ChatbotButton';
 
 const LandingPage = () => {
+  const [token, setToken] = useState<string | null>(null);
+  const searchParams = useSearchParams()
+  const platform = searchParams.get('platform')
+  const [hide, setHide] = useState(false)
+
+  useEffect(() => {
+    setHide(platform === 'flutter')
+  }, [platform])
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setToken(window.localStorage.getItem('accessToken'));
+    }
+  }, []);
+
   // handle redirection based on logged in user
   const handleStartSelling = () => {
     const accessToken = window.localStorage.getItem('accessToken');
@@ -19,7 +41,7 @@ const LandingPage = () => {
   };
   return (
     <>
-      <PublicHeader />
+      {!hide && <PublicHeader />}
       <div className="bg-light">
         <div className="pb-5">
           <div
@@ -41,29 +63,51 @@ const LandingPage = () => {
                     Reach millions of B2B buyers globally
                   </h1>
                   <div className="d-flex gap-5 pt-9">
-                    <button
+                    {!hide && <button
                       className="btn btn-light btn-radius"
                       onClick={handleStartSelling}
                     >
-                      Start Selling
-                    </button>
-                    <button
+                     Start Selling
+                    </button>}
+                    {!hide && <button
                       className="btn btn-outline-light btn-radius btn-padding"
                       onClick={() =>
                         window.open(
-                          'https://buy.worldtradex.com/',
+                          'https://devbuyer.worldtradex.com',
                           '_blank',
                           'noopener,noreferrer'
                         )
                       }
                     >
                       Find buyers now
-                    </button>
+                    </button>}
                   </div>
                 </div>
               </div>
             </section>
           </div>
+
+         {!hide && <div className="gradient-background d-flex flex-column align-items-center justify-content-center mt-12">
+            {/* Pill Badge */}
+            <div className="container d-flex flex-column align-items-center justify-content-center">
+              <div className="pill-badge mb-6">
+                <Globe size={16} />
+                <span>The Future of Global B2B Commerce</span>
+              </div>
+              <h1 className="fs-1 text-white fw-bold mb-6">
+                WorldTradeX AI Assistant
+              </h1>
+              <p className="fs-4 text-white mb-6">
+                Your intelligent guide to global trade, procurement,
+                manufacturing, and logistics
+              </p>
+
+              {/* Search Bar */}
+              <div className="w-100 mb-5" style={{ maxWidth: '800px' }}>
+                <SearchBar id="search-section" />
+              </div>
+            </div>
+          </div>}
 
           <div className="pt-12 container">
             <section className="container mb-10">
@@ -125,6 +169,7 @@ const LandingPage = () => {
           </div>
         </div>
       </div>
+
       {/* <div className="bg-dark py-8">
         <div className="p-lg-12 px-3">
           <h1 className="text-center text-white mb-7">
@@ -232,31 +277,32 @@ const LandingPage = () => {
           </div>
         </section>
       </div> */}
-      <div className="bg-blue py-5">
-        <div className="p-15">
-          <div className="d-flex flex-column align-items-center justify-content-center">
-            <span className="fs-1 text-white">
-              Ready to Grow Your Business?
-            </span>
-            <div className="d-flex align-items-center gap-3 pt-4">
-              {/* <button
+      {!token && (
+        <div className="bg-blue py-5 mt-14">
+          <div className="p-15">
+            <div className="d-flex flex-column align-items-center justify-content-center">
+              <span className="fs-1 text-white">
+                Ready to Grow Your Business?
+              </span>
+              <div className="d-flex align-items-center gap-3 pt-4">
+                {/* <button
                 type="button"
                 className="btn btn-outline-white btn-radius btn-padding py-2"
               >
                 <span className="fs-5">Chat with consultant</span>
               </button> */}
-              <button
-                className="btn btn-white btn-radius text-black px-7 py-2"
-                type="button"
-                onClick={handleStartSelling}
-              >
-                <span className="fs-5">Start Selling</span>
-              </button>
+                <button
+                  className="btn btn-white btn-radius text-black px-7 py-2"
+                  type="button"
+                  onClick={handleStartSelling}
+                >
+                  <span className="fs-5">Start Selling</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-
+      )}
       {/* <Modal show={modal} onHide={() => showModal(false)} className='pt-10'>
           <div className="modal-video-container">
             <video controls className="modal-video" width={500} autoPlay loop muted>
@@ -268,6 +314,7 @@ const LandingPage = () => {
           </div>
         </Modal> */}
       <PublicFooter />
+      {!hide && <ChatbotButton targetId="search-section" />}
     </>
   );
 };

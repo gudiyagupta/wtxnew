@@ -1,10 +1,20 @@
 'use client';
+// third party
+import { useState } from 'react';
+import parse from 'html-react-parser';
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
+// custom
 import TableHeader from 'apps/seller/components/table-header/TableHeader';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import {
+  TRACK_TRAINING_FILTER,
+  TRACK_TRAINING_SEARCH,
+} from 'apps/seller/constants';
+import { WTX_LOGO } from 'apps/seller/assets';
+// api
 import { GET_TRAINING_LIST } from 'apps/seller/graphql/queries/training';
-import React, { useState } from 'react';
-import parse from 'html-react-parser';
+// css
 import './training.css';
 
 const Training = () => {
@@ -39,9 +49,15 @@ const Training = () => {
                 statusOptions={['Latest to Oldest', 'Oldest to Latest']}
                 searchPlaceholder="Search By Title"
                 onChange={(e: any) => {
-                  setSearchParam(e.target.value);
+                  setSearchParam(e?.target?.value);
+                  // track mixpanel event
+                  trackMixpanelEvent(TRACK_TRAINING_SEARCH);
                 }}
-                handleChange={(e: any) => setSelectFilter(e.target.value)}
+                handleChange={(e: any) => {
+                  setSelectFilter(e?.target?.value);
+                  // track mixpanel event
+                  trackMixpanelEvent(TRACK_TRAINING_FILTER);
+                }}
               />
             </div>
           </div>
@@ -53,11 +69,7 @@ const Training = () => {
               {tutorials?.length > 0 ? (
                 <>
                   {tutorials?.map((tutorial: any, index: any) => {
-                    const imageAtatchment = tutorial?.attachments?.find(
-                      (attachment: any) => attachment?.type === 'image'
-                    );
-
-                    console.log('imageAtatchment', imageAtatchment);
+                    const imageAtatchment = tutorial?.thumbnail;
                     return (
                       <div
                         className={`tutorial-card ${'card-left'}`}
@@ -65,47 +77,30 @@ const Training = () => {
                       >
                         <div className="attachment-container">
                           <div>
-                            <a
-                              href={
-                                imageAtatchment
+                            <img
+                              alt="product_image"
+                              src={
+                                imageAtatchment?.url
                                   ? imageAtatchment?.url
                                   : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
                               }
-                              target="_blank"
-                            >
-                              <img
-                                alt="product_image"
-                                src={
-                                  imageAtatchment
-                                    ? imageAtatchment?.url
-                                    : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
-                                }
-                                height={200}
-                                width={300}
-                                style={{
-                                  cursor: 'pointer',
-                                  objectFit: 'contain',
-                                  borderRadius: 10,
-                                  border: '1px solid black',
-                                }}
-                              />
-                            </a>
+                              height={200}
+                              width={300}
+                              className="rounded border border-secondary object-fit-contain"
+                            />
                           </div>
                         </div>
 
                         <div className="text-container">
                           <h3>{tutorial?.title}</h3>
-                          <p>
-                            {tutorial?.description &&
-                              parse(tutorial?.description?.slice(0, 150))}
-                          </p>
+                          <p>{tutorial?.excerpt && tutorial?.excerpt}</p>
                           <p
                             onClick={() => {
                               window.location.href = `/app/training/detail?id=${tutorial?.id}`;
                             }}
-                            className="see-more"
+                            className="btn btn-dark text-white w-20"
                           >
-                            See More
+                            Read More
                           </p>
                         </div>
                       </div>

@@ -48,14 +48,16 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
         </div>
 
         {values?.sampleAvailability && (
-          <div>
+          <div className='mt-3'>
             {/* Sample Price (Per Unit) */}
             <div className="col-lg-12 mb-3">
               <label className="form-label">
                 Sample Price (Per Unit){' '} <span className="text-danger">*</span>
               </label>
               <input
-                type="text"
+                name='samplePricePerPiece'
+                step={0.01}
+                type="number"
                 className="form-control"
                 value={formData?.samplePricePerPiece}
                 onChange={(e) => {
@@ -77,6 +79,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
                 Maximum Order Quantity{' '} <span className="text-danger">*</span>
               </label>
               <input
+                name='sampleQuantityMax'
                 step={1}
                 type="number"
                 className="form-control"

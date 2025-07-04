@@ -12,8 +12,7 @@ import {
   BUYER_GET_RFQ_LIST,
   GET_RFQ_PPD_QUOTE_DETAIL,
 } from '../../../graphql/queries';
-import PaginatedItems from 'apps/buyer/components/pagination/pagination';
-import { formatDecimalPrice } from './accepted-action-needed';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 const AcceptedPPD = (props: any) => {
   const {
@@ -85,7 +84,7 @@ const AcceptedPPD = (props: any) => {
                   ? 'New Quote Received'
                   : '',
                 title: 'PO ID:',
-                title_value: `# ${item?.sellerPoId}`,
+                title_value: `${item?.sellerPoId}`,
                 subtitle1: item?.quote?.productName || 'N/A',
                 items: item?.openRFQ
                   ? [
@@ -224,7 +223,7 @@ const AcceptedPPD = (props: any) => {
                   ? 'New Quote Received'
                   : '',
                   title: 'PO ID:',
-                  title_value: `# ${item?.sellerPoId}`,
+                  title_value: `${item?.sellerPoId}`,
                   subtitle1: item?.quote?.productName || 'N/A',
                   items: item?.openRFQ
                     ? [
@@ -399,7 +398,7 @@ const AcceptedPPD = (props: any) => {
               ))
             ) : (
               <div className="d-flex align-items-center justify-content-center py-10">
-                <p className="f-16">No Data To Display</p>
+                <p className="f-16">No Result Found</p>
               </div>
             )}
           </div>

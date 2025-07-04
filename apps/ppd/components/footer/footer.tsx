@@ -8,7 +8,7 @@ function Footer() {
         <div className="row justify-content-lg-center g-4 py-4">
           {/* <div className='col-12 col-md-1 col-lg-1'>
           </div> */}
-          {footer.map((data: any, index: number) => (
+          {/* {footer.map((data: any, index: number) => (
             <div className="col-12 col-md-4 col-sm-4 col-lg-2" key={index}>
               <h6 className="mb-4">{data.title}</h6>
               <div className="row">
@@ -25,13 +25,13 @@ function Footer() {
                 </div>
               </div>
             </div>
-          ))}
+          ))} */}
           {/* <div className='col-12 col-md-1 col-lg-1'>
           </div> */}
         </div>
-        <div className="border-top py-4">
-          <div className="row align-items-center">
-            <div className="col-lg-3 text-lg-start text-center mb-2 mb-lg-0">
+        <div className="">
+          <div className="row align-items-center justify-content-center">
+            {/* <div className="col-lg-3 text-lg-start text-center mb-2 mb-lg-0">
               <ul className="list-inline mb-0">
                 <li className="list-inline-item text-dark">Social Media</li>
                 <li className="list-inline-item ">
@@ -66,17 +66,17 @@ function Footer() {
                   </a>
                 </li>
               </ul>
-            </div>
-            <div className="col-lg-3 d-flex gap-4 text-center">
+            </div> */}
+            {/* <div className="col-lg-3 d-flex gap-4 text-center justify-content-center">
               <Link className="text-primary" href="/privacy-policy">
                 Privacy Policy
               </Link>
               <Link className="text-primary" href="/terms">
                 Terms and Conditions
               </Link>
-            </div>
-            <div className="col-lg-6 mt-4 mt-md-0">
-              <ul className="list-inline mb-0 text-lg-end text-center">
+            </div> */}
+            <div className="col-lg-6 mt-4 mt-md-0 ">
+              <ul className="list-inline mb-0 text-center">
                 <li className="list-inline-item me-sm-4 me-1 mb-2">
                   <a href="https://testflight.apple.com/join/Lqom7mZE">
                     <img

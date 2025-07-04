@@ -8,11 +8,11 @@ export const metadata: Metadata = {
 
 function PrivacyPolicy() {
   return (
-    <section>
-      <div className='container my-10'>
+    <section className='mt-100'>
+      <div className='container '>
         <div>
           <div className='text-center mb-9'>
-            <h1>Privacy Policy</h1>
+            <h3>Privacy Policy</h3>
           </div>
         </div>
         <div>

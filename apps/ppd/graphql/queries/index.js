@@ -938,6 +938,9 @@ query GetUser($getUserId: String!) {
         event
         timestamp
       }
+      totalRatingCount
+      averageRating
+      isAccountAdded
     }
   }
 }
@@ -1584,6 +1587,14 @@ export const GET_TRAINING_LIST = gql`
       isPublished
       createdAt
       updatedAt
+      platforms
+      excerpt
+      thumbnail {
+        id
+        name
+        type
+        url
+      }
     }
     success
     message
@@ -1604,6 +1615,14 @@ export const GET_TUTORIAL_BY_ID = gql`
       }
       training_type
       isPublished
+      platforms
+      excerpt
+      thumbnail {
+        id
+        name
+        type
+        url
+      }
     }
     success
     message

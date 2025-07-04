@@ -32,7 +32,9 @@
   margin-left:7px;
   margin-top: 3px;
 }
-
+.minH300{
+  min-height: 300px;
+}
 .animate-button {
   width: 230px;
   padding: 7px 10px !important;
@@ -40,6 +42,25 @@
   background-color: transparent;
   border: 0.5px solid white;
 }
+
+.disabled-info-msg {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.60rem;
+  color: black;
+  background: #909090;
+  padding: 6px 8px;
+  border-radius: 15px;
+  border: 2px solid black;
+  max-width: 360px;
+}
+
+.disabled-style {
+  opacity: 0.5;
+  pointer-events: auto;
+  cursor: not-allowed;
+}
+
 .form-control:focus {
   border: 2px solid black !important;
   box-shadow: none !important;
@@ -1191,8 +1212,6 @@ td {
 }
 .notification-count {
   position: absolute;
-  top: 4px;
-  right: -4px;
   background-color: red;
   color: white;
   border-radius: 50%;
@@ -1203,6 +1222,15 @@ td {
   align-items: center;
   font-size: 8px;
   font-weight: bold;
+}
+
+.notification-count-buyer{
+  top: 4px;
+  right: -4px;
+}
+.notification-count-payx{
+  top: -6px;
+  right: -6px;
 }
 /* animation css */
 /* styles.css */
@@ -1272,7 +1300,6 @@ td {
 /* stepper classes */
 .blurred-background {
   position: relative;
-  width: 700px;
   height: 340px;
   display: flex;
   justify-content: center;
@@ -1865,4 +1892,61 @@ body {
 }
 .transaction-detail, .bank-detail {
   white-space: pre-line;
+}
+.mt-100{
+  margin-top: 120px!important;
+}
+
+.video-message {
+  width: 160px;
+  height: 100px;
+  border-radius: 10px;
+}
+
+.ql-editor.ql-blank::before {
+  color: #b0b0b0 !important;
+  font-style: normal !important;
+  opacity: 1 !important;
+}
+
+.shipmentOption-tooltip{
+  top: -350px !important;
+  width: 500px !important;
+  right: -745px !important;
+  min-height: 330px !important;
+}
+
+.ai-search-bar {
+  position: fixed;
+  bottom: 6px;
+  right: 20px;
+  z-index: 10004 !important;
+}
+.notification-menu{
+box-shadow: 0px 4px 4px 0px #0000001A;
+height: 410px;
+width: 590px;
+overflow-y: scroll;
+position: absolute;
+top: 100%;
+right: 0;
+z-index: 1000;
+        
+}
+.profile-menu{
+right: 0!important;
+        
+}
+.layout-margin{
+  margin-top: 14.5rem!important;
+}
+@media (max-width: 600px) {
+  .layout-margin{
+  margin-top:23.5rem!important;
+}
+}
+@media (min-width: 600px) and (max-width: 1400px) {
+  .layout-margin {
+    margin-top: 14rem !important;
+  }
 }

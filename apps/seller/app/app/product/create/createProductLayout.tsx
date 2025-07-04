@@ -30,8 +30,13 @@ import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { getKycStatus } from 'apps/seller/utils/functions';
 import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 import { Category, farm, Option, subCategory } from '../interface';
-import { unitsDropdownOption } from 'apps/seller/utils';
+import { trackMixpanelEvent, unitsDropdownOption } from 'apps/seller/utils';
 import SampleProductComponent from './SampleProductComponent';
+import {
+  TRACK_PRODUCT_CREATED,
+  TRACK_PRODUCT_REQUEST_CUSTOM_PRODUCT,
+  TRACK_PRODUCT_UPDATED,
+} from 'apps/seller/constants';
 
 const components = {
   DropdownIndicator: null,
@@ -92,7 +97,6 @@ const CreateProductLayout = () => {
     quantity: '',
     attribute: '',
     value: '',
-    hsnCode: '',
   });
 
   const [formData, setFormData] = useState({
@@ -192,7 +196,7 @@ const CreateProductLayout = () => {
       type: 'select',
     },
     {
-      name: 'HSN Code',
+      name: 'HS Code',
       label: 'hsnCode',
       value: '',
       type: 'select',
@@ -477,7 +481,7 @@ const CreateProductLayout = () => {
     }, 2000);
   };
 
-  // handle form submit 
+  // handle form submit
   const onSubmit = async (e: any) => {
     // check for user Kyb is done or not
     if (getKycStatus(sellerData?.kyc)) {
@@ -501,7 +505,6 @@ const CreateProductLayout = () => {
     let quantityError = '';
     let attributeError = '';
     let valueError = '';
-    let hsnError = '';
 
     if (!manufacturedDate || !manufacturedDate.value.trim()) {
       manufacturerDateError = 'Manufactured Date is required';
@@ -516,9 +519,6 @@ const CreateProductLayout = () => {
     }
     if (!expiryDate || !expiryDate.value.trim()) {
       expiryDateError = 'Expiry Date is required';
-    }
-    if (!hsnCode || !hsnCode.value.trim()) {
-      hsnError = 'HSN Code is required';
     }
     if (!keywordsData || keywordsData.length === 0) {
       productKeywordsError = 'Product Keywords are required';
@@ -544,8 +544,7 @@ const CreateProductLayout = () => {
       quantityError ||
       discountedPriceError ||
       attributeError ||
-      valueError ||
-      hsnError
+      valueError
     ) {
       setError({
         ...error,
@@ -556,7 +555,6 @@ const CreateProductLayout = () => {
         quantity: quantityError,
         attribute: attributeError,
         value: valueError,
-        hsnCode: hsnError,
       });
       return;
     }
@@ -607,19 +605,27 @@ const CreateProductLayout = () => {
         sampleProductInfo: {
           sampleAvailability: formData?.sampleAvailability,
           ...(formData?.sampleAvailability && {
-            samplePricePerPiece: Number(parseFloat(formData?.samplePricePerPiece)?.toFixed(2)),
+            samplePricePerPiece: Number(
+              parseFloat(formData?.samplePricePerPiece)?.toFixed(2)
+            ),
             sampleUnit: formData?.sampleUnit,
             sampleQuantityMax: parseInt(formData?.sampleQuantityMax),
             sampleDescription: formData?.sampleDescription,
-          })
+          }),
         },
       };
 
+      // product request
       if (requestApproval) {
         const { data } = await productRequestAction({
           variables: {
             input: input,
           },
+        });
+
+        // track mixpanel event
+        trackMixpanelEvent(TRACK_PRODUCT_REQUEST_CUSTOM_PRODUCT, {
+          success: data?.createProductRequest?.success,
         });
         // handle response
         if (data?.createProductRequest?.success) {
@@ -629,11 +635,17 @@ const CreateProductLayout = () => {
           toast.error(data?.createProductRequest?.message);
         }
       } else if (id) {
+        // update product
         const { data } = await updateProduct({
           variables: {
             input: input,
             productId: id,
           },
+        });
+
+        // track mixpanel event
+        trackMixpanelEvent(TRACK_PRODUCT_UPDATED, {
+          success: data?.updateProduct?.success,
         });
         // handle response
         if (data?.updateProduct?.success) {
@@ -643,11 +655,16 @@ const CreateProductLayout = () => {
           toast.error(data?.updateProduct?.message);
         }
       } else {
+        // create product
         const { data } = await createProduct({
           variables: {
             input: input,
             sellerId: currentSellerId,
           },
+        });
+        // track mixpanel event
+        trackMixpanelEvent(TRACK_PRODUCT_CREATED, {
+          success: data?.createProduct?.success,
         });
         // handle response
         if (data?.createProduct?.success) {
@@ -831,8 +848,8 @@ const CreateProductLayout = () => {
         sampleAvailability: res?.sampleAvailability || false,
         samplePricePerPiece: res?.samplePricePerPiece || '',
         sampleUnit: res?.sampleUnit || '',
-        sampleQuantityMax: res?.sampleQuantityMax  || '',
-        sampleDescription: res?.sampleDescription  || '',
+        sampleQuantityMax: res?.sampleQuantityMax || '',
+        sampleDescription: res?.sampleDescription || '',
       });
 
       const updatedAttributes = attributes.map((attribute) => {
@@ -1784,7 +1801,6 @@ const CreateProductLayout = () => {
                                           ? '(days)'
                                           : ' '}{' '}
                                         {(item?.type === 'date' ||
-                                          item?.label === 'hsnCode' ||
                                           item?.name === 'Storage Type' ||
                                           item?.name === 'Manufacture Date' ||
                                           item?.name === 'Expiry Date') && (
@@ -1995,13 +2011,6 @@ const CreateProductLayout = () => {
                                               }
                                             }}
                                           />
-
-                                          {item?.label === 'hsnCode' &&
-                                            error.hsnCode && (
-                                              <p className="text-danger">
-                                                {error.hsnCode}
-                                              </p>
-                                            )}
                                         </>
                                       )}
                                     </div>

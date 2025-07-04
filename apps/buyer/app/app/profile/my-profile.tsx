@@ -1,45 +1,44 @@
 'use client';
+// third party
 import { useEffect, useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { useQuery, useMutation } from '@apollo/client';
 import { toast } from 'react-hot-toast';
-import { Spinner } from '@wtx/shared/ui';
-import { useRouter } from 'next/navigation';
-import moment from 'moment';
 import ReactCountryFlag from 'react-country-flag';
 import { usePlaidLink } from 'react-plaid-link';
-
-// Static imports
-import { UPDATE_BUYER } from '../../../graphql/mutation/index';
-import countriesList from '../../../data/countries.json';
+import Cookies from 'js-cookie';
+// Static 
+import { Spinner } from '@wtx/shared/ui';
 import OtpPage from '../../../components/modal/otp-modal';
 import UpdateEmailModal from '../../../components/modal/update-email-modal';
+import BankListModal from '../../../components/modal/bank-list-modal';
+import {
+  formatDate,
+  getKycStatus,
+  GetVerificationStatus,
+  handleRequestKyc,
+  KycStatus,
+} from 'apps/buyer/utils/functions';
+import { PayXLoginModal } from 'apps/buyer/components';
+import BankDetailsModal from 'apps/buyer/components/modal/BankDetailModal';
+import ForgotPassword from 'apps/buyer/components/modal/change-password';
+// api
+import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
+import { UPDATE_BUYER } from '../../../graphql/mutation/index';
+import {
+  LOGIN_PAYX_USER,
+  VERIFY_PAYX_TOKEN,
+} from 'apps/buyer/graphql/mutation/payx';
 import {
   GET_PROFILE_INFO,
   GET_LINK_TOKEN,
   FETCH_BANK_LIST,
 } from '../../../graphql/queries';
 import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
-import BankListModal from '../../../components/modal/bank-list-modal';
+// css
 import 'react-toastify/dist/ReactToastify.css';
-import {
-  getKycStatus,
-  GetVerificationStatus,
-  handleRequestKyc,
-  KycStatus,
-} from 'apps/buyer/utils/functions';
-import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
-import { PayXLoginModal } from 'apps/buyer/components';
-import {
-  GET_BANK_ACCOUNT_DETAIL,
-  LOGIN_PAYX_USER,
-  VERIFY_PAYX_TOKEN,
-} from 'apps/buyer/graphql/mutation/payx';
-import Cookies from 'js-cookie';
-import BankDetailsModal from 'apps/buyer/components/modal/BankDetailModal';
 
 const BuyerProfile = () => {
-  const router = useRouter();
   const [updateBuyer] = useMutation(UPDATE_BUYER);
   const [buyerId, setBuyerId] = useState('');
   const [buyerToken, setbuyerToken] = useState('');
@@ -49,9 +48,8 @@ const BuyerProfile = () => {
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
-  const [Notes, setNotes] = useState('');
+  const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
   const [payxloading, setpayxLoading] = useState(false);
-  const [modalLoading, setModalLoading] = useState(false);
 
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
@@ -70,12 +68,9 @@ const BuyerProfile = () => {
     variables: {
       getBuyerId: buyerId,
     },
+    skip: !buyerId
   });
-  const {
-    data:BankDetailData,
-  } = useQuery(GET_BANK_ACCOUNT_DETAIL, {
-  });
-  const AccountData=BankDetailData?.getBankAccount?.data
+  
   const [imgUrl, setImgUrl] = useState('');
   const [updatedEmail, setUpdatedEmail] = useState('');
   const buyerData = data?.getBuyer?.data;
@@ -91,7 +86,6 @@ const BuyerProfile = () => {
     setBuyerId(userID);
     setbuyerToken(token);
   };
-console.log("countriesAndStates",countriesAndStates)
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
@@ -178,6 +172,7 @@ console.log("countriesAndStates",countriesAndStates)
         const mappedCountries = result?.data?.map((country: any) => ({
           name: country.name,
           label: country.name,
+          code:country.iso2
         }));
         setCountrieesList(mappedCountries)
       })
@@ -206,12 +201,7 @@ console.log("countriesAndStates",countriesAndStates)
     setOpen(true);
   };
   const handleAddBankClick = () => {
-    setModalLoading(true);  // Show loader immediately
-    setAddBankModal(true);  // Open the modal
-  
-    setTimeout(() => {
-      setModalLoading(false); // After 1 second, hide loader
-    }, 1000);
+    setAddBankModal(true);  // Open the modal  
   };
 
   const successHandler = (email: any) => {
@@ -330,7 +320,7 @@ console.log("countriesAndStates",countriesAndStates)
     toast.success('Bank account linked successfully');
     setOpenPayXBankList(false);
   };
-
+console.log("countrylist",countriesList)
   return (
     <Spinner show={loading}>
       <div className="container mt-5">
@@ -363,13 +353,19 @@ console.log("countriesAndStates",countriesAndStates)
                     {payXButtonText}
                   </button>
 
-                  <button
+                  {/* <button
                     type="submit"
                     onClick={() => setBankListOpen(true)}
                     className="btn-filled"
                   >
                     Manage Account
-                  </button>
+                  </button> */}
+                        <button
+                               className="btn-filled"
+                              onClick={() => setOpenChangePassword(true)}
+                            >
+                              Change Password
+                            </button>
                   <button
                     type="submit"
                     onClick={() => {
@@ -464,7 +460,7 @@ console.log("countriesAndStates",countriesAndStates)
                     </h4>
                     <h4 className="h5 ms-2 font-size-12 text-grey mb-1 mt-5">
                       Joined WorldTradeX in{' '}
-                      {moment(buyerData?.createdAt).format('YYYY')}
+                      {formatDate(buyerData?.createdAt, 'YYYY')}
                     </h4>
                     <h4 className="h5 ms-2 font-size-12 text-grey mt-0">
                       Main Products
@@ -708,16 +704,18 @@ console.log("countriesAndStates",countriesAndStates)
             setSelectedBank={setSelectedBank}
           />
         )}
+           {openChangePassword && (
+          <ForgotPassword
+            onClose={() => setOpenChangePassword(false)}
+            email={buyerData?.email}
+          />
+        )}
         {addbankModal && (
           <BankDetailsModal
-            modalLoading={modalLoading}
             onClose={() => setAddBankModal(false)}
             countriesList={countriesList}
-            notes={Notes}
-            setnotes={setNotes}
-            AccounData={AccountData}
-            BuyerData={buyerData}
-          
+            isAccountAdded={buyerData?.isAccountAdded}
+            refetchUserDetails={getprofile}
           />
         )}
       </div>

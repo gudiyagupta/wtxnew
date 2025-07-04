@@ -1,5 +1,6 @@
 /* eslint-disable no-case-declarations */
 'use client';
+// third party
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import moment from 'moment';
@@ -8,24 +9,26 @@ import { useQuery } from '@apollo/client';
 import ReactImageGallery from 'react-image-gallery';
 import Modal from 'react-bootstrap/Modal';
 import ReactCountryFlag from 'react-country-flag';
-import { Paginator, PaginatorPageChangeEvent } from 'primereact/paginator';
+import { v4 as uuidv4 } from 'uuid';
+import { PaginatorPageChangeEvent } from 'primereact/paginator';
 import toast from 'react-hot-toast';
-
 // Static imports
 import MoreProducts from './MoreProducts';
-import SellerChat from './[sellerId]/sellerChat';
 import Counter from '../../../../components/cartCounter/cartCounter';
-import { GET_PRODUCT } from '../../../../graphql/queries';
 import Star from '../../../../components/star/star';
 import NoDataFound from '../../../../components/no-data-found';
 import Loading from '../../category/loading';
-// import Loader from '../../../../components/Loader';
+import AuthModal from 'apps/buyer/components/integrityTracker/authModal';
+import useProduct from '../useProduct';
+import SampleProduct from './SampleProduct';
+// API
+import { GET_PRODUCT } from '../../../../graphql/queries';
+// css
 import 'react-image-gallery/styles/css/image-gallery.css';
 import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
 import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
-import AuthModal from 'apps/buyer/components/integrityTracker/authModal';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_REQUEST_FOR_QUATATION } from 'apps/buyer/constants/mix_panel_constant';
 
@@ -37,6 +40,8 @@ interface Props {
 export default function Id(props: Props) {
   const router = useRouter();
   const id = props?.params?.id;
+
+  const { attributeArray } = useProduct();
   const [reviewImage, setReviewImage] = useState('');
   const [buyerToken, setBuyerToken] = useState('');
   const [reviewType, setReviewType] = useState('all');
@@ -44,25 +49,32 @@ export default function Id(props: Props) {
   const [itemTotal, setItemTotal] = useState(0);
   const [subTotal, setSubTotal] = useState(0);
   const [openAuthModal, setOpenAuthModal] = useState(false);
+  const [buyerId, setBuyerId] = useState('');
   const [count, setCount] = useState(1);
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(10);
   const [isMediumScreen, setIsMediumScreen] = useState<boolean>(false);
+
+  // api - get product details
   const { data, loading } = useQuery(GET_PRODUCT, {
     variables: { getProductId: id },
+    skip: !id,
   });
+
   const [show, setShow] = useState(false);
 
   const handleClose = () => setShow(false);
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('accessToken') || '';
+    const buyerId = window.localStorage.getItem('userId') || '';
     setBuyerToken(userID);
+    setBuyerId(buyerId);
   };
   const handleShow = (image: string) => {
     setShow(true);
     setReviewImage(image);
   };
-  console.log('buyerToken', buyerToken);
+
   const onPageChange = (event: PaginatorPageChangeEvent) => {
     setFirst(event.first);
     setRows(event.rows);
@@ -81,17 +93,6 @@ export default function Id(props: Props) {
   }, []);
 
   const product = data?.getProduct?.data;
-  useEffect(() => {
-    const itemUnit = window.localStorage.getItem('itemUnit');
-    if (product?.minQuantity) {
-      const price = product?.discountedPrice
-        ? product?.discountedPrice
-        : product?.unitPrice;
-      setCount(product?.minQuantity);
-      localStorage.setItem('itemUnit', product?.minQuantity);
-      setItemTotal(price * product?.minQuantity);
-    }
-  }, [product]);
 
   const renderVideo = (item: any) => {
     return (
@@ -108,136 +109,53 @@ export default function Id(props: Props) {
     );
   };
 
-  const images = product?.images
-    ? [
-        product.image
-          ? {
-              name: 'cover',
-              url: product?.image,
-            }
-          : null,
-        ...product.images,
-      ]?.map((item: any) => {
-        return {
-          original: item?.url,
-          thumbnail: item?.url?.includes('.mp4')
-            ? 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmyQk13cveLpTFeOV_yQ0N0ttKpQgGQtF5jw&usqp=CAU'
-            : item?.url,
-          ...(item?.url?.includes('.mp4') && {
-            renderItem: renderVideo.bind(this),
-          }), // Use renderItem only if it's defined
-          embedUrl: item?.url,
-          onError: (e: any) => {
-            e.target.src =
-              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'; // URL of your alternate image
-            e.target.onerror = null; // Prevent infinite loop if alternate image also fails to load
+  const images =
+    product?.images && product?.images.length > 0
+      ? [
+          product.image
+            ? {
+                name: 'cover',
+                url: product?.image,
+              }
+            : null,
+          ...product.images,
+        ]
+          .filter(Boolean)
+          .map((item: any) => ({
+            original: item?.url,
+            thumbnail: item?.url?.includes('.mp4')
+              ? 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmyQk13cveLpTFeOV_yQ0N0ttKpQgGQtF5jw&usqp=CAU'
+              : item?.url,
+            ...(item?.url?.includes('.mp4') && {
+              renderItem: renderVideo.bind(this),
+            }),
+            embedUrl: item?.url,
+            onError: (e: any) => {
+              e.target.src =
+                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+              e.target.onerror = null;
+            },
+          }))
+      : product?.image
+      ? [
+          {
+            original: product?.image,
+            thumbnail: product?.image,
+            onError: (e: any) => {
+              e.target.src =
+                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+              e.target.onerror = null;
+            },
           },
-        };
-      })
-    : [];
-
-  const attributeArray = [
-    {
-      name: 'HSN Code',
-      key: 'hsnCode',
-      id: 'rc7wtsk366',
-      type: 'text',
-      value: '#123456',
-    },
-    {
-      name: 'Category',
-      key: 'hsnCode',
-      id: 'rc7wtsk363',
-      type: 'text',
-      value: 'Agriculture',
-      custom: true,
-    },
-    {
-      name: 'Sub Category',
-      key: 'hsnCode',
-      id: 'rc7wtsk3683',
-      type: 'text',
-      value: 'Editable',
-      custom: true,
-    },
-    {
-      name: 'Manufactured Date',
-      key: 'manufacturerDate',
-      id: 'mitLDQPsJGT',
-      type: 'date',
-      value: '07-05-2023',
-    },
-    {
-      name: 'Expiry Date',
-      key: 'expiryDate',
-      id: 'mitLDQPsJG',
-      type: 'date',
-      value: '07-05-2023',
-    },
-    {
-      name: 'SKU',
-      key: 'sku',
-      id: 'bEKR7zfctR',
-      type: 'text',
-      value: 'BRAND123-BLK-M',
-    },
-    {
-      name: 'Brand',
-      key: 'brand',
-      id: 'bEKR7zf245',
-      type: 'text',
-      value: 'Own Brand',
-    },
-    {
-      name: 'Storage type ',
-      key: 'storageTypeId',
-      id: '8xzVIxxI0M',
-      type: 'text',
-      value: 'Dry Place',
-    },
-    {
-      name: 'Shelf Life (Days)',
-      key: 'shelfLife',
-      id: 'sy4Of8d5lG',
-      type: 'text',
-      value: '20',
-    },
-    {
-      name: 'Place of Origin',
-      key: 'placeOfOrigin',
-      id: 'nET7uPUxRW',
-      type: 'text',
-      value: 'Shen CN',
-    },
-    {
-      name: 'Product Type',
-      key: 'productType',
-      id: 'zyqjbee8SD',
-      type: 'text',
-      value: 'Agriculture',
-    },
-    {
-      name: 'Cultivation Type',
-      key: 'cultivationType',
-      id: '2SiG8B16Wg',
-      type: 'text',
-      value: 'Normal',
-    },
-    {
-      name: 'Variety ',
-      key: 'variety',
-      id: 'q2JQu39vwh',
-      type: 'text',
-      value: 'High Quality',
-    },
-    {
-      name: 'Packing ',
-      key: 'packing',
-      id: 'q2JQu39234hg',
-      type: 'custom',
-      value: '10 in a pack',
-    },
-  ];
+        ]
+      : [
+          {
+            original:
+              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
+            thumbnail:
+              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
+          },
+        ];
 
   const fetchCount = (option: string, rawData: boolean) => {
     switch (option) {
@@ -269,6 +187,25 @@ export default function Id(props: Props) {
     initialValue
   );
   const FinalAverage = Math.round(AverageRating / product?.feedbacks?.length);
+
+  useEffect(() => {
+    if (product?.minQuantity) {
+      const price = product?.discountedPrice
+        ? product?.discountedPrice
+        : product?.unitPrice;
+      setCount(product?.minQuantity);
+      localStorage.setItem('itemUnit', product?.minQuantity);
+      setItemTotal(price * product?.minQuantity);
+    }
+  }, [product]);
+
+  useEffect(() => {
+    const price = product?.discountedPrice
+      ? product?.discountedPrice
+      : product?.unitPrice;
+    setItemTotal(count * price);
+  }, [count, product]);
+
   return (
     <>
       {!loading ? (
@@ -305,24 +242,12 @@ export default function Id(props: Props) {
                 thumbnailPosition={isMediumScreen ? 'left' : 'bottom'}
                 showFullscreenButton={false}
                 showPlayButton={false}
-                // items={images!==null?images:["https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg"]}
-                items={
-                  images !== null && images.length > 0
-                    ? images
-                    : [
-                        {
-                          original:
-                            'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
-                          thumbnail:
-                            'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
-                        },
-                      ]
-                }
+                items={images}
                 additionalClass="product_image"
               />
             </div>
             <div className="col-lg-4 col-md-6 col-sm-12">
-              <div className="ps-lg-10 mt-6 mt-md-0">
+              <div className="d-flex flex-column gap-5 mt-6 mt-md-0 ps-lg-10">
                 <div className="card shadow-sm p-4">
                   <small>
                     Minimum order quantity: {product?.minQuantity || '0'}{' '}
@@ -330,10 +255,10 @@ export default function Id(props: Props) {
                   </small>
                   {product?.discountedPrice ? (
                     <h3 className="d-flex align-items-center">
-                      <span className="text-strike-through">
+                      <span className="text-strike-through font-size-16">
                         ${product?.unitPrice}
                       </span>{' '}
-                      <span className="text-none font-size-16 ms-2">
+                      <span className="text-none  ms-2">
                         ${product?.discountedPrice}
                       </span>
                     </h3>
@@ -350,10 +275,8 @@ export default function Id(props: Props) {
                         ? product?.discountedPrice
                         : product?.unitPrice
                     }
-                    setItemTotal={setItemTotal}
                     count={count}
                     setCount={setCount}
-                    ProductID={product?.id}
                     minQuantity={product?.minQuantity}
                   />
                   <hr className="table my-3" />
@@ -361,7 +284,7 @@ export default function Id(props: Props) {
                     <tbody>
                       <tr className="d-flex justify-content-between">
                         <td colSpan={4}>Item subtotal</td>
-                        <td className="text-right">
+                        <td className="text-right" key={itemTotal}>
                           ${parseFloat(itemTotal?.toString()).toFixed(2)}
                         </td>
                       </tr>
@@ -371,7 +294,7 @@ export default function Id(props: Props) {
                       </tr>
                       <tr className="fw-bold d-flex justify-content-between">
                         <td colSpan={4}>Subtotal</td>
-                        <td className="text-right">
+                        <td className="text-right" key={itemTotal}>
                           $
                           {parseFloat(
                             (itemTotal + subTotal)?.toString()
@@ -385,11 +308,29 @@ export default function Id(props: Props) {
                     <button
                       className="btn bg-orange text-black"
                       onClick={() => {
-                        // trackMixpanelEvent(BUYER_PRODUCT_REQUEST_FOR_QUATATION,{
-                        //   product_id: id,
-                        // })
+                        trackMixpanelEvent(
+                          BUYER_PRODUCT_REQUEST_FOR_QUATATION,
+                          {
+                            product_id: id,
+                          }
+                        );
                         if (!buyerToken) {
+                          const tempVisitorId = uuidv4();
+
+                          // 2. Save session ID and intended redirect path
+                          sessionStorage.setItem(
+                            'visitorTempId',
+                            tempVisitorId
+                          );
+                          sessionStorage.setItem(
+                            'redirectPath',
+                            window.location.pathname
+                          );
+
+                          // 3. Optional: Save temp ID in cookie (to verify after login)
+                          document.cookie = `visitorTempId=${tempVisitorId}; path=/`;
                           setOpenAuthModal(true);
+
                           return;
                         }
                         if (count < product?.minQuantity)
@@ -407,10 +348,13 @@ export default function Id(props: Props) {
                     </div> */}
                   </div>
                 </div>
+                {/* sample product detail */}
+                {product?.sampleAvailability && (
+                  <SampleProduct productData={product} />
+                )}
               </div>
             </div>
           </div>
-
           <ul
             className="nav nav-pills nav-lb-tab mt-5"
             id="myTab"
@@ -514,7 +458,7 @@ export default function Id(props: Props) {
                         {data?.custom
                           ? data.name === 'Category'
                             ? product?.productCategory?.name
-                            : product?.productSubCategory?.name
+                            : product?.productSubCategory?.name                    
                           : product?.attributes[`${data.key}`] || 'N/A'}
                       </td>
                     </tr>

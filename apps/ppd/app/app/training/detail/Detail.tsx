@@ -18,56 +18,63 @@ const Detail = () => {
 
   const tutorialData = data?.getTutorialById?.data;
 
-  const stripHtmlTags = (html: string) => {
-    const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = html;
-    return tempDiv.textContent || tempDiv.innerText || '';
-  };
-
   const RenderMedia = (item: any) => {
     return (
       <>
         <div className="mb-6">
-          {item?.type.startsWith('image') ? (
+          {item?.type?.startsWith('image') ? (
             <div className="position-relative">
-              <img
-                alt="Uploaded File"
-                src={(item as any).url}
-                className="training-attachment"
-              />
-             
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href={(item as any)?.url}
+              >
+                <img
+                  alt="Uploaded File"
+                  src={(item as any)?.url}
+                  className="training-attachment"
+                />
+              </a>
             </div>
-          ) : item.type.startsWith('video') ? (
+          ) : item?.type?.startsWith('video') ? (
             <div className="position-relative">
               <video height={100} controls className="training-attachment">
-                <source src={(item as any).url} />
+                <source src={(item as any)?.url} />
               </video>
-             
             </div>
-          ) : item.type.startsWith('audio') ? (
+          ) : item?.type?.startsWith('audio') ? (
             <div className="position-relative">
               <audio controls className="training-attachment">
-                <source src={(item as any).url} />
+                <source src={(item as any)?.url} />
               </audio>
-             
             </div>
           ) : item?.url?.split('.')?.pop()?.toLowerCase() === 'doc' ? (
             <div className="position-relative">
-              <img
-                alt="Document"
-                src="https://cdn-icons-png.flaticon.com/512/3997/3997559.png"
-                className="training-attachment"
-              />
-            
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href={(item as any)?.url}
+              >
+                <img
+                  alt="Document"
+                  src="https://cdn-icons-png.flaticon.com/512/3997/3997559.png"
+                  className="training-attachment"
+                />
+              </a>
             </div>
           ) : item?.url?.split('.')?.pop()?.toLowerCase() === 'pdf' ? (
             <div className="position-relative">
-              <img
-                alt="Document"
-                src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
-                className="training-attachment"
-              />
-              
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href={(item as any)?.url}
+              >
+                <img
+                  alt="Document"
+                  src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
+                  className="training-attachment"
+                />
+              </a>
             </div>
           ) : null}
         </div>
@@ -77,13 +84,39 @@ const Detail = () => {
   return (
     <>
       <div className="container-fluid mt-5 mb-5 bg-white">
-        <h3 className="pt-2">{tutorialData?.title}</h3>
         <Breadcrumb
           items={[
             { label: 'Training Management', href: '/app/training' },
             { label: 'View Detail' },
           ]}
         />
+        <h3>{tutorialData?.title || 'N/A'}</h3>
+        {tutorialData?.thumbnail?.url && (
+          <div className="mt-4">
+            <h5>Thumbnail</h5>
+            <img
+              width={100}
+              height={100}
+              className="img-fluid object-fit d-block"
+              src={tutorialData?.thumbnail?.url}
+              alt="thumbnail"
+            />
+          </div>
+        )}
+        <div className="d-flex align-items-center mt-2">
+          <h5 className="me-4">Platforms:</h5>
+          <span className="mb-1">
+            {tutorialData?.platforms
+              ? Array.isArray(tutorialData?.platforms)
+                ? tutorialData?.platforms?.join(', ')
+                : tutorialData?.platforms
+              : 'N/A'}
+          </span>
+        </div>
+        <div>
+          <h5>Excerpt</h5>
+          <span>{tutorialData?.excerpt || 'N/A'}</span>
+        </div>
         <h4 className="mt-4">Description</h4>
         <p>{tutorialData?.description && parse(tutorialData?.description)}</p>
         <h4>Attachments</h4>

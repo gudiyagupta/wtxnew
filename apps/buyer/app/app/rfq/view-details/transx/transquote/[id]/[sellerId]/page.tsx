@@ -29,7 +29,6 @@ import {
 } from '../../../../../../../.././graphql/mutation';
 import BankListModal from '../../../../../../../../components/modal/select-bank';
 import 'react-datepicker/dist/react-datepicker.css';
-import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import ViewFullScreen from 'apps/buyer/components/view-full-screen';
 import SubOrderDetails from 'apps/buyer/components/suborderDetail/page';
 import SellerShipmentDetail from 'apps/buyer/components/sellerShip/SellerShipDetail';
@@ -42,6 +41,15 @@ import { socket } from 'apps/buyer/utils/socket';
 import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
 import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
 import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
+import {
+  BUYER_RFQ_GOX_ONGOING_CHANGE_REQUEST,
+  BUYER_RFQ_GOX_ONGOING_MARKUNREAD,
+  BUYER_RFQ_GOX_ONGOING_QUOTEACCEPT,
+  BUYER_RFQ_GOX_ONGOING_QUOTEREJECT,
+  BUYER_RFQGOX_ONGOING_QUOTE_ACCEPTED,
+} from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -60,7 +68,9 @@ export default function Id({ params }: Props) {
   const [Fullscreenopen, setFullscreenopen] = useState<boolean>(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
+  const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [bankListOpen, setBankListOpen] = useState(false);
+  const [amount, setamount] = useState('');
   const [PayxOpen, setPAyxOpen] = useState(false);
   const [optionMethod, setOptionMethod] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
@@ -274,7 +284,9 @@ export default function Id({ params }: Props) {
         variables: {
           input: {
             accountId: selectedBank?.account_id,
-            amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
+            amount: parseFloat(QuoteDetail?.overallPrice)
+              .toFixed(2)
+              ?.toString(),
             // Todo : Harcoded for now - Remove after confirmation with Vipin
             receipientEmail: 'vani@yopmail.com',
             receipientId: TransXQuoteDetailData?.TransxInfo?.id,
@@ -309,16 +321,19 @@ export default function Id({ params }: Props) {
     receiptUrl: string;
   }) => {
     toastId = toast.loading('Payment Initiated');
- 
+
     setTranferLoader(true);
     const UserId = getUserId();
     try {
       const { data } = await createPayment({
         variables: {
           input: {
-            paymentBy:"RFQ",
+            paymentBy: 'RFQ',
             accountId: UserId,
-            amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
+            amount: parseFloat(QuoteDetail?.overallPrice)
+              .toFixed(2)
+              ?.toString(),
+            quoteId: RfqId,
             // Todo : Harcoded for now - Remove after confirmation with Vipin
             receipientEmail: 'vani@yopmail.com',
             receipientId: TransXQuoteDetailData?.TransxInfo?.id,
@@ -337,7 +352,6 @@ export default function Id({ params }: Props) {
         toast.error(data?.createPayment?.message);
         toast.dismiss(toastId);
         setTranferLoader(false);
-      
       }
     } catch (err: any) {
       console.log(err.message);
@@ -361,6 +375,10 @@ export default function Id({ params }: Props) {
         variables: {
           input: { quoteId: RfqId, rfqId: QuoteId, paymentId: paymentId },
         },
+      });
+      trackMixpanelEvent(BUYER_RFQGOX_ONGOING_QUOTE_ACCEPTED, {
+        quoteId: QuoteDetail?.id,
+        status: data?.acceptTransxRFQ?.success,
       });
       if (data?.acceptTransxRFQ?.success) {
         toast.success(data?.acceptTransxRFQ?.message);
@@ -467,7 +485,16 @@ export default function Id({ params }: Props) {
               <button
                 className="btn-relative me-2 bg-accept mt-1"
                 onClick={() => {
-                  setAcceptOpen(true);
+                  if (!Rfq_Ppd_Quote_Detail?.isBankAdded) {
+                    setShoBankConfimation(true);
+                    return;
+                  } else {
+                    setAcceptOpen(true);
+                    trackMixpanelEvent(BUYER_RFQ_GOX_ONGOING_QUOTEACCEPT, {
+                      quoteId: QuoteDetail?.id,
+                      rfqType: 'open',
+                    });
+                  }
                 }}
                 disabled={transferLoader}
               >
@@ -475,7 +502,13 @@ export default function Id({ params }: Props) {
               </button>
               <button
                 className="btn-relative me-2 bg-reject mt-1"
-                onClick={() => setOpen(true)}
+                onClick={() => {
+                  setOpen(true);
+                  trackMixpanelEvent(BUYER_RFQ_GOX_ONGOING_QUOTEREJECT, {
+                    quoteId: QuoteDetail?.id,
+                    rfqType: 'open',
+                  });
+                }}
                 disabled={transferLoader}
               >
                 Reject
@@ -483,7 +516,13 @@ export default function Id({ params }: Props) {
               {QuoteDetail?.furtherNegotiationPossible && (
                 <button
                   className="btn-relative me-2 mt-1"
-                  onClick={() => setRequestOpen(true)}
+                  onClick={() => {
+                    setRequestOpen(true);
+                    trackMixpanelEvent(BUYER_RFQ_GOX_ONGOING_CHANGE_REQUEST, {
+                      quoteId: QuoteDetail?.id,
+                      rfqType: 'open',
+                    });
+                  }}
                   disabled={transferLoader}
                 >
                   Change Request
@@ -492,7 +531,13 @@ export default function Id({ params }: Props) {
 
               <button
                 className="btn-relative mt-1 cursor-pointer"
-                onClick={() => MarkQuoteUnread(RfqId)}
+                onClick={() => {
+                  MarkQuoteUnread(RfqId);
+                  trackMixpanelEvent(BUYER_RFQ_GOX_ONGOING_MARKUNREAD, {
+                    quoteId: QuoteDetail?.id,
+                    rfqType: 'open',
+                  });
+                }}
               >
                 Mark Unread
               </button>
@@ -522,7 +567,7 @@ export default function Id({ params }: Props) {
                           <p className="tit-8">RFQ ID</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7"># {QuoteId || 'N/A'}</p>
+                          <p className="tit-7">{QuoteId || 'N/A'}</p>
                         </div>
                       </div>
                     </div>
@@ -532,7 +577,7 @@ export default function Id({ params }: Props) {
                           <p className="tit-8">Quote ID</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7"># {RfqId || 'N/A'}</p>
+                          <p className="tit-7">{RfqId || 'N/A'}</p>
                         </div>
                       </div>
                     </div>
@@ -1041,7 +1086,7 @@ export default function Id({ params }: Props) {
                                   htmlFor="name"
                                 >
                                   <span className="form-label-custom ms-2">
-                                    # of Boxes
+                                    Number of Boxes
                                   </span>
                                   {/* <span className="form-label-required">*</span> */}
                                 </label>
@@ -1303,7 +1348,7 @@ export default function Id({ params }: Props) {
                                             htmlFor="boxes"
                                             className="py-2"
                                           >
-                                            # No. of Boxes
+                                            Number of Boxes
                                           </label>
                                           <input
                                             type="number"
@@ -1396,12 +1441,16 @@ export default function Id({ params }: Props) {
           )}
           {optionMethod && (
             <PayxConfirmationModal
-              title="Payment Options"
-              subtitle="Choose Your Payment Options"
-              btnName1="Plaid"
-              btnName2="PayX"
-              btnName3="Cancel"
-                 btnName4="Direct Transfer"
+              // title="Payment Options"
+              // subtitle="Choose Your Payment Options"
+              // btnName1="Plaid"
+              // btnName2="PayX"
+              // btnName3="Cancel"
+              // btnName4="Direct Transfer"
+              ordertype="rfq"
+              setamount={setamount}
+              orderAmount={parseFloat(QuoteDetail?.overallPrice).toFixed(2)}
+              integrityTracker={false}
               onClose={() => {
                 setOptionMethod(false);
                 setAcceptOpen(false);
@@ -1430,7 +1479,7 @@ export default function Id({ params }: Props) {
               }}
             />
           )}
-            {DirectOpen && (
+          {DirectOpen && (
             <DirectBankModal
               onClose={() => {
                 setDirectOpen(false);
@@ -1440,6 +1489,11 @@ export default function Id({ params }: Props) {
               onSubmit={makeDirectTransferApiCall}
             />
           )}
+            {showBankConfirmation && (
+                <BankConfirmationModal
+                  onClose={() => setShoBankConfimation(false)}
+                />
+              )}
           {bankListOpen && (
             <BankListModal
               banks={bankList}
@@ -1457,7 +1511,7 @@ export default function Id({ params }: Props) {
                 makeTransferApiCall();
                 setPAyxOpen(false);
                 setOptionMethod(false);
-                setDirectOpen(false)
+                setDirectOpen(false);
               }}
               selectedBank={selectedBank}
               setSelectedBank={setSelectedBank}

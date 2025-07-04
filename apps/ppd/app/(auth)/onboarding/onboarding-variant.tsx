@@ -19,6 +19,9 @@ import PersonalInfo from '../../app/onboarding/personal_info';
 import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
 import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
 import { handleRequestKyc } from 'apps/ppd/utils';
+import { PPD_AUTH_ONBOARDING } from 'apps/ppd/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import Cookies from 'js-cookie';
 // import { containsComponentDeclaration } from '@nx/react/src/generators/stories/stories';
 
 export default function RegisterControl() {
@@ -314,13 +317,16 @@ export default function RegisterControl() {
           input: body,
         },
       });
-
+      trackMixpanelEvent(PPD_AUTH_ONBOARDING, {
+        status: data?.ppdOnboarding?.success,
+      });
       if (!data?.ppdOnboarding?.success)
         toast.error(data?.ppdOnboarding?.message);
       else {
         toast.success(data?.ppdOnboarding?.message);
+        Cookies.set('onboardedStatus',"true");
         window.localStorage.setItem('onboardedStatus', 'true');
-        handleRequestKyc(RequestKYC);
+        // handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
       }
       setLoading(false);

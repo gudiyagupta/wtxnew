@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatmesssageDate } from 'apps/buyer/utils/functions';
 
 interface ChatUser {
   id: string;
@@ -46,18 +47,16 @@ const ChatSidebar: React.FC<ChatListProps> = ({
   return (
     <ul className="custom-list-group">
       {mainChatList.map((user, index) => {
-        console.log(user, 'user');
-
         const { id, receiverUser, lastMessage, muted, unreadCount } = user;
         const { image, fullName } = receiverUser || {};
         const { createdAt, content, sender } = lastMessage || {};
         const lastMessageText = content?.text
-          ? content.text.length > 50
-            ? content.text.slice(0, 50) + '...'
-            : content.text
+          ? content?.text?.length > 20
+            ? content?.text?.slice(0, 20) + '...'
+            : content?.text
           : '';
-        const formattedTime = createdAt
-          ? formatDate(createdAt, 'D-MMM-YY, HH:mm')
+        const formattedTime: string = createdAt
+          ? formatmesssageDate(createdAt)
           : '';
         const isSelected = id === selectedUser?.id;
         const isHovered = id === hoveredUser?.id;
@@ -72,7 +71,7 @@ const ChatSidebar: React.FC<ChatListProps> = ({
         return (
           <li
             key={id}
-            className={`list-group-item d-flex align-items-center ${
+            className={`list-group-item d-flex align-items-center cursor-pointer justify-content-between ${
               isSelected ? 'active selected-user' : ''
             } ${isHovered ? 'selected-user' : ''}`}
             onMouseEnter={() => setHoveredUser(user)}

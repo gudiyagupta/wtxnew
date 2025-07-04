@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 'use client';
 
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -16,6 +16,7 @@ import { Formik } from 'formik';
 import backButton from '../../../../assets/Chevron-left.png';
 import trash from '../../../../assets/trash.png';
 import {
+  GET_ONGOING_ACCEPRED_QUOTE_DETAIL,
   GET_ONGOING_RFQ_LIST,
   RFQ_BY_QUOTE_ID,
 } from '../../../../graphql/queries/rfq';
@@ -26,8 +27,12 @@ import {
   ONGOING_RFQ_UPDATE,
 } from '../../../../graphql/mutation/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
-import { formatDate } from 'apps/seller/utils/functions';
+import { formatDate, getFileType } from 'apps/seller/utils/functions';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_ONGOING_RFQ_QUOTE_UPDATE } from 'apps/seller/constants';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
+import { RecommendedDimensions } from 'apps/seller/components';
 // import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
@@ -50,6 +55,9 @@ interface RfqProps {
   subCategoryName: string;
   updatedAt: string;
   productUnitPrice: number;
+  isSampleOrder?: boolean;
+  sampleDescription?: string;
+  customizationDetails?: any;
 }
 
 interface Dimension {
@@ -129,7 +137,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     BoxesPerPallet: '',
     TrackerPerPallet: '',
     TrackersRequired: '',
-    trackerCost: ''
+    trackerCost: '',
   });
 
   // state to handle is update form
@@ -141,6 +149,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
   const [selectedSubCategoryId, setSelectedSubCategoryId] = useState('');
   const [productList, setProductList] = useState<any>();
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const searchParams = useSearchParams();
+  const rfqType = searchParams.get('type');
 
   // get product list
   const { data, refetch: refetchGetProduct } = useQuery(GET_PRODUCTS, {
@@ -166,7 +176,20 @@ const OngoingRfqSumbitQuote = (props: any) => {
     context: { clientName: 'plaid' }, // Set the endpoint context
     fetchPolicy: 'network-only',
   });
+  const {
+    data: productInfo,
+    loading: getRfqLoading,
+    refetch: refetchRfqByQuote,
+  } = useQuery(GET_ONGOING_ACCEPRED_QUOTE_DETAIL, {
+    variables: {
+      rfqId: id,
+      status: rfqType === 'InvitedRFQ' ? 'INVITE' : 'OPEN',
+    },
+    skip: !id,
+    fetchPolicy: 'network-only',
+  });
 
+  const matchedItem = productInfo?.getProductByQuoteID?.data;
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
@@ -253,16 +276,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   const router = useRouter();
 
-  const { data: OnGoingRfqList, refetch: refetchOngoingList } = useQuery(
-    GET_ONGOING_RFQ_LIST,
-    {
-      variables: {
-        sellerId: currentSeller,
-      },
-      skip: !currentSeller,
-    }
-  );
-
   // api call - get total cost
   useEffect(() => {
     setTrackerDetailsError('');
@@ -313,28 +326,25 @@ const OngoingRfqSumbitQuote = (props: any) => {
   }, []);
 
   useEffect(() => {
-    if (OnGoingRfqList) {
-      fetchDetails();
+    if (matchedItem) {
+      fetchDetails(matchedItem);
     }
-  }, [OnGoingRfqList]);
+  }, [matchedItem]);
 
   // function to set rfqDetails from ongoing list
-  const fetchDetails = () => {
+  const fetchDetails = (matchedItem: any) => {
     try {
       setShowSpinner(true);
-      const res = OnGoingRfqList?.getOngoingDiscussionRFQList?.data;
-      if (res) {
-        const matchedItem = res.find((item: any) => item.id === id);
-        setRfqStatus(matchedItem?.status);
-        setRfqDetails(matchedItem);
-        setBusinessDetails(matchedItem?.buyerData);
-        setBusinessAddress(matchedItem?.buyerData?.address[0]);
-        setShowSpinner(false);
-        setFormData({
-          ...formData,
-          product: matchedItem?.productId,
-        });
-      }
+
+      setRfqStatus(matchedItem?.status);
+      setRfqDetails(matchedItem);
+      setBusinessDetails(matchedItem?.buyerData);
+      setBusinessAddress(matchedItem?.buyerData?.address[0]);
+      setShowSpinner(false);
+      setFormData({
+        ...formData,
+        product: matchedItem?.productId,
+      });
     } catch (error) {
       console.log(error);
       setShowSpinner(false);
@@ -477,6 +487,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
             sellerId: currentSeller,
           },
         });
+
+        // track mixpanel event
+        trackMixpanelEvent(TRACK_ONGOING_RFQ_QUOTE_UPDATE, {
+          success: data?.insertOpenRFQQuote?.success,
+        });
+
         if (data?.insertOngoingDiscussionRFQDetailsById?.success === false) {
           toast.error(data?.insertOngoingDiscussionRFQDetailsById?.message);
         } else {
@@ -516,22 +532,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
   };
 
   // api - get RFQ by quote ID
-  const {
-    data: productInfo,
-    loading: getRfqLoading,
-    refetch: refetchRfqByQuote,
-  } = useQuery(RFQ_BY_QUOTE_ID, {
-    variables: {
-      rfqId: id,
-      status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
-    },
-    skip: !id || !rfqStatus,
-  });
 
   // set form data once we get productInfo
   useEffect(() => {
     if (productInfo) {
-      fetchProductInfo();
+      fetchProductInfo(productInfo);
     }
   }, [productInfo]);
 
@@ -559,7 +564,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
   }, [productInfo, data?.getProductsBySellerId?.data]);
 
-  const fetchProductInfo = () => {
+  const fetchProductInfo = (productInfo: any) => {
     setShowSpinner(true);
     try {
       const res = productInfo?.getProductByQuoteID?.data;
@@ -626,7 +631,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
     // if click 'Cancel' - refetch data
     if (isUpdating === true) {
-      refetchOngoingList();
+      // refetchOngoingList();
       refetchGetProduct();
       refetchRfqByQuote();
     }
@@ -684,7 +689,17 @@ const OngoingRfqSumbitQuote = (props: any) => {
                   </div>
                   <div className="row mb-3">
                     <div className="mt-2">
-                      <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
+                      <div className="d-flex justify-content-between align-items-baseline mb-2 mt-4">
+                        <h3>RFQ/Product Details</h3>
+                        {rfqDetails?.isSampleOrder && (
+                          <button
+                            className="bg-light-info border-0 mx-4 order_sample_tag text-black"
+                            disabled
+                          >
+                            Sample Product
+                          </button>
+                        )}
+                      </div>
 
                       <div className="row">
                         <div className="col-12 col-md-6 col-lg-5">
@@ -693,10 +708,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               <p className="tit-8"> RFQ ID</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">#{rfqDetails?.id}</p>
+                              <p className="tit-2-a">{id}</p>
                             </div>
                           </div>
-                          
+
                           <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8"> Quotation ID</p>
@@ -704,7 +719,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
                                 {rfqDetails?.quoteId
-                                  ? `#${rfqDetails?.quoteId}`
+                                  ? `${rfqDetails?.quoteId}`
                                   : 'N/A'}
                               </p>
                             </div>
@@ -722,7 +737,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               </p>
                             </div>
                           </div>
-                            
+
                           <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Product Name</p>
@@ -744,8 +759,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 </div>
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
-                                    {formData?.category
-                                      ? formData?.category
+                                    {rfqDetails?.categoryName
+                                      ? rfqDetails?.categoryName
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -756,8 +771,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 </div>
                                 <div className="col-md-6 col-6">
                                   <p className="tit-1">
-                                    {formData?.subCategory
-                                      ? formData?.subCategory
+                                    {rfqDetails?.subCategoryName
+                                      ? rfqDetails?.subCategoryName
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -866,8 +881,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 </div>
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
-                                    {formData?.hsnCode
-                                      ? formData?.hsnCode
+                                    {rfqDetails?.HSNCode
+                                      ? rfqDetails?.HSNCode
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -893,20 +908,76 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         </div>
                       </div>
 
-                      {rfqDetails?.additionalNotes ? (
+                      {rfqDetails?.sampleDescription ||
+                      rfqDetails?.additionalNotes ? (
                         <div className="row">
                           <h5 className="mb-2 mt-4">
-                            Additional Notes by Buyer
+                            {rfqDetails?.isSampleOrder
+                              ? 'Customization Details'
+                              : 'Additional Notes by Buyer'}
                           </h5>
                           <div className="col-md-12">
-                            <p className="tit-2-a">
-                              {rfqDetails?.additionalNotes}
+                            <p className="">
+                              {rfqDetails?.isSampleOrder
+                                ? rfqDetails?.sampleDescription
+                                : rfqDetails?.additionalNotes}
                             </p>
                           </div>
                         </div>
                       ) : (
                         ''
                       )}
+                      {/* attached */}
+                      {rfqDetails?.isSampleOrder &&
+                        rfqDetails?.customizationDetails?.length > 0 && (
+                          <div className="mb-3 ">
+                            <label className="" htmlFor="name">
+                              <span className="tit-1">
+                                <b>Attached</b>
+                              </span>
+                            </label>
+                            <div className="d-flex gap-2 overflow-auto">
+                              {rfqDetails?.customizationDetails?.map(
+                                (item: any, index: any) => {
+                                  const fileType = getFileType(item?.url);
+                                  let fileIcon = '';
+
+                                  // Assign appropriate icons based on file type
+                                  if (fileType === 'image') {
+                                    fileIcon = item.url;
+                                  } else if (fileType === 'pdf') {
+                                    fileIcon =
+                                      'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png';
+                                  } else if (fileType === 'doc') {
+                                    fileIcon =
+                                      'https://cdn-icons-png.flaticon.com/512/3997/3997559.png';
+                                  }
+                                  return (
+                                    <>
+                                      <a
+                                        key={index}
+                                        href={item.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                      >
+                                        <img
+                                          src={fileIcon}
+                                          alt={
+                                            fileType === 'image'
+                                              ? 'attached-image'
+                                              : fileType.toUpperCase()
+                                          }
+                                          height={100}
+                                          width={100}
+                                        />
+                                      </a>
+                                    </>
+                                  );
+                                }
+                              )}
+                            </div>
+                          </div>
+                        )}
 
                       {/* detail Requirements - open RFQ */}
                       {rfqDetails?.detailRequirements ? (
@@ -1413,6 +1484,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                   <div className="">
                                     <h5 className="mt-5">
                                       Package dimension/weight
+                                      <span className="text-danger">*</span>
+                                      <Tooltip>
+                                        <RecommendedDimensions />
+                                      </Tooltip>
                                     </h5>
                                     {packages?.map((packageItem, index) => (
                                       <>

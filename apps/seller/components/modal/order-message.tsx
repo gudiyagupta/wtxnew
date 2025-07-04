@@ -110,7 +110,7 @@ const OrderMessageModal = (props: any) => {
                                 }`}
                             >
                               {' '}
-                              {item.id ? `#${item.id}` : 'N/A'}
+                              {item.id ? `${item.id}` : 'N/A'}
                             </span>
                           </p>
                           <p className="tit-3 mb-0">

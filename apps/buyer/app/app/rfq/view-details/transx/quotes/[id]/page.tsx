@@ -8,10 +8,12 @@ import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
 import { TableHeader } from '../../../../../../../components/table-header/TableHeader';
 import ViewDetailsCard from '../../../../../../../components/cards/rfq-card';
-import { formatDecimalPrice } from '../../../../accepted-action-needed';
 import RFQFilterComponent from '../../../../RFQFilterComponent';
 // API
 import { GET_ONGOING_OPEN_RFQ_QUOTE } from '../../../../../../../graphql/queries';
+import { BUYER_RFQGOX_ONGOINGVIEWQUOTE } from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string };
@@ -61,7 +63,7 @@ export default function Id({ params }: Props) {
               image: item?.productImage,
               productId: item?.productId,
               title: 'Quote ID: ',
-              title_value: `# ${item?.id}` || 'N/A',
+              title_value: `${item?.id}` || 'N/A',
               items: [
                 {
                   key: 'Sent By: ',
@@ -128,6 +130,9 @@ export default function Id({ params }: Props) {
                   name: 'View Quote',
                   handler: () => {
                     window.location.href = `/app/rfq/view-details/transx/transquote/${RfqId}/${item?.id}`;
+                     trackMixpanelEvent(BUYER_RFQGOX_ONGOINGVIEWQUOTE,{
+                                          quoteid:item?.id
+                                        })
                   },
                 },
               ],
@@ -154,7 +159,7 @@ export default function Id({ params }: Props) {
               image: item?.productImage,
               productId: item?.productId,
               title: 'Quote ID: ',
-              title_value: `# ${item?.id}` || 'N/A',
+              title_value: ` ${item?.id}` || 'N/A',
               items: [
                 {
                   key: 'Sent By: ',
@@ -309,6 +314,7 @@ export default function Id({ params }: Props) {
                     data={item}
                     type="open"
                     key={item}
+                    tabtype="Gox"
                     onView={() => {
                       window.location.href = '/app/rfq-details/open-rfq';
                     }}

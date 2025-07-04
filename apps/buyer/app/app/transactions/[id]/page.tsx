@@ -8,6 +8,7 @@ import moment from 'moment';
 import { useRouter } from 'next/navigation';
 import parse from 'html-react-parser';
 import { GET_BANK_ACCOUNT_DETAIL } from 'apps/buyer/graphql/mutation/payx';
+import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
 
 type Props = {
   params: { id: string };
@@ -137,7 +138,15 @@ export default function Id({ params }: Props) {
                     <div className="col-sm-4">
                       <strong>Amount:</strong>
                     </div>
-                    <div className="col-sm-8">${transactionDetail?.amount}</div>
+                    <PriceBreakDownCard orderType="primary"
+                       type="transaction"
+                      IntegrityTracker={transactionDetail?.integrityTracker}
+                      TrackerFee={transactionDetail?.trackerFee}
+                      platformFee={transactionDetail?.fees}
+                      trackerCost={transactionDetail?.trackerData?.trackerCost}
+                      total={transactionDetail?.amount}
+                      orderAmoount={transactionDetail?.subTotal} />
+                    {/* <div className="col-sm-8">${transactionDetail?.amount}</div> */}
                   </div>
 
                   <div className="row mb-2">
@@ -201,7 +210,17 @@ export default function Id({ params }: Props) {
                         transactionDetail?.payOutData?.payoutDate
                       )?.format('lll')}
                     </p>
-                    <p>Transaction Amount : $ {transactionDetail?.amount}</p>
+                    <PriceBreakDownCard
+                      orderType="primary"
+                      type="transaction"
+                      IntegrityTracker={transactionDetail?.integrityTracker}
+                      TrackerFee={transactionDetail?.trackerFee}
+                      platformFee={transactionDetail?.fees}
+                      trackerCost={transactionDetail?.trackerData?.trackerCost}
+                      total={transactionDetail?.amount}
+                      orderAmoount={transactionDetail?.subTotal}
+                    />
+                    {/* <p>Transaction Amount : $ {transactionDetail?.amount}</p> */}
                   </div>
                   <div className="col-md-6 bank-detail">
                     <p>

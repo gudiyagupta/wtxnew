@@ -1,13 +1,20 @@
 import { signOut } from 'firebase/auth';
 import moment from 'moment';
 import { auth } from '../firebase';
-import { FEDEX_TRACKING_URL } from '../constants/env';
+import {
+  ELASTIC_SEARCH_URL,
+  ELASTIC_USER_NAME,
+  ELASTIC_USER_PASSWORD,
+  FEDEX_TRACKING_URL,
+} from '../constants/env';
 import toast from 'react-hot-toast';
 import * as crypto from 'crypto';
 import Cookies from 'js-cookie';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import axios from 'axios'; // Import Axios
+import parse from 'html-react-parser';
+import DOMPurify from 'dompurify';
 import {
   SET_AI_HISTORY_DATA,
   SET_AI_LOCAL_DATA,
@@ -125,15 +132,14 @@ export const formatPackageDimensions = (packageObj: any) => {
 };
 
 export const TransxStatusType = (status: string): string => {
-  if (status === "Transx_Main") {
-    return "GoX_Main";
-  } else if (status === "Transx_Delivery") {
-    return "GoX_Delivery";
-  } else if (status === "Transx_Pickup") {
-    return "GoX_Pickup"; // Handle other cases if needed
-  }
-  else {
-    return "GoX"
+  if (status === 'Transx_Main') {
+    return 'GoX_Main';
+  } else if (status === 'Transx_Delivery') {
+    return 'GoX_Delivery';
+  } else if (status === 'Transx_Pickup') {
+    return 'GoX_Pickup'; // Handle other cases if needed
+  } else {
+    return 'GoX';
   }
 };
 
@@ -161,7 +167,7 @@ export const handleRequestKyc = async (kycHandler: any) => {
   try {
     const { data } = await kycHandler();
     if (data?.requestKYC?.success) {
-      window.open(data?.requestKYC?.data?.kyc?.verification_url, '_blank');
+      window.open(data?.requestKYC?.data?.kyc?.verification_url, '_self');
     } else {
       toast.error(data?.requestKYC?.message);
     }
@@ -337,12 +343,15 @@ export const GetAiHistory = async (dispatch?: any) => {
         },
       }
     );
-    const groupedBySession = response.data?.items?.reduce((acc: any, msg: any) => {
-      const session = msg.sessionId;
-      if (!acc[session]) acc[session] = [];
-      acc[session].push(msg);
-      return acc;
-    }, {});
+    const groupedBySession = response.data?.items?.reduce(
+      (acc: any, msg: any) => {
+        const session = msg.sessionId;
+        if (!acc[session]) acc[session] = [];
+        acc[session].push(msg);
+        return acc;
+      },
+      {}
+    );
 
     const mappedData = Object.entries(groupedBySession)?.flatMap(
       ([sessionId, messages]: any) => {
@@ -352,21 +361,24 @@ export const GetAiHistory = async (dispatch?: any) => {
           const matchedResponse = messages.find(
             (m: any) => m.promptId === userMsg.id && m.source
           );
-          let response:any = '';
+          let response: any = '';
           if (matchedResponse?.source === 'gpt') {
             response = matchedResponse.message;
-          }
-          else if ((matchedResponse?.intent ==="ppd"||matchedResponse?.intent ==="price-comparison") && matchedResponse?.source === "dynamodb" ) {
+          } else if (
+            (matchedResponse?.intent === 'ppd' ||
+              matchedResponse?.intent === 'price-comparison') &&
+            matchedResponse?.source === 'dynamodb'
+          ) {
             const parsed = JSON.parse(matchedResponse.message);
-            console.log("parsed",parsed)
+            console.log('parsed', parsed);
             response = parsed.response;
-          }
-          
-          else if (matchedResponse?.intent === 'Gox' && matchedResponse?.source === "dynamodb") {
+          } else if (
+            matchedResponse?.intent === 'Gox' &&
+            matchedResponse?.source === 'dynamodb'
+          ) {
             const parsed = JSON.parse(matchedResponse.message);
-            response = parsed.results;
-          }
-           else if (matchedResponse?.source === 'elasticsearch') {
+            response = parsed.response;
+          } else if (matchedResponse?.source === 'elasticsearch') {
             try {
               const parsed = JSON.parse(matchedResponse.message);
               response = parsed.hits?.hits ?? [];
@@ -375,18 +387,18 @@ export const GetAiHistory = async (dispatch?: any) => {
               response = matchedResponse.message;
             }
           }
-    
+
           return {
             query: userMsg.message,
-            response:response,
+            response: response,
             source: matchedResponse?.source ?? null,
             SessionId: sessionId,
-            intent: matchedResponse?.intent
+            intent: matchedResponse?.intent,
           };
         });
       }
     );
-    
+
     dispatch({
       type: SET_AI_LOCAL_DATA,
       payload: mappedData,
@@ -417,7 +429,7 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
     if (response?.data?.sessionId && !SessionId) {
       sessionStorage.setItem('SessionId', response.data.sessionId);
     }
-    console.log("response",response?.data)
+    console.log('response', response?.data);
     const data = {
       query:
         response?.data?.source === 'elasticsearch'
@@ -426,19 +438,20 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
       response:
         response?.data?.source === 'elasticsearch'
           ? response?.data?.hits?.hits
-          : (response?.data?.intent === "Gox" && response?.data?.source==="dynamodb")?
-          response?.data?.results
+          : response?.data?.intent === 'Gox' &&
+            response?.data?.source === 'dynamodb'
+          ? response?.data?.response
           : response.data?.response,
       source: response?.data?.source,
       SessionId: response?.data?.sessionId,
-      intent: response?.data?.intent
+      intent: response?.data?.intent,
     };
     console.log('data', data);
     if (authToken) {
       dispatch({
         type: SET_AI_LOCAL_DATA,
         payload: data,
-        source:"AiQueries"
+        source: 'AiQueries',
       });
     } else {
       const existingData = sessionStorage.getItem('LocalAiData');
@@ -449,5 +462,80 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
     return response.data;
   } catch (error) {
     console.error('Error fetching products ', error);
+  }
+};
+
+export const formatDecimalPrice = (price: any) => {
+  if (!price) return 'N/A';
+  // Check if the number is an integer
+  if (Number?.isInteger(price)) {
+    return `$ ${price}`;
+  } else {
+    // Format the number to 2 decimal places
+    return `$ ${price?.toFixed(2)}`;
+  }
+};
+
+export const parseHtmlString = (content: string) => {
+  if (!content) return 'N/A';
+  const sanitized = DOMPurify.sanitize(content);
+  return parse(sanitized);
+};
+
+// format message date
+export const formatmesssageDate = (dateValue: any): string => {
+  if (!dateValue) return 'N/A';
+
+  const messageDate = moment(dateValue);
+  const now = moment();
+
+  if (messageDate.isSame(now, 'day')) {
+    return `Today - ${messageDate.format('HH:mm')}`;
+  }
+
+  if (messageDate.isSame(moment().subtract(1, 'day'), 'day')) {
+    return 'Yesterday';
+  }
+
+  const next5Days = [];
+  for (let i = 1; i <= 5; i++) {
+    next5Days.push(moment().add(i, 'day').format('YYYY-MM-DD'));
+  }
+
+  if (next5Days.includes(messageDate.format('YYYY-MM-DD'))) {
+    return messageDate.format('dddd');
+  }
+
+  return messageDate.format('MM/DD/YYYY');
+};
+
+// Function to make elastic search request
+export const elasticSearchRequest = async (body: any) => {
+  const elasticToken = Buffer.from(
+    `${ELASTIC_USER_NAME}:${ELASTIC_USER_PASSWORD}`,
+    'utf8'
+  ).toString('base64');
+
+  const elasticConfig = {
+    headers: {
+      Authorization: `Basic ${elasticToken}`,
+      'Content-Type': 'application/json',
+    },
+  };
+
+  const response = await axios.post(
+    `${ELASTIC_SEARCH_URL}/products/_search`,
+    body,
+    elasticConfig
+  );
+  return response.data;
+};
+export const clearAllCookies = () => {
+  const cookies = document.cookie.split(';');
+
+  for (const cookie of cookies) {
+    const eqPos = cookie.indexOf('=');
+    const name = eqPos > -1 ? cookie.slice(0, eqPos) : cookie;
+    document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
   }
 };

@@ -8,10 +8,12 @@ import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
 import { TableHeader } from '../../../../../../../components/table-header/TableHeader';
 import ViewDetailsCard from '../../../../../../../components/cards/rfq-card';
-import { formatDecimalPrice } from '../../../../accepted-action-needed';
 import RFQFilterComponent from '../../../../RFQFilterComponent';
 // api
 import { GET_ONGOING_OPEN_RFQ_QUOTE } from '../../../../../../../graphql/queries';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_RFQSELLER_ONGOINGVIEWQUOTE } from 'apps/buyer/constants/mix_panel_constant';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string };
@@ -60,7 +62,7 @@ export default function Id({ params }: Props) {
               image: item?.productImage,
               productId: item?.productId,
               title: 'Quote ID: ',
-              title_value: `# ${item?.id}` || 'N/A',
+              title_value: ` ${item?.id}` || 'N/A',
               items: [
                 {
                   key: 'Sent By: ',
@@ -83,7 +85,7 @@ export default function Id({ params }: Props) {
                 },
                 {
                   key: 'Product Rating: ',
-                  value: item?.productRating || 0,
+                  value: item?.averageRating || 0,
                   index: 2,
                 },
                 {
@@ -91,6 +93,16 @@ export default function Id({ params }: Props) {
                   value: formatDecimalPrice(item?.overallPrice) || 'N/A',
                   index: 2,
                 },
+              ],
+              labels: [
+                ...(item?.isSampleOrder
+                  ? [
+                      {
+                        name: 'Sample Product',
+                        type: 'basic',
+                      },
+                    ]
+                  : []),
               ],
               actions: [
                 {
@@ -120,6 +132,9 @@ export default function Id({ params }: Props) {
                   name: 'View Quote',
                   handler: () => {
                     window.location.href = `/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`;
+                     trackMixpanelEvent(BUYER_RFQSELLER_ONGOINGVIEWQUOTE,{
+                      quoteId:item?.id
+                    })
                   },
                 },
               ],
@@ -146,7 +161,7 @@ export default function Id({ params }: Props) {
               image: item?.productImage,
               productId: item?.productId,
               title: 'Quote ID: ',
-              title_value: `# ${item?.id}` || 'N/A',
+              title_value: ` ${item?.id}` || 'N/A',
               items: [
                 {
                   key: 'Sent By: ',
@@ -178,6 +193,16 @@ export default function Id({ params }: Props) {
                   index: 2,
                 },
               ],
+              labels: [
+                ...(item?.isSampleOrder
+                  ? [
+                      {
+                        name: 'Sample Product',
+                        type: 'basic',
+                      },
+                    ]
+                  : []),
+              ],
               actions: [
                 {
                   type: 'outlined',
@@ -206,6 +231,9 @@ export default function Id({ params }: Props) {
                   name: 'View Quote',
                   handler: () => {
                     window.location.href = `/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`;
+                    trackMixpanelEvent(BUYER_RFQSELLER_ONGOINGVIEWQUOTE,{
+                      quoteId:item?.id
+                    })
                   },
                 },
               ],

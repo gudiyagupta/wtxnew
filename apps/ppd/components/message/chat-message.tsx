@@ -3,6 +3,9 @@ import moment from 'moment';
 import DatePicker from 'react-datepicker';
 import toast from 'react-hot-toast';
 import { findCommonDates } from 'apps/ppd/utils/functions';
+import { Spinner } from '@wtx/shared/ui';
+import { formatDate } from 'apps/ppd/utils';
+import { DOC_ICON, PDF_ICON } from 'apps/ppd/assets';
 
 interface ChatComponentProps {
   media: any[];
@@ -19,6 +22,7 @@ interface ChatComponentProps {
   rfqdata: any;
   searchMessageList: any;
   router: any;
+  messageLoading: boolean;
 }
 
 const ChatComponent: React.FC<ChatComponentProps> = ({
@@ -36,6 +40,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   searchMessageList,
   rfqdata,
   router,
+  messageLoading,
 }) => {
   console.log('messagelist', messageList);
   const getMessageClass = () => {
@@ -71,11 +76,9 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
     commonMessages[date] = messagesByDate[date];
   });
   const handleRFqRedirection = (item: any) => {
-    console.log('item', item);
     const QuoteIdData = rfqdata?.mentionRFQ?.items?.filter(
       (fd: any) => fd?.id === item?.id
     );
-    console.log('QuoteIdData', QuoteIdData);
     if (item?.type === 'Open' || item?.type === 'Invited') {
       if (QuoteIdData?.length !== 0)
         router.push(
@@ -90,178 +93,178 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   };
   return (
     <div className={`${getMessageClass()} pb-2`} ref={chatContainerRef}>
-      <div className="mt-0">
-        <div className="pt-2 ms-1 chat-container">
-          {searchMessage?.length > 0 && (
-            <div className="d-flex" style={{ marginTop: '0px !important' }}>
-              {customSelected && (
-                <div className="p-0 add-vehicle w-20 ms-2">
-                  <label className="w-100">
-                    <DatePicker
-                      showIcon
-                      value={startDate ? moment(startDate)?.format('l') : ''}
-                      placeholderText="From"
-                      autoComplete="off"
-                      name="startDate"
-                      onChange={(e: any) => {
-                        if (endDate) {
-                          const currentDateStart = normalizeDate(new Date(e));
-                          const currentDateEnd = normalizeDate(
-                            new Date(endDate)
-                          );
-
-                          if (currentDateStart < currentDateEnd) {
-                            toast.error(
-                              'Start date cannot be less than End date'
+      <Spinner show={messageLoading}>
+        <div className="mt-0">
+          <div className="pt-2 ms-1 chat-container">
+            {searchMessage?.length > 0 && (
+              <div className="d-flex mt-0">
+                {customSelected && (
+                  <div className="p-0 add-vehicle w-20 ms-2">
+                    <label className="w-100">
+                      <DatePicker
+                        showIcon
+                        value={startDate ? formatDate(startDate, 'l') : ''}
+                        placeholderText="From"
+                        autoComplete="off"
+                        name="startDate"
+                        onChange={(e: any) => {
+                          if (endDate) {
+                            const currentDateStart = normalizeDate(new Date(e));
+                            const currentDateEnd = normalizeDate(
+                              new Date(endDate)
                             );
-                            return;
+
+                            if (currentDateStart < currentDateEnd) {
+                              toast.error(
+                                'Start date cannot be less than End date'
+                              );
+                              return;
+                            }
+
+                            const updatedMessageList = messageList?.filter(
+                              (item: any) =>
+                                normalizeDate(new Date(item?.updatedAt)) <=
+                                  currentDateEnd &&
+                                normalizeDate(new Date(item?.updatedAt)) >=
+                                  currentDateStart
+                            );
+                            setSearchMessageList(updatedMessageList);
                           }
+                          SetStartDate(e);
+                        }}
+                      />
+                    </label>
+                  </div>
+                )}
+              </div>
+            )}
 
-                          const updatedMessageList = messageList?.filter(
-                            (item: any) =>
-                              normalizeDate(new Date(item.updatedAt)) <=
-                                currentDateEnd &&
-                              normalizeDate(new Date(item.updatedAt)) >=
-                                currentDateStart
-                          );
-                          setSearchMessageList(updatedMessageList);
-                        }
-                        SetStartDate(e);
-                      }}
-                    />
-                  </label>
-                </div>
-              )}
-            </div>
-          )}
+            <div
+              className={`${
+                searchMessage?.length ? 'chat-content-height' : 'chat-content'
+              }`}
+            >
+              {commonDates?.length > 0 ? (
+                commonDates?.map((date: any) => (
+                  <div key={date}>
+                    <small className="d-block pt-1 me-1 text-center text-black mt-1">
+                      {formatDate(date, 'DD/MM/YYYY')}
+                    </small>
+                    {commonMessages[date]?.map((message: any) => (
+                      <div
+                        key={message?.id}
+                        className={`chat-container d-flex flex-column ${
+                          message?.sender === 'ppd'
+                            ? 'align-items-end'
+                            : 'align-items-start'
+                        }`}
+                      >
+                        {message?.media?.map((item: any, index: number) => (
+                          <div key={index} className="mx-2 position-relative">
+                            {item?.type === 'image' ? (
+                              <a href={item?.url} target="_blank">
+                                <img
+                                  alt="product_image"
+                                  src={item?.url}
+                                  height={100}
+                                  width={160}
+                                  className="object-fit-contain cursor-pointer"
+                                />
+                              </a>
+                            ) : item?.type === 'video' ? (
+                              <a
+                                href={item?.url}
+                                target="_blank"
+                                className="d-flex gap-2 mb-2"
+                              >
+                                <video
+                                  autoPlay
+                                  muted
+                                  loop
+                                  className="video-message"
+                                >
+                                  <source src={item?.url} type="video/mp4" />
+                                </video>
+                              </a>
+                            ) : (
+                              <a href={item?.url} target="_blank">
+                                <img
+                                  alt="product_image"
+                                  src={
+                                    item?.type?.includes('word')
+                                      ? DOC_ICON
+                                      : PDF_ICON
+                                  }
+                                  height={100}
+                                  width={100}
+                                  className="object-fit-contain cursor-pointer"
+                                />
+                              </a>
+                            )}
+                          </div>
+                        ))}
 
-          <div
-            className={`${
-              searchMessage?.length ? 'chat-content-height' : 'chat-content'
-            }`}
-          >
-            {commonDates?.map((date: any) => (
-              <div key={date}>
-                <small className="d-block pt-1 me-1 text-center text-black mt-1">
-                  {moment(date).format('DD/MM/YYYY')}
-                </small>
-                {commonMessages[date]?.map((message: any) => (
-                  <div
-                    key={message?.id}
-                    className={`chat-container d-flex flex-column ${
-                      message?.sender === 'ppd'
-                        ? 'align-items-end'
-                        : 'align-items-start'
-                    }`}
-                  >
-                    {message?.media?.map((item: any, index: number) => (
-                      <div key={index} className="mx-2 position-relative">
-                        {item?.type === 'image' ? (
-                          <a href={item?.url} target="_blank">
-                            <img
-                              alt="product_image"
-                              src={item?.url}
-                              height={100}
-                              width={160}
-                              style={{
-                                cursor: 'pointer',
-                                objectFit: 'cover',
-                                borderRadius: 7,
-                              }}
-                            />
-                          </a>
-                        ) : item?.type === 'video' ? (
-                          <a
-                            href={item?.url}
-                            target="_blank"
-                            className="d-flex gap-2 mb-2"
-                          >
-                            <video
-                              autoPlay
-                              muted
-                              loop
-                              style={{
-                                width: '160px',
-                                height: '100px',
-                                borderRadius: '10px',
-                              }}
-                            >
-                              <source src={item?.url} type="video/mp4" />
-                            </video>
-                          </a>
-                        ) : (
-                          <a href={item?.url} target="_blank">
-                            <img
-                              alt="product_image"
-                              src={
-                                item?.type.includes('word')
-                                  ? 'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
-                                  : 'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                              }
-                              height={100}
-                              width={100}
-                              style={{
-                                cursor: 'pointer',
-                                objectFit: 'contain',
-                                borderRadius: 7,
-                              }}
-                            />
-                          </a>
+                        <p className="mb-0 text-right">
+                          {(message?.mentionedPOs?.length > 0 ||
+                            message?.mentionedRFQs?.length > 0) && (
+                            <div>
+                              <span className="mb-0 text-primary font-size-10 fw-bold">
+                                Mentions -{' '}
+                              </span>
+                              {message?.mentionedPOs?.map((item: any) => (
+                                <span
+                                  key={item?.id}
+                                  onClick={() => {
+                                    window.location.href = `/app/rfq/view-details/accepted/${
+                                      item?.type === 'Seller'
+                                        ? 'seller'
+                                        : 'ppd/received'
+                                    }/${item?.id}`;
+                                  }}
+                                  className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
+                                >
+                                  @PO_ID_{item?.id}{' '}
+                                </span>
+                              ))}
+                              {message?.mentionedRFQs?.map((item: any) => (
+                                <span
+                                  key={item?.id}
+                                  onClick={() => handleRFqRedirection(item)}
+                                  className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
+                                >
+                                  @RFQ_ID_{item?.id}{' '}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </p>
+
+                        {message?.content?.text && (
+                          <div className="chat-bubble mb-2">
+                            <p className="mb-0 ms-3">
+                              {message?.content?.text}
+                            </p>
+                          </div>
                         )}
+
+                        <small className="d-block pt-0 me-1">
+                          {formatDate(message?.updatedAt, 'h:mm A')}
+                        </small>
                       </div>
                     ))}
-
-                    <p className="mb-0 text-right">
-                      {(message?.mentionedPOs?.length > 0 ||
-                        message?.mentionedRFQs?.length > 0) && (
-                        <div>
-                          <span className="mb-0 text-primary font-size-10 fw-bold">
-                            Mentions -{' '}
-                          </span>
-                          {message?.mentionedPOs?.map((item: any) => (
-                            <span
-                              key={item?.id}
-                              onClick={() => {
-                                window.location.href = `/app/rfq/view-details/accepted/${
-                                  item?.type === 'Seller'
-                                    ? 'seller'
-                                    : 'ppd/received'
-                                }/${item?.id}`;
-                              }}
-                              className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
-                            >
-                              @PO_ID_{item?.id}{' '}
-                            </span>
-                          ))}
-                          {message?.mentionedRFQs?.map((item: any) => (
-                            <span
-                              key={item?.id}
-                              onClick={() => handleRFqRedirection(item)}
-                              className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
-                            >
-                              @RFQ_ID_{item?.id}{' '}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </p>
-
-                    {message?.content?.text && (
-                      <div className="chat-bubble mb-2">
-                        <p className="mb-0 ms-3">{message?.content?.text}</p>
-                      </div>
-                    )}
-
-                    <small className="d-block pt-0 me-1">
-                      {moment(message?.updatedAt).format('h:mm A')}
-                    </small>
                   </div>
-                ))}
-              </div>
-            ))}
+                ))
+              ) : (
+                <>
+                  <span className="d-flex justify-content-center">
+                    No chat found
+                  </span>
+                </>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      </Spinner>
     </div>
   );
 };

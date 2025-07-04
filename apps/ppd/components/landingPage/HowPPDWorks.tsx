@@ -24,7 +24,7 @@ const HowPPDWorks = () => {
 
           {/* Step 1 */}
           <div className="row mb-5 position-relative">
-            <div className="col-md-5 text-end">
+            <div className="col-md-5 align-content-center">
               <h3 className="h4 fw-bold text-primary mb-3">
                 1. Order Placement
               </h3>
@@ -64,7 +64,7 @@ const HowPPDWorks = () => {
 
             <div className="col-md-1 order-md-2"></div>
 
-            <div className="col-md-5 order-1 order-md-3">
+            <div className="col-md-5 order-1 order-md-3 align-content-center">
               <h3 className="h4 fw-bold text-primary mb-3">
                 2. Production Planning
               </h3>
@@ -77,7 +77,7 @@ const HowPPDWorks = () => {
 
           {/* Step 3 */}
           <div className="row mb-5 position-relative">
-            <div className="col-md-5 text-end">
+            <div className="col-md-5 align-content-center">
               <h3 className="h4 fw-bold text-primary mb-3">
                 3. Manufacturing Process
               </h3>
@@ -116,7 +116,7 @@ const HowPPDWorks = () => {
 
             <div className="col-md-1 order-md-2"></div>
 
-            <div className="col-md-5 order-1 order-md-3">
+            <div className="col-md-5 order-1 order-md-3 align-content-center">
               <h3 className="h4 fw-bold text-primary mb-3">
                 4. Logistics & Delivery
               </h3>
@@ -138,7 +138,7 @@ const HowPPDWorks = () => {
                 1. Order Placement
               </h3>
               <img
-                src="https://images.unsplash.com/photo-1558478551-1a378f63328e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80"
+                src={ORDER_PLACEMENT.src}
                 alt="Order placement"
                 className="img-fluid rounded mb-3"
               />
@@ -157,7 +157,7 @@ const HowPPDWorks = () => {
                 2. Production Planning
               </h3>
               <img
-                src="https://images.unsplash.com/photo-1589923188900-85dae523342b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80"
+                src={PRODUCTION.src}
                 alt="Production planning"
                 className="img-fluid rounded mb-3"
               />
@@ -175,7 +175,7 @@ const HowPPDWorks = () => {
                 3. Manufacturing Process
               </h3>
               <img
-                src="https://images.unsplash.com/photo-1564419451681-6870538b3931?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80"
+                src={MANUFACTURING.src}
                 alt="Manufacturing process"
                 className="img-fluid rounded mb-3"
               />
@@ -193,7 +193,7 @@ const HowPPDWorks = () => {
                 4. Logistics & Delivery
               </h3>
               <img
-                src="https://images.unsplash.com/photo-1600880292089-90a7e086ee0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80"
+                src={LOGISTIC.src}
                 alt="Logistics and delivery"
                 className="img-fluid rounded mb-3"
               />

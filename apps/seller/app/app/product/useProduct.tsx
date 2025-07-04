@@ -1,23 +1,47 @@
-import React from 'react';
+'use client';
+import React, { createContext, useContext, useState } from 'react';
 
-const useProduct = () => {
-  const productDetailsRow = (label: string, value: any) => {
-    return (
-      <>
-        <div className="d-flex w-100">
-          <ul className="list-group rounded-0 w-50">
-            <li className="list-group-item list-group-item-secondary border-right-0">
-              {label}
-            </li>
-          </ul>
-          <ul className="list-group rounded-0 w-50">
-            <li className="list-group-item border-left-0 h-100">{value || 'N/A'}</li>
-          </ul>
-        </div>
-      </>
-    );
-  };
-  return { productDetailsRow };
+const ProductContext = createContext<any>(null);
+
+export const ProductProvider = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => {
+  const [validProductsToUpload, setValidProductsToUpload] = useState<any[]>([]);
+  const [parsedProducts, setParsedProducts] = useState<{
+    valid: any[];
+    invalid: any[];
+  }>({ valid: [], invalid: [] });
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [invalidProductsCSVLink, setInvalidProductsCSVLink] = useState<
+    string | null
+  >(null);
+
+  const productDetailsRow = (label: string, value: any) => (
+    <tr>
+      <td className="product_table_title py-2 px-3">{label}</td>
+      <td className="product_table_value py-2 px-3">{value}</td>
+    </tr>
+  );
+
+  return (
+    <ProductContext.Provider
+      value={{
+        productDetailsRow,
+        validProductsToUpload,
+        setValidProductsToUpload,
+        parsedProducts,
+        setParsedProducts,
+        sessionId,
+        setSessionId,
+        invalidProductsCSVLink,
+        setInvalidProductsCSVLink,
+      }}
+    >
+      {children}
+    </ProductContext.Provider>
+  );
 };
 
-export default useProduct;
+export const useProduct = () => useContext(ProductContext);

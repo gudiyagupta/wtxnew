@@ -8,6 +8,8 @@ import toast from 'react-hot-toast';
 import { FORGOT_PASSWORD } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/emailValidation';
 import { useState, useEffect } from 'react';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_FORGOT_PASSWORD } from 'apps/seller/constants';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -34,6 +36,11 @@ export default function RegisterControl() {
       variables: {
         email
       },
+    });
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_FORGOT_PASSWORD, {
+      email: email,
+      success: data?.forgotPassword?.success,
     });
     if (!data?.forgotPassword?.success)
     {

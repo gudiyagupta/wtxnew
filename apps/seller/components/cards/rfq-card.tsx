@@ -61,17 +61,17 @@ const RFQCard = (props: any) => {
               } ${data.title_value === 'none' ? 'd-none' : ''}`}
             >
               {' '}
-              {data?.title_value ? `#${data?.title_value}` : '#xxxxxx'}
+              {data?.title_value ? `${data?.title_value}` : 'xxxxxx'}
             </span>
-            <div className="status-btn">
+            <div className="status-btn d-flex">
               {type === 'on-going-rfq' ? (
                 <>
                   {data?.btn_value === 'Invited' ? (
-                    <button className="btn btn-danger mx-4">
+                    <button className="btn btn-danger mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   ) : (
-                    <button className="btn btn-success mx-4">
+                    <button className="btn btn-success mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   )}
@@ -79,11 +79,11 @@ const RFQCard = (props: any) => {
               ) : type === 'accepted-rfq' ? (
                 <>
                   {data?.btn_value === 'Invited' ? (
-                    <button className="btn btn-danger mx-4">
+                    <button className="btn btn-danger mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   ) : (
-                    <button className="btn btn-success mx-4">
+                    <button className="btn btn-success mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   )}
@@ -98,17 +98,22 @@ const RFQCard = (props: any) => {
                     <button className="btn btn-success mx-4">Open RFQ</button>
                   )} */}
                   {data?.btn_value === 'Invited' ? (
-                    <button className="btn btn-danger mx-4">
+                    <button className="btn btn-danger mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   ) : (
-                    <button className="btn btn-success mx-4">
+                    <button className="btn btn-success mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   )}
                 </>
               ) : (
                 ' '
+              )}
+              {data?.isSampleOrder && (
+                <button className="bg-light-info border-0 btn mx-2 opacity-100 text-black" disabled>
+                  Sample Product
+                </button>
               )}
             </div>
           </div>
@@ -248,7 +253,8 @@ const RFQCard = (props: any) => {
               <button
                 className={`btn-track-order ${
                   data?.trackerData?.isPayed === true ||
-                  data?.trackerData?.trackerOrderStatus === 'Payment_Initiated'
+                  data?.trackerData?.trackerOrderStatus === 'Payment_Initiated'||
+                   data?.trackerData?.trackerOrderStatus === 'Payment_initiated'
                     ? 'btn_green'
                     : 'btn_red'
                 }`}
@@ -257,8 +263,9 @@ const RFQCard = (props: any) => {
               >
                 {data?.trackerData?.isPayed === true
                   ? 'Tracker Order Placed'
-                  : data?.trackerData?.trackerOrderStatus ===
-                    'Payment_Initiated'
+                  : (data?.trackerData?.trackerOrderStatus ===
+                    'Payment_Initiated'||data?.trackerData?.trackerOrderStatus ===
+                    'Payment_initiated')
                   ? 'Tracker Payment Initiated'
                   : 'Place Tracker Order'}
               </button>

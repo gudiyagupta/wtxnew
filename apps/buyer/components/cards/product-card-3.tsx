@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import mixpanel from 'mixpanel-browser';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_VIEWED } from 'apps/buyer/constants/mix_panel_constant';
+import items from 'apps/buyer/data/admin_menu';
 
 const ProductCard3 = (props: any) => {
   const router = useRouter();
@@ -60,14 +61,14 @@ const ProductCard3 = (props: any) => {
         <div className="card-body mt-2"
             onClick={(e) => {
               e.preventDefault();
-              //  trackMixpanelEvent(BUYER_PRODUCT_VIEWED,{
-              //   product_id: props?.item.id,
-              //          })
+               trackMixpanelEvent(BUYER_PRODUCT_VIEWED,{
+                product_id: props?.items?.Id,
+                       })
                 // Mixpanel tracking
                
           
                 // Navigate to the product page
-                window.location.href = `/product/${props?.item.id}`;
+                window.location.href = `/product/${props?.items?.Id}`;
               
             }}
         >
@@ -77,14 +78,14 @@ const ProductCard3 = (props: any) => {
           >
             {props?.items?.title ? props?.items?.title : ''}
           </p>
-          {props?.items?.discount ? (
+          {props?.items?.discount!=="null" ? (
             <p
               className="card-1-label"
               onClick={() => router.push(`/product/${props?.items?.Id}`)}
             >
               Price:{' '}
-              <span className="text-strike-through">{props?.items?.price}</span>
-              <span className="ms-2 fw-bold">{props?.items?.discount}</span>
+              <span className="text-strike-through">$ {props?.items?.price}</span>
+              <span className="ms-2 fw-bold">$ {props?.items?.discount}</span>
             </p>
           ) : (
             <p
@@ -92,7 +93,7 @@ const ProductCard3 = (props: any) => {
               onClick={() => router.push(`/product/${props?.items?.Id}`)}
             >
               {props?.items?.price
-                ? `Price: ${props?.items?.price}`
+                ? `Price: $${props?.items?.price}`
                 : 'Price: N/A'}
             </p>
           )}

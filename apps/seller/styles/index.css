@@ -15,8 +15,26 @@
   transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
   width: 100%;
 }
+.order_sample_tag{
+  height: 32px;
+  border-radius: 4px !important;
+  padding: 8px 15px !important;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0em;
+}
+.h25px{
+  height: 25px;
+}
+.word_break_all {
+  word-break: break-all;
+}
 .ql-container {
   min-height: 10rem;
+}
+.ml-17{
+  margin-left: 17px!important;
 }
 .text-prim{
   color: #253D4E;
@@ -660,7 +678,7 @@
 }
 
 .custom_scrollbar::-webkit-scrollbar {
-  width: 6px; /* For Chrome, Edge, and Safari */
+  width: 2px; /* For Chrome, Edge, and Safari */
 }
 
 .custom_scrollbar::-webkit-scrollbar-thumb {
@@ -701,12 +719,12 @@
 }
 
 .react-datepicker__view-calendar-icon input {
-  background-color: #183b59;
-  border: none;
-  color: white;
-  border-radius: 5px;
-  height: 42px;
-  width: 100%;
+  height: 41px!important;
+  border: 1px solid #dfe2e1!important;
+  border-radius: 0.5rem!important;
+  padding-left: 26px !important;
+  width: 100%!important;
+  background-color: #dfe2e1!important;
 }
 
 .react-datepicker-wrapper {
@@ -942,6 +960,11 @@
   padding: 0;
   margin: 0;
 }
+.video-message {
+  width: 160px;
+  height: 100px;
+  border-radius: 10px;  
+}
 .chat-header {
   display: flex;
   padding: 20px;
@@ -1122,7 +1145,7 @@
 }
 .blurred-background {
   position: relative;
-  width: 500px;
+  /* width: 500px; */
   height: 340px;
   display: flex;
   justify-content: center;
@@ -1186,6 +1209,9 @@
   top: 13px;
   left: 10px;
 }
+.minH300 {
+  min-height: 300px;
+}
 .text-truncate-container {
   max-width: 200px !important;
   text-overflow: ellipsis;
@@ -1203,6 +1229,7 @@
   width: 500px !important;
   right: -745px !important;
   height: 330px !important;
+  overflow-y: auto !important;
 }
 .tooltip {
   visibility: hidden;
@@ -1267,4 +1294,42 @@
   font-size: 25px !important;
   margin-right: 10px !important;
   color: #010101;
+}
+.maxH200{
+  max-height: 200px;
+}
+.custom-scrollbar {
+  margin: 10px 0px;
+  max-height: 450px;
+  overflow: auto;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: lightgray;
+  border-radius: 5px;
+}
+
+.gradient-background {
+  background: linear-gradient(180deg, #0d2942 0%, #1a6c92 50%, #27acc7 100%);
+  min-height: 80vh;
+}
+.date-picker.react-datepicker-popper{
+  z-index: 1000;
+}
+.mt-100{
+  margin-top: 60px!important;
+}
+
+.ql-editor.ql-blank::before {
+  color: #b0b0b0 !important;
+  font-style: normal !important;
+  opacity: 1 !important;
+}
+
+.ai-search-bar {
+  z-index: 1034 !important;
 }

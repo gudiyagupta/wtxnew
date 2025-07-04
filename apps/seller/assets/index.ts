@@ -1,10 +1,13 @@
 export const NO_IMAGE = 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
 export const WTX_LOGO = 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png'
+export const DOC_ICON = 'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
+export const PDF_ICON = 'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
 
 export { default as ALERT_ICON } from './alert.png'
 export { default as AT_ICON } from './at_icon.png'
 export { default as LINK_ICON } from './link_icon.png'
 export { default as USDA_LOGO } from './USDA_logo.png'
+export { default as BACK_ARROW_ICON } from './back_arrow_icon.png'
 
 // Get to know Us
 export { default as GET_TO_KNOW_US } from './get_to_know_cover.png'

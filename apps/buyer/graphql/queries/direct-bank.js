@@ -34,3 +34,15 @@ mutation CreatePayment($input: TransferInputs!) {
   }
 }
 `
+export const GET_PLATFORM_FEE=gql`
+query GetPlatFormFee {
+  getPlatFormFee {
+    success
+    message
+    data {
+      feeType
+      feeValue
+    }
+  }
+}
+  `

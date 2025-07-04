@@ -2,86 +2,146 @@
 // third party
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
-import { useMutation } from '@apollo/client';
+import { useLazyQuery, useMutation } from '@apollo/client';
 import { useState } from 'react';
 // custom
 import ModalHeader from './ModalHeader';
-import PrimaryButton from '../buttons/PrimaryButton';
 import { CustomFileInput } from '../customFields/customComponents';
-import { UPLOAD_CSV_ACTION } from 'apps/seller/graphql';
 import { CSV_TEMPLATE } from 'apps/seller/constants/env';
-import { handleDownload } from 'apps/seller/utils';
+import { handleDownload, trackMixpanelEvent } from 'apps/seller/utils';
+import RequiredFormatModal from './RequiredFormatModal';
+// queries
+import { GENERATE_SELLER_DATA_CSV } from 'apps/seller/graphql/queries';
+import { VALIDATE_CSV } from 'apps/seller/graphql/mutation';
+// context
+import { useProduct } from 'apps/seller/app/app/product/useProduct';
+import {
+  TRACK_PRODUCT_BULK_UPLOAD_VALIDATE_CSV,
+  TRACK_PRODUCT_DOWNLOAD_PRODUCTS_FARMS_CSV,
+  TRACK_PRODUCT_DOWNLOAD_SAMPLE_CSV,
+} from 'apps/seller/constants';
 
 // props
 interface Props {
-  handleSuccess: () => void;
   handleClose: () => void;
+  onValidateSuccess: () => void;
 }
 
-interface InvalidDataItem {
-  Name: string;
-  errors: string[];
-}
-
-const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
+const UploadCsvModal: React.FC<Props> = ({
+  handleClose,
+  onValidateSuccess,
+}) => {
   const initialValues = {
     productCSV: null,
   };
 
+  const { setParsedProducts, setSessionId, setInvalidProductsCSVLink } =
+    useProduct();
+
   const [csvFile, setCsvFile] = useState<any>(null);
+  const [showRequiredFormatModal, setShowRequiredFormatModal] = useState(false);
 
-  // api - upload csv
-  const [uploadCsvAction, {loading: uploadCsvLoading}] = useMutation(UPLOAD_CSV_ACTION);
+  // api - validate csv
+  const [validateCSV, { loading: validateLoading }] = useMutation(VALIDATE_CSV);
 
-  // function to handle upload csv
+  // api - generate csv
+  const [generateCSV] = useLazyQuery(GENERATE_SELLER_DATA_CSV, {
+    fetchPolicy: 'network-only',
+    onCompleted: (data) => {
+      toast.dismiss('generate-csv');
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_PRODUCT_DOWNLOAD_PRODUCTS_FARMS_CSV, {
+        success: data?.generateSellerDataCSV?.success,
+      });
+      // handle response
+      if (
+        data?.generateSellerDataCSV?.success &&
+        data?.generateSellerDataCSV?.data?.downloadUrl
+      ) {
+        handleDownload(
+          data.generateSellerDataCSV.data.downloadUrl,
+          'Existing_Products_and_Farms.csv'
+        );
+      } else {
+        toast.error(
+          data?.generateSellerDataCSV?.message || 'Failed to generate CSV'
+        );
+      }
+    },
+    onError: (err) => {
+      toast.dismiss('generate-csv');
+      toast.error(err.message || 'Failed to generate CSV');
+    },
+  });
+
+  // function to handle upload csv file
   const handleUploadCSV = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      const fileData = e?.target?.files?.[0];
+      const fileData = e.target.files[0];
+      const maxSize = 5 * 1024 * 1024;
+      if (fileData.size === 0) {
+        toast.error('File size must be greater than 0MB.');
+        return;
+      }
+      if (fileData.size > maxSize) {
+        toast.error('File size should not exceed 5MB.');
+        e.target.value = '';
+        return;
+      }
       setCsvFile(fileData);
     }
   };
 
-  // api call - upload CSV
-  const handleSubmit = async (values: any) => {
+  // handle validate CSV
+  const handleValidateCsv = async () => {
+    if (!csvFile) {
+      toast.error('Please select a CSV file.');
+      return;
+    }
     try {
-      // call api - upload csv
-      const { data } = await uploadCsvAction({
-        variables: {
-          doc: csvFile,
-        },
+      toast.loading('Validating CSV...', { id: 'validate-csv' });
+
+      const { data } = await validateCSV({
+        variables: { doc: csvFile },
       });
-      // handle success
-      if (data?.uploadCSV?.success) {
-        if (data?.uploadCSV?.existingProducts?.length > 0) {
-          data?.uploadCSV?.existingProducts?.forEach((message: string) =>
-            toast.error(message)
-          );
-        } else if (data?.uploadCSV?.invalidData?.length > 0) {
-          (data?.uploadCSV?.invalidData as InvalidDataItem[])?.forEach(
-            (item: InvalidDataItem) => {
-              const { Name, errors } = item;
-              toast.error(
-                <div>
-                  <strong>Invalid Data: {Name}</strong>
-                  <ol style={{ margin: 0, paddingLeft: '1rem' }}>
-                    {errors?.map((err:string, index:number) => (
-                      <li key={index}>{err}</li>
-                    ))}
-                  </ol>
-                </div>
-              );
-            }
-          );
-        } else {
-          toast.success(data?.uploadCSV?.message);
-        }
-        handleSuccess();
-        handleClose();
+      toast.dismiss('validate-csv');
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_PRODUCT_BULK_UPLOAD_VALIDATE_CSV, {
+        success: data?.validateCSV?.success,
+      });
+      if (data?.validateCSV?.success) {
+        // map valid and invalid Data
+        const valid = (data.validateCSV.validData || []).map((item: any) => ({
+          name: item['Product Name'] || '',
+          unit: item['Units'] || '',
+          price: item['Unit Price ($)'] || '',
+          type: item['Product Type'] || '',
+          storage: item['Storage Type'] || '',
+          farm: item['Farm Name'],
+        }));
+
+        const invalid = (data.validateCSV.invalidData || []).map(
+          (item: any) => ({
+            name: item['Product Name'] || '',
+            unit: item['Units'] || '',
+            price: item['Unit Price ($)'] || '',
+            type: item['Product Type'] || '',
+            storage: item['Storage Type'] || '',
+            farm: item['Farm Name'],
+            errors: item.errors || [],
+          })
+        );
+
+        setParsedProducts({ valid, invalid });
+        setSessionId(data.validateCSV.sessionId);
+        setInvalidProductsCSVLink(data.validateCSV.invalidProductsCSVLink);
+        onValidateSuccess();
       } else {
-        toast.error(data?.uploadCSV?.message);
+        toast.error(data?.validateCSV?.message || 'Validation failed');
       }
     } catch (error: any) {
-      toast.error(error?.message);
+      toast.dismiss('validate-csv');
+      toast.error(error?.message || 'Validation failed');
     }
   };
 
@@ -97,20 +157,15 @@ const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
         <div className="modal-dialog modal-dialog-centered" role="document">
           <div className="modal-content position-relative">
             <ModalHeader
-              title="Upload Bulk Product"
+              title="Bulk Product Upload"
               handleClose={handleClose}
             />
             <Formik
               initialValues={initialValues}
               enableReinitialize
-              onSubmit={(values, { resetForm }) => {
-                handleSubmit(values);
-              }}
+              onSubmit={() => {}}
             >
-              {({
-                setFieldValue,
-                handleSubmit,
-              }) => (
+              {({ setFieldValue, handleSubmit }) => (
                 <form onSubmit={handleSubmit}>
                   <div className="modal-body">
                     {/* upload */}
@@ -125,14 +180,46 @@ const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
                       onChange={(e: any) => handleUploadCSV(e)}
                     />
 
+                    {/* Download Existing Products & Farms CSV */}
+                    <div className="mb-2 d-flex align-items-center">
+                      Download a list of{' '}
+                      <span
+                        className="text-info cursor-pointer ms-1 me-1"
+                        onClick={() => {
+                          toast.loading('Generating...', {
+                            id: 'generate-csv',
+                          });
+                          generateCSV();
+                        }}
+                      >
+                        existing products and your farms
+                      </span>{' '}
+                      for reference
+                    </div>
+
                     {/* download template */}
                     <div>
                       Download a
                       <span
                         className="text-info cursor-pointer ms-1 me-1"
-                        onClick={() =>
-                          handleDownload(CSV_TEMPLATE, 'CSV_template')
-                        }
+                        onClick={() => {
+                          // track mixpanel event
+                          trackMixpanelEvent(
+                            TRACK_PRODUCT_DOWNLOAD_SAMPLE_CSV,
+                            {
+                              success: !!CSV_TEMPLATE,
+                            }
+                          );
+
+                          if (CSV_TEMPLATE) {
+                            handleDownload(
+                              CSV_TEMPLATE,
+                              'Sample_Bulk_Product_Template.csv'
+                            );
+                          } else {
+                            toast.error('CSV template URL is not available.');
+                          }
+                        }}
                       >
                         sample CSV template
                       </span>
@@ -144,26 +231,43 @@ const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
                       Note :
                       <ol>
                         <li>
-                          Ensure fields match the standard format and all
-                          dropdowns are selected.
+                          You can upload multiple products via CSV. Please
+                          follow the required format below.
                         </li>
                         <li>
-                          Farm name and address must match the default address
-                          in the account.
+                          Only one image per product is supported, provided as a
+                          publicly accessible URL.
                         </li>
                       </ol>
                     </div>
 
-                    {/* PayX Login button */}
-                    <PrimaryButton
-                      btnText="Upload CSV"
-                      isLoading={uploadCsvLoading}
-                      isDisable={!csvFile}
-                    />
+                    {/* Required Columns Table */}
+                    <span
+                      className="cursor-pointer d-flex align-item-center gap-2"
+                      onClick={() => setShowRequiredFormatModal(true)}
+                    >
+                      <i className="bi bi-info-circle fs-4"></i>
+                      <span className="mt-1">
+                        View required columns & format
+                      </span>
+                    </span>
+                    {/* validate Button */}
+                    <button
+                      className="btn btn-dark mx-auto d-block mt-4"
+                      onClick={handleValidateCsv}
+                      disabled={validateLoading}
+                    >
+                      {validateLoading ? 'Validating...' : 'Validate & Review'}
+                    </button>
                   </div>
                 </form>
               )}
             </Formik>
+            {showRequiredFormatModal && (
+              <RequiredFormatModal
+                onClose={() => setShowRequiredFormatModal(false)}
+              />
+            )}
           </div>
         </div>
       </div>

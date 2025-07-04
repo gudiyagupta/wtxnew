@@ -1,3 +1,4 @@
+// third party
 import { signOut } from 'firebase/auth';
 import { jwtDecode } from 'jwt-decode';
 import moment from 'moment';
@@ -5,12 +6,16 @@ import { auth } from '../firebase';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import { ApolloClient } from '@apollo/client';
-
+import axios from 'axios';
+import parse from 'html-react-parser';
+import DOMPurify from 'dompurify';
+// custom
 import { LOGOUTFCMTOEKN } from '../graphql/queries';
+import { MixpanelUserReset, trackMixpanelEvent } from './mixPanel';
+import { TRACK_LOGOUT } from '../constants';
 
 export const decodeJWTToken = (jwtToken: string) => {
   const decodedToken = jwtDecode(jwtToken);
-  // console.log('🎈 decodedToken ', decodedToken);
   return decodedToken;
 };
 export const selectColor = (theme:any) => ({
@@ -32,16 +37,29 @@ export const removeEmptyKeys = (obj: any) => {
 };
 
 // function to handle download
-export const handleDownload = (url: any, name: any) => {
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+ export const handleDownload = async (url:string,name?:string) => {
+  const imageUrl = url || "https://example.com/image.jpg"; // Replace with your image URL
+  try {
+    const response = await fetch(imageUrl, { mode: "cors" }); // or 'no-cors' if necessary
+    const blob = await response.blob();
+ 
+    const blobUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download =name || "my-image.jpg"; // Desired file name
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+ 
+    // Cleanup
+    window.URL.revokeObjectURL(blobUrl);
+  } catch (error) {
+    console.error("Failed to download image:", error);
+  }
 };
 
-export const openImageInNewTab = (url: any) => {
+// function to open image in new tab
+export const openImageInNewTab = (url: any, fileName?:string) => {
   const link = document.createElement('a');
   link.href = url;
   link.target = '_blank';
@@ -55,6 +73,34 @@ export const formatDate = (dateValue: any, format?: any) => {
   return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
 };
 
+// format message date 
+export const formatmesssageDate = (dateValue: any): string => {
+  if (!dateValue) return 'N/A';
+
+  const messageDate = moment(dateValue);
+  const now = moment();
+
+  if (messageDate.isSame(now, 'day')) {
+    return `Today - ${messageDate.format('HH:mm')}`;
+  }
+
+  if (messageDate.isSame(moment().subtract(1, 'day'), 'day')) {
+    return 'Yesterday';
+  }
+
+  const next5Days = [];
+  for (let i = 1; i <= 5; i++) {
+    next5Days.push(moment().add(i, 'day').format('YYYY-MM-DD'));
+  }
+
+  if (next5Days.includes(messageDate.format('YYYY-MM-DD'))) {
+    return messageDate.format('dddd'); 
+  }
+
+  return messageDate.format('MM/DD/YYYY'); 
+};
+
+
 // function to map product attributes
 export const getProductAttribute = (attr: string) => {
   const attributes: any = {
@@ -62,7 +108,7 @@ export const getProductAttribute = (attr: string) => {
     cultivationType: 'Cultivation Type',
     customAttributes: 'Custom Attributes',
     expiryDate: 'Expiry Date',
-    hsnCode: 'HSN Code',
+    hsnCode: 'HS Code',
     manufacturerDate: 'Manufacturer Date',
     packing: 'Packing',
     placeOfOrigin: 'Place Of Origin',
@@ -114,6 +160,9 @@ export const handleDeleteFCM = async (client: ApolloClient<any>) => {
 // fucntion to handle logout 
 export const handleGlobalLogout = () => {
   try {
+    // track mixpanel event
+    MixpanelUserReset();
+    trackMixpanelEvent(TRACK_LOGOUT);
     toast.success('Logout Success!');
     localStorage.clear();
     clearUserData();
@@ -266,7 +315,7 @@ export const formattedAddress = (addressVal: any): string => {
     addressVal?.country,
   ];
 
-  const postalCodes = [addressVal?.zipCode, addressVal?.pinCode];
+  const postalCodes = [addressVal?.zipCode, addressVal?.pinCode, addressVal?.postalCode];
 
   const formattedAddr = addr.filter(Boolean).join(', ');
 
@@ -274,3 +323,61 @@ export const formattedAddress = (addressVal: any): string => {
 
   return [formattedAddr, formattedPostal].filter(Boolean).join(' - ');
 };
+
+// ai queries
+export const fetchAiQuery = async (query: string) => {
+  const authToken = typeof window !== "undefined" ? localStorage.getItem("accessToken") : "";
+  const sessionId = typeof window !== "undefined" ? sessionStorage.getItem("SessionId") : "";
+  const body: Record<string, any> = { query };
+  if (sessionId) body.sessionId = sessionId;
+  console.log(authToken);
+  
+  const headers: Record<string, string> = {};
+  if (authToken) headers.token = authToken;
+
+  const response = await axios.post(
+    `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}chat_seller/`,
+    body,
+    { headers }
+  );
+  
+  // Store sessionId
+  if (response?.data?.session_id
+    && !sessionId) {
+    sessionStorage.setItem("SessionId", response.data.session_id
+    );
+  }
+
+  return response.data;
+};
+
+export const GetAiHistory = async () => {
+  const authToken = typeof window !== "undefined" ? localStorage.getItem("accessToken") : "";
+  const response = await axios.get(
+    `${process.env.NEXT_PUBLIC_SOCKET_URL}/ai-chats`,
+    {
+      headers: {
+        Authorization: `Bearer ${authToken}`,
+      },
+    }
+  );
+
+  // map to preserve order of ai chat
+  const mappedData = response.data?.items?.map((item: any, idx: number) => ({
+    id: item.id || `${item.source}-${idx}`,
+    text: item.message,
+    sender: item.source === null || item.source === 'user' ? 'user' : 'ai',
+    response: item.source === 'gpt' ? item.message : undefined,
+    source: item.source,
+    intent: item.intent,
+    sessionId: item.sessionId,
+  })) || [];
+
+  return mappedData;
+};
+
+export const parseHtmlString = (content:string) => {
+  if(!content) return 'N/A'
+  const sanitized = DOMPurify.sanitize(content);
+  return parse(sanitized);
+}

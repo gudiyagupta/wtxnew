@@ -15,10 +15,10 @@ import {
   GET_TOTAL_COST,
   INVITED_RFQ_SEND_QUOTE_FORM,
 } from '../../../../graphql/mutation/rfq';
-import { GET__INVITED_RFQ_LIST } from '../../../../graphql/queries/rfq';
+import { GET_SELLER_RFQ_DETAIL } from '../../../../graphql/queries/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 import { GET_PRODUCT_DETAILS } from '../../../../graphql/queries/product';
-import { formatDate } from 'apps/seller/utils/functions';
+import { formatDate, getFileType } from 'apps/seller/utils/functions';
 import {
   businessProps,
   Dimension,
@@ -29,6 +29,10 @@ import {
 import AddressComponent from '../../open-rfq-quote-form/AddressComponent';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_INVITED_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
+import { RecommendedDimensions } from 'apps/seller/components';
 
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
@@ -41,6 +45,15 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
 
   // send invite RFQ quote
+  const { data: openRfqData, loading: invitedListLoading } = useQuery(
+    GET_SELLER_RFQ_DETAIL,
+    {
+      variables: { rfqId: id, rfqType: 'Invited' },
+      skip: !id,
+      fetchPolicy: 'network-only',
+    }
+  );
+  const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData;
   const [sendForm] = useMutation(INVITED_RFQ_SEND_QUOTE_FORM);
   // get total cost
   const [getTotalCost] = useMutation(GET_TOTAL_COST);
@@ -316,17 +329,18 @@ const InvitedRfqSumbitQuote = (props: any) => {
           sellerId: currentSeller,
         },
       });
+
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_INVITED_RFQ_QUOTE_SUBMIT, {
+        success: data?.insertOpenRFQQuote?.success,
+      });
+
       if (data?.insertInviteRFQQuote?.success === false) {
-
-          if (!data?.insertInviteRFQQuote?.isBankAdded) {
-            setShoBankConfimation(true);
-          }
-          else{
-
-            toast.error(data?.insertInviteRFQQuote?.message);
-          }
-  
-
+        if (!data?.insertInviteRFQQuote?.isBankAdded) {
+          setShoBankConfimation(true);
+        } else {
+          toast.error(data?.insertInviteRFQQuote?.message);
+        }
       } else {
         toast.success(data?.insertInviteRFQQuote?.message);
         setTimeout(() => {
@@ -348,39 +362,35 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   const router = useRouter();
 
-  const { data: invitedRfqList, loading: invitedListLoading } = useQuery(
-    GET__INVITED_RFQ_LIST,
-    {
-      variables: {
-        sellerId: currentSeller,
-      },
-      skip: !currentSeller,
-    }
-  );
+  // const { data: invitedRfqList, loading: invitedListLoading } = useQuery(
+  //   GET__INVITED_RFQ_LIST,
+  //   {
+  //     variables: {
+  //       sellerId: currentSeller,
+  //     },
+  //     skip: !currentSeller,
+  //   }
+  // );
 
   useEffect(() => {
-    if (invitedRfqList) {
-      fetchDetails();
+    if (matchedItem) {
+      fetchDetails(matchedItem);
     }
-  }, [invitedRfqList]);
+  }, [matchedItem]);
 
-  const fetchDetails = () => {
+  const fetchDetails = (matchedItem: any) => {
     try {
       setShowSpinner(true);
-      const res = invitedRfqList?.getInvitedRFQList?.data;
-      if (res) {
-        const matchedItem = res.find((item: any) => item.id === id);
 
-        if (matchedItem?.farmLocation?.country) {
-          // get states
-          handleCountryChange(matchedItem?.farmLocation?.country);
-          // get cities
-          if (matchedItem?.farmLocation?.state) {
-            getCities(
-              matchedItem?.farmLocation?.state,
-              matchedItem?.farmLocation?.country
-            );
-          }
+      if (matchedItem?.farmLocation?.country) {
+        // get states
+        handleCountryChange(matchedItem?.farmLocation?.country);
+        // get cities
+        if (matchedItem?.farmLocation?.state) {
+          getCities(
+            matchedItem?.farmLocation?.state,
+            matchedItem?.farmLocation?.country
+          );
         }
 
         setRfqDetails(matchedItem);
@@ -712,7 +722,17 @@ const InvitedRfqSumbitQuote = (props: any) => {
                   </div>
                   <div className="row mb-3">
                     <div className="mt-2">
-                      <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
+                      <div className="d-flex justify-content-between align-items-baseline mb-2 mt-4">
+                        <h3 className="">RFQ/Product Details</h3>
+                        {rfqDetails?.isSampleOrder && (
+                          <button
+                            className="bg-light-info border-0 mx-4 order_sample_tag text-black"
+                            disabled
+                          >
+                            Sample Product
+                          </button>
+                        )}
+                      </div>
                       <div className="row">
                         <div className="col-12 col-md-6 col-lg-5">
                           <div className="row">
@@ -721,7 +741,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
-                                {rfqDetails?.id ? `#${rfqDetails?.id}` : 'N/A'}
+                                {rfqDetails?.id ? `${rfqDetails?.id}` : 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -861,20 +881,77 @@ const InvitedRfqSumbitQuote = (props: any) => {
                           </div>
                         </div>
                       </div>
-                      {rfqDetails?.additionalNotes ? (
+                      {rfqDetails?.sampleDescription ||
+                      rfqDetails?.additionalNotes ? (
                         <div className="row">
                           <h5 className="mb-2 mt-4">
-                            Additional Notes by Buyer
+                            {rfqDetails?.isSampleOrder
+                              ? 'Customization Details'
+                              : 'Additional Notes by Buyer'}
                           </h5>
                           <div className="col-md-12">
-                            <p className="tit-2-a">
-                              {rfqDetails?.additionalNotes}
+                            <p className="">
+                              {rfqDetails?.isSampleOrder
+                                ? rfqDetails?.sampleDescription
+                                : rfqDetails?.additionalNotes}
                             </p>
                           </div>
                         </div>
                       ) : (
                         ''
                       )}
+                      {/* attached */}
+                      {rfqDetails?.isSampleOrder &&
+                        rfqDetails?.customizationDetails?.length > 0 && (
+                          <div className="mb-3 ">
+                            <label className="" htmlFor="name">
+                              <span className="tit-1">
+                                <b>Attached</b>
+                              </span>
+                            </label>
+                            <div className="d-flex gap-2 overflow-auto">
+                              {rfqDetails?.customizationDetails?.map(
+                                (item: any, index: any) => {
+                                  const fileType = getFileType(item?.url);
+                                  let fileIcon = '';
+
+                                  // Assign appropriate icons based on file type
+                                  if (fileType === 'image') {
+                                    fileIcon = item.url;
+                                  } else if (fileType === 'pdf') {
+                                    fileIcon =
+                                      'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png';
+                                  } else if (fileType === 'doc') {
+                                    fileIcon =
+                                      'https://cdn-icons-png.flaticon.com/512/3997/3997559.png';
+                                  }
+                                  return (
+                                    <>
+                                      <a
+                                        key={index}
+                                        href={item.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                      >
+                                        <img
+                                          src={fileIcon}
+                                          alt={
+                                            fileType === 'image'
+                                              ? 'attached-image'
+                                              : fileType.toUpperCase()
+                                          }
+                                          height={100}
+                                          width={100}
+                                        />
+                                      </a>
+                                    </>
+                                  );
+                                }
+                              )}
+                            </div>
+                          </div>
+                        )}
+
                       <h3 className="mb-2 mt-4">User Details</h3>
                       <div className="row">
                         <div className="col-12 col-md-6 col-lg-5">
@@ -1111,6 +1188,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     <h5 className="mt-5">
                                       Package dimension/weight{' '}
                                       <span className="text-danger">*</span>
+                                      <Tooltip>
+                                        <RecommendedDimensions />
+                                      </Tooltip>
                                     </h5>
                                     {packages?.map((packageItem, index) => (
                                       <>
@@ -1420,7 +1500,12 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             {/* Tracker Requirements */}
                             <div className="d-flex flex-column">
                               <div>
-                                <h5 className="mt-5">Tracker Requirement</h5>
+                                <h5 className="mt-5">
+                                  Tracker Requirement
+                                  {rfqDetails?.integrityTracker && (
+                                    <span className="text-danger"> *</span>
+                                  )}
+                                </h5>
                               </div>
                               <div className="d-flex justify-content-between">
                                 {/* No of Pallets */}
@@ -1672,8 +1757,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
                     </div>
                   </div>
                   {showBankConfirmation && (
-                <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
-              )}
+                    <BankConfirmationModal
+                      onClose={() => setShoBankConfimation(false)}
+                    />
+                  )}
                 </Spinner>
               </div>
             </div>

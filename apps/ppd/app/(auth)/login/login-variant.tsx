@@ -17,6 +17,8 @@ import { signInWithPopup } from 'firebase/auth';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
 import { clearUserData } from 'apps/ppd/utils';
+import { MixpanelUserIdentity, trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import { PPD_AUTH_GOOGLE_SIGN_IN, PPD_AUTH_SIGN_IN } from 'apps/ppd/constants/mix_panel_constant';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -55,6 +57,11 @@ export default function RegisterControl() {
           input: {token : body},
         },
       });
+         MixpanelUserIdentity(data?.socialLogin?.userId)
+         trackMixpanelEvent(PPD_AUTH_GOOGLE_SIGN_IN, {
+         status: data?.socialLogin?.success,
+
+      });
       if (!data?.socialLogin?.success) {
         toast.error(data?.socialLogin?.message);
         clearUserData()
@@ -74,6 +81,7 @@ export default function RegisterControl() {
           'refreshToken',
           data?.socialLogin?.refreshToken
         );
+          Cookies.set('onboardedStatus',   data?.socialLogin?.onboardedStatus);
         localStorage.setItem(
           'onboardedStatus',
           data?.socialLogin?.onboardedStatus
@@ -104,6 +112,15 @@ export default function RegisterControl() {
       router.push('/app/dashboard');
     }
   }, []);
+  useEffect(() => {
+  const token = Cookies.get('accessToken');
+  const onboarded = Cookies.get('onboardedStatus') === 'true';
+
+  if (token && onboarded) {
+    router.replace('/app/dashboard');
+  }
+  // else: stay on /login
+}, []);
 
   const backToSignup = () => {
     setShowVerification(false);
@@ -147,6 +164,11 @@ export default function RegisterControl() {
           },
         },
       });
+      MixpanelUserIdentity(data?.ppdSignin?.userId)
+       trackMixpanelEvent(PPD_AUTH_SIGN_IN, {
+        status: data?.ppdSignin?.success,
+        email:email,
+      });
       if (data?.ppdSignin?.success) {
         setFCMCalled(true);
         toast.success('Logged in Successfully');
@@ -157,6 +179,7 @@ export default function RegisterControl() {
         localStorage.setItem('accessToken', data?.ppdSignin?.accessToken);
         localStorage.setItem('idToken', data?.ppdSignin?.idToken);
         localStorage.setItem('refreshToken', data?.ppdSignin?.refreshToken);
+          Cookies.set('onboardedStatus',   data?.ppdSignin?.onboardedStatus);
         localStorage.setItem(
           'onboardedStatus',
           data?.ppdSignin?.onboardedStatus

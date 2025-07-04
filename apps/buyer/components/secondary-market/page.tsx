@@ -9,6 +9,9 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_LIST_YOUR_SECONDARY_ORDER } from 'apps/buyer/constants/mix_panel_constant';
+import AuthModal from '../integrityTracker/authModal';
 
 export default function SecondaryMarket(props: any) {
   const pathName = usePathname();
@@ -16,6 +19,7 @@ export default function SecondaryMarket(props: any) {
     SECONDARY_PRODUCT_LIST
   );
   const [SecondaryList, setSecondaryList] = useState<any[]>([]);
+   const [openAuthModal, setOpenAuthModal] = useState(false);
   // Calling the Socket Connection Hook Here
   useSocketHook(pathName);
   useEffect(() => {
@@ -74,10 +78,17 @@ export default function SecondaryMarket(props: any) {
           :
           <>
           <div className='bg-light d-flex flex-column justify-content-center align-items-center'style={{height:"200px"}}>
-          <h2>List Your  Secondary Market Place Order</h2>
+          <h2>List Your Secondary Marketplace Order</h2>
           <br/>
           <button
-            onClick={() => (window.location.href = '/list-order')}
+            onClick={() => {
+              trackMixpanelEvent(BUYER_LIST_YOUR_SECONDARY_ORDER)
+                if (!props?.buyertoken) {
+                          setOpenAuthModal(true);
+                          return;
+                        }
+                        window.location.href = '/list-order'
+            }}
             className="btn btn-primary"
           >
             List Your Order
@@ -87,6 +98,7 @@ export default function SecondaryMarket(props: any) {
 
         
       )}
+        {openAuthModal && <AuthModal onClose={() => setOpenAuthModal(false)} />}
     </>
   );
 }

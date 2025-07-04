@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 
 export const GET_USER_DETAILS =  gql`
-query GetSellerDetailsById($sellerId: ID!) {
+  query GetSellerDetailsById($sellerId: ID!) {
   getSellerDetailsById(sellerId: $sellerId) {
     data {
       id
@@ -21,7 +21,7 @@ query GetSellerDetailsById($sellerId: ID!) {
         typeOfBusiness
         typeOfIndustry
       }
-         kyc {
+      kyc {
         verification_url
         reference
         status
@@ -98,6 +98,7 @@ query GetSellerDetailsById($sellerId: ID!) {
       payxAccountId
       refreshAccessToken
       usdaSignUp
+      isAccountAdded
     }
     success
     message

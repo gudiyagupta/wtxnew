@@ -28,6 +28,13 @@ import './style.css';
 import { getKycStatus } from 'apps/ppd/utils';
 import AddressModal from 'apps/ppd/components/modal/addressModal';
 import BankConfirmationModal from 'apps/ppd/components/modal/bankConfirmationModal';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import {
+  PPD_RFQ_ONGOINING_QUOTE_UPDATED,
+  PPD_RFQ_ONGOINING_VIEW_MESSAGE,
+  PPD_RFQ_OPEN_QUOTE_SUBMISSION,
+} from 'apps/ppd/constants/mix_panel_constant';
+import { formattedAddress } from 'apps/ppd/utils/functions';
 interface Dimension {
   name: string;
 }
@@ -40,6 +47,7 @@ interface Package {
   id: number;
   dimension: Dimension;
   weight: Weight;
+  isDuplicate?: boolean; // <-- for validation
 }
 
 const RFQDetails = (props: any) => {
@@ -49,6 +57,7 @@ const RFQDetails = (props: any) => {
   const [open, setOpen] = useState<boolean>(false);
   const [sendQuotation] = useMutation(SEND_QUOTE_BY_PPD);
   const [updateQuotaion] = useMutation(UPDATE_QUOTE_BY_PPD);
+  const [hasShownPopup, setHasShownPopup] = useState(false);
   const [open1, setOpen1] = useState<boolean>(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [overAllPrice, setOverallPrice] = useState<any>(0);
@@ -67,6 +76,7 @@ const RFQDetails = (props: any) => {
       id: 1,
       dimension: { name: '' },
       weight: { quantity: '', unit: '' },
+      isDuplicate: false,
     },
   ]);
 
@@ -83,14 +93,36 @@ const RFQDetails = (props: any) => {
     const updatedPackages = packages.filter((_, i) => i !== index);
     setPackages(updatedPackages);
   };
+  // const handleDimensionChange = (
+  //   index: number,
+  //   key: keyof Dimension,
+  //   value: string
+  // ) => {
+  //   const updatedPackages = [...packages];
+  //   updatedPackages[index].dimension[key] = value;
+  //   setPackages(updatedPackages);
+  // };
   const handleDimensionChange = (
     index: number,
-    key: keyof Dimension,
+    field: string,
     value: string
   ) => {
-    const updatedPackages = [...packages];
-    updatedPackages[index].dimension[key] = value;
-    setPackages(updatedPackages);
+    setPackages((prevPackages) => {
+      const updatedPackages: any = [...prevPackages];
+      updatedPackages[index].dimension[field] = value;
+
+      // Mark duplicates
+      const nameCount: Record<string, number> = {};
+      updatedPackages.forEach((pkg: any) => {
+        const name = pkg.dimension.name.trim().toLowerCase();
+        if (name) nameCount[name] = (nameCount[name] || 0) + 1;
+      });
+
+      return updatedPackages.map((pkg: any) => ({
+        ...pkg,
+        isDuplicate: nameCount[pkg.dimension.name.trim().toLowerCase()] > 1,
+      }));
+    });
   };
 
   const handleWeightChange = (
@@ -169,6 +201,7 @@ const RFQDetails = (props: any) => {
   }, [bankListData]);
 
   const handleNavToMessage = () => {
+    trackMixpanelEvent(PPD_RFQ_ONGOINING_VIEW_MESSAGE);
     router.push('/app/message');
   };
   const updateRFQHandler = async () => {
@@ -206,19 +239,18 @@ const RFQDetails = (props: any) => {
           },
         },
       });
+      trackMixpanelEvent(PPD_RFQ_ONGOINING_QUOTE_UPDATED, {
+        status: successRfq?.updateQuotation?.success,
+      });
       if (successRfq?.updateQuotation?.success) {
         toast.success('Quote Updated Successfully');
         window.location.href = '/app/rfq';
       } else {
-        if (!successRfq?.updateQuotation?.success){
-          if (!successRfq?.updateQuotation?.isBankAdded) {
-            setShoBankConfimation(true);
-          }
-          else{
+        if (!successRfq?.updateQuotation?.success) {
+        
             toast.error(successRfq?.updateQuotation?.message);
-          }
+        }
       }
-    }
       setisLoading(false);
     } catch (err: any) {
       console.log(err);
@@ -227,18 +259,22 @@ const RFQDetails = (props: any) => {
     }
   };
   // Showing the status of kyc/kyb to user
-  useEffect(() => {
-    if (userData?.getUser?.data && getKycStatus(userData?.getUser?.data?.kyc)) {
-      setShowKybPopup(true);
-    }
-  }, [userData?.getUser?.data]);
-  const acceptRFQHandler = async () => {
-    // check for user Kyb is done or not
-    if (getKycStatus(userData?.getUser?.data?.kyc)) {
-      setShowKybPopup(true);
-      return;
-    }
+  // useEffect(() => {
+  //   if (userData?.getUser?.data && getKycStatus(userData?.getUser?.data?.kyc)) {
+  //     setShowKybPopup(true);
+  //   }
+  // }, [userData?.getUser?.data]);
+const PpdUserDetail=userData?.getUser?.data 
 
+useEffect(() => {
+  // Show popup if isAccountAdded is NOT true (false, null, undefined)
+  if (PpdUserDetail && PpdUserDetail?.isAccountAdded !== true && !hasShownPopup) {
+    setShoBankConfimation(true);
+    setHasShownPopup(true);
+  }
+}, [PpdUserDetail, hasShownPopup]);
+  const acceptRFQHandler = async () => { 
+    // check for user Kyb is done or not
     if (+overAllPriceOpenRFQ <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
       return;
@@ -253,30 +289,42 @@ const RFQDetails = (props: any) => {
       toast.error('Please add estimated delivery time (Days).');
       return;
     }
-    // if (bankList?.length === 0) {
-    //   toast.error('please add bank account before sending any quote !');
-    //   setTimeout(() => {
-    //     window.location.href = '/app/profile';
-    //   }, 1000);
-
-    //   return;
-    // }
     setisLoading(true);
 
+    for (let i = 0; i < packages.length; i++) {
+      const item = packages[i];
+      const dimensionName = item.dimension.name;
+      const unit = item.weight.unit;
+      const quantity = parseFloat(item.weight.quantity);
+      const isDuplicate = item.isDuplicate;
+
+      // Manual validation for empty fields and isDuplicate
+      if (
+        !dimensionName ||
+        !unit ||
+        isNaN(quantity) ||
+        quantity <= 0 ||
+        isDuplicate
+      ) {
+        toast.error(
+          'Please fill all required raw material data and ensure no duplicates'
+        );
+        return;
+      }
+    }
     const newPackageDimensions = packages.map((obj) => ({
       name: obj.dimension.name,
       unit: obj.weight.unit,
       quantity: parseFloat(obj.weight.quantity),
     }));
-
-    for (const item of newPackageDimensions) {
-      try {
-        await rawMaterialValidation.validate(item);
-      } catch (error: any) {
-        toast.error('please fill required raw material data');
-        return;
-      }
-    }
+    // for (const item of newPackageDimensions) {
+    //   try {
+    //     await rawMaterialValidation.validate(item);
+    //   } catch (error: any) {
+    //     toast.error('please fill required raw material data');
+    //     return;
+    //   }
+    // }
 
     try {
       const { data: successRfq } = await sendQuotation({
@@ -292,20 +340,20 @@ const RFQDetails = (props: any) => {
           },
         },
       });
-
+      trackMixpanelEvent(PPD_RFQ_OPEN_QUOTE_SUBMISSION, {
+        status: successRfq?.sendQuotation?.success,
+      });
       if (successRfq?.sendQuotation?.success) {
         toast.success('Quote Sent Successfully');
         window.location.href = '/app/rfq';
       } else {
-        if (!successRfq?.sendQuotation?.success){
+        if (!successRfq?.sendQuotation?.success) {
           if (!successRfq?.sendQuotation?.isBankAdded) {
             setShoBankConfimation(true);
-          }
-          else{
-
+          } else {
             toast.error(successRfq?.sendQuotation?.message);
           }
-      }
+        }
       }
       setisLoading(false);
     } catch (err: any) {
@@ -819,6 +867,7 @@ const RFQDetails = (props: any) => {
                                     <input
                                       type="text"
                                       id="name"
+                                      // className={`form-control ${packageItem.isDuplicate ? 'is-invalid' : ''}`}
                                       className="form-control "
                                       placeholder="Raw material"
                                       value={packageItem.dimension.name}
@@ -835,7 +884,7 @@ const RFQDetails = (props: any) => {
                                     <label htmlFor="quantity" className="me-2">
                                       Quantity
                                     </label>
-                                    <input
+                                    {/* <input
                                       type="text"
                                       id="quantity"
                                       className="form-control"
@@ -847,6 +896,42 @@ const RFQDetails = (props: any) => {
                                           e.target.value
                                         )
                                       }
+                                    /> */}
+
+                                    <input
+                                      type="number"
+                                      id="quantity"
+                                      className="form-control"
+                                      placeholder="Quantity"
+                                      value={packages[index].weight.quantity}
+                                      onChange={(e) => {
+                                        const raw = e.target.value;
+
+                                        // Allow deleting (empty string) so user can retype
+                                        if (raw === '') {
+                                          handleWeightChange(
+                                            index,
+                                            'quantity',
+                                            ''
+                                          );
+                                          return;
+                                        }
+
+                                        // Only allow digits
+                                        if (!/^\d+$/.test(raw)) return;
+
+                                        // Check digit length
+                                        if (
+                                          raw.length >= 1 &&
+                                          raw.length <= 5
+                                        ) {
+                                          handleWeightChange(
+                                            index,
+                                            'quantity',
+                                            raw
+                                          );
+                                        }
+                                      }}
                                     />
                                   </div>
 
@@ -1746,36 +1831,10 @@ const RFQDetails = (props: any) => {
                           {
                             acceptedData?.viewOrderHistory?.data?.buyer
                               ?.fullName
-                          }{' '}
+                          }
                         </p>
-                        <p className="tit-7 m-0 mb-3 mt-1">
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.addressLine1
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.addressLine2
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.state
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.city
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.country
-                          }
-                          ,{' '}
-                          {acceptedData?.viewOrderHistory?.data?.buyer?.address
-                            ?.pincode || 'pincode'}
+                        <p className="tit-7 m-0 ">
+                          {formattedAddress(acceptedData?.viewOrderHistory?.data?.buyer?.address)}
                         </p>
                       </div>
                       <div className="w-100">
@@ -1931,7 +1990,7 @@ const RFQDetails = (props: any) => {
                                 <div>
                                   {item?.sellerPoId ? (
                                     <p className="table-title1 p-0">
-                                      - Sub Po # {item?.sellerPoId} , Seller-{' '}
+                                      - Sub Po {item?.sellerPoId} , Seller-{' '}
                                       {item?.seller} , Status -{' '}
                                       {item?.orderStatus}
                                     </p>
@@ -2262,6 +2321,10 @@ const RFQDetails = (props: any) => {
                       </div>
                     </div>
                   </div>
+                  {
+                    data?.getRfqViewDetail?.data?.pickUpAddress &&
+                     data?.getRfqViewDetail?.data?.deliveryAddress && 
+                  
                   <div className="col-md-4 col-xs-12">
                     <h2 className="table-title1 mt-4">Delivery Details</h2>
                     <div className="d-flex align-items-center info-item1 mb-3">
@@ -2270,11 +2333,10 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Pickup Location</p>
                         </div>
                         <div className="col-8">
-                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          {data?.getRfqViewDetail?.data?.pickUpAddress ==
                           null ? (
                             <p className="titles-7">
-                              Address 1, Address 2, Country, State, <br />
-                              City, Zipcode
+                             'N/A
                             </p>
                           ) : (
                             <p className="titles-7">
@@ -2318,21 +2380,11 @@ const RFQDetails = (props: any) => {
                         <div className="col-4">
                           <p className="tit-8">Drop Location</p>
                         </div>
-                        <div className="col-8"></div>
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Address Details 1</p>
-                        </div>
-                        <div className="col-8">
+                           <div className="col-8">
                           {data?.getRfqViewDetail?.data?.deliveryAddress ==
                           null ? (
                             <p className="titles-7">
-                              Address 1, Address 2, Country, State, <br />
-                              City, Zipcode
+                             N/A
                             </p>
                           ) : (
                             <p className="titles-7">
@@ -2371,7 +2423,10 @@ const RFQDetails = (props: any) => {
                         </div>
                       </div>
                     </div>
+
+                  
                   </div>
+}
                   <div className="col-md-4 col-xs-12">
                     <h2 className="table-title1 mt-4">Packaging details</h2>
 
@@ -2617,8 +2672,8 @@ const RFQDetails = (props: any) => {
       )}
       {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
       {showBankConfirmation && (
-                <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
-              )}
+        <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
+      )}
       {/* VIEW FULL SCREEN MODDAL */}
     </div>
   );

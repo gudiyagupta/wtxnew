@@ -3,8 +3,15 @@ import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 
 const BusinessInfo = (props: any) => {
-  const { handleChange, values, touched, errors, setFieldValue, handleBlur, usdaSignUp } =
-    props;
+  const {
+    handleChange,
+    values,
+    touched,
+    errors,
+    setFieldValue,
+    handleBlur,
+    usdaSignUp,
+  } = props;
   const [isLoading, setIsLoading] = useState(false);
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [states, setStates] = useState<any>([]);
@@ -14,6 +21,11 @@ const BusinessInfo = (props: any) => {
   const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
+
+      if (file.size === 0) {
+        toast.error('File size must be greater than 0MB.');
+        return;
+      }
 
       if (file.size > 5 * 1024 * 1024) {
         toast.error('File size should not exceed 5MB.');
@@ -138,7 +150,7 @@ const BusinessInfo = (props: any) => {
       );
       const result = await response.json();
       setCities(result?.data);
-      return result?.data
+      return result?.data;
     } catch (error) {
       console.log('error', error);
     }
@@ -295,30 +307,32 @@ const BusinessInfo = (props: any) => {
   };
 
   useEffect(() => {
-    if(!usdaSignUp) return;
+    if (!usdaSignUp) return;
     if (!values?.country || countriesAndStates?.length === 0) return;
-  
+
     const initAddressFields = async () => {
       // Set country
       const countryData = countriesAndStates.find(
-        (country: any) => country?.name === values?.country || country?.iso2 === values?.country
+        (country: any) =>
+          country?.name === values?.country || country?.iso2 === values?.country
       );
-  
+
       if (!countryData) return;
-  
+
       setFieldValue('country', countryData.name);
       setStates(countryData.states || []);
-  
+
       // Set state
       const stateData = countryData.states?.find(
-        (state: any) => state?.name === values?.state || state?.state_code === values?.state
+        (state: any) =>
+          state?.name === values?.state || state?.state_code === values?.state
       );
-  
+
       if (!stateData) return;
-  
+
       setFieldValue('state', stateData?.name);
       const fetchedCities = await getCities(stateData?.name, countryData?.name);
-  
+
       // Set city
       if (values?.city && fetchedCities?.length > 0) {
         const matchedCity = fetchedCities?.find(
@@ -329,7 +343,7 @@ const BusinessInfo = (props: any) => {
         }
       }
     };
-  
+
     initAddressFields();
   }, [usdaSignUp, values?.country, countriesAndStates]);
 

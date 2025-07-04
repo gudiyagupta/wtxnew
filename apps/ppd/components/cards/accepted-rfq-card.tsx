@@ -63,7 +63,7 @@ const AcceptedRFQCard = (props: any) => {
                     } ${data.title_value === 'none' ? 'd-none' : ''}`}
                   >
                     {' '}
-                    {data?.title_value ? `#${data?.title_value}` : 'N/A'}
+                    {data?.title_value ? `${data?.title_value}` : 'N/A'}
                   </span>
                 </p>
 

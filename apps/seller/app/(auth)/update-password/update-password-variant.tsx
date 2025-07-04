@@ -9,6 +9,8 @@ import validationSchema from '../../../validations/passwordValidation';
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import OtpPage from '../../../components/modal/success-modal';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_RESET_PASSWORD } from 'apps/seller/constants';
 
 export default function RegisterControl() {
   const [updatePassword] = useMutation(CONFIRM_NEW_PASSWORD)
@@ -58,6 +60,12 @@ export default function RegisterControl() {
             }
           },
       });
+      
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_RESET_PASSWORD, {
+        success: data?.confirmNewPassword?.success
+      });
+
       if (!data?.confirmNewPassword?.success){
           toast.error(data?.confirmNewPassword?.message);
           setLoading(false);

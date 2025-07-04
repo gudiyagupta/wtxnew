@@ -16,15 +16,25 @@ import validationSchema from '../../../validations/loginValidation';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 import { clearUserData } from 'apps/buyer/utils/functions';
 // api
-import { LOGIN_USER, SEND_OTP, SOCIAL_SIGNIN_USER } from '../../../graphql/mutation/auth';
-import { BUYER_SIGN_IN, BUYER_USER_ID } from 'apps/buyer/constants/mix_panel_constant';
-import { MixpanelUserIdentity, trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import {
+  LOGIN_USER,
+  SEND_OTP,
+  SOCIAL_SIGNIN_USER,
+} from '../../../graphql/mutation/auth';
+import {
+  BUYER_SIGN_IN,
+  BUYER_USER_ID,
+} from 'apps/buyer/constants/mix_panel_constant';
+import {
+  MixpanelUserIdentity,
+  trackMixpanelEvent,
+} from 'apps/buyer/utils/mixPanel';
 
 export default function RegisterControl() {
   const router = useRouter();
   const [loginUser] = useMutation(LOGIN_USER);
   const [fcmCalled, setFCMCalled] = useState(false);
-  
+
   // api - social signin
   const [socialLogin] = useMutation(SOCIAL_SIGNIN_USER, {
     errorPolicy: 'all',
@@ -42,10 +52,10 @@ export default function RegisterControl() {
     password: '',
   });
 
-  const validateAuth = () => {
-    const loggedIn = window.localStorage.getItem('accessToken');
-    return loggedIn;
-  };
+  // const validateAuth = () => {
+  //   const loggedIn = window.localStorage.getItem('accessToken');
+  //   return loggedIn;
+  // };
 
   // function to handle social login
   const verifySignInWithSocials = async (token: any) => {
@@ -57,7 +67,7 @@ export default function RegisterControl() {
       });
       if (!data?.socialLogin?.success) {
         toast.error(data?.socialLogin?.message);
-        clearUserData()
+        clearUserData();
       } else {
         setFCMCalled(true);
         toast.success('Logged in Successfully');
@@ -70,10 +80,8 @@ export default function RegisterControl() {
           secure: true,
         });
         localStorage.setItem('idToken', data?.socialLogin?.idToken);
-        localStorage.setItem(
-          'refreshToken',
-          data?.socialLogin?.refreshToken
-        );
+        localStorage.setItem('refreshToken', data?.socialLogin?.refreshToken);
+        Cookies.set('onboardedStatus', data?.socialLogin?.onboardedStatus);
         localStorage.setItem(
           'onboardedStatus',
           data?.socialLogin?.onboardedStatus
@@ -88,13 +96,21 @@ export default function RegisterControl() {
       console.log('err', err);
     }
   };
-
-
   useEffect(() => {
-    if (validateAuth()) {
-      router.push('/app/dashboard');
+    const token = Cookies.get('accessToken');
+    const onboarded = Cookies.get('onboardedStatus') === 'true';
+
+    if (token && onboarded) {
+      router.replace('/app/dashboard');
     }
+    // else: stay on /login
   }, []);
+
+  // useEffect(() => {
+  //   if (validateAuth()) {
+  //     router.push('/app/dashboard');
+  //   }
+  // }, []);
 
   const backToSignup = () => {
     setShowVerification(false);
@@ -148,11 +164,34 @@ export default function RegisterControl() {
           'onboardedStatus',
           data?.buyerSignin?.onboardedStatus
         );
-        // trackMixpanelEvent(BUYER_SIGN_IN)
-        // MixpanelUserIdentity(data?.buyerSignin?.userId)
-      
+        Cookies.set('accessToken', data?.buyerSignin?.accessTokens);
+        Cookies.set('onboardedStatus', data?.buyerSignin?.onboardedStatus);
+        trackMixpanelEvent(BUYER_SIGN_IN);
+        MixpanelUserIdentity(data?.buyerSignin?.userId);
+
         if (data?.buyerSignin?.onboardedStatus) {
-          router.push('/');
+          const sessionTempId = sessionStorage.getItem('visitorTempId');
+          const cookieTempId = document.cookie
+            .split('; ')
+            .find((row) => row.startsWith('visitorTempId='))
+            ?.split('=')[1];
+
+          const redirectPath = sessionStorage.getItem('redirectPath');
+
+          const isSameSession =
+            sessionTempId && cookieTempId && sessionTempId === cookieTempId;
+
+          if (redirectPath && isSameSession) {
+            // ✅ Clean up
+            sessionStorage.removeItem('visitorTempId');
+            sessionStorage.removeItem('redirectPath');
+            document.cookie = 'visitorTempId=; Max-Age=0; path=/';
+
+            // ✅ Redirect to previous page
+            router.push(redirectPath);
+          } else {
+            router.push('/');
+          }
         } else {
           window.location.href = '/onboarding';
         }
@@ -160,8 +199,7 @@ export default function RegisterControl() {
       } else {
         if (data?.buyerSignin?.isEmailVerified === false) {
           showOtpModal(values);
-        }
-         else toast.error(data?.buyerSignin?.message);
+        } else toast.error(data?.buyerSignin?.message);
         setLoading(false);
       }
     } catch (err: any) {

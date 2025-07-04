@@ -92,6 +92,8 @@ export default function RegisterControl() {
         expires: 1,
         secure: true,
       });
+    
+               Cookies.set('onboardedStatus',   data?.socialSignUp?.onboardedStatus);
       localStorage.setItem('idToken', data?.socialSignUp?.idToken);
       localStorage.setItem('refreshToken', data?.socialSignUp?.refreshToken);
       setFCMCalled(true);
@@ -120,15 +122,15 @@ export default function RegisterControl() {
       input: body,
     },
   });
-  // MixPanelRegister({
-  //   "fullName": name,
-  //   "phone": mobileNumber,
-  //   "businessName": business_name,
-  //   "email":email,
-  //   "country":country,
-  //   "status":data?.buyerSignup?.success
-  // })
-  // trackMixpanelEvent(BUYER_REGISTER)
+  MixPanelRegister({
+    "fullName": name,
+    "phone": mobileNumber,
+    "businessName": business_name,
+    "email":email,
+    "country":country,
+    "status":data?.buyerSignup?.success
+  })
+  trackMixpanelEvent(BUYER_REGISTER)
   if (!data?.buyerSignup?.success){
     toast.error(data?.buyerSignup?.message);
     setLoading(false);
@@ -443,11 +445,11 @@ export default function RegisterControl() {
                       <p className="checkbox-label1">
                         {' '}
                         I agree to{' '}
-                        <a href="#" className="checkbox-label">
+                        <a href="/terms" target="_blank" className="checkbox-label">
                           Terms & Services{' '}
                         </a>
                         and{' '}
-                        <a href="#" className="checkbox-label">
+                        <a href="/privacy-policy" target="_blank" className="checkbox-label">
                           Privacy Policy{' '}
                         </a>{' '}
                       </p>

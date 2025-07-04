@@ -112,7 +112,7 @@ const SelectBankAccounts = (props: any) => {
               </div>
             ) : (
               <div className="h-50-custom d-flex justify-content-center align-items-center">
-                <p>No Data to display</p>
+                <p>No Result Found</p>
               </div>
             )}
           </div>

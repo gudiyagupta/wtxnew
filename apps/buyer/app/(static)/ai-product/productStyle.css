@@ -81,7 +81,7 @@
 
 .products-list {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     column-gap: 20px;
     max-height: 70vh;
     overflow-y: scroll;
@@ -130,4 +130,12 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
+}
+
+.research-content {
+  background: #f9f9f9;
+  border-radius: 8px;
+  padding: 20px;
+  line-height: 1.6;
+  word-wrap: break-word;
 }

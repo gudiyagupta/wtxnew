@@ -1,63 +1,159 @@
 'use client';
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useQuery } from '@apollo/client';
-import moment from 'moment';
-import { Spinner } from '@wtx/shared/ui';
-
+// third-party
+import { useEffect, useMemo, useState } from 'react';
+// custom
 import RFQCard from '../../../components/cards/rfq-card';
-import { GET_OPEN_RFQ_LIST } from '../../../../seller/graphql/queries/rfq';
 import { formatDate } from 'apps/seller/utils/functions';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_RFQ_OPEN_TAB_VIEW } from 'apps/seller/constants';
+import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
+import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
+import { useDebounce } from 'apps/seller/hooks/useDebounce';
+import { Spinner } from '@wtx/shared/ui';
+import { WTX_LOGO } from 'apps/seller/assets';
 
-const OpenRFQ = (props: any) => {
-  const router = useRouter();
-  const [spinner, showSpinner] = useState<boolean>(false);
-  const [newArray, setNewArray] = useState<any[]>([]);
+const PAGE_SIZE = 5;
 
-  const { openfilter, openSearchParam } = props;
+const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [rfqList, setRfqList] = useState<any[]>([]);
+  const [userId, setUserId] = useState<string>('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
-  // api to get open RFQ list
-  const { data, loading } = useQuery(GET_OPEN_RFQ_LIST, {
-    variables: {
-      filter: openfilter,
-    },
-    fetchPolicy: 'network-only',
-  });
+  const debouncedSearchTerm = useDebounce(openSearchParam, 1000); // 1s delay
+  const shouldClause = useMemo(() => {
+    if (!debouncedSearchTerm) return [];
 
-  // data from api
-  const openRFQListData = data?.getOpenRFQList?.data;
+    return [
+      {
+        query_string: {
+          query: `*${debouncedSearchTerm}*`,
+          fields: ['productName', 'id'],
+          default_operator: 'AND',
+        },
+      },
+    ];
+  }, [debouncedSearchTerm]);
 
-  // map updated list
-  const getUpdatedList = (listData: any) => {
-    const updatedArray = listData?.map((item: any) => ({
-      id: `${item?.id}`,
+  const fetchOpenRFQs = async (id: string, page: number) => {
+    setIsLoading(true);
+    const from = (page - 1) * PAGE_SIZE;
+    const query = {
+      from,
+      size: PAGE_SIZE,
+      query: {
+        bool: {
+          must: [
+            {
+              terms: {
+                status: ['Raised', 'Ongoing_Discussion'],
+              },
+            },
+            {
+              term: {
+                __typename: 'OpenRFQ',
+              },
+            },
+
+            // {
+            //   bool: {
+            //     should: [
+            //       {
+            //         match_phrase: {
+            //           productName: {
+            //             value: `*${openSearchParam}*`,
+            //             case_insensitive: true,
+            //           },
+            //         },
+            //       },
+
+            //       {
+            //         match_phrase: {
+            //           id: {
+            //             value: `*${openSearchParam}*`,
+            //             case_insensitive: true,
+            //           },
+            //         },
+            //       },
+            //     ],
+            //     minimum_should_match: 1,
+            //   },
+            // },
+            {
+              range: {
+                createdAt: {
+                  gte: openfilter?.postedOn?.startDate,
+                  lte: openfilter?.postedOn?.endDate,
+                },
+              },
+            },
+          ],
+          ...(shouldClause?.length > 0
+            ? { should: shouldClause, minimum_should_match: 1 }
+            : {}),
+          must_not: [
+            {
+              terms: {
+                quoteSenderIds: [id],
+              },
+            },
+                {
+              terms: {
+                cancelledQuoteSenderIds: [
+                  id, //login userId
+                ],
+              },
+            },
+          ],
+        },
+      },
+      sort: [
+        {
+          createdAt: {
+            order: openfilter?.sortBy,
+          },
+        },
+      ],
+    };
+    try {
+      const data = await fetchSellerRFQs({
+        queryBody: query,
+        quoteSenderId: id,
+      });
+      const hits = data?.hits?.hits || [];
+      const total = data?.hits?.total?.value || 0;
+
+      const formatted = formatRFQList(hits.map((hit: any) => hit._source));
+      setRfqList(formatted);
+      setTotalPages(Math.ceil(total / PAGE_SIZE));
+      setCurrentPage(page);
+    } catch (error) {
+      console.error('Error fetching RFQs:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const formatRFQList = (list: any[]) =>
+    list.map((item: any) => ({
+      id: `${item.id}`,
       title: 'RFQ ID:',
-      image:
-        item?.attachments?.length !== 0
-          ? item?.attachments?.[0]?.url
-          : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
-      title_value: `${item?.id}`,
-      subtitle1: `${item?.productName}`,
+      image: item?.attachments?.[0]?.url || WTX_LOGO,
+      title_value: `${item.id}`,
+      subtitle1: `${item.productName}`,
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item?.quantity} ${item?.unit}`,
+      subtitle2_value: `${item.quantity} ${item.unit}`,
       items: [
         {
           key: 'RFQ Posted By: ',
-          value: `${
-            item.buyerData?.name
-              ? item.buyerData?.name
-              : item?.buyerName
-              ? item?.buyerName
-              : 'N/A'
-          }`,
+          value: item.buyerData?.name || item.buyerName || 'N/A',
         },
       ],
       features: [
         {
           key: 'Current Bids',
-          value: item?.currentBids?.toString()
-            ? item?.currentBids?.toString()
-            : '0',
+          value: item?.currentBids?.toString() || '0',
         },
         {
           key: 'RFQ Posted On',
@@ -65,83 +161,48 @@ const OpenRFQ = (props: any) => {
         },
       ],
     }));
-
-    return updatedArray;
-  };
-
-  // get updated list
-  const getOpenList = () => {
-    showSpinner(true);
-    try {
-      if (openRFQListData) {
-        if (openSearchParam === '') {
-          const updatedArray = getUpdatedList(openRFQListData);
-          setNewArray(updatedArray);
-          showSpinner(false);
-        }
-        // if search param exist
-        else {
-          const filtered = openRFQListData?.filter((item: any) => {
-            const searchTerm = openSearchParam.toLowerCase();
-
-            // based on product name
-            const matchesName = item.productName
-              .toLowerCase()
-              .includes(searchTerm);
-
-            // based on rfq id
-            const matchesRFQID = item.id?.toLowerCase().includes(searchTerm);
-            return matchesName || matchesRFQID;
-          });
-
-          // map updated list
-          const updatedArray = getUpdatedList(filtered);
-
-          setNewArray(updatedArray);
-          showSpinner(false);
-        }
-      }
-    } catch (error) {
-      console.log(error);
-      showSpinner(false);
-    }
-  };
-
-  // update array of list on change of filter or search
   useEffect(() => {
-    if (openRFQListData) {
-      const timer = setTimeout(() => {
-        getOpenList();
-      }, 250);
-      return () => clearTimeout(timer);
+    const id = localStorage.getItem('userId') || '';
+    if (!id) return;
+    setUserId(id);
+    fetchOpenRFQs(id, 1); // page 1 on mount
+    trackMixpanelEvent(TRACK_RFQ_OPEN_TAB_VIEW);
+  }, [debouncedSearchTerm, openfilter]);
+
+  const handlePageChange = (page: number) => {
+    if (page !== currentPage && userId) {
+      fetchOpenRFQs(userId, page);
     }
-  }, [openSearchParam, openfilter, openRFQListData]);
+  };
 
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        <Spinner show={spinner || loading}>
-          {newArray?.length > 0 ? (
+        <Spinner show={isLoading}>
+          {rfqList.length > 0 ? (
             <>
-              {newArray?.map((item: any, index: number) => (
+              {rfqList.map((item, index) => (
                 <RFQCard
                   data={item}
                   type="open-rfq"
-                  key={index}
+                  key={item.id}
                   index={index}
                   onSendQuote={() => {
                     window.location.href = `/app/open-rfq-quote-form/${item.id}`;
-                    // GTO
-                    // routerr.push(`/app/open-rfq-quote-form/${item.id}`);
                   }}
                 />
               ))}
+              <CustomPaginatedItems
+                currentPage={currentPage}
+                totalPages={totalPages}
+                handlePageChange={handlePageChange}
+              />
             </>
           ) : (
             <div className="text-center py-3">
               <h3 className="m-0 text-muted py-4">
                 <i className="fa fa-warning me-2" />
-                No List Found
+                No Result Found
               </h3>
             </div>
           )}

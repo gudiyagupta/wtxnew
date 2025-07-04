@@ -1,7 +1,7 @@
 'use client';
 
 import { AdminPageHeader } from '@wtx/shared/ui';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useQuery, useMutation } from '@apollo/client';
@@ -9,20 +9,18 @@ import Cookies from 'js-cookie';
 // Static imports
 import Tabs from '../../../components/tabs';
 import Files from './files';
-import BankDetails from './bankdetails';
 import { SELLER_URL } from 'apps/ppd/constants/env';
+import { BankListModal, PayXLoginModal } from 'apps/ppd/components';
+import Reviews from './reviews';
+import BankDetailsModal from 'apps/ppd/components/modal/BankDetailModal';
+import { getKycStatus, handleRequestKyc, KycStatus } from 'apps/ppd/utils';
 // api
 import {
   GET_USER_DATA,
   SWITCH_TO_SELLER_ACTION,
 } from '../../../graphql/queries/index';
 import { LOGOUTFCMTOEKN } from 'apps/ppd/graphql/mutation/auth';
-import { getKycStatus, handleRequestKyc, KycStatus } from 'apps/ppd/utils';
 import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
-import { BankListModal, PayXLoginModal } from 'apps/ppd/components';
-import Reviews from './reviews';
-import BankDetailsModal from 'apps/ppd/components/modal/BankDetailModal';
-import { GET_BANK_ACCOUNT_DETAIL } from 'apps/ppd/graphql/queries/disputes';
 
 const ProfileControl = () => {
   const router = useRouter();
@@ -46,10 +44,10 @@ const ProfileControl = () => {
       name: 'Media Files',
       status: false,
     },
-    {
-      name: 'Bank Details',
-      status: false,
-    },
+    // {
+    //   name: 'Bank Details',
+    //   status: false,
+    // },
     {
       name: 'Reviews',
       status: false,
@@ -59,16 +57,10 @@ const ProfileControl = () => {
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
-  const [Notes, setNotes] = useState('');
   const [countriesList, setCountrieesList] = useState<any>([]);
-  const [modalLoading, setModalLoading] = useState(false);
-  const handleAddBankClick = () => {
-    setModalLoading(true);  // Show loader immediately
-    setAddBankModal(true);  // Open the modal
   
-    setTimeout(() => {
-      setModalLoading(false); // After 1 second, hide loader
-    }, 1000);
+  const handleAddBankClick = () => {
+    setAddBankModal(true); // Open the modal
   };
 
   useEffect(() => {
@@ -93,24 +85,25 @@ const ProfileControl = () => {
           name: country.name,
           label: country.name,
         }));
-        setCountrieesList(mappedCountries)
+        setCountrieesList(mappedCountries);
       })
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
   }, []);
 
-  const { data, loading, error } = useQuery(GET_USER_DATA, {
+  const {
+    data,
+    loading,
+    error,
+    refetch: refetchUserDetails,
+  } = useQuery(GET_USER_DATA, {
     variables: {
       getUserId: userId,
     },
     skip: !userId,
     errorPolicy: 'all',
   });
-  const {
-    data:BankDetailData,
-  } = useQuery(GET_BANK_ACCOUNT_DETAIL, {
-  });
-  const AccountData=BankDetailData?.getBankAccount?.data
+  
   const updateOptions = (index: number) => {
     const updatedStatus = options.map((opt: any, index1: number) => {
       if (index === index1) return { ...opt, status: true };
@@ -237,15 +230,17 @@ const ProfileControl = () => {
           >
             Edit Profile
           </button>
-          <button
+          {getKycStatus(data?.getUser?.data?.kyc) === false && (
+            <button
               id="profile_btn"
-                    type="submit"
-                    onClick={handleAddBankClick}
-                    className="btn-edit edit-profile-btn d-block"
-                    style={{ background: '#183B59' }}
-                  >
-                  {AccountData?.country?"Edit Bank":"Add bank"}
-                  </button>
+              type="submit"
+              onClick={handleAddBankClick}
+              className="btn-edit edit-profile-btn d-block"
+              style={{ background: '#183B59' }}
+            >
+              {data?.getUser?.data?.isAccountAdded ? 'Edit Bank' : 'Add bank'}
+            </button>
+          )}
         </div>
       </div>
       <div className="table-tabs rounded profile mt-3 mx-5">
@@ -756,8 +751,10 @@ const ProfileControl = () => {
         {options[2]?.status && (
           <Files data={data?.getUser?.data} loading={loading} error={error} />
         )}
-        {options[3]?.status && <BankDetails />}
-        {options[4]?.status && <Reviews />}
+        {/* {options[3]?.status && <BankDetails />} */}
+        {options[3]?.status && (
+          <Reviews averageRating={data?.getUser?.data?.averageRating} />
+        )}
         {/* payX login */}
         {openPayXLoginModal && (
           <PayXLoginModal
@@ -775,17 +772,14 @@ const ProfileControl = () => {
             onClose={() => setOpenPayXBankList(false)}
           />
         )}
-       {addbankModal && (
+        {addbankModal && (
           <BankDetailsModal
-            modalLoading={modalLoading}
             onClose={() => setAddBankModal(false)}
             countriesList={countriesList}
-            notes={Notes}
-            setnotes={setNotes}
-            AccounData={AccountData}
-          
+            isAccountAdded={data?.getUser?.data?.isAccountAdded}
+            refetchUserDetails={refetchUserDetails}
           />
-       )}
+        )}
       </div>
     </>
   );

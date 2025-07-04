@@ -1,3 +1,4 @@
+'use client'; 
 import React from 'react';
 import Image from 'next/image';
 
@@ -5,9 +6,9 @@ import CloseIcon from '../../assets/Close.png';
 interface CancelProps {
   detail?: any;
   setOpen: any;
+  userId:any
 }
-
-const DetailsModal: React.FC<CancelProps> = ({ detail, setOpen }) => {
+const DetailsModal: React.FC<CancelProps> = ({ detail, setOpen,userId }) => {
   return (
     <div>
       <div
@@ -43,16 +44,16 @@ const DetailsModal: React.FC<CancelProps> = ({ detail, setOpen }) => {
               >
                 <h2 className="header-main-2 text-center">View Details</h2>
                 <div className="">
-                  {detail[0]?.stage && (
+                  {/* {detail[0]?.stage && (
                     <p className="font-size-14 color-black m-0">
                       Stage: {detail[0]?.stage || 'N/A'}
                     </p>
-                  )}
+                  )} */}
                   <p className="font-size-14 color-black fw-bold m-0 mt-5">
                     Reason to Cancel
                   </p>
                   <p className="font-size-12 color-black mt-1 text-justify">
-                    {detail[0]?.reason || 'N/A'}
+                    {detail?.[0]?.resonData?.[userId]?.reason || 'N/A'}
                   </p>
                 </div>
               </div>

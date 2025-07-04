@@ -17,6 +17,14 @@ export const GET_TRAINING_LIST = gql`
       isPublished
       createdAt
       updatedAt
+      platforms
+      excerpt
+      thumbnail {
+        id
+        name
+        type
+        url
+      }
     }
     success
     message

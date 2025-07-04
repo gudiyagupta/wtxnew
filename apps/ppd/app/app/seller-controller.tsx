@@ -21,6 +21,8 @@ import {
   GET_NOTIFICATIONS,
 } from 'apps/ppd/graphql/queries';
 import { MARK_AS_READ_MUTATION } from 'apps/ppd/graphql/mutation/query';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import { PPD_PREFERRED_LANGUAGE } from 'apps/ppd/constants/mix_panel_constant';
 
 const SellerController = () => {
   const pathname = usePathname();
@@ -163,7 +165,7 @@ const SellerController = () => {
 
   useEffect(() => {
     var addScript = document?.createElement('script');
-
+    trackMixpanelEvent(PPD_PREFERRED_LANGUAGE)
     addScript.setAttribute(
       'src',
       '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'

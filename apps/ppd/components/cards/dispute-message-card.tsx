@@ -1,5 +1,6 @@
 'use client';
 import { formatDate } from 'apps/ppd/utils';
+import { parseHtmlString } from 'apps/ppd/utils/functions';
 // css
 import './disputeCard.css';
 
@@ -97,7 +98,7 @@ const DisputeMessageCard: React.FC<MessageCardProps> = ({
           <p>{formatDate(creationTime)}</p>
         </div>
       </div>
-      <p>{content}</p>
+      <div>{parseHtmlString(content)}</div>
       {attachments.length > 0 && (
         <div className="attachments">
           {attachments.map((attachment, index) => (

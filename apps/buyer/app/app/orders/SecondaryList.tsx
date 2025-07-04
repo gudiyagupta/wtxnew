@@ -11,10 +11,13 @@ import { SECONDARY_ORDER_HISTORY_LIST } from '../../../graphql/queries';
 import TableHeader from '../../../components/table-header/TableHeader';
 import Filters from '../../../components/modal/buyer-order-filter';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
-import { formatDecimalPrice } from '../rfq/accepted-action-needed';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
+
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
 import { socket } from 'apps/buyer/utils/socket';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_ORDER_HISTORY_SEARCH_SECONDARY_ORDER_LIST, BUYER_ORDER_HISTORY_VIEW_SECONDARY_ORDER_DETAIL, BUYER_ORDER_HISTORY_VIEW_SECONDARY_ORDER_LIST } from 'apps/buyer/constants/mix_panel_constant';
 
 const SecondaryList = () => {
   const router = useRouter();
@@ -125,6 +128,10 @@ const SecondaryList = () => {
     indexOfFirstItem,
     indexOfLastItem
   );
+    useEffect(()=>{
+    trackMixpanelEvent(BUYER_ORDER_HISTORY_VIEW_SECONDARY_ORDER_LIST)
+    },[])
+  
   return (
     <>
       <Spinner show={loading}>
@@ -147,6 +154,9 @@ const SecondaryList = () => {
                   SearchValue={SecondaryOrderSearch}
                   onChange={(e: any) => {
                     SetSecondaryOrderSearch(e.target.value);
+                     trackMixpanelEvent(BUYER_ORDER_HISTORY_SEARCH_SECONDARY_ORDER_LIST,{
+                                          searchKeyword:e.target.value
+                                        })
                   }}
                 />
               </div>
@@ -248,6 +258,13 @@ const SecondaryList = () => {
                               className="link_button view-link cursor-pointer"
                               onClick={() => {
                                 window.location.href = `/app/orders/${product?.id}?PoType=Secondary`;
+                                trackMixpanelEvent(
+                                  BUYER_ORDER_HISTORY_VIEW_SECONDARY_ORDER_DETAIL,
+                                  {
+                                    orderId: product?.id,
+                                    orderType: 'Secondary',
+                                  }
+                                );
                               }}
                             >
                               View

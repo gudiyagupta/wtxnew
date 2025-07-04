@@ -299,7 +299,7 @@ const RequestForQuote = () => {
                   );
                 })
               ) : (
-                <p>No Data</p>
+                <p>No Result Found</p>
               )}
             </div>
           )}
@@ -386,7 +386,7 @@ const RequestForQuote = () => {
                     );
                   })
                 ) : (
-                  <p>No Data</p>
+                  <p>No Result Found</p>
                 )}
               </div>
             )}
@@ -454,7 +454,7 @@ const RequestForQuote = () => {
                     );
                   })
                 ) : (
-                  <p>No Data</p>
+                  <p>No Result Found</p>
                 )}
               </div>
             )}

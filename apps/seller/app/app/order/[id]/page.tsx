@@ -15,13 +15,24 @@ import {
   UPDATE_ORDER_STATUS,
   CheckOrderStatus,
 } from '../../../../graphql/queries/order';
-import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { formatDate } from 'apps/seller/utils/functions';
 import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
 import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../OrderDetailModal';
 import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 import AlertModal from 'apps/seller/components/modal/AlertModal';
+import { PriceBreakDownCard } from 'apps/seller/components/cards/price-breakdown';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import {
+  TRACK_ORDER_DETAILS_ASSIGN_TRACKER_CLICKED,
+  TRACK_ORDER_DETAILS_MESSAGE_CLICKED,
+  TRACK_ORDER_DETAILS_SHOW_QR_CLICKED,
+  TRACK_ORDER_DETAILS_TRACKER_DETAILS_CLICKED,
+  TRACK_ORDER_DETAILS_VIEW_NFT_CARD_CLICKED,
+  TRACK_ORDER_READY_FOR_PICKUP_CLICKED,
+} from 'apps/seller/constants';
+import AssignedTrackerModal from '../AssignedTrackerModal';
 // import { GENERATE_LABEL } from 'apps/seller/graphql/queries';
 
 interface buyerProps {
@@ -96,6 +107,8 @@ export default function OrderDetails({ params }: any) {
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false);
   const [showAlertModal, setShowAlertModal] = useState(false);
+  const [openAssignedTrackerModal, setOpenAssignedTrackerModal] =
+    useState<boolean>(false);
   // const [GenerateLabel, { data: labelData, error }] =
   // useLazyQuery(GENERATE_LABEL);
 
@@ -167,6 +180,9 @@ export default function OrderDetails({ params }: any) {
 
   // function to handel 'change status to ready for pickup' button
   const UpdateOrderStstus = async () => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ORDER_READY_FOR_PICKUP_CLICKED);
+
     if (orderDetails?.integrityTracker === true) {
       if (
         orderDetails?.trackerData?.isPayed === false ||
@@ -191,7 +207,8 @@ export default function OrderDetails({ params }: any) {
           return;
         }
       }
-    } else {
+    }
+
       setStatusLoading(true);
       try {
         const { data } = await updateOrderStatus({
@@ -211,7 +228,6 @@ export default function OrderDetails({ params }: any) {
         toast.error(err.message);
         setStatusLoading(false);
       }
-    }
   };
 
   useEffect(() => {
@@ -236,6 +252,9 @@ export default function OrderDetails({ params }: any) {
   }, []);
   let toastId: any;
   const generateQrCodeHandler = async () => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ORDER_DETAILS_SHOW_QR_CLICKED);
+
     setloading(true);
     toastId = toast.loading('Nft generating');
     try {
@@ -276,6 +295,9 @@ export default function OrderDetails({ params }: any) {
 
   // function to handle view card preview
   const handleViewCardClick = () => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ORDER_DETAILS_VIEW_NFT_CARD_CLICKED);
+
     if (isLoadingFirst) {
       const toastId = toast.loading('Loading..');
       setTimeout(() => {
@@ -291,6 +313,8 @@ export default function OrderDetails({ params }: any) {
   // function to handle view details of tracker
   const handleViewDetailsClick = () => {
     setOpenViewDetailsModal(true);
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ORDER_DETAILS_TRACKER_DETAILS_CLICKED);
   };
 
   useEffect(() => {
@@ -383,16 +407,21 @@ export default function OrderDetails({ params }: any) {
                             )?.search_value
                           }
                         </span>
+                        {orderDetails?.isSampleOrder && (
+                          <span className="badge bg-light text-dark ms-2 mb-6">
+                            Sample Product
+                          </span>
+                        )}
                       </div>
                     </div>
 
                     {/* order option buttons */}
-                    <div className="d-flex flex-column align-items-end">
+                    <div className="d-flex flex-column align-items-end gap-2">
                       {/* Change Status Button */}
                       {orderDetails?.orderStatus === 'OPEN' && (
                         <>
                           <button
-                            className="btn btn-primary rounded me-1 mb-2"
+                            className="btn btn-danger rounded me-1 mb-2"
                             onClick={UpdateOrderStstus}
                           >
                             {!statusLoading ? (
@@ -427,6 +456,10 @@ export default function OrderDetails({ params }: any) {
                                 })
                               );
                               router.push('/app/message');
+                              // track mixpanel event
+                              trackMixpanelEvent(
+                                TRACK_ORDER_DETAILS_MESSAGE_CLICKED
+                              );
                             } else {
                               toast.error('Buyer ID not found');
                             }
@@ -501,11 +534,11 @@ export default function OrderDetails({ params }: any) {
                               </>
                             )}
                             {/* logistics */}
-                            {orderDetails?.shipmentDetails && (
+                            {orderDetails?.transportedBy && (
                               <>
                                 Logistics -{' '}
                                 <span className="text-dark">
-                                  {orderDetails?.shipmentDetails?.carrierCode ||
+                                  {orderDetails?.transportedBy ||
                                     'N/A'}
                                 </span>
                                 <br />
@@ -545,7 +578,7 @@ export default function OrderDetails({ params }: any) {
                           <p className="mb-1 lh-lg">
                             Order ID:{' '}
                             <span className="text-dark">
-                              {orderDetails?.id ? `#${orderDetails?.id}` : ''}
+                              {orderDetails?.id ? `${orderDetails?.id}` : ''}
                             </span>
                             <br />
                             Order Date:{' '}
@@ -667,21 +700,32 @@ export default function OrderDetails({ params }: any) {
                       OrderData?.trackerData?.isPayed === true && (
                         <div className="col-4">
                           <button
-                            className="btn btn-outline-dark sub_button pb-2 mb-2 "
+                            className={`btn ${OrderData?.trackerList?.length ? 'btn-primary' : 'btn-danger'} pb-2 mb-2` }
                             onClick={() => {
-                              toast.error(
-                                'Please switch to mobile app to assign trackers'
-                              );
+                              // open assigned tracker details popup
+                              if (OrderData?.trackerList?.length) {
+                                setOpenAssignedTrackerModal(true);
+                              }else{
+                                // track mixpanel event
+                                trackMixpanelEvent(
+                                  TRACK_ORDER_DETAILS_ASSIGN_TRACKER_CLICKED
+                                );
+                                toast.error(
+                                  'Please switch to mobile app to assign trackers'
+                                );
+                              }
                             }}
                           >
-                            Assign Trackers
+                            {OrderData?.trackerList?.length
+                              ? 'Assigned Tracker Details'
+                              : 'Assign Trackers'}
                           </button>
                         </div>
                       )}
                   </div>
                 </>
               </div>
-
+             
               <div className="row">
                 <div className="col-12">
                   <div className="table-responsive">
@@ -767,14 +811,14 @@ export default function OrderDetails({ params }: any) {
                             )}
                           </td>
                           <td className="border-bottom-0 pb-2" />
-                          <td colSpan={1} className="fw-medium text-dark ">
+                          {/* <td colSpan={1} className="fw-medium text-dark ">
                             Overall Estimated Invoice Amount
                           </td>
                           <td className="fw-medium text-dark pb-2">
                             {orderDetails?.total
                               ? `$${orderDetails.total.toFixed(2)}`
                               : 'N/A'}
-                          </td>
+                          </td> */}
                         </tr>
                         {/* <tr>
                           <td className="border-bottom-0 pb-2" />
@@ -796,7 +840,7 @@ export default function OrderDetails({ params }: any) {
                             ${orderCharges.deliveryTotal ?? 0}
                           </td>
                         </tr> */}
-                        <tr>
+                        {/* <tr>
                           <td />
                           <td />
                           <td
@@ -812,12 +856,21 @@ export default function OrderDetails({ params }: any) {
                                 : 'N/A'}
                             </strong>
                           </td>
-                        </tr>
+                        </tr> */}
                       </tbody>
                     </table>
                   </div>
                 </div>
               </div>
+               <PriceBreakDownCard
+                orderType="primary"
+                IntegrityTracker={orderDetails?.integrityTracker}
+                TrackerFee={orderDetails?.trackerFee}
+                platformFee={orderDetails?.paymentFees}
+                trackerCost={orderDetails?.trackerData?.trackerCost}
+                total={orderDetails?.total}
+                orderAmoount={orderDetails?.subTotal}
+              />
             </div>
           </div>
         </div>
@@ -898,6 +951,15 @@ export default function OrderDetails({ params }: any) {
             subtitle={`The Order Status for Order ID ${orderDetails?.id} is "OPEN". Please turn it to "Ready For Pick Up" to enter the supply chain flow.`}
             note="Note: You need to assign the Trackers before you update the order status if Trackers are required in this order."
             btnName="I understand"
+          />
+        )}
+
+        {/* Assigned tracker details */}
+        {openAssignedTrackerModal && (
+          <AssignedTrackerModal
+            handleClose={() => setOpenAssignedTrackerModal(false)}
+            trackerList={orderDetails?.trackerList}
+            orderId={id}
           />
         )}
       </Spinner>

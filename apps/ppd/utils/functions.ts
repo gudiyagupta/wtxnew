@@ -1,11 +1,15 @@
 import { ApolloClient } from "@apollo/client";
 import toast from "react-hot-toast";
 import Cookies from "js-cookie";
+import moment from "moment";
+import axios from "axios";
+import parse from 'html-react-parser';
+import DOMPurify from 'dompurify';
 // custom
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
 import { LOGOUTFCMTOEKN } from "../graphql/mutation/auth";
-import moment from "moment";
+import { ELASTIC_SEARCH_URL, ELASTIC_USER_NAME, ELASTIC_USER_PASSWORD } from "../constants/env";
 
 export const clearUserData = async () =>{
     try {
@@ -68,3 +72,129 @@ export const handleDeleteFCM = async (client: ApolloClient<any>) => {
     }
     return commonDates;
   };
+
+// ai queries
+export const fetchAiQuery = async (user_query: string) => {
+  const authToken = typeof window !== "undefined" ? localStorage.getItem("accessToken") : "";
+  const sessionId = typeof window !== "undefined" ? sessionStorage.getItem("SessionId") : "";
+  const body: Record<string, any> = { user_query };
+  if (sessionId) body.sessionId = sessionId;
+  console.log(authToken);
+  
+  const headers: Record<string, string> = {};
+  if (authToken) headers.token = authToken;
+
+  const response = await axios.post(
+    `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}chat-ppd/`,
+    body,
+    { headers }
+  );
+  
+  // Store sessionId for subsequent queries
+  if (response?.data?.session_id
+    && !sessionId) {
+    sessionStorage.setItem("SessionId", response.data.session_id
+    );
+  }
+
+  return response.data;
+};
+
+export const GetAiHistory = async () => {
+  const authToken = typeof window !== "undefined" ? localStorage.getItem("accessToken") : "";
+  const response = await axios.get(
+    `${process.env.NEXT_PUBLIC_SOCKET_URL}/ai-chats`,
+    {
+      headers: {
+        Authorization: `Bearer ${authToken}`,
+      },
+    }
+  );
+
+  // map to preserve the order of chats
+  const mappedData = response.data?.items?.map((item: any, idx: number) => ({
+    id: item.id || `${item.source}-${idx}`,
+    text: item.message,
+    sender: item.source === null || item.source === 'user' ? 'user' : 'ai',
+    response: item.source === 'gpt' ? item.message : undefined,
+    source: item.source,
+  })) || [];
+
+  return mappedData;
+};
+
+// elastic search request
+export const elasticSearchRequest = async (body: any) => {
+  const elasticToken = Buffer.from(
+    `${ELASTIC_USER_NAME}:${ELASTIC_USER_PASSWORD}`,
+    'utf8'
+  ).toString('base64');
+
+  const elasticConfig = {
+    headers: {
+      Authorization: `Basic ${elasticToken}`,
+      'Content-Type': 'application/json',
+    },
+  };
+
+  const response = await axios.post(
+    `${ELASTIC_SEARCH_URL}/development-ppd-rfq/_search`,
+    body,
+    elasticConfig
+  );
+  return response.data;
+};
+
+export const parseHtmlString = (content:string) => {
+  if(!content) return 'N/A'
+  const sanitized = DOMPurify.sanitize(content);
+  return parse(sanitized);
+}
+
+// format message date 
+export const formatmesssageDate = (dateValue: any): string => {
+  if (!dateValue) return 'N/A';
+
+  const messageDate = moment(dateValue);
+  const now = moment();
+
+  if (messageDate.isSame(now, 'day')) {
+    return `Today - ${messageDate.format('HH:mm')}`;
+  }
+
+  if (messageDate.isSame(moment().subtract(1, 'day'), 'day')) {
+    return 'Yesterday';
+  }
+
+  const next5Days = [];
+  for (let i = 1; i <= 5; i++) {
+    next5Days.push(moment().add(i, 'day').format('YYYY-MM-DD'));
+  }
+
+  if (next5Days.includes(messageDate.format('YYYY-MM-DD'))) {
+    return messageDate.format('dddd'); 
+  }
+
+  return messageDate.format('MM/DD/YYYY'); 
+};
+
+// format Address
+export const formattedAddress = (addressVal: any): string => {
+  if (!addressVal) return 'N/A';
+
+  const addr = [
+    addressVal?.addressLine1,
+    addressVal?.addressLine2,
+    addressVal?.city,
+    addressVal?.state,
+    addressVal?.country,
+  ];
+
+  const postalCodes = [addressVal?.zipCode, addressVal?.pinCode];
+
+  const formattedAddr = addr.filter(Boolean).join(', ');
+
+  const formattedPostal = postalCodes.filter(Boolean);
+
+  return [formattedAddr, formattedPostal].filter(Boolean).join(' - ');
+};

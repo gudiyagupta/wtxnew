@@ -1,5 +1,5 @@
 'use client';
-import { AdminPageHeader, Spinner } from '@wtx/shared/ui';
+import { Spinner } from '@wtx/shared/ui';
 import Star from '../../../../components/star/star';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -13,10 +13,22 @@ import {
 } from '../../../../graphql/queries/product';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
-import { capitalizeString, formatDate, getProductAttribute } from 'apps/seller/utils/functions';
+import {
+  capitalizeString,
+  formatDate,
+  formattedAddress,
+  getProductAttribute,
+} from 'apps/seller/utils/functions';
 import { NO_IMAGE } from 'apps/seller/assets';
-import useProduct from '../useProduct';
-
+import { useProduct } from '../useProduct';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import {
+  TRACK_PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW,
+  TRACK_PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW,
+  TRACK_PRODUCT_DETAILS_UPDATE_STATUS,
+} from 'apps/seller/constants';
+// css
+import '../product.css';
 interface Product {
   id?: string | null;
   active?: boolean | null;
@@ -173,6 +185,11 @@ const ProductDetailLayout = () => {
           status: StatusFlag === true ? false : true,
         },
       });
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_PRODUCT_DETAILS_UPDATE_STATUS, {
+        publish: !StatusFlag,
+        success: data?.updateProductStatus?.success,
+      });
       if (data?.updateProductStatus?.success) {
         toast.success(data?.updateProductStatus?.message);
         setTimeout(() => {
@@ -200,6 +217,17 @@ const ProductDetailLayout = () => {
       setAvgRatingValue(averageRating);
     }
   }, [sellerRating]);
+
+  // track mixpanel for tab view
+  useEffect(() => {
+    if (tab === 'products') {
+      // track mixpanel event - products tab view
+      trackMixpanelEvent(TRACK_PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW);
+    } else {
+      // track mixpanel event - details tab view
+      trackMixpanelEvent(TRACK_PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW);
+    }
+  }, [tab]);
 
   return (
     <>
@@ -251,14 +279,6 @@ const ProductDetailLayout = () => {
             </div>
           </div>
         </div>
-        {/* <AdminPageHeader
-          handler={updateProductStatusHandler()}
-          isloading={isLoading}
-          name={'Product Details'}
-          buttonName="Back"
-          link="/app/product"
-          subButton="Publish Product"
-        /> */}
       </div>
       <Spinner show={isLoading || loading}>
         <div className="d-lg-flex pb-1">
@@ -430,19 +450,30 @@ const ProductDetailLayout = () => {
                   {product?.sampleAvailability && (
                     <div className="col-5">
                       <h5 className="mt-5">Sample Product Details</h5>
-                      {productDetailsRow(
-                        'Sample Price (Per Unit)',
-                        product?.samplePricePerPiece ? `$${product?.samplePricePerPiece}` : 'N/A'
-                      )}
-                      {productDetailsRow(
-                        'Maximum Order Quantity',
-                        product?.sampleQuantityMax
-                      )}
-                      {productDetailsRow('Sample Unit', product?.sampleUnit ? capitalizeString(product?.sampleUnit) : 'N/A')}
-                      {productDetailsRow(
-                        'Description',
-                        product?.sampleDescription
-                      )}
+                      <table className="table table-bordered product-details-table border-gray-400">
+                        <tbody>
+                          {productDetailsRow(
+                            'Sample Price (Per Unit)',
+                            product?.samplePricePerPiece
+                              ? `$${product?.samplePricePerPiece}`
+                              : 'N/A'
+                          )}
+                          {productDetailsRow(
+                            'Maximum Order Quantity',
+                            product?.sampleQuantityMax
+                          )}
+                          {productDetailsRow(
+                            'Sample Unit',
+                            product?.sampleUnit
+                              ? capitalizeString(product?.sampleUnit)
+                              : 'N/A'
+                          )}
+                          {productDetailsRow(
+                            'Description',
+                            product?.sampleDescription
+                          )}
+                        </tbody>
+                      </table>
                     </div>
                   )}
 
@@ -519,7 +550,7 @@ const ProductDetailLayout = () => {
                         ))}
                       </div>
                     ) : (
-                      'No Rating Found'
+                      'No Reviews Found'
                     )}
                   </div>
                 </div>
@@ -538,47 +569,27 @@ const ProductDetailLayout = () => {
               </div> */}
               <div className="ms-1 mt-5 px-4">
                 <h5>{product?.farmName}</h5>
-                <div className="d-flex mt-5">
-                  <ul className="list-group rounded-0 w-50">
-                    <li className="list-group-item list-group-item-secondary border-right-0">
-                      Email:
-                    </li>
-                    <li className="list-group-item list-group-item-secondary border-right-0">
-                      Phone:
-                    </li>
-                    <li className="list-group-item list-group-item-secondary border-right-0">
-                      Website:
-                    </li>
-                    <li className="list-group-item list-group-item-secondary border-right-0">
-                      Address:
-                    </li>
-                  </ul>
-                  <ul className="list-group rounded-0 w-50">
-                    <li className="list-group-item border-left-0">
-                      {seller?.email ? seller?.email : 'N/A'}
-                    </li>
-                    <li className="list-group-item border-left-0">
-                      {seller?.phone ? seller?.phone : 'N/A'}
-                    </li>
-                    <li className="list-group-item border-left-0">
-                      {seller?.website ? seller?.website : 'N/A'}
-                    </li>
-                    <li className="list-group-item border-left-0">
-                      {
-                        <>
-                          {sellerAddress?.addressLine1 &&
-                            `${sellerAddress.addressLine1}, `}
-                          {sellerAddress?.addressLine2 &&
-                            `${sellerAddress.addressLine2}, `}
-                          {sellerAddress?.city && `${sellerAddress.city}, `}
-                          {sellerAddress?.state && `${sellerAddress.state}, `}
-                          {sellerAddress?.country && `${sellerAddress.country}`}
-                          {sellerAddress?.postalCode &&
-                            `-${sellerAddress.postalCode}`}
-                        </>
-                      }
-                    </li>
-                  </ul>
+                <div className="d-flex mt-5">               
+                  <table className="table table-bordered product-details-table border-gray-400">
+                    <tbody>
+                      {productDetailsRow(
+                        'Email:',
+                        seller?.email ? seller?.email : 'N/A'
+                      )}
+                      {productDetailsRow(
+                        'Phone:',
+                        seller?.phone ? seller?.phone : 'N/A'
+                      )}
+                      {productDetailsRow(
+                        'Website:',
+                        seller?.website ? seller?.website : 'N/A'
+                      )}
+                      {productDetailsRow(
+                        'Address:',
+                        sellerAddress ? formattedAddress(sellerAddress) : 'N/A'
+                      )}
+                    </tbody>
+                  </table>
                 </div>
                 {/* <h5 className="mt-5">Seller Rating</h5>
                 <div className="col-auto  pb-3">

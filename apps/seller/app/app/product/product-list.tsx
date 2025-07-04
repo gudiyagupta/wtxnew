@@ -3,18 +3,39 @@
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 import { AdminPageHeader, Spinner } from '@wtx/shared/ui';
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
+import toast from 'react-hot-toast';
 // custom
 import productListData from '../../../data/product_list.json';
 import TableHeader from '../../../components/table-header/TableHeader';
-import { GET_PRODUCTS } from '../../../graphql/queries/product';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
-import { capitalizeString, formatDate, getKycStatus } from 'apps/seller/utils';
+import {
+  capitalizeString,
+  formatDate,
+  getKycStatus,
+  trackMixpanelEvent,
+} from 'apps/seller/utils';
 import { UploadCsvModal } from 'apps/seller/components';
 import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
+import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
+import ValidateCsvModal from 'apps/seller/components/modal/ValidateCsvModal';
+// queries
+import { GET_PRODUCTS } from '../../../graphql/queries/product';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import { CLOSE_SESSION, CONFIRM_SESSION } from 'apps/seller/graphql/mutation';
+// context
+import { useProduct } from './useProduct';
+import {
+  TRACK_PRODUCT_BULK_UPLOAD_CLICK,
+  TRACK_PRODUCT_BULK_UPLOAD_CONFIRM,
+  TRACK_PRODUCT_CREATE_CLICK,
+  TRACK_PRODUCT_EDIT_PRODUCT_CLICK,
+  TRACK_PRODUCT_FILTER,
+  TRACK_PRODUCT_SEARCH,
+} from 'apps/seller/constants';
 
 const ProductList = () => {
+  // states
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [sortingParam, setSortingParam] = useState<any>({
     direction: 'desc',
@@ -22,14 +43,9 @@ const ProductList = () => {
   });
   const [keyName, setKeyName] = useState('');
   const [showKybPopup, setShowKybPopup] = useState(false);
-
-  useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
-    if (getToken) {
-      setcurrentSeller(getToken);
-    }
-  }, []);
-
+  const [showValidateModal, setShowValidateModal] = useState(false);
+  const [openUploadCSVModal, setOpenUploadCSVModal] = useState<boolean>(false);
+  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const [productList, setProductList] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchParam, setSearchParam] = useState<string>('');
@@ -41,8 +57,21 @@ const ProductList = () => {
     sellerId: currentSeller,
   };
 
-  // csv modal
-  const [openUploadCSVModal, setOpenUploadCSVModal] = useState<boolean>(false);
+  // context
+  const {
+    sessionId,
+    parsedProducts,
+    setParsedProducts,
+    setSessionId,
+    setInvalidProductsCSVLink,
+  } = useProduct();
+
+  useEffect(() => {
+    const getToken = window.localStorage.getItem('userId');
+    if (getToken) {
+      setcurrentSeller(getToken);
+    }
+  }, []);
 
   const sortTable = (keyName: string) => {
     const params = {
@@ -76,7 +105,19 @@ const ProductList = () => {
     };
   }
 
-  const { loading: productLoading, data, refetch: refetchProductList } = useQuery(GET_PRODUCTS, {
+  // api - confirm Session
+  const [confirmSession, { loading: confirmLoading }] =
+    useMutation(CONFIRM_SESSION);
+
+  // api - close Session
+  const [closeSession] = useMutation(CLOSE_SESSION);
+
+  // api - get products
+  const {
+    loading: productLoading,
+    data,
+    refetch: refetchProductList,
+  } = useQuery(GET_PRODUCTS, {
     variables: productInput,
     skip: !productInput?.sellerId,
     fetchPolicy: 'network-only',
@@ -139,31 +180,94 @@ const ProductList = () => {
     ? productList!.slice(indexOfFirstItem, indexOfLastItem)
     : [];
 
-    const { data: profileData } = useQuery(GET_USER_DETAILS, {
-      variables: {
-        sellerId: currentSeller,
-      },
-      skip: !currentSeller,
-    });
-    const sellerData = profileData?.getSellerDetailsById?.data;
-      
+  const { data: profileData } = useQuery(GET_USER_DETAILS, {
+    variables: {
+      sellerId: currentSeller,
+    },
+    skip: !currentSeller,
+  });
+  const sellerData = profileData?.getSellerDetailsById?.data;
+
   // handle to check whether status of kyc/kyb is verified
-  const checkKybStatus =()=> {
+  const checkKybStatus = () => {
     if (sellerData && getKycStatus(sellerData?.kyc)) {
       setShowKybPopup(true);
-      return true
-    }else {
-      return false
+      return true;
+    } else {
+      return false;
     }
-  }
+  };
+
+  // handle create product
+  const handleCreateProductClick = () => {
+    window.location.href = '/app/product/create';
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_PRODUCT_CREATE_CLICK);
+  };
 
   // handle upload bulk product
   const handleUploadBulkProduct = () => {
-    const kycStat = checkKybStatus()
-    if(kycStat){
-      return
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_PRODUCT_BULK_UPLOAD_CLICK);
+
+    const kycStat = checkKybStatus();
+    if (kycStat) {
+      return;
     }
     setOpenUploadCSVModal(true);
+    setShowValidateModal(false);
+    setShowConfirmationModal(false);
+  };
+
+  // handle close session
+  const handleCloseSession = async () => {
+    if (!sessionId) {
+      // clear state if no session
+      setParsedProducts({ valid: [], invalid: [] });
+      setSessionId(null);
+      setInvalidProductsCSVLink(null);
+      setShowValidateModal(false);
+      setOpenUploadCSVModal(false);
+      setShowConfirmationModal(false);
+      return;
+    }
+    try {
+      await closeSession({
+        variables: { sessionId },
+      });
+    } catch (error: any) {}
+    // clear state and close modals
+    setParsedProducts({ valid: [], invalid: [] });
+    setSessionId(null);
+    setInvalidProductsCSVLink(null);
+    setShowValidateModal(false);
+    setShowConfirmationModal(false);
+  };
+
+  // handle confirm upload
+  const handleConfirmUpload = async () => {
+    if (!sessionId) {
+      toast.error('Session ID not found.');
+      return;
+    }
+    try {
+      const { data } = await confirmSession({
+        variables: { sessionId },
+      });
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_PRODUCT_BULK_UPLOAD_CONFIRM, {
+          success: data?.confirmSession?.success
+      });
+      if (data?.confirmSession?.success) {
+        toast.success(data.confirmSession.message || 'Uploaded successfully!');
+        setShowConfirmationModal(false);
+        refetchProductList();
+      } else {
+        toast.error(data?.confirmSession?.message || 'Upload failed.');
+      }
+    } catch (error: any) {
+      toast.error(error?.message || 'Upload failed.');
+    }
   };
 
   return (
@@ -171,9 +275,9 @@ const ProductList = () => {
       <AdminPageHeader
         name="Products"
         buttonName={'Create Product'}
-        subButton="Upload Bulk Product"
+        subButton="Bulk Product Upload"
         handleSubButton={handleUploadBulkProduct}
-        link="/app/product/create"
+        handleButton={handleCreateProductClick}
       />
       <div className="row ">
         <div className="col-xl-12 col-12 mb-5">
@@ -187,8 +291,14 @@ const ProductList = () => {
               searchPlaceholder="Search By Product Name"
               onChange={(e: any) => {
                 setSearchParam(e.target.value);
+                // track mixpanel event
+                trackMixpanelEvent(TRACK_PRODUCT_SEARCH);
               }}
-              handleChange={(e: any) => setSelectFilter(e.target.value)}
+              handleChange={(e: any) => {
+                setSelectFilter(e.target.value);
+                // track mixpanel event
+                trackMixpanelEvent(TRACK_PRODUCT_FILTER);
+              }}
             />
 
             <Spinner show={isLoading || productLoading}>
@@ -326,8 +436,12 @@ const ProductList = () => {
                                   e.preventDefault();
                                   e.stopPropagation();
                                   window.location.href = `/app/product/edit/${product?.id}`;
-                                  // GTI
-                                  // routerr.push(`/app/product/${product?.id}`);
+                                  // track mixpanel event
+                                  trackMixpanelEvent(
+                                    TRACK_PRODUCT_EDIT_PRODUCT_CLICK, {
+                                      id: product?.id
+                                    }
+                                  );
                                 }}
                               >
                                 <i className="bi bi-pencil"></i>
@@ -365,15 +479,45 @@ const ProductList = () => {
 
       {openUploadCSVModal && (
         <UploadCsvModal
-          handleSuccess={() => refetchProductList()}
           handleClose={() => setOpenUploadCSVModal(false)}
+          onValidateSuccess={() => {
+            setOpenUploadCSVModal(false);
+            setShowValidateModal(true);
+          }}
         />
       )}
-
       {showKybPopup && (
         <AddressModal
           text="Please complete your KYB before upload bulk product."
           onClose={() => setShowKybPopup(false)}
+        />
+      )}
+      {showValidateModal && (
+        <ValidateCsvModal
+          onClose={() => {
+            setShowValidateModal(false);
+            setOpenUploadCSVModal(true);
+            handleCloseSession();
+          }}
+          onContinue={() => {
+            setShowValidateModal(false);
+            setShowConfirmationModal(true);
+          }}
+        />
+      )}
+      {showConfirmationModal && (
+        <ConfirmationModal
+          title="Confirmation"
+          subtitle={`Are you sure you want to upload ${parsedProducts.valid.length} products?`}
+          btnName1="Confirm Upload"
+          btnName2="Cancel"
+          successHandler={handleConfirmUpload}
+          onClose={() => {
+            setShowConfirmationModal(false);
+            setShowValidateModal(true);
+          }}
+          loading={confirmLoading}
+          loadingtext={'Uploading...'}
         />
       )}
     </>

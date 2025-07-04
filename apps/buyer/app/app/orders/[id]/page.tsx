@@ -17,13 +17,13 @@ import {
 import newsubOrderData from '../../../../data/sub_order_history.json';
 import AddReview from '../add-review';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
-import { formatDecimalPrice } from '../../rfq/accepted-action-needed';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
 import OrderDetailModal from '../OrderDetailModal';
 import viewIcon from '../../../../assets/eyeIcon.png';
 import {
   formatDate,
+  formatDecimalPrice,
   formattedAddress,
   getThirdPartyList,
   ThirdPartyTrackingURL,
@@ -39,6 +39,23 @@ import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
 import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
 import { socket } from 'apps/buyer/utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
+import {
+  BUYER_ORDER_HISTORY_DELETE_SECONDARY_ORDER,
+  BUYER_ORDER_HISTORY_GOX_PURCHASE_ORDER,
+  BUYER_ORDER_HISTORY_PPD_PURCHASE_ORDER,
+  BUYER_ORDER_HISTORY_PRIMARY_ORDER_ADD_REVIEW,
+  BUYER_ORDER_HISTORY_PRIMARY_ORDER_CHANGE_STATUS,
+  BUYER_ORDER_HISTORY_PRIMARY_ORDER_GENERATE_LABEL,
+  BUYER_ORDER_HISTORY_SECONDARY_ORDER_ARRANGE_LOGISTICS,
+  BUYER_ORDER_HISTORY_SECONDARY_ORDER_PLACE_BID_AGAIN,
+  BUYER_ORDER_HISTORY_SECONDARY_ORDER_RAISE_GOX_RFQ,
+  BUYER_ORDER_HISTORY_SECONDARY_ORDER_RELIST,
+  BUYER_ORDER_HISTORY_SELLER_PURCHASE_ORDER,
+  BUYER_ORDER_HISTORY_VIEW_PRIMARY_NFTCARD_DETAIL,
+  BUYER_ORDER_HISTORY_VIEW_PRIMARY_TRACKORDER_DETAIL,
+} from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
 
 type Props = {
   params: { id: string };
@@ -164,6 +181,9 @@ export default function Id({ params }: Props) {
         poId: orderId.toString(),
       },
     });
+    trackMixpanelEvent(BUYER_ORDER_HISTORY_PRIMARY_ORDER_GENERATE_LABEL, {
+      poId: orderId.toString(),
+    });
   };
   const handleClick = () => {
     if (!flipped) {
@@ -173,6 +193,7 @@ export default function Id({ params }: Props) {
 
   // function to handle view card preview
   const handleViewCardClick = () => {
+    trackMixpanelEvent(BUYER_ORDER_HISTORY_VIEW_PRIMARY_NFTCARD_DETAIL);
     if (isLoadingFirst) {
       const toastId = toast.loading('Loading..');
       setTimeout(() => {
@@ -321,7 +342,15 @@ export default function Id({ params }: Props) {
                             !order?.isTransxReviewAdded)) && (
                           <div
                             className="mt-4"
-                            onClick={() => SetOpenModel(true)}
+                            onClick={() => {
+                              SetOpenModel(true);
+                              trackMixpanelEvent(
+                                BUYER_ORDER_HISTORY_PRIMARY_ORDER_ADD_REVIEW,
+                                {
+                                  orderType: PoType,
+                                }
+                              );
+                            }}
                           >
                             <p className="view-link cursor-pointer">
                               {' '}
@@ -353,6 +382,12 @@ export default function Id({ params }: Props) {
                                     order?.masterTrackingNumber
                                   )
                                 : (window.location.href = `/app/orders/track-order/${orderId}`);
+                              trackMixpanelEvent(
+                                BUYER_ORDER_HISTORY_VIEW_PRIMARY_TRACKORDER_DETAIL,
+                                {
+                                  orderId: orderId,
+                                }
+                              );
                             }}
                           >
                             Track Order
@@ -377,11 +412,18 @@ export default function Id({ params }: Props) {
                         order?.subDeliveryOrders?.[0]?.orderStatus ===
                           'OPEN' && (
                           <button
-                            onClick={() =>
+                            onClick={() => {
                               handleReadyForPickUpBuyer(
                                 order?.subDeliveryOrders?.[0]?.id
-                              )
-                            }
+                              );
+                              trackMixpanelEvent(
+                                BUYER_ORDER_HISTORY_PRIMARY_ORDER_CHANGE_STATUS,
+                                {
+                                  status: 'Ready for pickU buyer',
+                                  orderId: order?.subDeliveryOrders?.[0]?.id,
+                                }
+                              );
+                            }}
                             className="btn-filter w-100"
                           >
                             Ready For Pickup Buyer
@@ -391,7 +433,16 @@ export default function Id({ params }: Props) {
                       {PoType === 'Seller' &&
                       order?.orderStatus === 'ON_HOLD' ? (
                         <button
-                          onClick={() => handleOnholdStatus(order?.id, 'OPEN')}
+                          onClick={() => {
+                            handleOnholdStatus(order?.id, 'OPEN');
+                            trackMixpanelEvent(
+                              BUYER_ORDER_HISTORY_PRIMARY_ORDER_CHANGE_STATUS,
+                              {
+                                status: 'open',
+                                orderId: order?.id,
+                              }
+                            );
+                          }}
                           className="btn-filled width-100px ms-1"
                         >
                           Change To Open status
@@ -420,6 +471,12 @@ export default function Id({ params }: Props) {
                   <span className={`badge ms-2 ${getOrderStatus()?.class}`}>
                     {getOrderStatus()?.name}
                   </span>
+
+                  {order?.isSampleOrder && (
+                    <span className="badge ms-2 status_delivered">
+                      Sample Product
+                    </span>
+                  )}
                 </div>
 
                 <div className="container max-width-none">
@@ -669,6 +726,17 @@ export default function Id({ params }: Props) {
                   </table>
                 </div>
               </div>
+              {/* Price Breakdown */}
+              <PriceBreakDownCard
+                orderType="primary"
+                poType="Order"
+                IntegrityTracker={order?.integrityTracker}
+                TrackerFee={order?.trackerFee}
+                platformFee={order?.paymentFees}
+                trackerCost={order?.trackerData?.trackerCost}
+                total={order?.total}
+                orderAmoount={order?.subTotal}
+              />
               {/* sub order */}
               {!order?.isBST && (
                 <div className="mt-4 ms-3">
@@ -801,7 +869,11 @@ export default function Id({ params }: Props) {
                                             {item?.quantity} {item?.unit}
                                           </td>
                                           {/* Status */}
-                                          <td>{item?.orderStatus || 'N/A'}</td>
+                                          <td>
+                                            {item?.orderStatus
+                                              ? item?.orderStatus
+                                              : 'Skipped Po'}
+                                          </td>
                                           {order?.logisticsBy ===
                                             'ThirdParty' && (
                                             <>
@@ -834,19 +906,49 @@ export default function Id({ params }: Props) {
                                           {/* action */}
                                           <td>
                                             <div
-                                              onClick={() =>
-                                                (window.location.href = `/app/orders/${item?.sellerPoId}?PoType=Seller`)
+                                              onClick={() => {
+                                                if (item?.sellerPoIds) {
+                                                  window.location.href = `/app/orders/${item.sellerPoId}?PoType=Seller`;
+                                                }
+                                              }}
+                                              className={`cursor-pointer ${
+                                                (!item?.sellerPoId|| !item?.orderStatus)
+                                                  ? 'pointer-events-none opacity-50'
+                                                  : ''
+                                              }`}
+                                              title={
+                                                (!item?.sellerPoId||!item?.orderStatus)
+                                                  ? 'This item was skipped from the PO'
+                                                  : 'View Order'
                                               }
                                             >
                                               <img
                                                 src={viewIcon?.src}
-                                                className="cursor-pointer"
                                                 alt="view_order"
                                                 height={24}
                                                 width={24}
                                               />
                                             </div>
                                           </td>
+
+                                          {/* <td>
+                                            <div
+                                             
+                                              onClick={() =>
+                                                (window.location.href = `/app/orders/${item?.sellerPoId}?PoType=Seller`)
+                                              }
+                                            >
+                                              <img
+                                                src={viewIcon?.src}
+                                               
+                                                className="cursor-pointer"
+                                                alt="view_order"
+                                                height={24}
+                                                width={24}
+                                              />
+                        
+                                            </div>
+                                          </td> */}
                                         </tr>
                                       </>
                                     );
@@ -984,6 +1086,12 @@ export default function Id({ params }: Props) {
                                                   item?.masterTrackingNumber
                                                 )
                                               : (window.location.href = `/app/orders/track-order/${item.id}`);
+                                            trackMixpanelEvent(
+                                              BUYER_ORDER_HISTORY_VIEW_PRIMARY_TRACKORDER_DETAIL,
+                                              {
+                                                orderId: orderId,
+                                              }
+                                            );
                                           }}
                                         >
                                           Track Order
@@ -1128,7 +1236,16 @@ export default function Id({ params }: Props) {
               {PoType === 'Transx' && (
                 <div className="d-flex align-items-center gap-10 mt-2">
                   <p className="purchase-title">GoX Purchase Order</p>
-                  <p>
+                  <p
+                    onClick={() => {
+                      trackMixpanelEvent(
+                        BUYER_ORDER_HISTORY_GOX_PURCHASE_ORDER,
+                        {
+                          orderId: order?.id,
+                        }
+                      );
+                    }}
+                  >
                     {' '}
                     <Link
                       href={`/app/rfq/view-details/accepted/transx/${order?.id}`}
@@ -1142,7 +1259,16 @@ export default function Id({ params }: Props) {
               {order?.sellerPo && (
                 <div className="d-flex align-items-center gap-9">
                   <p className="purchase-title">Seller Purchase Order</p>
-                  <p>
+                  <p
+                    onClick={() => {
+                      trackMixpanelEvent(
+                        BUYER_ORDER_HISTORY_SELLER_PURCHASE_ORDER,
+                        {
+                          orderId: order?.sellerPo?.poId,
+                        }
+                      );
+                    }}
+                  >
                     {' '}
                     <Link
                       href={`/app/rfq/view-details/accepted/seller/${order?.sellerPo?.poId}`}
@@ -1156,7 +1282,16 @@ export default function Id({ params }: Props) {
               {order?.ppdPo && (
                 <div className="d-flex align-items-center gap-10">
                   <p className="purchase-title">PPD Purchase Order</p>
-                  <p>
+                  <p
+                    onClick={() => {
+                      trackMixpanelEvent(
+                        BUYER_ORDER_HISTORY_PPD_PURCHASE_ORDER,
+                        {
+                          orderId: order?.ppdPo?.poId,
+                        }
+                      );
+                    }}
+                  >
                     {' '}
                     <Link
                       href={`/app/rfq/view-details/accepted/ppd/received/${order?.ppdPo?.poId}`}
@@ -1199,6 +1334,12 @@ export default function Id({ params }: Props) {
                             className="btn-filled width-140px ms-1"
                             onClick={() => {
                               window.location.href = `/app/rfq/shipment-option`;
+                              trackMixpanelEvent(
+                                BUYER_ORDER_HISTORY_SECONDARY_ORDER_ARRANGE_LOGISTICS,
+                                {
+                                  orderId: order?.orderId,
+                                }
+                              );
                             }}
                           >
                             Arrange Logistics
@@ -1214,6 +1355,12 @@ export default function Id({ params }: Props) {
                             className="btn-filled width-140px ms-1"
                             onClick={() => {
                               window.location.href = `/app/rfq/raise-rfq-transx`;
+                              trackMixpanelEvent(
+                                BUYER_ORDER_HISTORY_SECONDARY_ORDER_RAISE_GOX_RFQ,
+                                {
+                                  orderId: order?.orderId,
+                                }
+                              );
                             }}
                           >
                             Raise Open GoX Rfq
@@ -1230,6 +1377,12 @@ export default function Id({ params }: Props) {
                             className="btn-filled width-140px ms-1"
                             onClick={() => {
                               window.location.href = `/productdetailpage?id=${orderId}`;
+                              trackMixpanelEvent(
+                                BUYER_ORDER_HISTORY_SECONDARY_ORDER_PLACE_BID_AGAIN,
+                                {
+                                  orderId: orderId,
+                                }
+                              );
                             }}
                           >
                             Place a Bid Again
@@ -1244,6 +1397,12 @@ export default function Id({ params }: Props) {
                             className="btn-filter w-100"
                             onClick={() => {
                               setAcceptOpen(true);
+                              trackMixpanelEvent(
+                                BUYER_ORDER_HISTORY_DELETE_SECONDARY_ORDER,
+                                {
+                                  orderId: order?.orderId,
+                                }
+                              );
                             }}
                           >
                             Delete Order
@@ -1255,9 +1414,12 @@ export default function Id({ params }: Props) {
                       order?.poDetails?.orderStatus === 'ON_HOLD' && (
                         <div>
                           <button
-                            onClick={() =>
-                              (window.location.href = `/list-order`)
-                            }
+                            onClick={() => {
+                              window.location.href = `/list-order`;
+                              trackMixpanelEvent(
+                                BUYER_ORDER_HISTORY_SECONDARY_ORDER_RELIST
+                              );
+                            }}
                             className="btn-filter w-100"
                           >
                             Re-list
@@ -1500,7 +1662,8 @@ export default function Id({ params }: Props) {
                   </div>
                 </div>
               </div>
-
+              {/* pricebreakdown */}
+             
               <div className="mt-4 ms-3">
                 <div className="table-responsive mt-4">
                   <h5>Secondary Po Detail</h5>
@@ -1583,6 +1746,14 @@ export default function Id({ params }: Props) {
                 </div>
               </div>
             </div>
+             <PriceBreakDownCard
+                orderType="secondary"
+                   poType="Order"
+                IntegrityTracker={false}
+                platformFee={order?.dsrFees}
+                total={order?.totalAmount}
+                orderAmoount={order?.fixedPriceDetails?.price}
+              />
           </>
         )}
 
@@ -1625,6 +1796,16 @@ export default function Id({ params }: Props) {
             setInitial={setInitial}
             handleClick={handleClick}
             order={order}
+            id={order?.id}
+            name={
+              PoType === 'Seller'
+                ? order?.seller?.businessName
+                : PoType === 'Ppd'
+                ? order?.ppd?.businessName
+                : PoType === 'Transx'
+                ? order?.transx?.businessName
+                : ''
+            }
             setshowNftReceivedCard={setshowNftReceivedCard}
             isfly={isflyDown}
           />

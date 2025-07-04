@@ -1,6 +1,6 @@
 import React from 'react';
 const BankConfirmationModal = (props: any) => {
-  const { onClose} = props;
+  const { onClose } = props;
   return (
     <div>
       <div
@@ -29,9 +29,9 @@ const BankConfirmationModal = (props: any) => {
 
             <p className="text-center mt-5">
               {' '}
-              Please add your bank account before raising
+              Please add your bank account before accepting
               <br />
-              for Quotation (RFQ). To adding bank account, please click yes.
+              (RFQ). To adding bank account, please click yes.
             </p>
             <div
               className="modal-body mb-9 mt-3"

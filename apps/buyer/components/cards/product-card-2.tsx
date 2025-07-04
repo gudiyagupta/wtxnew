@@ -1,4 +1,3 @@
-import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import { BUYER_PRODUCT_VIEWED } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import mixpanel from 'mixpanel-browser';
@@ -12,9 +11,9 @@ const ProductCard2 = (props: any) => {
             e.preventDefault();
             if (item?.id) {
               // Mixpanel tracking
-              // trackMixpanelEvent(BUYER_PRODUCT_VIEWED,{
-              //           product_id: item.id,
-              //         })
+              trackMixpanelEvent(BUYER_PRODUCT_VIEWED,{
+                        product_id: item.id,
+                      })
         
               // Navigate to the product page
               window.location.href = `/product/${item.id}`;

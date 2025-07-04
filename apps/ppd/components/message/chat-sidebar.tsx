@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatmesssageDate } from 'apps/ppd/utils/functions';
 
 interface ChatUser {
   id: string;
@@ -60,11 +61,13 @@ const ChatSidebar: React.FC<ChatListProps> = ({
         const { image, fullName } = receiverUser || {};
         const { createdAt, content, sender } = lastMessage || {};
         const lastMessageText = content?.text
-          ? content.text.length > 50
-            ? content.text.slice(0, 50) + '...'
-            : content.text
+          ? content?.text?.length > 20
+            ? content?.text?.slice(0, 20) + '...'
+            : content?.text
           : '';
-        const formattedTime = createdAt ? formatDate(createdAt, 'hh:mm A') : '';
+        const formattedTime: string = createdAt
+          ? formatmesssageDate(createdAt)
+          : '';
         const isSelected = id === selectedUser?.id;
         const isHovered = id === hoveredUser?.id;
         // const unreadMessages =
@@ -84,13 +87,12 @@ const ChatSidebar: React.FC<ChatListProps> = ({
         return (
           <li
             key={id}
-            className={`list-group-item d-flex align-items-center ${
+            className={`list-group-item d-flex align-items-center justify-content-between cursor-pointer ${
               isSelected ? 'active selected-user' : ''
             } ${isHovered ? 'selected-user' : ''}`}
             onMouseEnter={() => setHoveredUser(user)}
             onMouseLeave={() => setHoveredUser(null)}
             onClick={() => handleUserClick(user, index)}
-            style={{ cursor: 'pointer', justifyContent: 'space-between' }}
           >
             <div className="d-flex align-items-center">
               <img

@@ -14,6 +14,12 @@
   font-size: 11px;
   color: #fff;
 }
+.mt-100{
+  margin-top: 60px!important;
+}
+.minH300{
+  min-height: 300px;
+}
 .z-auto{
   z-index: auto !important;
 }
@@ -60,6 +66,11 @@
   align-items: center;
   padding: 0;
   margin: 0;
+}
+.video-message{
+  width: 160px;
+  height: 100px;
+  border-radius: 10px;
 }
 .chat-bubble {
   font-family: 'Inter';
@@ -1599,6 +1610,8 @@
 
 .back-content {
   background-color: #eeeeee;
+  padding-top: 60px;
+  padding-bottom: 30px;
 }
 
 .table-tabs {
@@ -2089,7 +2102,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 
 .btn-internal-4 {
-  height: 48px;
+  height: 40px;
   padding: 8px 15px !important;
   border-radius: 4px;
   gap: 4px;
@@ -2103,6 +2116,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   color: #183b59;
 }
 
+
 .review-time {
   font-size: 12px;
   font-weight: 500;
@@ -2113,7 +2127,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .btn-internal-5 {
   background-color: #183b59 !important;
   color: white;
-  height: 48px;
+  height: 40px;
   border-radius: 4px;
   font-size: 16px;
   font-weight: 500;
@@ -3271,7 +3285,7 @@ width: 150px;
 /* stepper classes */
 .blurred-background {
   position: relative;
-  width: 500px;
+  /* width: 500px; */
   height: 340px;
   display: flex;
   justify-content: center;
@@ -3328,7 +3342,6 @@ width: 150px;
   cursor: not-allowed;
   background-color: #e9ecef;
 }
-
 /* google translate css */
 #google_translate_element span {
   display: none !important;
@@ -3536,4 +3549,14 @@ body {
 .gradient-background {
   background: linear-gradient(180deg, #0d2942 0%, #1a6c92 50%, #27acc7 100%);
   min-height: 80vh;
+}
+
+.ql-editor.ql-blank::before {
+  color: #b0b0b0 !important;
+  font-style: normal !important;
+  opacity: 1 !important;
+}
+
+.ai-search-bar {
+  z-index: 1034 !important;
 }

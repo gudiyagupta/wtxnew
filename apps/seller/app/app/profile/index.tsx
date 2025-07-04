@@ -19,6 +19,7 @@ import {
 } from '../../../graphql/queries/profile';
 import {
   formatDate,
+  formattedAddress,
   getKycStatus,
   handleRequestKyc,
   KycStatus,
@@ -35,7 +36,7 @@ import { PPD_URL } from 'apps/seller/constants/env';
 import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
 import { PayXLoginModal } from 'apps/seller/components';
 import BankDetailsModal from 'apps/seller/components/modal/BankDetailModal';
-import { GET_BANK_ACCOUNT_DETAIL } from 'apps/seller/graphql/mutation/payx';
+import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -51,7 +52,7 @@ const UserProfile = () => {
     accountNumber: '',
     bankName: '',
   });
-
+  const [showKybPopup, setShowKybPopup] = useState(false);
   const [payxAccountId, setPayxAccountId] = useState<any>(null);
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
@@ -95,7 +96,6 @@ const UserProfile = () => {
   // plaid states
   const [openBankListModal, setOpenBankListModal] = useState<boolean>(false);
   const [bankList, setBankList] = useState([]);
-  const [Notes, setNotes] = useState('');
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
@@ -103,13 +103,7 @@ const UserProfile = () => {
   const [show, setShow] = useState(false);
   const [reviewImage, setReviewImage] = useState('');
   const [countriesList, setCountrieesList] = useState<any>([]);
-  const [modalLoading, setModalLoading] = useState(false);
-  const {
-    data:BankDetailData,
-  } = useQuery(GET_BANK_ACCOUNT_DETAIL, {
-  });
-  const AccountData=BankDetailData?.getBankAccount?.data
-
+  
   const handleClose = () => setShow(false);
 
   const handleShow = (image: string) => {
@@ -192,7 +186,7 @@ const UserProfile = () => {
           name: country.name,
           label: country.name,
         }));
-        setCountrieesList(mappedCountries)
+        setCountrieesList(mappedCountries);
       })
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
@@ -383,14 +377,16 @@ const UserProfile = () => {
     toast.success('Bank account linked successfully');
     setOpenPayXBankList(false);
   };
+
+  // function to handle add/edit bank details
   const handleAddBankClick = () => {
-    setModalLoading(true);  // Show loader immediately
-    setAddBankModal(true);  // Open the modal
-  
-    setTimeout(() => {
-      setModalLoading(false); // After 1 second, hide loader
-    }, 1000);
+    if (getKycStatus(SellerDetail?.kyc)) {
+      setShowKybPopup(true);
+      return;
+    }
+    setAddBankModal(true); // Open the modal
   };
+  
   useEffect(() => {
     const sellerData = data?.getSellerDetailsById?.data;
     if (sellerData?.payxAccountId) {
@@ -463,13 +459,18 @@ const UserProfile = () => {
                             >
                               Update Password
                             </button>
-                            <button
-                    type="submit"
-                    onClick={handleAddBankClick}
-                     className="btn-add cursor-pointer ms-0"
-                  >
-                  {AccountData?.country?"Edit Bank":"Add bank"}
-                  </button>
+
+                            {getKycStatus(SellerDetail?.kyc) === false && (
+                              <button
+                                type="submit"
+                                onClick={handleAddBankClick}
+                                className="btn-add cursor-pointer ms-0"
+                              >
+                                {SellerDetail?.isAccountAdded
+                                  ? 'Edit Bank'
+                                  : 'Add bank'}
+                              </button>
+                            )}
                             <button
                               className="btn-add cursor-pointer ms-0"
                               type="button"
@@ -1054,12 +1055,7 @@ const UserProfile = () => {
                                           {item?.farmNumber}
                                         </p>
                                         <p className=" tit-1 mb-0">
-                                          {item?.location?.addressLine1} ,
-                                          {item?.location?.addressLine2},
-                                          {item?.location?.country},
-                                          {item?.location?.state},
-                                          {item?.location?.city},
-                                          {item?.location?.zipCode}
+                                          {formattedAddress(item?.location)}
                                         </p>
                                       </div>
                                     </div>
@@ -1074,7 +1070,7 @@ const UserProfile = () => {
                           )}
                         </div>
 
-                        <div className="col-lg-5 col-md-8 bank_info">
+                        {/* <div className="col-lg-5 col-md-8 bank_info">
                           <div className="d-flex justify-content-between">
                             <h4>Bank Details</h4>
                             <button
@@ -1121,7 +1117,7 @@ const UserProfile = () => {
                               />
                             </div>
                           </div>
-                        </div>
+                        </div> */}
                         <div className="col-md-1"></div>
                       </div>
                     </div>
@@ -1199,17 +1195,15 @@ const UserProfile = () => {
           onClose={() => setOpenPayXBankList(false)}
         />
       )}
-         {addbankModal && (
-               <BankDetailsModal
-                 modalLoading={modalLoading}
-                 onClose={() => setAddBankModal(false)}
-                 countriesList={countriesList}
-                 notes={Notes}
-                 setnotes={setNotes}
-                 AccounData={AccountData}
-               
-               />
-             )}
+      {addbankModal && (
+        <BankDetailsModal
+          onClose={() => setAddBankModal(false)}
+          countriesList={countriesList}
+          isAccountAdded={SellerDetail?.isAccountAdded}
+          refetchUserDetails={refetchSellerDetails}
+        />
+      )}
+      {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
     </Spinner>
   );
 };

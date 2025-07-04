@@ -188,7 +188,7 @@ const ChooseShipment = () => {
                 return (
                   <>
                     <div className="container-1 my-10">
-                      <h2>SUB PO : #{index + 1}</h2>
+                      <h2>SUB PO : {index + 1}</h2>
                       <p>
                         Delivery Address :{' '}
                         {formattedAddress(item?.deliveryAddress)}

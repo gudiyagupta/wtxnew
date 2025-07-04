@@ -1096,6 +1096,7 @@ export const GET_PRODUCT = gql`
       data {
         id
         name
+        storageTypeName
         description
         image
         images {
@@ -1201,6 +1202,11 @@ export const GET_PRODUCT = gql`
           buyerId
           rating
         }
+        sampleUnit
+        sampleAvailability
+        sampleQuantityMax
+        samplePricePerPiece
+        sampleDescription
       }
     }
   }
@@ -1748,6 +1754,9 @@ export const GET_ORDER_DETAILS = gql`query GetOrder($getOrderId: String!) {
       thirdPartyOrderType
       logisticsBy
       labelData
+      paymentFees
+      trackerFee
+      isSampleOrder
     }
   }
 }`;
@@ -1821,6 +1830,8 @@ query SecondaryOrderDetailsForBuyer($secondaryOrderDetailsForBuyerId: ID!) {
     success
     data {
       createdBy
+      totalAmount
+      dsrFees
       productName
       orderId
       description
@@ -1858,6 +1869,8 @@ query SecondaryOrderDetailsForBuyer($secondaryOrderDetailsForBuyerId: ID!) {
           categoryName
           subCategoryName
         }
+        paymentFees
+        trackerFee
         isBuyerToBuyerDelivery
         isBST
         bstPOId
@@ -2044,8 +2057,8 @@ query GenerateLabel($poId: String!) {
   }
 }
 `
-// aman
 
+// remove later - replaced with elastic search
 export const BUYER_GET_RFQ_LIST = gql`
   query SearchRFQ($input: SearchRFQInput!) {
     searchRFQ(input: $input) {
@@ -2168,6 +2181,7 @@ export const BUYER_GET_RFQ_LIST = gql`
             labelData
           }
         }
+        isSampleOrder
       }
       success
       message
@@ -2285,6 +2299,17 @@ export const GET_RAISED_RFQ_DETAIL = gql`
             unit
           }
         }
+        isSampleOrder
+        sampleAvailability
+        sampleQuantityMax
+        samplePricePerPiece
+        sampleDescription
+        customizationDetails {
+          id
+          name
+          type
+          url
+        }
       }
       success
       message
@@ -2295,6 +2320,7 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
   query Data($input: GetRFQDetailsInput!) {
     getRFQDetails(input: $input) {
       data {
+       isBankAdded
         productExtraImage {
           name
           type
@@ -2394,6 +2420,17 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
         productUnitPrice
         quantity
         quoteId
+        isSampleOrder
+        sampleAvailability
+        sampleQuantityMax
+        samplePricePerPiece
+        sampleDescription
+        customizationDetails {
+          id
+          name
+          type
+          url
+        }
       }
     }
   }
@@ -2414,10 +2451,9 @@ export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`
           image
         }
         productId
-        productImage
         productName
+        productImage
         productRating
-        averageRating
         overallPrice
         createdAt
         sellerVerified
@@ -2429,6 +2465,8 @@ export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`
         transxImage {
           image
         }
+        averageRating
+        isSampleOrder
       }
       success
       message
@@ -2770,7 +2808,17 @@ query GetPoById($poId: String!) {
           }
         }
       }
+      isSampleOrder
+      customizationDetails {
+        id
+        name
+        type
+        url
+      }
+     trackerFee
+      paymentFees       
     }
+    
   }
 }
 `;
@@ -2778,6 +2826,7 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
   query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
     getPPDRFQDetails(input: $input) {
       data {
+        isBankAdded
         productName
         country
         createdAt
@@ -2844,6 +2893,7 @@ export const GET_RFQ_TRANSX_DETAIL = gql`
   query GetTransxRFQDetails($input: GetPPDRFQDetailsInput!) {
     getTransxRFQDetails(input: $input) {
       data {
+      isBankAdded
         productName
           country
           PackageDimesions {
@@ -3286,6 +3336,8 @@ query GetTransactionById($transactionId: String!) {
     message
     items {
       id
+        fees
+      trackerFee
       senderId
       receipientId
       amount
@@ -3702,6 +3754,14 @@ export const GET_TRAINING_LIST = gql`
       isPublished
       createdAt
       updatedAt
+      platforms
+      excerpt
+      thumbnail {
+        id
+        name
+        type
+        url
+      }
     }
     success
     message
@@ -3722,6 +3782,14 @@ export const GET_TUTORIAL_BY_ID = gql`
       }
       training_type
       isPublished
+      platforms
+      excerpt
+      thumbnail {
+        id
+        name
+        type
+        url
+      }
     }
     success
     message

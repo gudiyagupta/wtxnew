@@ -211,8 +211,12 @@ export const GET_ORDER_DETAIL = gql`query GetOrderDetailsById($orderId: String!)
   getOrderDetailsById(orderId: $orderId) {
     data {
       id
+       logisticsBy
+          transportedBy
       assignedDriverId
       assignedVehicleId
+      paymentFees
+      trackerFee
       buyer {
         address {
           addressLine1
@@ -539,6 +543,7 @@ export const GET_ORDER_DETAIL = gql`query GetOrderDetailsById($orderId: String!)
         battery
         temperature
       }
+      isSampleOrder
     }
     success
     message

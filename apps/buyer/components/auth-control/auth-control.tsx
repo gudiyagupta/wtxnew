@@ -1,6 +1,6 @@
 'use client';
 
-import { clearUserData } from 'apps/buyer/utils/functions';
+import { clearAllCookies, clearUserData } from 'apps/buyer/utils/functions';
 import { Auth } from 'aws-amplify';
 import Cookies from 'js-cookie';
 import Link from 'next/link';
@@ -35,7 +35,7 @@ function AuthControl() {
   }
   const googleTranslateElementInit = () => {
     Cookies.set('googtrans', '/en/en');
-      //  trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE)
+       trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE)
     // @ts-ignore
     new window.google.translate.TranslateElement(
       {
@@ -104,13 +104,10 @@ function AuthControl() {
 
   const handleLogout = async () => {
     clearUserData();
-    Cookies.remove('accessToken');
-    Cookies.remove('iv');
-      // trackMixpanelEvent(BUYER_LOGOUT)
-      // MixpanelUserReset()
-    Cookies.remove('PayxId');
-    Cookies.remove('googtrans');
-    Cookies.remove('refreshAccessToken');
+  clearAllCookies()
+      trackMixpanelEvent(BUYER_LOGOUT)
+      MixpanelUserReset()
+  
     localStorage.clear();
     // await Auth.signOut();
     window.location.href = '/login';
