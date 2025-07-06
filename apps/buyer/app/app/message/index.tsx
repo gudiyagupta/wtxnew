@@ -32,7 +32,7 @@ const Message = () => {
   const [media, setMedia] = useState<any>([]);
   const [searchMessage, setSearchMessage] = useState<any>('');
   const [searchChatList, setSearchChatList] = useState<any>([]);
-  const [searchChat, setSearchChat] = useState(""); 
+  const [searchChat, setSearchChat] = useState("");
   const [searchMessageList, setSearchMessageList] = useState<any>([]);
   const [hoveredUser, setHoveredUser] = useState<any>(null);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
@@ -47,6 +47,7 @@ const Message = () => {
   const [customSelected, setCustomSelected] = useState<any>(false);
   const [startDate, SetStartDate] = useState<any>('');
   const [endDate, SetEndDate] = useState('');
+  const selectedUserIdRef = useRef<string | null>(null);
   const [userName, setUserName] = useState<{
     name: string;
     index: number;
@@ -63,15 +64,10 @@ const Message = () => {
     },
     skip: !selectedUser?.id,
   });
-  const selectUserByChatId = (chatId: string) => {
-    const chatIndex = chatList.findIndex((chat: any) => chat.id === chatId);
-    if (chatIndex !== -1) {
-      setSelectedUser(chatList[chatIndex]);
-      setActiveChatIndex(chatIndex);
-      setIsChatOpen(true);
-      joinGroupHandler(chatId);
-    }
-  };
+
+  useEffect(() => {
+    selectedUserIdRef.current = selectedUser?.id || null;
+  }, [selectedUser]);
 
   // Message Socket Initilization
   useMessageSocketHook();
@@ -80,7 +76,8 @@ const Message = () => {
       Messagesocket,
       setChatList,
       setloading,
-      selectUserByChatId
+      setMessageList,
+      () => selectedUserIdRef.current,
     );
     return cleanup;
   }, [Messagesocket]);
@@ -103,26 +100,30 @@ const Message = () => {
     }
   }, [selectedUser, activeChatIndex]);
 
+  const selectAndJoinChat = (user: any, index: number) => {
+  setSelectedUser(user);
+  setActiveChatIndex(index);
+  setIsChatOpen(true);
+  joinGroupHandler(user.id);
+};
+
   // Listen Socket on Chat List event Data
   useEffect(() => {
     const mDetails = localStorage.getItem('mDetails');
     if (mDetails) {
       const parsedDetails = JSON.parse(mDetails);
       const { buyerId, sellerId, ppdId, transxId, image, name } = parsedDetails;
-  
+
       const findUser = (item: any) =>
         (buyerId && item.buyerId === buyerId) ||
         (sellerId && item.sellerId === sellerId) ||
         (ppdId && item.ppdId === ppdId) ||
         (transxId && item.transxId === transxId);
-  
+
       const existingUser = chatList.find(findUser);
-  
+
       if (existingUser && !loading) {
-        setSelectedUser(existingUser);
-        setActiveChatIndex(chatList.findIndex(findUser));
-        setIsChatOpen(true);
-        handleUserClick(existingUser, chatList.findIndex(findUser));
+        selectAndJoinChat(existingUser, chatList.findIndex(findUser));
         localStorage.removeItem('mDetails');
       } else {
         // Add new user and set pendingMDetails
@@ -140,12 +141,10 @@ const Message = () => {
           unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
         };
         setChatList([newUser, ...chatList]);
+        localStorage.removeItem('mDetails');
       }
     } else if (!selectedUser && chatList.length > 0) {
-      setSelectedUser(chatList[0]);
-      setActiveChatIndex(0);
-      setIsChatOpen(true);
-      joinGroupHandler(chatList[0].id);
+      selectAndJoinChat(chatList[0], 0);
     }
   }, [chatList]);
 
@@ -154,10 +153,7 @@ const Message = () => {
   const handleUserClick = (user: any, index: number) => {
     setmesssageLoading(true);
     setUserName({ name: user?.receiverUser?.fullName, index });
-    setSelectedUser(user);
-    setIsChatOpen(true);
-    setActiveChatIndex(index);
-    joinGroupHandler(user?.id);
+    selectAndJoinChat(user, index);
     setMentionedPoList([]);
     setMentionedRfqList([]);
     setValue('');
@@ -199,6 +195,19 @@ const Message = () => {
   // Join Group Chat Socket Emit
   const joinGroupHandler = async (Id: any) => {
     try {
+      setChatList((prev: any[]) =>
+        prev.map((chat) =>
+          chat.id === Id
+            ? {
+              ...chat,
+              unreadCount: {
+                ...chat.unreadCount,
+                buyer: 0,
+              },
+            }
+            : chat
+        )
+      );
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {
         chatId: Id,
       });
@@ -240,15 +249,15 @@ const Message = () => {
         mutePpd: selectedUser?.ppdId ? mute : false,
         muteTransx: selectedUser?.transxId ? mute : false,
       });
-    Messagesocket.on(
-      SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
-      (response: any) => {
-        handleMessageResponse(response);
-        // Update local state for mute/unmute instantly
-        setChatList((prev: any[]) =>
-          prev.map((chat) =>
-            chat.id === selectedUser?.id
-              ? {
+      Messagesocket.on(
+        SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
+        (response: any) => {
+          handleMessageResponse(response);
+          // Update local state for mute/unmute instantly
+          setChatList((prev: any[]) =>
+            prev.map((chat) =>
+              chat.id === selectedUser?.id
+                ? {
                   ...chat,
                   muted: {
                     ...chat.muted,
@@ -257,12 +266,12 @@ const Message = () => {
                     transx: selectedUser?.transxId ? mute : chat.muted.transx,
                   },
                 }
-              : chat
-          )
-        );
-        setSelectedUser((prev: any) =>
-          prev
-            ? {
+                : chat
+            )
+          );
+          setSelectedUser((prev: any) =>
+            prev
+              ? {
                 ...prev,
                 muted: {
                   ...prev.muted,
@@ -271,12 +280,12 @@ const Message = () => {
                   transx: prev?.transxId ? mute : prev.muted.transx,
                 },
               }
-            : prev
-        );
+              : prev
+          );
 
-        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS);
-      }
-    );
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS);
+        }
+      );
       Messagesocket.on(
         SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
         handleMessageResponse
@@ -418,7 +427,7 @@ const Message = () => {
                         <ChatSidebarSearch
                           chatList={chatList}
                           setSearchChatList={setSearchChatList}
-                          setSearchChat={setSearchChat} 
+                          setSearchChat={setSearchChat}
                         />
                         {/* Chat side bar */}
                         <ChatSidebar

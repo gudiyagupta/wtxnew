@@ -166,6 +166,7 @@
   }
 }
 .display-scroll {
+  overflow-y: hidden;
   overflow-x: auto;
   scrollbar-width: thin;
 }

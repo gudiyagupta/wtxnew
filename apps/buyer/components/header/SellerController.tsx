@@ -27,7 +27,7 @@ const SellerController = () => {
   const pathname = usePathname();
   const [buyerId, setBuyerId] = useState('');
   const [list, setList] = useState<any>([]);
-
+  const [socketUnreadActive, setSocketUnreadActive] = useState(false);
   const { data: notificationData, refetch: listapi } = useQuery(
     GET_NOTIFICATIONS,
     { fetchPolicy: 'network-only' }
@@ -42,9 +42,19 @@ const SellerController = () => {
   const Messagesocket = useMessageSocketHook(); // Always call the hook
 
   useEffect(() => {
-    if (pathname === '/app/message' || !Messagesocket) return;
+    if (pathname !== '/app/message' && data?.unreadCount?.total !== undefined && !socketUnreadActive) {
+      setUnreadCount(data.unreadCount.total);
+    }
+  }, [pathname, data, socketUnreadActive]);
 
-    const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
+  useEffect(() => {
+    if (pathname === '/app/message' || !Messagesocket) return;
+    const handleUnreadCount = (count: number) => {
+      setUnreadCount(count);
+      setSocketUnreadActive(true); // Only set true when event is received
+    };
+
+    const cleanup = UnReadCountListener(Messagesocket, handleUnreadCount);
     return cleanup;
   }, [Messagesocket, pathname]);
 
@@ -121,14 +131,14 @@ const SellerController = () => {
       type === 'CHAT'
         ? router.push('app/message')
         : type === 'RFQ'
-        ? router.push('app/rfq')
-        : type === 'PAYMENT'
-        ? router.push('app/transactions')
-        : type === 'ORDER'
-        ? router.push(`app/orders/track-order/${typeId}`)
-        : type === 'QUOTE'
-        ? router.push('app/rfq')
-        : '';
+          ? router.push('app/rfq')
+          : type === 'PAYMENT'
+            ? router.push('app/transactions')
+            : type === 'ORDER'
+              ? router.push(`app/orders/track-order/${typeId}`)
+              : type === 'QUOTE'
+                ? router.push('app/rfq')
+                : '';
       return; // Exit the function to avoid making the API call
     }
     console.log('indexedId', indexId);
@@ -142,14 +152,14 @@ const SellerController = () => {
         type === 'CHAT'
           ? router.push('app/message')
           : type === 'RFQ'
-          ? router.push('app/rfq')
-          : type === 'PAYMENT'
-          ? router.push('app/transactions')
-          : type === 'ORDER'
-          ? router.push(`app/orders/track-order/${typeId}`)
-          : type === 'QUOTE'
-          ? router.push('app/rfq')
-          : '';
+            ? router.push('app/rfq')
+            : type === 'PAYMENT'
+              ? router.push('app/transactions')
+              : type === 'ORDER'
+                ? router.push(`app/orders/track-order/${typeId}`)
+                : type === 'QUOTE'
+                  ? router.push('app/rfq')
+                  : '';
       } else {
         toast.error(data?.markNotificationAsRead?.message);
       }
@@ -209,17 +219,15 @@ const SellerController = () => {
         {!pathname.includes('/onboarding') && (
           <>
             <div
-              className={`d-flex ${
-                pathname.includes('/app')
+              className={`d-flex ${pathname.includes('/app')
                   ? 'justify_navbar align-items-center'
                   : 'justify-content-end align-items-center'
-              }`}
+                }`}
             >
               {/* navbar icon */}
               <div
-                className={`d-flex align-items-center display_navbar ${
-                  pathname.includes('/app') ? 'd-block' : 'd-none'
-                }`}
+                className={`d-flex align-items-center display_navbar ${pathname.includes('/app') ? 'd-block' : 'd-none'
+                  }`}
               >
                 <a
                   className="text-inherit d-block d-xl-none me-4"
@@ -274,11 +282,10 @@ const SellerController = () => {
                       <img src={messageIcon.src} alt="bell" />
                       {unreadCount > 0 && (
                         <span
-                          className={`notification-count ${
-                            pathname === '/payx'
+                          className={`notification-count ${pathname === '/payx'
                               ? 'notification-count-payx'
                               : 'notification-count-buyer'
-                          }`}
+                            }`}
                         >
                           {unreadCount > 99 ? '99+' : unreadCount}
                         </span>

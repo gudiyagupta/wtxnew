@@ -481,11 +481,12 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
           placeholder="Type your message..."
           className="form-control"
+          disabled={!!loadingResponseFor}
         />
         <button
           className="send-btn"
           onClick={handleSendMessage}
-          disabled={!newMessage.trim()}
+          disabled={!newMessage.trim() || !!loadingResponseFor}
         >
           <Send size={20} />
         </button>
