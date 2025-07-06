@@ -319,6 +319,7 @@ const selectAndJoinChat = (user: any, index: number) => {
       try {
         Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
         Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, (data: any) => {
+          console.log("data",data)
           if (data?.success) {
             toast.success(data?.message);
             setChatList((prev: any) => {
@@ -378,9 +379,14 @@ const selectAndJoinChat = (user: any, index: number) => {
         SOCKET_MESSAGE_EVENTS.CREATE_MESSAGE,
         CreateMessageBody
       );
+        Messagesocket.on(
+        SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
+        handleMessageResponse
+      );
       Messagesocket.on(
         SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
         (serverMessage: any) => {
+        console.log("serverMessage",serverMessage)
           if (serverMessage?.success) {
             setMessageList((prevMessages: any) => [
               ...prevMessages,
@@ -391,6 +397,7 @@ const selectAndJoinChat = (user: any, index: number) => {
         }
       );
     } catch (err: any) {
+       toast.error(err);
       console.log(err.message);
     }
   };

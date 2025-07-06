@@ -418,13 +418,13 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
 
     // check if bank details available - required to send quote
-    if (bankList?.length === 0) {
-      toast.error('please add bank account before sending any quote !');
-      setTimeout(() => {
-        window.location.href = '/app/profile';
-      }, 1000);
-      return;
-    }
+    // if (bankList?.length === 0) {
+    //   toast.error('please add bank account before sending any quote !');
+    //   setTimeout(() => {
+    //     window.location.href = '/app/profile';
+    //   }, 1000);
+    //   return;
+    // }
 
     const toastId = toast.loading('Loading...');
 
