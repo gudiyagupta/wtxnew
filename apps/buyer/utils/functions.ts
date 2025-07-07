@@ -2,7 +2,7 @@ import { signOut } from 'firebase/auth';
 import moment from 'moment';
 import { auth } from '../firebase';
 import {
-  ELASTIC_SEARCH_URL,
+  ELASTIC_SEARCH_PRODUCT_URL,
   ELASTIC_USER_NAME,
   ELASTIC_USER_PASSWORD,
   FEDEX_TRACKING_URL,
@@ -524,7 +524,7 @@ export const elasticSearchRequest = async (body: any) => {
   };
 
   const response = await axios.post(
-    `${ELASTIC_SEARCH_URL}/products/_search`,
+    `${ELASTIC_SEARCH_PRODUCT_URL}`,
     body,
     elasticConfig
   );
