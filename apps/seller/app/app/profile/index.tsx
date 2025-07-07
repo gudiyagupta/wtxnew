@@ -73,7 +73,9 @@ const UserProfile = () => {
   const {
     data: onboardingProgressData,
     loading: onboardingProgressDataLoading,
-  } = useQuery(GET_ONBOARDING_PROGRESS);
+  } = useQuery(GET_ONBOARDING_PROGRESS, {
+    fetchPolicy: 'network-only',
+  });
 
   // store plaid creds
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
@@ -150,6 +152,7 @@ const UserProfile = () => {
       sellerId: currentSeller,
     },
     skip: !currentSeller,
+    fetchPolicy: 'network-only'
   });
   const { loading: farmLoading, data: sellerFarmDetail } = useQuery(
     GET_SELLER_FARM_DETAIL,
@@ -518,28 +521,19 @@ const UserProfile = () => {
                     {!onboardingPending && (
                       <>
                         <BusinessDetails
-                          details={
-                            onboardingProgressData?.getOnboardingProgress
-                              ?.step1Data
-                          }
+                          details={SellerDetail?.step1Data}
                           handleEditDetails={() => {
                             window.location.href = `/app/profile/edit?details=business-info`;
                           }}
                         />
                         <AdditionalInfo
-                          details={
-                            onboardingProgressData?.getOnboardingProgress
-                              ?.step2Data
-                          }
+                          details={SellerDetail?.step2Data}
                           handleEditDetails={() => {
                             window.location.href = `/app/profile/edit?details=business-profile`;
                           }}
                         />
                         <BusinessDocuments
-                          details={
-                            onboardingProgressData?.getOnboardingProgress
-                              ?.step3Data
-                          }
+                          details={SellerDetail?.step3Data}
                           handleEditDetails={() => {
                             window.location.href = `/app/profile/edit?details=business-documents`;
                           }}
