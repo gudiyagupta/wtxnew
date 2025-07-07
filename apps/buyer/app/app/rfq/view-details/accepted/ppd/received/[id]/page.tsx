@@ -473,7 +473,7 @@ export default function Id({ params }: Props) {
               <div className="col-12">
                 <h2 className="table-title1 p-0 mt-n-15">Billing Details</h2>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mb-2">
                     <div className="col-2">
                       <p className="tit-8">Overall Amount Paid*:</p>
                     </div>

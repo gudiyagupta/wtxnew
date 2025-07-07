@@ -83,10 +83,8 @@ const ChatSidebar: React.FC<ChatListProps> = ({
         //   unreadCount?.transx;
         const isMuted =
           muted?.buyer || muted?.seller || muted?.ppd || muted?.transx;
-        const unreadMessages = (() => {
-          if (!sender || isMuted) return 0;
-          return unreadCount?.[sender as keyof typeof unreadCount] || 0;
-        })();
+        const unreadMessages = isMuted ? 0 : unreadCount?.ppd || 0;
+
         // const showUnread =
         //   (ppdId || sellerId || transxId) && !isMuted && unreadMessages;
 
