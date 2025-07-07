@@ -22,6 +22,7 @@ import { getKycStatus } from 'apps/buyer/utils/functions';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_RFQSELLER_RAISEDRFQ } from 'apps/buyer/constants/mix_panel_constant';
+import { PROHIBITED_CHARS_REGEX } from 'apps/buyer/constants/regex';
 
 const ViewRaisedDetails = () => {
   const router = useRouter();
@@ -35,6 +36,9 @@ const ViewRaisedDetails = () => {
   const [createOpenRFQ] = useMutation(RAISE_OPEN_RFQ);
   const [loading, setLoading] = useState(false);
   const [profileAddress, setrofileAddress] = useState<any>();
+  const [productName, setProductName] = useState('');
+  const [error, setError] = useState('');
+  const [warning, setWarning] = useState('');
 
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
@@ -116,6 +120,23 @@ const ViewRaisedDetails = () => {
   }
 };
 
+
+  const handleProductNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setProductName(value);
+    setError('');
+    setWarning('');
+    if (PROHIBITED_CHARS_REGEX.test(value)) {
+      setError("Special characters like !, $, ?, etc., are not allowed in product names.");
+    }
+    if (value.length > 80 && value.length <= 150) {
+      setWarning("For better visibility on mobile, use under 80 characters.");
+    }
+    if (value.length > 150) {
+      setError("Product name must not exceed 150 characters.");
+    }
+  };
+
   // Showing the status of kyc/kyb to user
   useEffect(() => {
     if (buyerData && getKycStatus(buyerData.kyc)) {
@@ -132,7 +153,7 @@ const ViewRaisedDetails = () => {
       const { data } = await createOpenRFQ({
         variables: {
           input: {
-            productName: values.productName,
+            productName: productName,
             quantity: Number(values.quantity),
             unit: values?.unit,
             detailRequirements: values.detailRequirements,
@@ -218,10 +239,12 @@ const ViewRaisedDetails = () => {
                           placeholder="Enter Product Name"
                           className="form-control custom-input"
                           name="productName"
-                          onChange={handleChange}
-                          value={values.productName}
+                          onChange={handleProductNameChange}
+                          value={productName}
                           required
                         />
+                        {error && <div className="text-danger mt-1">{error}</div>}
+                        {!error && warning && <div className="text-warning mt-1">{warning}</div>}
                       </div>
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="name">

@@ -90,7 +90,6 @@ export default function MoreProducts(props: any) {
   //   window.addEventListener('scroll', handleScroll);
   //   return () => window.removeEventListener('scroll', handleScroll);
   // }, [handleScroll]);
-
   const getProductList = async () => {
     if (props.tab === 'seller-tab') return;
 
@@ -101,11 +100,7 @@ export default function MoreProducts(props: any) {
           bool: {
             must: [
               { term: { active: true } },
-              { term: { sellerId: props?.ProductDetail?.sellerId } },
               { term: { productCategoryId: props?.ProductDetail?.productCategoryId } },
-            ],
-            must_not: [
-              { term: { id: props?.ProductDetail?.id } },
             ],
           },
         },
