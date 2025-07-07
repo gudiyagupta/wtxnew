@@ -13,7 +13,7 @@ import {
 } from '../../../../graphql/queries/index';
 
 export default function MoreProducts(props: any) {
-  
+
   const [loading, setLoading] = useState<boolean>(false);
   // const [lastKey, setLastKey] = useState<string | null>(null);
   const [ProductListData, setProductListData] = useState<any>([]);
@@ -72,7 +72,7 @@ export default function MoreProducts(props: any) {
   //     setLoading(false);
   //   }
   // };
-  
+
 
   // const handleScroll = useCallback(() => {
   //   const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
@@ -96,17 +96,29 @@ export default function MoreProducts(props: any) {
     setLoading(true);
     try {
       const body = {
+        from: 0,
+        size: 5,
         query: {
           bool: {
             must: [
               { term: { active: true } },
-              { term: { productCategoryId: props?.ProductDetail?.productCategoryId } },
+              {
+                term: {
+                  'productCategoryId.keyword': props?.ProductDetail?.productCategoryId,
+                },
+              },
             ],
           },
         },
-        size: 5,
-        sort: [{ createdAt: { order: 'desc' } }],
+        sort: [
+          {
+            createdAt: {
+              order: 'desc',
+            },
+          },
+        ],
       };
+
 
       const res = await elasticSearchRequest(body);
 
@@ -134,7 +146,7 @@ export default function MoreProducts(props: any) {
   useEffect(() => {
     getProductList();
   }, []);
-  
+
   return (
     <>
       {loading ? (
