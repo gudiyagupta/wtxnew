@@ -9,12 +9,16 @@ import Linechart from 'libs/shared/ui/src/lib/line-chart/chart';
 import Link from 'next/link';
 
 import { GET_SELLER_DASHBOARD } from '../../../graphql/queries/review';
-import { formatDate } from 'apps/seller/utils/functions';
+import { formatDate, getKycStatus } from 'apps/seller/utils/functions';
 import { useSocketHook } from 'apps/seller/utils/useSocketHook';
+import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 
 const DashboardControl = () => {
   // storing sellerId
   const [currentSeller, setCurrentSeller] = useState<any>();
+  const currentYear = new Date().getFullYear();
+  const [showAddressPopUp, setShowAddressPopup] = useState(false);
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -30,10 +34,19 @@ const DashboardControl = () => {
     },
     skip: !currentSeller,
   });
-useSocketHook();
+  const { loading: sellerloading, data: sellerData } = useQuery(
+    GET_USER_DETAILS,
+    {
+      variables: {
+        sellerId: currentSeller,
+      },
+      skip: !currentSeller,
+    }
+  );
+  const SellerDetail = sellerData?.getSellerDetailsById?.data;
   const DashboardDetail: any =
     DashboardData?.getDashboardDataBySellerId?.data?.[0];
-  const LineData = DashboardDetail?.ordersPerYearAndMonth[2024];
+  const LineData = DashboardDetail?.ordersPerYearAndMonth?.[currentYear];
   const PieChartData = DashboardDetail?.orderByStatus;
   const dataArray = LineData && Object?.entries(LineData);
 
@@ -55,7 +68,11 @@ useSocketHook();
     ];
     return months?.indexOf(a[0]) - months?.indexOf(b[0]);
   });
-
+  useEffect(() => {
+    if (SellerDetail && getKycStatus(SellerDetail.kyc)) {
+      setShowAddressPopup(true);
+    }
+  }, [SellerDetail]);
   // Extract only the values into a new array
   const valuesArray = dataArray?.map((entry: any) => entry[1]);
   // Given object
@@ -299,7 +316,14 @@ useSocketHook();
                               );
                               return (
                                 <tr key={index}>
-                                  <td>#{order?.orderNumber}</td>
+                                  <td
+                                    className="cursor-pointer"
+                                    onClick={() => {
+                                      window.location.href = `/app/order/${order?.orderNumber}`;
+                                    }}
+                                  >
+                                    {order?.orderNumber}
+                                  </td>
                                   <td>{order?.buyerName}</td>
                                   <td>{formattedDate}</td>
                                   <td>
@@ -336,6 +360,13 @@ useSocketHook();
             </div>
           </div>
           {/* </Spinner> */}
+          {showAddressPopUp && (
+            <AddressModal
+              onClose={() => setShowAddressPopup(false)}
+              buyerData={SellerDetail}
+              title={true}
+            />
+          )}
         </div>
       </section>
     </Spinner>

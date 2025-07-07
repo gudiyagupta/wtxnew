@@ -73,7 +73,7 @@ const Filters = (props: any) => {
                       <div className="d-flex flex-column">
                         <div className="form-check form-check-inline mt-2">
                           <input
-                            className="form-check-input"
+                            className="form-check-input cursor-pointer"
                             type="radio"
                             name="sort"
                             id="inlineRadio1"
@@ -86,7 +86,7 @@ const Filters = (props: any) => {
                             }}
                           />
                           <label
-                            className="form-check-label-1"
+                            className="form-check-label-1 cursor-pointer"
                             htmlFor="inlineRadio1"
                           >
                             Oldest To Latest
@@ -94,10 +94,10 @@ const Filters = (props: any) => {
                         </div>
                         <div className="form-check form-check-inline mt-2">
                           <input
-                            className="form-check-input"
+                            className="form-check-input cursor-pointer"
                             type="radio"
                             name="sort"
-                            id="inlineRadio1"
+                            id="inlineRadio2"
                             checked={SelectRaisedFilter?.sort === 'NEW_TO_OLD'}
                             onChange={() => {
                               setSelectRaisedFilter({
@@ -107,8 +107,8 @@ const Filters = (props: any) => {
                             }}
                           />
                           <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            className="form-check-label-1 cursor-pointer"
+                            htmlFor="inlineRadio2"
                           >
                             Latest To Oldest
                           </label>
@@ -122,41 +122,43 @@ const Filters = (props: any) => {
                       <div className="d-flex flex-column">
                         <div className="form-check form-check-inline mt-2">
                           <input
-                            className="form-check-input"
+                            className="form-check-input cursor-pointer"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
+                            id="inlineRadio3"
                             checked={
                               SelectRaisedFilter?.postedOn?.startDate ===
-                                isoDateToday &&
+                              isoDateToday?.startDate &&
                               SelectRaisedFilter?.postedOn?.endDate ===
-                                isoDateToday
+                              isoDateToday?.endDate
                             }
                             onChange={() => {
                               setSelectRaisedFilter({
                                 ...SelectRaisedFilter,
-                                postedOn: {
-                                  startDate: isoDateToday,
-                                  endDate: isoDateToday,
-                                },
+                                postedOn: isoDateToday,
                               });
+                           
+                          
                               setCustomSelected(false);
                               setShowCustom(false);
                             }}
+                           
+                         
+                          
                           />
                           <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            className="form-check-label-1 cursor-pointer"
+                            htmlFor="inlineRadio3"
                           >
                             Today
                           </label>
                         </div>
                         <div className="form-check form-check-inline mt-2">
                           <input
-                            className="form-check-input"
+                            className="form-check-input cursor-pointer"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
+                            id="inlineRadio4"
                             value="Yes"
                             checked={
                               SelectRaisedFilter?.postedOn?.startDate ===
@@ -174,18 +176,18 @@ const Filters = (props: any) => {
                             }}
                           />
                           <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            className="form-check-label-1 cursor-pointer"
+                            htmlFor="inlineRadio4"
                           >
                             This Week
                           </label>
                         </div>
                         <div className="form-check form-check-inline mt-2">
                           <input
-                            className="form-check-input"
+                            className="form-check-input cursor-pointer"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
+                            id="inlineRadio5"
                             value="Yes"
                             checked={
                               SelectRaisedFilter?.postedOn?.startDate ===
@@ -203,8 +205,8 @@ const Filters = (props: any) => {
                             }}
                           />
                           <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            className="form-check-label-1 cursor-pointer"
+                            htmlFor="inlineRadio5"
                           >
                             This Month
                           </label>
@@ -212,10 +214,10 @@ const Filters = (props: any) => {
 
                         <div className="form-check form-check-inline mt-2">
                           <input
-                            className="form-check-input"
+                            className="form-check-input cursor-pointer"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
+                            id="inlineRadio6"
                             checked={customSelected}
                             onChange={() => {
                               setSelectRaisedFilter({
@@ -230,8 +232,8 @@ const Filters = (props: any) => {
                             }}
                           />
                           <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            className="form-check-label-1 cursor-pointer"
+                            htmlFor="inlineRadio6"
                           >
                             Custom
                           </label>
@@ -267,8 +269,7 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate =
-                                        moment(e).toISOString();
+                                      const formattedDate = moment(e).startOf("day").toISOString();
                                       setSelectRaisedFilter({
                                         ...SelectRaisedFilter,
                                         postedOn: {
@@ -312,8 +313,7 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate =
-                                        moment(e).toISOString();
+                                         const formattedDate = moment(e).endOf("day").toISOString();
                                       setSelectRaisedFilter({
                                         ...SelectRaisedFilter,
                                         postedOn: {
@@ -344,10 +344,10 @@ const Filters = (props: any) => {
                           <div className="d-flex flex-column">
                             <div className="form-check form-check-inline mt-2">
                               <input
-                                className="form-check-input"
+                                className="form-check-input cursor-pointer"
                                 type="radio"
                                 name="type"
-                                id="inlineRadio1"
+                                id="inlineRadio7"
                                 checked={SelectRaisedFilter?.type === 'Open'}
                                 onChange={() => {
                                   setSelectRaisedFilter({
@@ -357,18 +357,18 @@ const Filters = (props: any) => {
                                 }}
                               />
                               <label
-                                className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                className="form-check-label-1 cursor-pointer"
+                                htmlFor="inlineRadio7"
                               >
                                 Open RFQ
                               </label>
                             </div>
                             <div className="form-check form-check-inline mt-2">
                               <input
-                                className="form-check-input"
+                                className="form-check-input cursor-pointer"
                                 type="radio"
                                 name="type"
-                                id="inlineRadio1"
+                                id="inlineRadio8"
                                 checked={SelectRaisedFilter?.type === 'Invited'}
                                 onChange={() => {
                                   setSelectRaisedFilter({
@@ -378,8 +378,8 @@ const Filters = (props: any) => {
                                 }}
                               />
                               <label
-                                className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                className="form-check-label-1 cursor-pointer"
+                                htmlFor="inlineRadio8"
                               >
                                 Invited RFQ
                               </label>
@@ -413,7 +413,12 @@ const Filters = (props: any) => {
                           : TabType === 'TransX'
                           ? 'Transx'
                           : '',
-                          type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
+                      type:
+                        TabType === 'Seller'
+                          ? undefined
+                          : TabType === 'PPD'
+                          ? 'Open'
+                          : undefined,
                     });
                     setSelectRaisedFilter({
                       sort: 'NEW_TO_OLD',
@@ -426,7 +431,12 @@ const Filters = (props: any) => {
                           : TabType === 'TransX'
                           ? 'Transx'
                           : '',
-                          type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
+                      type:
+                        TabType === 'Seller'
+                          ? undefined
+                          : TabType === 'PPD'
+                          ? 'Open'
+                          : undefined,
                     });
                   }}
                 >

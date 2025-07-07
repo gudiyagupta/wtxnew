@@ -1,4 +1,6 @@
 'use client';
+import { PPD_RFQ_OPEN_VIEW_MESSAGE } from 'apps/ppd/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import toast from 'react-hot-toast';
@@ -29,7 +31,7 @@ const RFQCard = (props: any) => {
 
   const handleNavMessage = (item: any) => {
     console.log('item', item);
-
+    trackMixpanelEvent(PPD_RFQ_OPEN_VIEW_MESSAGE);
     if (item?.buyerId) {
       localStorage.setItem(
         'mDetails',
@@ -71,7 +73,7 @@ const RFQCard = (props: any) => {
           {type === 'drivers' ? (
             <>
               {data?.title ? <p>{data?.title}</p> : ''}
-              {data?.title_value ? <p>{data?.title_value}</p> : ''}
+              {data?.title_value ? <p>{data?.title_value}</p> : 'N/A'}
             </>
           ) : (
             <p>
@@ -88,7 +90,7 @@ const RFQCard = (props: any) => {
                 } ${data?.title_value === 'none' ? 'd-none' : ''}`}
               >
                 {' '}
-                {data?.title_value ? data?.title_value : '#xxxxxx'}
+                {data?.title_value ? `${data?.title_value}` : 'N/A'}
               </span>
             </p>
           )}

@@ -1,0 +1,83 @@
+.research-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0;
+  max-height: 70vh;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 200px;
+}
+
+.research-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #222;
+  margin: 0 0 10px;
+}
+
+.research-content {
+  background: #f9f9f9;
+  border-radius: 8px;
+  padding: 20px;
+  line-height: 1.6;
+  word-wrap: break-word;
+}
+
+.italic.text-muted {
+  color: #888;
+  font-style: italic;
+}
+
+.copy-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.copy-icon {
+  cursor: pointer;
+  margin-left: 8px;
+  color: #555;
+}
+
+.research-input-container {
+  position: relative;
+  max-width: 800px;
+  margin: 20px auto 0;
+}
+
+.research-input {
+  width: 100%;
+  padding: 15px 60px 15px 15px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.microphone-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #222;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+}
+
+.dyno-container {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+

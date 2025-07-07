@@ -6,6 +6,7 @@ export const OPEN_RFQ_SEND_QUOTE_FORM = gql`
     insertOpenRFQQuote(rfqId: $rfqId,sellerId: $sellerId, input: $input) {
       message
       success
+      isBankAdded
     }
   }
 `;
@@ -16,6 +17,7 @@ export const INVITED_RFQ_SEND_QUOTE_FORM = gql`
     insertInviteRFQQuote(rfqId: $rfqId,sellerId: $sellerId, input: $input) {
       success
       message
+      isBankAdded
     }
   }
 `;

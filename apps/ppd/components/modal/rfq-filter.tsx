@@ -45,7 +45,7 @@ const Filters = (props: any) => {
   const handleReset = (resetForm: () => void) => {
     resetForm(); // Reset the form using Formik's resetForm function
     props.setOpenFormData({
-      sortBy: "NEW_TO_OLD",
+      sortBy: 'NEW_TO_OLD',
       deliveryDate: null,
       customFromDate: null,
       customToDate: null,
@@ -54,10 +54,14 @@ const Filters = (props: any) => {
   return (
     <Formik
       initialValues={{
-        sortBy: props.openFormData ? props.openFormData.sortBy :"NEW_TO_OLD",
-        deliveryDate:props.openFormData ? props.openFormData.deliveryDate : '',
-        customFromDate: props.openFormData ? props.openFormData.customFromDate  :null,
-        customToDate: props.openFormData ? props.openFormData.customToDate  : null,
+        sortBy: props.openFormData ? props.openFormData.sortBy : '',
+        deliveryDate: props.openFormData ? props.openFormData.deliveryDate : '',
+        customFromDate: props.openFormData
+          ? props.openFormData.customFromDate
+          : null,
+        customToDate: props.openFormData
+          ? props.openFormData.customToDate
+          : null,
       }}
       // validationSchema={validationSchema}
       enableReinitialize
@@ -67,7 +71,7 @@ const Filters = (props: any) => {
         props.onClose();
       }}
     >
-      {({ setFieldValue, values, errors, resetForm }) => (
+      {({ setFieldValue, values, errors, resetForm, handleChange }) => (
         <div
           className="modal show d-block"
           style={{ background: ' #00000080', zIndex: 99999 }}
@@ -105,13 +109,14 @@ const Filters = (props: any) => {
                         <div className="mb-4">
                           <h2 className="sort-title">Sort By</h2>
                           <div className="d-flex flex-column">
-                          <div className="form-check form-check-inline mt-2">
+                            <div className="form-check form-check-inline mt-2">
                               <Field
                                 className="form-check-input"
                                 type="radio"
                                 name="sortBy"
                                 value="NEW_TO_OLD"
                                 defaultCheked
+                                handleChange={handleChange}
                               />
                               <label
                                 className="form-check-label-1"
@@ -126,6 +131,7 @@ const Filters = (props: any) => {
                                 type="radio"
                                 name="sortBy"
                                 value="OLD_TO_NEW"
+                                handleChange={handleChange}
                               />
                               <label
                                 className="form-check-label-1"
@@ -134,7 +140,7 @@ const Filters = (props: any) => {
                                 Oldest To Latest
                               </label>
                             </div>
-                           
+
                             <ErrorMessage
                               name="sortBy"
                               component="div"
@@ -144,8 +150,42 @@ const Filters = (props: any) => {
                         </div>
 
                         <div className="mb-4">
-                          <h2 className="sort-title">Delivery Date</h2>
+                          <h2 className="sort-title">
+                            {props?.selctedTabIndex === '2'
+                              ? 'Accepted On'
+                              : props?.selctedTabIndex === '3'
+                              ? 'Cancelled On'
+                              : 'Posted On'}
+                          </h2>
                           <div className="d-flex flex-column">
+                            <div className="form-check form-check-inline mt-2">
+                              <Field
+                                className="form-check-input"
+                                type="radio"
+                                name="deliveryDate"
+                                value="TODAY"
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="deliveryDate"
+                              >
+                                Today
+                              </label>
+                            </div>
+                            <div className="form-check form-check-inline mt-2">
+                              <Field
+                                className="form-check-input"
+                                type="radio"
+                                name="deliveryDate"
+                                value="THIS_WEEK"
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="deliveryDate"
+                              >
+                                This Week
+                              </label>
+                            </div>
                             <div className="form-check form-check-inline mt-2">
                               <Field
                                 className="form-check-input"
@@ -158,34 +198,6 @@ const Filters = (props: any) => {
                                 htmlFor="deliveryDate"
                               >
                                 This Month
-                              </label>
-                            </div>
-                            <div className="form-check form-check-inline mt-2">
-                              <Field
-                                className="form-check-input"
-                                type="radio"
-                                name="deliveryDate"
-                                value="NEXT_2MONTHS"
-                              />
-                              <label
-                                className="form-check-label-1"
-                                htmlFor="deliveryDate"
-                              >
-                                In Next 2 months
-                              </label>
-                            </div>
-                            <div className="form-check form-check-inline mt-2">
-                              <Field
-                                className="form-check-input"
-                                type="radio"
-                                name="deliveryDate"
-                                value="NEXT_3MONTHS"
-                              />
-                              <label
-                                className="form-check-label-1"
-                                htmlFor="deliveryDate"
-                              >
-                                In Next 3 months
                               </label>
                             </div>
                             <div className="form-check form-check-inline mt-2">
@@ -219,7 +231,7 @@ const Filters = (props: any) => {
                                           onChange={(date) =>
                                             setFieldValue(
                                               'customFromDate',
-                                              moment(date).format('MM/DD/YYYY')
+                                              moment(date).toISOString()
                                             )
                                           }
                                           // maxDate={moment().toDate()}
@@ -251,10 +263,12 @@ const Filters = (props: any) => {
                                           onChange={(date) =>
                                             setFieldValue(
                                               'customToDate',
-                                              moment(date).format('MM/DD/YYYY')
+                                              moment(date).toISOString()
                                             )
                                           }
-                                          minDate={moment(values.customFromDate).toDate()}
+                                          minDate={moment(
+                                            values.customFromDate
+                                          ).toDate()}
                                           placeholderText="To"
                                           className="form-control"
                                           showIcon

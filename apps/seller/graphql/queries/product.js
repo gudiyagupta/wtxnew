@@ -43,6 +43,7 @@ query GetProductsBySellerId($sellerId: ID!, $filter: ProductFilterInput) {
       status
       farmName
       productCategoryName
+      productStatus
     }
   }
 }
@@ -135,6 +136,7 @@ export const GET_PRODUCT_DETAILS = gql`
         image
         sellerId
         productName
+        productStatus
         productCategoryId
         productSubCategoryId
         farmId
@@ -161,6 +163,11 @@ export const GET_PRODUCT_DETAILS = gql`
         status
         farmName
         productCategoryName
+        sampleAvailability
+        sampleQuantityMax
+        samplePricePerPiece
+        sampleDescription
+        sampleUnit
       }
       success
       message
@@ -187,6 +194,8 @@ export const GET_PRODUCT_REVIEWS = gql`
         updatedAt
         productName
         buyerName
+        orderId
+        productId
       }
       success
       message
@@ -230,3 +239,22 @@ mutation UpdateProductStatus($productId: ID!, $status: Boolean) {
   }
 }
 `
+
+// get product list added by admin
+export const LIST_ADMIN_PRODUCT_NAMES = gql`
+query ListProductAddedByAdmin {
+  listProductAddedByAdmin {
+    data {
+      id
+      productName
+      categoryId
+      subCategoryId
+      categoryName
+      subCategoryName
+      addedBy
+      createdAt
+    }
+    success
+    message
+  }
+}`

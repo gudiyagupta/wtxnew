@@ -1,0 +1,68 @@
+import React from 'react';
+const BankConfirmationModal = (props: any) => {
+  const { onClose} = props;
+  return (
+    <div>
+      <div
+        className="modal show d-block"
+        style={{ background: ' #00000080' }}
+        id="exampleModalCenter"
+        role="dialog"
+        aria-labelledby="exampleModalCenterTitle"
+        aria-hidden="true"
+      >
+        <div
+          className="modal-dialog filter-modal modal-dialog-centered"
+          role="document"
+        >
+          <div
+            className="modal-content position-relative"
+            style={{
+              height: '200px',
+              width: '550px',
+            }}
+          >
+            <div
+              className="position-absolute"
+              style={{ right: '10px', top: '10px' }}
+            ></div>
+
+            <p className="text-center mt-5">
+              {' '}
+              Please add your bank account before sending
+              <br />
+              quote. To adding bank account, please click yes.
+            </p>
+            <div
+              className="modal-body mb-9 mt-3"
+              style={{ marginTop: '', padding: '0px 30px' }}
+            >
+              <div
+                className="w-100 d-flex gap-4 mt-3"
+                style={{ justifyContent: 'center' }}
+              >
+                <button
+                  className="btn-internal-4 mb-2 w-25"
+                  onClick={props.onClose}
+                >
+                  No
+                </button>
+                <button
+                  className="btn-internal-5 mb-2 w-25"
+                  onClick={() => {
+                    window.location.href = '/app/profile';
+                    onClose();
+                  }}
+                >
+                  yes
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default BankConfirmationModal;

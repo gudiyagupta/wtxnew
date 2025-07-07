@@ -8,6 +8,7 @@ const RFQCard = (props: any) => {
     onReject,
     data,
     type,
+    key,
     onSendQuote,
     onSendMessage,
     handlePlaceTrackOrder,
@@ -16,9 +17,11 @@ const RFQCard = (props: any) => {
     onSubmitInvitedQuote,
   } = props;
   const router = useRouter();
-  // console.log("data rfq 🎈", data)
   return (
-    <div className={`${index < 1 ? 'card_first_item' : ''} row rfq-container`}>
+    <div
+      key={key}
+      className={`${index < 1 ? 'card_first_item' : ''} row rfq-container`}
+    >
       <div
         className={`col-sm-12 col-md-12 ${
           type === 'cancel' ? 'col-lg-8' : 'col-lg-6'
@@ -58,17 +61,17 @@ const RFQCard = (props: any) => {
               } ${data.title_value === 'none' ? 'd-none' : ''}`}
             >
               {' '}
-              {data?.title_value ? data?.title_value : '#xxxxxx'}
+              {data?.title_value ? `${data?.title_value}` : 'xxxxxx'}
             </span>
-            <div className="status-btn">
+            <div className="status-btn d-flex">
               {type === 'on-going-rfq' ? (
                 <>
                   {data?.btn_value === 'Invited' ? (
-                    <button className="btn btn-danger mx-4">
+                    <button className="btn btn-danger mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   ) : (
-                    <button className="btn btn-success mx-4">
+                    <button className="btn btn-success mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   )}
@@ -76,11 +79,11 @@ const RFQCard = (props: any) => {
               ) : type === 'accepted-rfq' ? (
                 <>
                   {data?.btn_value === 'Invited' ? (
-                    <button className="btn btn-danger mx-4">
+                    <button className="btn btn-danger mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   ) : (
-                    <button className="btn btn-success mx-4">
+                    <button className="btn btn-success mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   )}
@@ -95,17 +98,22 @@ const RFQCard = (props: any) => {
                     <button className="btn btn-success mx-4">Open RFQ</button>
                   )} */}
                   {data?.btn_value === 'Invited' ? (
-                    <button className="btn btn-danger mx-4">
+                    <button className="btn btn-danger mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   ) : (
-                    <button className="btn btn-success mx-4">
+                    <button className="btn btn-success mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   )}
                 </>
               ) : (
                 ' '
+              )}
+              {data?.isSampleOrder && (
+                <button className="bg-light-info border-0 btn mx-2 opacity-100 text-black" disabled>
+                  Sample Product
+                </button>
               )}
             </div>
           </div>
@@ -241,10 +249,12 @@ const RFQCard = (props: any) => {
         )}
         {type === 'accepted-rfq' && (
           <div className="h-50 d-flex justify-content-end">
-            {data?.orderStatus==="OPEN" &&
-                <button
+            {data?.orderStatus === 'OPEN' && (
+              <button
                 className={`btn-track-order ${
-                  data?.trackerData?.isPayed === true || data?.trackerData?.trackerOrderStatus==="Payment_Initiated"
+                  data?.trackerData?.isPayed === true ||
+                  data?.trackerData?.trackerOrderStatus === 'Payment_Initiated'||
+                   data?.trackerData?.trackerOrderStatus === 'Payment_initiated'
                     ? 'btn_green'
                     : 'btn_red'
                 }`}
@@ -252,10 +262,14 @@ const RFQCard = (props: any) => {
                 onClick={() => handlePlaceTrackOrder(data)}
               >
                 {data?.trackerData?.isPayed === true
-                  ? 'Tracker Order Placed' : data?.trackerData?.trackerOrderStatus==="Payment_Initiated" ? "Tracker Payment Initiated"
+                  ? 'Tracker Order Placed'
+                  : (data?.trackerData?.trackerOrderStatus ===
+                    'Payment_Initiated'||data?.trackerData?.trackerOrderStatus ===
+                    'Payment_initiated')
+                  ? 'Tracker Payment Initiated'
                   : 'Place Tracker Order'}
-                </button>
-              }
+              </button>
+            )}
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
@@ -281,7 +295,7 @@ const RFQCard = (props: any) => {
               style={{ marginRight: '10px' }}
               onClick={() => onSendQuote(1)}
             >
-              View Quote
+              View Details
             </button>
           </div>
         )}
@@ -367,22 +381,20 @@ const RFQCard = (props: any) => {
         )}
         {type === 'accepted-rfq' && (
           <div className="h-50 d-flex justify-content-end">
-            {data?.orderStatus==="OPEN" &&
-                <button
-                  className={`btn-track-order ${
-                    data?.trackerData?.isPayed === true
-                      ? 'btn_green'
-                      : 'btn_red'
-                  } `}
-                  style={{ marginRight: '10px' }}
-                  onClick={() => handlePlaceTrackOrder()}
-                  // disabled={data?.orderStatus!=="OPEN"}
-                >
-                  {data?.trackerData?.isPayed === true
-                    ? 'Tracker Order Placed'
-                    : 'Place Tracker Order'}
-                </button>
-              }
+            {data?.orderStatus === 'OPEN' && (
+              <button
+                className={`btn-track-order ${
+                  data?.trackerData?.isPayed === true ? 'btn_green' : 'btn_red'
+                } `}
+                style={{ marginRight: '10px' }}
+                onClick={() => handlePlaceTrackOrder()}
+                // disabled={data?.orderStatus!=="OPEN"}
+              >
+                {data?.trackerData?.isPayed === true
+                  ? 'Tracker Order Placed'
+                  : 'Place Tracker Order'}
+              </button>
+            )}
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
@@ -406,7 +418,7 @@ const RFQCard = (props: any) => {
               style={{ marginRight: '10px' }}
               onClick={() => onSendQuote(1)}
             >
-              View Quote
+              View Details
             </button>
           </div>
         )}

@@ -7,6 +7,7 @@ import React from 'react';
 
 import { convertAmountToWords } from 'apps/ppd/components/number-converter/page';
 import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/ppd/graphql/queries';
+import { formattedAddress } from 'apps/ppd/utils/functions';
 
 type Props = {
   params: { id: string };
@@ -57,7 +58,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          #{' '}
+                          {' '}
                           {Accepted_Seller_Detail?.poType === 'Ppd'
                             ? Accepted_Seller_Detail?.ppdPo?.poId
                             : Accepted_Seller_Detail?.sellerPo?.poId}
@@ -91,7 +92,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          #{' '}
+                          {' '}
                           {Accepted_Seller_Detail?.poType === 'Ppd'
                             ? Accepted_Seller_Detail?.ppdPo?.rfqId
                             : Accepted_Seller_Detail?.sellerPo?.rfqId}
@@ -106,7 +107,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          #{' '}
+                          {' '}
                           {Accepted_Seller_Detail?.poType === 'Ppd'
                             ? Accepted_Seller_Detail?.ppdPo?.quoteId
                             : Accepted_Seller_Detail?.sellerPo?.quoteId}
@@ -125,12 +126,7 @@ export default function Id({ params }: Props) {
                     {Accepted_Seller_Detail?.seller?.businessName || 'N/A'}
                   </p>
                   <p className="tit-7 m-0 mb-3 mt-1">
-                    {Accepted_Seller_Detail?.seller?.address?.addressLine1 ||
-                      'N/A'}
-                    ,{Accepted_Seller_Detail?.seller?.address?.city || 'N/A'},
-                    {Accepted_Seller_Detail?.seller?.address?.state || 'N/A'},
-                    {Accepted_Seller_Detail?.seller?.address?.country || 'N/A'},
-                    {Accepted_Seller_Detail?.seller?.address?.pincode || 'N/A'}
+                    {formattedAddress(Accepted_Seller_Detail?.seller?.address)}
                   </p>
                 </div>
                 <div className="w-100">
@@ -169,15 +165,7 @@ export default function Id({ params }: Props) {
                     {Accepted_Seller_Detail?.buyer?.fullName || 'N/A'}
                   </p>
                   <p className="tit-7 m-0 mb-3 mt-1">
-                    {Accepted_Seller_Detail?.buyer?.address?.addressLine1 ||
-                      'N/A'}
-                    ,
-                    {Accepted_Seller_Detail?.buyer?.address?.addressLine2 ||
-                      ''}
-                    {Accepted_Seller_Detail?.buyer?.address?.addressLine2 ? ',': ''}
-                    {Accepted_Seller_Detail?.buyer?.address?.city || 'N/A'},
-                    {Accepted_Seller_Detail?.buyer?.address?.country || 'N/A'},
-                    {Accepted_Seller_Detail?.buyer?.address?.pincode || 'N/A'}
+                    {formattedAddress(Accepted_Seller_Detail?.buyer?.address)}
                   </p>
                 </div>
                 <div className="w-100">
@@ -235,7 +223,7 @@ export default function Id({ params }: Props) {
               </div>
               <div className="col-xl-2-3 p-0 m-0">
                 <div className="">
-                  <h2 className="table-title1 p-0">HSN Code</h2>
+                  <h2 className="table-title1 p-0">HS Code</h2>
                   <p className="tit-8 m-0">
                     {Accepted_Seller_Detail?.item?.HSNCode || 'N/A'}
                   </p>

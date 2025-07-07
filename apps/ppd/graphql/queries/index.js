@@ -9,7 +9,28 @@ export const VERIFY_SOCIAL_LOGIN = gql`
     }
   }
 `;
-export const ADD_LOGISTIC=gql`
+export const GET_REVIE_LIST=gql`
+query GetReviewsList($skip: String, $limit: String) {
+  getReviewsList(skip: $skip, limit: $limit) {
+    data {
+      createdAt
+      media {
+        id
+        name
+        type
+        url
+      }
+      orderId
+      rating
+      comment
+      buyerId
+      buyerName
+    }
+  }
+}
+
+`
+export const ADD_LOGISTIC = gql`
 mutation AddLogisticOrder($orderId: String!, $shippingDetails: ShipmentDetails!, $paymentId: String) {
   addLogisticOrder(orderId: $orderId, shippingDetails: $shippingDetails, paymentId: $paymentId) {
     success
@@ -467,40 +488,12 @@ export const GET_DRIVER_LIST = gql`
 `;
 
 export const VIEW_ORDER_HISTORY = gql`
-query ViewOrderHistory($viewOrderHistoryId: String!) {
+  query ViewOrderHistory($viewOrderHistoryId: String!) {
   viewOrderHistory(id: $viewOrderHistoryId) {
     data {
-      subDeliveryOrders {
-        id
-        orderStatus
-        deliveryAddress {
-          usda
-          addressLine1
-          addressLine2
-          city
-          state
-          country
-          zipCode
-          longitude
-          latitude
-          phone
-        }
-      }
       id
       assignedDriverId
       assignedVehicleId
-       additionalRequiredProduct {
-        productId
-        name
-        HSNCode
-        image
-        price
-        unit
-        quantity
-        sellerPoId
-        seller
-        orderStatus
-      }
       buyer {
         address {
           addressLine1
@@ -575,10 +568,10 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
         image
         extraImage {
           url
-          desc
           name
           type
           id
+          desc
         }
         name
         price
@@ -629,6 +622,17 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
           type
           id
           desc
+        }
+        address {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          latitude
+          longitude
+          pincode
+          phone
         }
       }
       ppdId
@@ -702,10 +706,10 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       }
       ppdAttachments {
         url
-        desc
         name
         type
         id
+        desc
       }
       childOrderData {
         id
@@ -735,6 +739,8 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
         updatedAt
       }
       integrityTracker
+      sellerNotes
+      ppdNotes
       productData {
         productName
         attributes {
@@ -770,12 +776,59 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       }
       categoryName
       subcategoryName
+      subDeliveryOrders {
+        id
+        orderStatus
+        deliveryAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+          phone
+        }
+        serviceType
+        masterTrackingNumber
+        thirdPartyServiceType
+        thirdPartyOrderType
+        logisticsBy
+        labelData
+      }
+      productName
+      serviceType
+      masterTrackingNumber
+      thirdPartyServiceType
+      thirdPartyOrderType
+      logisticsBy
+      labelData
+      additionalRequiredProduct {
+        productId
+        name
+        HSNCode
+        image
+        price
+        unit
+        quantity
+        sellerPoId
+        seller
+        orderStatus
+        serviceType
+        masterTrackingNumber
+        thirdPartyServiceType
+        thirdPartyOrderType
+        logisticsBy
+        labelData
+      }
     }
     success
     message
   }
 }
-`;
+`
 
 export const GET_BUYER_VEHICLE_LIST = gql`
   query GetAllVehiclesList($filter: FilterInputs) {
@@ -812,68 +865,85 @@ export const GET_BANK_DETAILS = gql`
 `;
 
 export const GET_USER_DATA = gql`
-  query GetUser($getUserId: String!) {
-    getUser(id: $getUserId) {
-      data {
-        aboutYouInformation {
-          fullName
-          email
-          identityDocumentNo
-          position
-        }
-        phone
-        additionalBusinessInformation {
-          additionalCertificate
-          aboutCompany
-          businessEmailId
-          businessPhone
-          certificateNo
-          companyWebsite
-          typeOfBusiness
-          typeOfIndustry
-        }
-        businessAssociationNumber
-        businessName
-        companywebsite
-        country
-        documents {
-          url
-          desc
-          type
-        }
-        email
+query GetUser($getUserId: String!) {
+  getUser(id: $getUserId) {
+    success
+    message
+    data {
+      id
+      fullName
+      email
+      businessName
+      phone
+      country
+      companywebsite
+      businessAssociationNumber
+      serviceProvidedIn
+      images {
+        url
+        name
+        type
         id
-        fullName
-        images {
-          url
-          desc
-          type
-        }
-        legalRepresentation
-        phone
-        registrationInformation {
-          businessName
-          country
-          state
-          city
-          street
-          zipcode
-          businessRegistrationNo
-        }
-        representativeInformation {
-          fullName
-          position
-          email
-          identityDocumentNo
-        }
-        serviceProvidedIn
-        taxInformation {
-          vatGstApplicable
-          vatGstRegistrationNo
-        }
+        desc
       }
+      documents {
+        url
+        name
+        type
+        id
+        desc
+      }
+      registrationInformation {
+        businessName
+        country
+        state
+        city
+        street
+        zipcode
+        businessRegistrationNo
+      }
+      taxInformation {
+        vatGstApplicable
+        vatGstRegistrationNo
+      }
+      additionalBusinessInformation {
+        typeOfBusiness
+        typeOfIndustry
+        businessEmailId
+        businessPhone
+        companyWebsite
+        aboutCompany
+        additionalCertificate
+        certificateNo
+      }
+      legalRepresentation
+      representativeInformation {
+        fullName
+        position
+        email
+        identityDocumentNo
+      }
+      aboutYouInformation {
+        fullName
+        position
+        email
+        identityDocumentNo
+      }
+      zendeskUserId
+      kyc {
+        verification_url
+        reference
+        status
+        retries
+        event
+        timestamp
+      }
+      totalRatingCount
+      averageRating
+      isAccountAdded
     }
   }
+}
 `;
 
 export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
@@ -1354,14 +1424,54 @@ export const GET_TRANSACTION_DATA = gql`
 query GetTransactions($transactionStatus: PaymentStatusKey) {
   getTransactions(transactionStatus: $transactionStatus) {
     items {
-      amount
-      createdAt
-      currency
       orderId
+      amount
+      currency
       transactionStatus
+      createdAt
+      id
+      referenceId
+      image
     }
     message
     success
+  }
+}
+`
+export const GET_TRANSACTION_DETAIL=gql`
+query GetTransactionById($transactionId: String!) {
+  getTransactionById(transactionId: $transactionId) {
+    success
+    message
+    items {
+      id
+      senderId
+      receipientId
+      amount
+      currency
+      sendBy
+      receipientType
+      status
+      transactionStatus
+      createdAt
+      updatedAt
+      account_id
+      isPayOut
+      orderId
+      type
+      referenceId
+      image
+      payoutStatus
+      payOutData {
+        payoutDate
+        accountDetails
+        fullName
+        email
+        payoutTransactionId
+      }
+      paymentBy
+      paymentFlow
+    }
   }
 }
 `
@@ -1457,5 +1567,64 @@ mutation SwitchToSellerProfile {
     success
     message
     generateAuthToken
+  }
+}`
+
+export const GET_TRAINING_LIST = gql`
+  query getTutorialDetails($filter: TutorialFilter) {
+  getTutorialDetails(filter: $filter) {
+    data {
+      id
+      title
+      createdBy
+      description
+      attachments {
+        id
+        name
+        type
+        url
+      }
+      isPublished
+      createdAt
+      updatedAt
+      platforms
+      excerpt
+      thumbnail {
+        id
+        name
+        type
+        url
+      }
+    }
+    success
+    message
+  }
+}`
+
+export const GET_TUTORIAL_BY_ID = gql`
+ query GetTutorialById($getTutorialByIdId: String!) {
+   getTutorialById(id: $getTutorialByIdId) {
+    data {
+      title
+      description
+      attachments {
+        id
+        name
+        type
+        url
+      }
+      training_type
+      isPublished
+      platforms
+      excerpt
+      thumbnail {
+        id
+        name
+        type
+        url
+      }
+    }
+    success
+    message
   }
 }`

@@ -4,7 +4,11 @@ import { useApolloClient } from '@apollo/client';
 import headerData from '../../data/header.json';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { handleDeleteFCM, handleGlobalLogout } from 'apps/seller/utils/functions';
+import {
+  handleDeleteFCM,
+  handleGlobalLogout,
+} from 'apps/seller/utils/functions';
+import { WTX_LOGO } from 'apps/seller/assets';
 
 export function PublicHeader() {
   const client = useApolloClient();
@@ -24,7 +28,6 @@ export function PublicHeader() {
     checkAuth();
   }, []);
 
-  
   return (
     <div className="pt-sm-5 px-sm-4 px-lg-0 pt-lg-0 ">
       <div className="border-bottom ">
@@ -34,15 +37,18 @@ export function PublicHeader() {
               <div className="d-flex justify-content-between w-100 d-lg-none align-items-center p-mobile">
                 <Link className="navbar-brand" href="/">
                   <img
-                    src="https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png"
-                    alt=""
+                    src={WTX_LOGO}
+                    alt="wtx-logo-public-header"
                     width={200}
                   />
                 </Link>
                 {!loggedIn ? (
                   <div className="d-flex align-items-center lh-1 gap-2">
-                    <div className="d-flex align-items-center gap-3">
-                      <Link className="cursor-pointer m-btn text-dark" href="/login">
+                    <div className="d-flex align-items-center gap-3 me-2">
+                      <Link
+                        className="cursor-pointer btn text-dark"
+                        href="/login"
+                      >
                         Sign In
                       </Link>
                       {/* <button
@@ -63,7 +69,7 @@ export function PublicHeader() {
                         type="submit"
                         href="/register"
                       >
-                        Signup
+                        Sign Up
                       </Link>
                     </div>
                     <button
@@ -91,7 +97,7 @@ export function PublicHeader() {
                     className="btn btn-dark btn-radius"
                     type="submit"
                     onClick={async () => {
-                      await handleDeleteFCM(client)
+                      await handleDeleteFCM(client);
                       handleGlobalLogout();
                     }}
                   >
@@ -131,8 +137,8 @@ export function PublicHeader() {
                   <div className="text-center">
                     <Link className="nav-link" href="/">
                       <img
-                        src="https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png"
-                        alt=""
+                        src={WTX_LOGO}
+                        alt="wtx-logo-public-header1"
                         width={250}
                         height={40}
                       />
@@ -144,8 +150,8 @@ export function PublicHeader() {
                     <li className="nav-item dropdown w-100 w-lg-auto">
                       <Link className="nav-link" href="/">
                         <img
-                          src="https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png"
-                          alt=""
+                          src={WTX_LOGO}
+                          alt="wtx-logo-public-header2"
                           width={200}
                           height={40}
                         />
@@ -218,7 +224,7 @@ export function PublicHeader() {
                 className="btn btn-dark btn-radius"
                 type="submit"
                 onClick={async () => {
-                  await handleDeleteFCM(client)
+                  await handleDeleteFCM(client);
                   handleGlobalLogout();
                 }}
               >
@@ -226,7 +232,10 @@ export function PublicHeader() {
               </button>
             ) : (
               <div className="d-flex align-items-center gap-3 pe-3">
-                <Link className="text-dark cursor-pointer" href="/login">
+                <Link
+                  className="text-dark cursor-pointer pe-md-4"
+                  href="/login"
+                >
                   Sign In
                 </Link>
                 <Link

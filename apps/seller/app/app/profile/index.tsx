@@ -17,7 +17,13 @@ import {
   DELETE_SELLER_FARM,
   UPDATE_BANK_DETAILS,
 } from '../../../graphql/queries/profile';
-import { formatDate } from 'apps/seller/utils/functions';
+import {
+  formatDate,
+  formattedAddress,
+  getKycStatus,
+  handleRequestKyc,
+  KycStatus,
+} from 'apps/seller/utils/functions';
 import BankListModal from 'apps/seller/components/modal/BankListModal';
 import { STORE_PLAID_CREDS } from 'apps/seller/graphql/mutation/plaid';
 import {
@@ -27,6 +33,10 @@ import {
 import { SWITCH_TO_PPD_ACTION } from 'apps/seller/graphql/mutation';
 import { LOGOUTFCMTOEKN } from 'apps/seller/graphql/queries';
 import { PPD_URL } from 'apps/seller/constants/env';
+import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
+import { PayXLoginModal } from 'apps/seller/components';
+import BankDetailsModal from 'apps/seller/components/modal/BankDetailModal';
+import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -35,18 +45,23 @@ const UserProfile = () => {
   const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
-
+  const [addbankModal, setAddBankModal] = useState(false);
   const [canEditBankDetails, setCanEditBankDetails] = useState<boolean>(false);
   const [bankDetailsData, setBankDetailsData] = useState<any>({
     accountHolderName: '',
     accountNumber: '',
     bankName: '',
   });
+  const [showKybPopup, setShowKybPopup] = useState(false);
+  const [payxAccountId, setPayxAccountId] = useState<any>(null);
+  const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
+  const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
 
   // api
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
   const [switchToPPDAction, { loading: switchToPpdLoading }] =
     useMutation(SWITCH_TO_PPD_ACTION);
+  const [RequestKYC] = useMutation(REQUEST_KYC);
 
   // store plaid creds
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
@@ -87,7 +102,8 @@ const UserProfile = () => {
 
   const [show, setShow] = useState(false);
   const [reviewImage, setReviewImage] = useState('');
-
+  const [countriesList, setCountrieesList] = useState<any>([]);
+  
   const handleClose = () => setShow(false);
 
   const handleShow = (image: string) => {
@@ -106,7 +122,7 @@ const UserProfile = () => {
   const {
     loading,
     data,
-    refetch: fetchSellerDetails,
+    refetch: refetchSellerDetails,
   } = useQuery(GET_USER_DETAILS, {
     variables: {
       sellerId: currentSeller,
@@ -122,9 +138,6 @@ const UserProfile = () => {
       skip: !currentSeller,
     }
   );
-  useEffect(() => {
-    console.log('Current Seller:', currentSeller);
-  }, [currentSeller]);
 
   // api - update bank details
   const [updateBankDetails] = useMutation(UPDATE_BANK_DETAILS);
@@ -146,7 +159,7 @@ const UserProfile = () => {
       if (response?.data?.updateBankDetails?.success) {
         setCanEditBankDetails(!canEditBankDetails);
         toast.success('Bank details updated successfully!');
-        fetchSellerDetails();
+        refetchSellerDetails();
       } else {
         toast.error('Failed to update bank details.');
       }
@@ -169,6 +182,11 @@ const UserProfile = () => {
       .then((response) => response.json())
       .then((result) => {
         setCountriesAndStates(result?.data);
+        const mappedCountries = result?.data?.map((country: any) => ({
+          name: country.name,
+          label: country.name,
+        }));
+        setCountrieesList(mappedCountries);
       })
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
@@ -235,7 +253,7 @@ const UserProfile = () => {
       toast.error(err.message);
     }
   };
-  // To emty the value in dropdown of farm
+  // To empty the value in dropdown of farm
   const resetDropdownValue = () => {
     const dropdown = document.getElementById('farmName') as HTMLSelectElement;
     if (dropdown !== null) {
@@ -274,6 +292,7 @@ const UserProfile = () => {
       existingModal && setOpenBankListModal(true);
     },
   };
+
   const { open: openPlaid, ready } = usePlaidLink(config);
 
   // function to handle switch seller to PPD profile
@@ -303,6 +322,9 @@ const UserProfile = () => {
         window.localStorage.clear();
         Cookies.remove('accessToken');
         Cookies.remove('googtrans');
+        Cookies.remove('payxRefreshToken');
+        Cookies.remove('iv');
+        Cookies.remove('payxAccountId');
 
         toast.success('Redirecting to PPD', {
           id: switchToSellerToast,
@@ -332,6 +354,50 @@ const UserProfile = () => {
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
+  // function to handle which payX modal to open
+  const handlePayXModal = () => {
+    // if payxAccountId null - login to payX
+    if (payxAccountId) setOpenPayXBankList(true);
+    else setOpenPayXLoginModal(true);
+  };
+
+  // function to handle PayX Login success & open acc list
+  const handleSuccessPayXLogin = () => {
+    setOpenPayXLoginModal(false);
+  };
+
+  // function to handle success link payx account
+  const handleSuccessLinkPayx = () => {
+    refetchSellerDetails();
+    setOpenPayXBankList(true);
+  };
+
+  // function to handle success link bank account
+  const handleLinkAccount = () => {
+    toast.success('Bank account linked successfully');
+    setOpenPayXBankList(false);
+  };
+
+  // function to handle add/edit bank details
+  const handleAddBankClick = () => {
+    if (getKycStatus(SellerDetail?.kyc)) {
+      setShowKybPopup(true);
+      return;
+    }
+    setAddBankModal(true); // Open the modal
+  };
+  
+  useEffect(() => {
+    const sellerData = data?.getSellerDetailsById?.data;
+    if (sellerData?.payxAccountId) {
+      setPayxAccountId(sellerData?.payxAccountId);
+    }
+    if (sellerData?.refreshAccessToken) {
+      Cookies.set('payxRefreshToken', sellerData?.refreshAccessToken);
+      Cookies.set('payxAccountId', sellerData?.payxAccountId);
+    }
+  }, [data?.getSellerDetailsById?.data]);
+
   return (
     <Spinner show={loading || farmLoading}>
       <section className="">
@@ -348,6 +414,16 @@ const UserProfile = () => {
                         </div>
                         <div className="mb-2">
                           <div className="d-flex align-items-center gap-3">
+                            {getKycStatus(SellerDetail?.kyc) && (
+                              <button
+                                className="btn-internal-1"
+                                onClick={() => {
+                                  handleRequestKyc(RequestKYC);
+                                }}
+                              >
+                                Verify Profile
+                              </button>
+                            )}
                             {SellerDetail?.generatedFromPPD === true && (
                               <button
                                 id="profile_btn"
@@ -373,10 +449,28 @@ const UserProfile = () => {
                             )}
                             <button
                               className="btn-internal-1 pb-1"
+                              onClick={handlePayXModal}
+                            >
+                              {payxAccountId ? 'Update PayX' : 'Link PayX'}
+                            </button>
+                            <button
+                              className="btn-internal-1 pb-1"
                               onClick={() => setOpenChangePassword(true)}
                             >
                               Update Password
                             </button>
+
+                            {getKycStatus(SellerDetail?.kyc) === false && (
+                              <button
+                                type="submit"
+                                onClick={handleAddBankClick}
+                                className="btn-add cursor-pointer ms-0"
+                              >
+                                {SellerDetail?.isAccountAdded
+                                  ? 'Edit Bank'
+                                  : 'Add bank'}
+                              </button>
+                            )}
                             <button
                               className="btn-add cursor-pointer ms-0"
                               type="button"
@@ -528,12 +622,26 @@ const UserProfile = () => {
                           </>
                         )}
                       </div>
+                      <div className="row mt-3">
+                        <div className="col-md-6 col-6 col-lg-4">
+                          <p className="tit-8">KYB Status</p>
+                        </div>
+                        <div className="col-md-6 col-6 col-lg-6">
+                          <p className="tit-2-a mt-1">
+                            {KycStatus(SellerDetail?.kyc?.status)}
+                          </p>
+                        </div>
+                      </div>
                     </div>
                     <div className="col-12 col-md-6 col-lg-5 ps-2">
                       <h5>Business Details</h5>
                       <div className="row">
                         <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">Business Name</p>
+                          <p className="tit-8">
+                            {SellerDetail?.usdaSignUp
+                              ? 'Entity Name'
+                              : 'Business Name'}
+                          </p>
                         </div>
                         <div className="col-md-6 col-6 col-lg-5">
                           <p className="tit-2-a">
@@ -553,7 +661,11 @@ const UserProfile = () => {
                       </div>
                       <div className="row">
                         <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">Registered Address</p>
+                          <p className="tit-8">
+                            {SellerDetail?.usdaSignUp
+                              ? 'Entity Address'
+                              : 'Registered Address'}
+                          </p>
                         </div>
                         <div className="col-md-6 col-6 col-lg-5">
                           <p className="tit-2-a">
@@ -902,7 +1014,16 @@ const UserProfile = () => {
                             <h4>Farms Details</h4>
                             <button
                               className="btn-internal-1 btn_internal_1a"
-                              onClick={() => setShowFarmModal(true)}
+                              onClick={() => {
+                                if (
+                                  SellerDetail?.kyc?.status ===
+                                  'verification.accepted'
+                                ) {
+                                  setShowFarmModal(true);
+                                } else {
+                                  toast.error('Please verify your KYB first');
+                                }
+                              }}
                             >
                               Add New Farm
                             </button>
@@ -934,12 +1055,7 @@ const UserProfile = () => {
                                           {item?.farmNumber}
                                         </p>
                                         <p className=" tit-1 mb-0">
-                                          {item?.location?.addressLine1} ,
-                                          {item?.location?.addressLine2},
-                                          {item?.location?.country},
-                                          {item?.location?.state},
-                                          {item?.location?.city},
-                                          {item?.location?.zipCode}
+                                          {formattedAddress(item?.location)}
                                         </p>
                                       </div>
                                     </div>
@@ -954,7 +1070,7 @@ const UserProfile = () => {
                           )}
                         </div>
 
-                        <div className="col-lg-5 col-md-8 bank_info">
+                        {/* <div className="col-lg-5 col-md-8 bank_info">
                           <div className="d-flex justify-content-between">
                             <h4>Bank Details</h4>
                             <button
@@ -1001,7 +1117,7 @@ const UserProfile = () => {
                               />
                             </div>
                           </div>
-                        </div>
+                        </div> */}
                         <div className="col-md-1"></div>
                       </div>
                     </div>
@@ -1041,7 +1157,7 @@ const UserProfile = () => {
               setExistingModal(false);
             }}
             successHandler={() => {
-              refetchBankList();
+              // refetchBankList();
               setOpenBankListModal(false);
             }}
             selectedBank={selectedBank}
@@ -1060,6 +1176,34 @@ const UserProfile = () => {
             </Modal.Body>
           </Modal>
         ))}
+
+      {/* payX login */}
+      {openPayXLoginModal && (
+        <PayXLoginModal
+          handleSuccessPayXLogin={handleSuccessPayXLogin}
+          handleClose={() => setOpenPayXLoginModal(false)}
+          handleSuccessLinkPayx={handleSuccessLinkPayx}
+        />
+      )}
+
+      {/* payX bank-list */}
+      {openPayXBankList && (
+        <BankListModal
+          banks={[]}
+          btnText="Link Bank Account"
+          handleLinkAccount={handleLinkAccount}
+          onClose={() => setOpenPayXBankList(false)}
+        />
+      )}
+      {addbankModal && (
+        <BankDetailsModal
+          onClose={() => setAddBankModal(false)}
+          countriesList={countriesList}
+          isAccountAdded={SellerDetail?.isAccountAdded}
+          refetchUserDetails={refetchSellerDetails}
+        />
+      )}
+      {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
     </Spinner>
   );
 };

@@ -1,43 +1,76 @@
 'use client';
+// third party
 import { useEffect, useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { useQuery, useMutation } from '@apollo/client';
 import { toast } from 'react-hot-toast';
-import { Spinner } from '@wtx/shared/ui';
-import { useRouter } from 'next/navigation';
-import moment from 'moment';
 import ReactCountryFlag from 'react-country-flag';
 import { usePlaidLink } from 'react-plaid-link';
-
-// Static imports
-import { UPDATE_BUYER } from '../../../graphql/mutation/index';
-import countriesList from '../../../data/countries.json';
+import Cookies from 'js-cookie';
+// Static 
+import { Spinner } from '@wtx/shared/ui';
 import OtpPage from '../../../components/modal/otp-modal';
 import UpdateEmailModal from '../../../components/modal/update-email-modal';
+import BankListModal from '../../../components/modal/bank-list-modal';
+import {
+  formatDate,
+  getKycStatus,
+  GetVerificationStatus,
+  handleRequestKyc,
+  KycStatus,
+} from 'apps/buyer/utils/functions';
+import { PayXLoginModal } from 'apps/buyer/components';
+import BankDetailsModal from 'apps/buyer/components/modal/BankDetailModal';
+import ForgotPassword from 'apps/buyer/components/modal/change-password';
+// api
+import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
+import { UPDATE_BUYER } from '../../../graphql/mutation/index';
+import {
+  LOGIN_PAYX_USER,
+  VERIFY_PAYX_TOKEN,
+} from 'apps/buyer/graphql/mutation/payx';
 import {
   GET_PROFILE_INFO,
   GET_LINK_TOKEN,
   FETCH_BANK_LIST,
 } from '../../../graphql/queries';
 import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
-import BankListModal from '../../../components/modal/bank-list-modal';
+// css
 import 'react-toastify/dist/ReactToastify.css';
 
 const BuyerProfile = () => {
-  const router = useRouter();
   const [updateBuyer] = useMutation(UPDATE_BUYER);
   const [buyerId, setBuyerId] = useState('');
+  const [buyerToken, setbuyerToken] = useState('');
   const [bankListOpen, setBankListOpen] = useState(false);
+  const [addbankModal, setAddBankModal] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
+  const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
+  const [payxloading, setpayxLoading] = useState(false);
 
-  const { data, loading } = useQuery(GET_PROFILE_INFO, {
+  const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
+  const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
+  const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
+  const [SignIn] = useMutation(LOGIN_PAYX_USER, {
+    context: { clientName: 'payx' }, // Set the endpoint context
+  });
+  const [verifyAndLinkPayxAccount] = useMutation(VERIFY_PAYX_TOKEN);
+  const [RequestKYC] = useMutation(REQUEST_KYC);
+
+  const {
+    data,
+    loading,
+    refetch: getprofile,
+  } = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: buyerId,
     },
+    skip: !buyerId
   });
+  
   const [imgUrl, setImgUrl] = useState('');
   const [updatedEmail, setUpdatedEmail] = useState('');
   const buyerData = data?.getBuyer?.data;
@@ -45,12 +78,14 @@ const BuyerProfile = () => {
   const [showVerification, setShowVerification] = useState(false);
   const [email, setEmail] = useState('');
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
+  const [countriesList, setCountrieesList] = useState<any>([]);
 
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
+    const token = window.localStorage.getItem('accessToken') || '';
     setBuyerId(userID);
+    setbuyerToken(token);
   };
-
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
@@ -134,14 +169,39 @@ const BuyerProfile = () => {
       .then((response) => response.json())
       .then((result) => {
         setCountriesAndStates(result?.data);
+        const mappedCountries = result?.data?.map((country: any) => ({
+          name: country.name,
+          label: country.name,
+          code:country.iso2
+        }));
+        setCountrieesList(mappedCountries)
       })
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
   }, []);
-
+  useEffect(() => {
+    if (buyerData?.payxAccountId) {
+      setPayXButtonText('Update PayX');
+    }
+  }, [buyerData]);
+  useEffect(() => {
+    if (buyerData?.refreshAccessToken) {
+      Cookies.set('refreshAccessToken', buyerData?.refreshAccessToken, {
+        expires: 1,
+        secure: true,
+      });
+      Cookies.set('PayxId', buyerData?.payxAccountId, {
+        expires: 1,
+        secure: true,
+      });
+    }
+  }, [buyerData]);
   const backToSignup = () => {
     setShowVerification(false);
     setOpen(true);
+  };
+  const handleAddBankClick = () => {
+    setAddBankModal(true);  // Open the modal  
   };
 
   const successHandler = (email: any) => {
@@ -183,6 +243,84 @@ const BuyerProfile = () => {
     }
   };
 
+  // function to handle which payX modal to open
+  const handlePayXModal = () => {
+    // if payxUserId null - login to payX
+    if (payXButtonText === 'Link PayX') setOpenPayXLoginModal(true);
+    else setOpenPayXBankList(true);
+    // if payxUserId - update payX
+
+    //
+  };
+
+  // function to handle PayX Login success & open acc list
+  const handleSuccessPayXLogin = async (values: any) => {
+    setOpenPayXLoginModal(false);
+    setpayxLoading(true);
+
+    try {
+      const { data } = await SignIn({
+        variables: {
+          input: {
+            email: values?.email,
+            password: values?.password,
+            grantType: 'PASSWORD',
+            platformType: 'wtx',
+            wtxUserId: buyerId,
+            wtxJwtToken: buyerToken,
+          },
+        },
+      });
+
+      if (data?.signIn?.status === 'success') {
+        toast.success(data?.signIn?.message);
+
+        // Call verifyAndLinkPayxAccount mutation
+        try {
+          const response = await verifyAndLinkPayxAccount({
+            variables: {
+              input: {
+                token: data?.signIn?.token,
+                refreshAccessToken: data?.signIn?.refreshToken,
+                tokenExpiredIn: data?.signIn?.tokenExpiredIn,
+                refreshTokenExpiresIn: data?.signIn?.refreshTokenExpiresIn,
+              },
+            },
+          });
+
+          if (response?.data?.verifyAndLinkPayxAccount?.success) {
+            toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
+            getprofile();
+          } else {
+            toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
+          }
+          setpayxLoading(false);
+        } catch (linkError: any) {
+          console.error('PayX link error:', linkError);
+          toast.error(linkError.message || 'Error linking PayX account');
+        }
+
+        setpayxLoading(false);
+        setTimeout(() => {
+          setOpenPayXBankList(true);
+        }, 1000);
+      } else {
+        toast.error(data?.signIn?.message);
+        setpayxLoading(false);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setpayxLoading(false);
+    }
+  };
+  // function to handle success link account
+  const handleLinkAccount = () => {
+    setPayXButtonText('Update PayX');
+    toast.success('Bank account linked successfully');
+    setOpenPayXBankList(false);
+  };
+console.log("countrylist",countriesList)
   return (
     <Spinner show={loading}>
       <div className="container mt-5">
@@ -193,22 +331,51 @@ const BuyerProfile = () => {
             <div className="">
               {/* <h2>Buyer Profile</h2> */}
               <div className="mb-4 d-flex position-relative profile-card card pb-5">
-                <button
-                  type="submit"
-                  onClick={() => {
-                    window.location.href = '/app/profile/edit/company-info';
-                  }}
-                  className="btn-absol  btn-mob-absol btn-save top-10"
-                >
-                  Edit Profile
-                </button>
-                <button
-                  type="submit"
-                  onClick={() => setBankListOpen(true)}
-                  className="btn-absol1 btn-mob-absol btn-save top-10 mb-5 mb-sm-0"
-                >
-                  Manage Account
-                </button>
+                <div className="d-flex justify-content-end gap-2 position-absolute m-0 me-4 end-0">
+                 {
+                  getKycStatus(buyerData?.kyc)===false && (
+                          <button
+                          type="submit"
+                          onClick={handleAddBankClick}
+                          className="btn-filled"
+                        >
+                        {buyerData?.isAccountAdded?"Edit Bank":"Add bank"}
+                        </button>
+      
+                        )
+                 }
+               
+                  <button
+                    type="submit"
+                    onClick={handlePayXModal}
+                    className="btn-filled"
+                  >
+                    {payXButtonText}
+                  </button>
+
+                  {/* <button
+                    type="submit"
+                    onClick={() => setBankListOpen(true)}
+                    className="btn-filled"
+                  >
+                    Manage Account
+                  </button> */}
+                        <button
+                               className="btn-filled"
+                              onClick={() => setOpenChangePassword(true)}
+                            >
+                              Change Password
+                            </button>
+                  <button
+                    type="submit"
+                    onClick={() => {
+                      window.location.href = '/app/profile/edit/company-info';
+                    }}
+                    className="btn-filled"
+                  >
+                    Edit Profile
+                  </button>
+                </div>
                 <div className="d-flex align-items-start">
                   <div className="position-relative">
                     {buyerData?.image || imgUrl.length ? (
@@ -270,8 +437,9 @@ const BuyerProfile = () => {
                   </div>
                   <div className="ms-3">
                     <h4
-                      className="h5 ms-2 font-size-22"
+                      className="h5 ms-2 font-size-22 no-t no-translate"
                       style={{ width: '80%' }}
+                        translate="no"
                     >
                       {buyerData?.fullName}
                     </h4>
@@ -292,7 +460,7 @@ const BuyerProfile = () => {
                     </h4>
                     <h4 className="h5 ms-2 font-size-12 text-grey mb-1 mt-5">
                       Joined WorldTradeX in{' '}
-                      {moment(buyerData?.createdAt).format('YYYY')}
+                      {formatDate(buyerData?.createdAt, 'YYYY')}
                     </h4>
                     <h4 className="h5 ms-2 font-size-12 text-grey mt-0">
                       Main Products
@@ -367,6 +535,46 @@ const BuyerProfile = () => {
                     </div>
                   </div>
                 </div>
+                <div className="container max-width-none mt-5">
+                  <div className="row">
+                    <div className="col-lg-8">
+                      <div className="w-100">
+                        <h2 className="table-title1 mt-n-15 p-0">
+                          {GetVerificationStatus(buyerData?.businessType)}{' '}
+                          Status
+                        </h2>
+
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8 mt-2">
+                                {GetVerificationStatus(buyerData?.businessType)}{' '}
+                                Status
+                              </p>
+                            </div>
+                            <div className="col-4">
+                              <p className="tit-7 mt-2">
+                                {KycStatus(buyerData?.kyc?.status)}
+                              </p>
+                            </div>
+                            {getKycStatus(buyerData?.kyc) && (
+                              <div className="col-4">
+                                <button
+                                  className="btn-filled width-100px"
+                                  onClick={() => {
+                                    handleRequestKyc(RequestKYC);
+                                  }}
+                                >
+                                  Verify Profile
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
                 <h2 className="table-title1 mt-n-15 p-0 ms-0 mt-5">
                   Company Information
                 </h2>
@@ -389,7 +597,7 @@ const BuyerProfile = () => {
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
                             <div className="col-4">
-                              <p className="tit-8">Business Type</p>
+                              <p className="tit-8">User Type</p>
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
@@ -455,6 +663,26 @@ const BuyerProfile = () => {
             }}
           />
         )}
+
+        {/* payX login */}
+        {openPayXLoginModal && (
+          <PayXLoginModal
+            handleClose={() => setOpenPayXLoginModal(false)}
+            handleSuccess={handleSuccessPayXLogin}
+            payxloading={payxloading}
+          />
+        )}
+
+        {/* payX bank-list */}
+        {openPayXBankList && (
+          <BankListModal
+            banks={[]}
+            btnText="Link Bank Account"
+            handleLinkAccount={handleLinkAccount}
+            onClose={() => setOpenPayXBankList(false)}
+          />
+        )}
+
         {bankListOpen && (
           <BankListModal
             banks={bankList}
@@ -474,6 +702,20 @@ const BuyerProfile = () => {
             }}
             selectedBank={selectedBank}
             setSelectedBank={setSelectedBank}
+          />
+        )}
+           {openChangePassword && (
+          <ForgotPassword
+            onClose={() => setOpenChangePassword(false)}
+            email={buyerData?.email}
+          />
+        )}
+        {addbankModal && (
+          <BankDetailsModal
+            onClose={() => setAddBankModal(false)}
+            countriesList={countriesList}
+            isAccountAdded={buyerData?.isAccountAdded}
+            refetchUserDetails={getprofile}
           />
         )}
       </div>

@@ -3,28 +3,40 @@
 import React, { useEffect, useState } from 'react';
 import { useQuery, useLazyQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
+import { usePlaidLink } from 'react-plaid-link';
+import toast from 'react-hot-toast';
+import moment from 'moment';
 // static imports
 import backButton from '../../../../assets/Chevron-left.png';
-import { formatDate } from 'apps/seller/utils/functions';
+import { formatDate, getFileType } from 'apps/seller/utils/functions';
 import { businessAddressProps, businessProps } from './interface';
+import { useSocketHook } from 'apps/seller/utils/useSocketHook';
+import { initializeSocketListeners } from 'apps/seller/utils/socketData';
+import { socket } from 'apps/seller/utils/socket';
+import useRfq from '../../rfq/useRfq';
 // modals
 import IntegrityTracker from 'apps/seller/components/integrityTracker/tracker';
 import AddIntegrityTracker from 'apps/seller/components/integrityTracker/trackerAddDetail';
 import ConfirmTracker from 'apps/seller/components/integrityTracker/confirmTracker';
 import useAcceptedRfqDetail from './useAcceptedRfqDetail';
+import PaymentModal from 'apps/seller/components/modal/PayX-Payment-Modal';
+import PaymentOptionModal from 'apps/seller/components/modal/PaymentOptionModal';
+import SelectBankModal from 'apps/seller/components/modal/SelectBankModal';
+import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 // api
-import {
-  GET_ACCEPTED_RFQ_LIST,
-  RFQ_BY_QUOTE_ID,
-} from '../../../..//graphql/queries/rfq';
+import { GET_ONGOING_ACCEPRED_QUOTE_DETAIL } from '../../../..//graphql/queries/rfq';
 import {
   FETCH_PLAID_DETAILS,
   GET_LINK_TOKEN,
 } from 'apps/seller/graphql/queries/plaid';
-import { usePlaidLink } from 'react-plaid-link';
-import toast from 'react-hot-toast';
-import SelectBankModal from 'apps/seller/components/modal/SelectBankModal';
-import DetailsModal from 'apps/seller/components/modal/DetailsModal';
+import DirectBankModal from 'apps/seller/components/modal/Direct-bank-Modal ';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import {
+  TRACK_ACCEPTED_RFQ_TRACKER_ORDER_CLICKED,
+  TRACK_ACCEPTED_RFQ_TRACKER_ORDER_DETAILS_VIEW,
+  TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED,
+} from 'apps/seller/constants';
+import { useSearchParams } from 'next/navigation';
 
 const AcceptedRfqViewQuote = (props: any) => {
   const {
@@ -44,13 +56,20 @@ const AcceptedRfqViewQuote = (props: any) => {
     storePlaidCreds,
   } = useAcceptedRfqDetail();
 
+  const {
+    payxRefreshToken,
+    SellerDetail,
+    currentSellerID,
+    createPaymentAction,
+  } = useRfq();
+
   // states
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
   const [rfqDetails, setRfqDetails] = useState<any>();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
-  const [rfqStatus, setRfqStatus] = useState('');
+  // const [rfqStatus, setRfqStatus] = useState('');
   // states for modals
   const [openTrackerModal, setOpenTrackerModal] = useState<boolean>(false);
   const [openAddTracker, setOpenAddTracker] = useState<boolean>(false);
@@ -65,33 +84,36 @@ const AcceptedRfqViewQuote = (props: any) => {
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [transferLoader, setTranferLoader] = useState(false);
   let toastId: any;
+  const searchParams = useSearchParams();
+  const rfqStatus = searchParams.get('type');
+
+  // payx payment modal
+  const [openPayxPaymentModal, setOpenPayxPaymentModal] =
+    useState<boolean>(false);
+  const [openPaymentOptionModal, setOpenPaymentOptionModal] =
+    useState<boolean>(false);
+
+  // DBT states
+  const [DirectOpen, setDirectOpen] = useState(false);
+  const [acceptOpen, setAcceptOpen] = useState(false);
+
+  // call custom socket connection hook based on type
+  useSocketHook({ type: 'payx' });
 
   // api - get RFQ by quote id
-  const { data: productInfo, loading: productInfoLoading, refetch: refetchGetProductData } = useQuery(
-    RFQ_BY_QUOTE_ID,
-    {
-      variables: {
-        rfqId: id,
-        status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
-      },
-      skip: !id || !rfqStatus,
-      fetchPolicy: 'network-only',
-    }
-    
-  );
-
-  // api - get accepted RFQ list
-  const { data: acceptedRFqList, refetch: refetchAcceptedList } = useQuery(
-    GET_ACCEPTED_RFQ_LIST,
-    {
-      variables: {
-        sellerId: currentSeller,
-      },
-      skip: !currentSeller,
-      fetchPolicy: 'network-only',
-    }
-  );
-
+  const {
+    data: productInfo,
+    loading: productInfoLoading,
+    refetch: refetchGetProductData,
+  } = useQuery(GET_ONGOING_ACCEPRED_QUOTE_DETAIL, {
+    variables: {
+      rfqId: id,
+      status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
+    },
+    skip: !id,
+    fetchPolicy: 'network-only',
+  });
+  const matchedItem = productInfo?.getProductByQuoteID?.data;
   // fetch plaid details
   const {
     loading: bankLoader,
@@ -172,10 +194,14 @@ const AcceptedRfqViewQuote = (props: any) => {
           userType: 'SELLER',
         },
       });
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED, {
+        success: data?.makeTransfer?.success,
+      });
       if (data?.makeTransfer?.success) {
         toast.success(data?.makeTransfer?.message);
         // refetch accepted list
-        refetchAcceptedList();
+        // refetchAcceptedList();
       } else {
         toast.error(data?.makeTransfer?.message);
       }
@@ -215,14 +241,13 @@ const AcceptedRfqViewQuote = (props: any) => {
 
       // call api - to refetch product data
       if (rfqDetails?.id && rfqDetails?.btn_value) {
-
         refetchGetProductData({
-          rfqId: id,  
+          rfqId: id,
           status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
         });
       }
       // call accepted api again
-      refetchAcceptedList();
+      // refetchAcceptedList();
 
       // close add modal
       setOpenAddTracker(false);
@@ -254,17 +279,23 @@ const AcceptedRfqViewQuote = (props: any) => {
 
   // function to handle place tracker order button
   const handlePlaceTrackOrder = async (item: any) => {
-
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_DETAILS_VIEW);
 
     // if tracker is placed, show tracker details modal
     if (
       item?.trackerData &&
       (item?.trackerData?.isPayed === true ||
-        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated')
+        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated'||
+         item?.trackerData?.trackerOrderStatus === 'Payment_initiated'
+      )
     ) {
       setOpenViewDetailsModal(true);
       return;
     }
+
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_CLICKED);
 
     setPaymentInputData({
       ...paymentInputData,
@@ -285,18 +316,13 @@ const AcceptedRfqViewQuote = (props: any) => {
   };
 
   // set rfqDetails by matching id from accepted list
-  const fetchDetails = () => {
+  const fetchDetails = (matchedItem: any) => {
     try {
       setShowSpinner(true);
-      const res = acceptedRFqList?.getAcceptedRFQList?.data;
-      if (res) {
-        const matchedItem = res.find((item: any) => item.id === id);
-        setRfqStatus(matchedItem?.status);
-        setRfqDetails(matchedItem);
-        setBusinessDetails(matchedItem?.buyerData);
-        setBusinessAddress(matchedItem?.buyerData?.address[0]);
-        setShowSpinner(false);
-      }
+      setRfqDetails(matchedItem);
+      setBusinessDetails(matchedItem?.buyerData);
+      setBusinessAddress(matchedItem?.buyerData?.address[0]);
+      setShowSpinner(false);
     } catch (error) {
       console.log(error);
       setShowSpinner(false);
@@ -304,6 +330,78 @@ const AcceptedRfqViewQuote = (props: any) => {
       setShowSpinner(false);
     }
   };
+
+  // function to handle DBT
+  const makeDirectTransferApiCall = async ({
+    transactionId,
+    receiptUrl,
+  }: {
+    transactionId: string;
+    receiptUrl: string;
+  }) => {
+    toastId = toast.loading('Payment Initiated');
+    setTranferLoader(true);
+
+    try {
+      const { data } = await createPaymentAction({
+        variables: {
+          input: {
+            accountId: currentSellerID,
+            amount: paymentInputData?.amount,
+            quoteId: paymentInputData?.quoteId,
+            orderId: paymentInputData?.orderId,
+            receipientEmail: paymentInputData?.receipientEmail,
+            receipientId: paymentInputData?.receipientName,
+            receipientName: paymentInputData?.receipientName,
+            receipientType: paymentInputData?.receipientType,
+            image: receiptUrl,
+            referenceId: transactionId,
+            paymentBy: 'TRACKER',
+          },
+        },
+      });
+
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED, {
+        success: data?.createPayment?.success,
+      });
+
+      if (data?.createPayment?.success) {
+        toast.success(data?.createPayment?.message);
+        setDirectOpen(false);
+        // refetch accepted list
+        refetchGetProductData();
+        // refetchAcceptedList();
+        toast.dismiss(toastId);
+        setTranferLoader(false);
+      } else {
+        toast.error(data?.createPayment?.message);
+        toast.dismiss(toastId);
+        setTranferLoader(false);
+      }
+    } catch (err: any) {
+      console.log(err.message);
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+    }
+  };
+
+  useEffect(() => {
+    if (openPayxPaymentModal) {
+      // initialize socket listeners
+      const cleanup = initializeSocketListeners(
+        socket,
+        rfqDetails?.id,
+        productInfo?.getProductByQuoteID?.data?.trackerData?.trackerCost,
+        moment(rfqDetails?.features?.[1]?.value)
+          .local()
+          .format('YYYY-MM-DD')
+          .toString()
+      );
+      // cleanup listeners on unmount or socket change
+      return cleanup;
+    }
+  }, [socket, openPayxPaymentModal]);
 
   // update account id in payment input data
   useEffect(() => {
@@ -316,10 +414,10 @@ const AcceptedRfqViewQuote = (props: any) => {
   }, [selectedBank]);
 
   useEffect(() => {
-    if (acceptedRFqList) {
-      fetchDetails();
+    if (matchedItem) {
+      fetchDetails(matchedItem);
     }
-  }, [acceptedRFqList]);
+  }, [matchedItem]);
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -333,7 +431,6 @@ const AcceptedRfqViewQuote = (props: any) => {
       fetchProductInfo(productInfo);
     }
   }, [productInfo]);
-
 
   return (
     <section className="">
@@ -362,22 +459,47 @@ const AcceptedRfqViewQuote = (props: any) => {
                         <div className="mt-2">
                           <div className="d-flex align-items-center justify-content-between">
                             <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
-                            {rfqDetails?.orderStatus === 'OPEN' && (
-                              <button
-                                type="button"
-                                className={`btn-track-order ${
-                                  rfqDetails?.trackerData?.isPayed === true || rfqDetails?.trackerData?.trackerOrderStatus==="Payment_Initiated"
-                                    ? 'btn_green'
-                                    : 'btn_red'
-                                }`}
-                                style={{ marginRight: '10px' }}
-                                onClick={() => handlePlaceTrackOrder(rfqDetails)}
-                              >
-                                {rfqDetails?.trackerData?.isPayed === true
-                                  ? 'Tracker Order Placed' : rfqDetails?.trackerData?.trackerOrderStatus==="Payment_Initiated" ? "Tracker Payment Initiated"
-                                  : 'Place Tracker Order'}
-                              </button>
-                            )}
+                            <div className="d-flex">
+                              {rfqDetails?.isSampleOrder && (
+                                <button
+                                  className="bg-light-info border-0 mx-4 order_sample_tag text-black"
+                                  disabled
+                                >
+                                  Sample Product
+                                </button>
+                              )}
+                              {rfqDetails?.orderStatus === 'OPEN' && (
+                                <button
+                                  type="button"
+                                  className={`btn-track-order ${
+                                    rfqDetails?.trackerData?.isPayed === true ||
+                                    rfqDetails?.trackerData
+                                      ?.trackerOrderStatus ===
+                                      'Payment_Initiated'||
+                                       rfqDetails?.trackerData
+                                      ?.trackerOrderStatus ===
+                                      'Payment_initiated'
+                                      ? 'btn_green'
+                                      : 'btn_red'
+                                  }`}
+                                  style={{ marginRight: '10px' }}
+                                  onClick={() =>
+                                    handlePlaceTrackOrder(rfqDetails)
+                                  }
+                                >
+                                  {rfqDetails?.trackerData?.isPayed === true
+                                    ? 'Tracker Order Placed'
+                                    : rfqDetails?.trackerData
+                                        ?.trackerOrderStatus ===
+                                      'Payment_Initiated'||
+                                       rfqDetails?.trackerData
+                                        ?.trackerOrderStatus ===
+                                      'Payment_initiated'
+                                    ? 'Tracker Payment Initiated'
+                                    : 'Place Tracker Order'}
+                                </button>
+                              )}
+                            </div>
                           </div>
 
                           <div className="row">
@@ -388,10 +510,10 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   <p className="tit-8">RFQ ID</p>
                                 </div>
                                 <div className="col-md-6 col-6">
-                                  <p className="tit-2-a">#{rfqDetails?.id}</p>
+                                  <p className="tit-2-a">{id}</p>
                                 </div>
                               </div>
-                              
+
                               {/* Quotation ID */}
                               <div className="row">
                                 <div className="col-md-6 col-6">
@@ -400,12 +522,12 @@ const AcceptedRfqViewQuote = (props: any) => {
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
                                     {rfqDetails?.quoteId
-                                      ? `#${rfqDetails?.quoteId}`
+                                      ? `${rfqDetails?.quoteId}`
                                       : 'N/A'}
                                   </p>
                                 </div>
                               </div>
-                                                            
+
                               {/* Purchase Order ID */}
                               <div className="row">
                                 <div className="col-md-6 col-6">
@@ -415,7 +537,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
                                     {rfqDetails?.sellerPoId
-                                      ? `#${rfqDetails?.sellerPoId}`
+                                      ? `${rfqDetails?.sellerPoId}`
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -450,200 +572,209 @@ const AcceptedRfqViewQuote = (props: any) => {
                                 </div>
                               </div>
 
-                              {rfqStatus !== 'Open' && (
-                                <>
-                                  {/* Category */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">Category</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {rfqDetails?.categoryName
-                                          ? rfqDetails?.categoryName
-                                          : 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {/* Sub Category */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">Sub Category</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-1">
-                                        {rfqDetails?.subCategoryName
-                                          ? rfqDetails?.subCategoryName
-                                          : 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-                                </>
-                              )}
-                              {rfqStatus === 'Open' && (
-                                <>
-                                  {/* RFQ Raised Date */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">RFQ Raised Date</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {' '}
-                                        {formatDate(rfqDetails?.createdAt)}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {/* Qty for Quote */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">Qty for Quote</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {rfqDetails?.quantity
-                                          ? `${rfqDetails?.quantity} ${rfqDetails?.unit}`
-                                          : 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {/* Integrity Tracker Required */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">
-                                        Integrity Tracker Required
-                                      </p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-1">
-                                        {' '}
-                                        {rfqDetails?.integrityTracker
-                                          ? 'Yes'
-                                          : 'No' || 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-                                </>
-                              )}
-                            </div>
-                            {rfqStatus !== 'Open' && (
-                              <>
-                                <div className="col-12 col-md-6 col-lg-5">
-                                  {/* RFQ Raised Date */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">RFQ Raised Date</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {' '}
-                                        {formatDate(rfqDetails?.createdAt)}
-                                      </p>
-                                    </div>
-                                  </div>
-                                  {/* Qty for Quote */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">Qty for Quote</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {rfqDetails?.quantity
-                                          ? `${rfqDetails?.quantity} ${rfqDetails?.unit}`
-                                          : 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {/* Estimated Price */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">Estimated Price</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {rfqDetails?.productUnitPrice &&
-                                        rfqDetails?.quantity
-                                          ? `$${(
-                                              parseFloat(
-                                                rfqDetails?.productUnitPrice
-                                              ) * parseInt(rfqDetails?.quantity)
-                                            ).toFixed(2)}`
-                                          : 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {/* HSN Code */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">HSN Code</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {rfqDetails?.HSNCode
-                                          ? rfqDetails?.HSNCode
-                                          : 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {/* Expected Ready For Pick Up (Days) */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">
-                                        Expected Ready For Pick Up (Days)
-                                      </p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-1">
-                                        {' '}
-                                        {rfqDetails?.estimateTime || 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {/* Integrity Tracker Required */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">
-                                        Integrity Tracker Required
-                                      </p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-1">
-                                        {' '}
-                                        {rfqDetails?.integrityTracker
-                                          ? 'Yes'
-                                          : 'No' || 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
+                              {/* Category */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Category</p>
                                 </div>
-                              </>
-                            )}
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {rfqDetails?.categoryName ??
+                                      productInfo?.getProductByQuoteID?.data
+                                        ?.categoryName ??
+                                      'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {/* Sub Category */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Sub Category</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-1">
+                                    {rfqDetails?.subCategoryName ??
+                                      productInfo?.getProductByQuoteID?.data
+                                        ?.subCategoryName ??
+                                      'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="col-12 col-md-6 col-lg-5">
+                              {/* RFQ Raised Date */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">RFQ Raised Date</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {' '}
+                                    {formatDate(rfqDetails?.createdAt)}
+                                  </p>
+                                </div>
+                              </div>
+                              {/* Qty for Quote */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Qty for Quote</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {rfqDetails?.quantity
+                                      ? `${rfqDetails?.quantity} ${rfqDetails?.unit}`
+                                      : 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {/* Estimated Price */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Estimated Price</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {rfqStatus !== 'Open'
+                                      ? rfqDetails?.productUnitPrice &&
+                                        rfqDetails?.quantity
+                                        ? `$${(
+                                            parseFloat(
+                                              rfqDetails?.productUnitPrice
+                                            ) * parseInt(rfqDetails?.quantity)
+                                          ).toFixed(2)}`
+                                        : 'N/A'
+                                      : `$${productInfo?.getProductByQuoteID?.data?.overallPrice}`}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {/* HSN Code */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">HSN Code</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {rfqDetails?.HSNCode ??
+                                      productInfo?.getProductByQuoteID?.data
+                                        ?.HSNCode ??
+                                      'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {/* Expected Ready For Pick Up (Days) */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">
+                                    Expected Ready For Pick Up (Days)
+                                  </p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-1">
+                                    {' '}
+                                    {rfqDetails?.estimateTime ??
+                                      productInfo?.getProductByQuoteID?.data
+                                        ?.estimateTime ??
+                                      'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {/* Integrity Tracker Required */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">
+                                    Integrity Tracker Required
+                                  </p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-1">
+                                    {' '}
+                                    {rfqDetails?.integrityTracker
+                                      ? 'Yes'
+                                      : 'No'}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
                           </div>
                           {productInfo?.getProductByQuoteID?.data
-                            ?.additionalNotes ? (
+                            ?.additionalNotes ||
+                          rfqDetails?.sampleDescription ? (
                             <div className="row">
                               <h5 className="mb-2 mt-4">
-                                Additional Notes by Buyer
+                                {rfqDetails?.isSampleOrder
+                                  ? 'Customization Details'
+                                  : 'Additional Notes by Buyer'}
                               </h5>
                               <div className="col-md-12">
-                                <p className="tit-2-a">
-                                  {
-                                    productInfo?.getProductByQuoteID?.data
-                                      ?.additionalNotes
-                                  }
+                                <p>
+                                  {rfqDetails?.isSampleOrder
+                                    ? rfqDetails?.sampleDescription
+                                    : productInfo?.getProductByQuoteID?.data
+                                        ?.additionalNotes}
                                 </p>
                               </div>
                             </div>
                           ) : (
                             ''
                           )}
+
+                          {/* attached */}
+                          {rfqDetails?.isSampleOrder &&
+                            rfqDetails?.customizationDetails?.length > 0 && (
+                              <div className="mb-3 ">
+                                <label className="" htmlFor="name">
+                                  <span className="tit-1">
+                                    <b>Attached</b>
+                                  </span>
+                                </label>
+                                <div className="d-flex gap-2 overflow-auto">
+                                  {rfqDetails?.customizationDetails?.map(
+                                    (item: any, index: any) => {
+                                      const fileType = getFileType(item?.url);
+                                      let fileIcon = '';
+
+                                      // Assign appropriate icons based on file type
+                                      if (fileType === 'image') {
+                                        fileIcon = item.url;
+                                      } else if (fileType === 'pdf') {
+                                        fileIcon =
+                                          'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png';
+                                      } else if (fileType === 'doc') {
+                                        fileIcon =
+                                          'https://cdn-icons-png.flaticon.com/512/3997/3997559.png';
+                                      }
+                                      return (
+                                        <>
+                                          <a
+                                            key={index}
+                                            href={item.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                          >
+                                            <img
+                                              src={fileIcon}
+                                              alt={
+                                                fileType === 'image'
+                                                  ? 'attached-image'
+                                                  : fileType.toUpperCase()
+                                              }
+                                              height={100}
+                                              width={100}
+                                            />
+                                          </a>
+                                        </>
+                                      );
+                                    }
+                                  )}
+                                </div>
+                              </div>
+                            )}
                           <h3 className="mb-2 mt-4">User Details</h3>
                           <div className="row">
                             <div className="col-12 col-md-6 col-lg-5">
@@ -925,8 +1056,10 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                 <option
                                                   value="cm"
                                                   selected={
-                                                    ('CM' || 'cm') ===
-                                                    packageItem.dimension.unit
+                                                    packageItem.dimension
+                                                      .unit === 'cm' ||
+                                                    packageItem.dimension
+                                                      .unit === 'CM'
                                                   }
                                                   className="text-start"
                                                 >
@@ -935,8 +1068,10 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                 <option
                                                   value="in"
                                                   selected={
-                                                    ('INCH' || 'in') ===
-                                                    packageItem.dimension.unit
+                                                    packageItem.dimension
+                                                      .unit === 'INCH' ||
+                                                    packageItem.dimension
+                                                      .unit === 'in'
                                                   }
                                                   className="text-start"
                                                 >
@@ -998,8 +1133,10 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                     value="lbs"
                                                     className="text-start"
                                                     selected={
-                                                      ('GM' || 'lbs') ===
-                                                      packageItem?.weight?.unit
+                                                      packageItem?.weight
+                                                        ?.unit === 'GM' ||
+                                                      packageItem?.weight
+                                                        ?.unit === 'lbs'
                                                     }
                                                   >
                                                     LBS
@@ -1012,7 +1149,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                 htmlFor="boxes"
                                                 className="py-2"
                                               >
-                                                # of Boxes
+                                                No. of Boxes
                                               </label>
                                               <input
                                                 type="number"
@@ -1049,7 +1186,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                               {/* No of Pallets */}
                               <div className="d-flex align-items-center overflow_break_word me-1">
                                 <label htmlFor="noOfPallets" className="me-1">
-                                  No of Pallets
+                                  No. of Pallets
                                 </label>
                                 <input
                                   type="number"
@@ -1217,7 +1354,8 @@ const AcceptedRfqViewQuote = (props: any) => {
             setOpenTracker={setOpenConfirmTracker}
             productInfo={productInfo?.getProductByQuoteID?.data}
             rfqDetails={rfqDetails}
-            handleConfirmPay={() => setOpenBankListModal(true)}
+            // handleConfirmPay={() => setOpenBankListModal(true)}
+            handleConfirmPay={() => setOpenPaymentOptionModal(true)}
           />
         )}
 
@@ -1252,6 +1390,57 @@ const AcceptedRfqViewQuote = (props: any) => {
             title="Tracker Order Details"
             onClose={() => setOpenViewDetailsModal(false)}
             OrderData={rfqDetails}
+          />
+        )}
+
+        {/* payx payment modal */}
+        {openPayxPaymentModal && (
+          <PaymentModal onClose={() => setOpenPayxPaymentModal(false)} />
+        )}
+        {openPaymentOptionModal && (
+          <PaymentOptionModal
+            // title="Payment Options"
+            // subtitle="Choose Your Payment Options"
+            // btnName1="Plaid"
+            // btnName2="PayX"
+            // btnName3="Cancel"
+            // btnName4="Direct Transfer"
+            ordertype="rfq"
+            orderAmount={paymentInputData?.amount}
+            TrackerNumber={rfqDetails?.trackerData?.trackerRequired}
+            integrityTracker={true}
+            onClose={() => {
+              setOpenPaymentOptionModal(false);
+            }}
+            successHandler={() => {
+              setOpenBankListModal(true);
+              setOpenPaymentOptionModal(false);
+            }}
+            PayxSuccessHandler={() => {
+              if (payxRefreshToken) {
+                setOpenPaymentOptionModal(false);
+                setOpenPayxPaymentModal(true);
+              } else {
+                toast.error('Please link your PayX account');
+              }
+            }}
+            DirectBankSuccessHandler={() => {
+              setOpenPaymentOptionModal(false);
+              setDirectOpen(true);
+              setAcceptOpen(false);
+            }}
+          />
+        )}
+        {/* choose payment option - payx / plaid */}
+
+        {DirectOpen && (
+          <DirectBankModal
+            onClose={() => {
+              setDirectOpen(false);
+              setOpenPaymentOptionModal(false);
+            }}
+            SellerDetail={SellerDetail?.getSellerDetailsById?.data}
+            onSubmit={makeDirectTransferApiCall}
           />
         )}
       </div>

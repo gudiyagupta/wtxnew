@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -11,29 +11,40 @@ import {
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 
-import { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
-import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import parse from 'html-react-parser';
 import PoModal from 'apps/buyer/components/integrityTracker/poModal';
 import AlertModal from 'apps/buyer/components/modal/AlertModal';
+import { SKIP_UNSKIP_PO } from 'apps/buyer/graphql/mutation';
+import toast from 'react-hot-toast';
+import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
+  const [activeButtonIndex, setActiveButtonIndex] = useState<number | null>(
+    null
+  );
   const [showLinkSubPOAlertModal, setShowLinkSubPOAlertModal] = useState(false);
   const [showRaiseTransXRFQAlertModal, setShowRaiseTransXRFQAlertModal] =
     useState(false);
+  const [disabledStates, setDisabledStates] = useState<{
+    [key: number]: boolean;
+  }>({}); // key: index, value: boolean
   const [showPoPopUp, setShowPoPopup] = useState(false);
+  const [btnLoading, setbtnLoading] = useState(false);
   const [productIndex, setProductIndex] = useState<string>('');
   const [productName, setProductName] = useState<string>('');
+  const [Poloading, setPoLoading] = useState<boolean>(false);
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
-    orderStatus: 'OPEN',
+    orderStatus: 'ON_HOLD',
     poType: 'Seller',
   });
   const poId: any = params.id;
+  const [updateSellerOrderRestriction] = useMutation(SKIP_UNSKIP_PO);
   const { loading, data } = useQuery(ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL, {
     variables: { poId: poId },
   });
@@ -81,9 +92,84 @@ export default function Id({ params }: Props) {
       }
     }
   }, [Accepted_Ppd_Po_Detail]);
+  useEffect(() => {
+    if (Accepted_Ppd_Po_Detail?.additionalRequiredProduct?.length > 0) {
+      const initialStates: { [key: number]: boolean } = {};
+      Accepted_Ppd_Po_Detail.additionalRequiredProduct.forEach(
+        (item: any, index: number) => {
+          // If skipped on API, set to true
+          initialStates[index] = item?.isSellerOrderRequired === false;
+        }
+      );
+      setDisabledStates(initialStates);
+    }
+  }, [Accepted_Ppd_Po_Detail]);
+
+  const handleSkipPO = async (ProductIndex: number) => {
+    const productList = Accepted_Ppd_Po_Detail?.additionalRequiredProduct || [];
+
+    const isCurrentlySkipped = disabledStates[ProductIndex] === true;
+    const willBeSkipped = !isCurrentlySkipped;
+
+    // Predict new state
+    const newDisabledStates = {
+      ...disabledStates,
+      [ProductIndex]: willBeSkipped,
+    };
+
+    // Count unskipped items after toggle
+    const unskippedCount = productList.reduce(
+      (count: any, _: any, idx: any) => {
+        const willSkip =
+          idx === ProductIndex ? willBeSkipped : newDisabledStates[idx];
+        return !willSkip ? count + 1 : count;
+      },
+      0
+    );
+
+    if (unskippedCount === 0) {
+      toast.error(
+        'At least one Sub PO must be connected to proceed with this order.'
+      );
+      return;
+    }
+    setActiveButtonIndex(ProductIndex);
+    // ✅ Update UI immediately
+    setDisabledStates(newDisabledStates);
+    setbtnLoading(true);
+
+    try {
+      const { data } = await updateSellerOrderRestriction({
+        variables: {
+          input: {
+            ppdPoId: Accepted_Ppd_Po_Detail?.ppdPo?.poId,
+            productIdIndex: ProductIndex.toString(),
+          },
+        },
+      });
+
+      if (data?.updateSellerOrderRestriction?.success) {
+        toast.success(data?.updateSellerOrderRestriction?.message);
+        setTimeout(() => {
+          window.location.reload();
+        }, 3000);
+
+        // if (typeof refetch === 'function') await refetch(); // optional
+      } else {
+        toast.error(
+          data?.updateSellerOrderRestriction?.message || 'Update failed.'
+        );
+      }
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || 'Something went wrong.');
+    } finally {
+      setbtnLoading(false);
+    }
+  };
 
   return (
-    <Spinner show={loading}>
+    <Spinner show={loading || Poloading}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
         <div className="d-flex justify-content-between detail-top-box2 ms-2">
           <div
@@ -122,7 +208,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">PO ID</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7"># {Accepted_Ppd_Po_Detail?.id}</p>
+                        <p className="tit-7">{Accepted_Ppd_Po_Detail?.id}</p>
                       </div>
                     </div>
                   </div>
@@ -148,7 +234,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          # {Accepted_Ppd_Po_Detail?.ppdPo?.rfqId}
+                          {Accepted_Ppd_Po_Detail?.ppdPo?.rfqId}
                         </p>
                       </div>
                     </div>
@@ -160,7 +246,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          # {Accepted_Ppd_Po_Detail?.ppdPo?.quoteId}
+                          {Accepted_Ppd_Po_Detail?.ppdPo?.quoteId}
                         </p>
                       </div>
                     </div>
@@ -266,7 +352,7 @@ export default function Id({ params }: Props) {
             <div className="row">
               <div className="col-4 p-0 m-0">
                 <div className="">
-                  <h2 className="table-title1 p-0">Sr No</h2>
+                  <h2 className="table-title1 p-0">Sr. No</h2>
                   <p className="tit-8 m-0">01</p>
                 </div>
               </div>
@@ -293,6 +379,13 @@ export default function Id({ params }: Props) {
           {Accepted_Ppd_Po_Detail?.additionalRequiredProduct?.length > 0 &&
             Accepted_Ppd_Po_Detail?.additionalRequiredProduct?.map(
               (item: any, index: any) => {
+                const isSkipped = disabledStates[index] === true;
+                const totalUnskipped = Object.values(disabledStates).filter(
+                  (val) => !val
+                ).length;
+                const isLastUnskipped = totalUnskipped === 1 && !isSkipped;
+
+                const isDisabled = isLastUnskipped;
                 return (
                   <>
                     <div className="container max-width-none mt-7">
@@ -320,34 +413,52 @@ export default function Id({ params }: Props) {
                             ) : item?.sellerPoId &&
                               item?.orderStatus === 'OPEN' ? (
                               <>
-                              <div className='d-flex align-items-center gap-3 justify-content-center'>
-                              <p className="table-title1 p-0">
-                                  - Sub Po # {item?.sellerPoId} , Seller-{' '}
-                                  {item?.seller} , Status - {item?.orderStatus}
-                                </p>
-                                <button
-                                  key={item?.name}
-                                  onClick={() => {
-                                    setShowPoPopup(true);
-                                    setProductIndex(index);
-                                    setProductName(item?.name);
-                                  }}
-                                  style={{ marginLeft: '10px',marginBottom:"10px" }}
-                                >
-                                Update Po
-                                </button>
-                              </div>
-                             
+                                <div className="d-flex align-items-center gap-3 justify-content-center">
+                                  <p className="table-title1 p-0">
+                                    - Sub Po {item?.sellerPoId} , Seller-{' '}
+                                    {item?.seller} , Status -{' '}
+                                    {item?.orderStatus}
+                                  </p>
+                                  <button
+                                    key={item?.name}
+                                    onClick={() => {
+                                      setShowPoPopup(true);
+                                      setProductIndex(index);
+                                      setProductName(item?.name);
+                                    }}
+                                    style={{
+                                      marginLeft: '10px',
+                                      marginBottom: '10px',
+                                    }}
+                                  >
+                                    Update Po
+                                  </button>
+                                </div>
                               </>
                             ) : item?.sellerPoId &&
                               item?.orderStatus !== 'OPEN' ? (
                               <p className="table-title1 p-0">
-                                - Sub Po # {item?.sellerPoId} , Seller-{' '}
+                                - Sub Po {item?.sellerPoId} , Seller-{' '}
                                 {item?.seller} , Status - {item?.orderStatus}
                               </p>
                             ) : (
                               ''
                             )}
+
+                            <button
+                              key={item?.name}
+                              onClick={() => handleSkipPO(index)}
+                              disabled={
+                                btnLoading && activeButtonIndex === index
+                              }
+                              className="no-translate"
+                              style={{
+                                marginLeft: '10px',
+                                marginBottom: '10px',
+                              }}
+                            >
+                              {disabledStates[index] ? 'Unskip PO' : 'Skip PO'}
+                            </button>
                           </div>
                         </div>
                       </div>
@@ -362,11 +473,11 @@ export default function Id({ params }: Props) {
               <div className="col-12">
                 <h2 className="table-title1 p-0 mt-n-15">Billing Details</h2>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
-                    <div className="col-6">
+                  <div className="row w-100 mb-2">
+                    <div className="col-2">
                       <p className="tit-8">Overall Amount Paid*:</p>
                     </div>
-                    <div className="col-6">
+                    <div className="col-2">
                       <p className="tit-7 d-flex justify-content-end">
                         {' '}
                         {formatDecimalPrice(Accepted_Ppd_Po_Detail?.total)}
@@ -376,18 +487,19 @@ export default function Id({ params }: Props) {
                 </div>
                 <div className="d-flex align-items-center info-item1">
                   <div className="row w-100">
-                    <div className="col-6">
-                      <p className="tit-8">Total Amount (In Words)</p>
-                    </div>
-                    <div className="col-6 d-flex justify-content-end">
-                      <p className="tit-7 text-right">
-                        {Accepted_Ppd_Po_Detail?.total &&
-                          convertAmountToWords(
-                            Accepted_Ppd_Po_Detail?.total
-                          )}{' '}
-                        only
-                      </p>
-                    </div>
+                    <PriceBreakDownCard
+                      orderType="primary"
+                      IntegrityTracker={
+                        Accepted_Ppd_Po_Detail?.integrityTracker
+                      }
+                      TrackerFee={Accepted_Ppd_Po_Detail?.trackerFee}
+                      platformFee={Accepted_Ppd_Po_Detail?.paymentFees}
+                      trackerCost={
+                        Accepted_Ppd_Po_Detail?.trackerData?.trackerCost
+                      }
+                      total={Accepted_Ppd_Po_Detail?.total}
+                      orderAmoount={Accepted_Ppd_Po_Detail?.subTotal}
+                    />
                   </div>
                 </div>
               </div>
@@ -404,7 +516,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">Payment Terms</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7">Full Payment</p>
+                        <p className="tit-7 mt-1">Full Payment</p>
                       </div>
                     </div>
                   </div>
@@ -414,7 +526,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">Payment Method</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7">
+                        <p className="tit-7 mt-1">
                           {' '}
                           {Accepted_Ppd_Po_Detail?.paymentMethod
                             ? Accepted_Ppd_Po_Detail?.paymentMethod
@@ -425,68 +537,6 @@ export default function Id({ params }: Props) {
                   </div>
                 </div>
               </div>
-              {/* <div className="col-lg-4">
-                <div className="mt-n-15">
-                  <h2 className="table-title1 p-0">Pickup Details</h2>
-                </div>
-                <div className="w-100">
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Business Name</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">
-                          {Accepted_Ppd_Po_Detail?.seller?.businessName ||
-                            'N/A'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <p className="tit-7 mt-n-15 mt-1">
-                    {` ${
-                      Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine1 ?? ''
-                    } ${
-                      Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine2 ?? ''
-                    }, ${Accepted_Ppd_Po_Detail?.pickupAddress?.city ?? ''}, ${
-                      Accepted_Ppd_Po_Detail?.pickupAddress?.state ?? ''
-                    }, ${
-                      Accepted_Ppd_Po_Detail?.pickupAddress?.zipCode ?? ''
-                    }, ${Accepted_Ppd_Po_Detail?.pickupAddress?.country ?? ''}`}
-                  </p>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-8">
-                        <p className="tit-8">
-                          {Accepted_Ppd_Po_Detail?.seller?.email || 'N/A'}
-                        </p>
-                      </div>
-                      <div className="col-4">
-                        <p className="tit-7">
-                          {Accepted_Ppd_Po_Detail?.seller?.phone || 'N/A'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Ready for Pickup Date</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">
-                          {(Accepted_Ppd_Po_Detail?.pickupDate &&
-                            moment(Accepted_Ppd_Po_Detail?.pickupDate)
-                              .local()
-                              .format('MM/DD/YYYY HH:mm')
-                              .toString()) ||
-                            'N/A'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div> */}
             </div>
           </div>
           <div className="mb-3 mt-4">
@@ -587,7 +637,7 @@ export default function Id({ params }: Props) {
                   </div>
                   <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
                     <label className="form-label-custom" htmlFor="name">
-                      <span className="form-label-custom"># of Boxes</span>
+                      <span className="form-label-custom">Number of Boxes</span>
                       {/* <span className="form-label-required">*</span> */}
                     </label>
                     <input
@@ -746,6 +796,8 @@ export default function Id({ params }: Props) {
             productName={productName}
             SellerPoId={Accepted_Ppd_Po_Detail?.ppdPo?.poId}
             OrderList={OrderList?.searchOrders?.items}
+            loading={Poloading}
+            setLoading={setPoLoading}
           />
         )}
 
@@ -768,12 +820,12 @@ export default function Id({ params }: Props) {
             successHandler={() => {
               setShowRaiseTransXRFQAlertModal(false);
               setTimeout(() => {
-                window.location.href = `/app/rfq/raise-rfq-transx`
-              }, 1000)
+                window.location.href = `/app/rfq/raise-rfq-transx`;
+              }, 1000);
             }}
-            title="Raise TransX RFQ"
-            note="Once all Sub POs for the raw materials are linked, please raise an RFQ to TransX to obtain competitive pricing for logistics and confirm the order."
-            btnName="Raise RFQ to TransX"
+            title="Raise GoX RFQ"
+            note="Once all Sub POs for the raw materials are linked, please raise an RFQ to GoX to obtain competitive pricing for logistics and confirm the order."
+            btnName="Raise RFQ to GoX"
             handleClose={() => {
               setShowRaiseTransXRFQAlertModal(false);
             }}

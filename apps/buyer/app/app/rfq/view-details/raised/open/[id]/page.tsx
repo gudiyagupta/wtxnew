@@ -11,6 +11,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import ConfirmationModal from '../../../../../../../components/modal/confirmation-modal';
 import { GET_RAISED_RFQ_DETAIL } from 'apps/buyer/graphql/queries';
 import CancelOpenRfq from 'apps/buyer/components/modal/cancel-rfq-modal';
+import { getFileType } from 'apps/buyer/utils/functions';
 type Props = {
   params: { id: string };
 };
@@ -26,6 +27,7 @@ export default function Id({ params }: Props) {
         rfqType: 'Open',
       },
     },
+    skip: !RfqId
   });
   const RaisedOpenDetail = data?.getRFQDetails?.data;
   return (
@@ -138,7 +140,7 @@ export default function Id({ params }: Props) {
                         />
                       </div>
                       <label className="form-small-label" htmlFor="textInput">
-                        Integrity Tracker 
+                        Integrity Tracker
                       </label>
                       <div className="mb-3">
                         <div className="form-check form-check-inline mt-2">
@@ -184,13 +186,38 @@ export default function Id({ params }: Props) {
                           <div className="d-flex">
                             {RaisedOpenDetail?.attachments?.map(
                               (item: any, index: any) => {
+                                const fileType = getFileType(item?.url);
+                                let fileIcon = '';
+
+                                // Assign appropriate icons based on file type
+                                if (fileType === 'image') {
+                                  fileIcon = item.url;
+                                } else if (fileType === 'pdf') {
+                                  fileIcon =
+                                    'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png';
+                                } else if (fileType === 'doc') {
+                                  fileIcon =
+                                    'https://cdn-icons-png.flaticon.com/512/3997/3997559.png';
+                                }
                                 return (
                                   <>
-                                    <img
-                                      src={item?.url}
-                                      className="attached-img"
-                                      alt="attached-image"
-                                    />
+                                    <a
+                                      key={index}
+                                      href={item.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      <img
+                                        src={fileIcon}
+                                        alt={
+                                          fileType === 'image'
+                                            ? 'attached-image'
+                                            : fileType.toUpperCase()
+                                        }
+                                        height={100}
+                                        width={100}
+                                      />
+                                    </a>
                                   </>
                                 );
                               }

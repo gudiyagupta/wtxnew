@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 import {
   GET_MSG_UNREAD_COUNT,
@@ -11,14 +11,18 @@ import {
   READ_NOTIFICATION,
 } from '../../graphql/queries';
 import messageIcon from '../../assets/Message.png';
-import notification from '../../assets/notification.png';
+import notification from '../../assets/notification-icon.png';
 import { GET_NOTIFICATIONS } from '../../graphql/queries/index';
 import moment from 'moment';
 import toast from 'react-hot-toast';
 import SearchProduct from 'apps/buyer/components/search-producet/search-product-variant';
+import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
+import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
+import { clearAllCookies } from 'apps/buyer/utils/functions';
 // import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 
 const SellerController = () => {
+  const pathname=usePathname()
   const router = useRouter();
   const [buyerId, setBuyerId] = useState('');
   const [list, setList] = useState<any>([]);
@@ -30,18 +34,17 @@ const SellerController = () => {
   const [markNotificationAsRead] = useMutation(READ_NOTIFICATION);
 
   const [unreadCount, setUnreadCount] = useState(0);
-  const { data, refetch } = useQuery(GET_MSG_UNREAD_COUNT, {
+  const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
   });
+  const Messagesocket = useMessageSocketHook(); // Always call the hook
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      refetch();
-      // listapi();
-    }, 10000);
+    if (pathname === '/app/message' || !Messagesocket) return;
 
-    return () => clearInterval(interval);
-  }, [refetch, listapi]);
+    const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
+    return cleanup;
+  }, [Messagesocket, pathname]);
 
   useEffect(() => {
     if (data && data.unreadCount) {
@@ -53,7 +56,6 @@ const SellerController = () => {
       setList(notificationData?.listNotifications?.notificationList);
     }
   }, [notificationData]);
-  // const CountNumber = Number(notificationData?.listNotifications?.unreadCount);
   const CountNumber = Number(data?.unreadCount?.notificationCount);
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
@@ -92,6 +94,8 @@ const SellerController = () => {
     if (data) {
       // Auth.signOut()
       window.localStorage.clear();
+      window.sessionStorage.clear();
+      clearAllCookies()
       window.location.href = '/login';
     }
   };
@@ -144,14 +148,12 @@ const SellerController = () => {
     }
   };
 
-
   return (
     <div>
       {/* <FcmTokenComp /> */}
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
-        
-        <li className='dropdown ms-4 search-size'>
-        <SearchProduct />
+        <li className="dropdown ms-4 search-size">
+          <SearchProduct />
         </li>
         <li className="dropdown ms-4">
           <a
@@ -160,8 +162,8 @@ const SellerController = () => {
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
-            onClick={()=>{
-              listapi()
+            onClick={() => {
+              listapi();
             }}
           >
             <div className="notification-icon">
@@ -329,7 +331,7 @@ const SellerController = () => {
                       style={{ cursor: 'pointer' }}
                       href="/app/dashboard"
                     >
-                      My WorldTradeX
+                      Dashboard
                     </Link>
                   </li>
                   <li>

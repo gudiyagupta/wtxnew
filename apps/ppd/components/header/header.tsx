@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import AuthControl from '../auth-control/auth-control';
 import HeaderCartCounter from './headerCartCounter';
-import { useEffect, useState } from 'react';
 
 function Header() {
   
@@ -18,7 +17,7 @@ function Header() {
                     <Link className="navbar-brand d-lg-block" href="/">
                       <img
                         src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
-                        alt="WTX Logo"
+                        alt="WTX-Logo"
                         width={180}
                       />
                     </Link>

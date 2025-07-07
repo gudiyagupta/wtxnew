@@ -11,6 +11,7 @@ import {
   ThisWeekDate,
   isoDateToday,
 } from '../number-converter/utils';
+import Star from '../star/star';
 
 const Filters = (props: any) => {
   const [min, setMin] = useState<any>('');
@@ -18,6 +19,9 @@ const Filters = (props: any) => {
   const [startDate, SetStartDate] = useState('');
   const [endDate, SetSEndDate] = useState('');
   const [acceptedPPdDeatilShow, setAcceptedPPdDetailShow] = useState(false);
+
+  const [selectedRating, setSelectedRating] = useState<string>('all');
+
   const {
     RfqId,
     PpdDetailCustomSelected,
@@ -134,18 +138,16 @@ const Filters = (props: any) => {
                             id="inlineRadio1"
                             checked={
                               SelectppdDetailFilter?.postedOn?.startDate ===
-                                isoDateToday &&
+                                isoDateToday?.startDate &&
                               SelectppdDetailFilter?.postedOn?.endDate ===
-                                isoDateToday
+                                isoDateToday?.endDate
                             }
                             onChange={() => {
                               setSelectPpdDetailFIlter({
                                 ...SelectppdDetailFilter,
-                                postedOn: {
-                                  startDate: isoDateToday,
-                                  endDate: isoDateToday,
-                                },
+                                postedOn: isoDateToday,
                               });
+
                               setPpdDetailCustomSelected(false);
                               setAcceptedPPdDetailShow(false);
                             }}
@@ -273,8 +275,9 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate =
-                                        moment(e).toISOString();
+                                      const formattedDate = moment(e)
+                                        .startOf('day')
+                                        .toISOString();
                                       setSelectPpdDetailFIlter({
                                         ...SelectppdDetailFilter,
                                         postedOn: {
@@ -318,8 +321,9 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate =
-                                        moment(e).toISOString();
+                                      const formattedDate = moment(e)
+                                        .endOf('day')
+                                        .toISOString();
                                       setSelectPpdDetailFIlter({
                                         ...SelectppdDetailFilter,
                                         postedOn: {
@@ -390,6 +394,60 @@ const Filters = (props: any) => {
                     </div>
                   </div>
                   <div className="col-md-6 col-lg-6">
+                    {/* Rating */}
+                    <div>
+                      <h2 className="sort-title">Rating</h2>
+                      <div className="d-flex flex-column">
+                        {/* All Ratings option */}
+                        <div className="d-flex">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="starRating"
+                            id="rating-all"
+                            value="all"
+                            checked={selectedRating === 'all'}
+                            onChange={() => {
+                              setSelectedRating('all')
+                              // Remove 'minRating' from the filter state
+                              const { minRating, ...rest } = SelectppdDetailFilter;
+                              setSelectPpdDetailFIlter(rest);
+                          }}
+                          />
+                          <label htmlFor="rating-all" className="ms-1">
+                            All Ratings
+                          </label>
+                        </div>
+                        {[1, 2, 3, 4, 5].reverse().map((star, index) => (
+                          <div key={index} className="d-flex">
+                            <input
+                              className="form-check-input"
+                              type="radio"
+                              name="starRating"
+                              id={`rating-${star}`}
+                              value={SelectppdDetailFilter?.minRating}
+                              checked={SelectppdDetailFilter?.minRating?.toString() === star?.toString()}
+                              onChange={() => {
+                                setSelectedRating(star.toString())
+                                setSelectPpdDetailFIlter({
+                                ...SelectppdDetailFilter,
+                                minRating: star
+                              })}}
+                            />
+
+                            {/* rating star */}
+                            <Star key={index} rating={star} maxRating={5} />
+                            {/* label with the rating number */}
+                            <label
+                              htmlFor={`rating-${star}`}
+                              className="me-1 ms-2"
+                            >
+                              {star === 5 ? '(5.0)' : `(${star}.0 & up)`}
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                     {/* <div className="mb-2">
                       <>
                         <h2 className="sort-title">Update Type</h2>

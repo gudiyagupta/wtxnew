@@ -78,7 +78,7 @@ const NftReceivedCard = (props: any) => {
                   <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
                     <Image src={Logo} height={150} width={150} alt="logo" />
                     <p className="nft-title">{order?.item?.name}</p>
-                    <p className="nft-subtitle"># {order?.sellerPo?.poId}</p>
+                    <p className="nft-subtitle"> {order?.id}</p>
                     <div className="container mt-2">
                       <div className="row">
                         <div className="col-8">
@@ -87,7 +87,7 @@ const NftReceivedCard = (props: any) => {
                             {order?.item?.unit}
                           </p>
                           <p className="nft-subtitle">
-                            Sold By:{order?.seller?.businessName}
+                            Sold By:{order?.ppd?.businessName}
                           </p>
                         </div>
                         <div className="col-4">

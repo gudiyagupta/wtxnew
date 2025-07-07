@@ -50,7 +50,7 @@ export default function RegisterControl() {
   };
   return (
     <div
-      className="col-12 col-md-12 col-xl-12 sign_up_container p-4"
+      className="col-12 col-md-12 col-xl-12 sign_up_container p-4  mt-15"
       //   style={{ height: 'auto' }}
     >
       <div
@@ -128,7 +128,7 @@ export default function RegisterControl() {
                 alt="transx-img"
                 className="img-reg"
               />
-              <p className="reg-title">TransX</p>
+              <p className="reg-title">GoX</p>
             </div>
           </div>
           <div className="d-flex justify-content-center align-items-center mb-10">

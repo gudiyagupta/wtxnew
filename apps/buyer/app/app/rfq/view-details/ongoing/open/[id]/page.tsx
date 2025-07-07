@@ -1,44 +1,50 @@
 'use client';
-import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+// third-party
+import { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
-import 'react-datepicker/dist/react-datepicker.css';
-import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import toast from 'react-hot-toast';
-
-import { GET_ONGOING_OPEN_RFQ_QUOTE } from '../../../../../../../graphql/queries';
-import OngoingDetailFilter from '../../../../../../../components/modal/ongoing-view-detail-filter';
+// custom
+import { Spinner } from '@wtx/shared/ui';
 import { TableHeader } from '../../../../../../../components/table-header/TableHeader';
 import ViewDetailsCard from '../../../../../../../components/cards/rfq-card';
-import { formatDecimalPrice } from '../../../../accepted-action-needed';
+import RFQFilterComponent from '../../../../RFQFilterComponent';
+// api
+import { GET_ONGOING_OPEN_RFQ_QUOTE } from '../../../../../../../graphql/queries';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_RFQSELLER_ONGOINGVIEWQUOTE } from 'apps/buyer/constants/mix_panel_constant';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
+
 type Props = {
   params: { id: string };
 };
 export default function Id({ params }: Props) {
-  const [open, setOpen] = useState(false);
+  const RfqId: string = params?.id;
+
   const [openlistData, setOpenListData] = useState([]);
   const [OpenSearch, SetopenSearch] = useState<string>('');
   const [SearchLoading, setsearchloading] = useState<boolean>(true);
-  const [OngoingDetailsFilter, SetOngoingDetailsFilter] = useState<any>({
-    rfqType: 'Seller',
-    sort: 'NEW_TO_OLD',
-  });
-  const [SelectOngoingDetailFilter, setSelectOngoingDetailFIlter] =
-    useState<any>({
-      rfqType: 'Seller',
-      sort: 'NEW_TO_OLD',
-    });
-  const [OngoingDetailCustomSelected, setOngoingDetailCustomSelected] =
-    useState(false);
-  const RfqId: any = params?.id;
+
+  // RFQ filter inputs
+  const [filterInput, setFilterInput] = useState<any>({
+    sort: 'NEW_TO_OLD'
+  })
+  
+  // API - ongoing RFQ quote list
   const { loading, data: QueteData } = useQuery(GET_ONGOING_OPEN_RFQ_QUOTE, {
     variables: {
-      input: OngoingDetailsFilter,
+      input: {
+        rfqId: RfqId,
+        rfqType: 'Seller',
+        ...filterInput
+      },
     },
-    skip: !OngoingDetailsFilter?.rfqId,
+    skip: !RfqId,
+    fetchPolicy: 'network-only',
   });
+
   const OnGoing_Rfq_Detail = QueteData?.getQuotesRFQ?.items;
+  
   const getRaisedList = () => {
     setsearchloading(true);
     try {
@@ -56,7 +62,7 @@ export default function Id({ params }: Props) {
               image: item?.productImage,
               productId: item?.productId,
               title: 'Quote ID: ',
-              title_value: `# ${item?.id}` || 'N/A',
+              title_value: ` ${item?.id}` || 'N/A',
               items: [
                 {
                   key: 'Sent By: ',
@@ -79,7 +85,7 @@ export default function Id({ params }: Props) {
                 },
                 {
                   key: 'Product Rating: ',
-                  value: item?.productRating || 0,
+                  value: item?.averageRating || 0,
                   index: 2,
                 },
                 {
@@ -87,6 +93,16 @@ export default function Id({ params }: Props) {
                   value: formatDecimalPrice(item?.overallPrice) || 'N/A',
                   index: 2,
                 },
+              ],
+              labels: [
+                ...(item?.isSampleOrder
+                  ? [
+                      {
+                        name: 'Sample Product',
+                        type: 'basic',
+                      },
+                    ]
+                  : []),
               ],
               actions: [
                 {
@@ -116,6 +132,9 @@ export default function Id({ params }: Props) {
                   name: 'View Quote',
                   handler: () => {
                     window.location.href = `/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`;
+                     trackMixpanelEvent(BUYER_RFQSELLER_ONGOINGVIEWQUOTE,{
+                      quoteId:item?.id
+                    })
                   },
                 },
               ],
@@ -142,7 +161,7 @@ export default function Id({ params }: Props) {
               image: item?.productImage,
               productId: item?.productId,
               title: 'Quote ID: ',
-              title_value: `# ${item?.id}` || 'N/A',
+              title_value: ` ${item?.id}` || 'N/A',
               items: [
                 {
                   key: 'Sent By: ',
@@ -174,6 +193,16 @@ export default function Id({ params }: Props) {
                   index: 2,
                 },
               ],
+              labels: [
+                ...(item?.isSampleOrder
+                  ? [
+                      {
+                        name: 'Sample Product',
+                        type: 'basic',
+                      },
+                    ]
+                  : []),
+              ],
               actions: [
                 {
                   type: 'outlined',
@@ -202,6 +231,9 @@ export default function Id({ params }: Props) {
                   name: 'View Quote',
                   handler: () => {
                     window.location.href = `/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`;
+                    trackMixpanelEvent(BUYER_RFQSELLER_ONGOINGVIEWQUOTE,{
+                      quoteId:item?.id
+                    })
                   },
                 },
               ],
@@ -216,11 +248,8 @@ export default function Id({ params }: Props) {
       setsearchloading(false);
     }
   };
-  useEffect(() => {
-    if (RfqId) {
-      SetOngoingDetailsFilter({ ...OngoingDetailsFilter, rfqId: RfqId });
-    }
-  }, [RfqId]);
+
+  // search value
   useEffect(() => {
     if (OnGoing_Rfq_Detail) {
       const timer = setTimeout(() => {
@@ -228,85 +257,90 @@ export default function Id({ params }: Props) {
       }, 250);
       return () => clearTimeout(timer);
     }
-  }, [OpenSearch, OngoingDetailsFilter, OnGoing_Rfq_Detail]);
+  }, [OpenSearch, OnGoing_Rfq_Detail]);
+
   return (
     <>
-      <Spinner show={loading || SearchLoading}>
-        <div>
-          <div className="container rfq-container1 p-0 m-0">
-            <div className="d-flex flex-column flex-sm-row justify-content-end w-100 align-items-center mb-n5 mt-n2">
-              <div className="w-100 w-sm-75">
-                <TableHeader
-                  isCalendar={false}
-                  customFilter
-                  statusOptions={['Filter 1']}
-                  onFilter={() => {
-                    setOpen(!open);
-                  }}
-                  searchPlaceholder="Search By Name,Id"
-                  SearchValue={OpenSearch}
-                  onChange={(e: any) => {
-                    SetopenSearch(e.target.value);
-                  }}
-                />
-              </div>
-            </div>
-            <div className="d-flex justify-content-between detail-top-box2 ms-2">
-              <div
-                className="d-flex align-items-center cursor-pointer back-arrow-container mt-2"
-                onClick={() => {
-                  window.location.href = '/app/rfq';
-                  // GTI
-                  // routerr.push('/app/rfq')
-                }}
-              >
-                <i
-                  className="fa fa-angle-left back-arrow"
-                  style={{
-                    fontSize: '25px',
-                    marginRight: '10px',
-                    color: '010101',
-                  }}
-                  aria-hidden="true"
-                ></i>
-                <h5 className="back-button m-0">View Details</h5>
-              </div>
-            </div>
-
-            {openlistData?.length !== 0 ? (
-              openlistData?.map((item) => (
-                <>
-                  <ViewDetailsCard
-                    data={item}
-                    type="open"
-                    key={item}
-                    onView={() => {
-                      window.location.href = '/app/rfq-details/open-rfq';
-                      // GTI
-                      // routerr.push('/app/rfq-details/open-rfq')}
-                    }}
-                  />
-                </>
-              ))
-            ) : (
-              <div className="d-flex align-items-center justify-content-center py-10">
-                <p className="f-16">No Data To Display</p>
-              </div>
-            )}
+      <div>
+        <div className="d-flex flex-column flex-sm-row justify-content-end w-100 align-items-center mb-n5 mt-n2">
+          <div className="w-100 w-sm-75">
+            <TableHeader
+              isCalendar={false}
+              searchPlaceholder="Search By Name, Id"
+              SearchValue={OpenSearch}
+              onChange={(e: any) => {
+                SetopenSearch(e?.target?.value);
+              }}
+            />
           </div>
         </div>
-      </Spinner>
-      {open && (
-        <OngoingDetailFilter
-          RfqId={RfqId}
-          OngoingDetailCustomSelected={OngoingDetailCustomSelected}
-          setOngoingDetailCustomSelected={setOngoingDetailCustomSelected}
-          SetOngoingDetailsFilter={SetOngoingDetailsFilter}
-          SelectOngoingDetailFilter={SelectOngoingDetailFilter}
-          setSelectOngoingDetailFIlter={setSelectOngoingDetailFIlter}
-          onClose={() => setOpen(false)}
-        />
-      )}
+
+        <div className="d-flex justify-content-between detail-top-box2 ms-2">
+          <div
+            className="d-flex align-items-center cursor-pointer back-arrow-container mt-2"
+            onClick={() => {
+              window.location.href = '/app/rfq';
+            }}
+          >
+            <i
+              className="fa fa-angle-left back-arrow"
+              style={{
+                fontSize: '25px',
+                marginRight: '10px',
+                color: '010101',
+              }}
+              aria-hidden="true"
+            ></i>
+            <h5 className="back-button m-0">View Details</h5>
+          </div>
+        </div>
+        
+        <div className="row container rfq-container1 p-0 m-0  mt-2">
+          {/* RFQ filter */}
+          <div className="col-2 pt-5 border-end">
+            <RFQFilterComponent
+              filterProps={filterInput}
+              setFilterProps={setFilterInput}
+              showRating
+              showPriceRange
+              isQuoteList
+              showUpdateType
+            />
+          </div>
+          <div
+            className={`col-10 ${
+              openlistData && openlistData?.length > 0
+                ? 'vh-100 overflow-auto'
+                : ''
+            } `}
+          >
+            <Spinner show={loading || SearchLoading}>
+              {openlistData?.length !== 0 ? (
+                openlistData?.map((item) => (
+                  <>
+                    <ViewDetailsCard
+                      data={item}
+                      type="open"
+                      key={item}
+                      onView={() => {
+                        window.location.href = '/app/rfq-details/open-rfq';
+                      }}
+                    />
+                  </>
+                ))
+              ) : (
+                <div className="align-content-center h-100 justify-content-center py-3 text-center">
+                  <h3 className="m-0 text-muted py-4">
+                    <i className="fa fa-warning me-2" />
+                    No List Found
+                  </h3>
+                </div>
+              )}
+            </Spinner>
+          </div>
+        </div>
+      </div>
+
     </>
   );
 }

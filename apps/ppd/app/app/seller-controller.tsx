@@ -5,32 +5,49 @@ import { API, Auth } from 'aws-amplify';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
-
+import { useApolloClient, useMutation, useQuery } from '@apollo/client';
+import moment from 'moment';
+// custom
 import messageIcon from '../../../ppd/assets/message-icon.svg';
 import notificationIcon from '../../../ppd/assets/message-icon.svg';
 import Message from './message';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { handleDeleteFCM, handleGlobalLogout } from 'apps/ppd/utils/functions';
+import { useMessageSocketHook } from 'apps/ppd/utils/useMessageSocketHook';
+import { UnReadCountListener } from 'apps/ppd/utils/messageSocket';
+// api
 import {
   GET_MSG_UNREAD_COUNT,
   GET_NOTIFICATIONS,
 } from 'apps/ppd/graphql/queries';
-import { useMutation, useQuery } from '@apollo/client';
-import moment from 'moment';
 import { MARK_AS_READ_MUTATION } from 'apps/ppd/graphql/mutation/query';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import { PPD_PREFERRED_LANGUAGE } from 'apps/ppd/constants/mix_panel_constant';
 
 const SellerController = () => {
+  const pathname = usePathname();
+  const router = useRouter();
+  const client = useApolloClient();
+
   const [seller, setSeller] = useState<any>({});
   const [sellers, setSellers] = useState<any>({});
   const [user, setUser] = useState<any>({});
-  const router = useRouter();
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [socketUnreadActive, setSocketUnreadActive] = useState(false);
 
-  const { data: unreadCount } = useQuery(GET_MSG_UNREAD_COUNT, {
-    pollInterval: 10000,
+
+  const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
+    fetchPolicy: 'network-only',
   });
 
   const [markAsReadNotification] = useMutation(MARK_AS_READ_MUTATION);
-  const { data, loading, refetch: listApi } = useQuery(GET_NOTIFICATIONS);
-  const list = data?.listNotifications?.notificationList;
+  const {
+    data: notificationData,
+    loading,
+    refetch: listApi,
+  } = useQuery(GET_NOTIFICATIONS);
+  const list = notificationData?.listNotifications?.notificationList;
 
   // useEffect(() => {
   //     try {
@@ -64,6 +81,24 @@ const SellerController = () => {
   //     window.location.href = '/';
   //   }
   // }
+  const Messagesocket = useMessageSocketHook(); // Always call the hook
+
+ useEffect(() => {
+    if (pathname !== '/app/message' && data?.unreadCount?.total !== undefined && !socketUnreadActive) {
+      setUnreadCount(data.unreadCount.total);
+    }
+  }, [pathname, data, socketUnreadActive]);
+
+  useEffect(() => {
+    if (pathname === '/app/message' || !Messagesocket) return;
+    const handleUnreadCount = (count: number) => {
+      setUnreadCount(count);
+      setSocketUnreadActive(true); // Only set true when event is received
+    };
+
+    const cleanup = UnReadCountListener(Messagesocket, handleUnreadCount);
+    return cleanup;
+  }, [Messagesocket, pathname]);
 
   const handleGetPresentSeller = async (data: any) => {
     try {
@@ -136,7 +171,7 @@ const SellerController = () => {
 
   useEffect(() => {
     var addScript = document?.createElement('script');
-
+    trackMixpanelEvent(PPD_PREFERRED_LANGUAGE)
     addScript.setAttribute(
       'src',
       '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
@@ -159,8 +194,7 @@ const SellerController = () => {
     // clear timeout on unmount
     return () => clearTimeout(hideTranslateWidget);
   }, []);
-const NotificationCount=unreadCount?.unreadCount?.notificationCount 
-console.log("NotificationCount",NotificationCount)
+  const NotificationCount = notificationData?.listNotifications?.unreadCount;
   return (
     <div>
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
@@ -187,9 +221,7 @@ console.log("NotificationCount",NotificationCount)
               height={24}
               width={24}
             />
-            <div className="msg-count">
-              {NotificationCount || 0}
-            </div>
+            <div className="msg-count">{NotificationCount || 0}</div>
           </a>
           <Link
             href="/app/message"
@@ -201,11 +233,8 @@ console.log("NotificationCount",NotificationCount)
               src={messageIcon.src}
               alt="message"
               height={24}
-              
             />
-            <div className="msg-count">
-              {unreadCount?.unreadCount?.total || 0}
-            </div>
+            <div className="msg-count">{unreadCount || 0}</div>
           </Link>
           <div
             className="dropdown-menu dropdown-menu-end p-0 nots-menu"
@@ -326,18 +355,22 @@ console.log("NotificationCount",NotificationCount)
                   </>
                 )}
                 <ul className="list-unstyled py-3">
-                  {/* <li>
-                                        <Link className="dropdown-item" style={{ cursor: "pointer" }} href="/app/profile">
-                                            Profile
-                                        </Link>
-                                    </li> */}
                   <li>
                     <button className="dropdown-item" onClick={handleProfile}>
                       My Profile
                     </button>
-                    {/* <button className="dropdown-item" style={{ cursor: "pointer" }} onClick={handleLogout}>
-                                            Logoutssss
-                                        </button> */}
+                  </li>
+                  <li>
+                    <button
+                      className="dropdown-item"
+                      onClick={async () => {
+                        setIsLoggedIn(false);
+                        await handleDeleteFCM(client);
+                        handleGlobalLogout();
+                      }}
+                    >
+                      Logout
+                    </button>
                   </li>
                 </ul>
               </div>

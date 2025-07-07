@@ -2,11 +2,13 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { VERIFY_OTP, SEND_OTP } from '../../graphql/mutation/auth';
+import { VERIFY_OTP, RESEND_OTP } from '../../graphql/mutation/auth';
 import { useMutation } from '@apollo/client';
 import OtpInput from 'react-otp-input';
 import FcmTokenComp from '../firebaseForeground/firebaseForeground';
 import Cookies from 'js-cookie';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import { PPD_AUTH_OTP_VERIFY } from 'apps/ppd/constants/mix_panel_constant';
 
 interface IProps {
   backButton: any;
@@ -19,7 +21,7 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
   const [verifyOtp] = useMutation(VERIFY_OTP, {
     errorPolicy: 'all',
   });
-  const [sendOtp] = useMutation(SEND_OTP, {
+  const [sendOtp] = useMutation(RESEND_OTP, {
     errorPolicy: 'all',
   });
   const [fcmCalled, setFCMCalled] = useState(false);
@@ -31,8 +33,6 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
   const [isTimerActive, setIsTimerActive] = useState(false);
 
   const resendOtp = async () => {
-    console.log('here opt');
-
     const { data } = await sendOtp({
       variables: {
         input: {
@@ -58,18 +58,29 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
           },
         },
       });
+       trackMixpanelEvent(PPD_AUTH_OTP_VERIFY,{
+        status:data?.signupOtpVerify?.success,
+        onboardStatus: data?.signupOtpVerify?.onboardedStatus
+      })
       if (!data?.signupOtpVerify?.success) {
         toast.error(data?.signupOtpVerify?.message);
       } else {
         setFCMCalled(true);
         toast.success('Otp verified succesfully!');
         localStorage.setItem('userId', data?.signupOtpVerify?.userId);
+        localStorage.setItem('email', data?.signupOtpVerify?.email);
+        localStorage.setItem('userName', data?.signupOtpVerify?.userName);
         localStorage.setItem('accessToken', data?.signupOtpVerify?.accessToken);
         Cookies.set('accessToken', data?.signupOtpVerify?.accessToken, { expires: 1, secure: true });
         localStorage.setItem('idToken', data?.signupOtpVerify?.idToken);
         localStorage.setItem(
           'refreshToken',
           data?.signupOtpVerify?.refreshToken
+        );
+         Cookies.set('onboardedStatus',   data?.signupOtpVerify?.onboardedStatus);
+        localStorage.setItem(
+          'onboardedStatus',
+          data?.signupOtpVerify?.onboardedStatus
         );
         window.location.href = '/onboarding';
         // successHandler()

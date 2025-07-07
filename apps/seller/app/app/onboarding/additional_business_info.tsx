@@ -356,7 +356,7 @@ const AdditionalBusinessInfo = (props: any) => {
               <>
                 <div
                   key={index1}
-                  className="d-flex gap-2 cursor-pointer flex-wrap"
+                  className="d-flex flex-column gap-2 flex-wrap"
                 >
                   <input
                     id={mainIndex + 'idxt'}
@@ -387,8 +387,7 @@ const AdditionalBusinessInfo = (props: any) => {
                   {item1?.medias?.length < 3 && (
                     <label
                       htmlFor={mainIndex + 'idxt'}
-                      style={{ cursor: 'pointer' }}
-                      className="bg-white d-block w-100"
+                      className="bg-white d-block w-5"
                     >
                       <p className="upload-text">Upload</p>
                     </label>
@@ -411,7 +410,7 @@ const AdditionalBusinessInfo = (props: any) => {
                             />
                           </a>
                           <i
-                            className="bi bi-x-circle-fill p-1 rounded position-absolute top-0 end-0 cursor-pointer"
+                            className="bi bi-x-circle-fill p-1 rounded position-absolute top-0 cursor-pointer"
                             onClick={() => {
                               const temp = structuredClone(
                                 additionalDetails[mainIndex]
@@ -452,7 +451,7 @@ const AdditionalBusinessInfo = (props: any) => {
                             />
                           </a>
                           <i
-                            className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                            className="bi bi-x-circle-fill p-1 position-absolute top-0 cursor-pointer"
                             onClick={() => {
                               const temp = structuredClone(
                                 additionalDetails[mainIndex]
@@ -526,58 +525,54 @@ const AdditionalBusinessInfo = (props: any) => {
       <p className="upload-text1" onClick={addMoreCertificate}>
         Add more certificate
       </p>
-      <div>
-        <label className="form-label-custom" htmlFor="name">
+      <div className="form-group d-flex flex-wrap gap-2 mb-3">
+        <label className="form-label-custom w-100" htmlFor="name">
           <span className="form-label-custom">Company Logo</span>
         </label>
-        <input
-          name="image"
-          style={{ display: 'none' }}
-          className="form-control"
-          accept="image/*"
-          width={100}
-          type="file"
-          id="profile"
-          onChange={(e) => handleChangeProfile(e)}
-        />
-        <label
-          htmlFor="profile"
-          style={{
-            height: 60,
-            width: 60,
-            borderRadius: '50%',
-            boxShadow: '0px 4px 4px 0px #00000012',
-            border: '1px solid #00000012',
-            cursor: 'pointer',
-          }}
-          className="bg-white d-flex justify-content-center align-items-center"
-        >
-          <strong>
-            <i className="fs-5 pe-1 bi bi-upload" />{' '}
-          </strong>
-        </label>
-        <label
-          htmlFor="profile"
-          style={{ cursor: 'pointer' }}
-          className="bg-white d-block w-100"
-        >
-          <p className="upload-text">Upload</p>
-        </label>{' '}
+        <div>
+          <input
+            name="image"
+            style={{ display: 'none' }}
+            className="form-control"
+            accept="image/*"
+            // width={100}
+            type="file"
+            id="profile"
+            onChange={(e) => handleChangeProfile(e)}
+          />
+          <label
+            htmlFor="profile"
+            style={{
+              height: 60,
+              width: 60,
+              borderRadius: '50%',
+              boxShadow: '0px 4px 4px 0px #00000012',
+              border: '1px solid #00000012',
+              cursor: 'pointer',
+            }}
+            className="bg-white d-flex justify-content-center align-items-center"
+          >
+            <strong>
+              <i className="fs-5 pe-1 bi bi-upload" />{' '}
+            </strong>
+          </label>
+          <label htmlFor="profile" className="bg-white d-block w-10">
+            <p className="upload-text">Upload</p>
+          </label>
+        </div>
         {values?.company_logo && (
-          <div className="pb-2">
-            <img
-              src={values?.company_logo?.url}
-              height={100}
-              width={160}
-              style={{
-                cursor: 'pointer',
-                objectFit: 'contain',
-                borderRadius: 7,
-              }}
-              alt=""
-              className="preview"
-            />
-          </div>
+          <img
+            src={values?.company_logo?.url}
+            height={100}
+            width={160}
+            style={{
+              cursor: 'pointer',
+              objectFit: 'contain',
+              borderRadius: 7,
+            }}
+            alt=""
+            className="preview"
+          />
         )}
       </div>
       <div className="form-group d-flex flex-wrap gap-2 mb-3">
@@ -609,11 +604,7 @@ const AdditionalBusinessInfo = (props: any) => {
               <i className="fs-5 pe-1 bi bi-upload" />{' '}
             </strong>
           </label>
-          <label
-            htmlFor="VideoUpload"
-            style={{ cursor: 'pointer' }}
-            className="bg-white d-block w-100"
-          >
+          <label htmlFor="VideoUpload" className="bg-white d-block w-10">
             <p className="upload-text">Upload</p>
           </label>
         </div>
@@ -705,11 +696,7 @@ const AdditionalBusinessInfo = (props: any) => {
               <i className="fs-5 pe-1 bi bi-upload" />{' '}
             </strong>
           </label>
-          <label
-            htmlFor="fileUpload"
-            style={{ cursor: 'pointer' }}
-            className="bg-white d-block w-100"
-          >
+          <label htmlFor="fileUpload" className="bg-white d-block w-10">
             <p className="upload-text">Upload</p>
           </label>
         </div>

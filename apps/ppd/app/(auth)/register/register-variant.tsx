@@ -1,12 +1,12 @@
 'use client';
 
 import { Formik } from 'formik';
-import { useMutation, useQuery } from '@apollo/client';
+import { useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import PhoneInput from 'react-phone-number-input';
 
 import validationSchema from '../../../validations/registerValidation';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import OtpPage from '../../../components/modal/otp';
 import {
   SIGNUP_USER,
@@ -16,13 +16,17 @@ import {
 import toast from 'react-hot-toast';
 import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
-import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import 'react-slider-verify/dist/index.css';
 import Cookies from 'js-cookie';
 import useSocialAuth from 'apps/ppd/hooks/useSocialAuth';
 import SocialValidationSchema from 'apps/ppd/validations/socialSignupValidator';
 import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
 import { clearUserData } from 'apps/ppd/utils';
+import { MixPanelRegister, trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import {
+  PPD_AUTH_REGISTER,
+  PPD_AUTH_SOCIAL_REGISTER,
+} from 'apps/ppd/constants/mix_panel_constant';
 
 export default function RegisterControl() {
   const [signupUser] = useMutation(SIGNUP_USER, {
@@ -41,22 +45,14 @@ export default function RegisterControl() {
   const [fcmCalled, setFCMCalled] = useState(false);
 
   const router = useRouter();
-  const ref = useRef({} as any);
-  const [verifiedEmail, setVerifiedEmail] = useState('');
   const [showVerification, setShowVerification] = useState(false);
-  const [termsToggler, setTermsToggler] = useState(false);
   const [countryList, setCountryList] = useState([]);
   const [show, setShow] = useState({
     old: false,
     new: false,
   });
   const [accessToken, setAccessToken] = useState('');
-  const { data } = useQuery(VERIFY_SOCIAL_LOGIN, {
-    variables: {
-      token: accessToken,
-    },
-    errorPolicy: 'all',
-  });
+
   const [initialValues, setInitialValues] = useState({
     business_name: '',
     country: 'US',
@@ -69,37 +65,6 @@ export default function RegisterControl() {
     mobileNumber: socialData?.phoneNumber || undefined,
     website_url: '',
   });
-  const validateAuth = () => {
-    const loggedIn = localStorage.getItem('accessToken');
-    return loggedIn;
-  };
-
-  const verifySignInWithSocials = async (body: any) => {
-    try {
-      const { data } = await socialSignupUser({
-        variables: {
-          input: body,
-        },
-      });
-
-      console.log('data', data);
-      if (!data?.socialSignUp?.success) {
-        toast.error(data?.socialSignUp?.message);
-      } else {
-        // toast.success('Logged in Successfully');
-        // Cookies.set('accessToken', accessToken, { expires: 1, secure: true });
-        // localStorage.setItem('accessToken', accessToken);
-        // localStorage.setItem('idToken', accessToken);
-        // localStorage.setItem('refreshToken', accessToken);
-        // if (data?.socialSignUp?.onboardedStatus === 'false')
-        //   window.location.href = '/onboarding';
-        // else window.location.href = '/app/dashboard';
-      }
-      // setAccessToken('');
-    } catch (err) {
-      console.log('err', err);
-    }
-  };
 
   useEffect(() => {
     if (socialData?.accessToken.length) {
@@ -108,22 +73,14 @@ export default function RegisterControl() {
         email: socialData?.email,
         mobileNumber: socialData?.phoneNumber,
         name: socialData?.displayName,
-        socialToken:socialData.accessToken
+        socialToken: socialData.accessToken,
       }));
     }
   }, [socialData]);
-console.log("socialData",socialData);
 
-  
-  // useEffect(() => {
-  //   if (validateAuth()) {
-  //     router.push('/app/dashboard');
-  //   }
-  // }, []);
   const backToSignup = () => {
     setShowVerification(false);
   };
-  // console.log('ii', initialValues);
 
   const successHandler = () => {
     router.push('/login');
@@ -131,7 +88,7 @@ console.log("socialData",socialData);
 
   useEffect(() => {
     getCountry();
-    clearUserData()
+    clearUserData();
   }, []);
 
   const getCountry = async () => {
@@ -150,21 +107,6 @@ console.log("socialData",socialData);
     } catch (error) {
       console.log('error', error);
     }
-  };
-
-  const showOtpModal = async (values: any) => {
-    const { data } = await sendOtp({
-      variables: {
-        input: {
-          email: values.email,
-        },
-      },
-    });
-    if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
-    else {
-      //
-    }
-    setLoading(false);
   };
 
   const submitForm = async (values: any) => {
@@ -203,45 +145,66 @@ console.log("socialData",socialData);
             input: body,
           },
         });
+        MixPanelRegister({
+          fullName: values.name,
+          phone: values.mobileNumber,
+          email: values.email,
+          accessToken: values?.socialToken,
+          businessName: values.business_name,
+          country: values.country,
+          status: data?.socialSignUp?.success,
+        });
+        trackMixpanelEvent(PPD_AUTH_SOCIAL_REGISTER);
         if (!data?.socialSignUp?.success) {
           toast.error(data?.socialSignUp?.message);
           setLoading(false);
           return;
         } else if (data?.socialSignUp?.isEmailVerified === true) {
-          console.log('data social', data);
           localStorage.setItem('userId', data?.socialSignUp?.userId);
+          localStorage.setItem('userName', data?.socialSignUp?.userName);
+          localStorage.setItem('email', data?.socialSignUp?.email);
           localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
           Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
             expires: 1,
             secure: true,
           });
           localStorage.setItem('idToken', data?.socialSignUp?.idToken);
+          Cookies.set('onboardedStatus',   data?.socialSignUp?.onboardedStatus);
           localStorage.setItem(
             'refreshToken',
             data?.socialSignUp?.refreshToken
           );
-          setFCMCalled(true)
-          clearUserData()
-          window.location.href ='/onboarding'
+          setFCMCalled(true);
+          clearUserData();
+          window.location.href = '/onboarding';
         } else {
-          toast.success('Otp sent succesfully!');
+          toast.success('Otp sent successfully!');
           setLoading(false);
           setShowVerification(true);
           setInitialValues(values);
         }
-      } else {
+      } 
+      else {
         const { data } = await signupUser({
           variables: {
             input: body,
           },
         });
+        MixPanelRegister({
+          fullName: name,
+          phone: mobileNumber,
+          businessName: business_name,
+          email: email,
+          country: country,
+          status: data?.ppdSignup?.success,
+        });
+        trackMixpanelEvent(PPD_AUTH_REGISTER);
+
         if (!data?.ppdSignup?.success) {
           toast.error(data?.ppdSignup?.message);
           setLoading(false);
         } else {
-          // toast.success(data?.ppdSignup?.message);
-          // showOtpModal(values)
-          toast.success('Otp sent succesfully!');
+          toast.success('Otp sent successfully!');
           setLoading(false);
           setShowVerification(true);
           setInitialValues(values);
@@ -263,7 +226,7 @@ console.log("socialData",socialData);
         className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}
       >
-      {fcmCalled && <FcmTokenComp />}
+        {fcmCalled && <FcmTokenComp />}
         {!showVerification ? (
           <div className="col-lg-11 mx-auto bac">
             <div className="d-flex justify-content-center mb-4 mt-6">
@@ -459,11 +422,9 @@ console.log("socialData",socialData);
                       type="text"
                       id="name"
                       className="form-control custom-input"
-                      // placeholder="email@example.com"
                       disabled={socialData?.displayName ? true : false}
                       name="name"
                       onChange={handleChange}
-                      // onBlur={handleBlur}
                       value={values.name}
                     />
                     {errors.name && touched.name && errors.name && (
@@ -488,7 +449,9 @@ console.log("socialData",socialData);
                       {errors.mobileNumber &&
                         touched.mobileNumber &&
                         errors.mobileNumber && (
-                          <p className="text-danger">{errors?.mobileNumber as string}</p>
+                          <p className="text-danger">
+                            {errors?.mobileNumber as string}
+                          </p>
                         )}
                       {/* {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
                       <p className="text-danger">Mobile Number not verified!</p>
@@ -532,7 +495,7 @@ console.log("socialData",socialData);
                     </div>
                   )}
 
-                  <div className="form-check custom-check w-auto">
+                  <div className="form-check custom-check mb-4 w-auto">
                     <input
                       className="form-check-input"
                       type="checkbox"
@@ -545,16 +508,16 @@ console.log("socialData",socialData);
                       }}
                       // onBlur={handleBlur}
                     />
-                    <label className="form-check-label  ps-3" htmlFor="tc">
+                    <label className="form-check-label ps-3" htmlFor="tc">
                       <div className="row">
                         <p className="checkbox-label1 m-0">
                           {' '}
                           I agree to{' '}
-                          <a href="#" className="checkbox-label">
+                          <a href="/terms" target="_blank" className="checkbox-label">
                             Terms & Services{' '}
                           </a>
                           and{' '}
-                          <a href="#" className="checkbox-label">
+                          <a href="/privacy-policy" target="_blank" className="checkbox-label">
                             Privacy Policy{' '}
                           </a>{' '}
                         </p>
@@ -562,7 +525,7 @@ console.log("socialData",socialData);
                     </label>
                   </div>
                   {errors.tc && touched.tc && errors.tc && (
-                    <p className="text-danger">
+                    <p className="text-danger mt-6 mt-md-0">
                       Please agree to the above terms and conditions
                     </p>
                   )}

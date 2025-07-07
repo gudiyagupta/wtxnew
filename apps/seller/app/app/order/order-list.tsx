@@ -17,6 +17,8 @@ import TableHeader from '../../../components/table-header/TableHeader';
 import useOrder from './useOrder';
 import { formatDate, removeEmptyKeys } from 'apps/seller/utils/functions';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
+import { TRACK_ORDER_SEARCH, TRACK_ORDER_FILTER } from 'apps/seller/constants';
+import { trackMixpanelEvent } from 'apps/seller/utils';
 
 interface buyerProps {
   name: string;
@@ -206,7 +208,7 @@ function OrderList() {
       setDebouncedSearchParam(searchParam);
     }, 1000);
 
-    setItemOffset(0)
+    setItemOffset(0);
     return () => {
       clearTimeout(handler);
     };
@@ -225,9 +227,15 @@ function OrderList() {
             searchType="number"
             searchPlaceholder="Search By Order Number"
             onChange={(e: any) => {
-              setSearchParam(e.target.value.toString().trim());
+              setSearchParam(e?.target?.value?.toString()?.trim());
+              // track mixpanel event
+              trackMixpanelEvent(TRACK_ORDER_SEARCH);
             }}
-            handleChange={(e: any) => setSelectFilter(e.target.value)}
+            handleChange={(e: any) => {
+              setSelectFilter(e.target.value);
+              // track mixpanel event
+              trackMixpanelEvent(TRACK_ORDER_FILTER);
+            }}
           />
           {isLoading ? (
             <div
@@ -268,29 +276,9 @@ function OrderList() {
                   <tbody>
                     {currentItems && currentItems?.length !== 0 ? (
                       currentItems!.map((order: Orders) => (
-                        <tr
-                          key={order.code}
-                          onClick={() =>{
-                            window.location.href=`/app/order/${order?.id}`
-                          } 
-                          // GTI
-                          // routerr.push(`/app/order/${order?.id}`)
-                        }
-                          style={{ cursor: 'pointer' }}
-                        >
+                        <tr key={order.code}>
                           {/* Order Number */}
-                          <td
-                            className="text-reset"
-                            onClick={() =>
-                            {
-window.location.href=`/app/order/${order?.id}`
-// GTI
-                              // routerr.push(`/app/order/${order?.id}`)
-                            }
-                            }
-                          >
-                            {order.id}
-                          </td>
+                          <td className="text-reset">{order.id}</td>
                           {/* Buyer Name */}
                           <td>{order?.buyer?.fullName || 'N/A'}</td>
                           {/* Product Name */}
@@ -327,8 +315,9 @@ window.location.href=`/app/order/${order?.id}`
                           <td>
                             <i
                               className="bi bi-eye btn bg-light text-dark"
-                              onClick={() =>
-                                window.location.href=`/app/order/${order?.id}`
+                              onClick={
+                                () =>
+                                  (window.location.href = `/app/order/${order?.id}`)
                                 // GTI
                                 // routerr.push(`/app/order/${order?.id}`)
                               }

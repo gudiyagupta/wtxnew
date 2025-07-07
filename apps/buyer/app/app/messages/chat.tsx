@@ -169,7 +169,7 @@ const Chat = () => {
     try {
       const response = await Auth.currentAuthenticatedUser();
       setUser(response?.attributes);
-    } catch (error:any) {
+    } catch (error: any) {
       console.log(error);
     }
   };
@@ -192,7 +192,7 @@ const Chat = () => {
     try {
       setLoading(false);
       setSellerChatList(searchChats?.searchChats?.items);
-    } catch (error:any) {
+    } catch (error: any) {
       console.log(error);
     }
   };
@@ -230,7 +230,7 @@ const Chat = () => {
           return updatedMessages;
         });
       },
-      error: (error:any) => console.warn(error),
+      error: (error: any) => console.warn(error),
     });
   };
 
@@ -246,7 +246,7 @@ const Chat = () => {
         );
         setChatItems(parsedItems);
       }
-    } catch (error:any) {
+    } catch (error: any) {
       console.log(error);
     }
   };

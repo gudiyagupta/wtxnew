@@ -8,6 +8,8 @@ import toast from 'react-hot-toast';
 import { FORGOT_PASSWORD } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/emailValidation';
 import { useState, useEffect } from 'react';
+import { PPD_AUTH_FORGOT_PASSWORD } from 'apps/ppd/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -37,6 +39,10 @@ export default function RegisterControl() {
         email
       },
     });
+       trackMixpanelEvent(PPD_AUTH_FORGOT_PASSWORD, {
+        status: data?.forgotPassword?.success,
+        email:email
+      });
     if (!data?.forgotPassword?.success)
     {
       toast.error(data?.forgotPassword?.message);

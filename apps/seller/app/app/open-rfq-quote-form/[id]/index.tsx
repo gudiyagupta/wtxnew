@@ -1,11 +1,13 @@
 'use client';
-
+// third party
 import { useParams, useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
-
+import { useQuery } from '@apollo/client';
+import Select from 'react-select';
+// custom
 import backButton from '../../../../assets/Chevron-left.png';
 import trash from '../../../../assets/trash.png';
 import openRfqFormValidation from '../../../../validations/openRfqFormValidation';
@@ -22,13 +24,22 @@ import {
 import useOpenRfqQuote from '../useOpenRfqQuote';
 import RFQDetails from '../RFQDetails';
 import AddressComponent from '../AddressComponent';
+import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants';
+import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_OPEN_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
+import { RecommendedDimensions } from 'apps/seller/components';
+// api
+import { GET_SELLER_RFQ_DETAIL } from 'apps/seller/graphql/queries/rfq';
+import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
   const {
     currentSeller,
     setcurrentSeller,
-    openRfqList,
     sendForm,
     productListData,
     productId,
@@ -39,7 +50,7 @@ const RfqOpenSendQuote = (props: any) => {
     subCategoryData,
     _farmData,
     getTotalCost,
-    bankListData
+    bankListData,
   } = useOpenRfqQuote();
 
   const [productList, setProductList] = useState<Product[]>();
@@ -51,6 +62,7 @@ const RfqOpenSendQuote = (props: any) => {
   const [selectedSubCategoryId, setSelectedSubCategoryId] = useState('');
   const [selectedSubCategory, setSelectedSubCategory] = useState('');
   const [attachments, setAttachments] = useState<attachmentProps[]>();
+  const [showBankConfirmation, setShoBankConfimation] = useState(false);
 
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [states, setStates] = useState<any>([]);
@@ -58,36 +70,76 @@ const RfqOpenSendQuote = (props: any) => {
 
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
-  const [error, setError] = useState('');
+  const [packageError, setPackageError] = useState<boolean>(false);
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
   const [hsnCode, setHsnCode] = useState('');
+  const [hasShownPopup, setHasShownPopup] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
   const router = useRouter();
   const [bankList, setBankList] = useState([]);
-  
+  // open rfq list
+  const { data: openRfqData,loading:openrfqloading } = useQuery(GET_SELLER_RFQ_DETAIL, {
+    variables: { rfqId: id, rfqType: 'Open' },
+  });
+  const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData
+  //   const {
+  //   loading:sellerloading,
+  //   data:sellerdata,
+  //   refetch: refetchSellerDetails,
+  // } = useQuery(GET_USER_DETAILS, {
+  //   variables: {
+  //     sellerId: currentSeller,
+  //   },
+  //   skip: !currentSeller,
+  // });
+  //  const SellerDetail = sellerdata?.getSellerDetailsById?.data;
+  //  console.log("SellerDetail",SellerDetail)
+  //  useEffect(()=>{
+  //   if(!SellerDetail?.isAccountAdded){
+  //     console.log("click")
+  //     setShoBankConfimation(true)
+  //   }
+  //  },[SellerDetail])
+const {
+  loading: sellerloading,
+  data: sellerdata,
+  refetch: refetchSellerDetails,
+} = useQuery(GET_USER_DETAILS, {
+  variables: {
+    sellerId: currentSeller,
+  },
+  skip: !currentSeller,
+});
+
+const SellerDetail = sellerdata?.getSellerDetailsById?.data;
+
+
+useEffect(() => {
+  // Show popup if isAccountAdded is NOT true (false, null, undefined)
+  if (SellerDetail && SellerDetail?.isAccountAdded !== true && !hasShownPopup) {
+    setShoBankConfimation(true);
+    setHasShownPopup(true);
+  }
+}, [SellerDetail, hasShownPopup]);
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
   useEffect(() => {
-    if (openRfqList) {
-      fetchDetails();
+    if (matchedItem) {
+      fetchDetails(matchedItem);
     }
-  }, [openRfqList]);
+  }, [matchedItem]);
 
-  const fetchDetails = () => {
+  const fetchDetails = (matchedItem: any) => {
     setShowSpinner(true);
     try {
-      const res = openRfqList?.getOpenRFQList?.data;
-      if (res) {
-        const matchedItem = res.find((item: any) => item.id === id);
-        setRfqDetails(matchedItem);
-        setAttachments(matchedItem?.attachments);
-        setBusinessDetails(matchedItem?.buyerData);
-        setBusinessAddress(matchedItem?.buyerData?.address[0]);
-      }
+      setRfqDetails(matchedItem);
+      setAttachments(matchedItem?.attachments);
+      setBusinessDetails(matchedItem?.buyerData);
+      setBusinessAddress(matchedItem?.buyerData?.address[0]);
       setShowSpinner(false);
     } catch (error) {
       console.log(error);
@@ -403,7 +455,12 @@ const RfqOpenSendQuote = (props: any) => {
 
   useEffect(() => {
     if (productListData) {
-      setProductList(productListData);
+      const tempList = productListData?.map((item: any) => ({
+        id: item?.id,
+        label: item?.productName,
+        value: item?.productName,
+      }));
+      setProductList(tempList);
     }
   }, [productListData]);
 
@@ -422,7 +479,7 @@ const RfqOpenSendQuote = (props: any) => {
         return false;
       }
     } else if (rfqDetails?.integrityTracker === false) {
-      // if integrityTracker is false -> fields are optional 
+      // if integrityTracker is false -> fields are optional
       // but if seller still fills any data, all data will be compulsory
       const filledAny =
         values?.noOfPallets ||
@@ -450,7 +507,7 @@ const RfqOpenSendQuote = (props: any) => {
   // function to handle submit open RFQ send quote form
   const onSubmit = async (values: any) => {
     setTrackerDetailsError('');
-    setError('');
+    setPackageError(false);
 
     // check for package data
     for (const pkg of packages) {
@@ -463,25 +520,25 @@ const RfqOpenSendQuote = (props: any) => {
         !pkg.weight.unit ||
         !pkg.numberOfBoxes
       ) {
-        setError('All fields are required to enter');
+        setPackageError(true);
         return;
       }
     }
 
     // check for tracker data validation
-    const  validateTracker  = validateTrackerData(values)
-    if(validateTracker === false){
-      return
-    }  
-
-    // check if bank details available - required to send quote
-    if(bankList?.length===0){
-      toast.error('please add bank account before sending any quote !');
-      setTimeout(() => {
-        window.location.href = '/app/profile';
-      }, 1000); 
+    const validateTracker = validateTrackerData(values);
+    if (validateTracker === false) {
       return;
     }
+
+    // check if bank details available - required to send quote
+    // if (bankList?.length === 0) {
+    //   toast.error('please add bank account before sending any quote !');
+    //   setTimeout(() => {
+    //     window.location.href = '/app/profile';
+    //   }, 1000);
+    //   return;
+    // }
 
     setLoading(true);
     const toastId = toast.loading('Loading...');
@@ -544,8 +601,18 @@ const RfqOpenSendQuote = (props: any) => {
           sellerId: currentSeller,
         },
       });
+
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_OPEN_RFQ_QUOTE_SUBMIT, {
+        success: data?.insertOpenRFQQuote?.success,
+      });
+
       if (data?.insertOpenRFQQuote?.success === false) {
-        toast.error(data?.insertOpenRFQQuote?.message);
+        if (!data?.insertOpenRFQQuote?.isBankAdded) {
+          setShoBankConfimation(true);
+        } else {
+          toast.error(data?.insertOpenRFQQuote?.message);
+        }
       } else {
         toast.success(data?.insertOpenRFQQuote?.message);
         setTimeout(() => {
@@ -651,6 +718,12 @@ const RfqOpenSendQuote = (props: any) => {
         setSelectedSubCategory(matchedSubCategory?.name);
         setSelectedSubCategoryId(matchedSubCategory?.id);
       }
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        category: '',
+        subCategory: '',
+      }));
     }
   }, [
     subCategoryData,
@@ -660,7 +733,7 @@ const RfqOpenSendQuote = (props: any) => {
 
   // api call - get total cost
   useEffect(() => {
-    setTrackerDetailsError("");
+    setTrackerDetailsError('');
     if (
       formData?.noOfPallets &&
       formData?.BoxesPerPallet &&
@@ -668,10 +741,10 @@ const RfqOpenSendQuote = (props: any) => {
       formData?.TrackersRequired
     ) {
       handleGetTotalCost();
-    }else{
+    } else {
       setFormData((prev: any) => ({
         ...prev,
-        trackerCost: "",
+        trackerCost: '',
       }));
     }
   }, [
@@ -683,20 +756,17 @@ const RfqOpenSendQuote = (props: any) => {
 
   // update value of tracker required
   useEffect(() => {
-    if (
-      formData?.noOfPallets &&
-      formData?.TrackerPerPallet
-    ) {
+    if (formData?.noOfPallets && formData?.TrackerPerPallet) {
       setFormData((prev: any) => ({
         ...prev,
         TrackersRequired:
           parseInt(formData?.noOfPallets) *
           parseInt(formData?.TrackerPerPallet),
       }));
-    }else{
+    } else {
       setFormData((prev: any) => ({
         ...prev,
-        TrackersRequired: ''
+        TrackersRequired: '',
       }));
     }
   }, [formData?.noOfPallets, formData?.TrackerPerPallet]);
@@ -708,7 +778,7 @@ const RfqOpenSendQuote = (props: any) => {
           <div className="col-12 col-md-12 col-lg-12">
             <div className="card mt-3">
               <div className="card_header">
-                <Spinner show={showSpinner}>
+                <Spinner show={showSpinner || openrfqloading}>
                   <div className="profile_header">
                     <div className="d-flex align-items-center">
                       <img
@@ -725,11 +795,11 @@ const RfqOpenSendQuote = (props: any) => {
                   <div className="row mb-3">
                     <div className="mt-2">
                       {/* RFQ details */}
-                      <RFQDetails
+                      {rfqDetails ? (<RFQDetails
                         rfqDetails={rfqDetails}
                         attachments={attachments}
                         businessDetails={businessDetails}
-                      />
+                      />) : <><span className='text-center'>No RFQ details available</span></>}
                       <Formik
                         initialValues={formData}
                         enableReinitialize
@@ -740,9 +810,11 @@ const RfqOpenSendQuote = (props: any) => {
                           values,
                           errors,
                           touched,
+                          handleBlur,
                           handleChange,
                           handleSubmit,
                         }) => (
+                          <>
                           <form onSubmit={handleSubmit}>
                             <h3 className="mb-2 mt-4">
                               Enter details for Quote
@@ -754,32 +826,21 @@ const RfqOpenSendQuote = (props: any) => {
                                   <div className="col-md-12">
                                     <label className="tit-2-a">
                                       Select Product
+                                      <span className="text-danger">*</span>
                                     </label>
-                                    <select
-                                      className="form-select"
-                                      aria-label="Default select example"
-                                      onChange={(e) => {
+                                    <Select
+                                      name='product'
+                                      placeholder="Select Product"
+                                      options={productList}
+                                      onChange={(e:any) => {
                                         setFormData((prev: any) => ({
                                           ...prev,
-                                          product: e.target.value,
+                                          product: e?.id,
                                         }));
-                                        setProductId(e.target.value);
+                                        setProductId(e?.id);
                                       }}
-                                      name="product"
-                                    >
-                                      <option>Select Product</option>
-                                      {productList?.map((item, index) => (
-                                        <option
-                                          value={item.id}
-                                          key={index}
-                                          selected={item.id === selectedProduct}
-                                        >
-                                          {item.productName
-                                            ? item.productName
-                                            : ''}
-                                        </option>
-                                      ))}
-                                    </select>
+                                      
+                                    />
                                     {errors.product && touched.product && (
                                       <p className="text-danger">
                                         {errors.product}
@@ -795,7 +856,9 @@ const RfqOpenSendQuote = (props: any) => {
                                       id="category"
                                       className="form-control custom-input"
                                       name="category"
-                                      value={selectedCategory}
+                                      value={
+                                        selectedCategory ? selectedCategory : ''
+                                      }
                                       // disabled={selectedCategory ? true : false}
                                       disabled
                                     />
@@ -816,7 +879,11 @@ const RfqOpenSendQuote = (props: any) => {
                                       id="subCategory"
                                       className="form-control custom-input"
                                       name="subCategory"
-                                      value={selectedSubCategory}
+                                      value={
+                                        selectedSubCategory
+                                          ? selectedSubCategory
+                                          : ''
+                                      }
                                       // disabled={
                                       //   selectedSubCategory ? true : false
                                       // }
@@ -833,7 +900,7 @@ const RfqOpenSendQuote = (props: any) => {
 
                                 <div className="row mb-2">
                                   <div className="col-md-12">
-                                    <label className="tit-2-a">HSN Code</label>
+                                    <label className="tit-2-a">HS Code</label>
                                     <input
                                       type="text"
                                       id="hsnCode"
@@ -873,6 +940,7 @@ const RfqOpenSendQuote = (props: any) => {
                                   <div className="col-md-12">
                                     <label className="tit-2-a">
                                       Product Quote Price ($)
+                                      <span className="text-danger">*</span>
                                     </label>
                                     <input
                                       type="number"
@@ -886,6 +954,7 @@ const RfqOpenSendQuote = (props: any) => {
                                           productQuotePrice: e.target.value,
                                         }));
                                       }}
+                                      onBlur={handleBlur}
                                       onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.productQuotePrice &&
@@ -900,6 +969,7 @@ const RfqOpenSendQuote = (props: any) => {
                                   <div className="col-md-12">
                                     <label className="tit-2-a">
                                       Estimated Preparation Time (Days)
+                                      <span className="text-danger">*</span>
                                     </label>
                                     <input
                                       type="number"
@@ -942,6 +1012,7 @@ const RfqOpenSendQuote = (props: any) => {
                                     <label className="tit-2-a">
                                       {' '}
                                       Overall Estimated Invoice amount ($)
+                                      <span className="text-danger">*</span>
                                     </label>
                                     <input
                                       type="number"
@@ -956,6 +1027,7 @@ const RfqOpenSendQuote = (props: any) => {
                                             e.target.value,
                                         }));
                                       }}
+                                      onBlur={handleBlur}
                                       onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.estimatedInvoiceAmount &&
@@ -996,6 +1068,10 @@ const RfqOpenSendQuote = (props: any) => {
                                   <div className="">
                                     <h5 className="mt-5">
                                       Package dimension/weight
+                                      <span className="text-danger">*</span>
+                                      <Tooltip>
+                                        <RecommendedDimensions />
+                                      </Tooltip>
                                     </h5>
                                     {packages.map((packageItem, index) => (
                                       <>
@@ -1227,7 +1303,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                 htmlFor="boxes"
                                                 className="py-2"
                                               >
-                                                # No. of Boxes
+                                                No. of Boxes
                                               </label>
                                               <input
                                                 type="number"
@@ -1270,16 +1346,18 @@ const RfqOpenSendQuote = (props: any) => {
                                             />
                                           </div>
                                           {/* This one is for bigger screens... */}
-                                          <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                                            <img
-                                              src={trash.src}
-                                              alt="del icon"
-                                              onClick={() =>
-                                                removePackage(index)
-                                              }
-                                              className="cursor-pointer"
-                                            />
-                                          </div>
+                                          {index > 0 && (
+                                            <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                              <img
+                                                src={trash.src}
+                                                alt="del icon"
+                                                onClick={() =>
+                                                  removePackage(index)
+                                                }
+                                                className="cursor-pointer"
+                                              />
+                                            </div>
+                                          )}
                                         </div>
                                       </>
                                     ))}
@@ -1293,10 +1371,12 @@ const RfqOpenSendQuote = (props: any) => {
                                         Add another package
                                       </p>
                                     </div>
+                                    {packageError && (
+                                      <p className="text-danger mb-0">
+                                        {PACKAGE_DETAILS_REQUIRED}
+                                      </p>
+                                    )}
                                   </div>
-                                  {error && (
-                                    <p className="text-danger">{error}</p>
-                                  )}
                                 </div>
                               </div>
                             </div>
@@ -1454,7 +1534,10 @@ const RfqOpenSendQuote = (props: any) => {
 
                             {/* Additional Notes */}
                             <div className="row">
-                              <h5 className="mb-2 mt-4">Additional Notes</h5>
+                              <h5 className="mb-2 mt-4">
+                                Additional Notes
+                                <span className="text-danger">*</span>
+                              </h5>
                               <div className="col-md-12">
                                 <div className="notes_descp">
                                   <textarea
@@ -1466,6 +1549,9 @@ const RfqOpenSendQuote = (props: any) => {
                                         ...prev,
                                         additionalNotes: e.target.value,
                                       }));
+                                    }}
+                                    onBlur={(e) => {
+                                      handleBlur(e);
                                     }}
                                   ></textarea>
                                   {errors.additionalNotes &&
@@ -1483,6 +1569,7 @@ const RfqOpenSendQuote = (props: any) => {
                               <h5 className="mb-2 mt-4">
                                 {' '}
                                 Further Negotiation Possible
+                                <span className="text-danger">*</span>
                               </h5>
                               <div className="col-12">
                                 <div className="col-md-3 mt-3">
@@ -1550,9 +1637,15 @@ const RfqOpenSendQuote = (props: any) => {
                               </div>
                             </div>
                           </form>
+                          </>
                         )}
                       </Formik>
                     </div>
+                    {showBankConfirmation && (
+                      <BankConfirmationModal
+                        onClose={() => setShoBankConfimation(false)}
+                      />
+                    )}
                   </div>
                 </Spinner>
               </div>

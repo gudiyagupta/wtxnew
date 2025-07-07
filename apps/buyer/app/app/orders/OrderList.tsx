@@ -11,7 +11,9 @@ import { GET_ORDERS } from '../../../graphql/queries';
 import TableHeader from '../../../components/table-header/TableHeader';
 import Filters from '../../../components/modal/buyer-order-filter';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
-import { formatDecimalPrice } from '../rfq/accepted-action-needed';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_ORDER_HISTORY_PRIMARY_ORDER_ADD_REVIEW, BUYER_ORDER_HISTORY_SEARCH_PRIMARY_ORDER_LIST, BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_DETAIL, BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_LIST } from 'apps/buyer/constants/mix_panel_constant';
 
 const OrderList = () => {
   const router = useRouter();
@@ -40,6 +42,7 @@ const OrderList = () => {
     variables: {
       input: orderFIlter,
     },
+    fetchPolicy: 'network-only',
     skip: !userId, // Skip query execution until userId is set
     onCompleted: () => {
       setsearchloading(false);
@@ -91,6 +94,9 @@ const OrderList = () => {
       return () => clearTimeout(timer);
     }
   }, [OrderSearch, orderFIlter, getData]);
+  useEffect(()=>{
+  trackMixpanelEvent(BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_LIST)
+  },[])
 
   const getOrderStatus = (value: any) => {
     switch (value) {
@@ -100,16 +106,22 @@ const OrderList = () => {
         return { name: 'Payment Failed', class: 'status_open' };
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
+      case 'ON_HOLD':
+        return { name: 'On Hold', class: 'status_open' };
       case 'READY_FOR_PICKUP_SELLER':
-        return { name: 'Ready for pickup', class: 'status_pickup' };
+        return { name: 'Ready for pickup seller', class: 'status_pickup' };
+      case 'READY_FOR_PICKUP_BUYER':
+        return { name: 'Ready for pickup buyer', class: 'status_pickup' };
       case 'IN_TRANSIT_PPD':
         return { name: 'In transit ppd', class: 'status_transnit' };
       case 'IN_TRANSIT':
         return { name: 'In transit', class: 'status_transnit' };
       case 'PROCESSING':
         return { name: 'Processing', class: 'status_open' };
+      case 'PROCESS':
+        return { name: 'Process', class: 'status_open' };
       case 'READY_FOR_PICKUP_PPD':
-        return { name: 'Ready for pickup', class: 'status_pickup' };
+        return { name: 'Ready for pickup ppd', class: 'status_pickup' };
       case 'DELIVERED':
         return { name: 'Delivered', class: 'status_delivered' };
       case 'RETURNED':
@@ -130,7 +142,7 @@ const OrderList = () => {
           <div className="w-100">
             <div className="d-flex justify-content-between align-items-center w-100">
               <div>
-                <div className="tb-title">Order History</div>
+                <div className="tb-title">Primary Orders</div>
               </div>
 
               <div className="w-100 w-sm-75">
@@ -145,6 +157,9 @@ const OrderList = () => {
                   SearchValue={OrderSearch}
                   onChange={(e: any) => {
                     SetOrderSearch(e.target.value);
+                    trackMixpanelEvent(BUYER_ORDER_HISTORY_SEARCH_PRIMARY_ORDER_LIST,{
+                      searchKeyword:e.target.value
+                    })
                   }}
                 />
               </div>
@@ -164,7 +179,7 @@ const OrderList = () => {
                           <span>{column?.name}</span>
                           <span
                             className={`${
-                              !column?.status && 'd-none '
+                              !column?.status && 'd-none'
                             } cursor-pointer ml-5`}
 
                             // onClick={() => sortTable(column?.key)}
@@ -181,14 +196,23 @@ const OrderList = () => {
                         return (
                           <tr
                             key={product?.id}
-                            /* onClick={() => routerr.push(`/app/product/${product?.id}`)} */ className="cursor-pointer"
+                            // /* onClick={() => routerr.push(`/app/product/${product?.id}`)} */"
                           >
+                            {/* order type */}
                             <td>
-                              {product?.poType == 'Seller'
+                              {product?.poType === 'Seller'
                                 ? 'Sub PO'
                                 : 'Main PO'}
                             </td>
-                            <td>{product?.poType}</td>
+                            {/* Order Raised To */}
+                            <td>
+                              {product?.logisticsBy === 'ThirdParty'
+                                ? 'Third Party'
+                                : product?.poType === 'Transx'
+                                ? 'GoX'
+                                : product?.poType}
+                            </td>
+                            {/* Business Name */}
                             <td>
                               {product?.poType === 'Seller'
                                 ? product?.seller?.businessName
@@ -198,29 +222,38 @@ const OrderList = () => {
                                 ? product?.transx?.businessName
                                 : 'N/A'}
                             </td>
+                            {/* PO ID */}
                             <td>{product?.id || 'N/A'}</td>
+                            {/* Product Name */}
                             <td className="text-truncate">
-                              {product?.transXOrderType == 'Transx_Delivery' ||
-                              product?.transXOrderType == 'Transx_Main'
-                                ? product?.productName
-                                : product?.item?.name}
-                              {/* {product?.item?.name || 'N/A'} */}
+                              {(product?.item?.name || product?.productName) ??
+                                'N/A'}
                             </td>
-                            {/* <td>{product?.seller?.businessName || 'N/A'}</td> */}
+                            {/* Transported By */} 
                             <td>
-                              {product?.transXOrderType === null
+                              {product?.logisticsBy === 'ThirdParty'
+                                ? 'Third Party'
+                                : product?.transXOrderType === null
                                 ? 'Action Needed'
                                 : product?.transportedBy}
                             </td>
+                            {/* Total Amount */}
                             <td> {formatDecimalPrice(product?.total)}</td>
+                            {/* Created At */}
                             <td>{moment(product?.createdAt).format('lll')}</td>
+                            {/* Status */}
                             <td>
                               {getOrderStatus(product?.orderStatus)?.name}
                             </td>
+                            {/* Action */}
                             <td
-                              className="link_button view-link"
+                              className="link_button view-link cursor-pointer"
                               onClick={() => {
                                 window.location.href = `/app/orders/${product?.id}?PoType=${product?.poType}`;
+                                 trackMixpanelEvent(BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_DETAIL,{
+                      orderId:product?.id,
+                      orderType:product?.poType
+                    })
                                 // GTI
                                 // routerr.push(`/app/orders/${product?.id}`);
                               }}

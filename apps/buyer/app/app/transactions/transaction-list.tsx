@@ -6,7 +6,13 @@ import moment from 'moment';
 import { GET_TRANSACTIONS } from '../../../graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
-import { formatDecimalPrice } from '../rfq/accepted-action-needed';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import {
+  BUYER_TRANSACTION_HISTORY_FILTER,
+  BUYER_TRANSACTION_HISTORY_VIEW_DETAIL,
+  BUYER_TRANSACTION_HISTORY_VIEWLIST,
+} from 'apps/buyer/constants/mix_panel_constant';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 const TransactionList = () => {
   const [listTransactions, setListTransactions] = useState([]);
@@ -27,23 +33,30 @@ const TransactionList = () => {
   useEffect(() => {
     if (getData) {
       setListTransactions(getData);
+      trackMixpanelEvent(BUYER_TRANSACTION_HISTORY_VIEWLIST);
     }
   }, [getData]);
 
   const getTransactionStatus = (value: any) => {
     switch (value) {
       case 'INITIATED':
-        return { name: 'Initiated', class: 'status_open' };
-        case 'FAILED':
-          return { name: 'Failed', class: 'status_open' };
+        return { name: 'Initiated', className: 'status_open' };
+      case 'PENDING':
+        return { name: 'pending', className: 'status_open' };
+      case 'FAILED':
+        return { name: 'Failed', className: 'status_open' };
+      case 'REJECTED':
+        return { name: 'Rejected', className: 'status_open' };
+      case 'CANCELLED':
+        return { name: 'Cancelled', className: 'status_open' };
       case 'IN_ESCROW':
-        return { name: 'In Escrow', class: 'status_pickup' };
+        return { name: 'In Escrow', className: 'status_pickup' };
       case 'PROCESSING':
-        return { name: 'Processing', class: 'status_transnit' };
+        return { name: 'Processing', className: 'status_transnit' };
       case 'PAID':
-        return { name: 'Paid', class: 'status_open' };
+        return { name: 'Paid', className: 'badge bg-success' };
       case 'REFUNDED':
-        return { name: 'Refunded', class: 'status_pickup' };
+        return { name: 'Refunded', className: 'status_pickup' };
       default:
         return;
     }
@@ -67,7 +80,12 @@ const TransactionList = () => {
               <select
                 className="form-select w-50 ms-auto"
                 value={selectFilter}
-                onChange={(e) => setSelectFilter(e.target.value)}
+                onChange={(e) => {
+                  setSelectFilter(e.target.value);
+                  trackMixpanelEvent(BUYER_TRANSACTION_HISTORY_FILTER, {
+                    filterKeyword: e.target.value,
+                  });
+                }}
               >
                 <option value="">All</option>
                 <option value="INITIATED">Initiated</option>
@@ -91,6 +109,7 @@ const TransactionList = () => {
                   <th scope="col">Currency</th>
                   <th scope="col">Payment Status</th>
                   <th scope="col">Created On</th>
+                  <th scope="col">Action</th>
                 </tr>
               </thead>
               {currentItems?.length !== 0 ? (
@@ -100,7 +119,7 @@ const TransactionList = () => {
                       <tr key={i}>
                         <td className="w-20">{listTransaction.orderId}</td>
                         <td>{formatDecimalPrice(listTransaction?.amount)}</td>
-                        <td>{listTransaction?.currency}</td>
+                        <td>{listTransaction?.currency || 'USD'}</td>
                         <td>
                           {
                             getTransactionStatus(
@@ -110,6 +129,22 @@ const TransactionList = () => {
                         </td>
                         <td>
                           {moment(listTransaction?.createdAt)?.format('lll')}
+                        </td>
+                        <td
+                          className="link_button view-link cursor-pointer"
+                          onClick={() => {
+                            window.location.href = `/app/transactions/${listTransaction?.id}`;
+                            trackMixpanelEvent(
+                              BUYER_TRANSACTION_HISTORY_VIEW_DETAIL,
+                              {
+                                transactionId: listTransaction?.id,
+                              }
+                            );
+                            // GTI
+                            // routerr.push(`/app/orders/${product?.id}`);
+                          }}
+                        >
+                          View
                         </td>
                       </tr>
                     );
@@ -129,12 +164,11 @@ const TransactionList = () => {
           )}
         </>
         <PaginatedItems
-        itemsPerPage={itemsPerPage}
-        items={listTransactions}
-        setItemOffset={setItemOffset}
-      />
+          itemsPerPage={itemsPerPage}
+          items={listTransactions}
+          setItemOffset={setItemOffset}
+        />
       </Spinner>
-      
     </>
   );
 };

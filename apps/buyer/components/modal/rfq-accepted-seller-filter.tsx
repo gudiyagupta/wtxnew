@@ -99,7 +99,7 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="sort"
-                            id="inlineRadio1"
+                            id="inlineRadio2"
                             checked={
                               SelectacceptedSellerFilter?.sort === 'NEW_TO_OLD'
                             }
@@ -112,7 +112,7 @@ const Filters = (props: any) => {
                           />
                           <label
                             className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio2"
                           >
                             Latest To Oldest
                           </label>
@@ -129,28 +129,26 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
+                            id="inlineRadio3"
                             checked={
-                              SelectacceptedSellerFilter?.postedOn
-                                ?.startDate === isoDateToday &&
+                              SelectacceptedSellerFilter?.postedOn?.startDate ===
+                              isoDateToday?.startDate &&
                               SelectacceptedSellerFilter?.postedOn?.endDate ===
-                                isoDateToday
+                              isoDateToday?.endDate
                             }
                             onChange={() => {
                               setSelectacceptedsellerfilter({
                                 ...SelectacceptedSellerFilter,
-                                postedOn: {
-                                  startDate: isoDateToday,
-                                  endDate: isoDateToday,
-                                },
+                                postedOn: isoDateToday,
                               });
+                           
                               setAcceptedSellerCustomSelected(false);
                               setShowSellerAccepted(false);
                             }}
                           />
                           <label
                             className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio3"
                           >
                             Today
                           </label>
@@ -160,7 +158,7 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
+                            id="inlineRadio4"
                             value="Yes"
                             checked={
                               SelectacceptedSellerFilter?.postedOn
@@ -179,7 +177,7 @@ const Filters = (props: any) => {
                           />
                           <label
                             className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio4"
                           >
                             This Week
                           </label>
@@ -189,7 +187,7 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
+                            id="inlineRadio5"
                             value="Yes"
                             checked={
                               SelectacceptedSellerFilter?.postedOn
@@ -208,7 +206,7 @@ const Filters = (props: any) => {
                           />
                           <label
                             className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio5"
                           >
                             This Month
                           </label>
@@ -219,7 +217,7 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
+                            id="inlineRadio6"
                             checked={acceptedSellerCustomSelected}
                             onChange={() => {
                               setSelectacceptedsellerfilter({
@@ -235,7 +233,7 @@ const Filters = (props: any) => {
                           />
                           <label
                             className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio6"
                           >
                             Custom
                           </label>
@@ -272,8 +270,7 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate =
-                                        moment(e).toISOString();
+                                      const formattedDate = moment(e).startOf("day").toISOString();
                                       setSelectacceptedsellerfilter({
                                         ...SelectacceptedSellerFilter,
                                         postedOn: {
@@ -319,8 +316,7 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate =
-                                        moment(e).toISOString();
+                                        const formattedDate = moment(e).endOf("day").toISOString();
                                       setSelectacceptedsellerfilter({
                                         ...SelectacceptedSellerFilter,
                                         postedOn: {
@@ -354,7 +350,7 @@ const Filters = (props: any) => {
                                 className="form-check-input"
                                 type="radio"
                                 name="type"
-                                id="inlineRadio1"
+                                id="inlineRadio7"
                                 checked={
                                   SelectacceptedSellerFilter?.type === 'Open'
                                 }
@@ -367,7 +363,7 @@ const Filters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio7"
                               >
                                 Open RFQ
                               </label>
@@ -377,7 +373,7 @@ const Filters = (props: any) => {
                                 className="form-check-input"
                                 type="radio"
                                 name="type"
-                                id="inlineRadio1"
+                                id="inlineRadio8"
                                 checked={
                                   SelectacceptedSellerFilter?.type === 'Invited'
                                 }
@@ -390,7 +386,7 @@ const Filters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio8"
                               >
                                 Invited RFQ
                               </label>
@@ -417,27 +413,37 @@ const Filters = (props: any) => {
                       sort: 'NEW_TO_OLD',
                       status: 'Accepted',
                       createdFor:
-      TabType === 'Seller'
-        ? 'Seller'
-        : TabType === 'PPD'
-        ? 'PPD'
-        : TabType === 'TransX'
-        ? 'Transx'
-        : '',
-        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
+                        TabType === 'Seller'
+                          ? 'Seller'
+                          : TabType === 'PPD'
+                          ? 'PPD'
+                          : TabType === 'TransX'
+                          ? 'Transx'
+                          : '',
+                      type:
+                        TabType === 'Seller'
+                          ? undefined
+                          : TabType === 'PPD'
+                          ? 'Open'
+                          : undefined,
                     });
                     setSelectacceptedsellerfilter({
                       sort: 'NEW_TO_OLD',
                       status: 'Accepted',
                       createdFor:
-      TabType === 'Seller'
-        ? 'Seller'
-        : TabType === 'PPD'
-        ? 'PPD'
-        : TabType === 'TransX'
-        ? 'Transx'
-        : '',
-        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
+                        TabType === 'Seller'
+                          ? 'Seller'
+                          : TabType === 'PPD'
+                          ? 'PPD'
+                          : TabType === 'TransX'
+                          ? 'Transx'
+                          : '',
+                      type:
+                        TabType === 'Seller'
+                          ? undefined
+                          : TabType === 'PPD'
+                          ? 'Open'
+                          : undefined,
                     });
                   }}
                 >

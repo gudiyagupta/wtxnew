@@ -15,8 +15,15 @@ import 'react-datepicker/dist/react-datepicker.css';
 import ToolTip from '../../../../components/tooltip';
 import datepickerImage from '../../../../assets/datepicker.png';
 import { RAISE_RFQ_PPD } from '../../../../graphql/mutation';
-import { GET_RFQ_PPD_QUOTE_DETAIL } from 'apps/buyer/graphql/queries';
+import { GET_PROFILE_INFO, GET_RFQ_PPD_QUOTE_DETAIL } from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
+import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import { BUYER_RFQPPD_RAISEDPPDRFQ } from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import RecommendedDimensions from 'apps/buyer/components/RecommendedDimensions';
+import { getKycStatus } from 'apps/buyer/utils/functions';
+import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
+import Tooltip from 'apps/buyer/components/tooltip/DynamicTooltip';
 interface Dimension {
   length: string;
   width: string;
@@ -46,10 +53,12 @@ const RaiseRFQ = () => {
   const router = useRouter();
   const [createRaiseRfqPpd] = useMutation(RAISE_RFQ_PPD);
   const [isLoading, setIsLoading] = useState<any>(false);
+   const [buyerId, setBuyerId] = useState('');
   const [files, setFiles] = useState<any>([]);
   const [edit, setEdit] = useState<boolean>(false);
   const [loading, setLoading] = useState(false);
   const [Notes, setNotes] = useState('');
+ const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const searchParams = useSearchParams();
   const Id = searchParams.get('id');
   const { loading: detailsLoader, data } = useQuery(GET_RFQ_PPD_QUOTE_DETAIL, {
@@ -61,6 +70,19 @@ const RaiseRFQ = () => {
     skip: !Id, // Skip the query if Id is not present
   });
   const Rfq_Ppd_Quote_Detail = data?.getPPDRFQDetails?.data;
+  const getBuyerID = () => {
+      const userID = window.localStorage.getItem('userId') || '';
+      setBuyerId(userID);
+    };
+    const { data: profileData } = useQuery(GET_PROFILE_INFO, {
+      variables: {
+        getBuyerId: buyerId,
+      },
+    });
+    const buyerData = profileData?.getBuyer?.data;
+    useEffect(() => {
+      getBuyerID();
+    }, []);
   console.log('RaisedPPDDetails', Rfq_Ppd_Quote_Detail);
 
   const [packages, setPackages] = useState<Package[]>([
@@ -119,7 +141,7 @@ const RaiseRFQ = () => {
     expiryDate: '',
     productName: '',
     quantity: '',
-    unit: 'tons',
+    unit: '',
   });
   useEffect(() => {
     if (Id && Rfq_Ppd_Quote_Detail?.productName) {
@@ -166,12 +188,20 @@ const RaiseRFQ = () => {
     estimateTime: yup
       .string()
       .trim()
-      .required('Expected Time  is a required field'),
+      .required('Expected Delivery Time  is a required field'),
     expiryDate: yup.string().trim().required('Expiry Date is a required field'),
   });
-
+  useEffect(() => {
+    if (buyerData && getKycStatus(buyerData.kyc)) {
+      setShowAddressPopup(true);
+    }
+  }, [buyerData]);
   // Create Raise Rfq PPD api call
   const handleSubmit = async (values: any) => {
+      if (getKycStatus(buyerData?.kyc)) {
+            setShowAddressPopup(true);
+            return;
+          }
     setLoading(true);
     const {
       expectedPrice,
@@ -207,11 +237,16 @@ const RaiseRFQ = () => {
           input: body,
         },
       });
+      trackMixpanelEvent(BUYER_RFQPPD_RAISEDPPDRFQ, {
+        status: data?.raiseRFQPPD?.success
+      })
       if (data?.raiseRFQPPD?.success) {
         toast.success(data?.raiseRFQPPD?.message);
         window.location.href = '/app/rfq';
       } else {
-        toast.error(data?.raiseRFQPPD?.message);
+        if (!data?.raiseRFQPPD?.success) {
+         toast.error(data?.raiseRFQPPD?.message);
+        }
       }
       setLoading(false);
     } catch (err: any) {
@@ -220,54 +255,74 @@ const RaiseRFQ = () => {
       setLoading(false);
     }
   };
-  const handleUploadDocx = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    values: any,
-    setFieldValue: any
-  ) => {
-    if (e.target.files && e.target.files[0]) {
-      if (e.target.files[0].size > 10485760) {
-        toast.error('The file is too large.');
-        return;
-      }
-      if (e.target.files[0].type === 'application/msword') {
-        toast.error('File type not supported');
-        return;
-      }
-      console.log('e.target.files', e.target.files[0]);
-      const toastId = toast.loading('Uploading...');
-      try {
-        setIsLoading(true);
-        const file = e.target.files[0];
-        const result: any = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
-          }`,
-          file,
-          { contentType: file.type }
-        );
-        const url = await Storage.get(result.key, { level: 'public' });
-        const ImageUrl = url.split('?')[0];
 
-        const newState = structuredClone(values?.attachments);
-        const temp: any = {};
-        temp.id = result.key;
-        temp.name = result.key;
-        temp.type = file?.type.substring(0, file?.type.indexOf('/'));
-        temp.url = ImageUrl;
-        newState?.push(temp);
-        toast.success('Uploaded');
-        setFiles(newState);
-        setFieldValue('attachments', newState);
-        setIsLoading(false);
-      } catch (error) {
-        setIsLoading(false);
-        toast.error('Failed to upload ! Try again .');
-      } finally {
-        toast.dismiss(toastId);
-      }
+  const handleUploadDocx = async (
+  e: React.ChangeEvent<HTMLInputElement>,
+  values: any,
+  setFieldValue: any
+) => {
+  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
+  const maxFileSize = 10 * 1024 * 1024; // 10MB
+  const maxFiles = 6;
+
+  if (e.target.files && e.target.files[0]) {
+    const file = e.target.files[0];
+
+    if (file.size === 0) {
+      toast.error('The selected file is empty. Please upload a valid file.');
+      return;
     }
-  };
+
+    if (file.size > maxFileSize) {
+      toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
+      return;
+    }
+
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
+      return;
+    }
+
+    if (values.attachments.length >= maxFiles) {
+      toast.error('You can upload a maximum of 6 files.');
+      return;
+    }
+
+    const toastId = toast.loading('Uploading...');
+    try {
+      setIsLoading(true);
+
+      const fileExt = file.name.split('.').pop();
+      const result: any = await Storage.put(
+        `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExt}`,
+        file,
+        { contentType: file.type }
+      );
+
+      const url = await Storage.get(result.key, { level: 'public' });
+      const cleanUrl = url.split('?')[0];
+
+      const newAttachments = structuredClone(values?.attachments || []);
+      const newFile: any = {
+        id: result.key,
+        name: result.key,
+        type: file.type.split('/')[0],
+        url: cleanUrl,
+      };
+
+      newAttachments.push(newFile);
+      setFiles(newAttachments);
+      setFieldValue('attachments', newAttachments);
+      toast.success('Uploaded');
+    } catch (error) {
+      toast.error('File upload failed. Please check your file format and size, then try again.');
+    } finally {
+      setIsLoading(false);
+      toast.dismiss(toastId);
+    }
+  }
+};
+
   return (
     <Spinner show={detailsLoader}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
@@ -289,11 +344,8 @@ const RaiseRFQ = () => {
           validationSchema={rfqValidation}
           enableReinitialize
           onSubmit={(values) => {
-            console.log('values', values);
             handleSubmit(values);
-            // routerr.push('/app/rfq');
           }}
-          // validationSchema={raiseRfqValidation}
         >
           {({
             values,
@@ -302,8 +354,8 @@ const RaiseRFQ = () => {
             handleChange,
             handleSubmit,
             setFieldValue,
-          }: /* and other goodies */
-          any) => (
+          }:
+            any) => (
             <>
               <form onSubmit={handleSubmit} className="p-2">
                 <div className="container m-0 p-0">
@@ -319,10 +371,11 @@ const RaiseRFQ = () => {
                         <input
                           type="text"
                           id="productName"
+                          placeholder="Enter Product Name"
                           className="form-control custom-input"
                           name="productName"
                           onChange={(e) => {
-                            setFieldValue("productName",e.target.value)
+                            setFieldValue('productName', e.target.value);
                             setInitialValues((prev: any) => ({
                               ...prev,
                               productName: e.target.value,
@@ -350,7 +403,7 @@ const RaiseRFQ = () => {
                               id="quantity"
                               className="form-control custom-input  me-2"
                               name="quantity"
-                              placeholder="Please Enter"
+                              placeholder="Enter Source Quantity"
                               type="number"
                               value={values.quantity}
                               min="1"
@@ -402,6 +455,10 @@ const RaiseRFQ = () => {
                                 value={values.unit}
                                 disabled={edit}
                               >
+                                {' '}
+                                <option disabled value="">
+                                  Select Type
+                                </option>
                                 <option value="tons">Tons</option>
                                 <option value="kilograms">Kilograms</option>
                                 <option value="meters">Meters</option>
@@ -470,8 +527,7 @@ const RaiseRFQ = () => {
                       Attachments
                     </label>
                     <p className="text-danger font-size-14">
-                      Max File Size: 10MB, Types Supported: jpg, jpeg, png, pdf,
-                      mp4
+                      Max file size: 10 MB. Types supported: .jpg, .jpeg, .png, .pdf, .mp4. Maximum of 6 files can be uploaded.
                     </p>
                     <label
                       htmlFor={'idx_reg'}
@@ -506,11 +562,7 @@ const RaiseRFQ = () => {
                             <i className="fs-5 bi bi-upload" />{' '}
                           </strong>
                         </label>
-                        <label
-                          htmlFor={'idx_reg'}
-                          style={{ cursor: 'pointer' }}
-                          className="bg-white d-block"
-                        >
+                        <label className="bg-white d-block">
                           <p className="upload-text ms-2">Upload</p>
                         </label>
                       </>
@@ -546,12 +598,12 @@ const RaiseRFQ = () => {
                                 ></i>
                               </div>
                             ) : media?.type === 'video' ? (
-                              <div className="h-100  image-container1 d-flex rfq-details2">
+                              <div className="h-100 position-relative image-container1 d-flex rfq-details2">
                                 <div className="d-block">
                                   <a
                                     href={media?.url}
                                     target="_blank"
-                                    className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto "
+                                    className="d-flex gap-2 mx-2 rounded-2 text-dark  overflow-auto "
                                     key={i}
                                   >
                                     <video
@@ -571,6 +623,21 @@ const RaiseRFQ = () => {
                                       />
                                     </video>
                                   </a>
+                                  <i
+                                    className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
+                                    onClick={() => {
+                                      const updatedMedias =
+                                        values?.attachments?.filter(
+                                          (item: any, ind: any) => ind !== i
+                                        );
+
+                                      setFiles(updatedMedias);
+                                      setFieldValue(
+                                        'attachments',
+                                        updatedMedias
+                                      );
+                                    }}
+                                  ></i>
                                 </div>
                               </div>
                             ) : (
@@ -613,7 +680,13 @@ const RaiseRFQ = () => {
                   <div className="col-12 col-md-12 col-lg-12 mt-3">
                     <div className="row mb-2">
                       <div className="">
-                        <h5 className="mt-5">Packaging Requirements</h5>
+                        <h5 className="mt-5">
+                          Packaging Requirements{' '}
+                          <span className="text-danger">*</span>
+                          <Tooltip>
+                            <RecommendedDimensions />
+                          </Tooltip>
+                        </h5>
                         {packages.map((packageItem, index) => (
                           <>
                             <div className="row align-items-center mb-3 dimensions_section position-relative">
@@ -646,7 +719,7 @@ const RaiseRFQ = () => {
                                   </div>
                                   <div className="d-flex align-items-center input-group me-1">
                                     <label htmlFor="width" className="me-2">
-                                    Width
+                                      Width
                                     </label>
                                     <input
                                       type="number"
@@ -688,7 +761,7 @@ const RaiseRFQ = () => {
                                     />
                                   </div>
                                   <select
-                                    className="input-group-text dropdown_small_screen"
+                                    className="input-group-text dropdown_small_screen text-start"
                                     id="lengthUnit"
                                     value={packageItem.dimension.unit}
                                     disabled={edit}
@@ -733,7 +806,7 @@ const RaiseRFQ = () => {
                                       }
                                     />
                                     <select
-                                      className="input-group-text dropdown_small_screen"
+                                      className="input-group-text dropdown_small_screen text-start"
                                       id="weightUnit"
                                       value={packageItem.weight.unit}
                                       disabled={edit}
@@ -755,7 +828,7 @@ const RaiseRFQ = () => {
                                 </div>
                                 <div className="col-lg-6">
                                   <label htmlFor="boxes" className="py-2">
-                                    # No. of Boxes
+                                    Number of Boxes
                                   </label>
                                   <input
                                     type="number"
@@ -845,7 +918,7 @@ const RaiseRFQ = () => {
                               if (
                                 decimalIndex !== -1 &&
                                 inputValue.substring(decimalIndex + 1).length >
-                                  2
+                                2
                               ) {
                                 // If there are more than two digits, truncate the input
                                 inputValue = inputValue.substring(
@@ -925,6 +998,22 @@ const RaiseRFQ = () => {
                               timeIntervals={15}
                               disabled={edit}
                               minDate={new Date()}
+                              filterTime={(time) => {
+                                const now = new Date();
+                                const selectedDate = new Date(time);
+
+                                const isToday =
+                                  selectedDate.toDateString() ===
+                                  now.toDateString();
+
+                                // If today, allow only future times
+                                if (isToday) {
+                                  return selectedDate.getTime() > now.getTime();
+                                }
+
+                                // If not today, allow all times
+                                return true;
+                              }}
                               timeFormat="HH:mm:ss"
                               autoComplete="off"
                               // minDate=}
@@ -942,9 +1031,30 @@ const RaiseRFQ = () => {
                                   ? new Date(values.expiryDate)
                                   : null
                               } // Set selected prop to value in Formik's state
-                              onChange={(date) => {
-                                console.log('aa', date);
-                                setFieldValue('expiryDate', date); // Update Formik's state with selected date
+                              onChange={(date: any) => {
+                                const now = new Date();
+
+                                const selected = new Date(date);
+
+                                // If selected date is today and time is in the past, adjust to now
+                                const isToday =
+                                  date.toDateString() === now.toDateString();
+                                if (
+                                  isToday &&
+                                  selected.getTime() <= now.getTime()
+                                ) {
+                                  date = new Date(now.getTime()); // Or add 5 mins if needed
+                                } else if (!isToday) {
+                                  // Optional: Reset time to 00:00:00 for future dates
+                                  selected.setHours(0, 0, 0, 0);
+                                  date = selected;
+                                }
+
+                                setInitialValues((prev: any) => ({
+                                  ...prev,
+                                  expiryDate: date,
+                                }));
+                                setFieldValue('expiryDate', date);
                               }}
                             />
                             {errors.expiryDate &&
@@ -982,6 +1092,13 @@ const RaiseRFQ = () => {
                   </div>
                 </div>
               </form>
+            
+               {showAddressPopUp && (
+                              <AddressModal
+                                onClose={() => setShowAddressPopup(false)}
+                                buyerData={buyerData}
+                              />
+                            )}
             </>
           )}
         </Formik>

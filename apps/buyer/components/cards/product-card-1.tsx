@@ -1,3 +1,6 @@
+import { BUYER_PRODUCT_VIEWED } from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import mixpanel from 'mixpanel-browser';
 import React from 'react';
 
 export const ProductCard1 = (props: any) => {
@@ -5,11 +8,23 @@ export const ProductCard1 = (props: any) => {
   return (
     <div
       className={`${
-        limit === 5 ? 'col-xl-2-3' : 'col-xl-2'
+        limit === 5 ? 'col-xl-2-3' : 'col-xl-3'
       } col-lg-4 col-md-6 col-12 mb-4 m-0 p-1`}
     >
       <a
-        href={`${item?.id ? `/product/${item?.id}` : '#'}`}
+       onClick={(e) => {
+        e.preventDefault();
+        if (item?.id) {
+          // Mixpanel tracking
+          trackMixpanelEvent(BUYER_PRODUCT_VIEWED,{
+            product_id: item.id,
+          })
+    
+          // Navigate to the product page
+          window.location.href = `/product/${item.id}`;
+        }
+      }}
+        href="#"
         className="text-decoration-none text-inherit"
       >
         <div className="card card-product card-1">
@@ -28,30 +43,26 @@ export const ProductCard1 = (props: any) => {
               className="mb-3 img-fluid card-1-image"
             />
             <div className="d-flex flex-column align-items-start">
-              {/* {(category || subCategory) && (
-                <p className="w-100 multiline-truncate font-size-14 fw-bold text-left">
-                  Fresh Chinese garlic wholesale export prefential price and
-                  fresh branded exports
-                </p>
-              )} */}
               <p className="text-truncate card-1-label1 w-100 text-left">
                 {item?.name || 'Product Name'}
               </p>
-              {item?.discountedPrice ? (
-                <p className="card-1-label">
+              
+               {/* {item?.discountedPrice!==null ? ( */}
+          
+                {/* <p className="card-1-label">
                   Price:{' '}
                   <span className="text-strike-through">
                     ${item?.unitPrice}
                   </span>
-                  <span className="ms-2 fw-bold">${item?.discountedPrice}</span>
-                </p>
-              ) : (
+                  <span className="ms-2 fw-bold">${item?.discountedPrice && item?.discountedPrice}</span>
+                </p> */}
+              {/* ) : ( */}
                 <p className="card-1-label">
                   {item?.unitPrice
                     ? `Price: $${item?.unitPrice}`
                     : 'Price: N/A'}
                 </p>
-              )}
+              {/* )}  */}
 
               <p className="mb-0 font-size-14">
                 Min. Order : {item?.minQuantity || '0'}{' '}
@@ -61,9 +72,7 @@ export const ProductCard1 = (props: any) => {
                   Popularity Score: {item?.rating || 0}
                 </p>
               )}
-              {/* {category && (
-                <p className="mb-0 font-size-14">14 days in top 3</p>
-              )} */}
+            
             </div>
           </div>
         </div>

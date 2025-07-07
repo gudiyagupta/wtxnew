@@ -38,11 +38,10 @@ export default function SubCategories(props: any) {
       }
     }
   }, [subcategorySearch, subCategory]);
-console.log("data")
   return (
     <>
       <div
-        className={`container-fluid custom-tab-container ${
+        className={`container-fluid custom-tab-container mt-15 ${
           !props?.limit && 'my-4'
         } px-7`}
       >
@@ -95,7 +94,7 @@ console.log("data")
                   );
                 })
               ) : (
-                <NoDataFound />
+                <NoDataFound type="Data" />
               )}
             </div>
           )}

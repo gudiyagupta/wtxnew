@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
 import toast, { Toaster } from 'react-hot-toast';
@@ -21,33 +22,51 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './(store)/store';
 
 // Function to handle logout
-const logout = () => {
-  // Perform logout actions: clear tokens, reset local state, etc.
-  Cookies.remove('accessToken')
-  localStorage.clear();
-  clearUserData()
-  toast.error('Session Timeout! Please Login.');
-  window.location.href = '/login';
-};
+// const logout = () => {
+//   // Perform logout actions: clear tokens, reset local state, etc.
+//   Cookies.remove('accessToken')
+//   localStorage.clear();
+//   MixpanelUserReset()
+//   trackMixpanelEvent(PPD_AUTH_LOGOUT)
+//   clearUserData()
+//   toast.error('Session Timeout! Please Login.');
+//   window.location.href = '/login';
+// };
+let hasLoggedOut = false;
 
-// Create an error link to handle authentication errors
-const errorLink = onError(({ graphQLErrors, networkError }) => {
+// Logout function that only runs once
+export const logout = () => {
+  if (hasLoggedOut) return;
+  hasLoggedOut = true;
+
+  // Remove session/token
+  Cookies.remove('accessToken');
+  Cookies.remove('onboardedStatus');
+  localStorage.clear();
+
+  // Mixpanel and cleanup
+  MixpanelUserReset?.();
+  trackMixpanelEvent?.(PPD_AUTH_LOGOUT);
+  clearUserData?.();
+
+  toast.error('Session Timeout! Please Login.');
+
+  // Redirect to login after a short delay
+  setTimeout(() => {
+    window.location.href = '/login';
+  }, 1000);
+};
+ const errorLink = onError(({ graphQLErrors, networkError }) => {
   if (graphQLErrors) {
-    graphQLErrors.forEach(({ message, extensions, locations, path }) => {
-      console.log(
-        `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
-      );
-      message !== 'Authentication token missing' && toast.error(message);
-      // Check if the error is related to authentication
+    for (const { message, extensions, locations, path } of graphQLErrors) {
+    
+
+      // Handle unauthenticated session
       if (extensions?.code === 'UNAUTHENTICATED') {
-        // Perform logout when authentication error is detected
         logout();
-      }
-    });
-  }
-  if (networkError) {
-    // Handle network errors if needed
-    console.log('Network error:', networkError);
+        break;
+      } 
+    }
   }
 });
 
@@ -112,6 +131,9 @@ import '../styles/index1.css';
 import '../assets/custom.css';
 import Cookies from 'js-cookie';
 import { clearUserData } from '../utils';
+import mixpanel from 'mixpanel-browser';
+import { MixpanelUserReset, trackMixpanelEvent } from '../utils/mixPanel';
+import { PPD_AUTH_LOGOUT } from '../constants/mix_panel_constant';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -126,7 +148,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
-
+  const pathname = usePathname();
+  const pathNameArray = [
+    '/',
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/update-password',
+    '/user-selection',
+    '/switch-to-ppd/:token',
+    '/onboarding',
+    '/app/dashboard',
+  ];
+    mixpanel.init(`${process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN}`, {
+    autocapture: true,    // enable autocapture
+    debug:true
+});
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
     if (typeof window !== 'undefined') {
@@ -207,14 +244,16 @@ export default function RootLayout({
             }
           >
         <ApolloProvider client={client}>
-          <main>{width < 800 ? (
+          <main>
+          {width < 800 && !pathNameArray?.includes(pathname)  ? (
             <div className="mobile-warning">
               For the best experience with World Trade X, we recommend using the
               web view.
             </div>
           ) : (
             children
-          )}</main>
+          )}
+          </main>
           <Toaster />
         </ApolloProvider>
         </PersistGate>

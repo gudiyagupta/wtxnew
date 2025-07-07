@@ -1,5 +1,5 @@
 'use client';
-import { AdminPageHeader, Spinner } from '@wtx/shared/ui';
+import { Spinner } from '@wtx/shared/ui';
 import Star from '../../../../components/star/star';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -8,12 +8,27 @@ import {
   GET_PRODUCT_DETAILS,
   GET_PRODUCT_REVIEWS,
   GET_SELLER_DETAIL_FOR_PRODUCT,
+  GET_STORAGE_DETAILS,
   UPDATE_SELLER_PRODUCT_STATUS,
 } from '../../../../graphql/queries/product';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
-import { formatDate, getProductAttribute } from 'apps/seller/utils/functions';
-
+import {
+  capitalizeString,
+  formatDate,
+  formattedAddress,
+  getProductAttribute,
+} from 'apps/seller/utils/functions';
+import { NO_IMAGE } from 'apps/seller/assets';
+import { useProduct } from '../useProduct';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import {
+  TRACK_PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW,
+  TRACK_PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW,
+  TRACK_PRODUCT_DETAILS_UPDATE_STATUS,
+} from 'apps/seller/constants';
+// css
+import '../product.css';
 interface Product {
   id?: string | null;
   active?: boolean | null;
@@ -24,6 +39,7 @@ interface Product {
   images?: string | null;
   listPrice?: number | null;
   tierPrice?: string | null;
+  discountedPrice?: string | null;
   unitPrice?: number | null;
   weight?: number | null;
   rating?: number | null;
@@ -31,7 +47,12 @@ interface Product {
   seller?: Seller;
   farmId?: string | null;
   status: any;
-  farmName?: string | null
+  farmName?: string | null;
+  sampleAvailability: boolean;
+  samplePricePerPiece: string | null;
+  sampleUnit: string | null;
+  sampleQuantityMax: number | null;
+  sampleDescription: number | null;
 }
 interface Attribute {
   name: string;
@@ -71,12 +92,15 @@ interface Rating {
   createdAt: string | null;
   updatedAt: string;
   rating: number;
-  media:any
+  media: any;
+  orderId: string | null;
+  productId: string | null;
 }
 // type Attribute = { name: string | null; value: string };
 
 const ProductDetailLayout = () => {
   const router = useRouter();
+  const { productDetailsRow } = useProduct();
   const [tab, setTab] = useState('details');
   const [showAll, setShowAll] = useState(false);
   const [product, setProduct] = useState<Product>();
@@ -87,7 +111,7 @@ const ProductDetailLayout = () => {
   const [sellerAddress, setSellerAddress] = useState<Seller>();
   const [sellerRating, setSellerRating] = useState<Rating[]>();
   const [avgRatingValue, setAvgRatingValue] = useState<number>();
-  
+
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const params = useParams();
   const Id = params.id;
@@ -105,14 +129,14 @@ const ProductDetailLayout = () => {
       productId: Id,
     },
     fetchPolicy: 'network-only',
-    skip:!Id || !currentSellerId
+    skip: !Id || !currentSellerId,
   });
 
   const { data: productReviewsData } = useQuery(GET_PRODUCT_REVIEWS, {
     variables: {
       productId: Id,
     },
-    skip:!Id
+    skip: !Id,
   });
 
   const { data: getSellerData } = useQuery(GET_SELLER_DETAIL_FOR_PRODUCT, {
@@ -120,7 +144,11 @@ const ProductDetailLayout = () => {
       // productId: Id,
       productId: Id,
     },
-    skip:!Id
+    skip: !Id,
+  });
+
+  const { data: StorageData } = useQuery(GET_STORAGE_DETAILS, {
+    variables: {},
   });
 
   useEffect(() => {
@@ -128,7 +156,6 @@ const ProductDetailLayout = () => {
       fetchProduct();
     }
   }, [productDetailData, productReviewsData, getSellerData]);
-
   const fetchProduct = async () => {
     setIsLoading(true);
     try {
@@ -158,6 +185,11 @@ const ProductDetailLayout = () => {
           status: StatusFlag === true ? false : true,
         },
       });
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_PRODUCT_DETAILS_UPDATE_STATUS, {
+        publish: !StatusFlag,
+        success: data?.updateProductStatus?.success,
+      });
       if (data?.updateProductStatus?.success) {
         toast.success(data?.updateProductStatus?.message);
         setTimeout(() => {
@@ -186,6 +218,17 @@ const ProductDetailLayout = () => {
     }
   }, [sellerRating]);
 
+  // track mixpanel for tab view
+  useEffect(() => {
+    if (tab === 'products') {
+      // track mixpanel event - products tab view
+      trackMixpanelEvent(TRACK_PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW);
+    } else {
+      // track mixpanel event - details tab view
+      trackMixpanelEvent(TRACK_PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW);
+    }
+  }, [tab]);
+
   return (
     <>
       <div className="">
@@ -199,7 +242,13 @@ const ProductDetailLayout = () => {
                 <div className="mx-5">
                   <button
                     className="btn btn-outline-secondary sub_button"
-                    disabled={isLoading}
+                    disabled={
+                      isLoading ||
+                      productDetailData?.getProductDetailsById?.data
+                        ?.productStatus === 'pending' ||
+                      productDetailData?.getProductDetailsById?.data
+                        ?.productStatus === 'rejected'
+                    }
                     onClick={() => updateProductStatusHandler(product?.status)}
                   >
                     {!isLoading ? (
@@ -230,14 +279,6 @@ const ProductDetailLayout = () => {
             </div>
           </div>
         </div>
-        {/* <AdminPageHeader
-          handler={updateProductStatusHandler()}
-          isloading={isLoading}
-          name={'Product Details'}
-          buttonName="Back"
-          link="/app/product"
-          subButton="Publish Product"
-        /> */}
       </div>
       <Spinner show={isLoading || loading}>
         <div className="d-lg-flex pb-1">
@@ -248,7 +289,7 @@ const ProductDetailLayout = () => {
                   <div className="text-center position-relative">
                     <span>
                       <img
-                        src={product?.image ? product?.image : ''}
+                        src={product?.image ? product?.image : NO_IMAGE}
                         alt="product-image"
                         className="my-3 img-fluid mh200px"
                       />
@@ -279,8 +320,20 @@ const ProductDetailLayout = () => {
                       )}
                     </span>
                   </p>
-                  <h4 className="mt-3">Price:</h4>
-                  <p> $ {product?.unitPrice}</p>
+                  <h4 className="mt-3">
+                    Price:{' '}
+                    {product?.discountedPrice ? (
+                      <del>$ {product?.unitPrice}</del>
+                    ) : (
+                      `$ ${product?.unitPrice}`
+                    )}
+                  </h4>
+
+                  {product?.discountedPrice && (
+                    <h4 className="mt-3">
+                      Discounted Price: $ {product?.discountedPrice}
+                    </h4>
+                  )}
                 </div>
               </div>
             </div>
@@ -356,26 +409,34 @@ const ProductDetailLayout = () => {
                               )}
                             </ul>
                             <ul className="list-group rounded-0 w-50">
-                              {Object.values(attributes || {}).map(
-                                (value, index) => (
-                                  <>
-                                    {value === '' || value === null ? (
-                                      <li
-                                        key={index}
-                                        className="list-group-item border-left-0"
-                                      >
-                                        {'N/A'}
-                                      </li>
-                                    ) : (
-                                      <li
-                                        key={index}
-                                        className="list-group-item border-left-0"
-                                      >
-                                        {value}
-                                      </li>
-                                    )}
-                                  </>
-                                )
+                              {Object.entries(attributes || {}).map(
+                                ([key, value], index) => {
+                                  let displayValue = value;
+
+                                  // Replace storageTypeId with its readable name
+                                  if (
+                                    key === 'storageTypeId' &&
+                                    StorageData?.getStorageDetails?.data
+                                  ) {
+                                    const matched =
+                                      StorageData.getStorageDetails?.data.find(
+                                        (item: any) => item.id === value
+                                      );
+                                    displayValue = matched?.type || 'N/A';
+                                  }
+
+                                  return (
+                                    <li
+                                      key={index}
+                                      className="list-group-item border-left-0"
+                                    >
+                                      {displayValue === '' ||
+                                      displayValue === null
+                                        ? 'N/A'
+                                        : displayValue}
+                                    </li>
+                                  );
+                                }
                               )}
                             </ul>
                           </div>
@@ -385,52 +446,111 @@ const ProductDetailLayout = () => {
                   </div>
                   <div className="col-1"></div>
 
+                  {/* sample product details */}
+                  {product?.sampleAvailability && (
+                    <div className="col-5">
+                      <h5 className="mt-5">Sample Product Details</h5>
+                      <table className="table table-bordered product-details-table border-gray-400">
+                        <tbody>
+                          {productDetailsRow(
+                            'Sample Price (Per Unit)',
+                            product?.samplePricePerPiece
+                              ? `$${product?.samplePricePerPiece}`
+                              : 'N/A'
+                          )}
+                          {productDetailsRow(
+                            'Maximum Order Quantity',
+                            product?.sampleQuantityMax
+                          )}
+                          {productDetailsRow(
+                            'Sample Unit',
+                            product?.sampleUnit
+                              ? capitalizeString(product?.sampleUnit)
+                              : 'N/A'
+                          )}
+                          {productDetailsRow(
+                            'Description',
+                            product?.sampleDescription
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  {/* reviews */}
                   <div className="col-5">
                     <h5 className="mt-5">Reviews</h5>
                     {sellerRating && sellerRating?.length > 0 ? (
                       <div
-                        className="review_container"
+                        className="review_container custom_scrollbar"
                         style={{ maxHeight: '592px', overflowY: 'auto' }}
                       >
                         {sellerRating?.map((item, index) => (
-                          <div className="row mb-2" key={index}>
+                          <div
+                            className={`row mb-2 ${
+                              sellerRating?.length - 1 === index
+                                ? ''
+                                : 'review_details'
+                            }`}
+                            key={index}
+                          >
+                            {/* comment */}
                             <div className="d-flex justify-content-between mt-3">
-                              <h5>{item?.comment}</h5>
-                              <p className="mb-0">
-                                {item?.updatedAt
-                                  ? formatDate(item?.updatedAt)
-                                  : 'N/A'}
+                              <p className="overflow-auto overflow_break_word">
+                                {item?.comment}
                               </p>
                             </div>
+
+                            {/* details */}
                             <div className="d-flex mt-1">
-                              <p className="mb-0">Product Rating</p>
-                              <div className="mx-5">
-                                <Star
-                                  rating={item?.rating || 0}
-                                  maxRating={5}
-                                />
+                              <p>
+                                By:
+                                <span className="ms-1 review_info">
+                                  {item?.buyerName}
+                                </span>
+                              </p>
+                              <p className="mx-3">
+                                Order ID:{' '}
+                                <span className="ms-1 review_info">
+                                  {item?.orderId}
+                                </span>
+                              </p>
+                              <div className="d-flex">
+                                <p>Rating </p>{' '}
+                                <Star rating={item?.rating} maxRating={5} />
                               </div>
                             </div>
-                            <div>
-                              <p className="reviewer_name pb-0 mb-0">
-                                {item?.buyerName}
-                              </p>
-                            </div>
-                            <div className="d-flex gap-2 overflow-auto col-12 mt-2">
+
+                            {/* image */}
+                            <div className="d-flex gap-2 overflow-auto col-12 mt-1">
                               {item?.media &&
-                                item?.media.map((item: any) => (
-                                  item?.type=== "image" && <img
-                                    src={item?.url}
-                                    alt="review_img"
-                                    height={100}
-                                  />
-                                ))}
+                                item?.media?.map(
+                                  (item: any) =>
+                                    item?.type === 'image' && (
+                                      <img
+                                        key={item?.id}
+                                        src={item?.url}
+                                        alt={item?.name || 'review_img'}
+                                        height={100}
+                                      />
+                                    )
+                                )}
+                            </div>
+
+                            {/* posted on */}
+                            <div>
+                              <p>
+                                Posted On:{' '}
+                                {item?.createdAt
+                                  ? formatDate(item?.createdAt)
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      'No Rating Found'
+                      'No Reviews Found'
                     )}
                   </div>
                 </div>
@@ -449,47 +569,27 @@ const ProductDetailLayout = () => {
               </div> */}
               <div className="ms-1 mt-5 px-4">
                 <h5>{product?.farmName}</h5>
-                <div className="d-flex mt-5">
-                  <ul className="list-group rounded-0 w-50">
-                    <li className="list-group-item list-group-item-secondary border-right-0">
-                      Email:
-                    </li>
-                    <li className="list-group-item list-group-item-secondary border-right-0">
-                      Phone:
-                    </li>
-                    <li className="list-group-item list-group-item-secondary border-right-0">
-                      Website:
-                    </li>
-                    <li className="list-group-item list-group-item-secondary border-right-0">
-                      Address:
-                    </li>
-                  </ul>
-                  <ul className="list-group rounded-0 w-50">
-                    <li className="list-group-item border-left-0">
-                      {seller?.email ? seller?.email : 'N/A'}
-                    </li>
-                    <li className="list-group-item border-left-0">
-                      {seller?.phone ? seller?.phone : 'N/A'}
-                    </li>
-                    <li className="list-group-item border-left-0">
-                      {seller?.website ? seller?.website : 'N/A'}
-                    </li>
-                    <li className="list-group-item border-left-0">
-                      {
-                        <>
-                          {sellerAddress?.addressLine1 &&
-                            `${sellerAddress.addressLine1}, `}
-                          {sellerAddress?.addressLine2 &&
-                            `${sellerAddress.addressLine2}, `}
-                          {sellerAddress?.city && `${sellerAddress.city}, `}
-                          {sellerAddress?.state && `${sellerAddress.state}, `}
-                          {sellerAddress?.country && `${sellerAddress.country}`}
-                          {sellerAddress?.postalCode &&
-                            `-${sellerAddress.postalCode}`}
-                        </>
-                      }
-                    </li>
-                  </ul>
+                <div className="d-flex mt-5">               
+                  <table className="table table-bordered product-details-table border-gray-400">
+                    <tbody>
+                      {productDetailsRow(
+                        'Email:',
+                        seller?.email ? seller?.email : 'N/A'
+                      )}
+                      {productDetailsRow(
+                        'Phone:',
+                        seller?.phone ? seller?.phone : 'N/A'
+                      )}
+                      {productDetailsRow(
+                        'Website:',
+                        seller?.website ? seller?.website : 'N/A'
+                      )}
+                      {productDetailsRow(
+                        'Address:',
+                        sellerAddress ? formattedAddress(sellerAddress) : 'N/A'
+                      )}
+                    </tbody>
+                  </table>
                 </div>
                 {/* <h5 className="mt-5">Seller Rating</h5>
                 <div className="col-auto  pb-3">

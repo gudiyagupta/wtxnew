@@ -1,7 +1,9 @@
 /* eslint-disable @next/next/no-sync-scripts */
-"use client";
+'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+
 import { ClientHeader } from '@wtx/shared/ui';
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
@@ -18,33 +20,46 @@ import { onError } from '@apollo/client/link/error';
 import { getMainDefinition } from '@apollo/client/utilities';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws';
+import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
+import mixpanel from 'mixpanel-browser';
+
+import { MixpanelUserReset, trackMixpanelEvent } from '../utils';
+import { GRAPHQL_DEV_URL, GRAPHQL_PROD_URL, MIX_PANEL_TOKEN } from '../constants/env';
 
 // Function to handle logout
-const logout = () => {
-  // Perform logout actions: clear tokens, reset local state, etc.
-  window.location.href = '/login';
-  localStorage.clear();
-  toast.error('Session Timeout! Please Login.');
-};
+let hasLoggedOut = false;
 
+// Logout function that only runs once
+export const logout = () => {
+  if (hasLoggedOut) return;
+  hasLoggedOut = true;
+  localStorage.clear();
+  
+  // track mixpanel event
+  trackMixpanelEvent(TRACK_LOGOUT);
+  MixpanelUserReset();
+  // Remove session/token
+  Cookies.remove('accessToken');
+  toast.error('Session Timeout! Please Login.');
+  localStorage.clear();
+
+  // Redirect to login after a short delay
+  // Perform logout actions: clear tokens, reset local state, etc.
+  setTimeout(() => {
+  window.location.href = '/login';
+  }, 1000);
+};
 // Create an error link to handle authentication errors
-const errorLink = onError(({ graphQLErrors, networkError }) => {
+ const errorLink = onError(({ graphQLErrors, networkError }) => {
   if (graphQLErrors) {
-    graphQLErrors.forEach(({ message, extensions, locations, path }) => {
-      console.log(
-        `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
-      );
-      message !== 'Authentication token missing' && toast.error(message);
-      // Check if the error is related to authentication
+    for (const { message, extensions, locations, path } of graphQLErrors) {
+
+      // Handle unauthenticated session
       if (extensions?.code === 'UNAUTHENTICATED') {
-        // Perform logout when authentication error is detected
         logout();
-      }
-    });
-  }
-  if (networkError) {
-    // Handle network errors if needed
-    console.log('Network error:', networkError);
+        break;
+      } 
+    }
   }
 });
 
@@ -55,17 +70,16 @@ const wsLink = new GraphQLWsLink(
 );
 
 const authLink = setContext((_, { headers }) => {
-  const accessToken = localStorage.getItem("accessToken");
-  const idToken = localStorage.getItem("idToken");
+  const accessToken = localStorage.getItem('accessToken');
+  const idToken = localStorage.getItem('idToken');
   return {
     headers: {
       ...headers,
-      Authorization: accessToken ? accessToken : '', 
-      IdToken: idToken ? idToken : ''
+      Authorization: accessToken ? accessToken : '',
+      IdToken: idToken ? idToken : '',
     },
   };
 });
-
 
 const httpLink = new HttpLink({
   uri:
@@ -74,10 +88,24 @@ const httpLink = new HttpLink({
       : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
 });
 
-const plaidLink = new HttpLink({
-  uri:process.env.NEXT_PUBLIC_PLAID_URL,
+// Create Upload Link (Supports File Uploads)
+const uploadLink = createUploadLink({
+  uri:
+    process.env.NODE_ENV === 'development' ? GRAPHQL_DEV_URL : GRAPHQL_PROD_URL,
+  headers: {
+    'keep-alive': 'true', // Optional for keeping connections open
+  },
 });
 
+const plaidLink = new HttpLink({
+  uri: process.env.NEXT_PUBLIC_PLAID_URL,
+});
+
+const payxLink = new HttpLink({
+  uri: process.env.NEXT_PUBLIC_PAYX_URL,
+});
+
+// Determine which link to use
 const link = ApolloLink.split(
   ({ query }) => {
     const definition = getMainDefinition(query);
@@ -86,11 +114,31 @@ const link = ApolloLink.split(
       definition.operation === 'subscription'
     );
   },
-  wsLink,
+  wsLink, // Use WebSocket for subscriptions
   ApolloLink.split(
-    (operation) => operation.getContext().clientName === 'plaid',
-    plaidLink,
-    httpLink
+    (operation) => operation.getContext().clientName === 'payx',
+    payxLink,
+    ApolloLink.split(
+      (operation) => operation.getContext().clientName === 'plaid',
+      plaidLink,
+      ApolloLink.split(
+        ({ query }) => {
+          const definition = getMainDefinition(query);
+          return (
+            definition.kind === 'OperationDefinition' &&
+            definition.operation === 'mutation' &&
+            query.definitions.some(
+              (def: any) =>
+                'name' in def &&
+                (def.name?.value.toLowerCase().includes('upload') ||
+                  def.name?.value.toLowerCase().includes('validate'))
+            )
+          );
+        },
+        uploadLink, // Use uploadLink for file uploads
+        httpLink // Default to normal HTTP link
+      )
+    )
   )
 );
 
@@ -104,17 +152,46 @@ const client = new ApolloClient({
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';
 import 'react-toastify/dist/ReactToastify.css';
-import '../styles/index.css'
-import '../styles/index1.css'
+import '../styles/index.css';
+import '../styles/index1.css';
+import { TRACK_LOGOUT } from '../constants';
+import Cookies from 'js-cookie';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
-awsExports.oauth.redirectSignIn = process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200/sso';
-awsExports.oauth.redirectSignOut = process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200/logout';
+awsExports.oauth.redirectSignIn =
+  process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200/sso';
+awsExports.oauth.redirectSignOut =
+  process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200/logout';
 Amplify.configure(awsExports);
 
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
+  const pathname = usePathname();
+
+  const pathNameArray = [
+    '/',
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/update-password',
+    '/user-selection',
+    '/switch-to-seller/:token',
+    '/onboarding',
+    '/app/dashboard',
+  ];
+
+  // initialize mixpanel
+  mixpanel.init(`${MIX_PANEL_TOKEN}`, {
+    autocapture: true,
+    debug: true,
+    // ip: false,
+    // 'secure_cookie': true,
+    // cookie_expiration: 90
+  });
 
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
@@ -133,7 +210,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       // Clean up the event listener on component unmount
       return () => window.removeEventListener('resize', handleResize);
     }
-  }, []); 
+  }, []);
 
   return (
     <html lang="en">
@@ -180,7 +257,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ApolloProvider client={client}>
           <ClientHeader />
-          {width < 800 ? (
+          {width < 800 && !pathNameArray?.includes(pathname) ? (
             <div className="mobile-warning">
               For the best experience with World Trade X, we recommend using the
               web view.

@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 
@@ -8,6 +8,12 @@ import { GET_TRANSACTION_DATA } from 'apps/ppd/graphql/queries';
 import PaymentStatus from '../../../components/modal/payment-status';
 import transactionData from '../../../data/transactions.json';
 import PaginatedItems from 'apps/ppd/components/pagination/pagination';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import {
+  PPD_TRANSACTION_HISTORY_FILTER,
+  PPD_TRANSACTION_HISTORY_VIEW_DETAIL,
+  PPD_TRANSACTION_HISTORY_VIEWLIST,
+} from 'apps/ppd/constants/mix_panel_constant';
 
 const RFQ = () => {
   const [open, setOpen] = useState<boolean>(false);
@@ -29,6 +35,10 @@ const RFQ = () => {
     indexOfFirstItem,
     indexOfLastItem
   );
+
+  useEffect(() => {
+    trackMixpanelEvent(PPD_TRANSACTION_HISTORY_VIEWLIST);
+  }, []);
   return (
     <div className="table-tabs rounded poContainer">
       <div className="mt-5 p-4">
@@ -39,7 +49,12 @@ const RFQ = () => {
           <div className="col-6">
             <select
               className="form-select w-50 ms-auto"
-              onChange={(e: any) => setSelectValue(e.target.value)}
+              onChange={(e: any) => {
+                setSelectValue(e.target.value);
+                trackMixpanelEvent(PPD_TRANSACTION_HISTORY_FILTER, {
+                  value: e.target.value,
+                });
+              }}
               value={selectValue}
             >
               <option value="">All</option>
@@ -88,7 +103,7 @@ const RFQ = () => {
                       </td>
 
                       <td>$ {transaction?.amount}</td>
-                      <td>{transaction?.currency}</td>
+                      <td>{transaction?.currency || 'USD'}</td>
                       {/* <td>{transaction?.type}</td> */}
                       <td>
                         <span
@@ -104,6 +119,22 @@ const RFQ = () => {
                       </td>
                       <td>
                         {moment(transaction?.createdAt).format('MM/DD/YYYY')}
+                      </td>
+                      <td
+                        className="link_button view-link cursor-pointer"
+                        onClick={() => {
+                          window.location.href = `/app/transactions/${transaction?.id}`;
+                          trackMixpanelEvent(
+                            PPD_TRANSACTION_HISTORY_VIEW_DETAIL,
+                            {
+                              id: transaction?.id,
+                            }
+                          );
+                          // GTI
+                          // routerr.push(`/app/orders/${product?.id}`);
+                        }}
+                      >
+                        View
                       </td>
                     </tr>
                   ))

@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import { usePathname } from 'next/navigation';
+import SearchBar from 'apps/buyer/components/searchbar/SearchBar';
 // import PublicHeader from '../../components/public-header/public-header';
 export default function RootLayout({
   children,
@@ -49,7 +50,7 @@ export default function RootLayout({
                   <img
                     src="https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png"
                     width={200}
-                    alt=""
+                    alt="wtx-logo"
                   />
                 </Link>
               </div>
@@ -176,13 +177,20 @@ export default function RootLayout({
           <main
             className={
               pathname.includes('/orders') || pathname.includes('/dashboard')
-                ? `w-100 overflow-x-scroll ${pathname.includes('/orders') ? 'bg-grey' : '' }`
+                ? `w-100 overflow-x-scroll ${
+                    pathname.includes('/orders') ? 'bg-grey' : ''
+                  }`
                 : 'w-100 '
             }
           >
             <section className="container-fluid back-content">
               {children}
             </section>
+            {pathname !== '/' && (
+              <div className='ai-search-bar'>
+                <SearchBar />
+              </div>
+            )}
           </main>
         </div>
       </div>

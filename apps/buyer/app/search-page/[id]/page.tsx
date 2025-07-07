@@ -10,11 +10,13 @@ import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import ProductCard3 from '../../../components/cards/product-card-3';
 import { Spinner } from '@wtx/shared/ui';
+import NoDataFound from 'apps/buyer/components/no-data-found';
+import { ELASTIC_SEARCH_PRODUCT_URL } from 'apps/buyer/constants/env';
 
 const SearchPage = (props: any) => {
   const { params } = props;
   const { id } = params;
-  const NewId = id?.replace(/%20/g, ' ');
+  const NewId = id?.replace(/%20/g, ' ') ?? '';
   const [loading, setLoading] = useState<boolean>(false);
   const [ProductListData, setProductListData] = useState<any>([]);
   const [countryArray, setCountryArray] = useState<any>([]);
@@ -31,7 +33,7 @@ const SearchPage = (props: any) => {
   const [selectedCountries, setSelectedCountries] = useState<any>([]);
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-  const SearchUrl = `${process.env.NEXT_PUBLIC_PRODUCT_ELASTIC_SEARCH_BASE_URL}`;
+  const SearchUrl = `${ELASTIC_SEARCH_PRODUCT_URL}`;
   const handlePreviousPage = () => {
     if (currentPage > 0) {
       setCurrentPage(currentPage - 1);
@@ -112,79 +114,91 @@ const SearchPage = (props: any) => {
 
     const requestData =
       searchValue?.length > 0
-        ? {
-            query: {
-              bool: {
-                must: [
-                  searchValue?.length > 0 && {
+        ?
+        {
+          query: {
+            bool: {
+              must: [
+                // searchValue?.length > 0 && {
+                //   wildcard: {
+                //     name: `*${searchValue.toLowerCase()}*`, // Wildcard search for "contains"
+                //   },
+                // },
+                searchValue.includes(" ")
+                  ? {
+                    match_phrase: {
+                      name: searchValue.toLowerCase(),
+                    },
+                  }
+                  : {
                     wildcard: {
-                      name: `*${searchValue.toLowerCase()}*`, // Wildcard search for "contains"
+                      name: `*${searchValue.toLowerCase()}*`,
                     },
                   },
-                  filters.minRating && {
-                    term: { averageRating: Number(filters.minRating) },
-                  },
-                  filters.minPrice && {
-                    range: {
-                      discountedPrice: {
-                        ...(filters.minPrice && { gte: filters.minPrice }), // Include minPrice if it exists
-                        ...(filters.maxPrice && { lte: filters.maxPrice }),
-                      },
+                filters.minRating && {
+                  term: { averageRating: Number(filters.minRating) },
+                },
+                filters.minPrice && {
+                  range: {
+                    discountedPrice: {
+                      ...(filters.minPrice && { gte: filters.minPrice }), // Include minPrice if it exists
+                      ...(filters.maxPrice && { lte: filters.maxPrice }),
                     },
                   },
-                  filters.minOrder && {
-                    range: {
-                      minQuantity: {
-                        gte: Number(filters.minOrder),
-                      },
+                },
+                filters.minOrder && {
+                  range: {
+                    minQuantity: {
+                      gte: Number(filters.minOrder),
                     },
                   },
-                  filters.unitType && {
-                    term: { unitType: filters.unitType },
-                  },
-                  filters.countries.length > 0 && {
-                    terms: { country: filters.countries },
-                  },
-                ].filter(Boolean),
-              },
+                },
+                filters.unitType && {
+                  term: { unitType: filters.unitType },
+                },
+                filters.countries.length > 0 && {
+                  terms: { country: filters.countries },
+                },
+              ].filter(Boolean),
             },
-            from: currentPage * pageSize, // Starting index for fetching results
-            size: pageSize, //
-          }
+          },
+          from: currentPage * pageSize, // Starting index for fetching results
+          size: pageSize, //
+        }
         : {
-            query: {
-              bool: {
-                must: [
-                  filters.minRating && {
-                    term: { averageRating: Number(filters.minRating) },
-                  },
-                  filters.minPrice && {
-                    range: {
-                      discountedPrice: {
-                        ...(filters.minPrice && { gte: filters.minPrice }), // Include minPrice if it exists
-                        ...(filters.maxPrice && { lte: filters.maxPrice }),
-                      },
+          query: {
+            bool: {
+              must: [
+                filters.minRating && {
+                  term: { averageRating: Number(filters.minRating) },
+                },
+                filters.minPrice && {
+                  range: {
+                    discountedPrice: {
+                      ...(filters.minPrice && { gte: filters.minPrice }), // Include minPrice if it exists
+                      ...(filters.maxPrice && { lte: filters.maxPrice }),
                     },
                   },
-                  filters.minOrder && {
-                    range: {
-                      minQuantity: {
-                        gte: Number(filters.minOrder),
-                      },
+                },
+                filters.minOrder && {
+                  range: {
+                    minQuantity: {
+                      gte: Number(filters.minOrder),
                     },
                   },
-                  filters.unitType && {
-                    term: { unitType: filters.unitType },
-                  },
-                  filters.countries.length > 0 && {
-                    terms: { country: filters.countries },
-                  },
-                ].filter(Boolean),
-              },
+                },
+                filters.unitType && {
+                  term: { unitType: filters.unitType },
+                },
+                filters.countries.length > 0 && {
+                  terms: { country: filters.countries },
+                },
+              ].filter(Boolean),
             },
-            from: currentPage * pageSize, // Starting index for fetching results
-            size: pageSize, //
-          };
+          },
+          from: currentPage * pageSize, // Starting index for fetching results
+          size: pageSize, //
+        };
 
     const config = {
       headers: {
@@ -200,10 +214,10 @@ const SearchPage = (props: any) => {
       const list = products?.map((item: any) => {
         return {
           title: item?.name,
-          price: `$ ${item?.unitPrice}`,
+          price: `${item?.unitPrice}`,
           quantity: item?.minQuantity,
           unit: item?.unitType,
-          discount: `$ ${item?.discountedPrice}`,
+          discount: `${item?.discountedPrice}`,
           rating: item?.rating,
           country: item?.country,
           Id: item?.id,
@@ -239,7 +253,7 @@ const SearchPage = (props: any) => {
     return () => clearTimeout(timeoutId);
   }, [searchValue, resetClick, currentPage]);
   return (
-    <div className="container-fluid ps-10 pe-10">
+    <div className="container-fluid ps-10 pe-10 mt-16">
       <div className="row mt-3">
         {/* Filter Section */}
         <div className="col-md-3">
@@ -250,101 +264,29 @@ const SearchPage = (props: any) => {
             system
           </p>
 
-          <div>
-            <div className="form-check form-check-inline">
-              <input
-                className="form-check-input"
-                type="radio"
-                name="minRating"
-                id="inlineRadio1"
-                value="5"
-                onChange={(e) => setMinRating(e.target.value)}
-              />
-              <label className="form-check-label" htmlFor="customRadio">
-                All
-              </label>
-            </div>
-          </div>
+          {['All', '1.0 & up', '2.0 & up', '3.0 & up', '4.0 & up', '5.0'].map((label, idx) => {
+            const value = idx === 0 ? '' : idx.toString(); 
+            const id = `inlineRadio${idx + 1}`;
+            return (
+              <div key={id}>
+                <div className="form-check form-check-inline">
+                  <input
+                    className="form-check-input"
+                    type="radio"
+                    name="minRating"
+                    id={id}
+                    value={value}
+                    checked={minRating === value}
+                    onChange={(e) => setMinRating(e.target.value)}
+                  />
+                  <label className="form-check-label" htmlFor={id}>
+                    {label}
+                  </label>
+                </div>
+              </div>
+            );
+          })}
 
-          <div>
-            <div className="form-check form-check-inline">
-              <input
-                className="form-check-input"
-                type="radio"
-                name="minRating"
-                id="inlineRadio1"
-                value="1"
-                onChange={(e) => setMinRating(e.target.value)}
-              />
-              <label className="form-check-label" htmlFor="customRadio">
-                1.0 & up
-              </label>
-            </div>
-          </div>
-
-          <div>
-            <div className="form-check form-check-inline">
-              <input
-                className="form-check-input"
-                type="radio"
-                name="minRating"
-                id="inlineRadio1"
-                value="2"
-                onChange={(e) => setMinRating(e.target.value)}
-              />
-              <label className="form-check-label" htmlFor="customRadio">
-                2.0 & up
-              </label>
-            </div>
-          </div>
-
-          <div>
-            <div className="form-check form-check-inline">
-              <input
-                className="form-check-input"
-                type="radio"
-                name="minRating"
-                id="inlineRadio1"
-                value="3"
-                onChange={(e) => setMinRating(e.target.value)}
-              />
-              <label className="form-check-label" htmlFor="customRadio">
-                3.0 & up
-              </label>
-            </div>
-          </div>
-
-          <div>
-            <div className="form-check form-check-inline">
-              <input
-                className="form-check-input"
-                type="radio"
-                name="minRating"
-                id="inlineRadio1"
-                value="4"
-                onChange={(e) => setMinRating(e.target.value)}
-              />
-              <label className="form-check-label" htmlFor="customRadio">
-                4.0 & up
-              </label>
-            </div>
-          </div>
-
-          <div>
-            <div className="form-check form-check-inline">
-              <input
-                className="form-check-input"
-                type="radio"
-                name="minRating"
-                id="inlineRadio1"
-                value="5"
-                onChange={(e) => setMinRating(e.target.value)}
-              />
-              <label className="form-check-label" htmlFor="customRadio">
-                5.0
-              </label>
-            </div>
-          </div>
 
           <h5 className="mt-4 filter-sub-title">Price</h5>
           <div className="container">
@@ -457,7 +399,7 @@ const SearchPage = (props: any) => {
                     </div>
 
                     <div className="parent-country-div">
-                      {CountryData &&
+                      {CountryData && CountryData.length > 0 ? (
                         CountryData?.map((country: any, index: number) => (
                           <div className="form-check custom-check" key={index}>
                             <input
@@ -489,7 +431,10 @@ const SearchPage = (props: any) => {
                               </div>
                             </label>
                           </div>
-                        ))}
+                        ))
+                      ) : (
+                        <NoDataFound type="Data" />
+                      )}
                     </div>
                   </div>
                 </div>

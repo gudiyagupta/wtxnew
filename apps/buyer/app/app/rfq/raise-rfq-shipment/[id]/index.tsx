@@ -8,6 +8,8 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useDispatch } from 'react-redux';
 import { SET_BUYER_SHIPMENT_DATA } from 'apps/buyer/app/(store)/constant';
+import { BUYER_RFQGOX_RAISEDLOGISTICS } from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 interface Dimension {
   length: string;
   width: string;
@@ -284,6 +286,7 @@ const ViewRaiseRFQ = () => {
         deliveryAddress: values?.deliveryAddress,
         dimensions: newPackageDimensions,
       };
+     
       dispatch({ type: SET_BUYER_SHIPMENT_DATA, payload: NewBody });
       setError('');
       handleNavigate();
@@ -860,7 +863,7 @@ const ViewRaiseRFQ = () => {
                           </div>
                           <div className="col-lg-6">
                             <label htmlFor="boxes" className="py-2">
-                              # No. of Boxes
+                              Number of Boxes
                             </label>
                             <input
                               type="number"

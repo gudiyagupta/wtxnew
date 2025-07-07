@@ -15,7 +15,30 @@
   transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
   width: 100%;
 }
-
+.order_sample_tag{
+  height: 32px;
+  border-radius: 4px !important;
+  padding: 8px 15px !important;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0em;
+}
+.h25px{
+  height: 25px;
+}
+.word_break_all {
+  word-break: break-all;
+}
+.ql-container {
+  min-height: 10rem;
+}
+.ml-17{
+  margin-left: 17px!important;
+}
+.text-prim{
+  color: #253D4E;
+}
 .form-control:focus {
   border: 2px solid black !important;
   box-shadow: none !important;
@@ -29,6 +52,12 @@
 }
 #profile_btn:disabled{
   opacity: 50%;
+}
+.h130px {
+  height: 130px;
+}
+.min-h-50px{
+  min-height: 50px;
 }
 
 .btn:focus {
@@ -447,6 +476,9 @@
     background-color: #183b59a2 !important;
   }
 }
+.btn-custom2.cursor-not-allowed {
+  cursor: not-allowed !important;
+}
 
 .otp-input-box input:focus {
   border: none !important;
@@ -473,7 +505,7 @@
 
 /* aditi css on 5/10/2024 */
 .menu-background {
-  background: #183b59;
+  background: #183b59 !important;
 }
 
 .navbar-vertical-nav .navbar-vertical .navbar-nav .nav-item .nav-link:hover {
@@ -640,6 +672,20 @@
       top: 100px;
   }
 }
+/* custom scrollbar */
+.custom_scrollbar {
+  scrollbar-width: thin; /* Firefox */
+}
+
+.custom_scrollbar::-webkit-scrollbar {
+  width: 2px; /* For Chrome, Edge, and Safari */
+}
+
+.custom_scrollbar::-webkit-scrollbar-thumb {
+  background-color: lightslategrey; /* Optional: thumb color */
+  border-radius: 10px;
+}
+
 .hide_scrollbar{
   scrollbar-width: none !important;
 }
@@ -653,7 +699,7 @@
   font-weight: 400;
   line-height: 20px;
   letter-spacing: 0em;
-  color: #1a96f0;
+  color: #1a96f0 !important;
 }
 .link_button:hover{
   color: #1a96f0;
@@ -673,12 +719,12 @@
 }
 
 .react-datepicker__view-calendar-icon input {
-  background-color: #183b59;
-  border: none;
-  color: white;
-  border-radius: 5px;
-  height: 42px;
-  width: 100%;
+  height: 41px!important;
+  border: 1px solid #dfe2e1!important;
+  border-radius: 0.5rem!important;
+  padding-left: 26px !important;
+  width: 100%!important;
+  background-color: #dfe2e1!important;
 }
 
 .react-datepicker-wrapper {
@@ -914,6 +960,11 @@
   padding: 0;
   margin: 0;
 }
+.video-message {
+  width: 160px;
+  height: 100px;
+  border-radius: 10px;  
+}
 .chat-header {
   display: flex;
   padding: 20px;
@@ -1007,9 +1058,10 @@
 .mentionIcon{
   position: absolute;
   right: 40px;
-  width: 24px;
+  width: auto;
   height: 24px;
   bottom: -6px;
+  filter: brightness(0.2) saturate(100%); 
 }
 .notification-count {
   position: absolute;
@@ -1030,7 +1082,7 @@
 .micIcon {
   position: absolute;
   right: -2px;
-  width: 14px;
+  width: auto;
   height: 24px;
   bottom: 0px;
 }
@@ -1094,7 +1146,7 @@
 }
 .blurred-background {
   position: relative;
-  width: 500px;
+  /* width: 500px; */
   height: 340px;
   display: flex;
   justify-content: center;
@@ -1146,4 +1198,139 @@
 }
 .mw_120px{
   max-width: 120px;
+}
+.training-attachment{
+  cursor: pointer;
+  border-radius: 7px!important;
+  width:120px!important;
+  height:120px!important;
+}
+.searchbar_icon {
+  position: absolute;
+  top: 13px;
+  left: 10px;
+}
+.minH300 {
+  min-height: 300px;
+}
+.text-truncate-container {
+  max-width: 200px !important;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.tooltipContainer {
+  position: relative;
+  display: inline-block;
+}
+.tooltipContainer:hover .tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+.tooltip-1 {
+  width: 500px !important;
+  right: -745px !important;
+  height: 330px !important;
+  overflow-y: auto !important;
+}
+.tooltip {
+  visibility: hidden;
+  width: 120px;
+  background-color: white;
+  color: black;
+  text-align: center;
+  padding: 5px;
+  position: absolute;
+  border: 1px solid #eeeeee;
+  box-shadow: 0px 4px 4px 0px #0000000d;
+  width: 300px;
+  height: 225px;
+  border-radius: 4px;
+  z-index: 1;
+  top: 0px;
+  right: -455px;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  padding: 10px;
+}
+.footer-background{
+  background-color: black !important;
+}
+.status_open {
+  color: #e9a210 !important;
+  background: #ffbf3a4d !important;
+}
+.status_delivered {
+  color: #2fa677 !important;
+  background: #5fb5864a !important;
+}
+.status_transnit {
+  color: #1161be !important;
+  background: #3a71ff4d !important;
+}
+.status_pickup {
+  color: #5e1af0 !important;
+  background: #913aff4d !important;
+}
+.status_returned {
+  color: rgb(255, 255, 255) !important;
+  background: rgb(222, 20, 20) !important;
+}
+.transaction-box {
+  border: 1px solid #ccc;
+  padding: 20px;
+  margin-top: 30px;
+  background-color: #fff;
+  box-shadow: 0 0 5px rgba(0,0,0,0.1);
+}
+.transaction-detail, .bank-detail {
+  white-space: pre-line;
+}
+.back-arrow {
+  font-size: 25px;
+  margin-right: 10px;
+  color: #010101;
+}
+.arrow-icon {
+  font-size: 25px !important;
+  margin-right: 10px !important;
+  color: #010101;
+}
+.maxH200{
+  max-height: 200px;
+}
+.custom-scrollbar {
+  margin: 10px 0px;
+  max-height: 450px;
+  overflow: auto;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: lightgray;
+  border-radius: 5px;
+}
+
+.gradient-background {
+  background: linear-gradient(180deg, #0d2942 0%, #1a6c92 50%, #27acc7 100%);
+  min-height: 80vh;
+}
+.date-picker.react-datepicker-popper{
+  z-index: 1000;
+}
+.mt-100{
+  margin-top: 60px!important;
+}
+
+.ql-editor.ql-blank::before {
+  color: #b0b0b0 !important;
+  font-style: normal !important;
+  opacity: 1 !important;
+}
+
+.ai-search-bar {
+  z-index: 1034 !important;
 }

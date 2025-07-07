@@ -5,6 +5,7 @@ export const CREATE_INVITED_RFQ = gql`
     createInvitedRFQ(input: $input) {
       message
       success
+      isBankAdded
     }
   }
 `;
@@ -14,6 +15,7 @@ export const UPDATE_EMAIL = gql`
     updateEmail(email: $email) {
       message
       success
+
     }
   }
 `;
@@ -49,6 +51,7 @@ export const RAISE_RFQ_PPD = gql`
     raiseRFQPPD(input: $input) {
       message
       success
+      isBankAdded
     }
   }
 `;
@@ -57,6 +60,7 @@ export const RAISE_RFQ_TRANSX = gql`
     createTransxRFQ(input: $input) {
       success
       message
+       isBankAdded
     }
   }
 `;
@@ -116,6 +120,14 @@ export const CONNECT_PO = gql`
     }
   }
 `;
+export const SKIP_UNSKIP_PO=gql`
+mutation UpdateSellerOrderRestriction($input: UpdateSellerOrderRestrictionInput!) {
+  updateSellerOrderRestriction(input: $input) {
+    success
+    message
+  }
+}
+`
 export const MARK_UNREAD = gql`
   mutation MarkQuoteUnread($input: MarkQuoteunreadInput!) {
     markQuoteUnread(input: $input) {

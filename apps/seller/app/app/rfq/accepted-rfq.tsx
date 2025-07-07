@@ -1,37 +1,80 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import { usePlaidLink } from 'react-plaid-link';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
 // api
-import { GET_ACCEPTED_RFQ_LIST, RFQ_BY_QUOTE_ID } from '../../../graphql/queries/rfq';
-import { MAKE_PAYMENT, STORE_PLAID_CREDS } from 'apps/seller/graphql/mutation/plaid';
-import { FETCH_PLAID_DETAILS, GET_LINK_TOKEN } from 'apps/seller/graphql/queries/plaid';
+import {
+  GET_ONGOING_ACCEPRED_QUOTE_DETAIL,
+  RFQ_BY_QUOTE_ID,
+} from '../../../graphql/queries/rfq';
+import {
+  MAKE_PAYMENT,
+  STORE_PLAID_CREDS,
+} from 'apps/seller/graphql/mutation/plaid';
+import {
+  FETCH_PLAID_DETAILS,
+  GET_LINK_TOKEN,
+} from 'apps/seller/graphql/queries/plaid';
 import { ADD_ORDER_FOR_TRACKER } from 'apps/seller/graphql/mutation/rfq';
+import moment from 'moment';
 // components
 import { formatDate } from 'apps/seller/utils/functions';
 import RFQCard from '../../../components/cards/rfq-card';
+import { useSocketHook } from 'apps/seller/utils/useSocketHook';
+import { initializeSocketListeners } from 'apps/seller/utils/socketData';
+import { socket } from 'apps/seller/utils/socket';
+import useRfq from './useRfq';
+import {
+  TRACK_ACCEPTED_RFQ_TRACKER_ORDER_CLICKED,
+  TRACK_ACCEPTED_RFQ_TRACKER_ORDER_DETAILS_VIEW,
+  TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED,
+  TRACK_RFQ_ACCEPTED_TAB_VIEW,
+} from 'apps/seller/constants';
+import { trackMixpanelEvent } from 'apps/seller/utils';
 // modals
 import IntegrityTracker from 'apps/seller/components/integrityTracker/tracker';
 import AddIntegrityTracker from 'apps/seller/components/integrityTracker/trackerAddDetail';
 import ConfirmTracker from 'apps/seller/components/integrityTracker/confirmTracker';
 import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 import SelectBankModal from 'apps/seller/components/modal/SelectBankModal';
-
+import PaymentModal from 'apps/seller/components/modal/PayX-Payment-Modal';
+import PaymentOptionModal from 'apps/seller/components/modal/PaymentOptionModal';
+import DirectBankModal from 'apps/seller/components/modal/Direct-bank-Modal ';
+import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
+import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
+import { useDebounce } from 'apps/seller/hooks/useDebounce';
+const PAGE_SIZE = 5;
 const AcceptedRfq = (props: any) => {
   const router = useRouter();
-  const { Acceptedfilter, currentSeller, acceptedsearchParam } = props;
-
-  const [spinner, showSpinner] = useState<boolean>(true);
-  const [newArray, setNewArray] = useState<any[]>([]);
+  const {
+    payxRefreshToken,
+    SellerDetail,
+    currentSellerID,
+    createPaymentAction,
+  } = useRfq();
+  const { Acceptedfilter, acceptedsearchParam } = props;
   const [openTrackerModal, setOpenTrackerModal] = useState<boolean>(false);
   const [openAddTracker, setOpenAddTracker] = useState<boolean>(false);
   const [openConfirmTracker, setOpenConfirmTracker] = useState<boolean>(false);
   const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false);
-  const [productInfo, setProductInfo] = useState({});
+  const [productInfo, setProductInfo] = useState<any>({});
   const [rfqDetails, setRfqDetails] = useState<any>({});
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [rfqList, setRfqList] = useState<any[]>([]);
+  const [userId, setUserId] = useState<string>('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  // payx payment modal
+  const [openPayxPaymentModal, setOpenPayxPaymentModal] =
+    useState<boolean>(false);
+  const [openPaymentOptionModal, setOpenPaymentOptionModal] =
+    useState<boolean>(false);
+  const [DirectOpen, setDirectOpen] = useState(false);
+  const [acceptOpen, setAcceptOpen] = useState(false);
 
   // plaid states
   const [openBankListModal, setOpenBankListModal] = useState<boolean>(false);
@@ -43,16 +86,8 @@ const AcceptedRfq = (props: any) => {
   let toastId: any;
 
   // api to get accepted RFQ list
-  const { data, loading, refetch: refetchAcceptedList } = useQuery(GET_ACCEPTED_RFQ_LIST, {
-    variables: {
-      filter: Acceptedfilter,
-      sellerId: currentSeller,
-    },
-    fetchPolicy: 'network-only',
-  });
 
   // data from api
-  const acceptedRFQListData = data?.getAcceptedRFQList?.data;
 
   // get product data by quote once clicked on place tracker button
   const [
@@ -62,7 +97,7 @@ const AcceptedRfq = (props: any) => {
       loading: productDataLoading,
       refetch: refetchGetProductData,
     },
-  ] = useLazyQuery(RFQ_BY_QUOTE_ID);
+  ] = useLazyQuery(GET_ONGOING_ACCEPRED_QUOTE_DETAIL);
 
   // api - tracker payment
   const [makeTransfer] = useMutation(MAKE_PAYMENT, {
@@ -70,7 +105,10 @@ const AcceptedRfq = (props: any) => {
   });
 
   // api - add tracker data for tracker
-  const [addOrderForTracker] = useMutation(ADD_ORDER_FOR_TRACKER)
+  const [addOrderForTracker] = useMutation(ADD_ORDER_FOR_TRACKER);
+
+  // call custom socket connection hook based on type
+  useSocketHook({ type: 'payx' });
 
   // store plaid creds
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
@@ -106,9 +144,9 @@ const AcceptedRfq = (props: any) => {
   const [paymentInputData, setPaymentInputData] = useState({
     accountId: '',
     amount: '',
-    receipientName: 'WTX',
-    receipientEmail: 'vani@yopmail.com',
-    receipientType: 'ADMIN',
+    receipientName: 'WTX', // do not send in payx
+    receipientEmail: 'vani@yopmail.com', // do not send in payx
+    receipientType: 'ADMIN', // do not send in payx
     quoteId: '',
     orderId: '',
     paymentType: 'TRACKER',
@@ -157,160 +195,200 @@ const AcceptedRfq = (props: any) => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
+  const debouncedSearchTerm = useDebounce(acceptedsearchParam, 1000); // 1s delay
+  const shouldClause = useMemo(() => {
+    if (!debouncedSearchTerm) return [];
 
-  // map updated list
-  const getUpdatedList = (listData: any) => {
-    const updatedArray = listData?.map((item: any) => ({
-      id: `${item.id}`,
+    return [
+      {
+        query_string: {
+          query: `*${debouncedSearchTerm}*`,
+          fields: ['productName', 'sellerPoId'],
+          default_operator: 'AND',
+        },
+      },
+    ];
+  }, [debouncedSearchTerm]);
+  useEffect(() => {
+    const id = localStorage.getItem('userId') || '';
+    if (!id) return;
+    setUserId(id);
+    fetchOngoingRFQs(id, 1); // page 1 on mount
+    trackMixpanelEvent(TRACK_RFQ_ACCEPTED_TAB_VIEW);
+  }, [debouncedSearchTerm, Acceptedfilter]);
+
+  const fetchOngoingRFQs = async (id: string, page: number) => {
+    setIsLoading(true);
+    const from = (page - 1) * PAGE_SIZE;
+
+    const query = {
+      query: {
+        bool: {
+          must: [
+            {
+              term: {
+                status: 'Accepted',
+              },
+            },
+            {
+              term: {
+                'acceptedQuote.sellerId': id,
+              },
+            },
+
+            {
+              range: {
+                updatedAt: {
+                  gte: Acceptedfilter?.postedOn?.startDate,
+                  lte: Acceptedfilter?.postedOn?.endDate,
+                },
+              },
+            },
+          ],
+          ...(shouldClause?.length > 0
+            ? { should: shouldClause, minimum_should_match: 1 }
+            : {}),
+        },
+      },
+      from,
+      size: PAGE_SIZE,
+      sort: [
+        {
+          updatedAt: {
+            order: Acceptedfilter?.sortBy,
+          },
+        },
+      ],
+    };
+
+    try {
+      const data = await fetchSellerRFQs({
+        queryBody: query,
+        quoteSenderId: id,
+      });
+      const hits = data?.hits?.hits || [];
+      const total = data?.hits?.total?.value || 0;
+
+      const formatted = formatRFQList(hits.map((hit: any) => hit._source));
+      setRfqList(formatted);
+      setTotalPages(Math.ceil(total / PAGE_SIZE));
+      setCurrentPage(page);
+    } catch (error) {
+      console.error('Error fetching RFQs:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  const formatRFQList = (list: any[]) =>
+    list.map((item: any) => ({
+      id: `${item?.id}`,
       title: 'PO ID:',
-      image:
-        item?.status === 'Invited'
-          ? `${item.productImage}`
-          : item?.attachments[0]?.url
-          ? item?.attachments[0]?.url
-          : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
-      title_value: `${item.sellerPoId}`,
-      btn_value: `${item.status}`,
-      subtitle1: `${item.productName}`,
+      image: !item?.openRFQ
+        ? `${item?.productImage}`
+        : item?.attachments?.[0]?.url
+        ? item?.attachments?.[0]?.url
+        : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
+      title_value: `${item?.sellerPoId}`,
+      btn_value: item?.openRFQ ? 'Open' : 'Invited',
+      subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item.quantity} ${item.unit}`,
+      subtitle2_value: `${item?.quantity} ${item?.unit}`,
       subtitle3: 'Amount:',
       subtitle3_value: `${
-        item.productUnitPrice
-          ? ` $${(item.productUnitPrice * item.quantity).toFixed(2)}`
+        item?.productUnitPrice
+          ? ` $${(item?.productUnitPrice * item?.quantity)?.toFixed(2)}`
           : ' N/A'
       }`,
+      isSampleOrder: item?.isSampleOrder,
       buyerId: item?.buyerId,
       buyerName: item?.buyerName,
       buyerImage: item?.buyerData?.image,
-      trackerData: item?.trackerData,
+      trackerData: item?.acceptedQuote?.quoteDetails?.trackerData,
       orderStatus: item?.orderStatus,
       integrityTrackerRequired: item?.integrityTracker === true ? true : false,
       sellerPoId: item?.sellerPoId,
       quoteId: item?.quoteId,
       farmLocation: item?.farmLocation,
-      items:
-        item.status === 'Invited'
-          ? [
-              {
-                key: 'RFQ Posted By: ',
-                value: `${
-                  item.buyerData?.name
-                    ? item.buyerData?.name
-                    : item?.buyerName
-                    ? item?.buyerName
-                    : 'N/A'
-                }`,
-              },
+      items: !item?.openRFQ
+        ? [
+            {
+              key: 'RFQ Posted By: ',
+              value: `${
+                item.buyerData?.name
+                  ? item.buyerData?.name
+                  : item?.buyerName
+                  ? item?.buyerName
+                  : 'N/A'
+              }`,
+            },
 
-              {
-                key: 'Send Quotation by: ',
-                value: `${
-                  item?.expiryDate
-                    ? formatDate(item?.expiryDate, 'MM/DD/YYYY')
-                    : 'N/A'
-                }`,
-              },
-            ]
-          : [
-              {
-                key: 'RFQ Posted By: ',
-                value: `${
-                  item.buyerData?.name
-                    ? item.buyerData?.name
-                    : item?.buyerName
-                    ? item?.buyerName
-                    : 'N/A'
-                }`,
-              },
-            ],
-      features:
-        item.status === 'Invited'
-          ? [
-              {
-                key: 'Expected Ready for pick up',
-                value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
-              },
-              {
-                key: 'RFQ Posted On',
-                value: `${
-                  item?.createdAt
-                    ? formatDate(item.createdAt, 'MM/DD/YYYY')
-                    : 'N/A'
-                }`,
-              },
-              {
-                key: 'RFQ Accepted On',
-                value: `${
-                  item?.updatedAt
-                    ? formatDate(item.updatedAt, 'MM/DD/YYYY')
-                    : 'N/A'
-                }`,
-              },
-            ]
-          : [
-              {
-                key: 'RFQ Posted On',
-                value: `${
-                  item?.createdAt
-                    ? formatDate(item.createdAt, 'MM/DD/YYYY')
-                    : 'N/A'
-                }`,
-              },
-              {
-                key: 'RFQ Accepted On',
-                value: `${
-                  item?.updatedAt
-                    ? formatDate(item.updatedAt, 'MM/DD/YYYY')
-                    : 'N/A'
-                }`,
-              },
-            ],
+            {
+              key: 'Send Quotation by: ',
+              value: `${
+                item?.expiryDate
+                  ? formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm')
+                  : 'N/A'
+              }`,
+            },
+          ]
+        : [
+            {
+              key: 'RFQ Posted By: ',
+              value: `${
+                item.buyerData?.name
+                  ? item.buyerData?.name
+                  : item?.buyerName
+                  ? item?.buyerName
+                  : 'N/A'
+              }`,
+            },
+          ],
+      features: !item?.openRFQ
+        ? [
+            {
+              key: 'Expected Ready for pick up',
+              value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
+            },
+            {
+              key: 'RFQ Posted On',
+              value: `${
+                item?.createdAt
+                  ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
+                  : 'N/A'
+              }`,
+            },
+            {
+              key: 'RFQ Accepted On',
+              value: `${
+                item?.updatedAt
+                  ? formatDate(item.updatedAt, 'D-MMM-YY, HH:mm')
+                  : 'N/A'
+              }`,
+            },
+          ]
+        : [
+            {
+              key: 'RFQ Posted On',
+              value: `${
+                item?.createdAt
+                  ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
+                  : 'N/A'
+              }`,
+            },
+            {
+              key: 'RFQ Accepted On',
+              value: `${
+                item?.updatedAt
+                  ? formatDate(item.updatedAt, 'D-MMM-YY, HH:mm')
+                  : 'N/A'
+              }`,
+            },
+          ],
     }));
 
-    return updatedArray;
-  };
+  // map updated list
 
   // get updated list
-  const getAcceptedList = () => {
-    showSpinner(true);
-    try {
-      if (acceptedRFQListData) {
-        if (acceptedsearchParam === '') {
-          const updatedArray = getUpdatedList(acceptedRFQListData);
-          setNewArray(updatedArray);
-          showSpinner(false);
-        }
-        // if search param exist
-        else {
-          const filtered = acceptedRFQListData?.filter((item: any) => {
-            const searchTerm = acceptedsearchParam.toLowerCase();
-
-            // based on product name
-            const matchesName = item.productName
-              .toLowerCase()
-              .includes(searchTerm);
-
-            // based on seller po id
-            const matchesRFQID = item.sellerPoId
-              ?.toLowerCase()
-              .includes(searchTerm);
-            return matchesName || matchesRFQID;
-          });
-
-          // map updated list
-          const updatedArray = getUpdatedList(filtered);
-
-          setNewArray(updatedArray);
-          showSpinner(false);
-        }
-      }
-    } catch (error) {
-      console.log(error);
-      showSpinner(false);
-    }
-  };
-
   // function to handle plaid payment
   const handlePlaidPayment = async () => {
     toastId = toast.loading('Payment in progress...');
@@ -322,11 +400,14 @@ const AcceptedRfq = (props: any) => {
           userType: 'SELLER',
         },
       });
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED, {
+        success: data?.makeTransfer?.success,
+      });
       if (data?.makeTransfer?.success) {
         toast.success(data?.makeTransfer?.message);
         // refetch accepted list
-        refetchAcceptedList();
-        
+        fetchOngoingRFQs(userId, 1);
       } else {
         toast.error(data?.makeTransfer?.message);
       }
@@ -339,13 +420,14 @@ const AcceptedRfq = (props: any) => {
     }
   };
 
+
   // handle add Order For Tracker
   const handleAddOrderForTracker = async (values: any) => {
     setPaymentInputData({
       ...paymentInputData,
       amount: parseFloat(values?.trackerCost).toFixed(2),
     });
-    
+
     // api call - add tracker details in order
     const { data } = await addOrderForTracker({
       variables: {
@@ -365,50 +447,47 @@ const AcceptedRfq = (props: any) => {
       toast.success(data?.addOrderForTracker?.message);
 
       // call api - to refetch product data
-    if (rfqDetails?.id && rfqDetails?.btn_value) {
-    
-      refetchGetProductData({
-        rfqId: rfqDetails?.id,
+      if (rfqDetails?.id && rfqDetails?.btn_value) {
+        refetchGetProductData({
+          rfqId: rfqDetails?.id,
           status: rfqDetails?.btn_value === 'Open' ? 'OPEN' : 'INVITE',
-      })
-
-    }
+        });
+      }
       // call accepted api again
-      refetchAcceptedList();
+      fetchOngoingRFQs(userId, 1);
 
       // close add modal
       setOpenAddTracker(false);
 
       // on success open continue to pay modal
       setOpenConfirmTracker(true);
-
     }
   };
 
   // function to check if seller has already added data when tracker is false
-  const handleAddIntegrity = () =>{
-    if(rfqDetails){
+  const handleAddIntegrity = () => {
+    if (rfqDetails) {
+      console.log("rfqDetails",rfqDetails)
       // check if seller has added tracker data
-      if(rfqDetails?.trackerData){
+      if (rfqDetails?.trackerData) {
         // open continue to pay modal
-        setOpenConfirmTracker(true)
+        setOpenConfirmTracker(true);
         setPaymentInputData({
           ...paymentInputData,
           amount: parseFloat(rfqDetails?.trackerData?.trackerCost).toFixed(2),
           quoteId: rfqDetails?.quoteId,
-          orderId: rfqDetails?.sellerPoId
+          orderId: rfqDetails?.sellerPoId,
         });
-      }else{
+      } else {
         // open add tracker modal
-        setOpenAddTracker(true)
+        setOpenAddTracker(true);
       }
     }
-  }
+  };
 
   // function to handle place tracker order button
   const handlePlaceTrackOrder = async (item: any) => {
     setRfqDetails(item);
-
     // call api - to get product data
     if (item?.id && item?.btn_value) {
       await getProductData({
@@ -423,11 +502,19 @@ const AcceptedRfq = (props: any) => {
     if (
       item?.trackerData &&
       (item?.trackerData?.isPayed === true ||
-        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated')
+        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated'||
+      item?.trackerData?.trackerOrderStatus === 'Payment_initiated')
     ) {
       setOpenViewDetailsModal(true);
+
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_DETAILS_VIEW);
+
       return;
     }
+
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_CLICKED);
 
     setPaymentInputData({
       ...paymentInputData,
@@ -446,6 +533,77 @@ const AcceptedRfq = (props: any) => {
       setOpenConfirmTracker(true);
     }
   };
+
+  // function to handle DBT
+  const makeDirectTransferApiCall = async ({
+    transactionId,
+    receiptUrl,
+  }: {
+    transactionId: string;
+    receiptUrl: string;
+  }) => {
+    toastId = toast.loading('Payment Initiated');
+    setTranferLoader(true);
+
+    try {
+      const { data } = await createPaymentAction({
+        variables: {
+          input: {
+            accountId: currentSellerID,
+            amount: paymentInputData?.amount,
+            quoteId: paymentInputData?.quoteId,
+            orderId: paymentInputData?.orderId,
+            receipientEmail: paymentInputData?.receipientEmail,
+            receipientId: paymentInputData?.receipientName,
+            receipientName: paymentInputData?.receipientName,
+            receipientType: paymentInputData?.receipientType,
+            image: receiptUrl,
+            referenceId: transactionId,
+            paymentBy: 'TRACKER',
+          },
+        },
+      });
+
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED, {
+        success: data?.createPayment?.success,
+      });
+
+      if (data?.createPayment?.success) {
+        toast.success(data?.createPayment?.message);
+        setDirectOpen(false);
+        // refetch accepted list
+        fetchOngoingRFQs(userId, 1);
+        toast.dismiss(toastId);
+        setTranferLoader(false);
+      } else {
+        toast.error(data?.createPayment?.message);
+        toast.dismiss(toastId);
+        setTranferLoader(false);
+      }
+    } catch (err: any) {
+      console.log(err.message);
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+    }
+  };
+
+  useEffect(() => {
+    if (openPayxPaymentModal) {
+      // initialize socket listeners
+      const cleanup = initializeSocketListeners(
+        socket,
+        rfqDetails?.id,
+        productInfo?.trackerData?.trackerCost,
+        moment(rfqDetails?.features?.[1]?.value)
+          .local()
+          .format('YYYY-MM-DD')
+          .toString()
+      );
+      // cleanup listeners on unmount or socket change
+      return cleanup;
+    }
+  }, [socket, openPayxPaymentModal]);
 
   // set productInfo & update amount in payment input data
   useEffect(() => {
@@ -466,34 +624,31 @@ const AcceptedRfq = (props: any) => {
   }, [selectedBank]);
 
   // update array of list on change of filter or search
-  useEffect(() => {
-    if (acceptedRFQListData) {
-      const timer = setTimeout(() => {
-        getAcceptedList();
-      }, 250);
-      return () => clearTimeout(timer);
-    }
-  }, [acceptedsearchParam, Acceptedfilter, acceptedRFQListData]);
 
+  useEffect(() => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_RFQ_ACCEPTED_TAB_VIEW);
+  }, []);
+  const handlePageChange = (page: number) => {
+    if (page !== currentPage && userId) {
+      fetchOngoingRFQs(userId, page);
+    }
+  };
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        <Spinner show={spinner || loading}>
-          {newArray?.length > 0 ? (
+        <Spinner show={isLoading}>
+          {rfqList.length > 0 ? (
             <>
-              {newArray?.map((item: any, index: number) => (
+              {rfqList?.map((item: any, index: number) => (
                 <RFQCard
                   data={item}
                   type="accepted-rfq"
                   key={item}
-                  status="seller-ongoing-rfq"
                   index={index}
                   handlePlaceTrackOrder={() => handlePlaceTrackOrder(item)}
-                  onSendQuote={
-                    () =>
-                      (window.location.href = `/app/accepted-rfq-view-quote/${item.id}`)
-                    // GTI
-                    // routerr.push(`/app/accepted-rfq-view-quote/${item.id}`)
+                  onSendQuote={() =>
+                    (window.location.href = `/app/accepted-rfq-view-quote/${item.id}?type=${item?.btn_value}`)
                   }
                   onSendMessage={() => {
                     if (item?.buyerId) {
@@ -512,12 +667,17 @@ const AcceptedRfq = (props: any) => {
                   }}
                 />
               ))}
+              <CustomPaginatedItems
+                currentPage={currentPage}
+                totalPages={totalPages}
+                handlePageChange={handlePageChange}
+              />
             </>
           ) : (
             <div className="text-center py-3">
               <h3 className="m-0 text-muted py-4">
                 <i className="fa fa-warning me-2" />
-                No List Found
+                No Result Found
               </h3>
             </div>
           )}
@@ -537,6 +697,7 @@ const AcceptedRfq = (props: any) => {
             onClose={() => setOpenAddTracker(false)}
             setOpenTracker={setOpenConfirmTracker}
             productInfo={productInfo}
+            rfqDetailsID={rfqDetails?.sellerPoId}
             handleAddOrderForTracker={handleAddOrderForTracker}
           />
         )}
@@ -548,7 +709,7 @@ const AcceptedRfq = (props: any) => {
             setOpenTracker={setOpenConfirmTracker}
             productInfo={productInfo}
             rfqDetails={rfqDetails}
-            handleConfirmPay={() => setOpenBankListModal(true)}
+            handleConfirmPay={() => setOpenPaymentOptionModal(true)}
           />
         )}
 
@@ -586,6 +747,57 @@ const AcceptedRfq = (props: any) => {
           />
         )}
 
+        {/* payx payment modal */}
+        {openPayxPaymentModal && (
+          <PaymentModal onClose={() => setOpenPayxPaymentModal(false)} />
+        )}
+
+        {/* choose payment option - payx / plaid */}
+        {openPaymentOptionModal && (
+          <PaymentOptionModal
+            // title="Payment Options"
+            // subtitle="Choose Your Payment Options"
+            // btnName1="Plaid"
+            // btnName2="PayX"
+            // btnName3="Cancel"
+            // btnName4="Direct Transfer"
+            ordertype="rfq"
+            orderAmount={paymentInputData?.amount}
+            TrackerNumber={rfqDetails?.trackerData?.trackerRequired}
+            integrityTracker={true}
+            onClose={() => {
+              setOpenPaymentOptionModal(false);
+            }}
+            successHandler={() => {
+              setOpenBankListModal(true);
+              setOpenPaymentOptionModal(false);
+            }}
+            PayxSuccessHandler={() => {
+              if (payxRefreshToken) {
+                setOpenPaymentOptionModal(false);
+                setOpenPayxPaymentModal(true);
+              } else {
+                toast.error('Please link your PayX account');
+              }
+            }}
+            DirectBankSuccessHandler={() => {
+              setOpenPaymentOptionModal(false);
+              setDirectOpen(true);
+              setAcceptOpen(false);
+            }}
+          />
+        )}
+
+        {DirectOpen && (
+          <DirectBankModal
+            onClose={() => {
+              setDirectOpen(false);
+              setOpenPaymentOptionModal(false);
+            }}
+            SellerDetail={SellerDetail?.getSellerDetailsById?.data}
+            onSubmit={makeDirectTransferApiCall}
+          />
+        )}
       </div>
     </div>
   );

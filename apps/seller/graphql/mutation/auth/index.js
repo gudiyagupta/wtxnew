@@ -50,6 +50,7 @@ export const VERIFY_OTP = gql`
       userId
       isEmailVerified
       email
+      userName
     }
   }
 `;
@@ -64,6 +65,7 @@ export const LOGIN_USER = gql`
       message
       onboardedStatus
       userId
+      userName
       isEmailVerified
       email
     }
@@ -144,6 +146,23 @@ export const GENERATE_AUTHTOKEN_ACTION = gql`
       userName
       businessName
       userType
+    }
+  }
+`;
+
+// api to search entity address based on entity name
+export const FIND_USDA_ACTION = gql`
+  query FindUSDA($input: findUSDAInput!) {
+    findUSDA(input: $input) {
+      success
+      message
+      data {
+        name
+        address
+        city
+        stateCode
+        zipCode
+      }
     }
   }
 `;

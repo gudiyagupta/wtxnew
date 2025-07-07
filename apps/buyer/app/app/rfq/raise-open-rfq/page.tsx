@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
@@ -10,7 +10,7 @@ import ReactDatePicker from 'react-datepicker';
 
 // Static imports
 import ToolTip from '../../../../components/tooltip/variant';
-import { RAISE_OPEN_RFQ } from '../../../../graphql/queries';
+import { GET_PROFILE_INFO, RAISE_OPEN_RFQ } from '../../../../graphql/queries';
 import SucessModal from '../../../../components/modal/success-modal';
 import datepickerImage from '../../../../assets/datepicker.png';
 
@@ -18,83 +18,114 @@ import datepickerImage from '../../../../assets/datepicker.png';
 import 'react-datepicker/dist/react-datepicker.css';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
+import { getKycStatus } from 'apps/buyer/utils/functions';
+import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_RFQSELLER_RAISEDRFQ } from 'apps/buyer/constants/mix_panel_constant';
 
 const ViewRaisedDetails = () => {
   const router = useRouter();
+  const [buyerId, setBuyerId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [files, setFiles] = useState<any>([]);
   const [open, setOpen] = useState(false);
   const [openTracker, setOpenTracker] = useState(false);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
+  const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [createOpenRFQ] = useMutation(RAISE_OPEN_RFQ);
   const [loading, setLoading] = useState(false);
-  const [profileAddress,setrofileAddress]=useState<any>()
-  
-  const getProfile = () => {
-    const profile = window.localStorage.getItem('profile');
-    if (profile) {
-      const parsedData = JSON.parse(profile);
-      setrofileAddress(parsedData?.address);
-    }
-  };
-  useEffect(() => {
-    getProfile();
-    // requestPermission()
-  }, []);
-  console.log("profileAddress",profileAddress)
-  const handleUploadDocx = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    values: any,
-    setFieldValue: any
-  ) => {
-    if (e.target.files && e.target.files[0]) {
-      if (e.target.files[0].size > 10485760) {
-        toast.error('The file is too large.');
-        return;
-      }
-      console.log('e.target.files', e.target.files[0]);
-      if (e.target.files[0].type === 'video/mp4') {
-        toast.error('File type not supported');
-        return;
-      }
-      const toastId = toast.loading('Uploading...');
-      try {
-        setIsLoading(true);
-        const file = e.target.files[0];
-        const result: any = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
-          }`,
-          file,
-          { contentType: file.type }
-        );
-        const url = await Storage.get(result.key, { level: 'public' });
-        const ImageUrl = url.split('?')[0];
+  const [profileAddress, setrofileAddress] = useState<any>();
 
-        const newState = structuredClone(values?.attachments);
-        const temp: any = {};
-        temp.id = result.key;
-        temp.name = result.key;
-        temp.type = file?.type.substring(0, file?.type.indexOf('/'));
-        temp.url = ImageUrl;
-        newState?.push(temp);
-        toast.success('Uploaded');
-        setFiles(newState);
-        setFieldValue('attachments', newState);
-        setIsLoading(false);
-      } catch (error) {
-        setIsLoading(false);
-        toast.error('Failed to upload ! Try again .');
-      } finally {
-        toast.dismiss(toastId);
-      }
-    }
+  const getBuyerID = () => {
+    const userID = window.localStorage.getItem('userId') || '';
+    setBuyerId(userID);
   };
+  const { data: profileData } = useQuery(GET_PROFILE_INFO, {
+    variables: {
+      getBuyerId: buyerId,
+    },
+  });
+  const buyerData = profileData?.getBuyer?.data;
+  useEffect(() => {
+    getBuyerID();
+  }, []);
+
+  const handleUploadDocx = async (
+  e: React.ChangeEvent<HTMLInputElement>,
+  values: any,
+  setFieldValue: any
+) => {
+  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
+  const maxFileSize = 10 * 1024 * 1024; // 10MB
+  const maxFiles = 6;
+
+  if (e.target.files && e.target.files[0]) {
+    const file = e.target.files[0];
+
+    if (file.size === 0) {
+      toast.error('The selected file is empty. Please upload a valid file.');
+      return;
+    }
+
+    if (file.size > maxFileSize) {
+      toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
+      return;
+    }
+
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
+      return;
+    }
+
+    if (values.attachments.length >= maxFiles) {
+      toast.error('You can upload a maximum of 6 files.');
+      return;
+    }
+
+    const toastId = toast.loading('Uploading...');
+    try {
+      setIsLoading(true);
+      const fileExt = file.name.split('.').pop();
+      const result: any = await Storage.put(
+        `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExt}`,
+        file,
+        { contentType: file.type }
+      );
+
+      const url = await Storage.get(result.key, { level: 'public' });
+      const cleanUrl = url.split('?')[0];
+
+      const newAttachments = structuredClone(values?.attachments || []);
+      const newFile: any = {
+        id: result.key,
+        name: result.key,
+        type: file.type.split('/')[0],
+        url: cleanUrl,
+      };
+
+      newAttachments.push(newFile);
+      setFiles(newAttachments);
+      setFieldValue('attachments', newAttachments);
+      toast.success('Uploaded');
+    } catch (error) {
+      toast.error('File upload failed. Please check your file format and size, then try again.');
+    } finally {
+      setIsLoading(false);
+      toast.dismiss(toastId);
+    }
+  }
+};
+
+  // Showing the status of kyc/kyb to user
+  useEffect(() => {
+    if (buyerData && getKycStatus(buyerData.kyc)) {
+      setShowAddressPopup(true);
+    }
+  }, [buyerData]);
   const handleRaiseRequest = async (values: any) => {
     try {
-      if(profileAddress===undefined|| profileAddress===null){
+      if (getKycStatus(buyerData?.kyc)) {
         setShowAddressPopup(true);
-        // toast.error('Please add business address in your profile to proceed!');
         return;
       }
       setLoading(true);
@@ -111,10 +142,14 @@ const ViewRaisedDetails = () => {
           },
         },
       });
-      if (!data?.createOpenRFQ?.success)
-        toast.error(data?.createOpenRFQ?.message);
-      else {
-        toast.success('Open RFQ Raise Successfully!');
+      trackMixpanelEvent(BUYER_RFQSELLER_RAISEDRFQ, {
+        status: data?.createOpenRFQ?.success,
+      });
+      if (!data?.createOpenRFQ?.success) {
+       
+          toast.error(data?.createOpenRFQ?.message);
+      } else {
+        toast.success('Open RFQ Raised Successfully!');
         setOpen(true);
       }
       setLoading(false);
@@ -146,7 +181,7 @@ const ViewRaisedDetails = () => {
             productName: '',
             quantity: '',
             attachments: [],
-            unit: 'tons',
+            unit: '',
             expiryDate: '',
           }}
           enableReinitialize
@@ -180,6 +215,7 @@ const ViewRaisedDetails = () => {
                         <input
                           type="text"
                           id="productName"
+                          placeholder="Enter Product Name"
                           className="form-control custom-input"
                           name="productName"
                           onChange={handleChange}
@@ -199,7 +235,7 @@ const ViewRaisedDetails = () => {
                             id="quantity"
                             className="form-control custom-input w-50 me-2"
                             name="quantity"
-                            placeholder="Please Enter"
+                            placeholder="Enter Source Quantity"
                             type="number"
                             value={values.quantity}
                             min="1"
@@ -228,13 +264,17 @@ const ViewRaisedDetails = () => {
                               className="form-control"
                               name="unit"
                               onChange={handleChange}
-                              value={values.unit}
+                              value={values.unit || ''}
                               required
                             >
+                              <option value="" disabled>
+                                Select Type
+                              </option>
                               <option value="tons">tons</option>
                               <option value="kilograms">kilograms</option>
                               <option value="meters">meters</option>
                               <option value="units">units</option>
+                              <option value="liters">litres</option>
                             </select>
                           </div>
                         </div>
@@ -358,8 +398,7 @@ const ViewRaisedDetails = () => {
                       Attachments
                     </label>
                     <p className="text-danger font-size-14">
-                      Max File Size: 10MB, Types Supported: jpg, jpeg, png, pdf,
-                      docx, doc
+                      Max file size: 10 MB. Types supported: .jpg, .jpeg, .png, .pdf, .mp4. Maximum of 6 files can be uploaded.
                     </p>
                     <label
                       htmlFor={'idx_reg'}
@@ -367,13 +406,14 @@ const ViewRaisedDetails = () => {
                       className="bg-white d-block w-100"
                     ></label>
                     <div>
-                      <div className="d-flex flex-column gap-2 cursor-pointer flex-wrap">
+                      <div className="d-flex flex-column gap-2 flex-wrap">
                         <input
+                          className="cursor-pointer"
                           id={'idx_reg'}
                           type="file"
                           disabled={isLoading}
                           style={{ display: 'none' }}
-                          accept=".png, .jpeg,.pdf, .jpg, .docx, .doc "
+                          accept=".png, .jpeg,.pdf, .jpg, mp4"
                           onChange={(e) =>
                             handleUploadDocx(e, values, setFieldValue)
                           }
@@ -395,16 +435,14 @@ const ViewRaisedDetails = () => {
                               <i className="fs-5 bi bi-upload" />{' '}
                             </strong>
                           </label>
-                          <label
-                            htmlFor={'idx_reg'}
-                            style={{ cursor: 'pointer' }}
-                            className="bg-white d-block"
-                          >
+                          <label className="bg-white d-block">
                             <p className="upload-text ms-2">Upload</p>
                           </label>
                         </>
+                      </div>
+                      <div className='d-flex flex-wrap gap-8 '>
                         {values?.attachments?.map((media: any, i: any) => (
-                          <div key={i} className="mb-6">
+                          <div key={i} className="mb-6 d-">
                             {media?.type === 'image' ? (
                               <div className="position-relative ">
                                 <a href={media?.url} target="_blank">
@@ -421,7 +459,7 @@ const ViewRaisedDetails = () => {
                                   />
                                 </a>
                                 <i
-                                  className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
+                                  className="bi bi-x-circle-fill px-1 bg-white rounded-circle position-absolute top-0 cursor-pointer"
                                   onClick={() => {
                                     const updatedMedias =
                                       values?.attachments?.filter(
@@ -433,11 +471,41 @@ const ViewRaisedDetails = () => {
                                   }}
                                 ></i>
                               </div>
-                            ) : (
+                            ) : media?.name?.toLowerCase().includes('doc') ||
+                              media?.name?.toLowerCase().includes('docx') ? (
                               <div className="position-relative ">
                                 <a href={media?.url} target="_blank">
                                   <img
                                     alt="docx"
+                                    src={
+                                      'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
+                                    }
+                                    height={100}
+                                    width={100}
+                                    style={{
+                                      cursor: 'pointer',
+                                      objectFit: 'contain',
+                                      borderRadius: 7,
+                                    }}
+                                  />
+                                </a>
+                                <i
+                                  className="bi bi-x-circle-fill p-1 position-absolute top-0 cursor-pointer"
+                                  onClick={() => {
+                                    const updatedMedias =
+                                      values?.attachments?.filter(
+                                        (item: any, ind: any) => ind !== i
+                                      );
+                                    setFiles(updatedMedias);
+                                    setFieldValue('attachments', updatedMedias);
+                                  }}
+                                ></i>
+                              </div>
+                            ) : (
+                              <div className="position-relative ">
+                                <a href={media?.url} target="_blank">
+                                  <img
+                                    alt="pdf"
                                     src={
                                       'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
                                     }
@@ -451,7 +519,7 @@ const ViewRaisedDetails = () => {
                                   />
                                 </a>
                                 <i
-                                  className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                  className="bi bi-x-circle-fill p-1 position-absolute top-0 cursor-pointer"
                                   onClick={() => {
                                     const updatedMedias =
                                       values?.attachments?.filter(
@@ -477,6 +545,7 @@ const ViewRaisedDetails = () => {
                   <div className="mb-3 add-vehicle">
                     <label className="form-label" htmlFor="email">
                       <span className="form-small-label">RFQ Expiry Date</span>
+                      <span className="form-label-required">*</span>
                     </label>
                     <div className="w-50">
                       <label className="w-100">
@@ -488,6 +557,22 @@ const ViewRaisedDetails = () => {
                           timeIntervals={15}
                           minDate={new Date()}
                           autoComplete="off"
+                          filterTime={(time) => {
+                            const now = new Date();
+                            const selectedDate = new Date(time);
+
+                            const isToday =
+                              selectedDate.toDateString() ===
+                              now.toDateString();
+
+                            // If today, allow only future times
+                            if (isToday) {
+                              return selectedDate.getTime() > now.getTime();
+                            }
+
+                            // If not today, allow all times
+                            return true;
+                          }}
                           // minDate=}
                           name="expiryDate"
                           dateFormat="dd/MM/YYYY HH:mm:ss"
@@ -503,8 +588,26 @@ const ViewRaisedDetails = () => {
                               ? new Date(values.expiryDate)
                               : null
                           } // Set selected prop to value in Formik's state
-                          onChange={(e) => {
-                            setFieldValue('expiryDate', e); // Update Formik's state with selected date
+                          onChange={(date: any) => {
+                            const now = new Date();
+
+                            const selected = new Date(date);
+
+                            // If selected date is today and time is in the past, adjust to now
+                            const isToday =
+                              date.toDateString() === now.toDateString();
+                            if (
+                              isToday &&
+                              selected.getTime() <= now.getTime()
+                            ) {
+                              date = new Date(now.getTime()); // Or add 5 mins if needed
+                            } else if (!isToday) {
+                              // Optional: Reset time to 00:00:00 for future dates
+                              selected.setHours(0, 0, 0, 0);
+                              date = selected;
+                            }
+
+                            setFieldValue('expiryDate', date);
                           }}
                         />
                       </label>
@@ -534,12 +637,19 @@ const ViewRaisedDetails = () => {
                 </div>
               </form>
               {openTracker && (
-                <IntegrityTracker onClose={() => setOpenTracker(false)} 
-                setFieldValue={setFieldValue} setOpenTracker={setOpenTracker} />
+                <IntegrityTracker
+                  onClose={() => setOpenTracker(false)}
+                  setFieldValue={setFieldValue}
+                  setOpenTracker={setOpenTracker}
+                />
               )}
-               {showAddressPopUp && (
-                <AddressModal onClose={() => setShowAddressPopup(false)} />
+              {showAddressPopUp && (
+                <AddressModal
+                  onClose={() => setShowAddressPopup(false)}
+                  buyerData={buyerData}
+                />
               )}
+              
             </>
           )}
         </Formik>

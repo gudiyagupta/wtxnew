@@ -7,7 +7,6 @@ const baseURL = process?.env?.NEXT_PUBLIC_SOCKET_URL;
 let socket: Socket | undefined = undefined;
 const initiatesocket = (callback: any) => {
   const token = localStorage.getItem('accessToken');
-  console.log('tokendata', token);
   socket = io(`${baseURL}/`, {
     // path: "/connect-socket",
     // token: token,

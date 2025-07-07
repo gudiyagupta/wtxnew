@@ -1,7 +1,12 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { GoogleMap, useLoadScript, Marker, Polyline } from '@react-google-maps/api';
+import {
+  GoogleMap,
+  useLoadScript,
+  Marker,
+  Polyline,
+} from '@react-google-maps/api';
 // import React from "react";
 import Chart from 'chart.js/auto';
 import { Line } from 'react-chartjs-2';
@@ -20,6 +25,7 @@ import infoIcon from '../../../assets/info-temp-icon.png';
 import { socket } from 'apps/ppd/utils/socket';
 import { useSocketHook } from 'apps/ppd/utils/useSocketHook';
 import { selectColor } from 'apps/ppd/utils';
+import TrackerNotAssinged from 'apps/ppd/components/IntegrityTracker/trackerNotFound';
 
 interface TemperatureData {
   temp: string; // Assuming temperature is in string format like '35.09 °C'
@@ -56,7 +62,6 @@ const TrackOrder = () => {
   const [longitude, setlongitude] = useState(0);
   const [MaxTemp, setMaxTemp] = useState('');
   const [MinTemp, setMinTemp] = useState('');
-  const NUMBER_OF_STEPS = 7;
   const [isloading, setisloading] = useState<boolean>(false);
   Chart.register(CategoryScale);
   const token = window.localStorage.getItem('accessToken');
@@ -177,7 +182,7 @@ const TrackOrder = () => {
     setloading(true);
     try {
       const response = await fetch(
-        `${process?.env?.NEXT_PUBLIC_SOCKET_URL}/getTracker/${trackDataId}`,
+        `${process?.env?.NEXT_PUBLIC_SOCKET_URL}/getTracker/${trackDataId}/${id}`,
         {
           method: 'GET',
           headers: {
@@ -457,7 +462,6 @@ const TrackOrder = () => {
             <div className="custom-stepper">
               <Stepper
                 currentStep={TrackOrderDetail?.changeLog?.length - 1}
-                numberOfSteps={NUMBER_OF_STEPS}
                 Detail={TrackOrderDetail || []}
                 data={TrackOrderDetail?.changeLog || []}
               />
@@ -465,58 +469,56 @@ const TrackOrder = () => {
           </div>
 
           <div className="graph-map-card">
-
             <div className="row">
               <div className="col-5">
                 <div className="ps-3 mt-4 mb-4">
-                  {
-                    TrackOrderDetail?.transXOrderType!=="Transx_Delivery" &&
-                  
-                  <div className="row">
-                    <div className="col-6">
-                      <Select
-                        value={trackerId}
-                        onChange={handleTrackerChange}
-                        theme={selectColor}
-                        styles={{
-                          control: (base) => ({
-                            ...base,
-                            width: '185px',
-                          }),
-                        }}
-                        placeholder="Tracker(Summary)"
-                        options={[
-                          { label: 'All Summary', value: 'AllSummary' },
+                  {TrackOrderDetail?.transXOrderType !== 'Transx_Delivery' &&
+                    TrackOrderDetail?.integrityTracker && (
+                      <div className="row">
+                        <div className="col-6">
+                          <Select
+                            value={trackerId}
+                            onChange={handleTrackerChange}
+                            theme={selectColor}
+                            styles={{
+                              control: (base) => ({
+                                ...base,
+                                width: '185px',
+                              }),
+                            }}
+                            placeholder="Tracker(Summary)"
+                            options={[
+                              { label: 'All Summary', value: 'AllSummary' },
 
-                          ...(trackerList?.length > 0
-                            ? trackerList.map((item: any) => ({
-                                label: (
-                                  <div className="d-flex gap-3">
-                                    <div>{item.name}</div>{' '}
-                                    <div
-                                      className={item?.name && className}
-                                    ></div>{' '}
-                                  </div>
-                                ),
-                                value: item.trackerId,
-                              }))
-                            : []),
-                        ]}
-                      />
-                    </div>
-                    <div className="col-1">
-                      <div className={className}></div>
-                    </div>
-                    <div className="col-5">
-                      <div className="purchase-title">
-                        Last data transmitted on{' '}
-                        {LastTransmittedData && LastTransmittedData}
-                        {LastBatteryData?.battery &&
-                          ` with ${LastBatteryData?.battery} % Battery`}
+                              ...(trackerList?.length > 0
+                                ? trackerList.map((item: any) => ({
+                                    label: (
+                                      <div className="d-flex gap-3">
+                                        <div>{item.name}</div>{' '}
+                                        <div
+                                          className={item?.name && className}
+                                        ></div>{' '}
+                                      </div>
+                                    ),
+                                    value: item.trackerId,
+                                  }))
+                                : []),
+                            ]}
+                          />
+                        </div>
+                        <div className="col-1">
+                          <div className={className}></div>
+                        </div>
+                        <div className="col-5">
+                          <div className="purchase-title">
+                            Last data transmitted on{' '}
+                            {LastTransmittedData && LastTransmittedData}
+                            {LastBatteryData?.battery &&
+                              ` with ${LastBatteryData?.battery} % Battery`}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-}
+                    )}
 
                   <h3 className="purchase-title f-16 mt-1">
                     Real Time Location
@@ -552,27 +554,33 @@ const TrackOrder = () => {
                             }}
                           />
                         ))}
-                           {TrackOrderDetail?.liveLocation?.length > 1 && (
+                    {TrackOrderDetail?.liveLocation?.length > 1 && (
                       <Polyline
-                        path={TrackOrderDetail?.liveLocation?.map((loc: any) => ({
-                          lat: +loc.lat,
-                          lng: +loc.lan
-                        }))}
+                        path={TrackOrderDetail?.liveLocation?.map(
+                          (loc: any) => ({
+                            lat: +loc.lat,
+                            lng: +loc.lan,
+                          })
+                        )}
                         options={{
                           strokeColor: '#87CEEB', // Sky blue (asmani) color
                           strokeOpacity: 1.0, // Fully opaque
-                          strokeWeight: 6 // Thickness of the line
+                          strokeWeight: 6, // Thickness of the line
                         }}
                       />
                     )}
                   </GoogleMap>
                 </div>
               </div>
-              {
-                TrackOrderDetail?.transXOrderType!=="Transx_Delivery"&&
-              
+
               <div className="col-7">
+                {
+
+                }
                 <div className="d-flex justify-content-between">
+                  {
+                    TrackOrderDetail?.integrityTracker &&
+                    <>
                   <div className="ps-3 mt-4 mb-4">
                     <h3 className="purchase-title f-16 ">
                       {' '}
@@ -585,8 +593,11 @@ const TrackOrder = () => {
                       style={{ marginTop: '-8px' }}
                     ></div>
                   </div>
+                    </>
+                  }
                 </div>
-                {TrackOrderDetail?.integrityTracker ? (
+                {TrackOrderDetail?.integrityTracker &&
+                TrackOrderDetail?.transXOrderType !== 'Transx_Delivery' ? (
                   <>
                     <div
                       style={{
@@ -614,15 +625,10 @@ const TrackOrder = () => {
                   </>
                 ) : (
                   <>
-                    <div className="blurred-background mt-9">
-                      <p>
-                        Integrity tracker is not associated with this order.
-                      </p>
-                    </div>
+                    <TrackerNotAssinged />
                   </>
                 )}
               </div>
-}
             </div>
           </div>
           {TrackOrderDetail?.integrityTracker && (
@@ -689,7 +695,7 @@ const TrackOrder = () => {
                       ) : (
                         <tr>
                           <td colSpan={3} className="text-center">
-                            No records found
+                            No Result Found
                           </td>
                         </tr>
                       )}

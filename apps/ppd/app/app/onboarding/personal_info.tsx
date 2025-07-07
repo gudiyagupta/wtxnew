@@ -9,6 +9,24 @@ const PersonalInfo = (props: any) => {
   // Id document Upload
   const handleChangeProfile = async (e: any) => {
     if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+
+      if (file.size === 0) {
+        toast.error('File size must be greater than 0MB.');
+        return;
+      }
+
+      // Check if the total number of attachments exceeds the limit (6)
+      if (values.id_document.length >= 6) {
+        toast.error('You can only upload up to 6 attachments.');
+        return;
+      }
+
+      // Check if the file size exceeds 10MB (10 * 1024 * 1024 bytes)
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error('File size should not exceed 10MB.');
+        return;
+      }
       const toastId = toast.loading('Uploading...');
       try {
         e.preventDefault();
@@ -188,11 +206,7 @@ const PersonalInfo = (props: any) => {
                 <i className="fs-5 pe-1 bi bi-upload" />{' '}
               </strong>
             </label>
-            <label
-              htmlFor="profile1"
-              style={{ cursor: 'pointer' }}
-              className="bg-white d-block w-100"
-            >
+            <label htmlFor="profile1" className="bg-white d-block w-0">
               <p className="upload-text">Upload</p>
             </label>
             <div className="d-flex gap-2">
@@ -213,7 +227,7 @@ const PersonalInfo = (props: any) => {
                       />
                     </a>
                     <i
-                      className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                      className="bi bi-x-circle-fill p-1 position-absolute top-0 cursor-pointer"
                       key={ind}
                       onClick={() =>
                         handleRemoveImage(img, 'applicant_id_document')
@@ -267,15 +281,15 @@ const PersonalInfo = (props: any) => {
               >
                 <option value="">Select</option>
                 <option value="">Select</option>
-            <option value="CEO">CEO/Owner</option>
-            <option value="CTO">CTO</option>
-            <option value="Co-Founder">Co-Founder</option>
-            <option value="Director">Director</option>
-            <option value="Manager">Manager</option>
-            <option value="Team Lead">Team Lead</option>
-            <option value="Supervisor">Supervisor</option>
-            <option value="Employee">Employee</option>
-            <option value="Other">Other</option>
+                <option value="CEO">CEO/Owner</option>
+                <option value="CTO">CTO</option>
+                <option value="Co-Founder">Co-Founder</option>
+                <option value="Director">Director</option>
+                <option value="Manager">Manager</option>
+                <option value="Team Lead">Team Lead</option>
+                <option value="Supervisor">Supervisor</option>
+                <option value="Employee">Employee</option>
+                <option value="Other">Other</option>
               </select>
             </div>
             {errors.applicant_position &&
@@ -410,14 +424,10 @@ const PersonalInfo = (props: any) => {
             <i className="fs-5 pe-1 bi bi-upload" />{' '}
           </strong>
         </label>
-        <label
-          htmlFor="profile1"
-          style={{ cursor: 'pointer' }}
-          className="bg-white d-block w-100"
-        >
+        <label htmlFor="profile1" className="bg-white d-block w-0">
           <p className="upload-text">Upload</p>
         </label>
-        <div className="d-flex gap-2">
+        <div className="d-flex gap-2 flex-wrap">
           {values?.id_document?.map((img: any, ind: any) => (
             <div key={img} className="mx-2 position-relative mb-3">
               <div className="d-flex gap-2">

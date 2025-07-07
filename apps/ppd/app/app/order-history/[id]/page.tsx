@@ -29,6 +29,18 @@ import {
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
 import OrderDetailModal from '../OrderDetailModal';
 import viewIcon from '../../../../assets/eyeIcon.png';
+import { FEDEX_URL } from 'apps/ppd/utils/constants';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import {
+  PPD_ORDER_HISTORY_ORDER_CHANGE_STATUS,
+  PPD_ORDER_HISTORY_PPD_PURCHASE_ORDER,
+  PPD_ORDER_HISTORY_PRIMARY_ORDER_GENERATE_QR,
+  PPD_ORDER_HISTORY_PRIMARY_ORDER_SCAN_QR,
+  PPD_ORDER_HISTORY_VIEW_LABEL,
+  PPD_ORDER_HISTORY_VIEW_NFTCARD_DETAIL,
+  PPD_ORDER_HISTORY_VIEW_TRACKORDER_DETAIL,
+} from 'apps/ppd/constants/mix_panel_constant';
+import { formattedAddress } from 'apps/ppd/utils/functions';
 
 const ASSIGN_DRIVER_STATUS = [
   'READY_FOR_PICKUP_SELLER',
@@ -43,6 +55,7 @@ const page = (props: any) => {
   const searchParams = useSearchParams();
   const PPD_PO_ID = searchParams.get('ppd-poID');
   const [isloading, setIsloading] = useState<boolean>(false);
+  const [openModal, SetOpenModel] = useState<any>(null);
   const [openQRModal, setOpenQRModal] = useState<boolean>(false);
   const [showNft, setShowNft] = useState<boolean>(false);
   const [generateData, setGenerateData] = useState<any>();
@@ -67,49 +80,13 @@ const page = (props: any) => {
 
   const router = useRouter();
   const { id } = useParams();
-
+  //  Fetching order history detail
   const { data, loading, refetch } = useQuery(VIEW_ORDER_HISTORY, {
     variables: {
       viewOrderHistoryId: id,
     },
     errorPolicy: 'all',
   });
-  // const [GenerateLabel, { data: labelData, error }] =
-  // useLazyQuery(GENERATE_LABEL);
-
-  // const {
-  //   data: vehicleData,
-  //   loading: vehicleLoading,
-  //   error: vehicleError,
-  //   refetch: vehicleRefetch,
-  // } = useQuery(GET_BUYER_VEHICLE_LIST, {
-  //   variables: {
-  //     filter: {
-  //       vehicleStatus: 'FREE',
-  //     },
-  //   },
-  //   errorPolicy: 'all',
-  // });
-
-  // OPEN : GET ALL DRIVER API
-
-  // const [
-  //   getDriverList,
-  //   {
-  //     data: openDriverData,
-  //     loading: openDriverLoading,
-  //     error: openDriverError,
-  //   },
-  // ] = useLazyQuery(GET_DRIVER_LIST, {
-  //   variables: {
-  //     filter: {
-  //       vehicleType: assignedVehicleType === '' ? null : [assignedVehicleType],
-  //       vehicleStatus: ['FREE'],
-  //       driverStatus: 'Active',
-  //     },
-  //   },
-  //   errorPolicy: 'all',
-  // });
 
   const [
     assignVehicleForOrder,
@@ -130,7 +107,7 @@ const page = (props: any) => {
       }
     },
   });
-
+  // Cancel order Api
   const [cancelOrder] = useMutation(CANCEL_ORDER, {
     errorPolicy: 'all',
     onCompleted: () => {
@@ -138,6 +115,7 @@ const page = (props: any) => {
       window.location.href = '/app/order-history';
     },
   });
+  // Generate label api
   const handleGenerateLabel = () => {
     GenerateLabel({
       variables: {
@@ -184,7 +162,7 @@ const page = (props: any) => {
     setAssignedDriverName(name);
     setAssignedDriverNumber(no);
   };
-
+  // Assign vehicles Order Api
   const handleSubmit = () => {
     assignVehicleForOrder({
       variables: {
@@ -207,17 +185,20 @@ const page = (props: any) => {
       },
     });
   };
-
+  // Generate QR code API
   const generateQrCodeHandler = async (SubPoId: any) => {
     setIsloading(true);
     try {
+      trackMixpanelEvent(PPD_ORDER_HISTORY_PRIMARY_ORDER_GENERATE_QR, {
+        poId: SubPoId,
+      });
       const { data } = await generateQRDataPPD({
         variables: {
           poId: SubPoId,
         },
       });
       if (data?.generateQRDataPPD?.success) {
-        toast.success(data?.generateQRDataPPD?.message);
+        toast.success('QR data generated successfully');
         setGenerateData(data?.generateQRDataPPD?.data);
         setShowQr(true);
       } else {
@@ -246,49 +227,54 @@ const page = (props: any) => {
   };
 
   const handleChangeStatus = () => {
+    trackMixpanelEvent(PPD_ORDER_HISTORY_ORDER_CHANGE_STATUS, {
+      poId: apiData?.id,
+    });
     chnageOrderStatus({ variables: { poId: apiData?.id } });
   };
-  // useEffect(() => {
-  //   if (vehicleData?.getAllVehiclesList?.data && assignedVehicleType) {
-  //     let filtered = [];
-  //     for (let i = 0; i < vehicleData?.getAllVehiclesList?.data?.length; i++) {
-  //       if (
-  //         vehicleData?.getAllVehiclesList?.data[i]?.vehicleType ===
-  //         assignedVehicleType
-  //       ) {
-  //         filtered = [...filtered, vehicleData?.getAllVehiclesList?.data[i]];
-  //       }
-  //     }
-  //     setFilteredVehicle(filtered);
-  //   }
-  // }, [assignedVehicleType]);
-
-  // useEffect(() => {
-  //   if (
-  //     (apiData?.orderStatus === 'DELIVERED' ||
-  //       apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
-  //       apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER'  ||
-  //       apiData?.orderStatus === 'PROCESSING') &&
-  //       apiData?.deliveryAddress[0]?.assignedDriverId
-  //   ) {
-  //     setAssignedVehicleType(apiData?.deliveryAddress[0]?.assignedVehicleType);
-  //     setAssignedVehickeId(apiData?.deliveryAddress[0]?.assignedVehicleId);
-  //     setAssignedVehicleNumber(apiData?.deliveryAddress[0]?.assignedVehicleNumber);
-  //     setAssignedDriverId(apiData?.deliveryAddress[0]?.assignedDriverId);
-  //     setAssignedDriverName(apiData?.deliveryAddress[0]?.assignedDriverName);
-  //     setAssignedDriverNumber(apiData?.deliveryAddress[0]?.assignedDriverPhone);
-  //   }
-  // }, [apiData]);
   const handleUpdate = () => {
     setshowNftReceivedCard(false);
     refetch();
     vehicleRefetch();
   };
-  // useEffect(() => {
-  //   if (openDriverData !== '') {
-  //     getDriverList();
-  //   }
-  // }, [openDriverData]);
+  const getOrderActionButton = (item: any, type?: any) => {
+    switch (item?.orderStatus) {
+      case 'IN_TRANSIT':
+      case 'PROCESSING':
+      case 'READY_FOR_PICKUP_PPD':
+      case 'DELIVERED':
+      case 'IN_TRANSIT_PPD':
+        return (
+          <button
+            className="btn-filled width-160px ms-1 p-2"
+            onClick={() => {
+              if (item?.logisticsBy === 'ThirdParty') {
+                trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_TRACKORDER_DETAIL, {
+                  poId: item?.masterTrackingNumber,
+                });
+                window.open(
+                  `${FEDEX_URL}${item?.masterTrackingNumber}`,
+                  '_blank'
+                );
+              } else {
+                const idParam =
+                  type === 'sub-pickup'
+                    ? `id=${item?.sellerPoId}`
+                    : `id=${item?.id}`;
+                trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_TRACKORDER_DETAIL, {
+                  poId: idParam,
+                });
+                window.location.href = `/app/track-order?${idParam}`;
+              }
+            }}
+          >
+            Track Order
+          </button>
+        );
+      default:
+        return 'Action Needed';
+    }
+  };
 
   return (
     <Spinner show={loading}>
@@ -315,18 +301,20 @@ const page = (props: any) => {
           <div className="row">
             <div className="col d-flex align-items-center justify-content-between">
               <div className="d-flex align-items-center">
-                <h2 className="mb-0">PO ID: {apiData?.id}</h2>
+                <h2 className="mb-0">PO ID:</h2>
+                <h2 className="mb-0">{apiData?.id}</h2>
+
                 <p className="mb-0 status-box">{apiData?.orderStatus}</p>
               </div>
               <div>
-                {apiData?.orderStatus === 'OPEN' && (
+                {/* {apiData?.orderStatus === 'OPEN' && (
                   <button
                     className="status-box ps-3 pe-3"
                     onClick={handleCancel}
                   >
                     Cancel Order
                   </button>
-                )}
+                )} */}
                 {apiData?.orderStatus === 'PROCESSING' && (
                   <button
                     className="btn-filled width-140px ms-1"
@@ -346,19 +334,18 @@ const page = (props: any) => {
                       className="btn-filled width-140px ms-1"
                       onClick={() => {
                         window.location.href = `/app/track-order?id=${apiData?.id}`;
-                        // GTI
-                        // routerr.push(`/app/track-order?id=${apiData?.id}`);
+                        trackMixpanelEvent(
+                          PPD_ORDER_HISTORY_VIEW_TRACKORDER_DETAIL,
+                          {
+                            poId: apiData?.id,
+                          }
+                        );
                       }}
                     >
                       Track Order
                     </button>
                   )}
               </div>
-
-              {/* {apiData?.orderStatus === 'IN_TRANSIT' && (
-                <button className="status-box ps-3 pe-3"
-                onClick={()=>router.push(`/app/order-history/track-order/${id}`)}>Track Order</button>
-              )} */}
             </div>
           </div>
         </div>
@@ -413,7 +400,12 @@ const page = (props: any) => {
               <h5>NFT Card Details</h5>
               <div className="mt-1 d-flex align-items-center">
                 <div style={{ width: 150 }}>Current Owner:</div>
-                <div>{apiData?.nftDetails?.nftHolder.replace('_', ' ')}</div>
+                <div>
+                  {apiData?.nftDetails?.nftHolder === 'TRANSX_DRIVER' ||
+                  apiData?.nftDetails?.nftHolder === 'TRANSX_Driver'
+                    ? 'GOX Driver'
+                    : apiData?.nftDetails?.nftHolder.replace('_', ' ')}
+                </div>
               </div>
               <div className="mt-1 d-flex align-items-center">
                 <div style={{ width: 150 }}>NFT Card:</div>
@@ -421,6 +413,9 @@ const page = (props: any) => {
                   className="link_button view-link mt-1 cursor-pointer"
                   onClick={() => {
                     setShowNft(true);
+                    trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_NFTCARD_DETAIL, {
+                      poId: apiData?.id,
+                    });
                   }}
                 >
                   {' '}
@@ -435,7 +430,6 @@ const page = (props: any) => {
           <table className="table table-striped table-hover table-bordered">
             <thead>
               <tr>
-                {/* <th scope="col">Product ID</th> */}
                 <th scope="col">Product</th>
                 <th scope="col">Price</th>
                 <th scope="col">Quantity</th>
@@ -443,9 +437,12 @@ const page = (props: any) => {
             </thead>
             <tbody>
               <tr>
-                {/* <td>{apiData?.item?.id}</td> */}
                 <td>{apiData?.item?.name || 'N/A'}</td>
-                <td>${apiData?.item?.price || 'N/A'}</td>
+                <td>
+                  ${apiData?.item?.price
+                    ? apiData?.item?.price
+                    : apiData?.total || 'N/A'}
+                </td>
                 <td>
                   {apiData?.item?.quantity || 'N/A'} {apiData?.item?.unit}
                 </td>
@@ -453,6 +450,7 @@ const page = (props: any) => {
             </tbody>
           </table>
         </div>
+        {/* Sub Delivery ordr */}
         {apiData?.subDeliveryOrders?.length > 0 && (
           <div className="table-responsive mt-4">
             <h5>Delivery Orders</h5>
@@ -486,18 +484,7 @@ const page = (props: any) => {
                               <td>{item?.orderStatus || 'N/A'}</td>{' '}
                               {/* Status */}
                               <td>
-                                {' '}
-                                {` ${
-                                  item?.deliveryAddress?.[0]?.addressLine1 ?? ''
-                                } ${
-                                  item?.deliveryAddress?.[0]?.addressLine2 ?? ''
-                                }, ${item?.deliveryAddress?.[0]?.city ?? ''}, ${
-                                  item?.deliveryAddress?.[0]?.state ?? ''
-                                }, ${
-                                  item?.deliveryAddress?.[0]?.zipCode ?? ''
-                                }, ${
-                                  item?.deliveryAddress?.[0]?.country ?? ''
-                                }`}
+                                {formattedAddress(item?.deliveryAddress?.[0])}
                               </td>
                               <td>
                                 {item?.orderStatus ===
@@ -534,24 +521,7 @@ const page = (props: any) => {
                                   'Action Needed'
                                 )}
                               </td>
-                              <td>
-                                {item?.orderStatus === 'IN_TRANSIT' ||
-                                item?.orderStatus === 'PROCESSING' ||
-                                item?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
-                                item?.orderStatus === 'DELIVERED' ||
-                                item?.orderStatus === 'IN_TRANSIT_PPD' ? (
-                                  <button
-                                    className="btn-filled width-160px ms-1 p-2"
-                                    onClick={() => {
-                                      window.location.href = `/app/track-order?id=${item?.id}`;
-                                    }}
-                                  >
-                                    Track Order
-                                  </button>
-                                ) : (
-                                  'Action Needed'
-                                )}
-                              </td>
+                              <td>{getOrderActionButton(item)}</td>
                               <td>
                                 <div
                                   onClick={() =>
@@ -582,31 +552,96 @@ const page = (props: any) => {
             </table>
           </div>
         )}
-
-        {/* <div className="  mb-3 mt-3">
-          <div className="row">
-            <div className="d-flex align-items-center">
-              <h5 className="mb-0">
-                Seller Purchase Order:{' '}
-                <span>
-                  <Link
-                      href={`/app/rfq-details/applied-${apiData?.id}`}
-                    // href={`/app/rfq/view-details/accepted/seller/${apiData?.id}`}
-                    className="fs-6 order-history-link"
-                  >
-                    Click here to view
-                  </Link>
-                </span>
-              </h5>
-            </div>
+        {/* Third Party shipment Tables */}
+        {apiData?.additionalRequiredProduct?.length > 0 && (
+          <div className="table-responsive mt-4">
+            <h5>Sub Pickup Orders</h5>
+            <table className="table table-striped table-hover table-bordered">
+              <thead>
+                <tr>
+                  <th scope="col">Id</th>
+                  <th scope="col">Order Status</th>
+                  <th scope="col">Delivery Address</th>
+                  <th scope="col">Service Type</th>
+                  <th scope="col">Service Provider</th>
+                  <th scope="col">Track Order</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {apiData?.additionalRequiredProduct?.length > 0 ? (
+                  <>
+                    {apiData?.additionalRequiredProduct?.map(
+                      (item: any, index: any) => {
+                        return (
+                          <>
+                            <tr key={index} className="tables-font-size">
+                              <td
+                                className="cursor-pointer"
+                                onClick={() =>
+                                  (window.location.href = `/app/order-history/${item?.sellerPoId}`)
+                                }
+                              >
+                                {item?.sellerPoId || 'N/A'}
+                              </td>
+                              <td>{item?.orderStatus || 'N/A'}</td>{' '}
+                              <td>
+                                {formattedAddress(apiData?.ppd?.address)}
+                              </td>
+                              <td>
+                                {item?.thirdPartyServiceType
+                                  ? item?.thirdPartyServiceType
+                                  : 'N/A'}
+                              </td>
+                              <td>
+                                {item?.serviceType ? item?.serviceType : 'N/A'}
+                              </td>
+                              <td>
+                                {getOrderActionButton(item, 'sub-pickup')}
+                              </td>
+                              <td>
+                                <div
+                                  onClick={() =>
+                                    (window.location.href = `/app/order-history/${item?.sellerPoId}`)
+                                  }
+                                >
+                                  <img
+                                    src={viewIcon?.src}
+                                    className="cursor-pointer"
+                                    alt="view_order"
+                                    height={24}
+                                    width={24}
+                                  />
+                                </div>
+                              </td>
+                            </tr>
+                          </>
+                        );
+                      }
+                    )}
+                  </>
+                ) : (
+                  <tr>
+                    <td colSpan={11}>No order found</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           </div>
-        </div> */}
+        )}
+
         <div className="  mb-3">
           <div className="row">
             <div className="d-flex align-items-center">
               <h5 className="mb-0">
                 PPD Purchase Order:{' '}
-                <span>
+                <span
+                  onClick={() => {
+                    trackMixpanelEvent(PPD_ORDER_HISTORY_PPD_PURCHASE_ORDER, {
+                      poId: apiData?.id,
+                    });
+                  }}
+                >
                   <Link
                     href={`/app/rfq-details/applied-${apiData?.id}`}
                     className="fs-6 order-history-link"
@@ -619,24 +654,60 @@ const page = (props: any) => {
           </div>
         </div>
 
-        {apiData?.shipmentDetails !== null && (
+        {apiData?.shipmentDetails !== null &&
+          apiData?.logisticsBy !== 'ThirdParty' && (
+            <>
+              {apiData?.shipmentDetails?.labelDownload?.pdf && (
+                <>
+                  <div className="  mb-3">
+                    <div className="row">
+                      <div className="d-flex align-items-center ">
+                        <h5 className="mb-0">
+                          Logistics Label:{' '}
+                          <span
+                            onClick={() => {
+                              trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_LABEL
+                                
+                              );
+                            }}
+                          >
+                            <Link
+                              href={
+                                apiData?.shipmentDetails?.labelDownload?.pdf ||
+                                ''
+                              }
+                              className="fs-6 order-history-link"
+                              target="_black"
+                            >
+                              Click here to view
+                            </Link>
+                          </span>
+                        </h5>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+        {apiData?.logisticsBy === 'ThirdParty' && (
           <>
-            {apiData?.shipmentDetails?.labelDownload?.pdf && (
+            {apiData?.labelData?.[0]?.url && (
               <>
                 <div className="  mb-3">
                   <div className="row">
                     <div className="d-flex align-items-center ">
                       <h5 className="mb-0">
                         Logistics Label:{' '}
-                        <span>
+                        <span
+                          onClick={() => {
+                            trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_LABEL);
+                          }}
+                        >
                           <Link
-                            href={
-                              apiData?.shipmentDetails?.labelDownload?.pdf
-                                ? apiData?.shipmentDetails?.labelDownload?.pdf
-                                : ''
-                            }
+                            href={apiData?.labelData?.[0]?.url || ''}
                             className="fs-6 order-history-link"
-                            target="_black"
+                            target="_blank"
                           >
                             Click here to view
                           </Link>
@@ -649,299 +720,7 @@ const page = (props: any) => {
             )}
           </>
         )}
-        {/* 
-        {apiData?.shipmentDetails?.trackingNumber && (
-          <div className="  mb-3">
-            <div className="row">
-              <div className="d-flex align-items-center">
-                <h5 className="mb-0">
-                  Tracking Link:{' '}
-                  <span>
-                    <Link
-                      href={
-                        apiData?.shipmentDetails
-                          ? apiData?.shipmentDetails?.trackingLink
-                          : ''
-                      }
-                      className="fs-6 order-history-link"
-                      target="_black"
-                    >
-                      Click here to view
-                    </Link>
-                  </span>
-                </h5>
-              </div>
-            </div>
-          </div>
-        )} */}
 
-        {/* {apiData?.orderStatus === 'DELIVERED' && (
-          <div className="  mt-5">
-            <h5 className="mb-2">Buyer Delivery Details:</h5>
-            <div className="row align-items-center">
-              <div className="col-md-3 col-xs-12 mt-3">
-                <p className="tit-7 m-0 mb-3 mt-1">
-                  {apiData?.deliveryAddress[0]?.addressLine1 || 'addressLine1'},
-                  {apiData?.deliveryAddress[0]?.addressLine2 || 'addressLine2'},
-                  {apiData?.deliveryAddress[0]?.city || 'city'},
-                  {apiData?.deliveryAddress[0]?.country || 'country'},
-                  {apiData?.deliveryAddress[0]?.zipCode ||
-                    apiData?.deliveryAddress[0]?.pincode ||
-                    'zipCode'}
-                </p>
-              </div>
-            </div>
-          </div>
-        )} */}
-        {/* {(apiData?.orderStatus === 'DELIVERED' ||
-          apiData?.orderStatus === 'IN_TRANSIT_PPD' ||
-          apiData?.orderStatus === 'IN_TRANSIT' ||
-          apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-          apiData?.orderStatus === 'PROCESSING' ||
-          apiData?.orderStatus === 'READY_FOR_PICKUP_PPD') &&
-          (apiData?.deliveryAddress?.[0]?.assignedDriverName ||
-            apiData?.pickupAddress?.assignedDriverName) && (
-            <div className="mt-5">
-              <div className="row">
-                {apiData?.deliveryAddress?.[0]?.assignedDriverName && (
-                  <div className="col-6">
-                    <h5 className="mb-2">
-                      Assigned Vehicle and Driver Details (Pick Up):
-                    </h5>
-                    <div className="row align-items-center">
-                      <div className="col-md-2 col-xs-2 mt-3">
-                        Driver Name :
-                      </div>
-                      <div className="col-md-3 col-xs-3 mt-3">
-                        {apiData?.deliveryAddress?.[0]?.assignedDriverName}
-                      </div>
-                    </div>
-                    <div className="row align-items-center">
-                      <div className="col-md-2 col-xs-2 mt-3">
-                        Vehicle Number:
-                      </div>
-                      <div className="col-md-3 col-xs-3 mt-3">
-                        {apiData?.deliveryAddress?.[0]?.assignedVehicleNumber}
-                      </div>
-                    </div>
-                    <div className="row align-items-center">
-                      <div className="col-md-2 col-xs-2 mt-3">
-                        Vehicle Type:
-                      </div>
-                      <div className="col-md-3 col-xs-3 mt-3">
-                        {apiData?.deliveryAddress?.[0]?.assignedVehicleType}
-                      </div>
-                    </div>
-                  </div>
-                )}
-                {apiData?.pickupAddress?.assignedDriverName &&
-                  !apiData?.shipmentDetails && (
-                    <div className="col-6">
-                      <h5 className="mb-2">
-                        Assigned Vehicle and Driver Details (Delivery):
-                      </h5>
-                      <div className="row align-items-center">
-                        <div className="col-md-2 col-xs-2 mt-3">
-                          Driver Name :
-                        </div>
-                        <div className="col-md-3 col-xs-3 mt-3">
-                          {apiData?.pickupAddress?.assignedDriverName}
-                        </div>
-                      </div>
-                      <div className="row align-items-center">
-                        <div className="col-md-2 col-xs-2 mt-3">
-                          Vehicle Number:
-                        </div>
-                        <div className="col-md-3 col-xs-3 mt-3">
-                          {apiData?.pickupAddress?.assignedVehicleNumber}
-                        </div>
-                      </div>
-                      <div className="row align-items-center">
-                        <div className="col-md-2 col-xs-2 mt-3">
-                          Vehicle Type:
-                        </div>
-                        <div className="col-md-3 col-xs-3 mt-3">
-                          {apiData?.pickupAddress?.assignedVehicleType}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-              </div>
-            </div>
-          )} */}
-        {/* {(apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-          (apiData?.orderStatus === 'PROCESSING' &&
-            !apiData?.shipmentDetails) ||
-          (apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' &&
-            !apiData?.shipmentDetails)) &&
-        vehicleData?.getAllVehiclesList?.data?.length > 0 ? (
-          <div className="  mt-5 mb-10">
-            <h5 className="mb-2">Assign Vehicle:</h5>
-
-            <div className="row align-items-center">
-              {/* <div className="col-md-3 col-xs-12 mt-3">
-                <select
-                  className="form-select form-select-sm cm-custom-select h-40"
-                  aria-label="Disabled select example"
-                  onChange={handleOpenVehicleTypeChange}
-                  value={assignedVehicleType}
-                  disabled={apiData?.orderStatus === 'DELIVERED'}
-                  required
-                >
-                  <option value="" disabled>
-                    Select Vehicle Type
-                  </option>
-                  {vehicleData?.getAllVehiclesList?.data
-                    ?.filter(
-                      (a: any, i: any) =>
-                        vehicleData?.getAllVehiclesList?.data?.findIndex(
-                          (s: any) => a.vehicleType === s.vehicleType
-                        ) === i
-                    )
-                    ?.map((vehicleTypes: any, index: number) => (
-                      <option
-                        key={index}
-                        value={vehicleTypes?.vehicleType}
-                        id={vehicleTypes?.id}
-                      >
-                        {vehicleTypes?.vehicleType}
-                      </option>
-                    ))}
-                </select>
-              </div> */}
-        {/* <div className="col-md-3 col-xs-12 mt-3">
-                <select
-                  className="form-select form-select-sm cm-custom-select h-40"
-                  aria-label="Disabled select example"
-                  value={assignedVehicleNumber}
-                  onChange={handleOpenVehicleChange}
-                  disabled={
-                    apiData?.orderStatus === 'DELIVERED' ||
-                    filteredVehicle === undefined
-                  }
-                  required
-                >
-                  <option value="" disabled>
-                    Select Vehicle
-                  </option>
-
-                  {filteredVehicle !== undefined &&
-                    filteredVehicle?.map((number: any, index: number) => (
-                      <option
-                        key={index}
-                        value={number?.vehicleNumber}
-                        id={number?.id}
-                      >
-                        {number?.vehicleNumber}
-                      </option>
-                    ))}
-                </select>
-              </div> */}
-
-        <div className="col-md-3 col-xs-12 mt-3">
-          {/* <select
-                  className="form-select form-select-sm cm-custom-select h-40"
-                  aria-label="Disabled select example"
-                  disabled={
-                    apiData?.orderStatus === 'DELIVERED' ||
-                    filteredVehicle === undefined
-                  }
-                  value={assignedDriverId}
-                  onChange={handleOpenDriverChange}
-                  required
-                >
-                  <option value="" disabled>
-                    Select Driver
-                  </option>
-
-                  {openDriverData?.getDriversList?.data?.length &&
-                    openDriverData?.getDriversList?.data?.map(
-                      (driver: any, index: number) => (
-                        <option
-                          key={index}
-                          value={driver.id}
-                          id={driver.id}
-                          da-name={`${driver.firstName} ${driver.lastName}`}
-                          da-number={driver.phone}
-                        >
-                          {driver.firstName} {driver.lastName}
-                        </option>
-                      )
-                    )}
-                </select> */}
-        </div>
-        {/* {apiData?.orderStatus !== 'DELIVERED' && (
-                <div className="col-md-3 col-xs-12 mt-3">
-                  <button
-                    className="btn-filled width-140px ms-1 status-box ps-3 pe-3"
-                    onClick={handleSubmit}
-                  >
-                    Save
-                  </button>
-                </div>
-              )} */}
-        {/* </div>
-          </div>
-        ) : (
-          (apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-            (apiData?.orderStatus === 'PROCESSING' &&
-              !apiData?.shipmentDetails) ||
-            (apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' &&
-              !apiData?.shipmentDetails)) && (
-            <div className="mt-5">No vehicle available to assign</div>
-          )
-        )}  */}
-        {/* {SHOW_QR_BTN.includes(apiData?.orderStatus) && (
-          <div className="mt-5">
-            <button
-              className="btn btn-secondary pb-2"
-              disabled={isloading}
-              onClick={() => generateQrCodeHandler()}
-            >
-              {!isloading ? (
-                'Show QR for pickup'
-              ) : (
-                <>
-                  <span
-                    className="spinner-border spinner-border-sm loader-btn"
-                    role="status"
-                    aria-hidden="true"
-                  ></span>
-                  <span className="sr-only"> Loading...</span>
-                </>
-              )}
-            </button>
-            <button className="btn btn-secondary pb-2 mx-2">
-              Use NFC to pickup
-            </button>
-          </div>
-        )} */}
-
-        {/* {SHOW_SCAN_QR_BTN.includes(apiData?.orderStatus) && (
-          <div className="mt-5">
-            <button
-              className="btn btn-secondary pb-2"
-              disabled={isloading}
-              onClick={() => setOpenQRModal(true)}
-            >
-              {!isloading ? (
-                'Scan QR from driver'
-              ) : (
-                <>
-                  <span
-                    className="spinner-border spinner-border-sm loader-btn"
-                    role="status"
-                    aria-hidden="true"
-                  ></span>
-                  <span className="sr-only"> Loading...</span>
-                </>
-              )}
-            </button>
-            <button className="btn btn-secondary pb-2 mx-2">
-              Use NFC from driver
-            </button>
-          </div>
-        )}  */}
         {apiData?.additionalRequiredProduct?.some(
           (item) => item?.orderStatus === 'IN_TRANSIT_PPD'
         ) && (
@@ -949,7 +728,10 @@ const page = (props: any) => {
             <button
               className="btn btn-secondary pb-2"
               disabled={isloading}
-              onClick={() => setOpenQRModal(true)}
+              onClick={() => {
+                setOpenQRModal(true);
+                trackMixpanelEvent(PPD_ORDER_HISTORY_PRIMARY_ORDER_SCAN_QR);
+              }}
             >
               {!isloading ? (
                 'Scan QR from driver'
@@ -967,7 +749,6 @@ const page = (props: any) => {
           </div>
         )}
       </div>
-
       {showNft && (
         <NftCardPreview
           order={apiData}

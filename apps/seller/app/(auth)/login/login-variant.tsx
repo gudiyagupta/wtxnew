@@ -1,11 +1,10 @@
-/* eslint-disable react/no-unescaped-entities */
 'use client';
 
 import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useMutation, useQuery } from '@apollo/client';
+import { useMutation } from '@apollo/client';
 import Cookies from 'js-cookie';
 // Static imports
 import { auth, provider, appleProvider } from '../../../firebase';
@@ -16,10 +15,11 @@ import {
   SEND_OTP,
   SOCIAL_SIGNIN_USER,
 } from '../../../graphql/mutation/auth';
-import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import validationSchema from '../../../validations/loginValidation';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
 import { clearUserData } from 'apps/seller/utils/functions';
+import { TRACK_RESEND_OTP, TRACK_AUTH_LOGIN } from 'apps/seller/constants';
+import { MixpanelUserIdentity, trackMixpanelEvent } from 'apps/seller/utils';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -35,14 +35,7 @@ export default function RegisterControl() {
     email: '',
     password: '',
   });
-  const [accessToken, setAccessToken] = useState('');
   const [fcmCalled, setFCMCalled] = useState(false);
-
-  const { data } = useQuery(VERIFY_SOCIAL_LOGIN, {
-    variables: {
-      token: accessToken,
-    },
-  });
 
   // api - social signin
   const [socialLogin] = useMutation(SOCIAL_SIGNIN_USER, {
@@ -50,58 +43,71 @@ export default function RegisterControl() {
   });
 
   // function to handle social login
-  const verifySignInWithSocials = async (token: any) => {
+  const verifySignInWithSocials = async (token: any, provider: string) => {
     try {
       const { data } = await socialLogin({
         variables: {
           input: { token: token },
         },
       });
+      // track login event
+      trackMixpanelEvent(TRACK_AUTH_LOGIN, {
+        via: provider,
+        success: data?.socialLogin?.success,
+      });
       if (!data?.socialLogin?.success) {
         toast.error(data?.socialLogin?.message);
-        clearUserData()
+        clearUserData();
       } else {
         setFCMCalled(true);
         toast.success('Logged in Successfully');
+        // track user id
+        MixpanelUserIdentity(
+          data?.socialLogin?.userId,
+          data?.socialLogin?.userName,
+          data?.socialLogin?.email
+        );
         localStorage.setItem('userId', data?.socialLogin?.userId);
+        localStorage.setItem('userName', data?.socialLogin?.userName);
+        localStorage.setItem('email', data?.socialLogin?.email);
         localStorage.setItem('accessToken', data?.socialLogin?.accessToken);
         Cookies.set('accessToken', data?.socialLogin?.accessToken, {
           expires: 1,
           secure: true,
         });
+           Cookies.set('onboardedStatus',   data?.socialLogin?.onboardedStatus);
         localStorage.setItem('idToken', data?.socialLogin?.idToken);
-        localStorage.setItem(
-          'refreshToken',
-          data?.socialLogin?.refreshToken
-        );
+        localStorage.setItem('refreshToken', data?.socialLogin?.refreshToken);
         if (data?.socialLogin?.onboardedStatus === true) {
           router.push('/app/dashboard');
         } else {
           window.location.href = '/onboarding';
         }
       }
-      setAccessToken('');
     } catch (err) {
       console.log('err', err);
     }
   };
 
+  // const validateAuth = () => {
+  //   const loggedIn = window.localStorage.getItem('accessToken');
+  //   return loggedIn;
+  // };
+
   // useEffect(() => {
-  //   if (data?.verifySocialLogin?.success && accessToken.length) {
-  //     verifySignInWithSocials();
+  //   if (validateAuth()) {
+  //     router.push('/app/dashboard');
   //   }
-  // }, [data]);
-
-  const validateAuth = () => {
-    const loggedIn = window.localStorage.getItem('accessToken');
-    return loggedIn;
-  };
-
+  // }, []);
   useEffect(() => {
-    if (validateAuth()) {
-      router.push('/app/dashboard');
-    }
-  }, []);
+  const token = Cookies.get('accessToken');
+  const onboarded = Cookies.get('onboardedStatus') === 'true';
+
+  if (token && onboarded) {
+    router.replace('/app/dashboard');
+  }
+  // else: stay on /login
+}, []);
 
   const backToSignup = () => {
     setShowVerification(false);
@@ -115,9 +121,16 @@ export default function RegisterControl() {
         },
       },
     });
+    
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_RESEND_OTP, {
+      email: values.email,
+      success: data?.resendOtp?.success
+    });
+
     if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
     else {
-      toast.success('Otp sent succesfully!');
+      toast.success('Otp sent successfully!');
       setShowVerification(true);
       setInitialValues(values);
     }
@@ -138,14 +151,26 @@ export default function RegisterControl() {
           },
         },
       });
+      // track login event
+      trackMixpanelEvent(TRACK_AUTH_LOGIN, {
+        via: 'Email',
+        success: data?.sellerSignin?.success,
+      });
       // if success - redirect to dashboard / onboarding
       if (data?.sellerSignin?.success) {
+        // track user id
+        MixpanelUserIdentity(
+          data?.sellerSignin?.userId,
+          data?.sellerSignin?.userName,
+          data?.sellerSignin?.email
+        );
         setFCMCalled(true);
         toast.success('Logged in Successfully');
         localStorage.setItem(
           'onboardedStatus',
           data?.sellerSignin?.onboardedStatus
         );
+           Cookies.set('onboardedStatus',   data?.sellerSignin?.onboardedStatus);
         localStorage.setItem('accessToken', data?.sellerSignin?.accessToken);
         Cookies.set('accessToken', data?.sellerSignin?.accessToken, {
           expires: 1,
@@ -154,6 +179,8 @@ export default function RegisterControl() {
         localStorage.setItem('idToken', data?.sellerSignin?.idToken);
         localStorage.setItem('refreshToken', data?.sellerSignin?.refreshToken);
         localStorage.setItem('userId', data?.sellerSignin?.userId);
+        localStorage.setItem('userName', data?.sellerSignin?.userName);
+        localStorage.setItem('email', data?.sellerSignin?.email);
         if (data?.sellerSignin?.onboardedStatus) {
           router.push('/app/dashboard');
         } else {
@@ -296,9 +323,10 @@ export default function RegisterControl() {
                           e.preventDefault();
                           signInWithPopup(auth, provider)
                             .then((data: any) => {
-                              setAccessToken(data.user.accessToken);
-                              // verifySignInWithSocials(data);
-                              verifySignInWithSocials(data.user.accessToken);
+                              verifySignInWithSocials(
+                                data.user.accessToken,
+                                'Google'
+                              );
                             })
                             .catch((err) => console.log('err', err));
                         } catch (err) {
@@ -321,8 +349,10 @@ export default function RegisterControl() {
                           e.preventDefault();
                           signInWithPopup(auth, appleProvider)
                             .then((data: any) => {
-                              setAccessToken(data.user.accessToken);
-                              verifySignInWithSocials(data.user.accessToken);
+                              verifySignInWithSocials(
+                                data.user.accessToken,
+                                'Apple'
+                              );
                             })
                             .catch((error) => {
                               console.log(error.message);

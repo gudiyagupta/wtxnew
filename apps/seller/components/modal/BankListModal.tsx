@@ -4,9 +4,10 @@ import { Spinner } from '@wtx/shared/ui';
 import { toast } from 'react-hot-toast';
 import { useMutation } from '@apollo/client';
 // custom components
-import CloseIcon from '../../assets/Close.png'
-import { DELETE_BANK_ACCOUNT } from 'apps/seller/graphql/mutation/plaid';
+import ModalHeader from './ModalHeader';
 import ConfirmationModal from './confirmation-modal';
+// api
+import { DELETE_BANK_ACCOUNT } from 'apps/seller/graphql/mutation/plaid';
 // css
 import './index.css'
 
@@ -56,27 +57,16 @@ const BankListModal = (props: any) => {
       >
         <div className="modal-dialog modal-dialog-centered" role="document">
           <div className="modal-content position-relative">
-            <div
-              className="position-absolute"
-              style={{ right: '8px', top: '10px' }}
-            >
-              <img
-                src={CloseIcon.src}
-                alt="close"
-                className="cursor-pointer"
-                onClick={props.onClose}
-              />
-            </div>
-            <div className="modal-header pb-0">
-              <h4 className="modal-title" id="exampleModalLongTitle">
-                Bank Accounts
-              </h4>
-            </div>
+
+            <ModalHeader
+              title="Bank Accounts"
+              handleClose={props.onClose}
+            />
 
             <div className="modal-body modal-fixed-container p-5 py-0 mt-5">
               {tempList?.length === 0 ? (
                 <div className="d-flex justify-content-center align-items-center h-25-custom">
-                  <p>No Data to display</p>
+                  <p>No Result Found</p>
                 </div>
               ) : (
                 <div className="flex-column d-flex fixed-bank-height">
@@ -91,7 +81,7 @@ const BankListModal = (props: any) => {
                       }}
                       className="d-flex align-items-center mb-2 bank-card justify-content-between p-3"
                     >
-                      
+
                       <div className="d-flex flex-column prod-detail1 position-relative h-100">
                         <p className="tit-3 mb-0">
                           {item.name
@@ -133,12 +123,13 @@ const BankListModal = (props: any) => {
               <div className="w-100 d-flex justify-content-center mb-3">
                 <button
                   onClick={() => {
-                    props?.addBank();
+                    props?.addBank && props?.addBank();
+                    props?.handleLinkAccount && props?.handleLinkAccount()
                   }}
                   className="btn-internal-submit-button mb-4 mt-4"
                   data-dismiss="modal"
                 >
-                  Add New Bank Account
+                  {props?.btnText ? props?.btnText : 'Add New Bank Account'}
                 </button>
               </div>
             </div>

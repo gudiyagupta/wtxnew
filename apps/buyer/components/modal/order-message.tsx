@@ -47,7 +47,7 @@ const OrderMessageModal = (props: any) => {
       aria-labelledby="exampleModalCenterTitle"
       aria-hidden="true"
     >
-      <div className="modal-dialog modal-dialog-centered" role="document">
+      <div className="modal-dialog modal-dialog-centered " role="document">
         <div className="modal-content position-relative">
           <div
             className="position-absolute"
@@ -82,8 +82,8 @@ const OrderMessageModal = (props: any) => {
           )}
 
           {finalList?.length > 0 ? (
-            <div className="modal-body modal-fixed-container p-5 py-0">
-              <div className="flex-column d-flex">
+            <div className="modal-body p-5 py-0">
+              <div className="flex-column d-flex modal-scroll">
                 {finalList?.map((item: any, index: number) => (
                   <div key={index} className="d-flex align-items-center mb-3">
                     <div>
@@ -91,7 +91,8 @@ const OrderMessageModal = (props: any) => {
                         className="product-img"
                         src={
                           item.productImage ||
-                          'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                          'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
+                          // 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
                         }
                         alt="product"
                       />
@@ -107,7 +108,7 @@ const OrderMessageModal = (props: any) => {
                           }`}
                         >
                           {' '}
-                          {item.id ? item.id : '#xxxxxx'}
+                          {item.id ? `${item.id}` : 'xxxxxx'}
                         </span>
                       </p>
                       <p className="tit-3 mb-0">
@@ -172,7 +173,7 @@ const OrderMessageModal = (props: any) => {
             </div>
           ) : (
             <div className="h-50-custom d-flex justify-content-center align-items-center">
-              <p>No Data to display</p>
+              <p>No Result Found</p>
             </div>
           )}
         </div>

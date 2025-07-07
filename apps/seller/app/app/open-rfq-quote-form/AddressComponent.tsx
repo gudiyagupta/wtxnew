@@ -114,7 +114,6 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                       country: e.target.value,
                     }));
                   }}
-                  required
                 >
                   <option value="">Select</option>
                   {countriesAndStates?.map((item: any) => (
@@ -152,7 +151,6 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                       state: e.target.value,
                     }));
                   }}
-                  required
                 >
                   <option value="">Select</option>
 
@@ -190,7 +188,6 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                       city: e.target.value,
                     }));
                   }}
-                  required
                 >
                   <option value="">Select</option>
                   {cities?.map((item: any) => (
@@ -215,7 +212,7 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
             </div>
             <div className="">
               <input
-                type="number"
+                type="text"
                 id="zipcode"
                 className="form-control custom-input"
                 name="zipCode"

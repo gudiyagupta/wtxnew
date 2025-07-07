@@ -22,8 +22,19 @@ import {
   UPDATE_QUOTE_BY_PPD,
 } from '../../../../graphql/mutation/query/index';
 import Filters from '../../../../components/modal/view-full-screen';
+import rawMaterialValidation from 'apps/ppd/validations/rawMaterialValidation';
 
 import './style.css';
+import { getKycStatus } from 'apps/ppd/utils';
+import AddressModal from 'apps/ppd/components/modal/addressModal';
+import BankConfirmationModal from 'apps/ppd/components/modal/bankConfirmationModal';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import {
+  PPD_RFQ_ONGOINING_QUOTE_UPDATED,
+  PPD_RFQ_ONGOINING_VIEW_MESSAGE,
+  PPD_RFQ_OPEN_QUOTE_SUBMISSION,
+} from 'apps/ppd/constants/mix_panel_constant';
+import { formattedAddress } from 'apps/ppd/utils/functions';
 interface Dimension {
   name: string;
 }
@@ -36,6 +47,7 @@ interface Package {
   id: number;
   dimension: Dimension;
   weight: Weight;
+  isDuplicate?: boolean; // <-- for validation
 }
 
 const RFQDetails = (props: any) => {
@@ -45,11 +57,15 @@ const RFQDetails = (props: any) => {
   const [open, setOpen] = useState<boolean>(false);
   const [sendQuotation] = useMutation(SEND_QUOTE_BY_PPD);
   const [updateQuotaion] = useMutation(UPDATE_QUOTE_BY_PPD);
+  const [hasShownPopup, setHasShownPopup] = useState(false);
   const [open1, setOpen1] = useState<boolean>(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [overAllPrice, setOverallPrice] = useState<any>(0);
   const [estimateTime, setEstimateTime] = useState<any>(0);
   const [bankList, setBankList] = useState([]);
+  const [showAddressPopUp, setShowAddressPopup] = useState(false);
+  const [showBankConfirmation, setShoBankConfimation] = useState(false);
+  const [showKybPopup, setShowKybPopup] = useState(false);
   const [overAllPriceOpenRFQ, setOverallPriceOpenRFQ] = useState<any>('');
   const [estimateTimeOpenRFQ, setEstimateTimeOpenRFQ] = useState<any>('');
   const [UpdatedEstimateTime, setUpdatedEstimateTime] = useState<any>(0);
@@ -60,6 +76,7 @@ const RFQDetails = (props: any) => {
       id: 1,
       dimension: { name: '' },
       weight: { quantity: '', unit: '' },
+      isDuplicate: false,
     },
   ]);
 
@@ -76,14 +93,36 @@ const RFQDetails = (props: any) => {
     const updatedPackages = packages.filter((_, i) => i !== index);
     setPackages(updatedPackages);
   };
+  // const handleDimensionChange = (
+  //   index: number,
+  //   key: keyof Dimension,
+  //   value: string
+  // ) => {
+  //   const updatedPackages = [...packages];
+  //   updatedPackages[index].dimension[key] = value;
+  //   setPackages(updatedPackages);
+  // };
   const handleDimensionChange = (
     index: number,
-    key: keyof Dimension,
+    field: string,
     value: string
   ) => {
-    const updatedPackages = [...packages];
-    updatedPackages[index].dimension[key] = value;
-    setPackages(updatedPackages);
+    setPackages((prevPackages) => {
+      const updatedPackages: any = [...prevPackages];
+      updatedPackages[index].dimension[field] = value;
+
+      // Mark duplicates
+      const nameCount: Record<string, number> = {};
+      updatedPackages.forEach((pkg: any) => {
+        const name = pkg.dimension.name.trim().toLowerCase();
+        if (name) nameCount[name] = (nameCount[name] || 0) + 1;
+      });
+
+      return updatedPackages.map((pkg: any) => ({
+        ...pkg,
+        isDuplicate: nameCount[pkg.dimension.name.trim().toLowerCase()] > 1,
+      }));
+    });
   };
 
   const handleWeightChange = (
@@ -155,12 +194,14 @@ const RFQDetails = (props: any) => {
     },
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
+
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
-  console.log('banlist', bankList);
+
   const handleNavToMessage = () => {
+    trackMixpanelEvent(PPD_RFQ_ONGOINING_VIEW_MESSAGE);
     router.push('/app/message');
   };
   const updateRFQHandler = async () => {
@@ -171,13 +212,13 @@ const RFQDetails = (props: any) => {
       toast.error('Estimated Delivery Time (Days) cannot be 0 or negative');
       return;
     }
-    if (bankList?.length === 0) {
-      toast.error('please add bank account before sending any quote !');
-      setTimeout(() => {
-        window.location.href = '/app/profile';
-      }, 1000);
-      return;
-    }
+    // if (bankList?.length === 0) {
+    //   toast.error('please add bank account before sending any quote !');
+    //   setTimeout(() => {
+    //     window.location.href = '/app/profile';
+    //   }, 1000);
+    //   return;
+    // }
     const newPackageDimensions = packages.map((obj) => ({
       name: obj.dimension.name,
       unit: obj.weight.unit,
@@ -198,11 +239,17 @@ const RFQDetails = (props: any) => {
           },
         },
       });
+      trackMixpanelEvent(PPD_RFQ_ONGOINING_QUOTE_UPDATED, {
+        status: successRfq?.updateQuotation?.success,
+      });
       if (successRfq?.updateQuotation?.success) {
         toast.success('Quote Updated Successfully');
         window.location.href = '/app/rfq';
       } else {
-        toast.error(successRfq?.updateQuotation?.message);
+        if (!successRfq?.updateQuotation?.success) {
+        
+            toast.error(successRfq?.updateQuotation?.message);
+        }
       }
       setisLoading(false);
     } catch (err: any) {
@@ -211,7 +258,23 @@ const RFQDetails = (props: any) => {
       setisLoading(false);
     }
   };
-  const acceptRFQHandler = async () => {
+  // Showing the status of kyc/kyb to user
+  // useEffect(() => {
+  //   if (userData?.getUser?.data && getKycStatus(userData?.getUser?.data?.kyc)) {
+  //     setShowKybPopup(true);
+  //   }
+  // }, [userData?.getUser?.data]);
+const PpdUserDetail=userData?.getUser?.data 
+
+useEffect(() => {
+  // Show popup if isAccountAdded is NOT true (false, null, undefined)
+  if (PpdUserDetail && PpdUserDetail?.isAccountAdded !== true && !hasShownPopup) {
+    setShoBankConfimation(true);
+    setHasShownPopup(true);
+  }
+}, [PpdUserDetail, hasShownPopup]);
+  const acceptRFQHandler = async () => { 
+    // check for user Kyb is done or not
     if (+overAllPriceOpenRFQ <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
       return;
@@ -226,20 +289,43 @@ const RFQDetails = (props: any) => {
       toast.error('Please add estimated delivery time (Days).');
       return;
     }
-    if (bankList?.length === 0) {
-      toast.error('please add bank account before sending any quote !');
-      setTimeout(() => {
-        window.location.href = '/app/profile';
-      }, 1000);
-
-      return;
-    }
     setisLoading(true);
+
+    for (let i = 0; i < packages.length; i++) {
+      const item = packages[i];
+      const dimensionName = item.dimension.name;
+      const unit = item.weight.unit;
+      const quantity = parseFloat(item.weight.quantity);
+      const isDuplicate = item.isDuplicate;
+
+      // Manual validation for empty fields and isDuplicate
+      if (
+        !dimensionName ||
+        !unit ||
+        isNaN(quantity) ||
+        quantity <= 0 ||
+        isDuplicate
+      ) {
+        toast.error(
+          'Please fill all required raw material data and ensure no duplicates'
+        );
+        return;
+      }
+    }
     const newPackageDimensions = packages.map((obj) => ({
       name: obj.dimension.name,
       unit: obj.weight.unit,
       quantity: parseFloat(obj.weight.quantity),
     }));
+    // for (const item of newPackageDimensions) {
+    //   try {
+    //     await rawMaterialValidation.validate(item);
+    //   } catch (error: any) {
+    //     toast.error('please fill required raw material data');
+    //     return;
+    //   }
+    // }
+
     try {
       const { data: successRfq } = await sendQuotation({
         variables: {
@@ -254,12 +340,20 @@ const RFQDetails = (props: any) => {
           },
         },
       });
-
+      trackMixpanelEvent(PPD_RFQ_OPEN_QUOTE_SUBMISSION, {
+        status: successRfq?.sendQuotation?.success,
+      });
       if (successRfq?.sendQuotation?.success) {
-        toast.success('Quote Send Successfully');
+        toast.success('Quote Sent Successfully');
         window.location.href = '/app/rfq';
       } else {
-        toast.error(successRfq?.sendQuotation?.message);
+        if (!successRfq?.sendQuotation?.success) {
+          if (!successRfq?.sendQuotation?.isBankAdded) {
+            setShoBankConfimation(true);
+          } else {
+            toast.error(successRfq?.sendQuotation?.message);
+          }
+        }
       }
       setisLoading(false);
     } catch (err: any) {
@@ -315,7 +409,7 @@ const RFQDetails = (props: any) => {
             </video>
           </a>
         );
-      case 'application/pdf':
+      case 'application':
         return (
           <a href={item?.url} target="_blank">
             <img
@@ -328,6 +422,7 @@ const RFQDetails = (props: any) => {
               style={{
                 cursor: 'pointer',
                 objectFit: 'contain',
+                mixBlendMode: 'hard-light',
                 borderRadius: 10,
                 border: '1px solid black',
               }}
@@ -371,23 +466,22 @@ const RFQDetails = (props: any) => {
       setUpdateAdditionalData(
         data?.getRfqViewDetail?.data?.quoteAdditionalNotes
       );
-      const formattedData =   data?.getRfqViewDetail?.data?.additionalRequiredProduct?.map(
-        (item: any, index: any) => ({
-          id: index + 1,
-          dimension: {
-            name:item?.name?.toString(),
-           
-          },
-          weight: {
-            quantity:item?.quantity,
-            unit: item.unit?.toString(),
-          },
-         
-        })
-      );
+      const formattedData =
+        data?.getRfqViewDetail?.data?.additionalRequiredProduct?.map(
+          (item: any, index: any) => ({
+            id: index + 1,
+            dimension: {
+              name: item?.name?.toString(),
+            },
+            weight: {
+              quantity: item?.quantity,
+              unit: item.unit?.toString(),
+            },
+          })
+        );
       setPackages(formattedData);
     }
-  }, [data,params]);
+  }, [data, params]);
 
   return (
     <div className="table-tabs rounded rf-det-container">
@@ -399,7 +493,7 @@ const RFQDetails = (props: any) => {
         <div
           className={`${
             params?.id === `invited-${ids}` ? '' : 'd-flex'
-          }  align-items-center back-arrow-container mt-1 mb-1`}
+          }  align-items-center back-arrow-container mt-1 mb-1 cursor-pointer`}
         >
           {params?.id === `invited-${ids}` ? (
             ''
@@ -408,13 +502,11 @@ const RFQDetails = (props: any) => {
               className="fa fa-angle-left back-arrow"
               style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
               aria-hidden="true"
+              onClick={() => router.back()}
             ></i>
           )}
 
-          <h5
-            className="back-button m-0 cursor-pointer"
-            onClick={() => router.back()}
-          >
+          <h5 className="back-button m-0 cursor-pointer">
             {params?.id === `open-rfq-${ids}` ? 'Open RFQ' : ''}
           </h5>
           {params?.id === `invited-${ids}` && (
@@ -423,7 +515,8 @@ const RFQDetails = (props: any) => {
                 <div
                   className={`${
                     params?.id === `invited-${ids}` ? 'd-flex' : ''
-                  }  align-items-center cursor-pointer back-arrow-container mt-1 mb-1`}
+                  }  align-items-center cursor-pointer back-arrow-container mt-1 mb-1 cursor-pointer`}
+                  onClick={() => router.back()}
                 >
                   <i
                     className="fa fa-angle-left back-arrow"
@@ -433,7 +526,6 @@ const RFQDetails = (props: any) => {
                       color: '#010101',
                     }}
                     aria-hidden="true"
-                    onClick={() => router.back()}
                   ></i>
                   <h5 className="back-button m-0">
                     {params?.id === `invited-${ids}`
@@ -451,7 +543,7 @@ const RFQDetails = (props: any) => {
                       ?.furtherNegotiationPossible && (
                       <button
                         className="btn-assign btn-sm me-3"
-                        onClick={() => handleUpdateQuote()}
+                        onClick={handleUpdateQuote}
                       >
                         Update Quote
                       </button>
@@ -500,7 +592,7 @@ const RFQDetails = (props: any) => {
                   }}
                   src={
                     data?.getRfqViewDetail?.data?.productImage ||
-                    "https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
+                    'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
                   }
                   className="purchase-order-img"
                   alt="product"
@@ -617,7 +709,7 @@ const RFQDetails = (props: any) => {
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
                         <div className="col-4">
-                          <p className="tit-8">Quatation Send By</p>
+                          <p className="tit-8">Quotation Send By</p>
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
@@ -655,6 +747,7 @@ const RFQDetails = (props: any) => {
                         className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
                         onClick={() => setOpen(true)}
                         disabled={
+                          !data?.getRfqViewDetail?.data?.additionalNotes ||
                           data?.getRfqViewDetail?.data?.additionalNotes
                             ?.length < 300
                         }
@@ -734,13 +827,14 @@ const RFQDetails = (props: any) => {
                               {data?.getRfqViewDetail?.data?.businessType}
                             </p>
                           </div>
-
+                          {/* 
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
-                              {data?.getRfqViewDetail?.data?.ordersPerYear}
+                              {data?.getRfqViewDetail?.data?.ordersPerYear ??
+                                'N/A'}
                             </p>
-                          </div>
+                          </div> */}
                         </div>
                       </div>
                     </div>
@@ -757,7 +851,10 @@ const RFQDetails = (props: any) => {
                   <div className="col-12 col-md-12 col-lg-12 ">
                     <div className="row">
                       <div className="">
-                        <h5 className="">Raw Material Requirements</h5>
+                        <h5 className="">
+                          Raw Material Requirements{' '}
+                          <span className="text-danger">*</span>
+                        </h5>
                         {packages?.map((packageItem, index) => (
                           <>
                             <div className="row align-items-center mb-3  position-relative">
@@ -770,6 +867,7 @@ const RFQDetails = (props: any) => {
                                     <input
                                       type="text"
                                       id="name"
+                                      // className={`form-control ${packageItem.isDuplicate ? 'is-invalid' : ''}`}
                                       className="form-control "
                                       placeholder="Raw material"
                                       value={packageItem.dimension.name}
@@ -786,7 +884,7 @@ const RFQDetails = (props: any) => {
                                     <label htmlFor="quantity" className="me-2">
                                       Quantity
                                     </label>
-                                    <input
+                                    {/* <input
                                       type="text"
                                       id="quantity"
                                       className="form-control"
@@ -798,19 +896,55 @@ const RFQDetails = (props: any) => {
                                           e.target.value
                                         )
                                       }
+                                    /> */}
+
+                                    <input
+                                      type="number"
+                                      id="quantity"
+                                      className="form-control"
+                                      placeholder="Quantity"
+                                      value={packages[index].weight.quantity}
+                                      onChange={(e) => {
+                                        const raw = e.target.value;
+
+                                        // Allow deleting (empty string) so user can retype
+                                        if (raw === '') {
+                                          handleWeightChange(
+                                            index,
+                                            'quantity',
+                                            ''
+                                          );
+                                          return;
+                                        }
+
+                                        // Only allow digits
+                                        if (!/^\d+$/.test(raw)) return;
+
+                                        // Check digit length
+                                        if (
+                                          raw.length >= 1 &&
+                                          raw.length <= 5
+                                        ) {
+                                          handleWeightChange(
+                                            index,
+                                            'quantity',
+                                            raw
+                                          );
+                                        }
+                                      }}
                                     />
                                   </div>
 
                                   <select
                                     className="input-group-text dropdown_small_screen"
                                     id="unit"
-                                    onChange={(e) =>
+                                    onChange={(e) => {
                                       handleWeightChange(
                                         index,
                                         'unit',
                                         e.target.value
-                                      )
-                                    }
+                                      );
+                                    }}
                                   >
                                     <option value="">Select</option>
                                     <option value="tons">Tons</option>
@@ -822,22 +956,25 @@ const RFQDetails = (props: any) => {
                                 </div>
                               </div>
 
-                              <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
-                                <img
-                                  src={trash.src}
-                                  onClick={() => removePackage(index)}
-                                  className="cursor-pointer"
-                                />
-                              </div>
-                              {/* This one is for bigger screens... */}
-                              <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                                <img
-                                  src={trash.src}
-                                  alt="del icon"
-                                  onClick={() => removePackage(index)}
-                                  className="cursor-pointer"
-                                />
-                              </div>
+                              {index > 0 && (
+                                <>
+                                  <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
+                                    <img
+                                      src={trash.src}
+                                      onClick={() => removePackage(index)}
+                                      className="cursor-pointer"
+                                    />
+                                  </div>
+                                  <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                    <img
+                                      src={trash.src}
+                                      alt="del icon"
+                                      onClick={() => removePackage(index)}
+                                      className="cursor-pointer"
+                                    />
+                                  </div>
+                                </>
+                              )}
                             </div>
                           </>
                         ))}
@@ -856,7 +993,10 @@ const RFQDetails = (props: any) => {
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
                       <div className="mb-3">
-                        <h6 className="fw-bold">Overall Estimated Price</h6>
+                        <h6 className="fw-bold">
+                          Overall Estimated Price{' '}
+                          <span className="text-danger">*</span>
+                        </h6>
                         <input
                           type="number"
                           className="form-control form-control-input"
@@ -882,7 +1022,8 @@ const RFQDetails = (props: any) => {
                         />
                       </div>
                       <h6 className="fw-bold">
-                        Estimated Delivery Time (Days)
+                        Estimated Delivery Time (Days){' '}
+                        <span className="text-danger">*</span>
                       </h6>
 
                       {/* <div className="mb-3">
@@ -1025,7 +1166,7 @@ const RFQDetails = (props: any) => {
                   }}
                   src={
                     data?.getRfqViewDetail?.data?.productImage ||
-                       "https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
+                    'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
                   }
                   className="purchase-order-img"
                   alt="product"
@@ -1144,7 +1285,8 @@ const RFQDetails = (props: any) => {
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
-                            {data?.getRfqViewDetail?.data?.quantity} {data?.getRfqViewDetail?.data?.unit}
+                            {data?.getRfqViewDetail?.data?.quantity}{' '}
+                            {data?.getRfqViewDetail?.data?.unit}
                           </p>
                         </div>
                       </div>
@@ -1153,7 +1295,7 @@ const RFQDetails = (props: any) => {
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
                         <div className="col-4">
-                          <p className="tit-8">Quatation Send By</p>
+                          <p className="tit-8">Quotation Send By</p>
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
@@ -1190,6 +1332,7 @@ const RFQDetails = (props: any) => {
                         className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
                         onClick={() => setOpen(true)}
                         disabled={
+                          !data?.getRfqViewDetail?.data?.additionalNotes ||
                           data?.getRfqViewDetail?.data?.additionalNotes
                             ?.length < 300
                         }
@@ -1216,7 +1359,6 @@ const RFQDetails = (props: any) => {
                         )
                       : 'No attachment found!'}
                   </div>
-                
                 </div>
               </div>
               <div className="container-fluid ps-3 pe-3">
@@ -1266,13 +1408,14 @@ const RFQDetails = (props: any) => {
                               {data?.getRfqViewDetail?.data?.businessType}
                             </p>
                           </div>
-
+                          {/* 
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
-                              {data?.getRfqViewDetail?.data?.ordersPerYear}
+                              {data?.getRfqViewDetail?.data?.ordersPerYear ??
+                                'N/A'}
                             </p>
-                          </div>
+                          </div> */}
                         </div>
                       </div>
                     </div>
@@ -1285,124 +1428,134 @@ const RFQDetails = (props: any) => {
                   </h5>
                   <hr className="onDiscuss-hr" />
                 </div>
-                <div className="row">
-                  <div className="col-12 col-md-12 col-lg-12 ">
-                    <div className="row">
-                      <div className="">
-                        <h5 className="">Raw Material Requirements</h5>
-                        {packages.map((packageItem, index) => (
-                          <>
-                            <div className="row align-items-center mb-3  position-relative">
-                              <div className="col-md-10 ">
-                                <div className="d-flex gap-5 mt-3">
-                                  <div className="d-flex align-items-center input-group me-1">
-                                    <label htmlFor="name " className="me-4">
-                                      Raw Material {index + 1}
-                                    </label>
-                                    <input
-                                      type="text"
-                                      id="name"
-                                      className="form-control "
-                                      placeholder="Raw material"
+                {packages?.length && (
+                  <div className="row">
+                    <div className="col-12 col-md-12 col-lg-12 ">
+                      <div className="row">
+                        <div className="">
+                          <h5 className="">
+                            Raw Material Requirements{' '}
+                            <span className="text-danger">*</span>
+                          </h5>
+                          {packages?.map((packageItem, index) => (
+                            <>
+                              <div className="row align-items-center mb-3  position-relative">
+                                <div className="col-md-10 ">
+                                  <div className="d-flex gap-5 mt-3">
+                                    <div className="d-flex align-items-center input-group me-1">
+                                      <label htmlFor="name " className="me-4">
+                                        Raw Material {index + 1}
+                                      </label>
+                                      <input
+                                        type="text"
+                                        id="name"
+                                        className="form-control "
+                                        placeholder="Raw material"
+                                        disabled={!edit}
+                                        value={packageItem.dimension.name}
+                                        onChange={(e) =>
+                                          handleDimensionChange(
+                                            index,
+                                            'name',
+                                            e.target.value
+                                          )
+                                        }
+                                      />
+                                    </div>
+                                    <div className="d-flex align-items-center input-group me-1">
+                                      <label
+                                        htmlFor="quantity"
+                                        className="me-2"
+                                      >
+                                        Quantity
+                                      </label>
+                                      <input
+                                        type="text"
+                                        id="quantity"
+                                        className="form-control"
+                                        disabled={!edit}
+                                        value={packageItem.weight.quantity}
+                                        placeholder="Quantity"
+                                        onChange={(e) =>
+                                          handleWeightChange(
+                                            index,
+                                            'quantity',
+                                            e.target.value
+                                          )
+                                        }
+                                      />
+                                    </div>
+
+                                    <select
+                                      className="input-group-text dropdown_small_screen"
+                                      id="unit"
                                       disabled={!edit}
-                                      value={packageItem.dimension.name}
-                                      onChange={(e) =>
-                                        handleDimensionChange(
-                                          index,
-                                          'name',
-                                          e.target.value
-                                        )
-                                      }
-                                    />
-                                  </div>
-                                  <div className="d-flex align-items-center input-group me-1">
-                                    <label htmlFor="quantity" className="me-2">
-                                      Quantity
-                                    </label>
-                                    <input
-                                      type="text"
-                                      id="quantity"
-                                      className="form-control"
-                                      disabled={!edit}
-                                      value={packageItem.weight.quantity}
-                                      placeholder="Quantity"
+                                      value={packageItem.weight.unit}
                                       onChange={(e) =>
                                         handleWeightChange(
                                           index,
-                                          'quantity',
+                                          'unit',
                                           e.target.value
                                         )
                                       }
-                                    />
+                                    >
+                                      <option value="">Select</option>
+                                      <option value="tons">Tons</option>
+                                      <option value="kilograms">
+                                        Kilograms
+                                      </option>
+                                      <option value="meters">Meters</option>
+                                      <option value="units">Units</option>
+                                      <option value="litres">Litres</option>
+                                      {!edit && (
+                                        <option value="liters">Litres</option>
+                                      )}
+                                    </select>
                                   </div>
+                                </div>
 
-                                  <select
-                                    className="input-group-text dropdown_small_screen"
-                                    id="unit"
-                                    disabled={!edit}
-                                    value={packageItem.weight.unit}
-                                    onChange={(e) =>
-                                      handleWeightChange(
-                                        index,
-                                        'unit',
-                                        e.target.value
-                                      )
-                                    }
-                                  >
-                                    <option value="">Select</option>
-                                    <option value="tons">Tons</option>
-                                    <option value="kilograms">Kilograms</option>
-                                    <option value="meters">Meters</option>
-                                    <option value="units">Units</option>
-                                    <option value="litres">Litres</option>
-                                  </select>
+                                <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
+                                  {edit && (
+                                    <img
+                                      src={trash.src}
+                                      onClick={() => removePackage(index)}
+                                      className="cursor-pointer"
+                                    />
+                                  )}
+                                </div>
+
+                                <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                  {edit && (
+                                    <img
+                                      src={trash.src}
+                                      alt="del icon"
+                                      onClick={() => removePackage(index)}
+                                      className="cursor-pointer"
+                                    />
+                                  )}
                                 </div>
                               </div>
-
-                              <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
-                                {edit && (
-                                  <img
-                                    src={trash.src}
-                                    onClick={() => removePackage(index)}
-                                    className="cursor-pointer"
-                                  />
-                                )}
-                              </div>
-
-                              <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                              
-                              {
-                                edit &&  <img
-                                src={trash.src}
-                                alt="del icon"
-                                onClick={() => removePackage(index)}
-                                className="cursor-pointer"
-                              />
-                              }  
-                              </div>
+                            </>
+                          ))}
+                          {edit && (
+                            <div
+                              className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
+                              onClick={() => addPackage()}
+                            >
+                              <i className="bi bi-plus mx-2 add_package_icon"></i>
+                              <p className="mb-0 mt-1"> Add More</p>
                             </div>
-                          </>
-                        ))}
-                        {edit && (
-                          <div
-                            className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
-                            onClick={() => addPackage()}
-                          >
-                            <i className="bi bi-plus mx-2 add_package_icon"></i>
-                            <p className="mb-0 mt-1"> Add More</p>
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                )}
                 <div className="container ">
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
                       <div className="mb-3 mt-4">
-                      <h6 className="fw-bold">
-                          Estimated Price ($)
-                        </h6>
+                        <h6 className="fw-bold">Estimated Price ($)</h6>
                         <input
                           ref={ref}
                           type="text"
@@ -1678,36 +1831,10 @@ const RFQDetails = (props: any) => {
                           {
                             acceptedData?.viewOrderHistory?.data?.buyer
                               ?.fullName
-                          }{' '}
+                          }
                         </p>
-                        <p className="tit-7 m-0 mb-3 mt-1">
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.addressLine1
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.addressLine2
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.state
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.city
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.country
-                          }
-                          ,{' '}
-                          {acceptedData?.viewOrderHistory?.data?.buyer?.address
-                            ?.pincode || 'pincode'}
+                        <p className="tit-7 m-0 ">
+                          {formattedAddress(acceptedData?.viewOrderHistory?.data?.buyer?.address)}
                         </p>
                       </div>
                       <div className="w-100">
@@ -1753,7 +1880,7 @@ const RFQDetails = (props: any) => {
                         <p className="tit-8 m-0">01</p>
                       </div>
                     </div>
-                   
+
                     <div className="col-4 p-0 m-0">
                       <div className="">
                         <h2 className="table-title1 p-0">Product Name</h2>
@@ -1762,7 +1889,7 @@ const RFQDetails = (props: any) => {
                         </p>
                       </div>
                     </div>
-                    
+
                     <div className="col-4 p-0 m-0">
                       <div className="">
                         <h2 className="table-title1 p-0">QTY</h2>
@@ -1845,88 +1972,90 @@ const RFQDetails = (props: any) => {
                   </div>
                 </div> */}
                 <h4 className="mt-4">Raw Material Required & Linked Po</h4>
-          {acceptedData?.viewOrderHistory?.data?.additionalRequiredProduct?.length > 0 &&
-           acceptedData?.viewOrderHistory?.data?.additionalRequiredProduct?.map(
-              (item: any, index: any) => {
-                return (
-                  <>
-                    <div className="container max-width-none mt-7 mr-5">
-                      <div className="row">
-                        <div className="d-flex align-content-center gap-4">
-                          <div>
-                            <h2 className="table-title1 p-0">
-                              {item?.name || 'N/A'} {item?.quantity}{' '}
-                              {item?.unit}
-                            </h2>
-                          </div>
-                          <div>
-                            { item?.sellerPoId ? (
-                              <p className="table-title1 p-0">
-                                - Sub Po # {item?.sellerPoId} , Seller-{' '}
-                                {item?.seller} , Status - {item?.orderStatus}
-                              </p>
-                            )
-                            :
-                            <p className="table-title1 p-0">
-                               
-                            - Sub Po Not assign
-                              </p>
-              }
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </>
-                );
-              }
-            )}
-
-                {/* add delievery details */}
-                {
-                  acceptedData?.viewOrderHistory?.data
-                  ?.deliveryAddress?.[0] === null &&
-                
-                <div className="container mt-12">
-                  <div className="row justify-content-center ps-5 pe-5">
-                    <div className="col-md-12 col-xs-12">
-                      <div className="row">
-                        <div className="col-md-3">
-                          <h5>Delivery address:-</h5>
-                        </div>
-                        {acceptedData?.viewOrderHistory?.data
-                          ?.deliveryAddress?.[0] === null ? (
-                          ''
-                        ) : (
-                          <div className="col-md-8">
-                            <div className="d-flex justify-content-between">
-                              <p>Address details 1</p>
-                              <p>
-                                {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress?.[0]?.addressLine1 || 'N/A'}
-                                ,{' '}
-                                {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress?.[0]?.addressLine2 || 'N/A'}
-                                ,{' '}
-                                {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress?.[0]?.country || 'Country'}
-                                ,{' '}
-                                {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress?.[0]?.state || 'State'}
-                                ,
-                                {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress?.[0]?.city || 'City'}
-                                ,{' '}
-                                {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress?.[0]?.pincode || 'Zipcode'}
-                              </p>
+                {acceptedData?.viewOrderHistory?.data?.additionalRequiredProduct
+                  ?.length > 0 &&
+                  acceptedData?.viewOrderHistory?.data?.additionalRequiredProduct?.map(
+                    (item: any, index: any) => {
+                      return (
+                        <>
+                          <div className="container max-width-none mt-7 mr-5">
+                            <div className="row">
+                              <div className="d-flex align-content-center gap-4">
+                                <div>
+                                  <h2 className="table-title1 p-0">
+                                    {item?.name || 'N/A'} {item?.quantity}{' '}
+                                    {item?.unit}
+                                  </h2>
+                                </div>
+                                <div>
+                                  {item?.sellerPoId ? (
+                                    <p className="table-title1 p-0">
+                                      - Sub Po {item?.sellerPoId} , Seller-{' '}
+                                      {item?.seller} , Status -{' '}
+                                      {item?.orderStatus}
+                                    </p>
+                                  ) : (
+                                    <p className="table-title1 p-0">
+                                      - Sub Po Not assign
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
                             </div>
                           </div>
-                        )}
+                        </>
+                      );
+                    }
+                  )}
+
+                {/* add delievery details */}
+                {acceptedData?.viewOrderHistory?.data?.deliveryAddress?.[0] ===
+                  null && (
+                  <div className="container mt-12">
+                    <div className="row justify-content-center ps-5 pe-5">
+                      <div className="col-md-12 col-xs-12">
+                        <div className="row">
+                          <div className="col-md-3">
+                            <h5>Delivery address:-</h5>
+                          </div>
+                          {acceptedData?.viewOrderHistory?.data
+                            ?.deliveryAddress?.[0] === null ? (
+                            ''
+                          ) : (
+                            <div className="col-md-8">
+                              <div className="d-flex justify-content-between">
+                                <p>Address details 1</p>
+                                <p>
+                                  {acceptedData?.viewOrderHistory?.data
+                                    ?.deliveryAddress?.[0]?.addressLine1 ||
+                                    'N/A'}
+                                  ,{' '}
+                                  {acceptedData?.viewOrderHistory?.data
+                                    ?.deliveryAddress?.[0]?.addressLine2 ||
+                                    'N/A'}
+                                  ,{' '}
+                                  {acceptedData?.viewOrderHistory?.data
+                                    ?.deliveryAddress?.[0]?.country ||
+                                    'Country'}
+                                  ,{' '}
+                                  {acceptedData?.viewOrderHistory?.data
+                                    ?.deliveryAddress?.[0]?.state || 'State'}
+                                  ,
+                                  {acceptedData?.viewOrderHistory?.data
+                                    ?.deliveryAddress?.[0]?.city || 'City'}
+                                  ,{' '}
+                                  {acceptedData?.viewOrderHistory?.data
+                                    ?.deliveryAddress?.[0]?.pincode ||
+                                    'Zipcode'}
+                                </p>
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-}
+                )}
 
                 <div className="container max-width-none mt-7">
                   <div className="row">
@@ -2192,6 +2321,10 @@ const RFQDetails = (props: any) => {
                       </div>
                     </div>
                   </div>
+                  {
+                    data?.getRfqViewDetail?.data?.pickUpAddress &&
+                     data?.getRfqViewDetail?.data?.deliveryAddress && 
+                  
                   <div className="col-md-4 col-xs-12">
                     <h2 className="table-title1 mt-4">Delivery Details</h2>
                     <div className="d-flex align-items-center info-item1 mb-3">
@@ -2200,11 +2333,10 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Pickup Location</p>
                         </div>
                         <div className="col-8">
-                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          {data?.getRfqViewDetail?.data?.pickUpAddress ==
                           null ? (
                             <p className="titles-7">
-                              Address 1, Address 2, Country, State, <br />
-                              City, Zipcode
+                             'N/A
                             </p>
                           ) : (
                             <p className="titles-7">
@@ -2248,21 +2380,11 @@ const RFQDetails = (props: any) => {
                         <div className="col-4">
                           <p className="tit-8">Drop Location</p>
                         </div>
-                        <div className="col-8"></div>
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Address Details 1</p>
-                        </div>
-                        <div className="col-8">
+                           <div className="col-8">
                           {data?.getRfqViewDetail?.data?.deliveryAddress ==
                           null ? (
                             <p className="titles-7">
-                              Address 1, Address 2, Country, State, <br />
-                              City, Zipcode
+                             N/A
                             </p>
                           ) : (
                             <p className="titles-7">
@@ -2301,7 +2423,10 @@ const RFQDetails = (props: any) => {
                         </div>
                       </div>
                     </div>
+
+                  
                   </div>
+}
                   <div className="col-md-4 col-xs-12">
                     <h2 className="table-title1 mt-4">Packaging details</h2>
 
@@ -2366,7 +2491,7 @@ const RFQDetails = (props: any) => {
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
                         <div className="col-4">
-                          <p className="tit-8">Quatation Send By</p>
+                          <p className="tit-8">Quotation Send By</p>
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
@@ -2403,6 +2528,7 @@ const RFQDetails = (props: any) => {
                         className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
                         onClick={() => setOpen(true)}
                         disabled={
+                          !data?.getRfqViewDetail?.data?.additionalNotes ||
                           data?.getRfqViewDetail?.data?.additionalNotes
                             ?.length < 300
                         }
@@ -2501,12 +2627,13 @@ const RFQDetails = (props: any) => {
                             </p>
                           </div>
 
-                          <div className="d-flex align-items-center justify-content-between">
+                          {/* <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
-                              {data?.getRfqViewDetail?.data?.ordersPerYear}
+                              {data?.getRfqViewDetail?.data?.ordersPerYear ??
+                                'N/A'}
                             </p>
-                          </div>
+                          </div> */}
                         </div>
                       </div>
                     </div>
@@ -2542,6 +2669,10 @@ const RFQDetails = (props: any) => {
           onClose={() => setOpen1(false)}
           content={data?.getRfqViewDetail?.data?.quoteAdditionalNotes}
         />
+      )}
+      {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
+      {showBankConfirmation && (
+        <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
       )}
       {/* VIEW FULL SCREEN MODDAL */}
     </div>

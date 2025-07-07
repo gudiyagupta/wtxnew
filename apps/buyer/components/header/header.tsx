@@ -4,6 +4,10 @@ import { useState, useEffect } from 'react';
 import AuthControl from '../auth-control/auth-control';
 import { usePathname } from 'next/navigation';
 import Sidebar from '../sidebar/Sidebar';
+import SearchProduct from '../search-producet/search-product-variant';
+import HeaderMenu from '../header-menu/HeaderMenu';
+import wtxlogo from '../../assets/wtx-logo.png';
+import GlobalLaunchBanner from './launchheader';
 
 function Header() {
   const [loggedIn, setLoggedIn] = useState<string | null>(null);
@@ -13,7 +17,7 @@ function Header() {
   const checkLoginStatus = () => {
     if (typeof window !== 'undefined') {
       const token = window.localStorage.getItem('accessToken');
-   
+
       setLoggedIn(token);
     }
   };
@@ -38,13 +42,33 @@ function Header() {
     };
   }, [pathname]);
 
+  const ShowHeaderMenu = (path: string) => {
+    const allowedPaths = [
+      '/',
+      '/verified-supplier',
+      '/why-us',
+      '/trade-assurance/shipping',
+      '/trade-assurance/learn-more',
+      '/safe-and-easy-payments',
+      '/get-started',
+      '/contact-us',
+      '/get-to-know-us',
+    ];
+    return allowedPaths.includes(path);
+  };
+
   return (
     <div>
       {/* Sidebar */}
       {pathname.includes('/app') && <Sidebar />}
 
       <div className="border-bottom common_navbar">
-        <header className="py-lg-5 py-4 border-bottom border-bottom-lg-0">
+        {pathname === '/' && <GlobalLaunchBanner />}
+        <header
+          className={`${
+            ShowHeaderMenu(pathname) ? 'pt-lg-4' : 'py-lg-4'
+          } pt-4 border-bottom border-bottom-lg-0`}
+        >
           <div className="container-fluid">
             <div
               className={`d-flex align-items-center gx-3 ${
@@ -57,11 +81,18 @@ function Header() {
                     pathname.includes('/app') ? 'wtx_logo' : ''
                   }`}
                 >
-                  <Link className="navbar-brand d-lg-block" href="/">
+                  <Link className="navbar-brand d-none d-md-block" href="/">
                     <img
                       src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
                       alt="WTX Logo"
-                      width={180}
+                      className="responsive-logo"
+                    />
+                  </Link>
+                  <Link className="d-block d-md-none" href="/">
+                    <img
+                      src={wtxlogo.src}
+                      alt="WTX Logo"
+                      className="header-logo-small"
                     />
                   </Link>
                   <div className=" w-100 ms-4  d-none d-lg-block ">
@@ -81,6 +112,13 @@ function Header() {
               </div>
             </div>
           </div>
+          <div className={`d-block d-md-none px-3 mt-2`}>
+            <SearchProduct />
+          </div>
+          {/* {!pathname.includes('/app') && !pathname.includes('/onboarding') && (
+            <HeaderMenu />
+          )} */}
+          {ShowHeaderMenu(pathname) && <HeaderMenu />}
         </header>
       </div>
     </div>

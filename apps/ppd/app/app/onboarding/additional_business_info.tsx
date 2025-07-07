@@ -30,7 +30,7 @@ const AdditionalBusinessInfo = (props: any) => {
     e: React.ChangeEvent<HTMLInputElement>,
     idx: any
   ) => {
-    if (e.target.files && e.target.files[0]  && e.target.files.length > 0) {
+    if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
         // setIsLoading(true);
@@ -99,7 +99,7 @@ const AdditionalBusinessInfo = (props: any) => {
     e: React.ChangeEvent<HTMLInputElement>,
     type: any
   ) => {
-    if (e.target.files && e.target.files[0]  && e.target.files.length > 0) {
+    if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
         e.preventDefault();
@@ -243,12 +243,14 @@ const AdditionalBusinessInfo = (props: any) => {
           <span className="form-label-required">*</span>
         </label>
         <PhoneInput
-                              name="business_phone"
-                              defaultCountry="US"
-                              placeholder="Eg. 9999065439"
-                              value={values.business_phone}
-                              onChange={(e)=>{setFieldValue('business_phone', e)}}
-                            />
+          name="business_phone"
+          defaultCountry="US"
+          placeholder="Eg. 9999065439"
+          value={values.business_phone}
+          onChange={(e) => {
+            setFieldValue('business_phone', e);
+          }}
+        />
         {/* <input
           type="string"
           id="business_phone"
@@ -310,6 +312,7 @@ const AdditionalBusinessInfo = (props: any) => {
       <div>
         <label className="form-label-custom" htmlFor="name">
           <span className="form-label-custom">Company Logo</span>
+          <span className="form-label-required">*</span>
         </label>
         <input
           name="image"
@@ -321,7 +324,6 @@ const AdditionalBusinessInfo = (props: any) => {
           id="profile"
           onChange={(e) => handleChangeProfile(e)}
         />
-        
         <label
           htmlFor="profile"
           style={{
@@ -341,7 +343,7 @@ const AdditionalBusinessInfo = (props: any) => {
         <label
           htmlFor="profile"
           style={{ cursor: 'pointer' }}
-          className="bg-white d-block w-100"
+          className="bg-white d-block w-0"
         >
           <p className="upload-text">Upload</p>
         </label>{' '}
@@ -357,11 +359,9 @@ const AdditionalBusinessInfo = (props: any) => {
             />
           </div>
         )}
-          {errors.company_logo &&
-          touched.company_logo &&
-          errors.company_logo && (
-            <p className="text-danger">{errors?.company_logo}</p>
-          )}
+        {errors.company_logo && touched.company_logo && errors.company_logo && (
+          <p className="text-danger">{errors?.company_logo}</p>
+        )}
       </div>
       <div className="form-group d-flex flex-wrap gap-2 mb-3">
         <label className="form-label-custom w-100" htmlFor="name">

@@ -7,7 +7,7 @@ const PostedRFQ = () => {
   const router = useRouter();
   const data = {
     title: 'RFQ ID:',
-    title_value: '#xxxxxx',
+    title_value: 'xxxxxx',
     subtitle1: 'Product Name',
     subtitle2: 'Quantity Ordered: ',
     subtitle2_value: '1000Units',

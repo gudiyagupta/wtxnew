@@ -151,3 +151,44 @@ mutation SwitchToPPDProfile {
     generateAuthToken
   }
 }`
+
+// validate csv
+export const VALIDATE_CSV = gql`
+ mutation ValidateCSV($doc: Upload!) {
+  validateCSV(doc: $doc) {
+    message
+    success
+    validProductCount
+    invalidProductCount
+    invalidProductsCSVLink
+    sessionId
+    validData
+    invalidData
+  }
+}
+`;
+
+// confirm csv upload
+export const CONFIRM_SESSION = gql`
+  mutation ConfirmSession($sessionId: String!) {
+    confirmSession(sessionId: $sessionId) {
+      message
+      success
+      data
+      invalidData
+      existingProducts
+      errors
+    }
+  }
+`;
+
+// close session
+
+export const CLOSE_SESSION = gql`
+  mutation CloseSession($sessionId: String!) {
+    closeSession(sessionId: $sessionId) {
+      message
+      success
+    }
+  }
+`;

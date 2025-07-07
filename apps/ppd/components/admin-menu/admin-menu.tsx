@@ -1,11 +1,21 @@
 "use client"
+// third party
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import LogoutBtn from "./Logout";
-import items from './../../data/admin_menu.json';
+import { useEffect } from "react";
+// custom
+import items from '../../data/admin_menu';
 
 export function AdminMenu() {
   const pathname = usePathname();
+  
+  // prevent user to access site if onboarding isn't done
+  useEffect(() => {
+    const onBoardingStatus = window.localStorage.getItem('onboardedStatus') || null;
+    if (onBoardingStatus === 'false') {
+      window.location.href = '/onboarding';
+    }
+  }, []);
 
   return (
     <div className='simplebar-content' style={{ padding: '0px' }}>
@@ -15,10 +25,16 @@ export function AdminMenu() {
           items && items.map((item: any, index: number) => {
             return (
               <li className={`nav-item ${pathname === item?.href && 'menu-background rounded'}`} key={index} >
-                <Link className='nav-link' href={item.href} target={item?.name === 'Disputes' ? '_blank' : '_self'}>
+                <Link className='nav-link' href={item.href} target='_self'>
                   <div className='d-flex align-items-center'>
                     <span className='nav-link-icon'>
-                      <i className={`bi bi-${item.icon} ${pathname === item?.href && 'menu-active'}`} />
+                      <img
+                          src={
+                            pathname === item?.href
+                              ? item.iconBlack.src
+                              : item?.iconBlack.src
+                          }
+                        />
                     </span>
                     <span className={`nav-link-text ${pathname === item?.href && 'menu-active'}`}>{item.name}</span>
                   </div>
@@ -27,7 +43,6 @@ export function AdminMenu() {
             )
           })
         }
-        <LogoutBtn />
         </div>
 
    

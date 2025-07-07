@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import CloseIcon from '../../assets/Close.png';
 import { Spinner } from '@wtx/shared/ui';
+import NoDataFound from '../no-data-found';
 
 const OrderMessageModal = (props: any) => {
   const [tempList, setTempList] = useState(props?.mentionedPoList);
@@ -19,7 +20,8 @@ const OrderMessageModal = (props: any) => {
 
   const searchRfq = () => {
     const updatedList = poList?.filter((item: any) =>
-      item?.id?.toLowerCase().includes(search.toLowerCase())
+      item?.productName?.toLowerCase()?.includes(search.toLowerCase()) ||
+      item?.id?.toLowerCase()?.includes(search.toLowerCase())
     );
     setSearchList(updatedList);
   };
@@ -104,12 +106,11 @@ const OrderMessageModal = (props: any) => {
                               {item.title ? item.title : 'PO ID: '}
                             </span>
                             <span
-                              className={`tit-2 ${
-                                item.id ? 'visible' : 'invisible'
-                              }`}
+                              className={`tit-2 ${item.id ? 'visible' : 'invisible'
+                                }`}
                             >
                               {' '}
-                              {item.id ? item.id : '#xxxxxx'}
+                              {item.id ? `${item.id}` : 'N/A'}
                             </span>
                           </p>
                           <p className="tit-3 mb-0">
@@ -153,12 +154,12 @@ const OrderMessageModal = (props: any) => {
                                   {
                                     id: item.id,
                                     type: item?.poType,
-                                    rfqId:item?.rfqId
+                                    rfqId: item?.rfqId
                                   },
                                 ]);
                             }}
                             id={`flexCheckChecked-${index}`}
-                            // checked={true}
+                          // checked={true}
                           />
                         </div>
                       </div>
@@ -180,9 +181,7 @@ const OrderMessageModal = (props: any) => {
                 </div>
               </div>
             ) : (
-              <div className="h-50-custom d-flex justify-content-center align-items-center">
-                <p>No Data to display</p>
-              </div>
+              <NoDataFound />
             )}
           </Spinner>
         </div>

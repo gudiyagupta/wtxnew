@@ -1,15 +1,33 @@
 import React from 'react';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
-import { handleNameBlur, positionDropdownValues } from 'apps/seller/utils/functions';
+import {
+  handleNameBlur,
+  positionDropdownValues,
+} from 'apps/seller/utils/functions';
 
 const PersonalInfo = (props: any) => {
   const { handleChange, values, touched, errors, setFieldValue, setPersonal } =
     props;
 
   // Id document Upload
-  const handleChangeProfile = async (e: any) => {    
+  const handleChangeProfile = async (e: any) => {
     if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+
+      if (values.id_document.length >= 6) {
+        toast.error('You can only upload up to 6 attachments.');
+        return;
+      }
+
+      if (file.size === 0) {
+        toast.error('File size must be greater than 0MB.');
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error('File size should not exceed 10MB.');
+        return;
+      }
       const toastId = toast.loading('Uploading...');
       try {
         e.preventDefault();
@@ -41,6 +59,22 @@ const PersonalInfo = (props: any) => {
   // Applicant Id document upload
   const handleChangeProfile1 = async (e: any) => {
     if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+
+      if (values.applicant_id_document.length >= 6) {
+        toast.error('You can only upload up to 6 attachments.');
+        return;
+      }
+
+      if (file.size === 0) {
+        toast.error('File size must be greater than 0MB.');
+        return;
+      }
+
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error('File size should not exceed 10MB.');
+        return;
+      }
       const toastId = toast.loading('Uploading...');
       try {
         e.preventDefault();
@@ -74,7 +108,9 @@ const PersonalInfo = (props: any) => {
 
   // Id/Applicant Id document removal
   const handleRemoveImage = (url: any, type: any) => {
-    const updatedFiles = values[`${type}`].filter((item: any) => item.url !== url);    
+    const updatedFiles = values[`${type}`].filter(
+      (item: any) => item.url !== url
+    );
     setFieldValue(type, updatedFiles);
   };
 
@@ -200,18 +236,14 @@ const PersonalInfo = (props: any) => {
                 <i className="fs-5 pe-1 bi bi-upload" />{' '}
               </strong>
             </label>
-            <label
-              htmlFor="profile1"
-              style={{ cursor: 'pointer' }}
-              className="bg-white d-block w-100"
-            >
+            <label htmlFor="profile1" className="bg-white d-block w-0">
               <p className="upload-text">Upload</p>
             </label>
-            <div className="d-flex gap-2">
+            <div className="d-flex gap-2 flex-wrap">
               {values?.applicant_id_document.map((img: any, ind: any) => (
                 <div key={img} className="mx-2 position-relative mb-3">
                   <div className="d-flex gap-2">
-                    <a href={img} target="_blank">
+                    <a href={img.url} target="_blank">
                       <img
                         alt="product_image"
                         src={img.url}
@@ -406,18 +438,14 @@ const PersonalInfo = (props: any) => {
             <i className="fs-5 pe-1 bi bi-upload" />{' '}
           </strong>
         </label>
-        <label
-          htmlFor="profile1"
-          style={{ cursor: 'pointer' }}
-          className="bg-white d-block w-100"
-        >
+        <label htmlFor="profile1" className="bg-white d-block w-0">
           <p className="upload-text">Upload</p>
         </label>
-        <div className="d-flex gap-2">
+        <div className="d-flex gap-2 flex-wrap">
           {values?.id_document?.map((img: any, ind: any) => (
             <div key={img} className="mx-2 position-relative mb-3">
               <div className="d-flex gap-2">
-                <a href={img} target="_blank">
+                <a href={img.url} target="_blank">
                   <img
                     alt="product_image"
                     src={img?.url}

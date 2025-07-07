@@ -16,12 +16,7 @@ const useOpenRfqQuote = () => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [productId, setProductId] = useState('');
 
-  // open rfq list
-  const { data: openRfqList } = useQuery(GET_OPEN_RFQ_LIST, {
-    variables: {
-      filter: {},
-    },
-  });
+
 
   // send quote - open RFQ
   const [sendForm] = useMutation(OPEN_RFQ_SEND_QUOTE_FORM);
@@ -34,6 +29,9 @@ const useOpenRfqQuote = () => {
   const { data: getProductData } = useQuery(GET_PRODUCTS, {
     variables: {
       sellerId: currentSeller,
+      filter: {
+        status : 'active'
+      }
     },
     skip: !currentSeller,
   });
@@ -94,7 +92,6 @@ const useOpenRfqQuote = () => {
   return {
     currentSeller,
     setcurrentSeller,
-    openRfqList,
     sendForm,
     getTotalCost,
     productListData,

@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 
 export const GET_USER_DETAILS =  gql`
-query GetSellerDetailsById($sellerId: ID!) {
+  query GetSellerDetailsById($sellerId: ID!) {
   getSellerDetailsById(sellerId: $sellerId) {
     data {
       id
@@ -20,6 +20,14 @@ query GetSellerDetailsById($sellerId: ID!) {
         companyWebsite
         typeOfBusiness
         typeOfIndustry
+      }
+      kyc {
+        verification_url
+        reference
+        status
+        retries
+        event
+        timestamp
       }
       address {
         addressLine1
@@ -86,12 +94,18 @@ query GetSellerDetailsById($sellerId: ID!) {
       accountNumber
       routingNumber
       generatedFromPPD
+      zendeskUserId
+      payxAccountId
+      refreshAccessToken
+      usdaSignUp
+      isAccountAdded
     }
-    message
     success
+    message
   }
 }
 `
+
 export const GET_SELLER_FARM_DETAIL= gql`
 query GetFarmDetails($sellerId: ID) {
   getFarmDetails(sellerId: $sellerId) {

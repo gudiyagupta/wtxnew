@@ -50,6 +50,7 @@ mutation SignupOtpVerify($input: OtpVerifyInputs!) {
     userId
     isEmailVerified
     email
+    userName
   }
 }
 `
@@ -66,6 +67,7 @@ export const LOGIN_USER = gql`
     refreshToken
     success
     userId
+    userName
     }
   }
 `
@@ -102,6 +104,7 @@ export const SOCIAL_SIGNIN_USER = gql`
       isEmailVerified
       email
       userType
+      userName
     }
   }
 `;
@@ -121,6 +124,16 @@ export const SOCIAL_SIGNUP_USER = gql`
       email
       businessName
       userType
+      userName
     }
   }
+`;
+
+export const BUYER_CHANGE_PASSWORD = gql`
+ mutation ChangePassword($input: ChangePasswordInputs!) {
+  changePassword(input: $input) {
+    success
+    message
+  }
+}
 `;

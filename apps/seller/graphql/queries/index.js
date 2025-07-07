@@ -180,3 +180,14 @@ mutation DeleteUserDevice($deleteUserDeviceId: String!) {
     message
   }
 }`
+
+// generate seller csv
+export const GENERATE_SELLER_DATA_CSV = gql`
+query GenerateSellerDataCSV {
+  generateSellerDataCSV {
+    success
+    message
+    data
+  }
+}
+`;

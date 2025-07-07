@@ -1,4 +1,4 @@
-import React from 'react';
+import Image from 'next/image';
 
 const Tabs = (props: any) => {
   const { options, updateState, selectedTab, selectedTabPO, type } = props;
@@ -6,7 +6,7 @@ const Tabs = (props: any) => {
   return (
     <div>
       <ul
-        className={`nav nav-tabs
+        className={`nav nav-tabs display-scroll
       ${type === 'Main-tab' && 'cusom-nav-tab'}
     `}
       >
@@ -31,6 +31,18 @@ const Tabs = (props: any) => {
               aria-current="page"
               onClick={() => updateState(index)}
             >
+              {item?.imgUrl && (
+                <Image
+                  alt="tab-icon"
+                  src={item?.imgUrl}
+                  height={20}
+                  className={`me-1 ${
+                    selectedTab === index.toString() || item?.status
+                      ? 'invert-img'
+                      : ''
+                  }`}
+                />
+              )}
               {item?.name}
             </a>
           </li>

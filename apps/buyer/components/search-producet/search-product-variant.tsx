@@ -1,12 +1,12 @@
 'use client';
 
 import { algolia } from '@wtx/helper';
-import { searchChats } from 'apps/buyer/app/(store)/product/[id]/[sellerId]/sellerChat';
-import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import ProductSlider from '../product-slider/ProductSlider';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_PRODUCT_SEARCH } from 'apps/buyer/constants/mix_panel_constant';
 
 const SearchProduct = () => {
-  const router = useRouter();
   const [products, setProducts] = useState<any>();
   const [search, setSearch] = useState<string>('');
   const [searchDrop, setSearchDrop] = useState<boolean>(false);
@@ -61,12 +61,13 @@ const SearchProduct = () => {
     const timer = setTimeout(async () => {
       if (search.length > 0 && searchDrop) {
         setSearchDrop(true);
-        let searchProductData: any = await algolia
+        const searchProductData: any = await algolia
           .initIndex('product')
           .search(search, {
             hitsPerPage: 1000,
             page: 0,
           });
+
         setProducts(searchProductData?.hits);
       } else {
         setProducts([]);
@@ -94,29 +95,42 @@ const SearchProduct = () => {
     <section className="position-relative">
       {/* <form action='#'> */}
       <div className="search_bar">
-        <input
-          className="form-control rounded"
-          type="search"
-          ref={inputRef}
-          onKeyPress={(e: any) => {
-            if (e.key === 'Enter') {
-              if (search.length) {
-                window.location.href = `/search-page/${search}`;
+        <div className="input-wrapper">
+          <input
+            className="form-control rounded"
+            type="search"
+            ref={inputRef}
+            onKeyPress={(e: any) => {
+              if (e.key === 'Enter') {
+                if (search.length) {
+                  window.location.href = `/search-page/${search}`;
+                  // trackMixpanelEvent(BUYER_PRODUCT_SEARCH,{
+
+                  //   searchKeyword:search
+                  // }
+                  // )
+                }
               }
-               // GTI
-              // search.length && routerr.push(`/search-page/${search}`);
-            }
-          }}
-          onChange={changeHandler}
-          onFocus={changeHandler}
-          placeholder="Search"
-        />
+            }}
+            onChange={changeHandler}
+            onFocus={changeHandler}
+          />
+          {search.length === 0 && (
+            <div className="input-placeholder">
+              <ProductSlider />
+            </div>
+          )}
+        </div>
         <div
           className="search_icon cursor-pointer"
           onClick={() => {
             if (search.length) {
               window.location.href = `/search-page/${search}`;
             }
+            // trackMixpanelEvent(BUYER_PRODUCT_SEARCH,{
+
+            //   searchKeyword:search
+            // })
           }}
           // GTI
           // search.length && routerr.push(`/search-page/${search}`);

@@ -23,6 +23,8 @@ export const USERNAME_REQUIRED = "Username is required";
 export const EMAIL_VALID = "Incorrect email id";
 export const EMAIL_OR_PHONE_VALID = "Email/Phone no. must be valid";
 export const PHONE_NOT_VERIFIED = "Phone number is not verified";
+export const ENTITY_NAME_REQUIRED = 'Entity name is required'
+export const ENTITY_ADDRESS_REQUIRED = 'Entity address is required'
 
 export const PHONE_REQUIRED = "Phone Number is required";
 export const COUNTRYCODE_REQUIRED = "Country code is required";
@@ -62,3 +64,9 @@ export const ACCOUNT_NUMBER_VALID =
   "Account Number should be greater than equal to 6 and less than equal to 35";
 export const ACCOUNT_NUMBER_REQUIRED = "Account number is required";
 export const ROUTING_NUMBER_REQUIRED = "Routing number is required";
+
+// create request
+export const SUBJECT_REQUIRED = 'Subject is required'
+
+// RFQ
+export const PACKAGE_DETAILS_REQUIRED = 'Package Dimensions/Weight is required'

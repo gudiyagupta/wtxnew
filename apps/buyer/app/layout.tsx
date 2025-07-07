@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
 import { Toaster } from 'react-hot-toast';
@@ -11,11 +11,10 @@ import { toast } from 'react-hot-toast';
 import { getMainDefinition } from '@apollo/client/utilities';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws';
-
+import { useRouter } from 'next/navigation';
 // Static imports
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
-import Menu from '../components/menu/menu-variant';
 import {
   ApolloClient,
   InMemoryCache,
@@ -29,33 +28,6 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './(store)/store';
 
 // Function to handle logout
-const logout = () => {
-  // Perform logout actions: clear tokens, reset local state, etc.
-  window.location.href = '/login';
-  localStorage.clear();
-  toast.error('Session Timeout! Please Login.');
-};
-
-// Create an error link to handle authentication errors
-const errorLink = onError(({ graphQLErrors, networkError }) => {
-  if (graphQLErrors) {
-    graphQLErrors.forEach(({ message, extensions, locations, path }) => {
-      console.log(
-        `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
-      );
-      message !== 'Authentication token missing' && toast.error(message);
-      // Check if the error is related to authentication
-      if (extensions?.code === 'UNAUTHENTICATED') {
-        // Perform logout when authentication error is detected
-        logout();
-      }
-    });
-  }
-  if (networkError) {
-    // Handle network errors if needed
-    console.log('Network error:', networkError);
-  }
-});
 
 const wsLink = new GraphQLWsLink(
   createClient({
@@ -83,9 +55,11 @@ const httpLink = new HttpLink({
 });
 
 const plaidLink = new HttpLink({
-  uri:process.env.NEXT_PUBLIC_PLAID_URL,
+  uri: process.env.NEXT_PUBLIC_PLAID_URL,
 });
-
+const payxLink = new HttpLink({
+  uri: 'https://dev-payx-api.worldtradex.com/graphql',
+});
 const link = ApolloLink.split(
   ({ query }) => {
     const definition = getMainDefinition(query);
@@ -98,16 +72,13 @@ const link = ApolloLink.split(
   ApolloLink.split(
     (operation) => operation.getContext().clientName === 'plaid',
     plaidLink,
-    httpLink
+    ApolloLink.split(
+      (operation) => operation.getContext().clientName === 'payx',
+      payxLink,
+      httpLink
+    )
   )
 );
-
-const client = new ApolloClient({
-  link: ApolloLink.from([errorLink, authLink, link]),
-  cache: new InMemoryCache({
-    addTypename: false,
-  }),
-});
 
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';
@@ -117,6 +88,11 @@ import '../styles/index-a.css';
 import '../styles/index1.css';
 
 import '../assets/custom.css';
+import Cookies from 'js-cookie';
+import SearchBar from '../components/searchbar/SearchBar';
+import mixpanel from 'mixpanel-browser';
+import { MixpanelUserReset } from '../utils/mixPanel';
+import { clearAllCookies } from '../utils/functions';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -131,26 +107,95 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter(); // Get router instance
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
+  const searchParams = useSearchParams();
+  const platform = searchParams.get('platform');
+  const [hide, setHide] = useState(false);
 
   useEffect(() => {
-    // Check if window is defined (ensuring this code runs only in the browser)
-    if (typeof window !== 'undefined') {
-      // Set initial width
-      setWidth(window.innerWidth);
+    setHide(platform === 'flutter');
+  }, [platform]);
 
-      // Define the resize handler
+  let hasLoggedOut = false;
+
+  // Logout function that only runs once
+  const logout = () => {
+    if (hasLoggedOut) return;
+    hasLoggedOut = true;
+
+    // Remove session/token
+    localStorage.clear();
+    sessionStorage.clear();
+
+    clearAllCookies();
+
+    MixpanelUserReset();
+    clearAllCookies()
+    localStorage.clear();
+    MixpanelUserReset();
+    // Redirect to login after a short delay
+    setTimeout(() => {
+      router.push('/'); // Redirect without reload
+    }, 1000);
+  };
+  mixpanel.init(`${process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN}`, {
+    autocapture: true, // enable autocapture
+    debug: true,
+  });
+
+  // Create an error link to handle authentication errors
+  const errorLink = onError(({ graphQLErrors }) => {
+    if (graphQLErrors) {
+      for (const { extensions } of graphQLErrors) {
+        // Handle unauthenticated session
+        if (extensions?.code === 'UNAUTHENTICATED') {
+          if (!pathname.includes('/product')) {
+            logout();
+            break;
+          }
+        }
+      }
+    }
+  });
+  const client = new ApolloClient({
+    link: ApolloLink.from([errorLink, authLink, link]),
+    cache: new InMemoryCache({
+      addTypename: false,
+    }),
+  });
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      // Resize logic
+      setWidth(window.innerWidth);
       function handleResize() {
         setWidth(window.innerWidth);
       }
-
-      // Add event listener
       window.addEventListener('resize', handleResize);
 
-      // Clean up the event listener on component unmount
-      return () => window.removeEventListener('resize', handleResize);
+      // Dynamic Tailwind CSS injection
+      const tailwindId = 'tailwind-css';
+      const existing = document.getElementById(tailwindId);
+
+      if (pathname.includes('/payx') && !existing) {
+        const link = document.createElement('link');
+        link.id = tailwindId;
+        link.rel = 'stylesheet';
+        link.href =
+          'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css';
+        document.head.appendChild(link);
+      } else if (!pathname.includes('/payx') && existing) {
+        existing.remove();
+      }
+
+      return () => {
+        window.removeEventListener('resize', handleResize);
+      };
     }
-  }, []); 
+  }, [pathname]);
+
+
+  console.log('pathname', pathname);
   return (
     <html lang="en">
       <head>
@@ -158,6 +203,7 @@ export default function RootLayout({
           href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
           rel="stylesheet"
         />
+        {/* CDN WEB LINK */}
         <link
           rel="stylesheet"
           href="https://cdn.worldtradex.com/css/theme.min.css"
@@ -170,11 +216,18 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
         />
-        {/* <link rel='stylesheet' href='https://cdn.worldtradex.com/css/feather-icons.css' /> */}
+        {/* LOCAL WEB File */}
+        {/* <link href="/assets/css/theme.min.css" rel="stylesheet" />
+        <link href="/assets/css/custom.css" rel="stylesheet" />
+        <link href="/assets/css/bootstrap-icon.css" rel="stylesheet" /> */}
+        {/* tailwind */}
+        {/* <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script> */}
         <link
           rel="stylesheet"
           href="https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css"
         />
+        {/* Tailwind  */}
+        {/* <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script> */}
         <link
           rel="stylesheet"
           href="https://wtx-cdn.s3.amazonaws.com/css/custom.css"
@@ -190,6 +243,7 @@ export default function RootLayout({
           src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
           integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
           crossOrigin="anonymous"
+          defer
         ></script>
         <script
           src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
@@ -218,25 +272,27 @@ export default function RootLayout({
             }
           >
             <ApolloProvider client={client}>
-              {width < 800 ? (
-                <div className="mobile-warning">
-                  For the best experience with World Trade X, we recommend using
-                  the web view.
-                </div>
-              ) : (
-                <>
-                  <Header />
-                  {!pathname.includes('/app') &&
-                    !pathname.includes('/onboarding') && <Menu />}
-                  <main
-                    className={`${pathname.includes('/app') ? 'mt-15' : ''}`}
-                  >
-                    {children}
-                  </main>
-                  <Toaster containerStyle={{ zIndex: 9999999999 }} />
-                  {!pathname.includes('/app') && <Footer />}
-                </>
-              )}
+              <>
+                {!hide && <Header />}
+                {width < 800 &&
+                  pathname !== '/' &&
+                  pathname !== '/register' &&
+                  pathname !== '/onboarding' && (
+                    <div className="mobile-warning">
+                      For the best experience with [World Trade X], download our
+                      mobile app and enjoy seamless browsing and enhanced
+                      features!
+                    </div>
+                  )}
+                <main className={`${pathname.includes('/app') ? 'mt-15' : ''}`}>
+                  {children}
+                </main>
+                <Toaster containerStyle={{ zIndex: 9999999999 }} />
+                {!pathname.includes('/app') && !hide && <Footer />}
+                {!pathname.includes('/ai') && pathname !== '/' && (
+                  <div className="ai-search-bar">{!hide && <SearchBar />}</div>
+                )}
+              </>
             </ApolloProvider>
           </PersistGate>
         </Provider>

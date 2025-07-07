@@ -11,11 +11,14 @@ import { Spinner } from '@wtx/shared/ui';
 // static imports
 import backButton from '../../../../assets/Chevron-left.png';
 import trash from '../../../../assets/trash.png';
-import { GET_TOTAL_COST, INVITED_RFQ_SEND_QUOTE_FORM } from '../../../../graphql/mutation/rfq';
-import { GET__INVITED_RFQ_LIST } from '../../../../graphql/queries/rfq';
+import {
+  GET_TOTAL_COST,
+  INVITED_RFQ_SEND_QUOTE_FORM,
+} from '../../../../graphql/mutation/rfq';
+import { GET_SELLER_RFQ_DETAIL } from '../../../../graphql/queries/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 import { GET_PRODUCT_DETAILS } from '../../../../graphql/queries/product';
-import { formatDate } from 'apps/seller/utils/functions';
+import { formatDate, getFileType } from 'apps/seller/utils/functions';
 import {
   businessProps,
   Dimension,
@@ -25,25 +28,38 @@ import {
 } from '../../open-rfq-quote-form/interfaces';
 import AddressComponent from '../../open-rfq-quote-form/AddressComponent';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
+import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_INVITED_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
+import { RecommendedDimensions } from 'apps/seller/components';
 
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
+  const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [productId, setProductId] = useState('');
   const [rfqStatus, setRfqStatus] = useState('');
   const [rfqDetails, setRfqDetails] = useState<InvitedRfqProps>();
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
 
   // send invite RFQ quote
+  const { data: openRfqData, loading: invitedListLoading } = useQuery(
+    GET_SELLER_RFQ_DETAIL,
+    {
+      variables: { rfqId: id, rfqType: 'Invited' },
+      skip: !id,
+      fetchPolicy: 'network-only',
+    }
+  );
+  const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData;
   const [sendForm] = useMutation(INVITED_RFQ_SEND_QUOTE_FORM);
   // get total cost
-  const [getTotalCost] = useMutation(GET_TOTAL_COST)
+  const [getTotalCost] = useMutation(GET_TOTAL_COST);
 
   // fetch plaid details
-  const {
-    data: bankListData,
-  } = useQuery(FETCH_PLAID_DETAILS, {
+  const { data: bankListData } = useQuery(FETCH_PLAID_DETAILS, {
     variables: {
       userType: 'SELLER',
     },
@@ -53,14 +69,14 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   const [error, setError] = useState('');
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
-  
+
   const [currentSeller, setcurrentSeller] = useState<any>(null);
 
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
   const [bankList, setBankList] = useState([]);
-  
+
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
@@ -74,7 +90,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
   //   city: '',
   //   pincode: '',
   // });
-
 
   const [formData, setFormData] = useState({
     category: '',
@@ -96,7 +111,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     BoxesPerPallet: '',
     TrackerPerPallet: '',
     TrackersRequired: '',
-    trackerCost: ''
+    trackerCost: '',
   });
 
   const [packages, setPackages] = useState<Package[]>([
@@ -120,16 +135,15 @@ const InvitedRfqSumbitQuote = (props: any) => {
         },
       },
     });
-    if(data?.getTotalCost?.success){
+    if (data?.getTotalCost?.success) {
       setFormData((prev: any) => ({
         ...prev,
         trackerCost: data?.getTotalCost?.data?.totalTrackerCost,
       }));
-    }else{
-      toast.error(data?.getTotalCost?.message)
+    } else {
+      toast.error(data?.getTotalCost?.message);
     }
   };
-
 
   const addPackage = () => {
     const newPackage = {
@@ -194,7 +208,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
         return false;
       }
     } else if (rfqDetails?.integrityTracker === false) {
-      // if integrityTracker is false -> fields are optional 
+      // if integrityTracker is false -> fields are optional
       // but if seller still fills any data, all data will be compulsory
       const filledAny =
         values?.noOfPallets ||
@@ -235,7 +249,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
         !pkg.weight.unit ||
         !pkg.numberOfBoxes
       ) {
-        setError('All fields are required to enter');
+        setError('Package Dimensions/Weight is required');
         return;
       }
     }
@@ -247,13 +261,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
     }
 
     // check if bank details available - required to send quote
-    if(bankList?.length===0){
-      toast.error('please add bank account before sending any quote !');
-      setTimeout(() => {
-        window.location.href = '/app/profile';
-      }, 1000); 
-      return;
-    }
+    // if (bankList?.length === 0) {
+    //   toast.error('please add bank account before sending any quote !');
+    //   setTimeout(() => {
+    //     window.location.href = '/app/profile';
+    //   }, 1000);
+    //   return;
+    // }
 
     setLoading(true);
     const toastId = toast.loading('Loading...');
@@ -315,14 +329,24 @@ const InvitedRfqSumbitQuote = (props: any) => {
           sellerId: currentSeller,
         },
       });
+
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_INVITED_RFQ_QUOTE_SUBMIT, {
+        success: data?.insertOpenRFQQuote?.success,
+      });
+
       if (data?.insertInviteRFQQuote?.success === false) {
-        toast.error(data?.insertInviteRFQQuote?.message);
+        if (!data?.insertInviteRFQQuote?.isBankAdded) {
+          setShoBankConfimation(true);
+        } else {
+          toast.error(data?.insertInviteRFQQuote?.message);
+        }
       } else {
         toast.success(data?.insertInviteRFQQuote?.message);
+        setTimeout(() => {
+          window.location.href = '/app/rfq';
+        }, 1000);
       }
-      setTimeout(() => {
-        window.location.href = '/app/rfq';
-      }, 1000);
       setLoading(false);
     } catch (err: any) {
       toast.dismiss(toastId);
@@ -338,39 +362,35 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   const router = useRouter();
 
-  const { data: invitedRfqList, loading: invitedListLoading } = useQuery(
-    GET__INVITED_RFQ_LIST,
-    {
-      variables: {
-        sellerId: currentSeller,
-      },
-      skip: !currentSeller,
-    }
-  );
+  // const { data: invitedRfqList, loading: invitedListLoading } = useQuery(
+  //   GET__INVITED_RFQ_LIST,
+  //   {
+  //     variables: {
+  //       sellerId: currentSeller,
+  //     },
+  //     skip: !currentSeller,
+  //   }
+  // );
 
   useEffect(() => {
-    if (invitedRfqList) {
-      fetchDetails();
+    if (matchedItem) {
+      fetchDetails(matchedItem);
     }
-  }, [invitedRfqList]);
+  }, [matchedItem]);
 
-  const fetchDetails = () => {
+  const fetchDetails = (matchedItem: any) => {
     try {
       setShowSpinner(true);
-      const res = invitedRfqList?.getInvitedRFQList?.data;
-      if (res) {
-        const matchedItem = res.find((item: any) => item.id === id);
 
-        if (matchedItem?.farmLocation?.country) {
-          // get states
-          handleCountryChange(matchedItem?.farmLocation?.country);
-          // get cities
-          if (matchedItem?.farmLocation?.state) {
-            getCities(
-              matchedItem?.farmLocation?.state,
-              matchedItem?.farmLocation?.country
-            );
-          }
+      if (matchedItem?.farmLocation?.country) {
+        // get states
+        handleCountryChange(matchedItem?.farmLocation?.country);
+        // get cities
+        if (matchedItem?.farmLocation?.state) {
+          getCities(
+            matchedItem?.farmLocation?.state,
+            matchedItem?.farmLocation?.country
+          );
         }
 
         setRfqDetails(matchedItem);
@@ -406,7 +426,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     if (getToken) {
       setcurrentSeller(getToken);
     }
-    fetchData()
+    fetchData();
   }, []);
 
   const { data: productDetailData, loading: productInfoLoading } = useQuery(
@@ -453,7 +473,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     setStates(selectedCountryData?.states || []);
     setCities([]);
   };
-  
+
   const getCities = async (e: string, country: string) => {
     const raw = {
       country: country,
@@ -499,150 +519,149 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   useEffect(() => {
     setTimeout(() => {
-    const autocomplete: any = new google.maps.places.Autocomplete(
-      document.getElementById('addressLine1') as HTMLInputElement
-    );
-    let state: any;
-    let country: any;
-    google.maps.event.addListener(autocomplete, 'place_changed', async () => {
-      console.log('called listener');
-      const place = autocomplete.getPlace();
-      let address: any = place.address_components;
-      let newAdd: any = [];
-      let newAdd1: any = [];
-      let temp: any;
-      const requestOptions = {
-        method: 'GET',
-        redirect: 'follow' as RequestRedirect,
-      };
-
-      try {
-        const response = await fetch(
-          'https://countriesnow.space/api/v0.1/countries/states',
-          requestOptions
-        );
-        const result = await response.json();
-        temp = result?.data;
-        setCountriesAndStates(result?.data);
-      } catch (error) {
-        console.log('error', error);
-      }
-      for (const item of place.address_components) {
-        switch (item.types[0]) {
-          case 'floor': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'neighborhood': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'premise': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'room': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'route': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'street_number': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'subpremise': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-
-          case 'intersection': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'landmark': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality_level_1': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality_level_2': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality_level_3': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality_level_4': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality_level_5': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-
-          case 'country': {
-            country = item?.long_name;
-            setFormData((prev) => ({
-              ...prev,
-              addressLine1:
-                newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
-              addressLine2: newAdd1.join(' '),
-              country: item.long_name,
-            }));
-            break;
-          }
-          case 'administrative_area_level_1': {
-            state = item?.long_name;
-            setFormData((prev) => ({
-              ...prev,
-              state: item.long_name,
-            }));
-            break;
-          }
-          case 'locality': {
-            setFormData((prev) => ({
-              ...prev,
-              city: item.long_name,
-            }));
-            break;
-          }
-          case 'postal_code': {
-            setFormData((prev) => ({
-              ...prev,
-              zipCode: item.long_name,
-            }));
-            break;
-          }
-          default:
-            break;
-        }
-      }
-      let selectedCountryData: any = await temp.find(
-        (item: any) => item?.name === country
+      const autocomplete: any = new google.maps.places.Autocomplete(
+        document.getElementById('addressLine1') as HTMLInputElement
       );
+      let state: any;
+      let country: any;
+      google.maps.event.addListener(autocomplete, 'place_changed', async () => {
+        console.log('called listener');
+        const place = autocomplete.getPlace();
+        let address: any = place.address_components;
+        let newAdd: any = [];
+        let newAdd1: any = [];
+        let temp: any;
+        const requestOptions = {
+          method: 'GET',
+          redirect: 'follow' as RequestRedirect,
+        };
 
-      setStates(selectedCountryData?.states || []);
-      getCities(state, country);
-    });
-  }, 1200);
+        try {
+          const response = await fetch(
+            'https://countriesnow.space/api/v0.1/countries/states',
+            requestOptions
+          );
+          const result = await response.json();
+          temp = result?.data;
+          setCountriesAndStates(result?.data);
+        } catch (error) {
+          console.log('error', error);
+        }
+        for (const item of place.address_components) {
+          switch (item.types[0]) {
+            case 'floor': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'neighborhood': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'premise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'room': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'route': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'street_number': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'subpremise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+
+            case 'intersection': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'landmark': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_1': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_2': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_3': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_4': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_5': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+
+            case 'country': {
+              country = item?.long_name;
+              setFormData((prev) => ({
+                ...prev,
+                addressLine1:
+                  newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
+                addressLine2: newAdd1.join(' '),
+                country: item.long_name,
+              }));
+              break;
+            }
+            case 'administrative_area_level_1': {
+              state = item?.long_name;
+              setFormData((prev) => ({
+                ...prev,
+                state: item.long_name,
+              }));
+              break;
+            }
+            case 'locality': {
+              setFormData((prev) => ({
+                ...prev,
+                city: item.long_name,
+              }));
+              break;
+            }
+            case 'postal_code': {
+              setFormData((prev) => ({
+                ...prev,
+                zipCode: item.long_name,
+              }));
+              break;
+            }
+            default:
+              break;
+          }
+        }
+        let selectedCountryData: any = await temp.find(
+          (item: any) => item?.name === country
+        );
+
+        setStates(selectedCountryData?.states || []);
+        getCities(state, country);
+      });
+    }, 1200);
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
 
-
   // api call - get total cost
   useEffect(() => {
-    setTrackerDetailsError("");
+    setTrackerDetailsError('');
     if (
       formData?.noOfPallets &&
       formData?.BoxesPerPallet &&
@@ -650,10 +669,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
       formData?.TrackersRequired
     ) {
       handleGetTotalCost();
-    }else{
+    } else {
       setFormData((prev: any) => ({
         ...prev,
-        trackerCost: "",
+        trackerCost: '',
       }));
     }
   }, [
@@ -665,24 +684,20 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   // update value of tracker required
   useEffect(() => {
-    if (
-      formData?.noOfPallets &&
-      formData?.TrackerPerPallet
-    ) {
+    if (formData?.noOfPallets && formData?.TrackerPerPallet) {
       setFormData((prev: any) => ({
         ...prev,
         TrackersRequired:
           parseInt(formData?.noOfPallets) *
           parseInt(formData?.TrackerPerPallet),
       }));
-    }else{
+    } else {
       setFormData((prev: any) => ({
         ...prev,
-        TrackersRequired: ''
+        TrackersRequired: '',
       }));
     }
   }, [formData?.noOfPallets, formData?.TrackerPerPallet]);
-
 
   return (
     <section className="">
@@ -707,7 +722,17 @@ const InvitedRfqSumbitQuote = (props: any) => {
                   </div>
                   <div className="row mb-3">
                     <div className="mt-2">
-                      <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
+                      <div className="d-flex justify-content-between align-items-baseline mb-2 mt-4">
+                        <h3 className="">RFQ/Product Details</h3>
+                        {rfqDetails?.isSampleOrder && (
+                          <button
+                            className="bg-light-info border-0 mx-4 order_sample_tag text-black"
+                            disabled
+                          >
+                            Sample Product
+                          </button>
+                        )}
+                      </div>
                       <div className="row">
                         <div className="col-12 col-md-6 col-lg-5">
                           <div className="row">
@@ -716,7 +741,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
-                                {rfqDetails?.id ? `#${rfqDetails?.id}` : 'N/A'}
+                                {rfqDetails?.id ? `${rfqDetails?.id}` : 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -856,20 +881,77 @@ const InvitedRfqSumbitQuote = (props: any) => {
                           </div>
                         </div>
                       </div>
-                      {rfqDetails?.additionalNotes ? (
+                      {rfqDetails?.sampleDescription ||
+                      rfqDetails?.additionalNotes ? (
                         <div className="row">
                           <h5 className="mb-2 mt-4">
-                            Additional Notes by Buyer
+                            {rfqDetails?.isSampleOrder
+                              ? 'Customization Details'
+                              : 'Additional Notes by Buyer'}
                           </h5>
                           <div className="col-md-12">
-                            <p className="tit-2-a">
-                              {rfqDetails?.additionalNotes}
+                            <p className="">
+                              {rfqDetails?.isSampleOrder
+                                ? rfqDetails?.sampleDescription
+                                : rfqDetails?.additionalNotes}
                             </p>
                           </div>
                         </div>
                       ) : (
                         ''
                       )}
+                      {/* attached */}
+                      {rfqDetails?.isSampleOrder &&
+                        rfqDetails?.customizationDetails?.length > 0 && (
+                          <div className="mb-3 ">
+                            <label className="" htmlFor="name">
+                              <span className="tit-1">
+                                <b>Attached</b>
+                              </span>
+                            </label>
+                            <div className="d-flex gap-2 overflow-auto">
+                              {rfqDetails?.customizationDetails?.map(
+                                (item: any, index: any) => {
+                                  const fileType = getFileType(item?.url);
+                                  let fileIcon = '';
+
+                                  // Assign appropriate icons based on file type
+                                  if (fileType === 'image') {
+                                    fileIcon = item.url;
+                                  } else if (fileType === 'pdf') {
+                                    fileIcon =
+                                      'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png';
+                                  } else if (fileType === 'doc') {
+                                    fileIcon =
+                                      'https://cdn-icons-png.flaticon.com/512/3997/3997559.png';
+                                  }
+                                  return (
+                                    <>
+                                      <a
+                                        key={index}
+                                        href={item.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                      >
+                                        <img
+                                          src={fileIcon}
+                                          alt={
+                                            fileType === 'image'
+                                              ? 'attached-image'
+                                              : fileType.toUpperCase()
+                                          }
+                                          height={100}
+                                          width={100}
+                                        />
+                                      </a>
+                                    </>
+                                  );
+                                }
+                              )}
+                            </div>
+                          </div>
+                        )}
+
                       <h3 className="mb-2 mt-4">User Details</h3>
                       <div className="row">
                         <div className="col-12 col-md-6 col-lg-5">
@@ -974,7 +1056,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 <div className="row mb-2">
                                   <div className="col-md-12">
                                     <label className="tit-2-a">
-                                      Product Quote Price ($)
+                                      Product Quote Price ($){' '}
+                                      <span className="text-danger">*</span>
                                     </label>
                                     <input
                                       type="number"
@@ -1001,7 +1084,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 <div className="row mb-2">
                                   <div className="col-md-12">
                                     <label className="tit-2-a">
-                                      Overall Estimated Invoice amount ($)
+                                      Overall Estimated Invoice amount ($){' '}
+                                      <span className="text-danger">*</span>
                                     </label>
                                     <input
                                       type="number"
@@ -1029,7 +1113,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 <div className="row mb-2">
                                   <div className="col-md-12">
                                     <label className="tit-2-a">
-                                      Estimated Preparation Time (Days)
+                                      Estimated Preparation Time (Days){' '}
+                                      <span className="text-danger">*</span>
                                     </label>
                                     <input
                                       type="number"
@@ -1101,7 +1186,11 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 <div className="row mb-2">
                                   <div className="">
                                     <h5 className="mt-5">
-                                      Package dimension/weight
+                                      Package dimension/weight{' '}
+                                      <span className="text-danger">*</span>
+                                      <Tooltip>
+                                        <RecommendedDimensions />
+                                      </Tooltip>
                                     </h5>
                                     {packages?.map((packageItem, index) => (
                                       <>
@@ -1331,7 +1420,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                 htmlFor="boxes"
                                                 className="py-2"
                                               >
-                                                # of Boxes
+                                                No.of Boxes
                                               </label>
                                               <input
                                                 type="number"
@@ -1363,26 +1452,30 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                             </div>
                                           </div>
 
-                                          <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
-                                            <img
-                                              src={trash.src}
-                                              onClick={() =>
-                                                removePackage(index)
-                                              }
-                                              className="cursor-pointer"
-                                            />
-                                          </div>
+                                          {index > 0 && (
+                                            <>
+                                              <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
+                                                <img
+                                                  src={trash.src}
+                                                  onClick={() =>
+                                                    removePackage(index)
+                                                  }
+                                                  className="cursor-pointer"
+                                                />
+                                              </div>
 
-                                          <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                                            <img
-                                              src={trash.src}
-                                              alt="del icon"
-                                              onClick={() =>
-                                                removePackage(index)
-                                              }
-                                              className="cursor-pointer"
-                                            />
-                                          </div>
+                                              <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                                <img
+                                                  src={trash.src}
+                                                  alt="del icon"
+                                                  onClick={() =>
+                                                    removePackage(index)
+                                                  }
+                                                  className="cursor-pointer"
+                                                />
+                                              </div>
+                                            </>
+                                          )}
                                         </div>
                                       </>
                                     ))}
@@ -1407,7 +1500,12 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             {/* Tracker Requirements */}
                             <div className="d-flex flex-column">
                               <div>
-                                <h5 className="mt-5">Tracker Requirement</h5>
+                                <h5 className="mt-5">
+                                  Tracker Requirement
+                                  {rfqDetails?.integrityTracker && (
+                                    <span className="text-danger"> *</span>
+                                  )}
+                                </h5>
                               </div>
                               <div className="d-flex justify-content-between">
                                 {/* No of Pallets */}
@@ -1434,8 +1532,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        noOfPallets:
-                                          e.target.value,
+                                        noOfPallets: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1467,8 +1564,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        BoxesPerPallet:
-                                          e.target.value,
+                                        BoxesPerPallet: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1500,8 +1596,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        TrackerPerPallet:
-                                          e.target.value,
+                                        TrackerPerPallet: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1533,8 +1628,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        TrackersRequired:
-                                          e.target.value,
+                                        TrackersRequired: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1543,7 +1637,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
                                 {/* Total Cost $   */}
                                 <div className="d-flex align-items-center input=group ">
-                                <div>
+                                  <div>
                                     Total Cost $ ={' '}
                                     {formData?.trackerCost
                                       ? parseFloat(
@@ -1563,7 +1657,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
                             {/* Additional Notes */}
                             <div className="row">
-                              <h5 className="mb-2 mt-4">Additional Notes</h5>
+                              <h5 className="mb-2 mt-4">
+                                Additional Notes{' '}
+                                <span className="text-danger">*</span>
+                              </h5>
                               <div className="col-md-12">
                                 <div className="notes_descp">
                                   <textarea
@@ -1589,7 +1686,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             <div className="row">
                               <h5 className="mb-2 mt-4">
                                 {' '}
-                                Further Negotiation Possible
+                                Further Negotiation Possible{' '}
+                                <span className="text-danger">*</span>
                               </h5>
                               <div className="col-12">
                                 <div className="col-md-3 mt-3">
@@ -1658,6 +1756,11 @@ const InvitedRfqSumbitQuote = (props: any) => {
                       </Formik>
                     </div>
                   </div>
+                  {showBankConfirmation && (
+                    <BankConfirmationModal
+                      onClose={() => setShoBankConfimation(false)}
+                    />
+                  )}
                 </Spinner>
               </div>
             </div>

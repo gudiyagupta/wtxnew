@@ -13,7 +13,11 @@ import {
   LIST_PRODUCT_CATEGORIES,
 } from '../../../graphql/queries';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
-import { COUNTRIES_STATES_API } from 'apps/buyer/utils/constant';
+import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
+import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
+import { useDispatch } from 'react-redux';
+import { handleRequestKyc } from 'apps/buyer/utils/functions';
+import Cookies from 'js-cookie';
 interface CountryState {
   name: string;
   states: { name: string }[];
@@ -33,10 +37,10 @@ export default function RegisterControl() {
   ];
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [onboardingUser] = useMutation(ONBOARDING_USER);
+  const [RequestKYC] = useMutation(REQUEST_KYC);
   const [loading, setLoading] = useState(false);
   const [buyerId, setBuyerId] = useState<any>('');
   const [fcmCalled, setFCMCalled] = useState(false);
-
   const [countriesAndStates, setCountriesAndStates] = useState<CountryState[]>(
     []
   );
@@ -73,8 +77,10 @@ export default function RegisterControl() {
   }, []);
   const fetchCountriesAndStates = async () => {
     try {
-      const response = await fetch(COUNTRIES_STATES_API);
+      const response = await fetch(COUNTRIES_STATES_API as string);
+
       const result = await response.json();
+
       setCountriesAndStates(result?.data);
     } catch (error) {
       toast.error('Failed to load countries and states. Please try again.');
@@ -136,9 +142,9 @@ export default function RegisterControl() {
       let country: any;
       google.maps.event.addListener(autocomplete, 'place_changed', async () => {
         const place = autocomplete.getPlace();
-        let address: any = place.address_components;
-        let newAdd: any = [];
-        let newAdd1: any = [];
+        const address: any = place.address_components;
+        const newAdd: any = [];
+        const newAdd1: any = [];
         let temp: any;
         const requestOptions = {
           method: 'GET',
@@ -272,7 +278,7 @@ export default function RegisterControl() {
               break;
           }
         }
-        let selectedCountryData: any = await temp.find(
+        const selectedCountryData: any = await temp.find(
           (item: any) => item?.name === country
         );
         setStates(selectedCountryData?.states || []);
@@ -335,7 +341,6 @@ export default function RegisterControl() {
       setFieldValue('markets', [...selectedMarkets, marketName]);
     }
   };
-
   const submitForm = async (values: any) => {
     try {
       const {
@@ -368,7 +373,9 @@ export default function RegisterControl() {
         setFCMCalled(true);
         refetchBuyerDetails();
         toast.success(data?.buyerOnboarding?.message);
-        // localStorage.setItem("accessToken", "temp-value");
+        Cookies.set('onboardedStatus',"true");
+        window.localStorage.setItem('onboardedStatus', 'true');
+        // handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
       }
     } catch (err: any) {
@@ -380,7 +387,7 @@ export default function RegisterControl() {
 
   return (
     <>
-      <div className="col-12 col-md-12 col-xl-12 onboarding_container p-4">
+      <div className="col-12 col-md-12 col-xl-12 onboarding_container p-4  mt-8">
         {fcmCalled && <FcmTokenComp />}
         <div
           className="row col-12 col-md-10 col-xl-10 z-index-100 d-flex align-items-center justify-content-center rounded inner-container mt-15"
@@ -445,6 +452,7 @@ export default function RegisterControl() {
                         <span className="form-label-custom">
                           Business Description
                         </span>
+                        <span> (Optional)</span>
                         {/* <span className="form-label-required">*</span> */}
                       </label>
                       <input
@@ -469,6 +477,7 @@ export default function RegisterControl() {
                         className="form-big-label mb-3"
                       >
                         Business Address
+                        <span className="form-label-required">*</span>
                       </label>
                       <div className="mb-3">
                         <input
@@ -629,6 +638,7 @@ export default function RegisterControl() {
                           name={`address.zipCode`}
                           placeholder="22002"
                           value={values?.address?.zipCode}
+                          onBlur={handleBlur}
                           onChange={(e) => {
                             handleChange(e);
 
@@ -653,7 +663,7 @@ export default function RegisterControl() {
 
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Business Type</span>
+                        <span className="form-label-custom">User Type</span>
                         <span className="form-label-required">*</span>
                       </label>
                       <select
@@ -670,7 +680,7 @@ export default function RegisterControl() {
                         <option value="Distributor">Distributor</option>
                         <option value="Reseller">Reseller</option>
                         <option value="Retailer">Retailer</option>
-                        <option value="Trading Company">Trading Company</option>
+                        <option value="Company">Trading Company</option>
                         <option value="Manufacturer">Manufacturer</option>
                         <option value="Individual">Individual</option>
                       </select>

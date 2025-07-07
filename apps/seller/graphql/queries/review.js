@@ -49,6 +49,8 @@ query GetSellerRatingsAndReviewsForProduct($productId: ID!) {
       updatedAt
       productName
       buyerName
+      orderId
+      productId
     }
     success
     message

@@ -11,8 +11,7 @@ import { TableHeader } from '../../../../../../../../components/table-header/Tab
 import ViewDetailsCard from '../../../../../../../../components/cards/rfq-card';
 import AcceptedPpdDetailFilter from '../../../../../../../../components/modal/accepted-ppd-detail-filter';
 import { GET_ONGOING_OPEN_RFQ_QUOTE } from '../../../../../../../../graphql/queries';
-import PaginatedItems from 'apps/buyer/components/pagination/pagination';
-import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string };
@@ -59,7 +58,7 @@ export default function Id({ params }: Props) {
               image: 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
               productId: item?.productId,
               title: 'Quote ID: ',
-              title_value: `# ${item?.id}` || 'N/A',
+              title_value: ` ${item?.id}` || 'N/A',
               items: [
                 {
                   key: 'Sent By: ',
@@ -149,7 +148,7 @@ export default function Id({ params }: Props) {
               image: 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
               productId: item?.productId,
               title: 'Quote ID: ',
-              title_value: `# ${item?.id}` || 'N/A',
+              title_value: `${item?.id}` || 'N/A',
               items: [
                 {
                   key: 'Sent By: ',
@@ -313,7 +312,7 @@ export default function Id({ params }: Props) {
               ))
             ) : (
               <div className="d-flex align-items-center justify-content-center py-10">
-                <p className="f-16">No Data To Display</p>
+                <p className="f-16">No Result Found</p>
               </div>
             )}
           </div>

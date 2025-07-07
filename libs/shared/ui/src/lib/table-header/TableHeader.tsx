@@ -3,8 +3,10 @@
 import DatePicker from 'react-datepicker';
 import Plus from './plus.png';
 import Filter from './filter.png';
+import SEARCHBAR_ICON from './Search.png';
 import { useState } from 'react';
 import Filters from '../../../../../../apps/ppd/components/modal/assign-driver';
+import Image from 'next/image';
 
 import 'react-datepicker/dist/react-datepicker.css';
 
@@ -18,18 +20,20 @@ export interface TableHeaderProps {
   setOpenSearch: (event: React.ChangeEvent<HTMLSelectElement>) => void;
   setOnDiscussSearch: (event: React.ChangeEvent<HTMLSelectElement>) => void;
   setAcceptedSearch: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  setRejectedSearch?: (event: React.ChangeEvent<HTMLSelectElement>) => void;
 }
 
 export function TableHeader(props: any) {
   const [startDate, setStartDate] = useState(new Date());
   const [open1, setOpen1] = useState(false);
-  const {driverData}=props
+  const { driverData } = props;
 
   const handleOnChange0 = (event: React.ChangeEvent<HTMLInputElement>) => {
     props.setOpenSearch(event.target.value);
     if (props.onChange) {
       props.onChange(event);
     }
+    props?.openTrack();
   };
 
   const handleOnChange1 = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -37,6 +41,7 @@ export function TableHeader(props: any) {
     if (props.onChange) {
       props.onChange(event);
     }
+    props?.ongoingTrack();
   };
 
   const handleOnChange2 = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -44,9 +49,10 @@ export function TableHeader(props: any) {
     if (props.onChange) {
       props.onChange(event);
     }
+    props?.acceptedTrack();
   };
   const handleOnChange3 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    props.setAcceptedSearch(event.target.value);
+    props.setRejectedSearch(event.target.value);
     if (props.onChange) {
       props.onChange(event);
     }
@@ -66,7 +72,7 @@ export function TableHeader(props: any) {
     event.preventDefault();
   };
   const handleOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    props.setSearch(event.target.value);
+    props?.setSearch(event.target.value);
     if (props.onChange) {
       props.onChange(event);
     }
@@ -95,13 +101,22 @@ export function TableHeader(props: any) {
                   role="search"
                   onSubmit={handleFormSubmit0}
                 >
-                  <input
-                    className="form-control cursor-pointer"
-                    type="search"
-                    placeholder={props.searchPlaceholder}
-                    aria-label="Search"
-                    onChange={handleOnChange0}
-                  />
+                  <div className="position-relative">
+                    <input
+                      className="form-control cursor-pointer ps-7"
+                      type="search"
+                      placeholder={props.searchPlaceholder}
+                      aria-label="Search"
+                      onChange={handleOnChange0}
+                    />
+                    <Image
+                      src={SEARCHBAR_ICON}
+                      className="searchbar_icon"
+                      alt="search"
+                      width={16}
+                      height={16}
+                    />
+                  </div>
                 </form>
               )}
 
@@ -111,13 +126,22 @@ export function TableHeader(props: any) {
                   role="search"
                   onSubmit={handleFormSubmit1}
                 >
-                  <input
-                    className="form-control cursor-pointer"
-                    type="search"
-                    placeholder={props.searchPlaceholder}
-                    aria-label="Search"
-                    onChange={handleOnChange1}
-                  />
+                  <div className="position-relative">
+                    <input
+                      className="form-control cursor-pointer ps-7"
+                      type="search"
+                      placeholder={props.searchPlaceholder}
+                      aria-label="Search"
+                      onChange={handleOnChange1}
+                    />
+                    <Image
+                      src={SEARCHBAR_ICON}
+                      className="searchbar_icon"
+                      alt="search"
+                      width={16}
+                      height={16}
+                    />
+                  </div>
                 </form>
               )}
 
@@ -127,28 +151,46 @@ export function TableHeader(props: any) {
                   role="search"
                   onSubmit={handleFormSubmit2}
                 >
-                  <input
-                    className="form-control cursor-pointer"
-                    type="search"
-                    placeholder={props.searchPlaceholder}
-                    aria-label="Search"
-                    onChange={handleOnChange2}
-                  />
+                  <div className="position-relative">
+                    <input
+                      className="form-control cursor-pointer ps-7"
+                      type="search"
+                      placeholder={props.searchPlaceholder}
+                      aria-label="Search"
+                      onChange={handleOnChange2}
+                    />
+                    <Image
+                      src={SEARCHBAR_ICON}
+                      className="searchbar_icon"
+                      alt="search"
+                      width={16}
+                      height={16}
+                    />
+                  </div>
                 </form>
               )}
-  {props.selctedTabIndex === '3' && (
+              {props.selctedTabIndex === '3' && (
                 <form
                   className="d-flex"
                   role="search"
                   onSubmit={handleFormSubmit3}
                 >
-                  <input
-                    className="form-control cursor-pointer"
-                    type="search"
-                    placeholder={props.searchPlaceholder}
-                    aria-label="Search"
-                    onChange={handleOnChange3}
-                  />
+                  <div className="position-relative">
+                    <input
+                      className="form-control cursor-pointer ps-7"
+                      type="search"
+                      placeholder={props.searchPlaceholder}
+                      aria-label="Search"
+                      onChange={handleOnChange3}
+                    />
+                    <Image
+                      src={SEARCHBAR_ICON}
+                      className="searchbar_icon"
+                      alt="search"
+                      width={16}
+                      height={16}
+                    />
+                  </div>
                 </form>
               )}
               {props?.selctedTabIndex === undefined && (
@@ -157,13 +199,22 @@ export function TableHeader(props: any) {
                   role="search"
                   onSubmit={handleFormSubmit}
                 >
-                  <input
-                    className="form-control cursor-pointer"
-                    type="search"
-                    placeholder={props.searchPlaceholder}
-                    aria-label="Search"
-                    onChange={handleOnChange}
-                  />
+                  <div className="position-relative">
+                    <input
+                      className="form-control cursor-pointer ps-7"
+                      type="search"
+                      placeholder={props.searchPlaceholder}
+                      aria-label="Search"
+                      onChange={handleOnChange}
+                    />
+                    <Image
+                      src={SEARCHBAR_ICON}
+                      className="searchbar_icon"
+                      alt="search"
+                      width={16}
+                      height={16}
+                    />
+                  </div>
                 </form>
               )}
             </div>
@@ -249,13 +300,8 @@ export function TableHeader(props: any) {
           {props.customFilter && (
             <button
               className="btn-filter"
-              // className="btn-filter"
               style={{ marginRight: '10px' }}
-              onClick={
-                props?.selctedTabIndex == 1 || props?.selctedTabIndex == 2
-                  ? props?.onFilter2
-                  : props?.onFilter
-              }
+              onClick={props.onFilter}
             >
               <span style={{ marginRight: '5px' }}>
                 {' '}
@@ -265,7 +311,9 @@ export function TableHeader(props: any) {
             </button>
           )}
 
-          {open1 && <Filters onClose={() => setOpen1(false)} driverData={driverData} />}
+          {open1 && (
+            <Filters onClose={() => setOpen1(false)} driverData={driverData} />
+          )}
         </div>
       </div>
     </div>
