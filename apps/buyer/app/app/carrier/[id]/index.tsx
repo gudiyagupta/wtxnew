@@ -18,87 +18,87 @@ const Carrier = () => {
   const BuyerShipentData = useSelector((state: any) => state?.BuyerShipmentData);
   useEffect(() => {
     setShipmentDetailData(BuyerShipentData);
-    carrierData(BuyerShipentData);
+    // carrierData(BuyerShipentData);
   }, []);
 
   // Getting Carrier List Name
-  const carrierData = async (orderData: any) => {
-    setLoading(true);
+  // const carrierData = async (orderData: any) => {
+  //   setLoading(true);
 
-    const data = {
-      pickupAddress: orderData?.pickupAddress,
-      deliveryAddress: orderData?.deliveryAddress,
-      dimensions: orderData?.dimensions,
-    };
+  //   const data = {
+  //     pickupAddress: orderData?.pickupAddress,
+  //     deliveryAddress: orderData?.deliveryAddress,
+  //     dimensions: orderData?.dimensions,
+  //   };
 
-    try {
-      const response = await fetch(
-        `${process?.env?.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/carriers?order_id=${id}`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(data),
-        }
-      );
+  //   try {
+  //     const response = await fetch(
+  //       `${process?.env?.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/carriers?order_id=${id}`,
+  //       {
+  //         method: 'POST',
+  //         headers: {
+  //           'Content-Type': 'application/json',
+  //         },
+  //         body: JSON.stringify(data),
+  //       }
+  //     );
 
-      const result = await response.json();
-      if (result) {
-        setLoading(false);
-        setCarrierList(result);
-      }
-    } catch (error) {
-      console.error('Error:', error);
-    }
-  };
-  const CreateShipment = async (orderData: any, carrierData: any) => {
-    console.log('carrierData', carrierData);
-    setLoading;
-    const data = {
-      pickupAddress: orderData?.pickupAddress,
-      deliveryAddress: orderData?.deliveryAddress,
-      dimensions: orderData?.dimensions,
-    };
-    const requestOptions: any = {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    };
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${carrierData?.id}/${carrierData?.serviceCode}/${id}`,
-        requestOptions
-      );
-      const result = await response.json();
-      if (result) {
-        console.log('result', result?.rates?.[0]);
+  //     const result = await response.json();
+  //     if (result) {
+  //       setLoading(false);
+  //       setCarrierList(result);
+  //     }
+  //   } catch (error) {
+  //     console.error('Error:', error);
+  //   }
+  // };
+  // const CreateShipment = async (orderData: any, carrierData: any) => {
+  //   console.log('carrierData', carrierData);
+  //   setLoading;
+  //   const data = {
+  //     pickupAddress: orderData?.pickupAddress,
+  //     deliveryAddress: orderData?.deliveryAddress,
+  //     dimensions: orderData?.dimensions,
+  //   };
+  //   const requestOptions: any = {
+  //     method: 'POST',
+  //     headers: {
+  //       'Content-Type': 'application/json',
+  //     },
+  //     body: JSON.stringify(data),
+  //   };
+  //   try {
+  //     const response = await fetch(
+  //       `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${carrierData?.id}/${carrierData?.serviceCode}/${id}`,
+  //       requestOptions
+  //     );
+  //     const result = await response.json();
+  //     if (result) {
+  //       console.log('result', result?.rates?.[0]);
 
-        if (
-          result?.rates?.length === 0 ||
-          result?.rates?.[0]?.rate_id === null
-        ) {
-          return toast.error('Rate is not available for this carrier');
-        }
-        const FInalResult = [
-          result,
-          { order_id: id, DeliveryDate: carrierData?.estimated_delivery_date },
-        ];
-        setLoading(false);
-        dispatch({ type:SET_CARRIER_DATA, payload: FInalResult });
-        toast.success('Shipment Created Successfully!');
-        window.location.href=`/app/verify-details/${id}`
-        // GTI
-        // routerr.push(`/app/verify-details/${id}`);
-      }
-    } catch (error) {
-      console.log('error', error);
-    }
-  };
+  //       if (
+  //         result?.rates?.length === 0 ||
+  //         result?.rates?.[0]?.rate_id === null
+  //       ) {
+  //         return toast.error('Rate is not available for this carrier');
+  //       }
+  //       const FInalResult = [
+  //         result,
+  //         { order_id: id, DeliveryDate: carrierData?.estimated_delivery_date },
+  //       ];
+  //       setLoading(false);
+  //       dispatch({ type:SET_CARRIER_DATA, payload: FInalResult });
+  //       toast.success('Shipment Created Successfully!');
+  //       window.location.href=`/app/verify-details/${id}`
+  //       // GTI
+  //       // routerr.push(`/app/verify-details/${id}`);
+  //     }
+  //   } catch (error) {
+  //     console.log('error', error);
+  //   }
+  // };
   const handleNavigate = (selectedCarrier: any) => {
-    CreateShipment(ShipmentDetailData, selectedCarrier);
+    // CreateShipment(ShipmentDetailData, selectedCarrier);
   };
   return (
     <Spinner show={isLoading}>
