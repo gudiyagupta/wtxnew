@@ -34,6 +34,8 @@ const SellerController = () => {
   const [user, setUser] = useState<any>({});
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [socketUnreadActive, setSocketUnreadActive] = useState(false);
+
 
   const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
@@ -81,18 +83,22 @@ const SellerController = () => {
   // }
   const Messagesocket = useMessageSocketHook(); // Always call the hook
 
+ useEffect(() => {
+    if (pathname !== '/app/message' && data?.unreadCount?.total !== undefined && !socketUnreadActive) {
+      setUnreadCount(data.unreadCount.total);
+    }
+  }, [pathname, data, socketUnreadActive]);
+
   useEffect(() => {
     if (pathname === '/app/message' || !Messagesocket) return;
+    const handleUnreadCount = (count: number) => {
+      setUnreadCount(count);
+      setSocketUnreadActive(true); // Only set true when event is received
+    };
 
-    const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
+    const cleanup = UnReadCountListener(Messagesocket, handleUnreadCount);
     return cleanup;
   }, [Messagesocket, pathname]);
-
-  // useEffect(() => {
-  //   if (data && data.unreadCount) {
-  //     setUnreadCount(data.unreadCount.total);
-  //   }
-  // }, [data]);
 
   const handleGetPresentSeller = async (data: any) => {
     try {
