@@ -68,8 +68,8 @@ const OnboardingPage = () => {
           <StepTwoOnboarding
             currentStep={step}
             handleStepChange={goToStep}
-            isStepCompleted={userDetails?.step1Completed}
-            stepData={userDetails?.step1Data}
+            isStepCompleted={userDetails?.step2Completed}
+            stepData={userDetails?.step2Data}
             refetchUserDetail={refetchUserDetail}
           />
         );
@@ -78,8 +78,8 @@ const OnboardingPage = () => {
           <StepThreeOnboarding
             currentStep={step}
             handleStepChange={goToStep}
-            isStepCompleted={userDetails?.step1Completed}
-            stepData={userDetails?.step1Data}
+            isStepCompleted={userDetails?.step3Completed}
+            stepData={userDetails?.step3Data}
             refetchUserDetail={refetchUserDetail}
           />
         );
