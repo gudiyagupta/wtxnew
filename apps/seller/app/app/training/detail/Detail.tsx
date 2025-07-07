@@ -6,7 +6,7 @@ import { GET_TUTORIAL_BY_ID } from 'apps/seller/graphql/mutation/trainingModule'
 import { useSearchParams } from 'next/navigation';
 import React from 'react';
 
-const Detail = () => {
+const Detail = () => { 
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
 
