@@ -183,6 +183,7 @@ export const formattedAddress = (addressVal: any): string => {
   if (!addressVal) return 'N/A';
 
   const addr = [
+    addressVal?.addressLine,
     addressVal?.addressLine1,
     addressVal?.addressLine2,
     addressVal?.city,
