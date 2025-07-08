@@ -138,7 +138,7 @@ export const elasticSearchRequest = async (body: any) => {
   };
 
   const response = await axios.post(
-    `${ELASTIC_SEARCH_URL}/development-ppd-rfq/_search`,
+    `${ELASTIC_SEARCH_URL}ppd-rfq/_search`,
     body,
     elasticConfig
   );

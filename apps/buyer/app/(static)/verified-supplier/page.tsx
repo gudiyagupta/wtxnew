@@ -1,4 +1,5 @@
-import React from 'react';
+'use client'
+import React, { useEffect, useState } from 'react';
 import FeatureCard from '../../../components/verified-supplier/ui/FeatureCard';
 import IndustryCategory from 'apps/buyer/components/verified-supplier/IndustryCategory';
 import ProductQuality from 'apps/buyer/components/verified-supplier/ProductQuality';
@@ -10,6 +11,16 @@ import BottomBanner from 'apps/buyer/components/banner/BottomBaner';
 import TrendingProducts from 'apps/buyer/components/verified-supplier/TrendingProducts';
 
 const VerifiedSupplier: React.FC = () => {
+
+   const [token, setToken] = useState('');
+
+  useEffect(() => {
+    const getLoggedUser = () => {
+      return window.localStorage.getItem('accessToken') || '';
+    };
+    setToken(getLoggedUser());
+  }, []);
+
   return (
     <>
       <Banner
@@ -54,13 +65,14 @@ const VerifiedSupplier: React.FC = () => {
       <section className="mt-2">
         <OrderProcessSection />
       </section>
-      <BottomBanner
+      {!token && <BottomBanner
         imageUrl={BOTTOM_BANNER}
         heading="Ready to grow your agricultural business?"
         description="Sign up today and start sourcing high-quality farm products from verified suppliers worldwide!"
         buttonText="Sign Up Now"
         buttonLink="/register"
       />
+      }
     </>
   );
 };

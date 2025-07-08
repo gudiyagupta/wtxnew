@@ -266,7 +266,7 @@ function PrivacyPolicy() {
             You have the right to decide whether to accept or reject cookies. If you choose to set your web browser controls to reject cookies, you may still use our website though your access to some functionality and areas of our website may be restricted.
           </div>
           <div className='mb-5'>
-            You can also control your cookie preferences though the Cookie Preferences Tool<a style={{ color: '#0054D2' }} href='https://buyercentral.WorldtradeX.com/privacy/cookie_setting.htm'> https://buyercentral.WorldtradeX.com/privacy/cookie_setting.htm. </a><br />
+            You can also control your cookie preferences though the Cookie Preferences Tool
             In addition, most advertising networks offer you a way to opt out of targeted advertising.  If you would like to find out more information, please visit http://www.aboutads.info/choices/ or http://www.youronlinechoices.com. Alternatively you can follow the applicable links of the respective third party personalization cookie provided in the table above for details of how to opt out of use of particular advertising or personalization cookies.
           </div>
           <div className='mb-5'>
@@ -379,7 +379,7 @@ function PrivacyPolicy() {
         <div>
           <div className='mb-5'>
             <h4 style={{ color: '#19A2E5' }}>J. HOW TO CONTACT US </h4>
-            You can click here to exercise your rights, and If you have any requests, questions or concerns about our use of your personal information and this Privacy Policy, please contact us at DataProtection@service.WorldtradeX.com.
+            You can click here to exercise your rights, and If you have any requests, questions or concerns about our use of your personal information and this Privacy Policy, please contact us at tech@worldtradex.com.
           </div>
         </div>
 
