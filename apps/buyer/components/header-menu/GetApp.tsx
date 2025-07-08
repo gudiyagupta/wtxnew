@@ -42,7 +42,7 @@ export function GetApp({ isOpen, onToggle }: GetAppProps) {
               <div className="d-flex flex-column gap-3">
                 <a href="/register" className="text-decoration-none">
                   <img
-                    src="https://freshcart.codescandy.com/assets/images/appbutton/appstore-btn.svg"
+                    src="https://apps.apple.com/bj/developer/apple/id284417353?mt=12"
                     alt="App Store"
                     className="img-fluid"
                     style={{ maxWidth: '140px' }}
@@ -50,7 +50,7 @@ export function GetApp({ isOpen, onToggle }: GetAppProps) {
                 </a>
                 <a href="/register" className="text-decoration-none">
                   <img
-                    src="https://freshcart.codescandy.com/assets/images/appbutton/googleplay-btn.svg"
+                    src="https://cdn.worldtradex.com/img/googleplay-btn.svg"
                     alt="Google Play"
                     className="img-fluid"
                     style={{ maxWidth: '140px' }}

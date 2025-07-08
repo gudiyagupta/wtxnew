@@ -20,7 +20,8 @@ function NftCardPreview(props: any) {
     order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
     order?.orderStatus === 'PAYMENT_INITIATED' ||
     order?.orderStatus === 'PAYMENT_FAILED' ||
-    order?.orderStatus === 'ON_HOLD'
+    order?.orderStatus === 'ON_HOLD' ||
+    order?.orderStatus === 'PROCESS';
 
   return (
     <div className="modal-wrapper">
