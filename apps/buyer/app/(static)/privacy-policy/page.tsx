@@ -266,7 +266,6 @@ function PrivacyPolicy() {
             You have the right to decide whether to accept or reject cookies. If you choose to set your web browser controls to reject cookies, you may still use our website though your access to some functionality and areas of our website may be restricted.
           </div>
           <div className='mb-5'>
-            You can also control your cookie preferences though the Cookie Preferences Tool
             In addition, most advertising networks offer you a way to opt out of targeted advertising.  If you would like to find out more information, please visit http://www.aboutads.info/choices/ or http://www.youronlinechoices.com. Alternatively you can follow the applicable links of the respective third party personalization cookie provided in the table above for details of how to opt out of use of particular advertising or personalization cookies.
           </div>
           <div className='mb-5'>
