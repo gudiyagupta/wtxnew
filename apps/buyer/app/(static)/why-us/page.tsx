@@ -173,7 +173,7 @@ const WhyUs = () => {
       <StepCard
         stepNumber={3}
         title="Pay on WorldTradeX"
-        description="Secure and convenient payment options ensure smooth transactions. Once payment terms are agreed upon, an initial deposit is made, with the remaining balance due before shipment."
+        description="Secure and convenient payment options ensure smooth transactions."
         content={[]}
       />
 

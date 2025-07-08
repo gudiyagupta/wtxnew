@@ -97,6 +97,10 @@
     cursor: default;
 }
 
+.message-content {
+    overflow-wrap: anywhere;
+}
+
 .message {
     max-width: 80%;
     padding: 10px 22px;

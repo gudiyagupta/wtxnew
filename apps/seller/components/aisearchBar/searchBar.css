@@ -119,6 +119,10 @@
     border-bottom-left-radius: 4px;
 }
 
+.message-content {
+    overflow-wrap: anywhere;
+}
+
 .message-time {
     font-size: 0.7rem;
     opacity: 0.7;
