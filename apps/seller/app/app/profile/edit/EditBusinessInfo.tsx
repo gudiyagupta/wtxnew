@@ -116,16 +116,20 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
     fetchData();
   }, []);
 
-  useEffect(() => {
-    if (details) {
+   useEffect(() => {
+    const fetchList = async () => {
       if (details?.country) {
-        handleCountryChange(details?.country);
+        await handleCountryChange(details?.country)
         if (details?.provinceState) {
-          handleStateChange(details?.provinceState, details?.country);
+          handleStateChange(details?.provinceState, details?.country)
         }
       }
     }
-  }, [details]);
+
+    if (details) {
+      fetchList()
+    }
+  }, [details])
 
   return (
     <div>
