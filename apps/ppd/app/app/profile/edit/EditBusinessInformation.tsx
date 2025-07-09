@@ -15,9 +15,9 @@ import {
   StateOption,
 } from 'apps/ppd/utils';
 import {
-    ButtonSpinner,
-    CustomDropdown,
-    CustomInput,
+  ButtonSpinner,
+  CustomDropdown,
+  CustomInput,
 } from 'apps/ppd/components';
 import stepOneValidationSchema from 'apps/ppd/validations/onboarding/stepOneValidation';
 // api
@@ -105,15 +105,20 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
     setCityOptions(tempList);
   };
 
-  // handle fetch country
   useEffect(() => {
-    const fetchData = async () => {
-      const countriesData = await fetchCountriesStates();
-      setCountryOptions(countriesData);
+    const fetchList = async () => {
+      if (details?.country) {
+        await handleCountryChange(details?.country);
+        if (details?.provinceState) {
+          handleStateChange(details?.provinceState, details?.country);
+        }
+      }
     };
 
-    fetchData();
-  }, []);
+    if (details) {
+      fetchList();
+    }
+  }, [details]);
 
   useEffect(() => {
     if (details) {
@@ -141,7 +146,6 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
             {/* {console.log('🎈 errors', errors)} */}
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
-
                 {/* Registered Business Name - Required */}
                 <Field
                   component={CustomInput}
