@@ -69,7 +69,9 @@ const EditBusinessProfile: React.FC<EditProfileProps> = ({ details }) => {
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
         // redirect to profile
-        redirectToProfile();
+        setTimeout(() => {
+          redirectToProfile();
+        }, 2000); // 2s
       } else {
         toast.error(data?.stepWiseOnboarding?.message);
       }

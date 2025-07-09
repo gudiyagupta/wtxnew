@@ -83,7 +83,9 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
         // redirect to profile
-        redirectToProfile();
+        setTimeout(() => {
+          redirectToProfile();
+        }, 2000); // 2s
       } else {
         toast.error(data?.stepWiseOnboarding?.message);
       }
@@ -96,6 +98,7 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
   // handle country change
   const handleCountryChange = async (selectedValue: string) => {
     setCityOptions([]);
+    setStateOptions([]);
     const tempList = await fetchStates(selectedValue, countryOptions);
     setStateOptions(tempList);
   };
@@ -116,20 +119,20 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
     fetchData();
   }, []);
 
-   useEffect(() => {
+  useEffect(() => {
     const fetchList = async () => {
       if (details?.country) {
-        await handleCountryChange(details?.country)
+        await handleCountryChange(details?.country);
         if (details?.provinceState) {
-          handleStateChange(details?.provinceState, details?.country)
+          handleStateChange(details?.provinceState, details?.country);
         }
       }
-    }
+    };
 
     if (details) {
-      fetchList()
+      fetchList();
     }
-  }, [details])
+  }, [details]);
 
   return (
     <div>
