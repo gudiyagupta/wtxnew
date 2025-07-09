@@ -19,18 +19,21 @@ export default function Id({ params }: Props) {
     const UserId = window.localStorage.getItem('userId') || '';
     return UserId;
   };
-  const sellerID=getUserId()
+  const sellerID = getUserId();
 
   const TransactionId: any = params.id;
-    const { loading:transactionLoader,data: paymentData } = useQuery(GET_PAYMENT_DETAILS_BY_ID, {
+  const { loading: transactionLoader, data: paymentData } = useQuery(
+    GET_PAYMENT_DETAILS_BY_ID,
+    {
       variables: {
         sellerId: sellerID,
         paymentId: TransactionId,
       },
-    });
- 
+    }
+  );
 
-  const transactionDetail = paymentData?.getPaymentDetailsById?.data?.payment;
+  const transactionDetail =
+    paymentData?.getPaymentDetailsById?.data?.[0]?.payment;
 
   const getTransactionStatus = (value: any) => {
     switch (value) {
@@ -56,7 +59,7 @@ export default function Id({ params }: Props) {
         return;
     }
   };
-
+  console.log('transactionDetail', transactionDetail);
   return (
     <Spinner show={transactionLoader}>
       <div className="container mt-4 mb-4 bg-white">
@@ -76,7 +79,7 @@ export default function Id({ params }: Props) {
           <div className="p-2">
             <div className="d-flex align-items-center mb-2 mb-md-0 mt-2">
               <div className="id-title">
-                PO ID: {transactionDetail?.orderId}
+                PO ID: {transactionDetail?.orderNumber}
               </div>
 
               <span
@@ -92,23 +95,25 @@ export default function Id({ params }: Props) {
               </span>
             </div>
           </div>
-          {/* Buyer */}
 
           <div className="container">
             <div className="transaction-box">
               <div className="row">
                 <div className="col-md-6 transaction-detail">
-                  <p>Name: {transactionDetail?.payOutData?.fullName}</p>
-                  <p>Email: {transactionDetail?.payOutData?.email}</p>
+                  <p>
+                    Name: {transactionDetail?.payOutData?.fullName || 'N/A'}
+                  </p>
+                  <p>Email: {transactionDetail?.payOutData?.email || 'N/A'}</p>
                   <p>
                     Transaction ID :{' '}
-                    {transactionDetail?.payOutData?.payoutTransactionId}
+                    {transactionDetail?.payOutData?.payoutTransactionId ||
+                      'N/A'}
                   </p>
                   <p>
                     Transaction Date :{' '}
                     {moment(transactionDetail?.payOutData?.payoutDate)?.format(
                       'lll'
-                    )}
+                    ) || 'N/A'}
                   </p>
                   <p>Transaction Amount : $ {transactionDetail?.amount}</p>
                 </div>
@@ -118,8 +123,9 @@ export default function Id({ params }: Props) {
                   </p>
                   <p>
                     {' '}
-                    {transactionDetail?.payOutData?.accountDetails &&
-                      parse(transactionDetail?.payOutData?.accountDetails)}
+                    {(transactionDetail?.payOutData?.accountDetails &&
+                      parse(transactionDetail?.payOutData?.accountDetails)) ||
+                      'N/A'}
                   </p>
                 </div>
               </div>

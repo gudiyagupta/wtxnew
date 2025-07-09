@@ -237,7 +237,7 @@ const CancelledRFQ = (props: any) => {
     try {
       // elastic search query
       const response = await axios.post(
-        `${ELASTIC_SEARCH_URL}/development-${TabType?.toLowerCase()}-rfq/_search`,
+        `${ELASTIC_SEARCH_URL}${TabType?.toLowerCase()}-rfq/_search`,
         requestQuery,
         elasticConfig
       );
