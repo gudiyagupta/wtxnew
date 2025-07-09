@@ -179,7 +179,7 @@ const RaiseRFQ = () => {
       .string()
       .trim()
       .required('Product Name is a required field')
-      .max(150, 'Product Name must not exceed 150 characters')
+      .max(50, 'Product Name must not exceed 50 characters')
       .matches(
         /^[^!$?_{}^¬¦]*$/,
         'Special characters like !, $, ?, etc., are not allowed in product names.'
@@ -389,7 +389,7 @@ const RaiseRFQ = () => {
                             }));
                           }}
                           onBlur={handleChange}
-                          value={values.productName}
+                          value={values?.productName}
                           disabled={edit}
                         />
                         {/* Inline Error Message */}
@@ -397,14 +397,6 @@ const RaiseRFQ = () => {
                           <p className="text-danger">{errors.productName}</p>
                         )}
 
-                        {/* Soft Warning (only if no error) */}
-                        {!errors.productName &&
-                          values.productName.length > 80 &&
-                          values.productName.length <= 150 && (
-                            <p className="text-warning">
-                              For better visibility on mobile, use under 80 characters.
-                            </p>
-                          )}
                       </div>
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="name">

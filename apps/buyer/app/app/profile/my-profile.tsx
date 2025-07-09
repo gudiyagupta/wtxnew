@@ -320,7 +320,7 @@ const BuyerProfile = () => {
     toast.success('Bank account linked successfully');
     setOpenPayXBankList(false);
   };
-console.log("countrylist",countriesList)
+  
   return (
     <Spinner show={loading}>
       <div className="container mt-5">

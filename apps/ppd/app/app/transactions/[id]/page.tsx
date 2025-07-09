@@ -6,6 +6,7 @@ import moment from 'moment';
 import { useRouter } from 'next/navigation';
 import parse from 'html-react-parser';
 import { GET_TRANSACTION_DETAIL } from 'apps/ppd/graphql/queries';
+import { formatDate } from 'apps/ppd/utils';
 
 type Props = {
   params: { id: string };
@@ -96,13 +97,11 @@ export default function Id({ params }: Props) {
                   <p>Email: {transactionDetail?.payOutData?.email || 'N/A'}</p>
                   <p>
                     Transaction ID :{' '}
-                    {transactionDetail?.payOutData?.payoutTransactionId || 'N/A'}
+                    {transactionDetail?.referenceId || 'N/A'}
                   </p>
                   <p>
                     Transaction Date :{' '}
-                    {moment(transactionDetail?.payOutData?.payoutDate)?.format(
-                      'lll'
-                    ) || 'N/A'}
+                    {formatDate(transactionDetail?.createdAt)}
                   </p>
                   <p>Transaction Amount : $ {transactionDetail?.amount || 'N/A'}</p>
                 </div>
