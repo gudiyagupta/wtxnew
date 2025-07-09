@@ -77,8 +77,8 @@ const DashboardControl = () => {
   const valuesArray = dataArray?.map((entry: any) => entry[1]);
   // Given object
 
-  const labels = Object.keys(PieChartData);
-  const dataSet = Object.values(PieChartData);
+  const labels = PieChartData ? Object.keys(PieChartData) : [];
+  const dataSet = PieChartData ? Object.values(PieChartData) : [];
   
   // The desired object
   const PieDataResult: any = {
