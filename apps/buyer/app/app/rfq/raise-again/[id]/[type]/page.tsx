@@ -213,7 +213,6 @@ const ViewRaisedDetails = (props: any) => {
                       className="form-control mt-2"
                       id="textarea-input"
                       placeholder="Enter Description"
-                      required
                       value={values.details}
                       onChange={handleChange}
                     />
@@ -233,13 +232,14 @@ const ViewRaisedDetails = (props: any) => {
                             id="days"
                             name="days"
                             min={0}
+                            max={99999}
                             className="form-control"
                             value={values.days}
                             required
                             onChange={handleChange}
                             onKeyDown={(e) => {
                               if (
-                                ['e', 'E', '+', '-'].includes(e.key)
+                                ['e', 'E', '+', '-','.'].includes(e.key)
                               ) {
                                 e.preventDefault();
                               }

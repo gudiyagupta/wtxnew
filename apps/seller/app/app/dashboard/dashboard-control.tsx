@@ -77,23 +77,9 @@ const DashboardControl = () => {
   const valuesArray = dataArray?.map((entry: any) => entry[1]);
   // Given object
 
-  // Initialize labels
-  const labels = [
-    'OPEN',
-    'READY_FOR_PICKUP_SELLER',
-    'IN_TRANSIT',
-    'DELIVERED',
-    'RETURNED',
-    'CANCELLED',
-    'PROCESSING',
-  ];
-  const dataSet = Array(labels?.length)?.fill(null);
-  labels?.forEach((label, index) => {
-    if (PieChartData?.hasOwnProperty(label)) {
-      dataSet[index] = PieChartData[label];
-    }
-  });
-
+  const labels = Object.keys(PieChartData);
+  const dataSet = Object.values(PieChartData);
+  
   // The desired object
   const PieDataResult: any = {
     dataSet,

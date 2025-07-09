@@ -205,7 +205,7 @@ export const KycStatus = (status: string): string => {
     return 'Not Verified';
   }
 };
-export const GetVerificationStatus = (businessType: string): string => {
+export const GetVerificationStatus = (businessType?: string | null): string => {
   if (businessType === 'Individual' || businessType === 'Farmer') {
     return 'KYC';
   } else {

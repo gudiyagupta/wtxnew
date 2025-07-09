@@ -1,6 +1,6 @@
 'use client';
 import { APP_STORE_ICON, GOOGLE_PLAY_ICON } from 'apps/buyer/assets';
-import { useState } from 'react';
+import { APPLE_STORE_URL, GOOGLE_PLAY_STORE_URL } from 'apps/buyer/constants/env';
 
 interface GetAppProps {
   isOpen: boolean;
@@ -41,7 +41,7 @@ export function GetApp({ isOpen, onToggle }: GetAppProps) {
 
             <div className="col-12 col-md-6 d-flex flex-column justify-content-center align-items-center">
               <div className="d-flex flex-column gap-3">
-                <a href="https://apps.apple.com/bj/developer/apple/id284417353?mt=12" className="text-decoration-none" target='_blank'>
+                <a href={APPLE_STORE_URL} className="text-decoration-none" target='_blank'>
                   <img
                     src={APP_STORE_ICON}
                     alt="App Store"
@@ -49,7 +49,7 @@ export function GetApp({ isOpen, onToggle }: GetAppProps) {
                     style={{ maxWidth: '140px' }}
                   />
                 </a>
-                <a href="https://play.google.com/store/games?hl=en_IN&pli=1" className="text-decoration-none" target='_blank'>
+                <a href={GOOGLE_PLAY_STORE_URL} className="text-decoration-none" target='_blank'>
                   <img
                     src={GOOGLE_PLAY_ICON}
                     alt="Google Play"
