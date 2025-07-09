@@ -105,7 +105,7 @@ export default function ProductDetailsPage() {
 
 
   useEffect(() => {
-    const storedProfile = localStorage.getItem('profile');
+    const storedProfile = window.localStorage.getItem('profile');
     if (storedProfile) {
       try {
         const parsed = JSON.parse(storedProfile);

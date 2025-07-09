@@ -20,9 +20,6 @@ const PrivacyPolicy = () => {
 
       <div className="container py-5">
         <h1 className="mb-4">Privacy Policy</h1>
-        <p className="mb-4">
-          Effective Date: [Insert Date]
-        </p>
 
         <p className="mb-4">
           WorldTradeX.com ("we," "us," or "our") recognizes the importance of privacy and confidentiality of personal information.
