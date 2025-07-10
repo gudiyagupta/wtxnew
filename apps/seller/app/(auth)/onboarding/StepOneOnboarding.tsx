@@ -1,6 +1,6 @@
 'use client';
 // third party
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
 // custom
@@ -20,6 +20,7 @@ import {
   CountryOption,
   StateOption,
 } from 'apps/seller/utils';
+import CustomAddressInput from './CustomAddressInput';
 
 const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
@@ -45,6 +46,8 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
     city: stepData?.city || '',
     zipPostalCode: stepData?.zipPostalCode || '',
   };
+
+  const addressRef = useRef<HTMLInputElement>(null)
 
   // address dropdown
   const [countryOptions, setCountryOptions] = useState<CountryOption[]>([]);
@@ -230,16 +233,19 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                 </h5>
                 <>
                   {/* Address Line */}
-                  <Field
-                    component={CustomInput}
-                    label="Address Line"
-                    name="addressLine"
-                    id="address_line"
-                    placeHolder="123 business street"
-                    className="form-control"
-                    type="string"
+                  <CustomAddressInput
+                    innerRef={addressRef}
+                    label='Address Line'
+                    name='addressLine'
+                    id='address_line'
+                    placeHolder='123 business street'
+                    className='form-control'
+                    type='string'
                     showLabel
                     showInputBelow
+                    countryOptions={countryOptions}
+                    handleCountryChange={handleCountryChange}
+                    handleStateChange={handleStateChange}
                   />
 
                   <div className="">
@@ -313,7 +319,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
               </div>
 
               {/* skip & next button */}
-              <div className={`mt-5 d-flex gap-3 w-100`}>
+              <div className='mt-5 d-flex flex-wrap gap-3 w-100'>
                 {/* Next */}
                 <button
                   className="flex-grow-1 btn_dark_blue"

@@ -25,6 +25,7 @@ export const CustomInput: React.FC<customInputProp> = ({
   showError = true,
   showInputBelow = false,
   isRequired = true,
+  innerRef,
   handleChange,
   ...props
 }) => {
@@ -56,6 +57,7 @@ export const CustomInput: React.FC<customInputProp> = ({
             type="text"
             id={name}
             placeholder={placeHolder}
+            ref={innerRef}
             {...field}
             {...props}
           />

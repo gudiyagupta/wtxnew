@@ -13,6 +13,7 @@ export interface customInputProp {
   handleChange?: () => void;
   field: FieldInputProps<any>;
   form: FormikProps<any>;
+  innerRef?: React.Ref<HTMLInputElement>;
 }
 
 export interface CustomDropdownProps {
