@@ -1,6 +1,6 @@
 'use client';
 // third party
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@apollo/client';
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
@@ -22,6 +22,7 @@ import {
 import stepOneValidationSchema from 'apps/ppd/validations/onboarding/stepOneValidation';
 // api
 import { STEP_WISE_ONBOARDING_ACTION } from 'apps/ppd/graphql/mutation/auth';
+import CustomAddressInput from 'apps/ppd/app/(auth)/onboarding/CustomAddressInput';
 
 const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
   // form values
@@ -33,6 +34,8 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
     city: details?.city || '',
     zipPostalCode: details?.zipPostalCode || '',
   };
+
+  const addressRef = useRef<HTMLInputElement>(null);
 
   // address dropdown
   const [countryOptions, setCountryOptions] = useState<CountryOption[]>([]);
@@ -107,31 +110,29 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
     setCityOptions(tempList);
   };
 
+  // handle fetch country
+  useEffect(() => {
+    const fetchData = async () => {
+      const countriesData = await fetchCountriesStates()
+      setCountryOptions([...countriesData])
+    }
+
+    fetchData()
+  }, [])
+
+  // fetch address dropdown values
   useEffect(() => {
     const fetchList = async () => {
-      if (details?.country) {
-        await handleCountryChange(details?.country);
+      if (details?.country && countryOptions?.length > 0) {
+        await handleCountryChange(details?.country)
         if (details?.provinceState) {
-          handleStateChange(details?.provinceState, details?.country);
-        }
-      }
-    };
-
-    if (details) {
-      fetchList();
-    }
-  }, [details]);
-
-  useEffect(() => {
-    if (details) {
-      if (details?.country) {
-        handleCountryChange(details?.country);
-        if (details?.provinceState) {
-          handleStateChange(details?.provinceState, details?.country);
+          await handleStateChange(details?.provinceState, details?.country)
         }
       }
     }
-  }, [details]);
+
+    fetchList()
+  }, [details?.country, details?.provinceState, countryOptions])
 
   return (
     <div>
@@ -168,15 +169,19 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
                 </h5>
                 <>
                   {/* Address Line */}
-                  <Field
-                    component={CustomInput}
+                  <CustomAddressInput
+                    innerRef={addressRef}
                     label="Address Line"
                     name="addressLine"
+                    id="address_line"
                     placeHolder="123 business street"
                     className="form-control"
                     type="string"
                     showLabel
                     showInputBelow
+                    countryOptions={countryOptions}
+                    handleCountryChange={handleCountryChange}
+                    handleStateChange={handleStateChange}
                   />
 
                   <div className="">
