@@ -21,7 +21,7 @@ import {
   PLACE_BID,
 } from 'apps/buyer/graphql/mutation/secondary-market';
 import CountTimer from 'apps/buyer/components/timer/timer';
-import { formatDate } from 'apps/buyer/utils/functions';
+import { formatDate, formattedAddress, GetVerificationStatus, handleRequestKyc } from 'apps/buyer/utils/functions';
 import { socket } from 'apps/buyer/utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import {
@@ -38,9 +38,17 @@ import {
   BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE,
   BUYER_SECONDARY_ORDER_BUYNOW,
 } from 'apps/buyer/constants/mix_panel_constant';
+import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
+import AlertModal from 'apps/buyer/components/modal/AlertModal';
 
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
+
+interface Profile {
+  verified: boolean;
+  isAccountAdded: boolean;
+  businessType: string
+}
 
 export default function ProductDetailsPage() {
   const router = useRouter();
@@ -62,6 +70,9 @@ export default function ProductDetailsPage() {
   const [bidAmount, setBidAmount] = useState('');
   const [SecondaryProductDetail, setSecondaryListProductDetail] =
     useState<any>();
+  const [showModal, setShowModal] = useState<boolean>(false);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [modalType, setModalType] = useState<'kyc' | 'bank' | null>(null);
   const [open, setOpen] = useState(false);
   const currentTime = new Date();
   const pathName = usePathname();
@@ -84,11 +95,54 @@ export default function ProductDetailsPage() {
       secondaryProductDetailsId: id,
     },
   });
+  const [RequestKYC] = useMutation(REQUEST_KYC);
+
   useEffect(() => {
     if (data?.secondaryProductDetails?.data) {
       setSecondaryListProductDetail(data?.secondaryProductDetails?.data);
     }
   }, [data]);
+
+
+  useEffect(() => {
+    const storedProfile = window.localStorage.getItem('profile');
+    if (storedProfile) {
+      try {
+        const parsed = JSON.parse(storedProfile);
+        setProfile(parsed);
+
+        if (!parsed.verified) {
+          setModalType('kyc');
+          setShowModal(true);
+        } else if (!parsed?.isAccountAdded) {
+          setModalType('bank');
+          setShowModal(true);
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  }, []);
+
+  const handleModal = async () => {
+    if (modalType === 'kyc') {
+      await handleRequestKyc(RequestKYC);
+      // After KYC, chain next step if needed
+      if (profile && !profile?.isAccountAdded) {
+        setModalType('bank');
+      } else {
+        setShowModal(false);
+      }
+    } else if (modalType === 'bank') {
+      window.location.href = '/app/profile';
+      setShowModal(false);
+    }
+  };
+
+  const handleClose = () => {
+    setShowModal(false);
+  };
+
   // Default values
   const handleSuccess = (bidAmount: string) => {
     setIsModalOpen(false);
@@ -263,9 +317,9 @@ export default function ProductDetailsPage() {
           input: {
             paymentBy: 'SECONDARY_ORDER',
             accountId: UserId,
-            amount:parseFloat(
-                SecondaryProductDetail?.fixedPriceDetails?.price
-              ).toFixed(2)?.toString() ,
+            amount: parseFloat(
+              SecondaryProductDetail?.fixedPriceDetails?.price
+            ).toFixed(2)?.toString(),
             receipientEmail: SecondaryProductDetail?.poDetails?.buyer?.email,
             receipientId: SecondaryProductDetail?.createdBy,
             receipientName: SecondaryProductDetail?.poDetails?.buyer?.fullName,
@@ -434,8 +488,8 @@ export default function ProductDetailsPage() {
                       <span>
                         {SecondaryProductDetail?.auctionDetails?.endTime
                           ? formatDate(
-                              SecondaryProductDetail?.auctionDetails?.endTime
-                            )
+                            SecondaryProductDetail?.auctionDetails?.endTime
+                          )
                           : 'N/A'}
                       </span>
                     </h6>
@@ -495,9 +549,8 @@ export default function ProductDetailsPage() {
           <ul className="nav nav-tabs mt-4" role="tablist">
             <li className="nav-item">
               <button
-                className={`nav-link ${
-                  activeTab === 'product-details' ? 'active' : ''
-                }`}
+                className={`nav-link ${activeTab === 'product-details' ? 'active' : ''
+                  }`}
                 onClick={() => setActiveTab('product-details')}
               >
                 Product Details
@@ -505,9 +558,8 @@ export default function ProductDetailsPage() {
             </li>
             <li className="nav-item">
               <button
-                className={`nav-link ${
-                  activeTab === 'buyer-info' ? 'active' : ''
-                }`}
+                className={`nav-link ${activeTab === 'buyer-info' ? 'active' : ''
+                  }`}
                 onClick={() => setActiveTab('buyer-info')}
               >
                 Buyer Info
@@ -515,9 +567,8 @@ export default function ProductDetailsPage() {
             </li>
             <li className="nav-item">
               <button
-                className={`nav-link ${
-                  activeTab === 'reviews' ? 'active' : ''
-                }`}
+                className={`nav-link ${activeTab === 'reviews' ? 'active' : ''
+                  }`}
                 onClick={() => setActiveTab('reviews')}
               >
                 Reviews
@@ -551,14 +602,14 @@ export default function ProductDetailsPage() {
                     )}
                     {SecondaryProductDetail?.poDetails?.item
                       ?.subCategoryName && (
-                      <tr>
-                        <td>Sub Category</td>
-                        <td>
-                          {SecondaryProductDetail?.poDetails?.item
-                            ?.subCategoryName || 'N/A'}
-                        </td>
-                      </tr>
-                    )}
+                        <tr>
+                          <td>Sub Category</td>
+                          <td>
+                            {SecondaryProductDetail?.poDetails?.item
+                              ?.subCategoryName || 'N/A'}
+                          </td>
+                        </tr>
+                      )}
                     <tr>
                       <td>Shell Life</td>
                       <td>{SecondaryProductDetail?.shelfLife || 'N/A'}</td>
@@ -618,29 +669,7 @@ export default function ProductDetailsPage() {
                     <tr>
                       <td>Address</td>
                       <td>
-                        {' '}
-                        {SecondaryProductDetail?.poDetails?.buyer?.address
-                          ?.addressLine1
-                          ? ` ${
-                              SecondaryProductDetail?.poDetails?.buyer?.address
-                                ?.addressLine1 ?? ''
-                            } ${
-                              SecondaryProductDetail?.poDetails?.buyer?.address
-                                ?.addressLine2 ?? ''
-                            }, ${
-                              SecondaryProductDetail?.poDetails?.buyer?.address
-                                ?.city ?? ''
-                            }, ${
-                              SecondaryProductDetail?.poDetails?.buyer?.address
-                                ?.state ?? ''
-                            }, ${
-                              SecondaryProductDetail?.poDetails?.buyer?.address
-                                ?.zipCode ?? ''
-                            }, ${
-                              SecondaryProductDetail?.poDetails?.buyer?.address
-                                ?.country ?? ''
-                            }`
-                          : 'N/A'}
+                        {formattedAddress(SecondaryProductDetail?.poDetails?.buyer?.address)}
                       </td>
                     </tr>
                   </tbody>
@@ -779,6 +808,24 @@ export default function ProductDetailsPage() {
                 setOpen(false);
                 router.back();
               }}
+            />
+          )}
+          {showModal && modalType && (
+            <AlertModal
+              successHandler={handleModal}
+              handleClose={handleClose}
+              title={
+                modalType === 'kyc'
+                  ? 'Complete KYC/KYB Verification'
+                  : 'Add Bank Account'
+              }
+              subtitle={
+                modalType === 'kyc'
+                  ? `Please complete your ${GetVerificationStatus(profile?.businessType)} verification
+                                    to access all features.`
+                  : 'Add your bank account to start with payments.'
+              }
+              btnName={modalType === 'kyc' ? 'Verify Now' : 'Add Bank Account'}
             />
           )}
         </div>

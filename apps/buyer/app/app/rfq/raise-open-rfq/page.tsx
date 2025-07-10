@@ -38,7 +38,6 @@ const ViewRaisedDetails = () => {
   const [profileAddress, setrofileAddress] = useState<any>();
   const [productName, setProductName] = useState('');
   const [error, setError] = useState('');
-  const [warning, setWarning] = useState('');
 
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
@@ -55,85 +54,82 @@ const ViewRaisedDetails = () => {
   }, []);
 
   const handleUploadDocx = async (
-  e: React.ChangeEvent<HTMLInputElement>,
-  values: any,
-  setFieldValue: any
-) => {
-  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
-  const maxFileSize = 10 * 1024 * 1024; // 10MB
-  const maxFiles = 6;
+    e: React.ChangeEvent<HTMLInputElement>,
+    values: any,
+    setFieldValue: any
+  ) => {
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
+    const maxFileSize = 10 * 1024 * 1024; // 10MB
+    const maxFiles = 6;
 
-  if (e.target.files && e.target.files[0]) {
-    const file = e.target.files[0];
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
 
-    if (file.size === 0) {
-      toast.error('The selected file is empty. Please upload a valid file.');
-      return;
+      if (file.size === 0) {
+        toast.error('The selected file is empty. Please upload a valid file.');
+        return;
+      }
+
+      if (file.size > maxFileSize) {
+        toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
+        return;
+      }
+
+      if (!allowedTypes.includes(file.type)) {
+        toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
+        return;
+      }
+
+      if (values.attachments.length >= maxFiles) {
+        toast.error('You can upload a maximum of 6 files.');
+        return;
+      }
+
+      const toastId = toast.loading('Uploading...');
+      try {
+        setIsLoading(true);
+        const fileExt = file.name.split('.').pop();
+        const result: any = await Storage.put(
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExt}`,
+          file,
+          { contentType: file.type }
+        );
+
+        const url = await Storage.get(result.key, { level: 'public' });
+        const cleanUrl = url.split('?')[0];
+
+        const newAttachments = structuredClone(values?.attachments || []);
+        const newFile: any = {
+          id: result.key,
+          name: result.key,
+          type: file.type.split('/')[0],
+          url: cleanUrl,
+        };
+
+        newAttachments.push(newFile);
+        setFiles(newAttachments);
+        setFieldValue('attachments', newAttachments);
+        toast.success('Uploaded');
+      } catch (error) {
+        toast.error('File upload failed. Please check your file format and size, then try again.');
+      } finally {
+        setIsLoading(false);
+        toast.dismiss(toastId);
+      }
     }
-
-    if (file.size > maxFileSize) {
-      toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
-      return;
-    }
-
-    if (!allowedTypes.includes(file.type)) {
-      toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
-      return;
-    }
-
-    if (values.attachments.length >= maxFiles) {
-      toast.error('You can upload a maximum of 6 files.');
-      return;
-    }
-
-    const toastId = toast.loading('Uploading...');
-    try {
-      setIsLoading(true);
-      const fileExt = file.name.split('.').pop();
-      const result: any = await Storage.put(
-        `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExt}`,
-        file,
-        { contentType: file.type }
-      );
-
-      const url = await Storage.get(result.key, { level: 'public' });
-      const cleanUrl = url.split('?')[0];
-
-      const newAttachments = structuredClone(values?.attachments || []);
-      const newFile: any = {
-        id: result.key,
-        name: result.key,
-        type: file.type.split('/')[0],
-        url: cleanUrl,
-      };
-
-      newAttachments.push(newFile);
-      setFiles(newAttachments);
-      setFieldValue('attachments', newAttachments);
-      toast.success('Uploaded');
-    } catch (error) {
-      toast.error('File upload failed. Please check your file format and size, then try again.');
-    } finally {
-      setIsLoading(false);
-      toast.dismiss(toastId);
-    }
-  }
-};
+  };
 
 
   const handleProductNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    setProductName(value);
-    setError('');
-    setWarning('');
-    if (PROHIBITED_CHARS_REGEX.test(value)) {
-      setError("Special characters like !, $, ?, etc., are not allowed in product names.");
-    }
-    if (value.length > 80 && value.length <= 150) {
-      setWarning("For better visibility on mobile, use under 80 characters.");
-    }
-    if (value.length > 150) {
-      setError("Product name must not exceed 150 characters.");
+    if (value.length <= 50) {
+      setProductName(value);
+      setError('');
+      if (PROHIBITED_CHARS_REGEX.test(value)) {
+        setError("Special characters like !, $, ?, etc., are not allowed in product names.");
+      }
+    } else {
+      setError("Product name must not exceed 50 characters.");
     }
   };
 
@@ -167,8 +163,8 @@ const ViewRaisedDetails = () => {
         status: data?.createOpenRFQ?.success,
       });
       if (!data?.createOpenRFQ?.success) {
-       
-          toast.error(data?.createOpenRFQ?.message);
+
+        toast.error(data?.createOpenRFQ?.message);
       } else {
         toast.success('Open RFQ Raised Successfully!');
         setOpen(true);
@@ -244,7 +240,6 @@ const ViewRaisedDetails = () => {
                           required
                         />
                         {error && <div className="text-danger mt-1">{error}</div>}
-                        {!error && warning && <div className="text-warning mt-1">{warning}</div>}
                       </div>
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="name">
@@ -672,7 +667,7 @@ const ViewRaisedDetails = () => {
                   buyerData={buyerData}
                 />
               )}
-              
+
             </>
           )}
         </Formik>

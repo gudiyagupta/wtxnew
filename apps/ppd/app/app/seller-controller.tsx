@@ -83,7 +83,7 @@ const SellerController = () => {
   // }
   const Messagesocket = useMessageSocketHook(); // Always call the hook
 
- useEffect(() => {
+  useEffect(() => {
     if (pathname !== '/app/message' && data?.unreadCount?.total !== undefined && !socketUnreadActive) {
       setUnreadCount(data.unreadCount.total);
     }
@@ -234,7 +234,8 @@ const SellerController = () => {
               alt="message"
               height={24}
             />
-            <div className="msg-count">{unreadCount || 0}</div>
+            {unreadCount > 0 && <div className="msg-count">{unreadCount > 99 ? '99+' : unreadCount}
+            </div>}
           </Link>
           <div
             className="dropdown-menu dropdown-menu-end p-0 nots-menu"
