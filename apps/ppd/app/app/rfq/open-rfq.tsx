@@ -1,17 +1,39 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
 import moment from 'moment';
 import toast from 'react-hot-toast';
 import { PPD_RFQ_OPEN_VIEW_SEND_QUOTE } from 'apps/ppd/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
+import { useQuery } from '@apollo/client';
+import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
 
 const OpenRFQ = (props: any) => {
   const router = useRouter();
   const apiData = props?.data?.hits?.hits || [];
   const currentDate = new Date();
-  
+
+  const [showOnboardingAlert, SetShowOnboardingAlert] =
+    useState<boolean>(false);
+
+  // api - get onboarding progress
+  const { data: onboardingProgressData } = useQuery(GET_ONBOARDING_PROGRESS);
+
+  // function to check onboarding status
+  const handleCheckOnboarding = () => {
+    if (
+      onboardingProgressData?.getOnboardingProgress?.step1Completed &&
+      onboardingProgressData?.getOnboardingProgress?.step2Completed &&
+      onboardingProgressData?.getOnboardingProgress?.step3Completed
+    ) {
+      return true;
+    } else {
+      return false;
+    }
+  };
+
   const newArray: {
     title: string;
     title_value: string;
@@ -75,20 +97,20 @@ const OpenRFQ = (props: any) => {
           value: moment(item._source?.createdAt).format('DD/MM/YYYY'),
         },
       ],
-      labels:[
-          {
-            name:
-              item?.expiryDate !== null &&
-              currentDate > new Date(item?.expiryDate)
-                ? 'Expired'
-                : 'Active',
-            type:
-              item?.expiryDate !== null &&
-              currentDate > new Date(item?.expiryDate)
-                ? 'error'
-                : 'success',
-          },
-      ]
+      labels: [
+        {
+          name:
+            item?.expiryDate !== null &&
+            currentDate > new Date(item?.expiryDate)
+              ? 'Expired'
+              : 'Active',
+          type:
+            item?.expiryDate !== null &&
+            currentDate > new Date(item?.expiryDate)
+              ? 'error'
+              : 'success',
+        },
+      ],
     };
     newArray.push(newItem);
   });
@@ -105,11 +127,16 @@ const OpenRFQ = (props: any) => {
                 index={index}
                 id={item.title_value}
                 onView={() => {
-                  window.location.href = `/app/rfq-details/open-rfq-${item.id}/`;
-                  trackMixpanelEvent(PPD_RFQ_OPEN_VIEW_SEND_QUOTE, {
-                    id: item?.id,
-                  });
-                  // router.push(`/app/rfq-details/open-rfq-${item.id}/`);
+                  const isOnboarded: boolean = handleCheckOnboarding();
+                  if (!isOnboarded) {
+                    SetShowOnboardingAlert(true);
+                    return;
+                  } else {
+                    window.location.href = `/app/rfq-details/open-rfq-${item?.id}/`;
+                    trackMixpanelEvent(PPD_RFQ_OPEN_VIEW_SEND_QUOTE, {
+                      id: item?.id,
+                    });
+                  }
                 }}
               />
             ))}
@@ -123,6 +150,20 @@ const OpenRFQ = (props: any) => {
           </div>
         )}
       </div>
+      {/* onboarding alert modal */}
+      {showOnboardingAlert && (
+        <AlertWarningModal
+          handleAlert={() => {
+            SetShowOnboardingAlert(false);
+            window.location.href = '/app/profile';
+          }}
+          handleClose={() => {
+            SetShowOnboardingAlert(false);
+          }}
+          textLine1="Please complete your onboarding before sending quote."
+          textLine2="To complete onboarding, please click yes."
+        />
+      )}
     </div>
   );
 };
