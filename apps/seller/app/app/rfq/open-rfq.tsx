@@ -20,6 +20,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const currentDate = new Date();
 
   const debouncedSearchTerm = useDebounce(openSearchParam, 1000); // 1s delay
   const shouldClause = useMemo(() => {
@@ -163,6 +164,20 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
           value: formatDate(item.createdAt, 'D-MMM-YY, HH:mm'),
         },
       ],
+      labels:[
+          {
+            name:
+              item?.expiryDate !== null &&
+              currentDate > new Date(item?.expiryDate)
+                ? 'Expired'
+                : 'Active',
+            type:
+              item?.expiryDate !== null &&
+              currentDate > new Date(item?.expiryDate)
+                ? 'error'
+                : 'success',
+          },
+      ]
     }));
   useEffect(() => {
     const id = localStorage.getItem('userId') || '';

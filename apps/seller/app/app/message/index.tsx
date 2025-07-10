@@ -158,8 +158,6 @@ const Message = () => {
           unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
         };
         setChatList([newUser, ...chatList]);
-        localStorage.removeItem('mDetails');
-
       }
     } else if (!selectedUser && chatList.length > 0) {
       selectAndJoinChat(chatList[0], 0);
