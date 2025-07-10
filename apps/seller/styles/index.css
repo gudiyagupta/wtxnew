@@ -1223,6 +1223,7 @@
   background: #183b59;
   border: none;
   color: white;
+  white-space: nowrap;
 }
 .btn_light_blue {
     height: 32px;
@@ -1235,6 +1236,7 @@
     line-height: 16px;
     letter-spacing: 0em;
     color: #183b59;
+    white-space: nowrap;
 }
 .text-truncate-container {
   max-width: 200px !important;
