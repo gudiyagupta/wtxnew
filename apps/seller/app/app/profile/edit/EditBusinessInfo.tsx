@@ -119,20 +119,19 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
     fetchData();
   }, []);
 
+  // fetch address dropdown values
   useEffect(() => {
     const fetchList = async () => {
-      if (details?.country) {
+      if (details?.country && countryOptions?.length > 0) {
         await handleCountryChange(details?.country);
         if (details?.provinceState) {
-          handleStateChange(details?.provinceState, details?.country);
+          await handleStateChange(details?.provinceState, details?.country);
         }
       }
     };
 
-    if (details) {
-      fetchList();
-    }
-  }, [details]);
+    fetchList();
+  }, [details?.country, details?.provinceState, countryOptions]);
 
   return (
     <div>
@@ -145,7 +144,7 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
         }}
         onKeyDown={(e: any) => {
           if (e?.key === 'Enter') {
-            e?.preventDefault()
+            e?.preventDefault();
           }
         }}
       >
