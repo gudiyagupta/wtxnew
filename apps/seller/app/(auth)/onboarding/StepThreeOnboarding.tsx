@@ -157,6 +157,11 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
         onSubmit={(values) => {
           handleSubmitStepThree(values);
         }}
+        onKeyDown={(e: any) => {
+          if (e?.key === 'Enter') {
+            e?.preventDefault()
+          }
+        }}
       >
         {({
           values,

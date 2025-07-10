@@ -90,6 +90,11 @@ const EditBusinessProfile: React.FC<EditProfileProps> = ({ details }) => {
         onSubmit={(values, { resetForm }) => {
           handleSubmitStepTwo(values);
         }}
+        onKeyDown={(e: any) => {
+          if (e?.key === 'Enter') {
+            e?.preventDefault()
+          }
+        }}
       >
         {({
           values,

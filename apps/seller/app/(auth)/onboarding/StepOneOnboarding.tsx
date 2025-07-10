@@ -189,6 +189,11 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
           console.log('🚀 ~ values:', values);
           handleSubmitStepOne(values);
         }}
+        onKeyDown={(e: any) => {
+          if (e?.key === 'Enter') {
+            e?.preventDefault()
+          }
+        }}
       >
         {({ values, setFieldValue, handleChange, handleSubmit }) => (
           <>

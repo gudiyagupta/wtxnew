@@ -143,6 +143,11 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
         onSubmit={(values, { resetForm }) => {
           handleSubmitStepOne(values);
         }}
+        onKeyDown={(e: any) => {
+          if (e?.key === 'Enter') {
+            e?.preventDefault()
+          }
+        }}
       >
         {({ values, errors, touched, handleChange, handleSubmit }) => (
           <>
