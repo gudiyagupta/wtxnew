@@ -1,6 +1,6 @@
 'use client';
 // third party
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
 // custom
@@ -20,13 +20,14 @@ import {
   CustomDropdown,
   CustomInput,
 } from 'apps/ppd/components';
+import CustomAddressInput from './CustomAddressInput';
 
 const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
   handleStepChange,
   isStepCompleted,
   stepData,
-  refetchUserDetail
+  refetchUserDetail,
 }) => {
   const {
     stepWiseOnboardingAction,
@@ -44,6 +45,8 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
     city: stepData?.city || '',
     zipPostalCode: stepData?.zipPostalCode || '',
   };
+
+  const addressRef = useRef<HTMLInputElement>(null);
 
   // address dropdown
   const [countryOptions, setCountryOptions] = useState<CountryOption[]>([]);
@@ -82,7 +85,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
-        refetchUserDetail()
+        refetchUserDetail();
         // go to next step
         handleStepChange(currentStep + 1);
       } else {
@@ -140,6 +143,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   // handle country change
   const handleCountryChange = async (selectedValue: string) => {
     setCityOptions([]);
+    setStateOptions([]);
     const tempList = await fetchStates(selectedValue, countryOptions);
     setStateOptions(tempList);
   };
@@ -154,22 +158,25 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   useEffect(() => {
     const fetchData = async () => {
       const countriesData = await fetchCountriesStates();
-      setCountryOptions(countriesData);
+      setCountryOptions([...countriesData]);
     };
 
     fetchData();
   }, []);
-  
+
+  // fetch address dropdown values
   useEffect(() => {
-    if (stepData) {
-      if (stepData?.country) {
-        handleCountryChange(stepData?.country);
+    const fetchList = async () => {
+      if (stepData?.country && countryOptions?.length > 0) {
+        await handleCountryChange(stepData?.country);
         if (stepData?.provinceState) {
           handleStateChange(stepData?.provinceState, stepData?.country);
         }
       }
-    }
-  }, [stepData]);
+    };
+
+    fetchList();
+  }, [stepData?.country, stepData?.provinceState, countryOptions]);
 
   return (
     <>
@@ -210,8 +217,8 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                 </h5>
                 <>
                   {/* Address Line */}
-                  <Field
-                    component={CustomInput}
+                  <CustomAddressInput
+                    innerRef={addressRef}
                     label="Address Line"
                     name="addressLine"
                     id="address_line"
@@ -220,6 +227,9 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                     type="string"
                     showLabel
                     showInputBelow
+                    countryOptions={countryOptions}
+                    handleCountryChange={handleCountryChange}
+                    handleStateChange={handleStateChange}
                   />
 
                   <div className="">
