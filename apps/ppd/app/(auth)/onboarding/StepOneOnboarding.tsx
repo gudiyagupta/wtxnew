@@ -293,7 +293,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
               </div>
 
               {/* skip & next button */}
-              <div className={`mt-5 d-flex gap-3 w-100`}>
+              <div className="mt-5 d-flex flex-wrap gap-3 w-100">
                 {/* Next */}
                 <button
                   className="flex-grow-1 btn_dark_blue"

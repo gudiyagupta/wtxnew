@@ -14,7 +14,7 @@ const PageStepWrapper: React.FC<PageStepWrapperProps> = ({
 
   return (
     <>
-      <div className="p-10">
+      <div className="p-sm-4 p-md-5 p-xl-10">
         <div className="card shadow-sm p-10">
           <div className="mb-3 text-center">
             <h2 className="fw-bold">PPD Onboarding</h2>
@@ -22,7 +22,7 @@ const PageStepWrapper: React.FC<PageStepWrapperProps> = ({
               Step {currentStep}/{totalSteps}
             </p>
             {/* progressbar steps & percent */}
-            <div className="d-flex justify-content-between text-muted">
+            <div className="d-flex justify-content-between flex-wrap-reverse text-muted">
               <p>
                 Step {currentStep} of {totalSteps}
               </p>
