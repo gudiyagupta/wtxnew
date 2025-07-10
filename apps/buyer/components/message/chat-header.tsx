@@ -33,6 +33,13 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   muteUnMuteChatHandler,
 }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false);
+
+  const toggleDropdown = () => {
+    setShowDropdown((prev) => !prev);
+  };
+
+
   const searchRef = useRef<HTMLDivElement>(null);
   //  toggle for showing the search Bar
   const toggleSearch = () => setIsSearchOpen((prev) => !prev);
@@ -76,7 +83,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           <div className="online header-online"></div>
         )}
         <h3 className="fs-5">
-          {userName?.name || selectedUser?.receiverUser?.fullName || 'N/A'}
+          {userName?.name || selectedUser?.receiverUser?.fullName}
         </h3>
       </div>
       <div className="chat-usersection d-flex justify-content-end justify-lg-content-between align-items-center flex-grow-1 mt-2 mt-md-0">
@@ -110,53 +117,54 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
               </form>
             )}
           </div>
-          <button
-            className="input-group-buttons dropdown-toggle"
-            type="button"
-            id="dropdownMenuButton1"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            <img
-              src={moreIcon.src}
-              alt="More"
-              width={28}
-              height={28}
-              className="object-fit-contain"
-            />
-            <ul
-              className="dropdown-menu message-dropdown-menu"
-              aria-labelledby="dropdownMenuButton1"
+          <div className="position-relative">
+            <button
+              className="input-group-buttons"
+              type="button"
+              onClick={toggleDropdown}
             >
-              <li>
-                <a className="dropdown-item" onClick={clearChatHandler}>
-                  <p className="user-option-text">Clear Chat</p>
-                </a>
-              </li>
-              <li>
-                <a
-                  className="dropdown-item"
-                  onClick={() =>
-                    muteUnMuteChatHandler(
-                      selectedUser?.ppdId
-                        ? !selectedUser?.muted?.ppd
-                        : selectedUser?.sellerId
-                        ? !selectedUser?.muted?.seller
-                        : !selectedUser?.muted?.transx
-                    )
-                  }
-                >
-                  <p className="user-option-text">
-                    {(selectedUser?.ppdId && selectedUser?.muted?.ppd) ||
-                    (selectedUser?.sellerId && selectedUser?.muted?.seller) ||
-                    (selectedUser?.transxId && selectedUser?.muted?.transx)
-                      ? 'Unmute User'
-                      : 'Mute User'}
-                  </p>
-                </a>
-              </li>
-            </ul>
-          </button>
+              <img
+                src={moreIcon.src}
+                alt="More"
+                width={28}
+                height={28}
+                className="object-fit-contain"
+              />
+            </button>
+
+            {showDropdown && (
+              <ul className="dropdown-menu show message-dropdown-menu more-button">
+                <li>
+                  <a className="dropdown-item" onClick={clearChatHandler}>
+                    <p className="user-option-text">Clear Chat</p>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="dropdown-item"
+                    onClick={() =>
+                      muteUnMuteChatHandler(
+                        selectedUser?.ppdId
+                          ? !selectedUser?.muted?.ppd
+                          : selectedUser?.sellerId
+                            ? !selectedUser?.muted?.seller
+                            : !selectedUser?.muted?.transx
+                      )
+                    }
+                  >
+                    <p className="user-option-text">
+                      {(selectedUser?.ppdId && selectedUser?.muted?.ppd) ||
+                        (selectedUser?.sellerId && selectedUser?.muted?.seller) ||
+                        (selectedUser?.transxId && selectedUser?.muted?.transx)
+                        ? 'Unmute User'
+                        : 'Mute User'}
+                    </p>
+                  </a>
+                </li>
+              </ul>
+            )}
+          </div>
+
         </div>
       </div>
     </div>

@@ -42,9 +42,7 @@ const AiSource = () => {
           </div>
           <div className="search-examples mt-4 text-white">
             <p>
-              Examples: &quot;Find suppliers in Asia&quot; • &quot;Import
-              regulations for electronics&quot; • &quot;Shipping costs
-              calculator&quot;
+              Examples: &quot;How do I register as a buyer on WorldTradeX ?&quot; • &quot;How do I bulk upload multiple products?&quot; • &quot;How do I list a new product?&quot;
             </p>
           </div>
         </div>

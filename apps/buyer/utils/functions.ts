@@ -2,7 +2,7 @@ import { signOut } from 'firebase/auth';
 import moment from 'moment';
 import { auth } from '../firebase';
 import {
-  ELASTIC_SEARCH_URL,
+  ELASTIC_SEARCH_PRODUCT_URL,
   ELASTIC_USER_NAME,
   ELASTIC_USER_PASSWORD,
   FEDEX_TRACKING_URL,
@@ -205,7 +205,7 @@ export const KycStatus = (status: string): string => {
     return 'Not Verified';
   }
 };
-export const GetVerificationStatus = (businessType: string): string => {
+export const GetVerificationStatus = (businessType?: string | null): string => {
   if (businessType === 'Individual' || businessType === 'Farmer') {
     return 'KYC';
   } else {
@@ -524,7 +524,7 @@ export const elasticSearchRequest = async (body: any) => {
   };
 
   const response = await axios.post(
-    `${ELASTIC_SEARCH_URL}/products/_search`,
+    `${ELASTIC_SEARCH_PRODUCT_URL}`,
     body,
     elasticConfig
   );
@@ -537,5 +537,27 @@ export const clearAllCookies = () => {
     const eqPos = cookie.indexOf('=');
     const name = eqPos > -1 ? cookie.slice(0, eqPos) : cookie;
     document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+  }
+};
+
+// handleDownload function to download file
+ export const handleDownload = async (url:string,name?:string) => {
+  const imageUrl = url || "https://example.com/image.jpg"; // Replace with your image URL
+  try {
+    const response = await fetch(imageUrl, { mode: "cors" }); // or 'no-cors' if necessary
+    const blob = await response.blob();
+ 
+    const blobUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download =name || "my-image.jpg"; // Desired file name
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+ 
+    // Cleanup
+    window.URL.revokeObjectURL(blobUrl);
+  } catch (error) {
+    console.error("Failed to download image:", error);
   }
 };

@@ -22,6 +22,7 @@ import { getKycStatus } from 'apps/buyer/utils/functions';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_RFQSELLER_RAISEDRFQ } from 'apps/buyer/constants/mix_panel_constant';
+import { PROHIBITED_CHARS_REGEX } from 'apps/buyer/constants/regex';
 
 const ViewRaisedDetails = () => {
   const router = useRouter();
@@ -35,6 +36,8 @@ const ViewRaisedDetails = () => {
   const [createOpenRFQ] = useMutation(RAISE_OPEN_RFQ);
   const [loading, setLoading] = useState(false);
   const [profileAddress, setrofileAddress] = useState<any>();
+  const [productName, setProductName] = useState('');
+  const [error, setError] = useState('');
 
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
@@ -52,70 +55,84 @@ const ViewRaisedDetails = () => {
   }, []);
 
   const handleUploadDocx = async (
-  e: React.ChangeEvent<HTMLInputElement>,
-  values: any,
-  setFieldValue: any
-) => {
-  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
-  const maxFileSize = 10 * 1024 * 1024; // 10MB
-  const maxFiles = 6;
+    e: React.ChangeEvent<HTMLInputElement>,
+    values: any,
+    setFieldValue: any
+  ) => {
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
+    const maxFileSize = 10 * 1024 * 1024; // 10MB
+    const maxFiles = 6;
 
-  if (e.target.files && e.target.files[0]) {
-    const file = e.target.files[0];
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
 
-    if (file.size === 0) {
-      toast.error('The selected file is empty. Please upload a valid file.');
-      return;
+      if (file.size === 0) {
+        toast.error('The selected file is empty. Please upload a valid file.');
+        return;
+      }
+
+      if (file.size > maxFileSize) {
+        toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
+        return;
+      }
+
+      if (!allowedTypes.includes(file.type)) {
+        toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
+        return;
+      }
+
+      if (values.attachments.length >= maxFiles) {
+        toast.error('You can upload a maximum of 6 files.');
+        return;
+      }
+
+      const toastId = toast.loading('Uploading...');
+      try {
+        setIsLoading(true);
+        const fileExt = file.name.split('.').pop();
+        const result: any = await Storage.put(
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExt}`,
+          file,
+          { contentType: file.type }
+        );
+
+        const url = await Storage.get(result.key, { level: 'public' });
+        const cleanUrl = url.split('?')[0];
+
+        const newAttachments = structuredClone(values?.attachments || []);
+        const newFile: any = {
+          id: result.key,
+          name: result.key,
+          type: file.type.split('/')[0],
+          url: cleanUrl,
+        };
+
+        newAttachments.push(newFile);
+        setFiles(newAttachments);
+        setFieldValue('attachments', newAttachments);
+        toast.success('Uploaded');
+      } catch (error) {
+        toast.error('File upload failed. Please check your file format and size, then try again.');
+      } finally {
+        setIsLoading(false);
+        toast.dismiss(toastId);
+      }
     }
+  };
 
-    if (file.size > maxFileSize) {
-      toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
-      return;
+
+  const handleProductNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (value.length <= 50) {
+      setProductName(value);
+      setError('');
+      if (PROHIBITED_CHARS_REGEX.test(value)) {
+        setError("Special characters like !, $, ?, etc., are not allowed in product names.");
+      }
+    } else {
+      setError("Product name must not exceed 50 characters.");
     }
-
-    if (!allowedTypes.includes(file.type)) {
-      toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
-      return;
-    }
-
-    if (values.attachments.length >= maxFiles) {
-      toast.error('You can upload a maximum of 6 files.');
-      return;
-    }
-
-    const toastId = toast.loading('Uploading...');
-    try {
-      setIsLoading(true);
-      const fileExt = file.name.split('.').pop();
-      const result: any = await Storage.put(
-        `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExt}`,
-        file,
-        { contentType: file.type }
-      );
-
-      const url = await Storage.get(result.key, { level: 'public' });
-      const cleanUrl = url.split('?')[0];
-
-      const newAttachments = structuredClone(values?.attachments || []);
-      const newFile: any = {
-        id: result.key,
-        name: result.key,
-        type: file.type.split('/')[0],
-        url: cleanUrl,
-      };
-
-      newAttachments.push(newFile);
-      setFiles(newAttachments);
-      setFieldValue('attachments', newAttachments);
-      toast.success('Uploaded');
-    } catch (error) {
-      toast.error('File upload failed. Please check your file format and size, then try again.');
-    } finally {
-      setIsLoading(false);
-      toast.dismiss(toastId);
-    }
-  }
-};
+  };
 
   // Showing the status of kyc/kyb to user
   useEffect(() => {
@@ -133,7 +150,7 @@ const ViewRaisedDetails = () => {
       const { data } = await createOpenRFQ({
         variables: {
           input: {
-            productName: values.productName,
+            productName: productName,
             quantity: Number(values.quantity),
             unit: values?.unit,
             detailRequirements: values.detailRequirements,
@@ -147,8 +164,8 @@ const ViewRaisedDetails = () => {
         status: data?.createOpenRFQ?.success,
       });
       if (!data?.createOpenRFQ?.success) {
-       
-          toast.error(data?.createOpenRFQ?.message);
+
+        toast.error(data?.createOpenRFQ?.message);
       } else {
         toast.success('Open RFQ Raised Successfully!');
         setOpen(true);
@@ -219,10 +236,11 @@ const ViewRaisedDetails = () => {
                           placeholder="Enter Product Name"
                           className="form-control custom-input"
                           name="productName"
-                          onChange={handleChange}
-                          value={values.productName}
+                          onChange={handleProductNameChange}
+                          value={productName}
                           required
                         />
+                        {error && <div className="text-danger mt-1">{error}</div>}
                       </div>
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="name">
@@ -650,7 +668,7 @@ const ViewRaisedDetails = () => {
                   buyerData={buyerData}
                 />
               )}
-              
+
             </>
           )}
         </Formik>

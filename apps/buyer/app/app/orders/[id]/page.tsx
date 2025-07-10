@@ -912,12 +912,14 @@ export default function Id({ params }: Props) {
                                                 }
                                               }}
                                               className={`cursor-pointer ${
-                                                (!item?.sellerPoId|| !item?.orderStatus)
+                                                !item?.sellerPoId ||
+                                                !item?.orderStatus
                                                   ? 'pointer-events-none opacity-50'
                                                   : ''
                                               }`}
                                               title={
-                                                (!item?.sellerPoId||!item?.orderStatus)
+                                                !item?.sellerPoId ||
+                                                !item?.orderStatus
                                                   ? 'This item was skipped from the PO'
                                                   : 'View Order'
                                               }
@@ -1196,7 +1198,10 @@ export default function Id({ params }: Props) {
                 (order?.logisticsBy !== 'ThirdParty' &&
                   order?.shipmentDetails === null)) &&
                 order?.orderStatus !== 'PAYMENT_INITIATED' &&
-                order?.orderStatus !== 'ON_HOLD' && (
+                order?.orderStatus !== 'ON_HOLD' &&
+                order?.transXOrderType!=='Transx_Main' &&
+                PoType!=="Transx" &&
+                 (
                   <div className="  mb-3">
                     <div className="row">
                       <div className="d-flex align-items-center ">
@@ -1663,7 +1668,7 @@ export default function Id({ params }: Props) {
                 </div>
               </div>
               {/* pricebreakdown */}
-             
+
               <div className="mt-4 ms-3">
                 <div className="table-responsive mt-4">
                   <h5>Secondary Po Detail</h5>
@@ -1746,14 +1751,14 @@ export default function Id({ params }: Props) {
                 </div>
               </div>
             </div>
-             <PriceBreakDownCard
-                orderType="secondary"
-                   poType="Order"
-                IntegrityTracker={false}
-                platformFee={order?.dsrFees}
-                total={order?.totalAmount}
-                orderAmoount={order?.fixedPriceDetails?.price}
-              />
+            <PriceBreakDownCard
+              orderType="secondary"
+              poType="Order"
+              IntegrityTracker={false}
+              platformFee={order?.dsrFees}
+              total={order?.totalAmount}
+              orderAmoount={order?.fixedPriceDetails?.price}
+            />
           </>
         )}
 

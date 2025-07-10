@@ -1,90 +1,152 @@
 'use client';
+// third-party
 import { useLazyQuery, useQuery } from '@apollo/client';
+import { useCallback, useEffect, useState } from 'react';
+// custom
 import Loader from '../../../../components/Loader';
+import { ProductCard1 } from '../../../../components/cards/product-card-1';
+import { elasticSearchRequest } from 'apps/buyer/utils/functions';
+// api
 import {
   GET_PRODUCT,
   SEARCH_PRODUCT_LIST_DATA,
 } from '../../../../graphql/queries/index';
-import { ProductCard1 } from '../../../../components/cards/product-card-1';
-import { useCallback, useEffect, useState } from 'react';
 
 export default function MoreProducts(props: any) {
-  
+
   const [loading, setLoading] = useState<boolean>(false);
-  const [lastKey, setLastKey] = useState<string | null>(null);
+  // const [lastKey, setLastKey] = useState<string | null>(null);
   const [ProductListData, setProductListData] = useState<any>([]);
-  const [ListProducts] = useLazyQuery(SEARCH_PRODUCT_LIST_DATA);
+  // const [ListProducts] = useLazyQuery(SEARCH_PRODUCT_LIST_DATA);
 
   const { data } = useQuery(GET_PRODUCT, {
     variables: { getProductId: props?.sellerId },
-    skip: !props?.sellerId
+    skip: !props?.sellerId || props?.tab !== 'seller-tab'
   });
 
   const product = data?.getProduct?.data?.moreProducts;
-  const getProductList = async (isLoadMore: any = false) => {
+  // const getProductList = async (isLoadMore: any = false) => {
+  //   setLoading(true);
+  //   try {
+  //     const { data } = await ListProducts({
+  //       variables: {
+  //         input: {
+  //           productCategoryId: props?.ProductDetail?.productCategoryId,
+  //           productSubCategoryId: props?.ProductDetail?.productSubCategoryId,
+  //           active: true,
+  //           lastKey: isLoadMore ? lastKey : null,
+  //         },
+  //       },
+  //     });
+
+  //     if (data?.listProducts?.success) {
+  //       const list = data?.listProducts?.items?.map((item: any) => {
+  //         return {
+  //           name: item?.name,
+  //           unitPrice: `$ ${item?.unitPrice}`,
+  //           minQuantity: item?.minQuantity,
+  //           discountedPrice: `$ ${item?.discountedPrice}`,
+  //           rating: item?.rating,
+  //           id: item?.id,
+  //           image: item?.image,
+  //         };
+  //       });
+  //       const FilteredData = list?.filter(
+  //         (newItem: any) => newItem.id!== props?.ProductDetail?.id
+  //       );
+
+  //       setProductListData((prevData: any) =>
+  //         isLoadMore ? [...prevData, ...FilteredData] : FilteredData
+  //       );
+  //       setLastKey(data?.listProducts?.lastKey || null);
+  //       // setProductListData(list);
+
+  //       setLoading(false);
+  //     } else {
+  //       // toast.error(data?.ListProducts?.message);
+  //       setLoading(false);
+  //     }
+  //   } catch (err: any) {
+  //     console.log(err);
+  //     // toast.error(err.message);
+  //     setLoading(false);
+  //   }
+  // };
+
+
+  // const handleScroll = useCallback(() => {
+  //   const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+
+  //   // Check if the user has scrolled to the bottom (or near the bottom)
+  //   if (scrollTop + clientHeight >= scrollHeight - 10 && lastKey && !loading) {
+  //     console.log('Reached bottom, loading more items...');
+  //     getProductList(true); // Load more products if lastKey exists
+  //   }
+  // }, [loading, lastKey]);
+  // useEffect(() => {
+  //   getProductList();
+  // }, []);
+  // useEffect(() => {
+  //   window.addEventListener('scroll', handleScroll);
+  //   return () => window.removeEventListener('scroll', handleScroll);
+  // }, [handleScroll]);
+  const getProductList = async () => {
+    if (props.tab === 'seller-tab') return;
+
     setLoading(true);
     try {
-      const { data } = await ListProducts({
-        variables: {
-          input: {
-            productCategoryId: props?.ProductDetail?.productCategoryId,
-            productSubCategoryId: props?.ProductDetail?.productSubCategoryId,
-            active: true,
-            lastKey: isLoadMore ? lastKey : null,
+      const body = {
+        from: 0,
+        size: 5,
+        query: {
+          bool: {
+            must: [
+              { term: { active: true } },
+              {
+                term: {
+                  'productCategoryId.keyword': props?.ProductDetail?.productCategoryId,
+                },
+              },
+            ],
           },
         },
+        sort: [
+          {
+            createdAt: {
+              order: 'desc',
+            },
+          },
+        ],
+      };
+
+
+      const res = await elasticSearchRequest(body);
+
+      const list = res?.hits?.hits?.map((hit: any) => {
+        const item = hit._source;
+        return {
+          name: item?.name,
+          unitPrice: `$ ${item?.unitPrice}`,
+          minQuantity: item?.minQuantity,
+          discountedPrice: `$ ${item?.discountedPrice}`,
+          rating: item?.rating,
+          id: item?.id,
+          image: item?.image,
+        };
       });
 
-      if (data?.listProducts?.success) {
-        const list = data?.listProducts?.items?.map((item: any) => {
-          return {
-            name: item?.name,
-            unitPrice: `$ ${item?.unitPrice}`,
-            minQuantity: item?.minQuantity,
-            discountedPrice: `$ ${item?.discountedPrice}`,
-            rating: item?.rating,
-            id: item?.id,
-            image: item?.image,
-          };
-        });
-        const FilteredData = list?.filter(
-          (newItem: any) => newItem.id!== props?.ProductDetail?.id
-        );
-
-        setProductListData((prevData: any) =>
-          isLoadMore ? [...prevData, ...FilteredData] : FilteredData
-        );
-        setLastKey(data?.listProducts?.lastKey || null);
-        // setProductListData(list);
-
-        setLoading(false);
-      } else {
-        // toast.error(data?.ListProducts?.message);
-        setLoading(false);
-      }
+      setProductListData(list);
     } catch (err: any) {
-      console.log(err);
-      // toast.error(err.message);
+      console.error('Elasticsearch error:', err);
+    } finally {
       setLoading(false);
     }
   };
-  const handleScroll = useCallback(() => {
-    const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
 
-    // Check if the user has scrolled to the bottom (or near the bottom)
-    if (scrollTop + clientHeight >= scrollHeight - 10 && lastKey && !loading) {
-      console.log('Reached bottom, loading more items...');
-      getProductList(true); // Load more products if lastKey exists
-    }
-  }, [loading, lastKey]);
   useEffect(() => {
     getProductList();
   }, []);
-  useEffect(() => {
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [handleScroll]);
-  
+
   return (
     <>
       {loading ? (
