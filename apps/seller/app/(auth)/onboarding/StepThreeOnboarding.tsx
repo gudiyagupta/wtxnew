@@ -246,9 +246,9 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                   customLogoClass="bi-award"
                 />
 
-                <div className="mt-5 d-flex justify-content-between">
+                <div className="mt-5 d-flex flex-column flex-sm-row justify-content-between gap-3">
                   <button
-                    className="btn_light_blue d-flex align-items-center"
+                    className="btn_light_blue d-flex align-items-center justify-content-center"
                     onClick={() => handleStepChange(currentStep - 1)}
                     disabled={stepWiseOnboardingLoading}
                   >
@@ -261,10 +261,10 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                   </button>
 
                   {/* skip & next button */}
-                  <div className={`ms-3 d-flex gap-3 w-100`}>
+                  <div className='d-flex flex-column flex-sm-row gap-3 w-100'>
                     {/* complete */}
                     <button
-                      className="flex-grow-1 btn_dark_blue"
+                      className="btn_dark_blue flex-fill text-nowrap"
                       type="submit"
                       disabled={stepWiseOnboardingLoading}
                     >
@@ -276,7 +276,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                     </button>
                     {/* Skip & Complete Later */}
                     <button
-                      className="flex-grow-1 btn_light_blue"
+                      className="btn_light_blue flex-fill text-nowrap"
                       type="button"
                       onClick={handleSkipStep}
                       disabled={stepWiseOnboardingLoading}
