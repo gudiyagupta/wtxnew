@@ -5,7 +5,11 @@ import { Field, Formik } from 'formik';
 import PhoneInputWithCountrySelect from 'react-phone-number-input';
 // custom
 import useOnboarding from './useOnboarding';
-import { ButtonSpinner, CustomDropdown, CustomInput } from 'apps/seller/components';
+import {
+  ButtonSpinner,
+  CustomDropdown,
+  CustomInput,
+} from 'apps/seller/components';
 import stepTwoValidationSchema from 'apps/seller/validations/onboarding/stepTwoValidation';
 import { StepOnboardingProps } from './interface';
 import { BACK_ARROW_ICON } from 'apps/seller/assets';
@@ -26,7 +30,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
   } = useOnboarding();
 
   // form values - step 2
-  const stepTwoInitialValues = {    
+  const stepTwoInitialValues = {
     businessRegistrationNumber: stepData?.businessRegistrationNumber || '',
     typeOfBusiness: stepData?.typeOfBusiness || '',
     typeOfIndustry: stepData?.typeOfIndustry || '',
@@ -70,9 +74,11 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
-        refetchUserDetail()
+        refetchUserDetail();
         // go to next step
-        handleStepChange(currentStep + 1);
+        setTimeout(() => {
+          handleStepChange(currentStep + 1);
+        }, 2000); // 2s
       } else {
         toast.error(data?.stepWiseOnboarding?.message);
       }
@@ -141,7 +147,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
         }}
         onKeyDown={(e: any) => {
           if (e?.key === 'Enter') {
-            e?.preventDefault()
+            e?.preventDefault();
           }
         }}
       >
@@ -270,7 +276,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                 Back
               </button>
               {/* skip & next button */}
-              <div className='d-flex flex-column flex-sm-row gap-3 w-100'>
+              <div className="d-flex flex-column flex-sm-row gap-3 w-100">
                 <button
                   className="btn_dark_blue flex-fill text-nowrap"
                   type="submit"

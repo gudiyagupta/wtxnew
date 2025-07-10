@@ -47,7 +47,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
     zipPostalCode: stepData?.zipPostalCode || '',
   };
 
-  const addressRef = useRef<HTMLInputElement>(null)
+  const addressRef = useRef<HTMLInputElement>(null);
 
   // address dropdown
   const [countryOptions, setCountryOptions] = useState<CountryOption[]>([]);
@@ -87,9 +87,11 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
-        refetchUserDetail()
+        refetchUserDetail();
         // go to next step
-        handleStepChange(currentStep + 1);
+        setTimeout(() => {
+          handleStepChange(currentStep + 1);
+        }, 2000); // 2s
       } else {
         toast.error(data?.stepWiseOnboarding?.message);
       }
@@ -165,16 +167,19 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
     fetchData();
   }, []);
 
-    useEffect(() => {
-    if (stepData) {
-      if (stepData?.country) {
-        handleCountryChange(stepData?.country);
+  // fetch address dropdown values
+  useEffect(() => {
+    const fetchList = async () => {
+      if (stepData?.country && countryOptions?.length > 0) {
+        await handleCountryChange(stepData?.country);
         if (stepData?.provinceState) {
           handleStateChange(stepData?.provinceState, stepData?.country);
         }
       }
-    }
-  }, [stepData]);
+    };
+
+    fetchList();
+  }, [stepData?.country, stepData?.provinceState, countryOptions]);
 
   return (
     <>
@@ -191,7 +196,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
         }}
         onKeyDown={(e: any) => {
           if (e?.key === 'Enter') {
-            e?.preventDefault()
+            e?.preventDefault();
           }
         }}
       >
@@ -240,12 +245,12 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                   {/* Address Line */}
                   <CustomAddressInput
                     innerRef={addressRef}
-                    label='Address Line'
-                    name='addressLine'
-                    id='address_line'
-                    placeHolder='123 business street'
-                    className='form-control'
-                    type='string'
+                    label="Address Line"
+                    name="addressLine"
+                    id="address_line"
+                    placeHolder="123 business street"
+                    className="form-control"
+                    type="string"
                     showLabel
                     showInputBelow
                     countryOptions={countryOptions}
@@ -324,7 +329,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
               </div>
 
               {/* skip & next button */}
-              <div className='mt-5 d-flex flex-wrap gap-3 w-100'>
+              <div className="mt-5 d-flex flex-wrap gap-3 w-100">
                 {/* Next */}
                 <button
                   className="flex-grow-1 btn_dark_blue"
