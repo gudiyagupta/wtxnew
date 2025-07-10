@@ -33,6 +33,7 @@ import {
 import { LOGOUTFCMTOEKN } from 'apps/ppd/graphql/mutation/auth';
 import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
 import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
+import ForgotPassword from 'apps/ppd/components/modal/forgot-password';
 
 const ProfileControl = () => {
   // states
@@ -45,6 +46,7 @@ const ProfileControl = () => {
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
   const [countriesList, setCountrieesList] = useState<any>([]);
+  const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
 
   // api
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
@@ -222,14 +224,14 @@ const ProfileControl = () => {
                           </button>
 
                           {/* edit profile button */}
-                          <button
+                          {/* <button
                             className="btn-edit edit-profile-btn d-block"
                             onClick={() => {
                               window.location.href = '/app/edit-profile';
                             }}
                           >
                             Edit Profile
-                          </button>
+                          </button> */}
 
                           {/* Edit Bank */}
                           {getKycStatus(data?.getUser?.data?.kyc) === false && (
@@ -245,12 +247,12 @@ const ProfileControl = () => {
                           )}
 
                           {/* Update Password */}
-                          {/* <button
-                          className="btn_dark_blue"
-                          onClick={() => setOpenChangePassword(true)}
-                        >
-                          Update Password
-                        </button> */}
+                          <button
+                            className="btn_dark_blue"
+                            onClick={() => setForgotPasswordOpen(true)}
+                          >
+                            Update Password
+                          </button>
                         </div>
                       </div>
 
@@ -897,6 +899,12 @@ const ProfileControl = () => {
           countriesList={countriesList}
           isAccountAdded={data?.getUser?.data?.isAccountAdded}
           refetchUserDetails={refetchUserDetails}
+        />
+      )}
+      {forgotPasswordOpen && (
+        <ForgotPassword
+          email={data?.getUser?.data?.email}
+          onClose={() => setForgotPasswordOpen(false)}
         />
       )}
     </>
