@@ -21,7 +21,7 @@ import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
 import ValidateCsvModal from 'apps/seller/components/modal/ValidateCsvModal';
 // queries
 import { GET_PRODUCTS } from '../../../graphql/queries/product';
-import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import { GET_ONBOARDING_PROGRESS, GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { CLOSE_SESSION, CONFIRM_SESSION } from 'apps/seller/graphql/mutation';
 // context
 import { useProduct } from './useProduct';
@@ -33,6 +33,7 @@ import {
   TRACK_PRODUCT_FILTER,
   TRACK_PRODUCT_SEARCH,
 } from 'apps/seller/constants';
+import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 
 const ProductList = () => {
   // states
@@ -72,6 +73,27 @@ const ProductList = () => {
       setcurrentSeller(getToken);
     }
   }, []);
+
+  const [showOnboardingAlert, SetShowOnboardingAlert] =
+    useState<boolean>(false);
+
+  const { data: onboardingProgressData } = useQuery(GET_ONBOARDING_PROGRESS, {
+    fetchPolicy: 'network-only',
+  });
+
+  
+  // function to check onboarding status
+  const handleCheckOnboarding = () => {
+    if (
+      onboardingProgressData?.getOnboardingProgress?.step1Completed &&
+      onboardingProgressData?.getOnboardingProgress?.step2Completed &&
+      onboardingProgressData?.getOnboardingProgress?.step3Completed
+    ) {
+      return true;
+    } else {
+      return false;
+    }
+  };
 
   const sortTable = (keyName: string) => {
     const params = {
@@ -200,6 +222,11 @@ const ProductList = () => {
 
   // handle create product
   const handleCreateProductClick = () => {
+    const isOnboarded: boolean = handleCheckOnboarding();
+    if (!isOnboarded) {
+      SetShowOnboardingAlert(true);
+      return;
+    }
     window.location.href = '/app/product/create';
     // track mixpanel event
     trackMixpanelEvent(TRACK_PRODUCT_CREATE_CLICK);
@@ -207,6 +234,11 @@ const ProductList = () => {
 
   // handle upload bulk product
   const handleUploadBulkProduct = () => {
+    const isOnboarded: boolean = handleCheckOnboarding();
+    if (!isOnboarded) {
+      SetShowOnboardingAlert(true);
+      return;
+    }
     // track mixpanel event
     trackMixpanelEvent(TRACK_PRODUCT_BULK_UPLOAD_CLICK);
 
@@ -256,7 +288,7 @@ const ProductList = () => {
       });
       // track mixpanel event
       trackMixpanelEvent(TRACK_PRODUCT_BULK_UPLOAD_CONFIRM, {
-          success: data?.confirmSession?.success
+        success: data?.confirmSession?.success,
       });
       if (data?.confirmSession?.success) {
         toast.success(data.confirmSession.message || 'Uploaded successfully!');
@@ -438,8 +470,9 @@ const ProductList = () => {
                                   window.location.href = `/app/product/edit/${product?.id}`;
                                   // track mixpanel event
                                   trackMixpanelEvent(
-                                    TRACK_PRODUCT_EDIT_PRODUCT_CLICK, {
-                                      id: product?.id
+                                    TRACK_PRODUCT_EDIT_PRODUCT_CLICK,
+                                    {
+                                      id: product?.id,
                                     }
                                   );
                                 }}
@@ -518,6 +551,21 @@ const ProductList = () => {
           }}
           loading={confirmLoading}
           loadingtext={'Uploading...'}
+        />
+      )}
+
+      {/* onboarding alert modal */}
+      {showOnboardingAlert && (
+        <AlertWarningModal
+          handleAlert={() => {
+            SetShowOnboardingAlert(false);
+            window.location.href = '/app/profile';
+          }}
+          handleClose={() => {
+            SetShowOnboardingAlert(false);
+          }}
+          textLine1="Please complete your onboarding before listing product."
+          textLine2="To complete onboarding, please click yes."
         />
       )}
     </>
