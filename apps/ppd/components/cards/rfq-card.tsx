@@ -76,7 +76,8 @@ const RFQCard = (props: any) => {
               {data?.title_value ? <p>{data?.title_value}</p> : 'N/A'}
             </>
           ) : (
-            <p>
+            <span className='d-flex'>
+            <span>
               <span
                 className={`tit-1 ${data?.title ? 'visible' : 'invisible'} ${
                   data?.title === 'none' ? 'd-none' : ''
@@ -92,7 +93,45 @@ const RFQCard = (props: any) => {
                 {' '}
                 {data?.title_value ? `${data?.title_value}` : 'N/A'}
               </span>
-            </p>
+            </span>
+             <span className='ms-4'>
+              {data?.labels?.map((item2: any) => {
+                switch (item2?.type) {
+                  case 'basic':
+                    return (
+                      <span
+                        key={item2.name}
+                        className="basic-button mt-sm-0"
+                        style={{ marginLeft: '10px' }}
+                      >
+                        {item2?.name}
+                      </span>
+                    );
+                  case 'success':
+                    return (
+                      <span
+                        key={item2.name}
+                        className="text-success"
+                      >
+                        {item2?.name}
+                      </span>
+                    );
+                  case 'error':
+                    return (
+                      <span
+                        key={item2.name}
+                        className="text-danger"
+                        style={{ marginLeft: '10px' }}
+                      >
+                        {item2?.name}
+                      </span>
+                    );
+                  default:
+                    return;
+                }
+              })}
+            </span>
+            </span>
           )}
 
           {type === 'previous_version_list' ? (
