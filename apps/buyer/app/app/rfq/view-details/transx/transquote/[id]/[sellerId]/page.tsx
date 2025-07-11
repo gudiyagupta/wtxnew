@@ -382,6 +382,7 @@ export default function Id({ params }: Props) {
       });
       if (data?.acceptTransxRFQ?.success) {
         toast.success(data?.acceptTransxRFQ?.message);
+        window.localStorage.setItem('rfqTabIndex', '2')
         window.location.href = '/app/rfq';
         setAcceptOpen(false);
       } else {
@@ -1413,9 +1414,9 @@ export default function Id({ params }: Props) {
               refetch={() => {
                 router.back();
               }}
-              type="PPDRequest"
+              type="GOXRequest"
               quoteId={RfqId}
-              quoteData={QuoteDetail}
+              quoteData={TransXQuoteDetailData?.TransxInfo}
               onClose={() => setRequestOpen(false)}
             />
           )}
