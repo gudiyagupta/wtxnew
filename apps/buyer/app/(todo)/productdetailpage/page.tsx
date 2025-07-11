@@ -127,12 +127,13 @@ export default function ProductDetailsPage() {
   const handleModal = async () => {
     if (modalType === 'kyc') {
       await handleRequestKyc(RequestKYC);
+      setShowModal(false);
       // After KYC, chain next step if needed
-      if (profile && !profile?.isAccountAdded) {
-        setModalType('bank');
-      } else {
-        setShowModal(false);
-      }
+      // if (profile && !profile?.isAccountAdded) {
+      //   setModalType('bank');
+      // } else {
+      //   setShowModal(false);
+      // }
     } else if (modalType === 'bank') {
       window.location.href = '/app/profile';
       setShowModal(false);
