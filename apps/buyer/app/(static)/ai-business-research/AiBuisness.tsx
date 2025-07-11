@@ -56,13 +56,6 @@ const AiBuisness = () => {
     }
   }, [chatHistory, isPending]);
 
-  const formatSummary = (text: string) => {
-    if (!text) return null;
-    const lines = text.split('\n').map(l => l.replace(/^-+\s*/, '').trim()).filter(Boolean);
-    const parts = lines.map((line, i) => <div key={i} className="mb-2">{line}</div>);
-    return <div>{parts}</div>;
-  };
-
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     const q = followUpQuestion?.trim();
@@ -92,11 +85,17 @@ const AiBuisness = () => {
     }
   };
 
-  const handleCopy = (text: string, idx: number) => {
-    navigator.clipboard.writeText(text);
-    setCopiedIndex(idx);
-    setTimeout(() => setCopiedIndex(null), 1500);
-  };
+   const handleCopy = (htmlString: string, index: number) => {
+  // Create a temporary DOM element to extract text content
+  const tempElement = document.createElement('div');
+  tempElement.innerHTML = htmlString;
+
+  const plainText = tempElement.innerText; // This removes HTML tags
+
+  navigator.clipboard.writeText(plainText);
+  setCopiedIndex(index);
+  setTimeout(() => setCopiedIndex(null), 1500);
+};
 
   const goToProduct = () => router.push('/ai-product');
 
@@ -198,7 +197,7 @@ const AiBuisness = () => {
                       {copiedIndex === idx && <span>Copied!</span>}
                       <Copy className="copy-icon" size={20} onClick={() => handleCopy(it?.response, idx)} />
                     </div>
-                    {formatSummary(it?.response)}
+                    {parse(it?.response)}
                   </div>
                 )}
               </div>

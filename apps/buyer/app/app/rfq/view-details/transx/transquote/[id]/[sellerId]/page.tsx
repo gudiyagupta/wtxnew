@@ -1413,7 +1413,7 @@ export default function Id({ params }: Props) {
               refetch={() => {
                 router.back();
               }}
-              type="PPDRequest"
+              type="GOXRequest"
               quoteId={RfqId}
               quoteData={QuoteDetail}
               onClose={() => setRequestOpen(false)}
