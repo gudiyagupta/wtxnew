@@ -659,7 +659,7 @@ const BuyerProfile = () => {
                     onClick={() => {
                       window.location.href = '/onboarding';
                     }}
-                    className="bg-dangerbtn-filled mt-5 mt-md-0 text_no_wrap"
+                    className="bg-danger btn-filled mt-5 mt-md-0 text_no_wrap"
                   >
                     Complete the Onboarding
                   </button>
