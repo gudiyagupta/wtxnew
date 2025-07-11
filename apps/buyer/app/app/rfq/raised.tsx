@@ -109,7 +109,10 @@ const RaisedRFQ = (props: any) => {
             ],
 
         actions: [
-          {
+          !(
+            item?.expiryDate !== null &&
+            currentDate > new Date(item?.expiryDate)
+          ) && {
             type: 'outlined',
             name:
               item?.expiryDate !== null &&
