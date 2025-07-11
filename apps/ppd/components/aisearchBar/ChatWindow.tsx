@@ -107,11 +107,18 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
     // eslint-disable-next-line
   }, [historyLoaded, initialMessage, setsearchQuery]);
-  const handleCopy = (text: string, index: number) => {
-    navigator.clipboard.writeText(text);
-    setCopiedIndex(index);
-    setTimeout(() => setCopiedIndex(null), 1500); // Hide "Copied!" after 1.5s
-  };
+  
+  const handleCopy = (htmlString: string, index: number) => {
+  // Create a temporary DOM element to extract text content
+  const tempElement = document.createElement('div');
+  tempElement.innerHTML = htmlString;
+
+  const plainText = tempElement.innerText; // This removes HTML tags
+
+  navigator.clipboard.writeText(plainText);
+  setCopiedIndex(index);
+  setTimeout(() => setCopiedIndex(null), 1500);
+};
   // Function to call the ai query and fetch data (GPT only)
   const handleQuery = async (query: string) => {
     setLoadingResponseFor(query);

@@ -185,11 +185,17 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     setNewMessage('');
   };
 
-  const handleCopy = (text: string, index: number) => {
-    navigator.clipboard.writeText(text);
-    setCopiedIndex(index);
-    setTimeout(() => setCopiedIndex(null), 1500); // Hide "Copied!" after 1.5s
-  };
+  const handleCopy = (htmlString: string, index: number) => {
+  // Create a temporary DOM element to extract text content
+  const tempElement = document.createElement('div');
+  tempElement.innerHTML = htmlString;
+
+  const plainText = tempElement.innerText; // This removes HTML tags
+
+  navigator.clipboard.writeText(plainText);
+  setCopiedIndex(index);
+  setTimeout(() => setCopiedIndex(null), 1500);
+};
 
   // this function renders the message content based on the source of the response
   // if the source is elasticsearch, it displays product details, otherwise it formats the summary from gpt
