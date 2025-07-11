@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation';
 import parse from 'html-react-parser';
 import { GET_BANK_ACCOUNT_DETAIL } from 'apps/buyer/graphql/mutation/payx';
 import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
+import { handleDownload } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string };
@@ -181,14 +182,13 @@ export default function Id({ params }: Props) {
                   </div>
                   <div className="mb-2">
                     <strong>Payment Receipt:</strong>
-                    <a
+                    <button
                       id="receiptLink"
-                      href={transactionDetail?.image}
-                      target="_blank"
+                      onClick={() => handleDownload(transactionDetail?.image)}
                       className="btn btn-outline-primary btn-sm ms-2"
                     >
                       Download Receipt
-                    </a>
+                    </button>
                   </div>
                 </div>
               </div>
