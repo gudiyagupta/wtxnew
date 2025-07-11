@@ -291,7 +291,7 @@ const RfqTabData = (props: any) => {
             handleClose={() => {
               SetShowOnboardingAlert(false)
             }}
-            textLine1='Please complete your onboarding before raising the RFQ'
+            textLine1='Please complete your onboarding before raising the RFQ.'
             textLine2='To complete onboarding, please click yes.'
           />
         )}
