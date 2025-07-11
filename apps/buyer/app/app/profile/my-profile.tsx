@@ -328,28 +328,7 @@ const BuyerProfile = () => {
         <div className="row">
           <div className="col-lg-12 col-12 p-0">
             {/* card */}
-            {!buyerData?.onboardedStatus && (
-              <div className="stat-card-container-1 mb-5 ps-3 pe-3 w-100">
-                <div className="d-flex gap-2">
-                  <h6>
-                    We kindly request you to complete your onboarding process to
-                    enjoy the full features of our platform. Please note that
-                    until onboarding is completed, access to certain sections
-                    may remain limited. Completing your onboarding ensures a
-                    smoother and more secure experience tailored to your needs.
-                  </h6>
-                  <button
-                    type="submit"
-                    onClick={() => {
-                      window.location.href = '/onboarding';
-                    }}
-                    className="btn-filled mt-5 mt-md-0 text_no_wrap"
-                  >
-                    Complete the Onboarding
-                  </button>
-                </div>
-              </div>
-            )}
+            
             {/* card body */}
             <div className="">
               {/* <h2>Buyer Profile</h2> */}
@@ -399,15 +378,7 @@ const BuyerProfile = () => {
                             >
                               Change Password
                             </button>
-                  <button
-                    type="submit"
-                    onClick={() => {
-                      window.location.href = '/app/profile/edit/company-info';
-                    }}
-                    className="btn-filled"
-                  >
-                    Edit Profile
-                  </button>
+                  
                 </div>
                 <div className="d-flex align-items-start">
                   <div className="position-relative">
@@ -612,6 +583,7 @@ const BuyerProfile = () => {
                     </div>
                   </div>
                 </div>
+                {buyerData?.onboardedStatus && <>
                 <h2 className="table-title1 mt-n-15 p-0 ms-0 mt-5">
                   Company Information
                 </h2>
@@ -671,6 +643,29 @@ const BuyerProfile = () => {
                     </div>
                   </div>
                 </div>
+                </>}
+                {!buyerData?.onboardedStatus && (
+              <div className="stat-card-container-1 my-5 px-3 w-100 bg-light-danger">
+                <div className="d-flex gap-2">
+                  <h6>
+                    We kindly request you to complete your onboarding process to
+                    enjoy the full features of our platform. Please note that
+                    until onboarding is completed, access to certain sections
+                    may remain limited. Completing your onboarding ensures a
+                    smoother and more secure experience tailored to your needs.
+                  </h6>
+                  <button
+                    type="submit"
+                    onClick={() => {
+                      window.location.href = '/onboarding';
+                    }}
+                    className="bg-dangerbtn-filled mt-5 mt-md-0 text_no_wrap"
+                  >
+                    Complete the Onboarding
+                  </button>
+                </div>
+              </div>
+            )}
               </div>
             </div>
           </div>
