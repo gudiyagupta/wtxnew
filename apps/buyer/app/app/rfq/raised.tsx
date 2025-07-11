@@ -143,9 +143,13 @@ const RaisedRFQ = (props: any) => {
                       item?.openRFQ ? 'Open' : 'Invited'
                     }`)
                   : TabType === 'PPD'
-                  ? ''
+                  ? (window.location.href = `/app/rfq/raise-again/${item?.id}/${
+                      item?.openRFQ ? 'Open' : 'Invited'
+                    }`)
                   : TabType === 'TransX'
-                  ? ''
+                  ? (window.location.href = `/app/rfq/raise-again/${item?.id}/${
+                      item?.openRFQ ? 'Open' : 'Invited'
+                    }`)
                   : '';
               }
             },

@@ -21,7 +21,7 @@ import {
   PLACE_BID,
 } from 'apps/buyer/graphql/mutation/secondary-market';
 import CountTimer from 'apps/buyer/components/timer/timer';
-import { formatDate, formattedAddress, GetVerificationStatus, handleRequestKyc } from 'apps/buyer/utils/functions';
+import { formatDate, formattedAddress, getKycStatus, GetVerificationStatus, handleRequestKyc } from 'apps/buyer/utils/functions';
 import { socket } from 'apps/buyer/utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import {
@@ -111,7 +111,7 @@ export default function ProductDetailsPage() {
         const parsed = JSON.parse(storedProfile);
         setProfile(parsed);
 
-        if (!parsed.verified) {
+        if (getKycStatus(parsed?.kyc)) {
           setModalType('kyc');
           setShowModal(true);
         } else if (!parsed?.isAccountAdded) {
