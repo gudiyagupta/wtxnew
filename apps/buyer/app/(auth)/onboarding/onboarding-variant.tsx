@@ -820,8 +820,9 @@ export default function RegisterControl() {
                       <button
                         type="button"
                         disabled={loading}
-                        className="mb-10 mt-6 w-50 rounded-1"
+                        className="mb-10 mt-6 w-50 rounded-1 bg-white"
                         onClick={() => {
+                          setFCMCalled(true);
                           window.location.href = '/app/dashboard';
                         }}
                       >

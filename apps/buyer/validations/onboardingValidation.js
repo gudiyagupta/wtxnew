@@ -8,8 +8,8 @@ import {
 const registerValidationSchema = yup.object({
   name: yup
     .string()
-    .max(256, 'Must be of maximum 256 letters')
-    .trim(),
+    .max(50, 'Business name must not exceed 50 characters')
+    .trim().required('Business name is required'),
   mobileNumber: yup.string().min(8, PHONE_VALID).max(13, PHONE_VALID),
   business_type: yup.string().required(BUSINESS_TYPE_REQUIRED),
   description: yup.string(),
