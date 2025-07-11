@@ -100,34 +100,45 @@ export default function Id({ params }: Props) {
             <div className="transaction-box">
               <div className="row">
                 <div className="col-md-6 transaction-detail">
+                  <>
+                    {transactionDetail?.payOutData && (
+                      <>
+                        <p>
+                          Name:{' '}
+                          {transactionDetail?.payOutData?.fullName || 'N/A'}
+                        </p>
+                        <p>
+                          Email: {transactionDetail?.payOutData?.email || 'N/A'}
+                        </p>
+                      </>
+                    )}
+                  </>
                   <p>
-                    Name: {transactionDetail?.payOutData?.fullName || 'N/A'}
+                    Transaction ID : {transactionDetail?.referenceId || 'N/A'}
                   </p>
-                  <p>Email: {transactionDetail?.payOutData?.email || 'N/A'}</p>
-                  <p>
-                    Transaction ID :{' '}
-                    {transactionDetail?.payOutData?.payoutTransactionId ||
-                      'N/A'}
-                  </p>
+
                   <p>
                     Transaction Date :{' '}
-                    {moment(transactionDetail?.payOutData?.payoutDate)?.format(
+                    {moment(transactionDetail?.createdAt)?.format(
                       'lll'
                     ) || 'N/A'}
                   </p>
+
                   <p>Transaction Amount : $ {transactionDetail?.amount}</p>
                 </div>
-                <div className="col-md-6 bank-detail">
-                  <p>
-                    <strong>Bank Details :</strong>
-                  </p>
-                  <p>
-                    {' '}
-                    {(transactionDetail?.payOutData?.accountDetails &&
-                      parse(transactionDetail?.payOutData?.accountDetails)) ||
-                      'N/A'}
-                  </p>
-                </div>
+                {transactionDetail?.payOutData?.accountDetails && (
+                  <div className="col-md-6 bank-detail">
+                    <p>
+                      <strong>Bank Details :</strong>
+                    </p>
+                    <p>
+                      {' '}
+                      {(transactionDetail?.payOutData?.accountDetails &&
+                        parse(transactionDetail?.payOutData?.accountDetails)) ||
+                        'N/A'}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
