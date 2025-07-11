@@ -517,7 +517,9 @@ const TrackOrder = () => {
             <div className="row">
               <div className="col-5">
                 <div className="ps-3 mt-4 mb-4">
-                  {TrackOrderDetail?.transXOrderType !== 'Transx_Delivery' &&
+                  {(TrackOrderDetail?.transXOrderType === 'Transx_Pickup' ||
+                    (TrackOrderDetail?.transXOrderType === 'Transx_Delivery' &&
+                      TrackOrderDetail?.transxPo?.isBST)) &&
                     TrackOrderDetail?.integrityTracker && (
                       <div className="row">
                         <div className="col-6">
@@ -534,15 +536,14 @@ const TrackOrder = () => {
                             placeholder="Tracker(Summary)"
                             options={[
                               { label: 'All Summary', value: 'AllSummary' },
-
                               ...(trackerList?.length > 0
                                 ? trackerList.map((item: any) => ({
                                     label: (
                                       <div className="d-flex gap-3">
-                                        <div>{item.name}</div>{' '}
+                                        <div>{item.name}</div>
                                         <div
                                           className={item?.name && className}
-                                        ></div>{' '}
+                                        ></div>
                                       </div>
                                     ),
                                     value: item.trackerId,
@@ -619,7 +620,9 @@ const TrackOrder = () => {
                 </div>
               </div>
               <div className="col-7">
-                {TrackOrderDetail?.transXOrderType !== 'Transx_Delivery' &&
+                {(TrackOrderDetail?.transXOrderType === 'Transx_Pickup' ||
+                  (TrackOrderDetail?.transXOrderType === 'Transx_Delivery' &&
+                    TrackOrderDetail?.transxPo?.isBST)) &&
                   TrackOrderDetail?.integrityTracker && (
                     <div className="d-flex justify-content-between">
                       <div className="ps-3 mt-4 mb-4">
