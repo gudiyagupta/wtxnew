@@ -43,6 +43,18 @@ const RejectInvitedRfq = (props: any) => {
             );
             router.push('/app/message');
           }
+        } else if (type === 'GOXRequest') {
+            if (quoteData?.ppdId) {
+            localStorage.setItem(
+              'mDetails',
+              JSON.stringify({
+                transxId: quoteData?.ppdId,
+                name: quoteData?.ppdName,
+                image: quoteData?.image,
+              })
+            );
+            router.push('/app/message');
+          }
         } else {
           if (quoteData?.sellerId)
             localStorage.setItem(

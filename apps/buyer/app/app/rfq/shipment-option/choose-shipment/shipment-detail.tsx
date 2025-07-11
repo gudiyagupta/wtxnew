@@ -177,7 +177,7 @@ const ChooseShipment = () => {
             <div>
               <TableHeader
                 dropdown={true}
-                statusOptions={['recommended', 'fastest']}
+                statusOptions={['Recommended', 'Fastest']}
                 //   handleChange={(e: any) => setSelectFilter(e.target.value)}
               />
             </div>
