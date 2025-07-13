@@ -81,6 +81,26 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
         states: item?.states,
       }));
       setCountriesAndStates(formattedCountries);
+       const country = buyerIdInfo?.address?.country;
+      if (country) {
+        const selectedCountryData = formattedCountries.find(
+          (item: any) => item?.value === country
+        );
+
+        const formattedStates = selectedCountryData?.states?.map((item: any) => ({
+          label: item?.name,
+          value: item?.name,
+          state_code: item?.state_code,
+        }));
+
+        setStates(formattedStates || []);
+
+        // Step 3: Set cities from state (if already selected)
+        const state = buyerIdInfo?.address?.state;
+        if (state && country) {
+          await getCities(state, country, 'payer');
+        }
+      }
     } catch (error) {
       console.log('error', error);
     }
@@ -303,7 +323,7 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [buyerIdInfo]);
 
 
   // function to save payer data in redux
