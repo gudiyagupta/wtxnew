@@ -15,7 +15,7 @@ import {
 const Training = () => {
   const [searchParam, setSearchParam] = useState<string>('');
   const [selectFilter, setSelectFilter] = useState<any>('latest to oldest');
-  const [isSearch, setSearch] = useState(null);
+  const [isSearch, setSearch] = useState("");
 
   const { data, loading } = useQuery(GET_TRAINING_LIST, {
     variables: {
@@ -25,6 +25,7 @@ const Training = () => {
         orderBy:
           selectFilter === 'latest to oldest' ? 'DESCENDING' : 'ASCENDING',
         isPublished: true,
+        platforms:'WEB_APP'
       },
     },
     // fetchPolicy: 'network-only',
