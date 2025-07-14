@@ -10,5 +10,5 @@ export const unitsDropdownOption = [
   { label: 'Units', value: 'units' },
   { label: 'Count', value: 'count' },
   { label: 'Liters', value: 'liters' },
-  { label: 'Litres', value: 'litres' },
+  // { label: 'Litres', value: 'litres' },
 ];
