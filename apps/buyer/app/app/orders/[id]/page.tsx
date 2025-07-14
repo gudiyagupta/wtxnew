@@ -1313,7 +1313,7 @@ export default function Id({ params }: Props) {
 
         {PoType === 'Secondary' && (
           <>
-            <div className="h-100 pb-10">
+            <div className="h-100 pb-10 ">
               <div className="d-flex justify-content-between detail-top-box2 px-3">
                 <div
                   className="d-flex align-items-center cursor-pointer back-arrow-container mt-3"
@@ -1750,7 +1750,7 @@ export default function Id({ params }: Props) {
                   </table>
                 </div>
               </div>
-            </div>
+            
             <PriceBreakDownCard
               orderType="secondary"
               poType="Order"
@@ -1759,6 +1759,7 @@ export default function Id({ params }: Props) {
               total={order?.totalAmount}
               orderAmoount={order?.fixedPriceDetails?.price}
             />
+            </div>
           </>
         )}
 
