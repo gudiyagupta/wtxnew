@@ -29,6 +29,7 @@ const Training = () => {
         orderBy:
           selectFilter === 'latest to oldest' ? 'DESCENDING' : 'ASCENDING',
         isPublished: true,
+        platforms:'WEB_APP'
       },
     },
     // fetchPolicy: 'network-only',
