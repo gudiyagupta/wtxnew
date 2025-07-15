@@ -82,7 +82,7 @@ const AddressModal = (props: any) => {
                     onClose();
                   }}
                 >
-                  yes
+                  Yes
                 </button>
               </div>
             </div>
