@@ -149,9 +149,11 @@ const DetailPage = () => {
               ))}
             {/* reply on ticket if not solved yet */}
             {ticketDetails?.status !== 'solved' && (
-              <button className="btn btn-dark mt-2" onClick={openReplyModal}>
-                Reply
-              </button>
+              <div className="d-flex justify-content-center mt-2">
+                <button className="btn btn-dark" onClick={openReplyModal}>
+                  Reply
+                </button>
+              </div>
             )}
           </div>
           {/* reply modal */}
