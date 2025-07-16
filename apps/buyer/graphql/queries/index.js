@@ -2941,6 +2941,7 @@ export const GET_RFQ_TRANSX_DETAIL = gql`
           overallPrice
           additionalNotes
           ppdName
+           estimatedTime
           ppdId
           ppdImage {
             image
