@@ -99,16 +99,6 @@ export const validateDate = (date: any) => {
   }
 };
 
-export const clearUserData = async () => {
-  try {
-    // Clear Realtime Database data
-    await signOut(auth);
-
-    console.log('User logout from social firebase');
-  } catch (error) {
-    console.error('Error clearing user data or storage:', error);
-  }
-};
 export const handleRequestKyc = async (kycHandler: any) => {
   try {
     const { data } = await kycHandler();
@@ -311,14 +301,17 @@ export const buildRFQQuery = ({
 }) => {
   const must: any[] = [];
   const must_not: any[] = [];
-
+  const now = new Date();
+  const TodayDae = now.toISOString();
   // Tab logic
   if (tab === '0') {
     // Open
-    must.push({ terms: { status: ['Raised', 'Ongoing_Discussion'] } });
+    must.push(
+      { terms: { status: ['Raised', 'Ongoing_Discussion'] } },
+      { range: { expiryDate: { gte: TodayDae } } }
+    );
     must_not.push({ terms: { quoteSenderIds: [loginUserID] } });
     must_not.push({ terms: { cancelledQuoteSenderIds: [loginUserID] } });
-     
   } else if (tab === '1') {
     // Ongoing
     must.push({ terms: { status: ['Raised', 'Ongoing_Discussion'] } });

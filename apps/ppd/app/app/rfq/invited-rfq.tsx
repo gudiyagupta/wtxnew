@@ -6,11 +6,33 @@ import RejectInvitedRfq from '../../../components/modal/rejected-invited-rfq';
 import moment from 'moment';
 import { PPD_RFQ_ONGOINING_VIEW_QUOTE } from 'apps/ppd/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
+import { useQuery } from '@apollo/client';
+import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
 
 const InvitedRFQ = (props: any) => {
   const apiData = props?.data?.hits?.hits;
   const [rejectRfq, setRejectRfq] = useState(false);
   const router = useRouter();
+
+  const [showOnboardingAlert, SetShowOnboardingAlert] =
+    useState<boolean>(false);
+
+  // api - get onboarding progress
+  const { data: onboardingProgressData } = useQuery(GET_ONBOARDING_PROGRESS);
+
+  // function to check onboarding status
+  const handleCheckOnboarding = () => {
+    if (
+      onboardingProgressData?.getOnboardingProgress?.step1Completed &&
+      onboardingProgressData?.getOnboardingProgress?.step2Completed &&
+      onboardingProgressData?.getOnboardingProgress?.step3Completed
+    ) {
+      return true;
+    } else {
+      return false;
+    }
+  };
 
   const newArray: {
     title: string;
@@ -79,12 +101,17 @@ const InvitedRFQ = (props: any) => {
                 type="invite"
                 onView={
                   () => {
-                    window.location.href = `/app/rfq-details/invited-${item.title_value}`;
-                    trackMixpanelEvent(PPD_RFQ_ONGOINING_VIEW_QUOTE, {
-                      id: item.title_value,
-                    });
+                    const isOnboarded: boolean = handleCheckOnboarding();
+                    if (!isOnboarded) {
+                      SetShowOnboardingAlert(true);
+                      return;
+                    } else {
+                      window.location.href = `/app/rfq-details/invited-${item.title_value}`;
+                      trackMixpanelEvent(PPD_RFQ_ONGOINING_VIEW_QUOTE, {
+                        id: item.title_value,
+                      });
+                    }
                   }
-                  // router.push(`/app/rfq-details/invited-${item.title_value}`)
                 }
                 onReject={() => setRejectRfq(true)}
               />
@@ -100,6 +127,21 @@ const InvitedRFQ = (props: any) => {
         )}
 
         {rejectRfq && <RejectInvitedRfq onClose={() => setRejectRfq(false)} />}
+
+        {/* onboarding alert modal */}
+        {showOnboardingAlert && (
+          <AlertWarningModal
+            handleAlert={() => {
+              SetShowOnboardingAlert(false);
+              window.location.href = '/app/profile';
+            }}
+            handleClose={() => {
+              SetShowOnboardingAlert(false);
+            }}
+            textLine1="Please complete your onboarding before sending quote."
+            textLine2="To complete onboarding, please click yes."
+          />
+        )}
       </div>
     </div>
   );

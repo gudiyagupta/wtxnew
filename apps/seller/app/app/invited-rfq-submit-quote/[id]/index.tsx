@@ -7,10 +7,12 @@ import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
+import parse from 'html-react-parser';
 
 // static imports
 import backButton from '../../../../assets/Chevron-left.png';
 import trash from '../../../../assets/trash.png';
+import Filters from '../../../../components/modal/view-full-screen';
 import {
   GET_TOTAL_COST,
   INVITED_RFQ_SEND_QUOTE_FORM,
@@ -43,6 +45,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [rfqStatus, setRfqStatus] = useState('');
   const [rfqDetails, setRfqDetails] = useState<InvitedRfqProps>();
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
+  const [open, setOpen] = useState<boolean>(false);
 
   // send invite RFQ quote
   const { data: openRfqData, loading: invitedListLoading } = useQuery(
@@ -887,15 +890,47 @@ const InvitedRfqSumbitQuote = (props: any) => {
                           <h5 className="mb-2 mt-4">
                             {rfqDetails?.isSampleOrder
                               ? 'Customization Details'
-                              : 'Additional Notes by Buyer'}
+                              : ''}
                           </h5>
-                          <div className="col-md-12">
-                            <p className="">
-                              {rfqDetails?.isSampleOrder
-                                ? rfqDetails?.sampleDescription
-                                : rfqDetails?.additionalNotes}
-                            </p>
-                          </div>
+                          {rfqDetails?.isSampleOrder ? (
+                            <div className="col-md-12">
+                              <p className="">
+                                {rfqDetails?.isSampleOrder
+                                  ? rfqDetails?.sampleDescription
+                                  : ''}
+                              </p>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="container-fluid mt-5">
+                                <div className="row align-items-center">
+                                  <div className="col-md-12 col-xs-12">
+                                    <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
+                                      <h5 className="mb-2 mt-4">
+                                        Additional Notes By Buyer
+                                      </h5>
+                                      <button
+                                        className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
+                                        onClick={() => setOpen(true)}
+                                        disabled={
+                                          !rfqDetails?.additionalNotes ||
+                                          rfqDetails?.additionalNotes?.length <
+                                            300
+                                        }
+                                      >
+                                        View on Full Screen
+                                      </button>
+                                    </div>
+                                    <div className="note-parse-html">
+                                      {(rfqDetails?.additionalNotes &&
+                                        parse(rfqDetails?.additionalNotes)) ||
+                                        'N/A'}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </>
+                          )}
                         </div>
                       ) : (
                         ''
@@ -1759,6 +1794,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
                   {showBankConfirmation && (
                     <BankConfirmationModal
                       onClose={() => setShoBankConfimation(false)}
+                    />
+                  )}
+                  {open && (
+                    <Filters
+                      onClose={() => setOpen(false)}
+                      content={rfqDetails?.additionalNotes}
+                      isParse
                     />
                   )}
                 </Spinner>

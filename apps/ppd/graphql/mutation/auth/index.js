@@ -190,3 +190,16 @@ mutation GenerateAuthToken($input: generateAuthTokenInput!) {
   }
 }
 `
+
+// step wise onboarding
+export const STEP_WISE_ONBOARDING_ACTION = gql`
+  mutation StepWiseOnboarding($input: StepWiseOnboardingInput!) {
+    stepWiseOnboarding(input: $input) {
+      success
+      message
+      nextStep
+      currentStep
+      isCompleted
+    }
+  }
+`;

@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
-
+import PhoneInput from 'react-phone-number-input';
 // Static imports
 import validationSchema from '../../../validations/onboardingValidation';
 import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
@@ -15,7 +15,7 @@ import {
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
-import { useDispatch } from 'react-redux';
+
 import { handleRequestKyc } from 'apps/buyer/utils/functions';
 import Cookies from 'js-cookie';
 interface CountryState {
@@ -292,6 +292,7 @@ export default function RegisterControl() {
     business_type: '',
     description: '',
     name: '',
+    mobileNumber: '',
     categories: [],
     markets: [],
     other_reason: '',
@@ -346,6 +347,7 @@ export default function RegisterControl() {
       const {
         business_type,
         description,
+        mobileNumber,
         name,
         categories,
         markets,
@@ -358,6 +360,9 @@ export default function RegisterControl() {
           input: {
             businessName: name,
             businessDescription: description,
+            ...(buyerData?.isSocialSignedUp && {
+              phone: mobileNumber
+            }),
             businessType: business_type,
             mainMarket: markets,
             categories: categories.length ? categories : '',
@@ -435,7 +440,6 @@ export default function RegisterControl() {
                       <input
                         type="text"
                         id="name"
-                        disabled
                         className="form-control custom-input"
                         name="name"
                         onChange={handleChange}
@@ -471,6 +475,33 @@ export default function RegisterControl() {
                           <p className="text-danger">{errors?.description}</p>
                         )}
                     </div>
+
+                    {/* Phone number */}
+                    {buyerData?.isSocialSignedUp && (
+                      <div className="mb-4 col-lg-12 d-flex custom-pinput">
+                        <div className="w-100">
+                          <label className="form-label-custom" htmlFor="email">
+                            <span className="form-label-custom">
+                              Phone Number
+                            </span>
+                          </label>
+                          <PhoneInput
+                            name="mobileNumber"
+                            placeholder="Eg. 9999065439"
+                            defaultCountry="US"
+                            value={values?.mobileNumber}
+                            onChange={(e) => setFieldValue('mobileNumber', e)}
+                          />
+                          {touched?.mobileNumber && errors?.mobileNumber && (
+                            <p className="text-danger">
+                              {errors?.mobileNumber as string}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* business address */}
                     <div>
                       <label
                         htmlFor="textarea-input"
@@ -782,14 +813,27 @@ export default function RegisterControl() {
                         <p className="text-danger">{errors?.markets}</p>
                       )}
                     </div>
-                    <div className="d-grid gap-2">
+                    <div className="d-flex gap-2">
+                      {/* skip button */}
+                      <button
+                        type="button"
+                        disabled={loading}
+                        className="mb-10 mt-6 w-50 rounded-1 bg-white"
+                        onClick={() => {
+                          setFCMCalled(true);
+                          window.location.href = '/app/dashboard';
+                        }}
+                      >
+                        Skip & Complete Later
+                      </button>
+                      {/* complete button */}
                       <button
                         type="submit"
                         disabled={loading}
-                        className="btn-custom mb-10 mt-6"
+                        className="btn-custom mb-10 mt-6 w-50"
                       >
                         {!loading ? (
-                          'Submit'
+                          'Complete'
                         ) : (
                           <>
                             <span

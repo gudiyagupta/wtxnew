@@ -9,15 +9,19 @@ import article from '../../../assets/article.png';
 import galleryBlack from '../../../assets/galleryBlack.png';
 import pdfPic from '../../../assets/picture_as_pdf.png';
 import download from '../../../assets/Download.png';
+import parse from 'html-react-parser';
 import { Spinner } from '@wtx/shared/ui';
+import { useState } from 'react';
 
 interface RFQDetailsProps {
   rfqDetails?: RfqProps;
   attachments?: attachmentProps[];
   businessDetails?: businessProps;
+  setOpen:any,
 }
 
 const RFQDetails: React.FC<RFQDetailsProps> = ({
+  setOpen,
   rfqDetails,
   attachments,
   businessDetails,
@@ -99,11 +103,37 @@ const RFQDetails: React.FC<RFQDetailsProps> = ({
           </div>
         </div>
 
-        <div className="row">
+        {/* <div className="row">
           <h5 className="mb-2 mt-4">Additional Notes by Buyer</h5>
           <div className="col-md-12">
             <p className="tit-2-a">{rfqDetails?.detailRequirements}</p>
-          </div>
+          </div> */}
+              <div className="container-fluid mt-5">
+                <div className="row align-items-center">
+                  <div className="col-md-12 col-xs-12">
+                    <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
+                      <h5 className="mb-2 mt-4">Additional Notes By Buyer</h5>
+                      <button
+                        className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
+                        onClick={() => setOpen(true)}
+                        disabled={
+                          !rfqDetails?.detailRequirements ||
+                        rfqDetails?.detailRequirements
+                            ?.length < 300
+                        }
+                      >
+                        View on Full Screen
+                      </button>
+                    </div>
+                    <div className="note-parse-html">
+                      {(rfqDetails?.detailRequirements&&
+                        parse(rfqDetails?.detailRequirements)) ||
+                        'N/A'}
+                    </div>
+                  </div>
+                </div>
+           
+              </div>
 
           {/* attachments */}
           {attachments && attachments?.length > 0 ? (
@@ -167,7 +197,7 @@ const RFQDetails: React.FC<RFQDetailsProps> = ({
           ) : (
             ''
           )}
-        </div>
+      
 
         <h3 className="mb-2 mt-4">User Details</h3>
         <div className="row">

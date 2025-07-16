@@ -1,6 +1,8 @@
-import { PAGE_TITLE } from '@wtx/helper';
+// third party
 import { Metadata } from 'next';
-import OnboardingControl from './onboarding-variant';
+// custom
+import { PAGE_TITLE } from '@wtx/helper';
+import OnboardingPage from './OnboardingPage';
 
 export const metadata: Metadata = {
     title: `PPD Onboarding - ${PAGE_TITLE}`,
@@ -10,7 +12,7 @@ export const metadata: Metadata = {
 const SellerOnboarding = () => {
     return (
         <>
-            <OnboardingControl />
+            <OnboardingPage />
         </>
     );
 }
