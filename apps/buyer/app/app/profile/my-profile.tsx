@@ -14,6 +14,7 @@ import UpdateEmailModal from '../../../components/modal/update-email-modal';
 import BankListModal from '../../../components/modal/bank-list-modal';
 import {
   formatDate,
+  formattedAddress,
   getKycStatus,
   GetVerificationStatus,
   handleRequestKyc,
@@ -327,24 +328,22 @@ const BuyerProfile = () => {
         <div className="row">
           <div className="col-lg-12 col-12 p-0">
             {/* card */}
+            
             {/* card body */}
             <div className="">
               {/* <h2>Buyer Profile</h2> */}
               <div className="mb-4 d-flex position-relative profile-card card pb-5">
                 <div className="d-flex justify-content-end gap-2 position-absolute m-0 me-4 end-0">
-                 {
-                  getKycStatus(buyerData?.kyc)===false && (
-                          <button
-                          type="submit"
-                          onClick={handleAddBankClick}
-                          className="btn-filled"
-                        >
-                        {buyerData?.isAccountAdded?"Edit Bank":"Add bank"}
-                        </button>
-      
-                        )
-                 }
-               
+                  {getKycStatus(buyerData?.kyc) === false && (
+                    <button
+                      type="submit"
+                      onClick={handleAddBankClick}
+                      className="btn-filled"
+                    >
+                      {buyerData?.isAccountAdded ? 'Edit Bank' : 'Add bank'}
+                    </button>
+                  )}
+
                   <button
                     type="submit"
                     onClick={handlePayXModal}
@@ -359,22 +358,27 @@ const BuyerProfile = () => {
                     className="btn-filled"
                   >
                     Manage Account
-                  </button> */}
+                  </button>
+                  {/* buyer can't edit profile till onboarding isn't done */}
+                  {buyerData?.onboardedStatus && (
+                    <button
+                      type="submit"
+                      onClick={() => {
+                        window.location.href = '/app/profile/edit/company-info';
+                      }}
+                      className="btn-filled"
+                    >
+                      Edit Profile
+                    </button>
+                  )}
+                  {/* </button> */} 
                         <button
                                className="btn-filled"
                               onClick={() => setOpenChangePassword(true)}
                             >
                               Change Password
                             </button>
-                  <button
-                    type="submit"
-                    onClick={() => {
-                      window.location.href = '/app/profile/edit/company-info';
-                    }}
-                    className="btn-filled"
-                  >
-                    Edit Profile
-                  </button>
+                  
                 </div>
                 <div className="d-flex align-items-start">
                   <div className="position-relative">
@@ -439,7 +443,7 @@ const BuyerProfile = () => {
                     <h4
                       className="h5 ms-2 font-size-22 no-t no-translate"
                       style={{ width: '80%' }}
-                        translate="no"
+                      translate="no"
                     >
                       {buyerData?.fullName}
                     </h4>
@@ -462,24 +466,28 @@ const BuyerProfile = () => {
                       Joined WorldTradeX in{' '}
                       {formatDate(buyerData?.createdAt, 'YYYY')}
                     </h4>
-                    <h4 className="h5 ms-2 font-size-12 text-grey mt-0">
-                      Main Products
-                    </h4>
-                    <div>
-                      {buyerData?.categories?.map((item: any) => {
-                        return (
-                          item !== '' && (
-                            <button
-                              key={item}
-                              className="basic-button mt-2"
-                              style={{ marginLeft: '10px' }}
-                            >
-                              {item}
-                            </button>
-                          )
-                        );
-                      })}
-                    </div>
+                    {buyerData?.categories?.length > 0 && (
+                      <>
+                        <h4 className="h5 ms-2 font-size-12 text-grey mt-0">
+                          Main Products
+                        </h4>
+                        <div>
+                          {buyerData?.categories?.map((item: any) => {
+                            return (
+                              item !== '' && (
+                                <button
+                                  key={item}
+                                  className="basic-button mt-2"
+                                  style={{ marginLeft: '10px' }}
+                                >
+                                  {item}
+                                </button>
+                              )
+                            );
+                          })}
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
                 <div className="container max-width-none mt-5">
@@ -575,6 +583,7 @@ const BuyerProfile = () => {
                     </div>
                   </div>
                 </div>
+                {buyerData?.onboardedStatus && <>
                 <h2 className="table-title1 mt-n-15 p-0 ms-0 mt-5">
                   Company Information
                 </h2>
@@ -625,13 +634,7 @@ const BuyerProfile = () => {
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-                                {` ${buyerData?.address?.addressLine1 ?? ''} ${
-                                  buyerData?.address?.addressLine2 ?? ''
-                                }, ${buyerData?.address?.city ?? ''}, ${
-                                  buyerData?.address?.state ?? ''
-                                }, ${buyerData?.address?.zipCode ?? ''}, ${
-                                  buyerData?.address?.country ?? ''
-                                }`}
+                                {formattedAddress(buyerData?.address)}
                               </p>
                             </div>
                           </div>
@@ -640,6 +643,29 @@ const BuyerProfile = () => {
                     </div>
                   </div>
                 </div>
+                </>}
+                {!buyerData?.onboardedStatus && (
+              <div className="stat-card-container-1 my-5 px-3 w-100 bg-light-danger">
+                <div className="d-flex gap-2">
+                  <h6>
+                    We kindly request you to complete your onboarding process to
+                    enjoy the full features of our platform. Please note that
+                    until onboarding is completed, access to certain sections
+                    may remain limited. Completing your onboarding ensures a
+                    smoother and more secure experience tailored to your needs.
+                  </h6>
+                  <button
+                    type="submit"
+                    onClick={() => {
+                      window.location.href = '/onboarding';
+                    }}
+                    className="bg-danger btn-filled mt-5 mt-md-0 text_no_wrap"
+                  >
+                    Complete the Onboarding
+                  </button>
+                </div>
+              </div>
+            )}
               </div>
             </div>
           </div>

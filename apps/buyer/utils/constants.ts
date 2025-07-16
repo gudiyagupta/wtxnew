@@ -17,3 +17,15 @@ export const originCriterionOption = [
   { label: 'C', value: 'C' },
   { label: 'D', value: 'D' },
 ]
+// onboarding market list
+export const markets = [
+    'North America',
+    'South America',
+    'Western Europe',
+    'Eastern Europe',
+    'Asia',
+    'Southeast Asia',
+    'Pacific Asia',
+    'Middle East',
+    'Africa',
+  ];
