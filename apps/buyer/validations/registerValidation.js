@@ -11,7 +11,6 @@ import {
   SET_PASSWORDS_NOT_MATCH,
   CONFIRM_PASSWORD_REQUIRED,
   COUNTRY_REQUIRED,
-  USERNAME_LENGTH,
   TC_REQUIRED,
   PHONE_NOT_VERIFIED,
   NAME_REQUIRED,
@@ -26,7 +25,6 @@ const registerValidationSchema = yup.object({
     .matches(/^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+[\]{};':"\\|,.<>/?`~])[A-Za-z\d!@#$%^&*()_+[\]{};':"\\|,.<>/?`~]{8,}$/, PASSWORD_VALIDATION)
     .max(30, 'Must be of maximum 30 letters')
     .required(PASSWORD_REQUIRED),
-  business_name: yup.string().max(256, "Must be of maximum 256 letters").trim().required("Business Name is required"),
   confirm_password: yup
     .string()
     .oneOf([yup.ref("password"), null], SET_PASSWORDS_NOT_MATCH)

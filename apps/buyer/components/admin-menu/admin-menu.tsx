@@ -8,13 +8,6 @@ import items from '../../data/admin_menu';
 export function AdminMenu() {
   const pathname = usePathname();
   
-  // prevent user to access site if onboarding isn't done
-  useEffect(() => {
-    const onBoardingStatus = window.localStorage.getItem('onboardedStatus');
-    if (onBoardingStatus === 'false') {
-      window.location.href = '/onboarding';
-    }
-  }, []);
 
   return (
     <div className="simplebar-content" style={{ padding: '0px' }}>

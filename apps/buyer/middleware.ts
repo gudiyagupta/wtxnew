@@ -27,9 +27,9 @@ export function middleware(request: NextRequest) {
   }
 
   // If token exists but user is not onboarded
-  if (!onboardStatus) {
-    return NextResponse.redirect(new URL('/login', request.url)); // force login even if user tries to go back
-  }
+  // if (!onboardStatus) {
+  //   return NextResponse.redirect(new URL('/login', request.url)); // force login even if user tries to go back
+  // }
   // Default allow
   return enhanceRequest(request);
 }

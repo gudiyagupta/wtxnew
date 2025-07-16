@@ -57,6 +57,7 @@ export default function Home() {
     variables: {
       getBuyerId: buyerId,
     },
+    skip: !buyerId
   });
   const buyerData = profileData?.getBuyer?.data;
   useEffect(() => {
