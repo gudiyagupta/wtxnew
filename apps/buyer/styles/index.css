@@ -18,6 +18,9 @@
 .product_image .image-gallery-image, .product_image .image-gallery-thumbnail-image{
   object-fit: contain !important;
 }
+.text_no_wrap{
+  text-wrap-mode: nowrap;
+}
 .bar-green{
   background: #00ae4d;
 }

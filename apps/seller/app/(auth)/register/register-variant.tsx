@@ -194,7 +194,7 @@ export default function RegisterControl() {
       fullName: values?.name,
       email: values?.email,
       password: values?.password,
-      businessName: loginViaUSDA ? values?.entityName : values?.business_name,
+      // businessName: loginViaUSDA ? values?.entityName : values?.business_name,
       phoneNo: values?.mobileNumber,
       country: values?.country,
       usdaSignUp: loginViaUSDA,
@@ -534,7 +534,7 @@ export default function RegisterControl() {
                   ) : (
                     <>
                       {/* Business Name */}
-                      <div className="mb-3">
+                      {/* <div className="mb-3">
                         <label className="form-label-custom" htmlFor="email">
                           <span className="form-label-custom">
                             Business Name
@@ -557,7 +557,7 @@ export default function RegisterControl() {
                               {errors?.business_name}
                             </p>
                           )}
-                      </div>
+                      </div> */}
                     </>
                   )}
 

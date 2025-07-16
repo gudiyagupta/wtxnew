@@ -1,12 +1,10 @@
 'use client';
 import { Toaster, toast } from 'react-hot-toast';
-import { useRouter } from 'next/navigation';
 import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import PhoneInput from 'react-phone-number-input';
 import { Spinner } from '@wtx/shared/ui';
-
 // Static imports
 import validationSchema from '../../../../../validations/updateProfileValidation';
 import { UPDATE_BUYER } from '../../../../../graphql/mutation/index';
@@ -38,7 +36,6 @@ export default function RegisterControl() {
     'Middle East',
     'Africa',
   ];
-  const router = useRouter();
   const [buyerId, setBuyerId] = useState('');
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
@@ -48,6 +45,7 @@ export default function RegisterControl() {
     variables: {
       getBuyerId: buyerId,
     },
+    skip: !buyerId
   });
   const buyerData = data?.getBuyer?.data;
   const {
@@ -189,9 +187,9 @@ export default function RegisterControl() {
       let country: any;
       google.maps.event.addListener(autocomplete, 'place_changed', async () => {
         const place = autocomplete.getPlace();
-        let address: any = place.address_components;
-        let newAdd: any = [];
-        let newAdd1: any = [];
+        const address: any = place.address_components;
+        const newAdd: any = [];
+        const newAdd1: any = [];
         let temp: any;
         const requestOptions = {
           method: 'GET',
@@ -325,7 +323,7 @@ export default function RegisterControl() {
               break;
           }
         }
-        let selectedCountryData: any = await temp.find(
+        const selectedCountryData: any = await temp.find(
           (item: any) => item?.name === country
         );
         setStates(selectedCountryData?.states || []);
@@ -334,9 +332,6 @@ export default function RegisterControl() {
     }, 1000);
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
-  console.log('states', states);
-  console.log('cities', cities);
-  console.log('countriesAndStates', countriesAndStates);
 
   useEffect(() => {
     if (address?.city) {
@@ -416,8 +411,6 @@ export default function RegisterControl() {
         address,
         otherBusinessType: other_reason,
       };
-      console.log('body', body);
-      // return;
       const { data } = await updateBuyer({
         variables: {
           input: {
@@ -448,7 +441,6 @@ export default function RegisterControl() {
       setLoading(false);
     }
   };
-  console.log("category",categories)
 
   return (
     <>
@@ -469,8 +461,7 @@ export default function RegisterControl() {
                   initialValues={initialValues}
                   enableReinitialize
                   validationSchema={validationSchema}
-                  onSubmit={(values, { setSubmitting }) => {
-                    console.log('values', values);
+                  onSubmit={(values) => {
                     submitForm(values);
                   }}
                 >
