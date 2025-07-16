@@ -129,11 +129,11 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
         onSubmit={(values, { resetForm }) => {
           handleSubmitStepTwo(values);
         }}
-        onKeyDown={(e: any) => {
-          if (e?.key === 'Enter') {
-            e?.preventDefault();
-          }
-        }}
+        // onKeyDown={(e: any) => {
+        //   if (e?.key === 'Enter') {
+        //     e?.preventDefault();
+        //   }
+        // }}
       >
         {({
           values,
