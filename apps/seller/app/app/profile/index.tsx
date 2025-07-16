@@ -16,6 +16,7 @@ import {
   GET_SELLER_FARM_DETAIL,
   DELETE_SELLER_FARM,
   UPDATE_BANK_DETAILS,
+  GET_ONBOARDING_PROGRESS,
 } from '../../../graphql/queries/profile';
 import {
   formatDate,
@@ -34,9 +35,15 @@ import { SWITCH_TO_PPD_ACTION } from 'apps/seller/graphql/mutation';
 import { LOGOUTFCMTOEKN } from 'apps/seller/graphql/queries';
 import { PPD_URL } from 'apps/seller/constants/env';
 import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
-import { PayXLoginModal } from 'apps/seller/components';
+import { ButtonSpinner, PayXLoginModal } from 'apps/seller/components';
 import BankDetailsModal from 'apps/seller/components/modal/BankDetailModal';
 import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
+import PersonalDetails from './PersonalDetails';
+import BusinessDetails from './BusinessDetails';
+import OnboardingWarning from './OnboardingWarning';
+import BusinessDocuments from './BusinessDocuments';
+import AdditionalInfo from './AdditionalInfo';
+import FarmDetails from './FarmDetails';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -56,17 +63,34 @@ const UserProfile = () => {
   const [payxAccountId, setPayxAccountId] = useState<any>(null);
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
+  const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
 
   // api
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
   const [switchToPPDAction, { loading: switchToPpdLoading }] =
     useMutation(SWITCH_TO_PPD_ACTION);
   const [RequestKYC] = useMutation(REQUEST_KYC);
+  const {
+    data: onboardingProgressData,
+    loading: onboardingProgressDataLoading,
+  } = useQuery(GET_ONBOARDING_PROGRESS, {
+    fetchPolicy: 'network-only',
+  });
 
   // store plaid creds
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
+
+  useEffect(() => {
+    if (
+      onboardingProgressData &&
+      onboardingProgressData?.getOnboardingProgress?.completedSteps !==
+        onboardingProgressData?.getOnboardingProgress?.totalSteps
+    ) {
+      setOnboardingPending(true);
+    }
+  }, [onboardingProgressData]);
 
   // fetch plaid details
   const {
@@ -103,7 +127,7 @@ const UserProfile = () => {
   const [show, setShow] = useState(false);
   const [reviewImage, setReviewImage] = useState('');
   const [countriesList, setCountrieesList] = useState<any>([]);
-  
+
   const handleClose = () => setShow(false);
 
   const handleShow = (image: string) => {
@@ -128,6 +152,7 @@ const UserProfile = () => {
       sellerId: currentSeller,
     },
     skip: !currentSeller,
+    fetchPolicy: 'network-only'
   });
   const { loading: farmLoading, data: sellerFarmDetail } = useQuery(
     GET_SELLER_FARM_DETAIL,
@@ -386,7 +411,7 @@ const UserProfile = () => {
     }
     setAddBankModal(true); // Open the modal
   };
-  
+
   useEffect(() => {
     const sellerData = data?.getSellerDetailsById?.data;
     if (sellerData?.payxAccountId) {
@@ -399,14 +424,139 @@ const UserProfile = () => {
   }, [data?.getSellerDetailsById?.data]);
 
   return (
-    <Spinner show={loading || farmLoading}>
+    <Spinner show={loading || farmLoading || onboardingProgressDataLoading}>
       <section className="">
         <div className="container">
           <div className="row">
             <div className="col-12 col-md-12 col-lg-12">
               <div className="card mt-3">
                 <div className="card-body ">
-                  <div className="row py-5 px-5">
+                  <div className="container my-5">
+                    <div className="d-flex justify-content-between align-items-center align-items-baseline mb-4">
+                      <h3 className="fw-bold">Seller Profile</h3>
+                      {/* profile buttons */}
+                      <div className="btn-group gap-2">
+                        {/* Verify Profile */}
+                        {getKycStatus(SellerDetail?.kyc) && (
+                          <button
+                            className="btn_dark_blue"
+                            onClick={() => {
+                              handleRequestKyc(RequestKYC);
+                            }}
+                          >
+                            Verify Profile
+                          </button>
+                        )}
+
+                        {/* Switch To PPD */}
+                        {SellerDetail?.generatedFromPPD === true && (
+                          <button
+                            id="profile_btn"
+                            className="btn_dark_blue"
+                            onClick={handleSwitchToPPD}
+                            disabled={switchToPpdLoading}
+                          >
+                            {switchToPpdLoading ? <ButtonSpinner /> : ''} Switch
+                            To PPD
+                          </button>
+                        )}
+
+                        {/* PayX */}
+                        <button
+                          className="btn_dark_blue"
+                          onClick={handlePayXModal}
+                        >
+                          {payxAccountId ? 'Update PayX' : 'Link PayX'}
+                        </button>
+
+                        {/* Update Password */}
+                        <button
+                          className="btn_dark_blue"
+                          onClick={() => setOpenChangePassword(true)}
+                        >
+                          Update Password
+                        </button>
+
+                        {/* Edit Bank */}
+                        {getKycStatus(SellerDetail?.kyc) === false && (
+                          <button
+                            type="submit"
+                            onClick={handleAddBankClick}
+                            className="btn_dark_blue"
+                          >
+                            {SellerDetail?.isAccountAdded
+                              ? 'Edit Bank'
+                              : 'Add bank'}
+                          </button>
+                        )}
+                        {/* Edit Profile */}
+                        {/* <button
+                              className="btn_dark_blue"
+                              type="button"
+                              onClick={() => {
+                                router.push('/app/edit-profile');
+                              }}
+                            >
+                              Edit
+                            </button> */}
+                      </div>
+                    </div>
+
+                    {/* personal details  */}
+                    <PersonalDetails
+                      userImage={SellerDetail?.image}
+                      fullName={SellerDetail?.fullName}
+                      email={SellerDetail?.email}
+                      registeredOn={formatDate(SellerDetail?.createdAt)}
+                      kycStatus={KycStatus(SellerDetail?.kyc?.status)}
+                      handleEditDetails={() => {
+                        window.location.href = `/app/profile/edit?details=personal`;
+                      }}
+                    />
+
+                    {/* onboarding warning */}
+                    {onboardingPending && <OnboardingWarning />}
+
+                    {/* business details */}
+                    {!onboardingPending && (
+                      <>
+                        <BusinessDetails
+                          details={SellerDetail?.step1Data}
+                          handleEditDetails={() => {
+                            window.location.href = `/app/profile/edit?details=business-info`;
+                          }}
+                        />
+                        <AdditionalInfo
+                          details={SellerDetail?.step2Data}
+                          handleEditDetails={() => {
+                            window.location.href = `/app/profile/edit?details=business-profile`;
+                          }}
+                        />
+                        <BusinessDocuments
+                          details={SellerDetail?.step3Data}
+                          handleEditDetails={() => {
+                            window.location.href = `/app/profile/edit?details=business-documents`;
+                          }}
+                        />
+                        <FarmDetails
+                          details={FarmDetail}
+                          handleAddFarm={() => {
+                            if (
+                              SellerDetail?.kyc?.status ===
+                              'verification.accepted'
+                            ) {
+                              setShowFarmModal(true);
+                            } else {
+                              toast.error('Please verify your KYB first');
+                            }
+                          }}
+                        />
+                      </>
+                    )}
+                  </div>
+
+                  {/* old code - remove once new changes are verified */}
+                  {/* <div className="row py-5 px-5">
                     <div className="header-body profile_header">
                       <div className="d-flex align-items-center justify-content-between">
                         <div className="col">
@@ -734,317 +884,26 @@ const UserProfile = () => {
                       </div>
                     </div>
                   </div>
-                  {SellerDetail?.additionalBusinessInformation
-                    ?.aboutCompany && (
-                    <div className="row py-5 px-5">
-                      <div className="col-md-12">
-                        <div className="d-block">
-                          <div className="">
-                            <h4>About Company</h4>
-                          </div>
-                          <div className="px-4 profile_descp">
-                            <p>
-                              {' '}
-                              {SellerDetail?.additionalBusinessInformation
-                                ?.aboutCompany || 'N/A'}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="row py-5 px-5">
-                    {CompanyLogo?.length > 0 && (
-                      <>
-                        <h4 className="table-title1 mt-4">Company Logo</h4>
-                        <div className="h-100  image-container1 d-flex rfq-details2">
-                          <div className="d-block">
-                            <img
-                              className="company_profile_images cursor-pointer"
-                              src={CompanyLogo?.[0]?.url}
-                              alt={CompanyLogo?.[0]?.desc}
-                              onClick={() => handleShow(CompanyLogo?.[0]?.url)}
-                            />
-                          </div>
-                        </div>
-                      </>
-                    )}
-
-                    {RegCertificate?.length > 0 && (
-                      <>
-                        <h4 className="table-title1 mt-4">
-                          Company Registration Certificate
-                        </h4>
-                        <div>
-                          <div className="d-flex gap-3  w-auto me-5 overflow-auto">
-                            {RegCertificate?.map((item: any, index: any) => {
-                              return (
-                                <>
-                                  {item?.type === 'image' ? (
-                                    <div
-                                      className="h-100  image-container1 d-flex rfq-details2"
-                                      key={index}
-                                    >
-                                      <div className="d-block">
-                                        <img
-                                          className="company_profile_images cursor-pointer"
-                                          src={item.url}
-                                          alt={item?.desc}
-                                          onClick={() => handleShow(item?.url)}
-                                        />
-                                      </div>
-                                    </div>
-                                  ) : item?.type === 'application' ? (
-                                    <div className="h-100  image-container1 d-flex rfq-details2">
-                                      <div className="d-block">
-                                        <a href={item?.url} target="_blank">
-                                          <img
-                                            alt="docx"
-                                            src={
-                                              'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                            }
-                                            className="company_profile_images"
-                                            style={{
-                                              cursor: 'pointer',
-
-                                              borderRadius: 7,
-                                            }}
-                                          />
-                                        </a>
-                                      </div>
-                                    </div>
-                                  ) : (
-                                    ''
-                                  )}
-                                </>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </>
-                    )}
-                    {CompanyImageVideo?.length > 0 && (
-                      <>
-                        <h4 className="table-title1 mt-4">
-                          Company Images/Videos
-                        </h4>
-                        <div>
-                          <div className="d-flex gap-3 overflow-auto me-5 w-auto cursor-pointer">
-                            {CompanyImageVideo?.map((item: any, index: any) => {
-                              return (
-                                <>
-                                  {item?.type === 'image' ? (
-                                    <div
-                                      className="h-100  image-container1 d-flex rfq-details2 "
-                                      key={index}
-                                    >
-                                      <div className="d-block">
-                                        <img
-                                          className="company_profile_images "
-                                          src={item.url}
-                                          alt={item?.desc}
-                                          onClick={() => handleShow(item?.url)}
-                                        />
-                                      </div>
-                                    </div>
-                                  ) : item?.type === 'video' ? (
-                                    <div className="h-100  image-container1 d-flex rfq-details2">
-                                      <div className="d-block">
-                                        <a
-                                          href={item?.url}
-                                          target="_blank"
-                                          className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto "
-                                          key={index}
-                                        >
-                                          <video
-                                            autoPlay
-                                            muted
-                                            loop
-                                            className="d-block object-fit-contain w-auto company_profile_images"
-                                            height={100}
-                                            style={{
-                                              cursor: 'pointer',
-                                              borderRadius: 7,
-                                            }}
-                                          >
-                                            <source
-                                              src={item?.url}
-                                              type="video/mp4"
-                                            />
-                                          </video>
-                                        </a>
-                                      </div>
-                                    </div>
-                                  ) : (
-                                    ''
-                                  )}
-                                </>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </>
-                    )}
-
-                    {AwardRecognisation?.length > 0 && (
-                      <>
-                        <>
-                          <h4 className="table-title1 mt-4">
-                            Awards & Recognition
-                          </h4>
-                          <div>
-                            <div className="d-flex gap-3  w-auto me-5 overflow-auto">
-                              {AwardRecognisation?.map(
-                                (item: any, index: any) => {
-                                  return (
-                                    <>
-                                      {item?.type === 'image' ? (
-                                        <div
-                                          className="h-100  image-container1 d-flex rfq-details2"
-                                          key={index}
-                                        >
-                                          <div className="d-block">
-                                            <img
-                                              className="company_profile_images cursor-pointer"
-                                              src={item.url}
-                                              alt={item?.desc}
-                                              onClick={() =>
-                                                handleShow(item?.url)
-                                              }
-                                            />
-                                          </div>
-                                        </div>
-                                      ) : item?.type === 'application' ? (
-                                        <div className="h-100  image-container1 d-flex rfq-details2">
-                                          <div className="d-block">
-                                            <a href={item?.url} target="_blank">
-                                              <img
-                                                alt="docx"
-                                                src={
-                                                  'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                                }
-                                                className="company_profile_images"
-                                                style={{
-                                                  cursor: 'pointer',
-
-                                                  borderRadius: 7,
-                                                }}
-                                              />
-                                            </a>
-                                          </div>
-                                        </div>
-                                      ) : (
-                                        ''
-                                      )}
-                                    </>
-                                  );
-                                }
-                              )}
-                            </div>
-                          </div>
-                        </>
-                      </>
-                    )}
-                    {SellerDetail?.documents?.length > 0 && (
-                      <>
-                        <>
-                          <h4 className="table-title1 mt-4">
-                            Additional Certificate
-                          </h4>
-                          <div>
-                            <div className="d-flex gap-3">
-                              {SellerDetail?.documents?.map(
-                                (item: any, index: any) => {
-                                  return (
-                                    <>
-                                      {item?.type === 'image' ? (
-                                        <div
-                                          className="h-100  image-container1 d-flex rfq-details2"
-                                          key={index}
-                                        >
-                                          <div className="d-block">
-                                            <img
-                                              className="company_profile_images cursor-pointer"
-                                              src={item.url}
-                                              alt={item?.desc}
-                                              onClick={() =>
-                                                handleShow(item?.url)
-                                              }
-                                            />
-                                          </div>
-                                        </div>
-                                      ) : item?.type === 'application' ? (
-                                        <div className="h-100  image-container1 d-flex rfq-details2">
-                                          <div className="d-block">
-                                            <a href={item?.url} target="_blank">
-                                              <img
-                                                alt="docx"
-                                                src={
-                                                  'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                                }
-                                                className="company_profile_images"
-                                                style={{
-                                                  cursor: 'pointer',
-
-                                                  borderRadius: 7,
-                                                }}
-                                              />
-                                            </a>
-                                          </div>
-                                        </div>
-                                      ) : (
-                                        ''
-                                      )}
-                                    </>
-                                  );
-                                }
-                              )}
-                            </div>
-                          </div>
-                        </>
-                      </>
-                    )}
-                  </div>
-                  <div className="row py-5 px-5 mb-7">
-                    <div className="col-md-12">
-                      <div className="row">
-                        <div className="col-lg-6 col-md-8">
-                          <div className="d-flex justify-content-between">
-                            <h4>Farms Details</h4>
-                            <button
-                              className="btn-internal-1 btn_internal_1a"
-                              onClick={() => {
-                                if (
-                                  SellerDetail?.kyc?.status ===
-                                  'verification.accepted'
-                                ) {
-                                  setShowFarmModal(true);
-                                } else {
-                                  toast.error('Please verify your KYB first');
-                                }
-                              }}
-                            >
-                              Add New Farm
-                            </button>
-                          </div>
-                          {FarmDetail?.length > 0 ? (
-                            FarmDetail?.map((item: any, index: any) => {
-                              return (
-                                <>
-                                  <div
-                                    className="d-flex align-items-center mt-2"
-                                    key={index}
-                                  >
-                                    <div
-                                      className={
-                                        item?.location?.addressLine?.length >
-                                          30 ||
-                                        item?.location?.addressLine2?.length >
-                                          30 ||
-                                        item?.location?.farmName?.length > 30
-                                          ? 'farm_details farm-overflow'
-                                          : 'farm_details'
+                  
+                  {/* farm details */}
+                  {/*<div className="row py-5 px-5 mb-7">
+                          <div className="col-md-12">
+                            <div className="row">
+                               <div className="col-lg-6 col-md-8">
+                                <div className="d-flex justify-content-between">
+                                  <h4>Farms Details</h4>
+                                  <button
+                                    className="btn-internal-1 btn_internal_1a"
+                                    onClick={() => {
+                                      if (
+                                        SellerDetail?.kyc?.status ===
+                                        'verification.accepted'
+                                      ) {
+                                        setShowFarmModal(true);
+                                      } else {
+                                        toast.error(
+                                          'Please verify your KYB first'
+                                        );
                                       }
                                     >
                                       <div className="d-block">
@@ -1060,17 +919,10 @@ const UserProfile = () => {
                                       </div>
                                     </div>
                                   </div>
-                                </>
-                              );
-                            })
-                          ) : (
-                            <div className="d-flex align-items-center justify-content-center py-10">
-                              <p className="f-16">No Farm To Display</p>
-                            </div>
-                          )}
-                        </div>
+                                )}
+                              </div> */}
 
-                        {/* <div className="col-lg-5 col-md-8 bank_info">
+                  {/* <div className="col-lg-5 col-md-8 bank_info">
                           <div className="d-flex justify-content-between">
                             <h4>Bank Details</h4>
                             <button
@@ -1117,11 +969,11 @@ const UserProfile = () => {
                               />
                             </div>
                           </div>
-                        </div> */}
-                        <div className="col-md-1"></div>
-                      </div>
-                    </div>
-                  </div>
+                        </div> 
+                              <div className="col-md-1"></div>
+                            </div>
+                          </div>
+                        </div>*/}
                 </div>
               </div>
             </div>

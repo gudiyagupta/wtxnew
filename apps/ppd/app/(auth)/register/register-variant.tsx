@@ -54,7 +54,7 @@ export default function RegisterControl() {
   const [accessToken, setAccessToken] = useState('');
 
   const [initialValues, setInitialValues] = useState({
-    business_name: '',
+    // business_name: '',
     country: 'US',
     email: socialData?.email || '',
     password: '',
@@ -63,7 +63,7 @@ export default function RegisterControl() {
     tc: false,
     isMobileVerified: true,
     mobileNumber: socialData?.phoneNumber || undefined,
-    website_url: '',
+    // website_url: '',
   });
 
   useEffect(() => {
@@ -118,17 +118,17 @@ export default function RegisterControl() {
         password,
         country,
         mobileNumber,
-        business_name,
-        website_url,
+        // business_name,
+        // website_url,
       } = values;
       const body = {
         fullName: name,
         phone: mobileNumber,
-        businessName: business_name,
+        // businessName: business_name,
         email,
         password,
         country,
-        companywebsite: website_url,
+        // companywebsite: website_url,
       };
       if (isSocial) {
         const body = {
@@ -136,9 +136,9 @@ export default function RegisterControl() {
           phone: values.mobileNumber,
           email: values.email,
           accessToken: values?.socialToken,
-          businessName: values.business_name,
+          // businessName: values.business_name,
           country: values.country,
-          companywebsite: values.website_url,
+          // companywebsite: values.website_url,
         };
         const { data } = await socialSignupUser({
           variables: {
@@ -150,7 +150,7 @@ export default function RegisterControl() {
           phone: values.mobileNumber,
           email: values.email,
           accessToken: values?.socialToken,
-          businessName: values.business_name,
+          // businessName: values.business_name,
           country: values.country,
           status: data?.socialSignUp?.success,
         });
@@ -193,7 +193,7 @@ export default function RegisterControl() {
         MixPanelRegister({
           fullName: name,
           phone: mobileNumber,
-          businessName: business_name,
+          // businessName: business_name,
           email: email,
           country: country,
           status: data?.ppdSignup?.success,
@@ -258,6 +258,7 @@ export default function RegisterControl() {
                 /* and other goodies */
               }) => (
                 <form onSubmit={handleSubmit}>
+                  {/* Country */}
                   <div className="mb-3 position-relative">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Country</span>
@@ -286,6 +287,7 @@ export default function RegisterControl() {
                     )}
                   </div>
 
+                  {/* Email Address */}
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Email Address</span>
@@ -305,6 +307,8 @@ export default function RegisterControl() {
                       <p className="text-danger">{errors?.email as string}</p>
                     )}
                   </div>
+
+                  {/* password */}
                   {!isSocial && (
                     <>
                       <div className="mb-3">
@@ -391,7 +395,8 @@ export default function RegisterControl() {
                     </>
                   )}
 
-                  <div className="mb-3">
+                  {/* Business Name */}
+                  {/* <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Business Name</span>
                       <span className="form-label-required">*</span>
@@ -411,8 +416,9 @@ export default function RegisterControl() {
                       errors.business_name && (
                         <p className="text-danger">{errors?.business_name}</p>
                       )}
-                  </div>
+                  </div> */}
 
+                  {/* Full Name */}
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Full Name</span>
@@ -432,6 +438,7 @@ export default function RegisterControl() {
                     )}
                   </div>
 
+                  {/* Phone Number */}
                   <div className="mb-4 col-lg-12 d-flex custom-pinput">
                     <div className="w-100">
                       <label className="form-label-custom" htmlFor="email">
@@ -459,7 +466,8 @@ export default function RegisterControl() {
                     </div>
                   </div>
 
-                  <div className="mb-3">
+                  {/* Website URL */}
+                  {/* <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Website URL</span>
                     </label>
@@ -478,7 +486,7 @@ export default function RegisterControl() {
                       errors.website_url && (
                         <p className="text-danger">{errors?.website_url}</p>
                       )}
-                  </div>
+                  </div> */}
                   {values.email && !values.isMobileVerified && (
                     <div className="w-100 mb-4">
                       {/* <ReactSliderVerify

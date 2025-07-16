@@ -27,9 +27,14 @@ import {
   BUYER_RFQSELLER_REJECTEDVIEW,
 } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { useQuery } from '@apollo/client';
+import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
+import useRfq from './useRfq';
+import WarningModal from 'apps/buyer/components/modal/WarningModal';
 
 const RfqTabData = (props: any) => {
   const { TabType } = props;
+  const { buyerID } = useRfq()
 
   const [viewDetails, setViewDetails] = useState(false);
   const [RaisedsearchParam, setRisedSearchParam] = useState<string>('');
@@ -58,6 +63,32 @@ const RfqTabData = (props: any) => {
       status: false,
     },
   ]);
+
+  const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
+
+  const {
+    data
+  } = useQuery(GET_PROFILE_INFO, {
+    variables: {
+      getBuyerId: buyerID,
+    },
+    skip: !buyerID
+  });
+  
+  const buyerData = data?.getBuyer?.data;
+
+// function to check onboarding status
+  const handleCheckOnboarding = () => {
+    if (
+      buyerData?.onboardedStatus
+    ) {
+      return true
+    } else {
+      return false
+    }
+  }
+
+  
   const trackTabView = (index: number, updatedStatus: any) => {
     let eventName = '';
 
@@ -167,6 +198,11 @@ const RfqTabData = (props: any) => {
             <div className="d-flex gap-2">
               <button
                 onClick={() => {
+                  const isOnboarded: boolean = handleCheckOnboarding()
+                  if (!isOnboarded) {
+                    SetShowOnboardingAlert(true)
+                    return
+                  }
                   {
                     TabType === 'Seller'
                       ? (window.location.href = '/app/rfq/raise-open-rfq')
@@ -198,6 +234,11 @@ const RfqTabData = (props: any) => {
                 <button
                   className="btn-filled width-160px"
                   onClick={() => {
+                    const isOnboarded: boolean = handleCheckOnboarding()
+                    if (!isOnboarded) {
+                    SetShowOnboardingAlert(true)
+                    return
+                  }
                     window.location.href = '/app/rfq/shipment-option';
                     trackMixpanelEvent(BUYER_RFQGOX_RAISEARRANGELOGISTICS);
                   }}
@@ -237,6 +278,21 @@ const RfqTabData = (props: any) => {
           <CancelledRFQ
             CancelSearchParam={CancelsearchParam}
             TabType={TabType}
+          />
+        )}
+
+        {/* onboarding alert modal */}
+        {showOnboardingAlert && (
+          <WarningModal
+            handleAlert={() => {
+              SetShowOnboardingAlert(false)
+              window.location.href = '/app/profile'
+            }}
+            handleClose={() => {
+              SetShowOnboardingAlert(false)
+            }}
+            textLine1='Please complete your onboarding before raising the RFQ.'
+            textLine2='To complete onboarding, please click yes.'
           />
         )}
       </div>

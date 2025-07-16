@@ -9,7 +9,7 @@ export function Spinner(props: SpinnerProps) {
     return (
 
         props?.show ?
-            <div className='d-flex justify-content-center align-items-center h-100' style={{ minHeight: "300px"}}>
+            <div className='d-flex justify-content-center align-items-center h-100' style={{ minHeight: "500px"}}>
                 <div className='spinner-border primary' role='status'></div>
             </div> : props?.children
 

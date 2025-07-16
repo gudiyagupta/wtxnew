@@ -1,6 +1,7 @@
 'use client';
 // third-party
 import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@apollo/client';
 // custom
 import RFQCard from '../../../components/cards/rfq-card';
 import { formatDate } from 'apps/seller/utils/functions';
@@ -11,6 +12,8 @@ import CustomPaginatedItems from 'apps/seller/components/pagination/customPagina
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import { Spinner } from '@wtx/shared/ui';
 import { WTX_LOGO } from 'apps/seller/assets';
+import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import { GET_ONBOARDING_PROGRESS } from 'apps/seller/graphql/queries/profile';
 
 const PAGE_SIZE = 5;
 
@@ -20,7 +23,15 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
+
   const currentDate = new Date();
+
+  const {
+    data: onboardingProgressData,
+  } = useQuery(GET_ONBOARDING_PROGRESS, {
+    fetchPolicy: 'network-only',
+  });
 
   const debouncedSearchTerm = useDebounce(openSearchParam, 1000); // 1s delay
   const shouldClause = useMemo(() => {
@@ -193,6 +204,19 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
     }
   };
 
+  // function to check onboarding status
+  const handleCheckOnboarding = () => {
+    if (
+      onboardingProgressData?.getOnboardingProgress?.step1Completed &&
+      onboardingProgressData?.getOnboardingProgress?.step2Completed &&
+      onboardingProgressData?.getOnboardingProgress?.step3Completed
+    ) {
+      return true
+    } else {
+      return false
+    }
+  }
+
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
@@ -206,7 +230,12 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
                   key={item.id}
                   index={index}
                   onSendQuote={() => {
-                    window.location.href = `/app/open-rfq-quote-form/${item.id}`;
+                    const isOnboarded: boolean = handleCheckOnboarding()
+                      if (!isOnboarded) {
+                        SetShowOnboardingAlert(true)
+                      } else {
+                        window.location.href = `/app/open-rfq-quote-form/${item?.id}`;
+                      }
                   }}
                 />
               ))}
@@ -226,6 +255,21 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
           )}
         </Spinner>
       </div>
+      {/* onboarding alert modal */}
+      {showOnboardingAlert && (
+        <AlertWarningModal
+          handleAlert={() => {
+            SetShowOnboardingAlert(false)
+            window.location.href = '/app/profile'
+          }}
+          handleClose={() => {
+            SetShowOnboardingAlert(false)
+          }}
+          textLine1='Please complete your onboarding before sending
+quote.'
+          textLine2='To complete onboarding, please click yes.'
+        />
+      )}
     </div>
   );
 };
