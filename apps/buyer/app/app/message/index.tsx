@@ -172,7 +172,7 @@ const Message = () => {
 
   useEffect(() => {
     if (!Messagesocket) return;
-
+    //  setmesssageLoading(true)
     const handleUserMessage = (data: any) => {
       const updatedList = [...(data?.items || [])]?.sort(
         (a: any, b: any) =>
