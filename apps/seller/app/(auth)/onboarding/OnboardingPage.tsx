@@ -7,7 +7,6 @@ import { PageStepWrapper } from 'apps/seller/components';
 import StepOneOnboarding from './StepOneOnboarding';
 import StepTwoOnboarding from './StepTwoOnboarding';
 import StepThreeOnboarding from './StepThreeOnboarding';
-import { Spinner } from '@wtx/shared/ui';
 // api
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 
@@ -89,11 +88,9 @@ const OnboardingPage = () => {
   };
   return (
     <>
-      {/* <Spinner show={sellerDetailLoading}> */}
       <PageStepWrapper currentStep={step} totalSteps={totalSteps}>
         {renderStep()}
       </PageStepWrapper>
-      {/* </Spinner> */}
     </>
   );
 };

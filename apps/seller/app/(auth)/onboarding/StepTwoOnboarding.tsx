@@ -42,10 +42,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
 
   // handle submit step 2
   const handleSubmitStepTwo = async (values: any) => {
-    console.log('step 2 values', values);
-    // go to next step
-    handleStepChange(currentStep + 1);
-    // return
+    // call onboarding api to submit step 2
     try {
       const { data } = await stepWiseOnboardingAction({
         variables: {
@@ -64,12 +61,6 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
           },
         },
       });
-      // track login event
-      // trackMixpanelEvent(TRACK_STEP_WISE_ONBOARDING, {
-      //   step: 'STEP_2',
-      //   skip: false,
-      //   success: data?.stepWiseOnboarding?.success,
-      // });
 
       // handle response
       if (data?.stepWiseOnboarding?.success) {
@@ -95,9 +86,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
       handleStepChange(currentStep + 1);
       return;
     }
-    // go to next step
-    // handleStepChange(currentStep + 1);
-    // return;
+    
     // call onboarding api to skip step 2
     try {
       setSkipStep(true);
@@ -109,12 +98,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
           },
         },
       });
-      // track login event
-      // trackMixpanelEvent(TRACK_STEP_WISE_ONBOARDING, {
-      //   step: 'STEP_2',
-      //   skip: true,
-      //   success: data?.stepWiseOnboarding?.success,
-      // });
+      
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
@@ -174,7 +158,6 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
               />
 
               {/* Type of Business (Input field) - Required */}
-              {/* searchable dropdown - pending */}
               <Field
                 component={CustomDropdown}
                 label="Type of Business"
@@ -189,7 +172,6 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
               />
 
               {/* Type of Industry - Required */}
-              {/* searchable dropdown - pending */}
               <Field
                 component={CustomDropdown}
                 label="Type of Industry"

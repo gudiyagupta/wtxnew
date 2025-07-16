@@ -6,7 +6,7 @@ interface PersonalDetailsProps {
   email: string;
   registeredOn: string;
   kycStatus: string;
-  handleEditDetails: () => void;
+  handleEditDetails?: () => void;
 }
 
 const PersonalDetails: React.FC<PersonalDetailsProps> = ({
@@ -39,11 +39,6 @@ const PersonalDetails: React.FC<PersonalDetailsProps> = ({
           <p className="mb-0">KYB Status: {kycStatus || 'N/A'}</p>
         </div>
       </div>
-      {/* <div>
-        <button className="btn_light_blue" onClick={handleEditDetails}>
-          Edit
-        </button>
-      </div> */}
     </div>
   );
 };

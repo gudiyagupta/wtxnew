@@ -49,8 +49,6 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
 
   // handle submit step 3
   const handleSubmitStepThree = async (values: any) => {
-    console.log('step 3 values', values);
-    // return;
     // call onboarding api to submit step 3
     try {
       const { data } = await stepWiseOnboardingAction({
@@ -70,13 +68,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
           },
         },
       });
-      // track login event
-      // trackMixpanelEvent(TRACK_STEP_WISE_ONBOARDING, {
-      //   step: 'STEP_3',
-      //   skip: false,
-      //   success: data?.stepWiseOnboarding?.success,
-      // });
-
+      
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
@@ -101,10 +93,8 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
     if (isStepCompleted) {
       window.location.href = '/app/dashboard';
       return;
-      // // go to next step
-      // handleStepChange(currentStep + 1);
     }
-    // return;
+
     // call onboarding api to skip step 3
     try {
       setSkipStep(true);
@@ -116,12 +106,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
           },
         },
       });
-      // track login event
-      // trackMixpanelEvent(TRACK_STEP_WISE_ONBOARDING, {
-      //   step: 'STEP_3',
-      //   skip: true,
-      //   success: data?.stepWiseOnboarding?.success,
-      // });
+      
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
@@ -172,8 +157,6 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
           handleSubmit,
         }) => (
           <>
-            {/* {console.log("errors ", errors)}
-          {console.log("values ", values)} */}
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
                 {/* Business Registration Certificate (Upload) - Required */}
@@ -207,7 +190,6 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                   />
                   {/* input */}
                   <Field
-                    // label="Additional Certifications"
                     name="additionalCertifications"
                     component={CustomFileUploader}
                     btnName="Upload Certificate"

@@ -555,6 +555,7 @@ const UserProfile = () => {
                     )}
                   </div>
 
+                  {/* old code - remove once new changes are verified */}
                   {/* <div className="row py-5 px-5">
                     <div className="header-body profile_header">
                       <div className="d-flex align-items-center justify-content-between">

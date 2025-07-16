@@ -44,11 +44,6 @@ const AdditionalInfo: React.FC<DetailsProps> = ({
             <p className="mb-1">
               About Company: {details?.aboutCompany || 'N/A'}
             </p>
-            {/* <textarea className="form-control" rows={4} disabled>
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem
-              ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum
-              dolor sit amet.
-            </textarea> */}
           </div>
         </div>
       </div>

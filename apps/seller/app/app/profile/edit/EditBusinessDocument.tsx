@@ -33,8 +33,6 @@ const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
 
   // handle submit step 3
   const handleSubmitStepThree = async (values: any) => {
-    console.log('step 3 values', values);
-    // return;
     // call onboarding api to submit step 3
     try {
       const { data } = await stepWiseOnboardingAction({
@@ -54,12 +52,6 @@ const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
           },
         },
       });
-      // track login event
-      // trackMixpanelEvent(TRACK_STEP_WISE_ONBOARDING, {
-      //   step: 'STEP_3',
-      //   skip: false,
-      //   success: data?.stepWiseOnboarding?.success,
-      // });
 
       // handle response
       if (data?.stepWiseOnboarding?.success) {
@@ -101,8 +93,6 @@ const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
           handleSubmit,
         }) => (
           <>
-            {/* {console.log("errors ", errors)}
-          {console.log("values ", values)} */}
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
                 {/* Business Registration Certificate (Upload) - Required */}
@@ -136,7 +126,6 @@ const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
                   />
                   {/* input */}
                   <Field
-                    // label="Additional Certifications"
                     name="additionalCertifications"
                     component={CustomFileUploader}
                     btnName="Upload Certificate"
