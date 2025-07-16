@@ -14,6 +14,13 @@ import {
   GET_TICKET_API,
 } from 'apps/buyer/graphql/mutation/disputes';
 
+interface Attachment {
+  id: string;
+  name: string;
+  type: string;
+  url: string;
+}
+
 const DetailPage = () => {
   // get ticket id from route
   const { id } = useParams();
@@ -49,16 +56,38 @@ const DetailPage = () => {
   };
 
   // adding current message to the previous messages
-  const handleReplySubmit = async (replyContent: string) => {
+  // const handleReplySubmit = async (replyContent: string) => {
+  //   try {
+  //     const { data } = await addCommentAction({
+  //       variables: {
+  //         ticketId: id,
+  //         comment: replyContent,
+  //       },
+  //     });
+
+  //     // handle response
+  //     if (data?.addComment?.success) {
+  //       toast.success(data?.addComment?.message);
+  //       setTicketDetails(data?.addComment?.data);
+  //       setShowReplyModal(false);
+  //       handleGetTicketDetail();
+  //     } else {
+  //       toast.error(data?.addComment?.message);
+  //     }
+  //   } catch (err: any) {
+  //     console.log(err?.message);
+  //   }
+  // };
+  const handleReplySubmit = async (replyContent: string, attachments: Attachment[]) => {
     try {
       const { data } = await addCommentAction({
         variables: {
           ticketId: id,
           comment: replyContent,
+          attachments, // Pass the attachments to your mutation (adjust key if different)
         },
       });
 
-      // handle response
       if (data?.addComment?.success) {
         toast.success(data?.addComment?.message);
         setTicketDetails(data?.addComment?.data);
@@ -71,6 +100,7 @@ const DetailPage = () => {
       console.log(err?.message);
     }
   };
+
 
   // check for ticket id
   useEffect(() => {
@@ -129,8 +159,11 @@ const DetailPage = () => {
             <ReplyModal
               isLoading={addCommentLoading}
               onClose={() => setShowReplyModal(false)}
-              onSubmit={(replyContent: string) =>
-                handleReplySubmit(replyContent)
+              // onSubmit={(replyContent: string) =>
+              //   handleReplySubmit(replyContent)
+              // }
+              onSubmit={(replyContent: string, attachments: Attachment[]) =>
+                handleReplySubmit(replyContent, attachments)
               }
             />
           )}

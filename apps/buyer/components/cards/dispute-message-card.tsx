@@ -82,31 +82,67 @@ const DisputeMessageCard: React.FC<MessageCardProps> = ({
       ? window?.localStorage?.getItem('email')
       : null;
   return (
-    <div className={`message-block ${from === 'api' ? 'admin' : 'user'}`}>
-      <div className="message-header">
-        <div className="d-flex gap-2">
-          <strong>{from === 'api' ? 'To:' : 'From:'}</strong>
-          <p>Support Team</p>
-        </div>
-        {from === 'api' && (
+    <div
+      className="d-flex"
+      style={{ justifyContent: from === 'api' ? 'flex-start' : 'flex-end' }}
+    >
+      <div className={`message-block ${from === 'api' ? 'admin' : 'user'}`}>
+        {/* Header */}
+        <div className="message-header">
           <div className="d-flex gap-2">
-            <strong>From: </strong>
-            <p>{userEmail}</p>
+            <strong>{from === 'api' ? 'To:' : 'From:'}</strong>
+            <p>Support Team</p>
+          </div>
+          {from === 'api' && (
+            <div className="d-flex gap-2">
+              <strong>From: </strong>
+              <p>{userEmail}</p>
+            </div>
+          )}
+          <div className="d-flex gap-2">
+            <p>{formatDate(creationTime)}</p>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div>{parseHtmlString(content)}</div>
+
+        {/* Attachments */}
+        {attachments.length > 0 && (
+          <div className="attachments">
+            {attachments.map((attachment, index) => (
+              <div key={index}>{RenderMedia(attachment)}</div>
+            ))}
           </div>
         )}
-        <div className="d-flex gap-2">
-          <p>{formatDate(creationTime)}</p>
-        </div>
       </div>
-      <div>{parseHtmlString(content)}</div>
-      {attachments.length > 0 && (
-        <div className="attachments">
-          {attachments.map((attachment, index) => (
-            <div key={index}>{RenderMedia(attachment)}</div>
-          ))}
-        </div>
-      )}
     </div>
+
+    // <div className={`message-block ${from === 'api' ? 'admin' : 'user'}`}>
+    //   <div className="message-header">
+    //     <div className="d-flex gap-2">
+    //       <strong>{from === 'api' ? 'To:' : 'From:'}</strong>
+    //       <p>Support Team</p>
+    //     </div>
+    //     {from === 'api' && (
+    //       <div className="d-flex gap-2">
+    //         <strong>From: </strong>
+    //         <p>{userEmail}</p>
+    //       </div>
+    //     )}
+    //     <div className="d-flex gap-2">
+    //       <p>{formatDate(creationTime)}</p>
+    //     </div>
+    //   </div>
+    //   <div>{parseHtmlString(content)}</div>
+    //   {attachments.length > 0 && (
+    //     <div className="attachments">
+    //       {attachments.map((attachment, index) => (
+    //         <div key={index}>{RenderMedia(attachment)}</div>
+    //       ))}
+    //     </div>
+    //   )}
+    // </div>
   );
 };
 

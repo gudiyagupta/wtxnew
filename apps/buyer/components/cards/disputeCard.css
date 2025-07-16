@@ -1,4 +1,4 @@
-.message-block {
+/* .message-block {
     padding: 1rem;
     border: 1px solid #ddd;
     border-radius: 8px;
@@ -17,4 +17,49 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
+} */
+
+.message-block {
+  max-width: 70%;
+  margin-bottom: 20px;
+  padding: 12px;
+  border-radius: 8px;
+  background-color: #f5f5f5;
 }
+
+.message-block.user {
+  background-color: #daf0ff;
+  align-self: flex-end;
+  margin-left: auto;
+  text-align: right;
+}
+
+.message-block.admin {
+  background-color: white;
+  align-self: flex-start;
+  margin-right: auto;
+  text-align: left;
+}
+
+.message-header {
+  font-size: 12px;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.attachments {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.training-attachment {
+  height: 60px;
+  width: auto;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
