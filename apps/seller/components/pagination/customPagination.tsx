@@ -5,7 +5,7 @@ interface PaginatedItemsProps {
   handlePageChange: (page: number) => void;
   totalPages: number;
   currentPage: number;
-}
+} 
 
 const CustomPaginatedItems: React.FC<PaginatedItemsProps> = ({
   currentPage,
