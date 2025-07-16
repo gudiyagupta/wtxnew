@@ -1,6 +1,6 @@
 export const PASSWORD_REQUIRED = "Password is required.";
 export const DESCRIPTION_REQUIRED = "Description is required.";
-export const BUSINESS_TYPE_REQUIRED = "Business Type is required.";
+// export const BUSINESS_TYPE_REQUIRED = "Business Type is required.";
 export const OLD_PASSWORD_REQUIRED = "Old Password is required.";
 export const NEW_PASSWORD_REQUIRED = "New Password is required.";
 export const PASSWORD_VALIDATION =
@@ -65,3 +65,36 @@ export const ROUTING_NUMBER_REQUIRED = "Routing number is required";
 
 // create request
 export const SUBJECT_REQUIRED = 'Subject is required'
+
+// onboarding step 1
+export const USDA_REQUIRED = 'USDA Farm Number is required';
+export const INVALID_USDA_LENGTH =
+  'USDA Farm Number must not exceed 20 characters';
+export const BUSINESS_NAME_REQUIRED = 'Registered business name is required';
+export const INVALID_BUSINESS_NAME =
+  'Registered business name must not exceed 50 characters';
+export const ADDRESS_LINE_REQUIRED = 'Address line is required';
+export const PROVINCE_STATE_REQUIRED = 'Province/state is required';
+export const ZIP_POSTAL_CODE_REQUIRED = 'Zip/postal code is required';
+
+// onboarding step 2
+export const BUSINESS_REG_NUM_REQUIRED =
+  'Business registration number is required';
+export const INVALID_BUSINESS_REG_NUM_LENGTH =
+  'Business registration number must not exceed 20 characters';
+export const BUSINESS_TYPE_REQUIRED = 'Type of business is required';
+export const INDUSTRY_TYPE_REQUIRED = 'Type of industry is required';
+export const BUSINESS_EMAIL_REQUIRED = 'Business email ID is required';
+export const BUSINESS_PHONE_REQUIRED = 'Business phone is required';
+export const COMPANY_WEBSITE_REQUIRED = 'Company website is required';
+export const ABOUT_COMPANY_REQUIRED = 'About Company is required';
+
+// onboarding step 3
+export const BUSINESS_REG_CERTI_REQUIRED =
+  'Business registration certificate is required';
+export const MAX_BUSINESS_REG_CERTI =
+  'Business registration certificate must not exceed 3 documents';
+export const ADDITIONAL_CERTI_REQUIRED =
+  'Please upload the additional certification file';
+export const COMPANY_LOGO_REQUIRED = 'Company logo is required';
+

@@ -1,19 +1,30 @@
 'use client';
-
-import { AdminPageHeader } from '@wtx/shared/ui';
+// third party
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useQuery, useMutation } from '@apollo/client';
 import Cookies from 'js-cookie';
-// Static imports
-import Tabs from '../../../components/tabs';
-import Files from './files';
-import { SELLER_URL } from 'apps/ppd/constants/env';
-import { BankListModal, PayXLoginModal } from 'apps/ppd/components';
+// custom
+import AdditionalInfo from './AdditionalInfo';
+import BusinessDetails from './BusinessDetails';
+import BusinessDocuments from './BusinessDocuments';
+import OnboardingWarning from './OnboardingWarning';
+import PersonalDetails from './PersonalDetails';
 import Reviews from './reviews';
+import { Spinner } from '@wtx/shared/ui';
+import { SELLER_URL } from 'apps/ppd/constants/env';
+import {
+  BankListModal,
+  ButtonSpinner,
+  PayXLoginModal,
+} from 'apps/ppd/components';
 import BankDetailsModal from 'apps/ppd/components/modal/BankDetailModal';
-import { getKycStatus, handleRequestKyc, KycStatus } from 'apps/ppd/utils';
+import {
+  formatDate,
+  getKycStatus,
+  handleRequestKyc,
+  KycStatus,
+} from 'apps/ppd/utils';
 // api
 import {
   GET_USER_DATA,
@@ -21,44 +32,48 @@ import {
 } from '../../../graphql/queries/index';
 import { LOGOUTFCMTOEKN } from 'apps/ppd/graphql/mutation/auth';
 import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
+import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
+import ForgotPassword from 'apps/ppd/components/modal/forgot-password';
 
 const ProfileControl = () => {
-  const router = useRouter();
-  // api
-  const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
-  const [switchToSellerAction, { loading: switchToSellerLoading }] =
-    useMutation(SWITCH_TO_SELLER_ACTION);
-  const [RequestKYC] = useMutation(REQUEST_KYC);
+  // states
+  const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
+
   const [userId, setUserId] = useState<string | null>(null);
   const [addbankModal, setAddBankModal] = useState(false);
-  const [options, setOptions] = useState([
-    {
-      name: 'Personal Details',
-      status: true,
-    },
-    {
-      name: 'Professional Details',
-      status: false,
-    },
-    {
-      name: 'Media Files',
-      status: false,
-    },
-    // {
-    //   name: 'Bank Details',
-    //   status: false,
-    // },
-    {
-      name: 'Reviews',
-      status: false,
-    },
-  ]);
 
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
   const [countriesList, setCountrieesList] = useState<any>([]);
-  
+  const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
+
+  // api
+  const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
+  const [switchToSellerAction, { loading: switchToSellerLoading }] =
+    useMutation(SWITCH_TO_SELLER_ACTION);
+  const [RequestKYC] = useMutation(REQUEST_KYC);
+
+  // api - get user details
+  const {
+    data,
+    loading,
+    refetch: refetchUserDetails,
+  } = useQuery(GET_USER_DATA, {
+    variables: {
+      getUserId: userId,
+    },
+    skip: !userId,
+    errorPolicy: 'all',
+    fetchPolicy: 'network-only',
+  });
+
+  // api - get onboarding progress
+  const {
+    data: onboardingProgressData,
+    loading: onboardingProgressDataLoading,
+  } = useQuery(GET_ONBOARDING_PROGRESS);
+
   const handleAddBankClick = () => {
     setAddBankModal(true); // Open the modal
   };
@@ -68,6 +83,7 @@ const ProfileControl = () => {
       setUserId(window.localStorage.getItem('userId'));
     }
   }, []);
+
   useEffect(() => {
     // Get list of countries and states logic start here
     const requestOptions: any = {
@@ -90,27 +106,6 @@ const ProfileControl = () => {
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
   }, []);
-
-  const {
-    data,
-    loading,
-    error,
-    refetch: refetchUserDetails,
-  } = useQuery(GET_USER_DATA, {
-    variables: {
-      getUserId: userId,
-    },
-    skip: !userId,
-    errorPolicy: 'all',
-  });
-  
-  const updateOptions = (index: number) => {
-    const updatedStatus = options.map((opt: any, index1: number) => {
-      if (index === index1) return { ...opt, status: true };
-      else return { ...opt, status: false };
-    });
-    setOptions(updatedStatus);
-  };
 
   // function to handle switch to seller profile
   const handleSwitchToSellerProfile = async () => {
@@ -184,12 +179,157 @@ const ProfileControl = () => {
     setOpenPayXBankList(false);
   };
 
+  useEffect(() => {
+    if (
+      onboardingProgressData &&
+      onboardingProgressData?.getOnboardingProgress?.completedSteps !==
+        onboardingProgressData?.getOnboardingProgress?.totalSteps
+    ) {
+      setOnboardingPending(true);
+    }
+  }, [onboardingProgressData]);
+
   return (
     <>
+      {/* new code */}
+      <Spinner show={loading || onboardingProgressDataLoading}>
+        <section className="">
+          <div className="container">
+            <div className="row">
+              <div className="col-12 col-md-12 col-lg-12">
+                <div className="card mt-10">
+                  <div className="card-body ">
+                    <div className="container my-5">
+                      <div className="d-flex justify-content-between align-items-center align-items-baseline mb-4">
+                        <h3 className="fw-bold">Profile Details</h3>
+                        {/* profile buttons */}
+                        <div className="btn-group gap-2">
+                          {/* switch to seller button */}
+                          <button
+                            id="profile_btn"
+                            className="btn_dark_blue"
+                            onClick={() => handleSwitchToSellerProfile()}
+                            disabled={switchToSellerLoading}
+                          >
+                            {switchToSellerLoading ? <ButtonSpinner /> : ''}{' '}
+                            Switch To Seller Profile
+                          </button>
+
+                          {/* PayX */}
+                          <button
+                            className="btn_dark_blue"
+                            onClick={handlePayXModal}
+                          >
+                            {payXButtonText}
+                          </button>
+
+                          {/* edit profile button */}
+                          {/* <button
+                            className="btn-edit edit-profile-btn d-block"
+                            onClick={() => {
+                              window.location.href = '/app/edit-profile';
+                            }}
+                          >
+                            Edit Profile
+                          </button> */}
+
+                          {/* Edit Bank */}
+                          {getKycStatus(data?.getUser?.data?.kyc) === false && (
+                            <button
+                              type="button"
+                              onClick={handleAddBankClick}
+                              className="btn_dark_blue"
+                            >
+                              {data?.getUser?.data?.isAccountAdded
+                                ? 'Edit Bank'
+                                : 'Add bank'}
+                            </button>
+                          )}
+
+                          {/* Update Password */}
+                          <button
+                            className="btn_dark_blue"
+                            onClick={() => setForgotPasswordOpen(true)}
+                          >
+                            Update Password
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* personal details  */}
+                      <PersonalDetails
+                        userImage={data?.getUser?.data?.image}
+                        fullName={data?.getUser?.data?.fullName}
+                        email={data?.getUser?.data?.email}
+                        registeredOn={formatDate(
+                          data?.getUser?.data?.createdAt
+                        )}
+                        kycStatus={KycStatus(data?.getUser?.data?.kyc?.status)}
+                        handleEditDetails={() => {
+                          window.location.href = `/app/profile/edit?details=personal`;
+                        }}
+                        handleVerifyProfile={() => {
+                          handleRequestKyc(RequestKYC);
+                        }}
+                      />
+
+                      {/* onboarding warning */}
+                      {onboardingPending && <OnboardingWarning />}
+
+                      {!onboardingPending && (
+                        <>
+                          {/* business details */}
+                          <BusinessDetails
+                            details={
+                              onboardingProgressData?.getOnboardingProgress
+                                ?.step1Data
+                            }
+                            handleEditDetails={() => {
+                              window.location.href = `/app/profile/edit?details=business-info`;
+                            }}
+                          />
+                          {/* additional details */}
+                          <AdditionalInfo
+                            details={
+                              onboardingProgressData?.getOnboardingProgress
+                                ?.step2Data
+                            }
+                            handleEditDetails={() => {
+                              window.location.href = `/app/profile/edit?details=business-profile`;
+                            }}
+                          />
+                          {/* business documents */}
+                          <BusinessDocuments
+                            details={
+                              onboardingProgressData?.getOnboardingProgress
+                                ?.step3Data
+                            }
+                            handleEditDetails={() => {
+                              window.location.href = `/app/profile/edit?details=business-documents`;
+                            }}
+                          />
+
+                          {/* reviews */}
+                          <Reviews
+                            averageRating={data?.getUser?.data?.averageRating}
+                          />
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </Spinner>
+
+      {/* old code - remove once new changes are verified */}
+      {/* <>
       <div className="mt-10 me-5 d-flex justify-content-between">
         <AdminPageHeader name="Profile Details" />
         <div className="d-flex">
-          {/* switch to seller button */}
+          
           <button
             id="profile_btn"
             onClick={() => handleSwitchToSellerProfile()}
@@ -212,7 +352,7 @@ const ProfileControl = () => {
             )}{' '}
             Switch To Seller Profile
           </button>
-          {/* link payX */}
+         
           <button
             id="profile_btn"
             onClick={handlePayXModal}
@@ -221,7 +361,7 @@ const ProfileControl = () => {
           >
             {payXButtonText}
           </button>
-          {/* edit profile button */}
+         
           <button
             id="profile_btn"
             onClick={() => router.push('/app/edit-profile')}
@@ -251,7 +391,6 @@ const ProfileControl = () => {
         {options[0]?.status && (
           <div className="mt-7 d-flex flex-row-reverse">
             <div className="container table-list">
-              {/* <h2 className="table-title1 mt-2">Details</h2> */}
               <div className="container">
                 <div className="row">
                   <div className="col-lg-4">
@@ -304,7 +443,7 @@ const ProfileControl = () => {
                           </div>
                         </div>
                       </div>
-                      {/* <div className="d-flex align-items-center   info-item1">
+                      <div className="d-flex align-items-center   info-item1">
                       <div className="row w-100 mt-3">
                         <div className="col-4">
                           <p className="tit-8">Password</p>
@@ -313,7 +452,7 @@ const ProfileControl = () => {
                           <p className="tit-7">*******</p>
                         </div>
                       </div>
-                    </div> */}
+                    </div>
                     </div>
                   </div>
                 </div>
@@ -571,28 +710,7 @@ const ProfileControl = () => {
                           </div>
                         </div>
                       </div>
-                      {/* <div className="d-flex align-items-center   info-item1">
-                      <div className="row w-100 mt-3">
-                        <div className="col-4">
-                          <p className="tit-8">Additional Certificate</p>
-                        </div>
-                        <div className="col-6">
-                          <p className="tit-7">
-                            {' '}
-                            {data?.getUser?.data?.additionalBusinessInformation?.additionalCertificate?.map(
-                              (certificate: string) => certificate
-                            )}
-                            <br />
-                            (Certificate Number :{' '}
-                            {data?.getUser?.data?.additionalBusinessInformation?.certificateNo?.map(
-                              (certificateNo: string) => certificateNo
-                            )}
-                            )
-                          </p>
-                        </div>
-                      </div>
-                    </div> */}
-
+                  
                       <div className="d-flex align-items-center   info-item1">
                         <div className="row w-100 mt-3">
                           <div className="col-4">
@@ -616,7 +734,7 @@ const ProfileControl = () => {
                           </div>
                           <div className="col-6">
                             <p className="tit-7">
-                              {data?.getUser?.data?.serviceProvidedIn.map(
+                              {data?.getUser?.data?.serviceProvidedIn?.map(
                                 (item: any, idx: number) => (
                                   <span key={idx} className="">
                                     {item}{' '}
@@ -751,36 +869,44 @@ const ProfileControl = () => {
         {options[2]?.status && (
           <Files data={data?.getUser?.data} loading={loading} error={error} />
         )}
-        {/* {options[3]?.status && <BankDetails />} */}
+        
         {options[3]?.status && (
           <Reviews averageRating={data?.getUser?.data?.averageRating} />
         )}
-        {/* payX login */}
-        {openPayXLoginModal && (
-          <PayXLoginModal
-            handleSuccess={handleSuccessPayXLogin}
-            handleClose={() => setOpenPayXLoginModal(false)}
-          />
-        )}
-
-        {/* payX bank-list */}
-        {openPayXBankList && (
-          <BankListModal
-            banks={[]}
-            btnText="Link Bank Account"
-            handleLinkAccount={handleLinkAccount}
-            onClose={() => setOpenPayXBankList(false)}
-          />
-        )}
-        {addbankModal && (
-          <BankDetailsModal
-            onClose={() => setAddBankModal(false)}
-            countriesList={countriesList}
-            isAccountAdded={data?.getUser?.data?.isAccountAdded}
-            refetchUserDetails={refetchUserDetails}
-          />
-        )}
       </div>
+      </> */}
+
+      {/* payX login */}
+      {openPayXLoginModal && (
+        <PayXLoginModal
+          handleSuccess={handleSuccessPayXLogin}
+          handleClose={() => setOpenPayXLoginModal(false)}
+        />
+      )}
+
+      {/* payX bank-list */}
+      {openPayXBankList && (
+        <BankListModal
+          banks={[]}
+          btnText="Link Bank Account"
+          handleLinkAccount={handleLinkAccount}
+          onClose={() => setOpenPayXBankList(false)}
+        />
+      )}
+      {addbankModal && (
+        <BankDetailsModal
+          onClose={() => setAddBankModal(false)}
+          countriesList={countriesList}
+          isAccountAdded={data?.getUser?.data?.isAccountAdded}
+          refetchUserDetails={refetchUserDetails}
+        />
+      )}
+      {forgotPasswordOpen && (
+        <ForgotPassword
+          email={data?.getUser?.data?.email}
+          onClose={() => setForgotPasswordOpen(false)}
+        />
+      )}
     </>
   );
 };

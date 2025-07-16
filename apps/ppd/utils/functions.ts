@@ -183,14 +183,21 @@ export const formattedAddress = (addressVal: any): string => {
   if (!addressVal) return 'N/A';
 
   const addr = [
+    addressVal?.addressLine,
     addressVal?.addressLine1,
     addressVal?.addressLine2,
     addressVal?.city,
     addressVal?.state,
+    addressVal?.provinceState,
     addressVal?.country,
   ];
 
-  const postalCodes = [addressVal?.zipCode, addressVal?.pinCode];
+  const postalCodes = [
+    addressVal?.zipCode,
+    addressVal?.pinCode,
+    addressVal?.postalCode,
+    addressVal?.zipPostalCode,
+  ];
 
   const formattedAddr = addr.filter(Boolean).join(', ');
 
