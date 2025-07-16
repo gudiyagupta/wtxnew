@@ -28,7 +28,7 @@ const AddressModal = (props: any) => {
               width: '550px',
             }}
           >
-            <div
+            {/* <div
               className="position-absolute"
               style={{ right: '10px', top: '10px' }}
             >
@@ -38,7 +38,7 @@ const AddressModal = (props: any) => {
                 className="cursor-pointer"
                 onClick={props.onClose}
               />
-            </div>
+            </div> */}
 
             {props?.title ? (
               <>

@@ -133,7 +133,7 @@ export const getKycStatus = (kyc: { status?: string } | null): boolean => {
     'request.timeout',
     'verification.expired',
     'verification.declined',
-    'verification.canceled',
+    'verification.cancelled',
   ];
 
   return invalidStatuses.includes(kyc.status);
@@ -141,7 +141,7 @@ export const getKycStatus = (kyc: { status?: string } | null): boolean => {
 export const KycStatus = (status: string): string => {
   if (status === 'request.pending') {
     return 'Not Verified';
-  } else if (status === 'verification.canceled') {
+  } else if (status === 'verification.cancelled') {
     return 'Verification Cancelled';
   } else if (status === 'verification.expired') {
     return 'Verification Expired'; // Handle other cases if needed

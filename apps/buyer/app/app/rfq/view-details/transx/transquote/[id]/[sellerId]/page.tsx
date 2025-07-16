@@ -926,7 +926,7 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     </div>
-                    {QuoteDetail?.estimateTime && (
+                    {QuoteDetail?.estimatedTime && (
                       <div className="row">
                         <div className="col-lg-5">
                           <div className="w-100">
@@ -939,8 +939,8 @@ export default function Id({ params }: Props) {
                                 </div>
                                 <div className="col-8">
                                   <p className="tit-7">
-                                    {QuoteDetail?.estimateTime
-                                      ? QuoteDetail.estimateTime
+                                    {QuoteDetail?.estimatedTime
+                                      ? QuoteDetail.estimatedTime
                                       : 'N/A'}
                                   </p>
                                 </div>
