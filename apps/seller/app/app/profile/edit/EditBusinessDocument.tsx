@@ -78,11 +78,11 @@ const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
         onSubmit={(values) => {
           handleSubmitStepThree(values);
         }}
-        onKeyDown={(e: any) => {
-          if (e?.key === 'Enter') {
-            e?.preventDefault()
-          }
-        }}
+        // onKeyDown={(e: any) => {
+        //   if (e?.key === 'Enter') {
+        //     e?.preventDefault()
+        //   }
+        // }}
       >
         {({
           values,
