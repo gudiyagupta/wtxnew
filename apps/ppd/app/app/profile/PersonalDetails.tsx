@@ -6,7 +6,7 @@ interface PersonalDetailsProps {
   email: string;
   registeredOn: string;
   kycStatus: string;
-  handleEditDetails: () => void;
+  handleEditDetails?: () => void;
   handleVerifyProfile: () => void;
 }
 

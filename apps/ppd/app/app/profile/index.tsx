@@ -324,7 +324,7 @@ const ProfileControl = () => {
         </section>
       </Spinner>
 
-      {/* old code */}
+      {/* old code - remove once new changes are verified */}
       {/* <>
       <div className="mt-10 me-5 d-flex justify-content-between">
         <AdminPageHeader name="Profile Details" />

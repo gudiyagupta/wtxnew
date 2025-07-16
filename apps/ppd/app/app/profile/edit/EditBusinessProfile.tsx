@@ -38,8 +38,6 @@ const EditBusinessProfile: React.FC<EditProfileProps> = ({ details }) => {
 
   // handle submit
   const handleSubmitStepTwo = async (values: any) => {
-    console.log(' values', values);
-
     try {
       const { data } = await stepWiseOnboardingAction({
         variables: {
@@ -58,13 +56,7 @@ const EditBusinessProfile: React.FC<EditProfileProps> = ({ details }) => {
           },
         },
       });
-      // track login event
-      // trackMixpanelEvent(TRACK_STEP_WISE_ONBOARDING, {
-      //   step: 'STEP_2',
-      //   skip: false,
-      //   success: data?.stepWiseOnboarding?.success,
-      // });
-
+      
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
@@ -87,7 +79,7 @@ const EditBusinessProfile: React.FC<EditProfileProps> = ({ details }) => {
         initialValues={stepTwoInitialValues}
         validationSchema={stepTwoValidationSchema}
         enableReinitialize
-        onSubmit={(values, { resetForm }) => {
+        onSubmit={(values) => {
           handleSubmitStepTwo(values);
         }}
       >
@@ -114,7 +106,6 @@ const EditBusinessProfile: React.FC<EditProfileProps> = ({ details }) => {
               />
 
               {/* Type of Business (Input field) - Required */}
-              {/* searchable dropdown - pending */}
               <Field
                 component={CustomDropdown}
                 label="Type of Business"
@@ -129,7 +120,6 @@ const EditBusinessProfile: React.FC<EditProfileProps> = ({ details }) => {
               />
 
               {/* Type of Industry - Required */}
-              {/* searchable dropdown - pending */}
               <Field
                 component={CustomDropdown}
                 label="Type of Industry"

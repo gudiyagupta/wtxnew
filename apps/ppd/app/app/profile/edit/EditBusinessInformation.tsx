@@ -53,8 +53,6 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
 
   // handle submit step 1
   const handleSubmitStepOne = async (values: any) => {
-    // return
-    console.log('step 1 values', values);
     // call onboarding api to submit step 1
     try {
       const { data } = await stepWiseOnboardingAction({
@@ -74,13 +72,7 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
           },
         },
       });
-      // track login event
-      // trackMixpanelEvent(TRACK_STEP_WISE_ONBOARDING, {
-      //   step: 'STEP_1',
-      //   skip: false,
-      //   success: data.stepWiseOnboarding.success,
-      // });
-
+     
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
@@ -146,7 +138,6 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
       >
         {({ values, errors, touched, handleChange, handleSubmit }) => (
           <>
-            {/* {console.log('🎈 errors', errors)} */}
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
                 {/* Registered Business Name - Required */}

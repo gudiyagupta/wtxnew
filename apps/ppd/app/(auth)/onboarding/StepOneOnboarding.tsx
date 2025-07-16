@@ -55,8 +55,6 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
 
   // handle submit step 1
   const handleSubmitStepOne = async (values: any) => {
-    // return
-    console.log('step 1 values', values);
     // call onboarding api to submit step 1
     try {
       const { data } = await stepWiseOnboardingAction({
@@ -75,13 +73,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
           },
         },
       });
-      // track login event
-      // trackMixpanelEvent(TRACK_STEP_WISE_ONBOARDING, {
-      //   step: 'STEP_1',
-      //   skip: false,
-      //   success: data.stepWiseOnboarding.success,
-      // });
-
+      
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
@@ -104,9 +96,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
       handleStepChange(currentStep + 1);
       return;
     }
-    // go to next step
-    // handleStepChange(currentStep + 1);
-    // return;
+    
     // call onboarding api to skip step 1
     try {
       setSkipStep(true);
@@ -118,12 +108,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
           },
         },
       });
-      // track login event
-      // trackMixpanelEvent(TRACK_STEP_WISE_ONBOARDING, {
-      //   step: 'STEP_1',
-      //   skip: true,
-      //   success: data?.stepWiseOnboarding?.success,
-      // });
+      
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
@@ -187,14 +172,12 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
         initialValues={stepOneInitialValues}
         validationSchema={stepOneValidationSchema}
         enableReinitialize
-        onSubmit={(values, { resetForm }) => {
-          console.log('🚀 ~ values:', values);
+        onSubmit={(values) => {
           handleSubmitStepOne(values);
         }}
       >
         {({ values, setFieldValue, handleChange, handleSubmit }) => (
           <>
-            {/* {console.log('🎈 errors', errors)} */}
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
                 {/* Registered Business Name - Required */}
