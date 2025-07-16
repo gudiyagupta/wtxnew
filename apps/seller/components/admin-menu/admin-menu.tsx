@@ -18,12 +18,12 @@ export function AdminMenu() {
   };
 
   // prevent user to access site if onboarding isn't done
-  useEffect(() => {
-    const onBoardingStatus = window.localStorage.getItem('onboardedStatus');
-    if (onBoardingStatus === 'false') {
-      window.location.href = '/onboarding';
-    }
-  }, []);
+  // useEffect(() => {
+  //   const onBoardingStatus = window.localStorage.getItem('onboardedStatus');
+  //   if (onBoardingStatus === 'false') {
+  //     window.location.href = '/onboarding';
+  //   }
+  // }, []);
 
   return (
     <div className="simplebar-content" style={{ padding: '0px' }}>
