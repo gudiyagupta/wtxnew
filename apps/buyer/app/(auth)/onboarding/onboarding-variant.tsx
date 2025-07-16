@@ -489,16 +489,14 @@ export default function RegisterControl() {
                             name="mobileNumber"
                             placeholder="Eg. 9999065439"
                             defaultCountry="US"
-                            value={values.mobileNumber}
+                            value={values?.mobileNumber}
                             onChange={(e) => setFieldValue('mobileNumber', e)}
                           />
-                          {errors.mobileNumber &&
-                            touched.mobileNumber &&
-                            errors.mobileNumber && (
-                              <p className="text-danger">
-                                {errors?.mobileNumber as string}
-                              </p>
-                            )}
+                          {touched?.mobileNumber && errors?.mobileNumber && (
+                            <p className="text-danger">
+                              {errors?.mobileNumber as string}
+                            </p>
+                          )}
                         </div>
                       </div>
                     )}
