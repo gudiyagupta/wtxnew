@@ -1359,3 +1359,28 @@
 .ai-search-bar {
   z-index: 1034 !important;
 }
+.note-parse-html{
+    border: 1px solid;
+    height: 150px;
+    padding: 10px;
+    border-radius: 10px;
+    overflow: auto;
+    margin-top: 10px;
+}
+.btn-order-history {
+  height: 48px;
+  padding: 8px 15px !important;
+  border-radius: 4px;
+  gap: 4px;
+  background-color: white;
+  border: 1px solid #183b59 !important;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0em;
+  color: #183b59;
+}
+.viewFullScreen-btn {
+  height: 36px !important;
+  padding: 8px 10px !important;
+}

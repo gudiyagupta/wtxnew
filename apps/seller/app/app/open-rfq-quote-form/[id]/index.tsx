@@ -27,13 +27,13 @@ import AddressComponent from '../AddressComponent';
 import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants';
 import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
 import { trackMixpanelEvent } from 'apps/seller/utils';
+import Filters from '../../../../components/modal/view-full-screen';
 import { TRACK_OPEN_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import { RecommendedDimensions } from 'apps/seller/components';
 // api
 import { GET_SELLER_RFQ_DETAIL } from 'apps/seller/graphql/queries/rfq';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
-
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -77,12 +77,16 @@ const RfqOpenSendQuote = (props: any) => {
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
   const router = useRouter();
+  const [open, setOpen] = useState<boolean>(false);
   const [bankList, setBankList] = useState([]);
   // open rfq list
-  const { data: openRfqData,loading:openrfqloading } = useQuery(GET_SELLER_RFQ_DETAIL, {
-    variables: { rfqId: id, rfqType: 'Open' },
-  });
-  const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData
+  const { data: openRfqData, loading: openrfqloading } = useQuery(
+    GET_SELLER_RFQ_DETAIL,
+    {
+      variables: { rfqId: id, rfqType: 'Open' },
+    }
+  );
+  const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData;
   //   const {
   //   loading:sellerloading,
   //   data:sellerdata,
@@ -101,27 +105,30 @@ const RfqOpenSendQuote = (props: any) => {
   //     setShoBankConfimation(true)
   //   }
   //  },[SellerDetail])
-const {
-  loading: sellerloading,
-  data: sellerdata,
-  refetch: refetchSellerDetails,
-} = useQuery(GET_USER_DETAILS, {
-  variables: {
-    sellerId: currentSeller,
-  },
-  skip: !currentSeller,
-});
+  const {
+    loading: sellerloading,
+    data: sellerdata,
+    refetch: refetchSellerDetails,
+  } = useQuery(GET_USER_DETAILS, {
+    variables: {
+      sellerId: currentSeller,
+    },
+    skip: !currentSeller,
+  });
 
-const SellerDetail = sellerdata?.getSellerDetailsById?.data;
+  const SellerDetail = sellerdata?.getSellerDetailsById?.data;
 
-
-useEffect(() => {
-  // Show popup if isAccountAdded is NOT true (false, null, undefined)
-  if (SellerDetail && SellerDetail?.isAccountAdded !== true && !hasShownPopup) {
-    setShoBankConfimation(true);
-    setHasShownPopup(true);
-  }
-}, [SellerDetail, hasShownPopup]);
+  useEffect(() => {
+    // Show popup if isAccountAdded is NOT true (false, null, undefined)
+    if (
+      SellerDetail &&
+      SellerDetail?.isAccountAdded !== true &&
+      !hasShownPopup
+    ) {
+      setShoBankConfimation(true);
+      setHasShownPopup(true);
+    }
+  }, [SellerDetail, hasShownPopup]);
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
@@ -795,11 +802,20 @@ useEffect(() => {
                   <div className="row mb-3">
                     <div className="mt-2">
                       {/* RFQ details */}
-                      {rfqDetails ? (<RFQDetails
-                        rfqDetails={rfqDetails}
-                        attachments={attachments}
-                        businessDetails={businessDetails}
-                      />) : <><span className='text-center'>No RFQ details available</span></>}
+                      {rfqDetails ? (
+                        <RFQDetails
+                          setOpen={setOpen}
+                          rfqDetails={rfqDetails}
+                          attachments={attachments}
+                          businessDetails={businessDetails}
+                        />
+                      ) : (
+                        <>
+                          <span className="text-center">
+                            No RFQ details available
+                          </span>
+                        </>
+                      )}
                       <Formik
                         initialValues={formData}
                         enableReinitialize
@@ -815,460 +831,391 @@ useEffect(() => {
                           handleSubmit,
                         }) => (
                           <>
-                          <form onSubmit={handleSubmit}>
-                            <h3 className="mb-2 mt-4">
-                              Enter details for Quote
-                            </h3>
+                            <form onSubmit={handleSubmit}>
+                              <h3 className="mb-2 mt-4">
+                                Enter details for Quote
+                              </h3>
 
-                            <div className="row">
-                              <div className="col-12 col-md-6 col-lg-5 mt-3">
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">
-                                      Select Product
-                                      <span className="text-danger">*</span>
-                                    </label>
-                                    <Select
-                                      name='product'
-                                      placeholder="Select Product"
-                                      options={productList}
-                                      onChange={(e:any) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          product: e?.id,
-                                        }));
-                                        setProductId(e?.id);
-                                      }}
-                                      
-                                    />
-                                    {errors.product && touched.product && (
-                                      <p className="text-danger">
-                                        {errors.product}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">Category</label>
-                                    <input
-                                      type="text"
-                                      id="category"
-                                      className="form-control custom-input"
-                                      name="category"
-                                      value={
-                                        selectedCategory ? selectedCategory : ''
-                                      }
-                                      // disabled={selectedCategory ? true : false}
-                                      disabled
-                                    />
-                                    {errors.category && touched.category && (
-                                      <p className="text-danger">
-                                        {errors.category}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">
-                                      Sub-Category
-                                    </label>
-                                    <input
-                                      type="text"
-                                      id="subCategory"
-                                      className="form-control custom-input"
-                                      name="subCategory"
-                                      value={
-                                        selectedSubCategory
-                                          ? selectedSubCategory
-                                          : ''
-                                      }
-                                      // disabled={
-                                      //   selectedSubCategory ? true : false
-                                      // }
-                                      disabled
-                                    />
-                                    {errors.subCategory &&
-                                      touched.subCategory && (
-                                        <p className="text-danger">
-                                          {errors.subCategory}
-                                        </p>
-                                      )}
-                                  </div>
-                                </div>
-
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">HS Code</label>
-                                    <input
-                                      type="text"
-                                      id="hsnCode"
-                                      className="form-control custom-input"
-                                      name="hsnCode"
-                                      value={
-                                        hsnCode !== '' ||
-                                        hsnCode !== null ||
-                                        hsnCode !== undefined
-                                          ? formData?.hsnCode
-                                          : hsnCode
-                                      }
-                                      disabled={
-                                        hsnCode !== '' ||
-                                        hsnCode !== null ||
-                                        hsnCode !== undefined
-                                          ? true
-                                          : false
-                                      }
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          hsnCode: e.target.value,
-                                        }));
-                                      }}
-                                      onWheel={(e) => e.currentTarget.blur()}
-                                    />
-                                    {errors.hsnCode && touched.hsnCode && (
-                                      <p className="text-danger">
-                                        {errors.hsnCode}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">
-                                      Product Quote Price ($)
-                                      <span className="text-danger">*</span>
-                                    </label>
-                                    <input
-                                      type="number"
-                                      id="productQuotePrice"
-                                      className="form-control custom-input"
-                                      name="productQuotePrice"
-                                      value={formData?.productQuotePrice}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          productQuotePrice: e.target.value,
-                                        }));
-                                      }}
-                                      onBlur={handleBlur}
-                                      onWheel={(e) => e.currentTarget.blur()}
-                                    />
-                                    {errors.productQuotePrice &&
-                                      touched.productQuotePrice && (
-                                        <p className="text-danger">
-                                          {errors.productQuotePrice}
-                                        </p>
-                                      )}
-                                  </div>
-                                </div>
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">
-                                      Estimated Preparation Time (Days)
-                                      <span className="text-danger">*</span>
-                                    </label>
-                                    <input
-                                      type="number"
-                                      id="estimatedPreparationTime"
-                                      className="form-control custom-input"
-                                      name="estimatedPreparationTime"
-                                      min={0}
-                                      max={999}
-                                      value={formData?.estimatedPreparationTime}
-                                      onChange={(e) => {
-                                        if (e?.target?.value?.length <= 3) {
+                              <div className="row">
+                                <div className="col-12 col-md-6 col-lg-5 mt-3">
+                                  <div className="row mb-2">
+                                    <div className="col-md-12">
+                                      <label className="tit-2-a">
+                                        Select Product
+                                        <span className="text-danger">*</span>
+                                      </label>
+                                      <Select
+                                        name="product"
+                                        placeholder="Select Product"
+                                        options={productList}
+                                        onChange={(e: any) => {
                                           setFormData((prev: any) => ({
                                             ...prev,
-                                            estimatedPreparationTime:
+                                            product: e?.id,
+                                          }));
+                                          setProductId(e?.id);
+                                        }}
+                                      />
+                                      {errors.product && touched.product && (
+                                        <p className="text-danger">
+                                          {errors.product}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div className="row mb-2">
+                                    <div className="col-md-12">
+                                      <label className="tit-2-a">
+                                        Category
+                                      </label>
+                                      <input
+                                        type="text"
+                                        id="category"
+                                        className="form-control custom-input"
+                                        name="category"
+                                        value={
+                                          selectedCategory
+                                            ? selectedCategory
+                                            : ''
+                                        }
+                                        // disabled={selectedCategory ? true : false}
+                                        disabled
+                                      />
+                                      {errors.category && touched.category && (
+                                        <p className="text-danger">
+                                          {errors.category}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div className="row mb-2">
+                                    <div className="col-md-12">
+                                      <label className="tit-2-a">
+                                        Sub-Category
+                                      </label>
+                                      <input
+                                        type="text"
+                                        id="subCategory"
+                                        className="form-control custom-input"
+                                        name="subCategory"
+                                        value={
+                                          selectedSubCategory
+                                            ? selectedSubCategory
+                                            : ''
+                                        }
+                                        // disabled={
+                                        //   selectedSubCategory ? true : false
+                                        // }
+                                        disabled
+                                      />
+                                      {errors.subCategory &&
+                                        touched.subCategory && (
+                                          <p className="text-danger">
+                                            {errors.subCategory}
+                                          </p>
+                                        )}
+                                    </div>
+                                  </div>
+
+                                  <div className="row mb-2">
+                                    <div className="col-md-12">
+                                      <label className="tit-2-a">HS Code</label>
+                                      <input
+                                        type="text"
+                                        id="hsnCode"
+                                        className="form-control custom-input"
+                                        name="hsnCode"
+                                        value={
+                                          hsnCode !== '' ||
+                                          hsnCode !== null ||
+                                          hsnCode !== undefined
+                                            ? formData?.hsnCode
+                                            : hsnCode
+                                        }
+                                        disabled={
+                                          hsnCode !== '' ||
+                                          hsnCode !== null ||
+                                          hsnCode !== undefined
+                                            ? true
+                                            : false
+                                        }
+                                        onChange={(e) => {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            hsnCode: e.target.value,
+                                          }));
+                                        }}
+                                        onWheel={(e) => e.currentTarget.blur()}
+                                      />
+                                      {errors.hsnCode && touched.hsnCode && (
+                                        <p className="text-danger">
+                                          {errors.hsnCode}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  <div className="row mb-2">
+                                    <div className="col-md-12">
+                                      <label className="tit-2-a">
+                                        Product Quote Price ($)
+                                        <span className="text-danger">*</span>
+                                      </label>
+                                      <input
+                                        type="number"
+                                        id="productQuotePrice"
+                                        className="form-control custom-input"
+                                        name="productQuotePrice"
+                                        value={formData?.productQuotePrice}
+                                        onChange={(e) => {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            productQuotePrice: e.target.value,
+                                          }));
+                                        }}
+                                        onBlur={handleBlur}
+                                        onWheel={(e) => e.currentTarget.blur()}
+                                      />
+                                      {errors.productQuotePrice &&
+                                        touched.productQuotePrice && (
+                                          <p className="text-danger">
+                                            {errors.productQuotePrice}
+                                          </p>
+                                        )}
+                                    </div>
+                                  </div>
+                                  <div className="row mb-2">
+                                    <div className="col-md-12">
+                                      <label className="tit-2-a">
+                                        Estimated Preparation Time (Days)
+                                        <span className="text-danger">*</span>
+                                      </label>
+                                      <input
+                                        type="number"
+                                        id="estimatedPreparationTime"
+                                        className="form-control custom-input"
+                                        name="estimatedPreparationTime"
+                                        min={0}
+                                        max={999}
+                                        value={
+                                          formData?.estimatedPreparationTime
+                                        }
+                                        onChange={(e) => {
+                                          if (e?.target?.value?.length <= 3) {
+                                            setFormData((prev: any) => ({
+                                              ...prev,
+                                              estimatedPreparationTime:
+                                                e.target.value,
+                                            }));
+                                          }
+                                        }}
+                                        onKeyDown={(event) => {
+                                          if (
+                                            event.key == '.' ||
+                                            event.key === '-'
+                                          ) {
+                                            event.preventDefault();
+                                          }
+                                        }}
+                                        onWheel={(e) => e.currentTarget.blur()}
+                                      />
+                                      {errors.estimatedPreparationTime &&
+                                        touched.estimatedPreparationTime && (
+                                          <p className="text-danger">
+                                            {errors.estimatedPreparationTime}
+                                          </p>
+                                        )}
+                                    </div>
+                                  </div>
+
+                                  <div className="row mb-2">
+                                    <div className="col-md-12">
+                                      <label className="tit-2-a">
+                                        {' '}
+                                        Overall Estimated Invoice amount ($)
+                                        <span className="text-danger">*</span>
+                                      </label>
+                                      <input
+                                        type="number"
+                                        id="estimatedInvoiceAmount"
+                                        className="form-control custom-input"
+                                        name="estimatedInvoiceAmount"
+                                        value={formData?.estimatedInvoiceAmount}
+                                        onChange={(e) => {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            estimatedInvoiceAmount:
                                               e.target.value,
                                           }));
-                                        }
-                                      }}
-                                      onKeyDown={(event) => {
-                                        if (
-                                          event.key == '.' ||
-                                          event.key === '-'
-                                        ) {
-                                          event.preventDefault();
-                                        }
-                                      }}
-                                      onWheel={(e) => e.currentTarget.blur()}
-                                    />
-                                    {errors.estimatedPreparationTime &&
-                                      touched.estimatedPreparationTime && (
-                                        <p className="text-danger">
-                                          {errors.estimatedPreparationTime}
-                                        </p>
-                                      )}
-                                  </div>
-                                </div>
-
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">
-                                      {' '}
-                                      Overall Estimated Invoice amount ($)
-                                      <span className="text-danger">*</span>
-                                    </label>
-                                    <input
-                                      type="number"
-                                      id="estimatedInvoiceAmount"
-                                      className="form-control custom-input"
-                                      name="estimatedInvoiceAmount"
-                                      value={formData?.estimatedInvoiceAmount}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          estimatedInvoiceAmount:
-                                            e.target.value,
-                                        }));
-                                      }}
-                                      onBlur={handleBlur}
-                                      onWheel={(e) => e.currentTarget.blur()}
-                                    />
-                                    {errors.estimatedInvoiceAmount &&
-                                      touched.estimatedInvoiceAmount && (
-                                        <p className="text-danger">
-                                          {errors.estimatedInvoiceAmount}
-                                        </p>
-                                      )}
+                                        }}
+                                        onBlur={handleBlur}
+                                        onWheel={(e) => e.currentTarget.blur()}
+                                      />
+                                      {errors.estimatedInvoiceAmount &&
+                                        touched.estimatedInvoiceAmount && (
+                                          <p className="text-danger">
+                                            {errors.estimatedInvoiceAmount}
+                                          </p>
+                                        )}
+                                    </div>
                                   </div>
                                 </div>
                               </div>
-                            </div>
 
-                            {/* Pickup Address */}
-                            <h3 className="mb-2 mt-4">Pickup Address</h3>
-                            <div className="row">
-                              <div className="col-12 col-md-6 col-lg-5 mt-3">
-                                {/* address component */}
-                                <AddressComponent
-                                  values={values}
-                                  errors={errors}
-                                  touched={touched}
-                                  handleChange={handleChange}
-                                  handleCountryChange={handleCountryChange}
-                                  countriesAndStates={countriesAndStates}
-                                  getCities={getCities}
-                                  setFormData={setFormData}
-                                  states={states}
-                                  cities={cities}
-                                />
+                              {/* Pickup Address */}
+                              <h3 className="mb-2 mt-4">Pickup Address</h3>
+                              <div className="row">
+                                <div className="col-12 col-md-6 col-lg-5 mt-3">
+                                  {/* address component */}
+                                  <AddressComponent
+                                    values={values}
+                                    errors={errors}
+                                    touched={touched}
+                                    handleChange={handleChange}
+                                    handleCountryChange={handleCountryChange}
+                                    countriesAndStates={countriesAndStates}
+                                    getCities={getCities}
+                                    setFormData={setFormData}
+                                    states={states}
+                                    cities={cities}
+                                  />
+                                </div>
                               </div>
-                            </div>
 
-                            {/* Package dimension/weight */}
-                            <div className="row">
-                              <div className="col-12 col-md-12 col-lg-12 mt-3">
-                                <div className="row mb-2">
-                                  <div className="">
-                                    <h5 className="mt-5">
-                                      Package dimension/weight
-                                      <span className="text-danger">*</span>
-                                      <Tooltip>
-                                        <RecommendedDimensions />
-                                      </Tooltip>
-                                    </h5>
-                                    {packages.map((packageItem, index) => (
-                                      <>
-                                        <div className="row align-items-center mb-3 dimensions_section position-relative">
-                                          <div className="col-md-6">
-                                            <label
-                                              htmlFor="dimension"
-                                              className="py-2"
-                                            >
-                                              Dimension (L x W x H Per Box)
-                                            </label>
-                                            <div className="d-flex ">
-                                              <div className="d-flex align-items-center input-group me-1">
-                                                <label
-                                                  htmlFor="length"
-                                                  className="me-2"
-                                                >
-                                                  Length
-                                                </label>
-                                                <input
-                                                  type="number"
-                                                  id="length"
-                                                  className="form-control rounded-2"
-                                                  placeholder="Length"
-                                                  min={1}
-                                                  step={1}
-                                                  value={
-                                                    packageItem.dimension.length
-                                                  }
-                                                  onKeyDown={(event) => {
-                                                    if (
-                                                      event.key == '.' ||
-                                                      event.key === '-'
-                                                    ) {
-                                                      event.preventDefault();
-                                                    }
-                                                  }}
-                                                  onChange={(e) =>
-                                                    handleDimensionChange(
-                                                      index,
-                                                      'length',
-                                                      e.target.value
-                                                    )
-                                                  }
-                                                  onWheel={(e) =>
-                                                    e.currentTarget.blur()
-                                                  }
-                                                />
-                                              </div>
-                                              <div className="d-flex align-items-center input-group me-1">
-                                                <label
-                                                  htmlFor="width"
-                                                  className="me-2"
-                                                >
-                                                  Width
-                                                </label>
-                                                <input
-                                                  type="number"
-                                                  id="width"
-                                                  className="form-control rounded-2"
-                                                  min={1}
-                                                  step={1}
-                                                  placeholder="Width"
-                                                  onKeyDown={(event) => {
-                                                    if (
-                                                      event.key == '.' ||
-                                                      event.key === '-'
-                                                    ) {
-                                                      event.preventDefault();
-                                                    }
-                                                  }}
-                                                  onChange={(e) =>
-                                                    handleDimensionChange(
-                                                      index,
-                                                      'width',
-                                                      e.target.value
-                                                    )
-                                                  }
-                                                  onWheel={(e) =>
-                                                    e.currentTarget.blur()
-                                                  }
-                                                />
-                                              </div>
-                                              <div className="d-flex align-items-center input-group me-1">
-                                                <label
-                                                  htmlFor="height"
-                                                  className="me-2"
-                                                >
-                                                  Height
-                                                </label>
-                                                <input
-                                                  type="number"
-                                                  id="height"
-                                                  className="form-control rounded-2"
-                                                  placeholder="Height"
-                                                  min={1}
-                                                  step={1}
-                                                  onKeyDown={(event) => {
-                                                    if (
-                                                      event.key == '.' ||
-                                                      event.key === '-'
-                                                    ) {
-                                                      event.preventDefault();
-                                                    }
-                                                  }}
-                                                  onChange={(e) =>
-                                                    handleDimensionChange(
-                                                      index,
-                                                      'height',
-                                                      e.target.value
-                                                    )
-                                                  }
-                                                  onWheel={(e) =>
-                                                    e.currentTarget.blur()
-                                                  }
-                                                />
-                                              </div>
-                                              <select
-                                                className="input-group-text dropdown_small_screen"
-                                                id="lengthUnit"
-                                                onChange={(e) =>
-                                                  handleDimensionChange(
-                                                    index,
-                                                    'unit',
-                                                    e.target.value
-                                                  )
-                                                }
-                                              >
-                                                <option
-                                                  value=""
-                                                  className="text-start"
-                                                >
-                                                  Select
-                                                </option>
-                                                <option
-                                                  value="cm"
-                                                  className="text-start"
-                                                >
-                                                  CM
-                                                </option>
-                                                <option
-                                                  value="in"
-                                                  className="text-start"
-                                                >
-                                                  IN
-                                                </option>
-                                              </select>
-                                            </div>
-                                          </div>
-                                          <div className="col-md-5 d-flex justify-items-evenly">
-                                            <div className="col-lg-6 mb-md-0 mb-2 d-flex flex-column justify-content-between  text-start me-2">
+                              {/* Package dimension/weight */}
+                              <div className="row">
+                                <div className="col-12 col-md-12 col-lg-12 mt-3">
+                                  <div className="row mb-2">
+                                    <div className="">
+                                      <h5 className="mt-5">
+                                        Package dimension/weight
+                                        <span className="text-danger">*</span>
+                                        <Tooltip>
+                                          <RecommendedDimensions />
+                                        </Tooltip>
+                                      </h5>
+                                      {packages.map((packageItem, index) => (
+                                        <>
+                                          <div className="row align-items-center mb-3 dimensions_section position-relative">
+                                            <div className="col-md-6">
                                               <label
-                                                htmlFor="weight-div"
+                                                htmlFor="dimension"
                                                 className="py-2"
                                               >
-                                                Weight (Per Box)
+                                                Dimension (L x W x H Per Box)
                                               </label>
-                                              <div
-                                                id="weight-div"
-                                                className="d-flex flex-row"
-                                              >
-                                                <input
-                                                  type="number"
-                                                  id="weight"
-                                                  min={1}
-                                                  className="form-control me-2 w-50"
-                                                  placeholder=""
-                                                  value={
-                                                    packageItem.weight.noOfboxes
-                                                  }
-                                                  onChange={(e) =>
-                                                    handleWeightChange(
-                                                      index,
-                                                      'noOfboxes',
-                                                      e.target.value
-                                                    )
-                                                  }
-                                                  onKeyDown={(event) => {
-                                                    if (
-                                                      event.key == '.' ||
-                                                      event.key === '-'
-                                                    ) {
-                                                      event.preventDefault();
+                                              <div className="d-flex ">
+                                                <div className="d-flex align-items-center input-group me-1">
+                                                  <label
+                                                    htmlFor="length"
+                                                    className="me-2"
+                                                  >
+                                                    Length
+                                                  </label>
+                                                  <input
+                                                    type="number"
+                                                    id="length"
+                                                    className="form-control rounded-2"
+                                                    placeholder="Length"
+                                                    min={1}
+                                                    step={1}
+                                                    value={
+                                                      packageItem.dimension
+                                                        .length
                                                     }
-                                                  }}
-                                                  onWheel={(e) =>
-                                                    e.currentTarget.blur()
-                                                  }
-                                                />
+                                                    onKeyDown={(event) => {
+                                                      if (
+                                                        event.key == '.' ||
+                                                        event.key === '-'
+                                                      ) {
+                                                        event.preventDefault();
+                                                      }
+                                                    }}
+                                                    onChange={(e) =>
+                                                      handleDimensionChange(
+                                                        index,
+                                                        'length',
+                                                        e.target.value
+                                                      )
+                                                    }
+                                                    onWheel={(e) =>
+                                                      e.currentTarget.blur()
+                                                    }
+                                                  />
+                                                </div>
+                                                <div className="d-flex align-items-center input-group me-1">
+                                                  <label
+                                                    htmlFor="width"
+                                                    className="me-2"
+                                                  >
+                                                    Width
+                                                  </label>
+                                                  <input
+                                                    type="number"
+                                                    id="width"
+                                                    className="form-control rounded-2"
+                                                    min={1}
+                                                    step={1}
+                                                    placeholder="Width"
+                                                    onKeyDown={(event) => {
+                                                      if (
+                                                        event.key == '.' ||
+                                                        event.key === '-'
+                                                      ) {
+                                                        event.preventDefault();
+                                                      }
+                                                    }}
+                                                    onChange={(e) =>
+                                                      handleDimensionChange(
+                                                        index,
+                                                        'width',
+                                                        e.target.value
+                                                      )
+                                                    }
+                                                    onWheel={(e) =>
+                                                      e.currentTarget.blur()
+                                                    }
+                                                  />
+                                                </div>
+                                                <div className="d-flex align-items-center input-group me-1">
+                                                  <label
+                                                    htmlFor="height"
+                                                    className="me-2"
+                                                  >
+                                                    Height
+                                                  </label>
+                                                  <input
+                                                    type="number"
+                                                    id="height"
+                                                    className="form-control rounded-2"
+                                                    placeholder="Height"
+                                                    min={1}
+                                                    step={1}
+                                                    onKeyDown={(event) => {
+                                                      if (
+                                                        event.key == '.' ||
+                                                        event.key === '-'
+                                                      ) {
+                                                        event.preventDefault();
+                                                      }
+                                                    }}
+                                                    onChange={(e) =>
+                                                      handleDimensionChange(
+                                                        index,
+                                                        'height',
+                                                        e.target.value
+                                                      )
+                                                    }
+                                                    onWheel={(e) =>
+                                                      e.currentTarget.blur()
+                                                    }
+                                                  />
+                                                </div>
                                                 <select
                                                   className="input-group-text dropdown_small_screen"
-                                                  id="weightUnit"
-                                                  value={
-                                                    packageItem.weight.unit
-                                                  }
+                                                  id="lengthUnit"
                                                   onChange={(e) =>
-                                                    handleWeightChange(
+                                                    handleDimensionChange(
                                                       index,
                                                       'unit',
                                                       e.target.value
@@ -1282,361 +1229,444 @@ useEffect(() => {
                                                     Select
                                                   </option>
                                                   <option
-                                                    value="kg"
+                                                    value="cm"
                                                     className="text-start"
                                                   >
-                                                    KG
+                                                    CM
                                                   </option>
                                                   <option
-                                                    value="lbs"
+                                                    value="in"
                                                     className="text-start"
                                                   >
-                                                    LBS
+                                                    IN
                                                   </option>
                                                 </select>
                                               </div>
                                             </div>
+                                            <div className="col-md-5 d-flex justify-items-evenly">
+                                              <div className="col-lg-6 mb-md-0 mb-2 d-flex flex-column justify-content-between  text-start me-2">
+                                                <label
+                                                  htmlFor="weight-div"
+                                                  className="py-2"
+                                                >
+                                                  Weight (Per Box)
+                                                </label>
+                                                <div
+                                                  id="weight-div"
+                                                  className="d-flex flex-row"
+                                                >
+                                                  <input
+                                                    type="number"
+                                                    id="weight"
+                                                    min={1}
+                                                    className="form-control me-2 w-50"
+                                                    placeholder=""
+                                                    value={
+                                                      packageItem.weight
+                                                        .noOfboxes
+                                                    }
+                                                    onChange={(e) =>
+                                                      handleWeightChange(
+                                                        index,
+                                                        'noOfboxes',
+                                                        e.target.value
+                                                      )
+                                                    }
+                                                    onKeyDown={(event) => {
+                                                      if (
+                                                        event.key == '.' ||
+                                                        event.key === '-'
+                                                      ) {
+                                                        event.preventDefault();
+                                                      }
+                                                    }}
+                                                    onWheel={(e) =>
+                                                      e.currentTarget.blur()
+                                                    }
+                                                  />
+                                                  <select
+                                                    className="input-group-text dropdown_small_screen"
+                                                    id="weightUnit"
+                                                    value={
+                                                      packageItem.weight.unit
+                                                    }
+                                                    onChange={(e) =>
+                                                      handleWeightChange(
+                                                        index,
+                                                        'unit',
+                                                        e.target.value
+                                                      )
+                                                    }
+                                                  >
+                                                    <option
+                                                      value=""
+                                                      className="text-start"
+                                                    >
+                                                      Select
+                                                    </option>
+                                                    <option
+                                                      value="kg"
+                                                      className="text-start"
+                                                    >
+                                                      KG
+                                                    </option>
+                                                    <option
+                                                      value="lbs"
+                                                      className="text-start"
+                                                    >
+                                                      LBS
+                                                    </option>
+                                                  </select>
+                                                </div>
+                                              </div>
 
-                                            {/* # No. of Boxes */}
-                                            <div className="col-lg-6">
-                                              <label
-                                                htmlFor="boxes"
-                                                className="py-2"
-                                              >
-                                                No. of Boxes
-                                              </label>
-                                              <input
-                                                type="number"
-                                                id="boxes"
-                                                className="form-control"
-                                                step={1}
-                                                min={1}
-                                                value={
-                                                  packageItem.numberOfBoxes
-                                                }
-                                                onKeyDown={(event) => {
-                                                  if (
-                                                    event.key == '.' ||
-                                                    event.key === '-'
-                                                  ) {
-                                                    event.preventDefault();
+                                              {/* # No. of Boxes */}
+                                              <div className="col-lg-6">
+                                                <label
+                                                  htmlFor="boxes"
+                                                  className="py-2"
+                                                >
+                                                  No. of Boxes
+                                                </label>
+                                                <input
+                                                  type="number"
+                                                  id="boxes"
+                                                  className="form-control"
+                                                  step={1}
+                                                  min={1}
+                                                  value={
+                                                    packageItem.numberOfBoxes
                                                   }
-                                                }}
-                                                onChange={(e) =>
-                                                  handleNumberOfBoxesChange(
-                                                    index,
-                                                    e.target.value
-                                                  )
-                                                }
-                                                onWheel={(e) =>
-                                                  e.currentTarget.blur()
-                                                }
-                                              />
+                                                  onKeyDown={(event) => {
+                                                    if (
+                                                      event.key == '.' ||
+                                                      event.key === '-'
+                                                    ) {
+                                                      event.preventDefault();
+                                                    }
+                                                  }}
+                                                  onChange={(e) =>
+                                                    handleNumberOfBoxesChange(
+                                                      index,
+                                                      e.target.value
+                                                    )
+                                                  }
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
+                                                />
+                                              </div>
                                             </div>
-                                          </div>
-                                          {/* Put delete and other icon here...  */}
-                                          {/* This one is for smaller devices... */}
-                                          <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
-                                            <img
-                                              src={trash.src}
-                                              onClick={() =>
-                                                removePackage(index)
-                                              }
-                                              className="cursor-pointer"
-                                            />
-                                          </div>
-                                          {/* This one is for bigger screens... */}
-                                          {index > 0 && (
-                                            <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                            {/* Put delete and other icon here...  */}
+                                            {/* This one is for smaller devices... */}
+                                            <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
                                               <img
                                                 src={trash.src}
-                                                alt="del icon"
                                                 onClick={() =>
                                                   removePackage(index)
                                                 }
                                                 className="cursor-pointer"
                                               />
                                             </div>
-                                          )}
-                                        </div>
-                                      </>
-                                    ))}
-                                    <div
-                                      className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
-                                      onClick={() => addPackage()}
-                                    >
-                                      <i className="bi bi-plus mx-2 add_package_icon"></i>
-                                      <p className="mb-0 mt-1">
-                                        {' '}
-                                        Add another package
-                                      </p>
+                                            {/* This one is for bigger screens... */}
+                                            {index > 0 && (
+                                              <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                                <img
+                                                  src={trash.src}
+                                                  alt="del icon"
+                                                  onClick={() =>
+                                                    removePackage(index)
+                                                  }
+                                                  className="cursor-pointer"
+                                                />
+                                              </div>
+                                            )}
+                                          </div>
+                                        </>
+                                      ))}
+                                      <div
+                                        className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
+                                        onClick={() => addPackage()}
+                                      >
+                                        <i className="bi bi-plus mx-2 add_package_icon"></i>
+                                        <p className="mb-0 mt-1">
+                                          {' '}
+                                          Add another package
+                                        </p>
+                                      </div>
+                                      {packageError && (
+                                        <p className="text-danger mb-0">
+                                          {PACKAGE_DETAILS_REQUIRED}
+                                        </p>
+                                      )}
                                     </div>
-                                    {packageError && (
-                                      <p className="text-danger mb-0">
-                                        {PACKAGE_DETAILS_REQUIRED}
-                                      </p>
-                                    )}
                                   </div>
                                 </div>
                               </div>
-                            </div>
 
-                            {/* Tracker Requirements */}
-                            <div className="d-flex flex-column">
-                              <div>
-                                <h5 className="mt-5">Tracker Requirement</h5>
+                              {/* Tracker Requirements */}
+                              <div className="d-flex flex-column">
+                                <div>
+                                  <h5 className="mt-5">Tracker Requirement</h5>
+                                </div>
+                                <div className="d-flex justify-content-between">
+                                  {/* No of Pallets */}
+                                  <div className="d-flex align-items-center overflow_break_word me-1">
+                                    <label
+                                      htmlFor="noOfPallets"
+                                      className="me-1"
+                                    >
+                                      No of Pallets
+                                    </label>
+                                    <input
+                                      type="number"
+                                      id="noOfPallets"
+                                      className="form-control rounded-2 mw_120px"
+                                      min={1}
+                                      step={1}
+                                      value={formData?.noOfPallets}
+                                      onKeyDown={(event) => {
+                                        if (
+                                          event.key == '.' ||
+                                          event.key === '-'
+                                        ) {
+                                          event.preventDefault();
+                                        }
+                                      }}
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          noOfPallets: e.target.value,
+                                        }));
+                                      }}
+                                      onWheel={(e) => e.currentTarget.blur()}
+                                    />
+                                  </div>
+                                  {/* Boxes/Pallet */}
+                                  <div className="d-flex align-items-center overflow_break_word me-1">
+                                    <label
+                                      htmlFor="BoxesPerPallet"
+                                      className="me-1"
+                                    >
+                                      Boxes/Pallet
+                                    </label>
+                                    <input
+                                      type="number"
+                                      id="BoxesPerPallet"
+                                      className="form-control rounded-2 mw_120px"
+                                      min={1}
+                                      step={1}
+                                      value={formData.BoxesPerPallet}
+                                      onKeyDown={(event) => {
+                                        if (
+                                          event.key == '.' ||
+                                          event.key === '-'
+                                        ) {
+                                          event.preventDefault();
+                                        }
+                                      }}
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          BoxesPerPallet: e.target.value,
+                                        }));
+                                      }}
+                                      onWheel={(e) => e.currentTarget.blur()}
+                                    />
+                                  </div>
+                                  {/* Tracker/Pallet */}
+                                  <div className="d-flex align-items-center overflow_break_word me-1">
+                                    <label
+                                      htmlFor="TrackerPerPallet"
+                                      className="me-1"
+                                    >
+                                      Tracker/Pallet
+                                    </label>
+                                    <input
+                                      type="number"
+                                      id="TrackerPerPallet"
+                                      className="form-control rounded-2 mw_120px"
+                                      min={1}
+                                      step={1}
+                                      value={formData.TrackerPerPallet}
+                                      onKeyDown={(event) => {
+                                        if (
+                                          event.key == '.' ||
+                                          event.key === '-'
+                                        ) {
+                                          event.preventDefault();
+                                        }
+                                      }}
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          TrackerPerPallet: e.target.value,
+                                        }));
+                                      }}
+                                      onWheel={(e) => e.currentTarget.blur()}
+                                    />
+                                  </div>
+                                  {/* Trackers Required */}
+                                  <div className="d-flex align-items-center overflow_break_word me-1">
+                                    <label
+                                      htmlFor="TrackerRequired"
+                                      className="me-1"
+                                    >
+                                      Trackers Required
+                                    </label>
+                                    <input
+                                      type="number"
+                                      id="TrackerRequired"
+                                      className="form-control rounded-2 mw_120px"
+                                      min={1}
+                                      step={1}
+                                      value={formData.TrackersRequired}
+                                      onKeyDown={(event) => {
+                                        if (
+                                          event.key == '.' ||
+                                          event.key === '-'
+                                        ) {
+                                          event.preventDefault();
+                                        }
+                                      }}
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          TrackersRequired: e.target.value,
+                                        }));
+                                      }}
+                                      onWheel={(e) => e.currentTarget.blur()}
+                                    />
+                                  </div>
+
+                                  {/* Total Cost $ */}
+                                  <div className="d-flex align-items-center input=group ">
+                                    <div>
+                                      Total Cost $ ={' '}
+                                      {formData?.trackerCost
+                                        ? parseFloat(
+                                            formData?.trackerCost
+                                          ).toFixed(2)
+                                        : '0.00'}
+                                    </div>
+                                  </div>
+                                </div>
+                                {trackerDetailsError && (
+                                  <p className="text-danger">
+                                    {trackerDetailsError}
+                                  </p>
+                                )}
                               </div>
-                              <div className="d-flex justify-content-between">
-                                {/* No of Pallets */}
-                                <div className="d-flex align-items-center overflow_break_word me-1">
-                                  <label htmlFor="noOfPallets" className="me-1">
-                                    No of Pallets
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="noOfPallets"
-                                    className="form-control rounded-2 mw_120px"
-                                    min={1}
-                                    step={1}
-                                    value={formData?.noOfPallets}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key == '.' ||
-                                        event.key === '-'
-                                      ) {
-                                        event.preventDefault();
-                                      }
-                                    }}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        noOfPallets: e.target.value,
-                                      }));
-                                    }}
-                                    onWheel={(e) => e.currentTarget.blur()}
-                                  />
-                                </div>
-                                {/* Boxes/Pallet */}
-                                <div className="d-flex align-items-center overflow_break_word me-1">
-                                  <label
-                                    htmlFor="BoxesPerPallet"
-                                    className="me-1"
-                                  >
-                                    Boxes/Pallet
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="BoxesPerPallet"
-                                    className="form-control rounded-2 mw_120px"
-                                    min={1}
-                                    step={1}
-                                    value={formData.BoxesPerPallet}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key == '.' ||
-                                        event.key === '-'
-                                      ) {
-                                        event.preventDefault();
-                                      }
-                                    }}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        BoxesPerPallet: e.target.value,
-                                      }));
-                                    }}
-                                    onWheel={(e) => e.currentTarget.blur()}
-                                  />
-                                </div>
-                                {/* Tracker/Pallet */}
-                                <div className="d-flex align-items-center overflow_break_word me-1">
-                                  <label
-                                    htmlFor="TrackerPerPallet"
-                                    className="me-1"
-                                  >
-                                    Tracker/Pallet
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="TrackerPerPallet"
-                                    className="form-control rounded-2 mw_120px"
-                                    min={1}
-                                    step={1}
-                                    value={formData.TrackerPerPallet}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key == '.' ||
-                                        event.key === '-'
-                                      ) {
-                                        event.preventDefault();
-                                      }
-                                    }}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        TrackerPerPallet: e.target.value,
-                                      }));
-                                    }}
-                                    onWheel={(e) => e.currentTarget.blur()}
-                                  />
-                                </div>
-                                {/* Trackers Required */}
-                                <div className="d-flex align-items-center overflow_break_word me-1">
-                                  <label
-                                    htmlFor="TrackerRequired"
-                                    className="me-1"
-                                  >
-                                    Trackers Required
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="TrackerRequired"
-                                    className="form-control rounded-2 mw_120px"
-                                    min={1}
-                                    step={1}
-                                    value={formData.TrackersRequired}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key == '.' ||
-                                        event.key === '-'
-                                      ) {
-                                        event.preventDefault();
-                                      }
-                                    }}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        TrackersRequired: e.target.value,
-                                      }));
-                                    }}
-                                    onWheel={(e) => e.currentTarget.blur()}
-                                  />
-                                </div>
 
-                                {/* Total Cost $ */}
-                                <div className="d-flex align-items-center input=group ">
-                                  <div>
-                                    Total Cost $ ={' '}
-                                    {formData?.trackerCost
-                                      ? parseFloat(
-                                          formData?.trackerCost
-                                        ).toFixed(2)
-                                      : '0.00'}
+                              {/* Additional Notes */}
+                              <div className="row">
+                                <h5 className="mb-2 mt-4">
+                                  Additional Notes
+                                  <span className="text-danger">*</span>
+                                </h5>
+                                <div className="col-md-12">
+                                  <div className="notes_descp">
+                                    <textarea
+                                      className="form-control description"
+                                      name="additionalNotes"
+                                      value={formData?.additionalNotes}
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          additionalNotes: e.target.value,
+                                        }));
+                                      }}
+                                      onBlur={(e) => {
+                                        handleBlur(e);
+                                      }}
+                                    ></textarea>
+                                    {errors.additionalNotes &&
+                                      touched.additionalNotes && (
+                                        <p className="text-danger">
+                                          {errors.additionalNotes}
+                                        </p>
+                                      )}
                                   </div>
                                 </div>
                               </div>
-                              {trackerDetailsError && (
-                                <p className="text-danger">
-                                  {trackerDetailsError}
-                                </p>
-                              )}
-                            </div>
 
-                            {/* Additional Notes */}
-                            <div className="row">
-                              <h5 className="mb-2 mt-4">
-                                Additional Notes
-                                <span className="text-danger">*</span>
-                              </h5>
-                              <div className="col-md-12">
-                                <div className="notes_descp">
-                                  <textarea
-                                    className="form-control description"
-                                    name="additionalNotes"
-                                    value={formData?.additionalNotes}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        additionalNotes: e.target.value,
-                                      }));
-                                    }}
-                                    onBlur={(e) => {
-                                      handleBlur(e);
-                                    }}
-                                  ></textarea>
-                                  {errors.additionalNotes &&
-                                    touched.additionalNotes && (
+                              {/* Further Negotiation Possible */}
+                              <div className="row">
+                                <h5 className="mb-2 mt-4">
+                                  {' '}
+                                  Further Negotiation Possible
+                                  <span className="text-danger">*</span>
+                                </h5>
+                                <div className="col-12">
+                                  <div className="col-md-3 mt-3">
+                                    <label>
+                                      <input
+                                        type="radio"
+                                        value="Yes"
+                                        checked={
+                                          formData.furtherNegotiationPossible ===
+                                          'Yes'
+                                        }
+                                        onChange={
+                                          handleFurtherNegotiationChange
+                                        }
+                                        className="mx-1"
+                                        name="furtherNegotiationPossible"
+                                      />
+                                      Yes
+                                    </label>
+                                    <label className="ms-10">
+                                      <input
+                                        type="radio"
+                                        value="No"
+                                        name="furtherNegotiationPossible"
+                                        checked={
+                                          formData.furtherNegotiationPossible ===
+                                          'No'
+                                        }
+                                        onChange={
+                                          handleFurtherNegotiationChange
+                                        }
+                                        className="mx-1"
+                                      />
+                                      No
+                                    </label>
+                                  </div>
+                                  {errors.furtherNegotiationPossible &&
+                                    touched.furtherNegotiationPossible && (
                                       <p className="text-danger">
-                                        {errors.additionalNotes}
+                                        {errors.furtherNegotiationPossible}
                                       </p>
                                     )}
                                 </div>
                               </div>
-                            </div>
 
-                            {/* Further Negotiation Possible */}
-                            <div className="row">
-                              <h5 className="mb-2 mt-4">
-                                {' '}
-                                Further Negotiation Possible
-                                <span className="text-danger">*</span>
-                              </h5>
-                              <div className="col-12">
-                                <div className="col-md-3 mt-3">
-                                  <label>
-                                    <input
-                                      type="radio"
-                                      value="Yes"
-                                      checked={
-                                        formData.furtherNegotiationPossible ===
-                                        'Yes'
-                                      }
-                                      onChange={handleFurtherNegotiationChange}
-                                      className="mx-1"
-                                      name="furtherNegotiationPossible"
-                                    />
-                                    Yes
-                                  </label>
-                                  <label className="ms-10">
-                                    <input
-                                      type="radio"
-                                      value="No"
-                                      name="furtherNegotiationPossible"
-                                      checked={
-                                        formData.furtherNegotiationPossible ===
-                                        'No'
-                                      }
-                                      onChange={handleFurtherNegotiationChange}
-                                      className="mx-1"
-                                    />
-                                    No
-                                  </label>
+                              {/* Submit Quote */}
+                              <div className="row mt-8 mb-15 submit_quote_btn">
+                                <div className="col-12 col-12 p-0">
+                                  <button
+                                    className="btn btn-submit"
+                                    disabled={loading}
+                                    type="submit"
+                                  >
+                                    {!loading ? (
+                                      'Submit Quote'
+                                    ) : (
+                                      <>
+                                        <span
+                                          className="spinner-border spinner-border-sm loader-btn"
+                                          role="status"
+                                          aria-hidden="true"
+                                        ></span>
+                                        <span className="sr-only">
+                                          Loading...
+                                        </span>
+                                      </>
+                                    )}
+                                  </button>
                                 </div>
-                                {errors.furtherNegotiationPossible &&
-                                  touched.furtherNegotiationPossible && (
-                                    <p className="text-danger">
-                                      {errors.furtherNegotiationPossible}
-                                    </p>
-                                  )}
                               </div>
-                            </div>
-
-                            {/* Submit Quote */}
-                            <div className="row mt-8 mb-15 submit_quote_btn">
-                              <div className="col-12 col-12 p-0">
-                                <button
-                                  className="btn btn-submit"
-                                  disabled={loading}
-                                  type="submit"
-                                >
-                                  {!loading ? (
-                                    'Submit Quote'
-                                  ) : (
-                                    <>
-                                      <span
-                                        className="spinner-border spinner-border-sm loader-btn"
-                                        role="status"
-                                        aria-hidden="true"
-                                      ></span>
-                                      <span className="sr-only">
-                                        Loading...
-                                      </span>
-                                    </>
-                                  )}
-                                </button>
-                              </div>
-                            </div>
-                          </form>
+                            </form>
                           </>
                         )}
                       </Formik>
@@ -1644,6 +1674,13 @@ useEffect(() => {
                     {showBankConfirmation && (
                       <BankConfirmationModal
                         onClose={() => setShoBankConfimation(false)}
+                      />
+                    )}
+                    {open && (
+                      <Filters
+                        onClose={() => setOpen(false)}
+                        content={rfqDetails?.detailRequirements}
+                        isParse
                       />
                     )}
                   </div>

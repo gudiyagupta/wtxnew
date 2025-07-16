@@ -247,8 +247,7 @@ const RFQDetails = (props: any) => {
         window.location.href = '/app/rfq';
       } else {
         if (!successRfq?.updateQuotation?.success) {
-        
-            toast.error(successRfq?.updateQuotation?.message);
+          toast.error(successRfq?.updateQuotation?.message);
         }
       }
       setisLoading(false);
@@ -264,16 +263,20 @@ const RFQDetails = (props: any) => {
   //     setShowKybPopup(true);
   //   }
   // }, [userData?.getUser?.data]);
-const PpdUserDetail=userData?.getUser?.data 
+  const PpdUserDetail = userData?.getUser?.data;
 
-useEffect(() => {
-  // Show popup if isAccountAdded is NOT true (false, null, undefined)
-  if (PpdUserDetail && PpdUserDetail?.isAccountAdded !== true && !hasShownPopup) {
-    setShoBankConfimation(true);
-    setHasShownPopup(true);
-  }
-}, [PpdUserDetail, hasShownPopup]);
-  const acceptRFQHandler = async () => { 
+  useEffect(() => {
+    // Show popup if isAccountAdded is NOT true (false, null, undefined)
+    if (
+      PpdUserDetail &&
+      PpdUserDetail?.isAccountAdded !== true &&
+      !hasShownPopup
+    ) {
+      setShoBankConfimation(true);
+      setHasShownPopup(true);
+    }
+  }, [PpdUserDetail, hasShownPopup]);
+  const acceptRFQHandler = async () => {
     // check for user Kyb is done or not
     if (+overAllPriceOpenRFQ <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
@@ -1834,7 +1837,9 @@ useEffect(() => {
                           }
                         </p>
                         <p className="tit-7 m-0 ">
-                          {formattedAddress(acceptedData?.viewOrderHistory?.data?.buyer?.address)}
+                          {formattedAddress(
+                            acceptedData?.viewOrderHistory?.data?.buyer?.address
+                          )}
                         </p>
                       </div>
                       <div className="w-100">
@@ -2321,112 +2326,104 @@ useEffect(() => {
                       </div>
                     </div>
                   </div>
-                  {
-                    data?.getRfqViewDetail?.data?.pickUpAddress &&
-                     data?.getRfqViewDetail?.data?.deliveryAddress && 
-                  
-                  <div className="col-md-4 col-xs-12">
-                    <h2 className="table-title1 mt-4">Delivery Details</h2>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Pickup Location</p>
+                  {data?.getRfqViewDetail?.data?.pickUpAddress &&
+                    data?.getRfqViewDetail?.data?.deliveryAddress && (
+                      <div className="col-md-4 col-xs-12">
+                        <h2 className="table-title1 mt-4">Delivery Details</h2>
+                        <div className="d-flex align-items-center info-item1 mb-3">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Pickup Location</p>
+                            </div>
+                            <div className="col-8">
+                              {data?.getRfqViewDetail?.data?.pickUpAddress ==
+                              null ? (
+                                <p className="titles-7">'N/A</p>
+                              ) : (
+                                <p className="titles-7">
+                                  {
+                                    data?.getRfqViewDetail?.data?.pickUpAddress
+                                      ?.addressLine1
+                                  }
+                                  ,{' '}
+                                  {data?.getRfqViewDetail?.data?.pickUpAddress
+                                    ?.addressLine2 || ''}
+                                  {data?.getRfqViewDetail?.data?.pickUpAddress
+                                    ?.addressLine2
+                                    ? ','
+                                    : ''}
+                                  {
+                                    data?.getRfqViewDetail?.data?.pickUpAddress
+                                      ?.country
+                                  }
+                                  ,{' '}
+                                  {
+                                    data?.getRfqViewDetail?.data?.pickUpAddress
+                                      ?.state
+                                  }
+                                  ,
+                                  {
+                                    data?.getRfqViewDetail?.data?.pickUpAddress
+                                      ?.city
+                                  }
+                                  ,{' '}
+                                  {
+                                    data?.getRfqViewDetail?.data?.pickUpAddress
+                                      ?.zipCode
+                                  }
+                                </p>
+                              )}
+                            </div>
+                          </div>
                         </div>
-                        <div className="col-8">
-                          {data?.getRfqViewDetail?.data?.pickUpAddress ==
-                          null ? (
-                            <p className="titles-7">
-                             'N/A
-                            </p>
-                          ) : (
-                            <p className="titles-7">
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.addressLine1
-                              }
-                              ,{' '}
-                              {data?.getRfqViewDetail?.data?.pickUpAddress
-                                ?.addressLine2 || ''}
-                              {data?.getRfqViewDetail?.data?.pickUpAddress
-                                ?.addressLine2
-                                ? ','
-                                : ''}
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.country
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.state
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.city
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.zipCode
-                              }
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Drop Location</p>
-                        </div>
-                           <div className="col-8">
-                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
-                          null ? (
-                            <p className="titles-7">
-                             N/A
-                            </p>
-                          ) : (
-                            <p className="titles-7">
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine1
-                              }
-                              ,
-                              {data?.getRfqViewDetail?.data
-                                ?.deliveryAddress?.[0]?.addressLine2 || ''}
-                              {data?.getRfqViewDetail?.data
-                                ?.deliveryAddress?.[0]?.addressLine2
-                                ? ','
-                                : ''}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.country
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.state
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.city
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.zipCode
-                              }
-                            </p>
-                          )}
+                        <div className="d-flex align-items-center info-item1 mb-3">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Drop Location</p>
+                            </div>
+                            <div className="col-8">
+                              {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                              null ? (
+                                <p className="titles-7">N/A</p>
+                              ) : (
+                                <p className="titles-7">
+                                  {
+                                    data?.getRfqViewDetail?.data
+                                      ?.deliveryAddress?.[0]?.addressLine1
+                                  }
+                                  ,
+                                  {data?.getRfqViewDetail?.data
+                                    ?.deliveryAddress?.[0]?.addressLine2 || ''}
+                                  {data?.getRfqViewDetail?.data
+                                    ?.deliveryAddress?.[0]?.addressLine2
+                                    ? ','
+                                    : ''}
+                                  {
+                                    data?.getRfqViewDetail?.data
+                                      ?.deliveryAddress?.[0]?.country
+                                  }
+                                  ,
+                                  {
+                                    data?.getRfqViewDetail?.data
+                                      ?.deliveryAddress?.[0]?.state
+                                  }
+                                  ,
+                                  {
+                                    data?.getRfqViewDetail?.data
+                                      ?.deliveryAddress?.[0]?.city
+                                  }
+                                  ,
+                                  {
+                                    data?.getRfqViewDetail?.data
+                                      ?.deliveryAddress?.[0]?.zipCode
+                                  }
+                                </p>
+                              )}
+                            </div>
+                          </div>
                         </div>
                       </div>
-                    </div>
-
-                  
-                  </div>
-}
+                    )}
                   <div className="col-md-4 col-xs-12">
                     <h2 className="table-title1 mt-4">Packaging details</h2>
 
