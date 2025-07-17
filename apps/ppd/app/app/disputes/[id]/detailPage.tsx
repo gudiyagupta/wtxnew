@@ -14,6 +14,13 @@ import {
   GET_TICKET_API,
 } from 'apps/ppd/graphql/mutation/disputes';
 
+interface Attachment {
+  id: string;
+  name: string;
+  type: string;
+  url: string;
+}
+
 const DetailPage = () => {
   // get ticket id from route
   const { id } = useParams();
@@ -49,16 +56,39 @@ const DetailPage = () => {
   };
 
   // adding current message to the previous messages
-  const handleReplySubmit = async (replyContent: string) => {
+  // const handleReplySubmit = async (replyContent: string) => {
+  //   try {
+  //     const { data } = await addCommentAction({
+  //       variables: {
+  //         ticketId: id,
+  //         comment: replyContent,
+  //       },
+  //     });
+
+  //     // handle response
+  //     if (data?.addComment?.success) {
+  //       toast.success(data?.addComment?.message);
+  //       setTicketDetails(data?.addComment?.data);
+  //       setShowReplyModal(false);
+  //       handleGetTicketDetail();
+  //     } else {
+  //       toast.error(data?.addComment?.message);
+  //     }
+  //   } catch (err: any) {
+  //     console.log(err?.message);
+  //   }
+  // };
+
+  const handleReplySubmit = async (replyContent: string, attachments: Attachment[]) => {
     try {
       const { data } = await addCommentAction({
         variables: {
           ticketId: id,
           comment: replyContent,
+          attachments, // Pass the attachments to your mutation (adjust key if different)
         },
       });
 
-      // handle response
       if (data?.addComment?.success) {
         toast.success(data?.addComment?.message);
         setTicketDetails(data?.addComment?.data);
@@ -71,6 +101,7 @@ const DetailPage = () => {
       console.log(err?.message);
     }
   };
+
 
   // check for ticket id
   useEffect(() => {
@@ -118,9 +149,11 @@ const DetailPage = () => {
             ))}
           {/* reply on ticket is not solved yet */}
           {ticketDetails?.status !== 'solved' && (
-            <button className="btn btn-dark mt-2" onClick={openReplyModal}>
-              Reply
-            </button>
+            <div className="d-flex justify-content-center mt-2">
+              <button className="btn btn-dark" onClick={openReplyModal}>
+                Reply
+              </button>
+            </div>
           )}
         </div>
         {/* reply modal */}
@@ -128,7 +161,10 @@ const DetailPage = () => {
           <ReplyModal
             isLoading={addCommentLoading}
             onClose={() => setShowReplyModal(false)}
-            onSubmit={(replyContent: string) => handleReplySubmit(replyContent)}
+            // onSubmit={(replyContent: string) => handleReplySubmit(replyContent)}
+            onSubmit={(replyContent: string, attachments: Attachment[]) =>
+              handleReplySubmit(replyContent, attachments)
+            }
           />
         )}
       </Spinner>

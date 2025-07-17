@@ -1,6 +1,6 @@
 'use client';
-import { formatDate } from 'apps/ppd/utils';
-import { parseHtmlString } from 'apps/ppd/utils/functions';
+// custom
+import { formatDate, parseHtmlString } from 'apps/ppd/utils';
 // css
 import './disputeCard.css';
 
@@ -26,15 +26,15 @@ const RenderMedia = (item: Attachment) => {
           <img
             alt={item.file_name}
             src={item.content_url}
-            className="training-attachment"
+            className="training-attachment-2"
           />
         </a>
       ) : item?.content_type?.startsWith('video') ? (
-        <video height={100} controls className="training-attachment">
+        <video height={100} controls className="training-attachment-2">
           <source src={item.content_url} />
         </video>
       ) : item?.content_type?.startsWith('audio') ? (
-        <audio controls className="training-attachment">
+        <audio controls className="training-attachment-2">
           <source src={item.content_url} />
         </audio>
       ) : item.file_name.endsWith('.doc') ||
@@ -43,18 +43,18 @@ const RenderMedia = (item: Attachment) => {
           <img
             alt="Document"
             src="https://cdn-icons-png.flaticon.com/512/3997/3997559.png"
-            className="training-attachment"
+            className="training-attachment-2"
           />
-          <p>{item.file_name}</p>
+          {/* <p>{item.file_name}</p> */}
         </a>
       ) : item.file_name.endsWith('.pdf') ? (
         <a href={item.content_url} target="_blank" rel="noopener noreferrer">
           <img
             alt="PDF Document"
             src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
-            className="training-attachment"
+            className="training-attachment-2"
           />
-          <p>{item.file_name}</p>
+          {/* <p>{item.file_name}</p> */}
         </a>
       ) : (
         <a href={item.content_url} target="_blank" rel="noopener noreferrer">
@@ -82,30 +82,40 @@ const DisputeMessageCard: React.FC<MessageCardProps> = ({
       ? window?.localStorage?.getItem('email')
       : null;
   return (
-    <div className={`message-block ${from === 'api' ? 'admin' : 'user'}`}>
-      <div className="message-header">
-        <div className="d-flex gap-2">
-          <strong>{from === 'api' ? 'To:' : 'From:'}</strong>
-          <p>Support Team</p>
-        </div>
-        {from === 'api' && (
+    <div
+      className="d-flex"
+      style={{ justifyContent: from === 'api' ? 'flex-end' : 'flex-start' }}
+    >
+      <div className={`message-block ${from === 'api' ? 'user' : 'admin'}`}>
+        {/* Header */}
+        <div className="message-header">
           <div className="d-flex gap-2">
-            <strong>From: </strong>
-            <p>{userEmail}</p>
+            <strong>{from === 'api' ? 'To:' : 'From:'}</strong>
+            <p>Support Team</p>
+          </div>
+          {from === 'api' && (
+            <div className="d-flex gap-2">
+              <strong>From: </strong>
+              <p>{userEmail}</p>
+            </div>
+          )}
+          <div className="d-flex gap-2">
+            <p>{formatDate(creationTime)}</p>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div>{parseHtmlString(content)}</div>
+
+        {/* Attachments */}
+        {attachments.length > 0 && (
+          <div className="attachments">
+            {attachments.map((attachment, index) => (
+              <div key={index}>{RenderMedia(attachment)}</div>
+            ))}
           </div>
         )}
-        <div className="d-flex gap-2">
-          <p>{formatDate(creationTime)}</p>
-        </div>
       </div>
-      <div>{parseHtmlString(content)}</div>
-      {attachments.length > 0 && (
-        <div className="attachments">
-          {attachments.map((attachment, index) => (
-            <div key={index}>{RenderMedia(attachment)}</div>
-          ))}
-        </div>
-      )}
     </div>
   );
 };
