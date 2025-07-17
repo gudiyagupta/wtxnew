@@ -14,9 +14,6 @@ import {
 } from '../../../graphql/queries';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
-import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
-
-import { handleRequestKyc } from 'apps/buyer/utils/functions';
 import Cookies from 'js-cookie';
 interface CountryState {
   name: string;
@@ -37,7 +34,6 @@ export default function RegisterControl() {
   ];
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [onboardingUser] = useMutation(ONBOARDING_USER);
-  const [RequestKYC] = useMutation(REQUEST_KYC);
   const [loading, setLoading] = useState(false);
   const [buyerId, setBuyerId] = useState<any>('');
   const [fcmCalled, setFCMCalled] = useState(false);
@@ -249,7 +245,7 @@ export default function RegisterControl() {
                   state: item.long_name,
                 },
               }));
-              // formik.setFieldValue('state', item.long_name);
+
               break;
             }
             case 'locality': {
@@ -260,7 +256,7 @@ export default function RegisterControl() {
                   city: item.long_name,
                 },
               }));
-              // formik.setFieldValue('city', item.long_name);
+
               break;
             }
             case 'postal_code': {
@@ -271,7 +267,7 @@ export default function RegisterControl() {
                   zipCode: item.long_name,
                 },
               }));
-              // formik.setFieldValue('zipCode', item.long_name);
+
               break;
             }
             default:
@@ -285,7 +281,6 @@ export default function RegisterControl() {
         getCities(state, country);
       });
     }, 1000);
-    // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
 
   const [initialValues, setInitialValues] = useState({
@@ -305,7 +300,7 @@ export default function RegisterControl() {
       zipCode: '',
     },
   });
-
+  console.log('initailvalues', initialValues);
   useEffect(() => {
     if (buyerData?.getBuyer?.data?.businessName) {
       setInitialValues({
@@ -380,7 +375,6 @@ export default function RegisterControl() {
         toast.success(data?.buyerOnboarding?.message);
         Cookies.set('onboardedStatus', 'true');
         window.localStorage.setItem('onboardedStatus', 'true');
-        // handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
       }
     } catch (err: any) {
@@ -415,7 +409,6 @@ export default function RegisterControl() {
                 validationSchema={validationSchema}
                 onSubmit={(values) => {
                   submitForm(values);
-                  // toast.success("Profile Created Successfully!")
                 }}
               >
                 {({
@@ -425,10 +418,9 @@ export default function RegisterControl() {
                   handleChange,
                   handleBlur,
                   handleSubmit,
-                  isSubmitting,
+
                   setFieldValue,
-                  isValid,
-                  dirty,
+
                   /* and other goodies */
                 }) => (
                   <form onSubmit={handleSubmit}>
@@ -442,8 +434,13 @@ export default function RegisterControl() {
                         id="name"
                         className="form-control custom-input"
                         name="name"
-                        onChange={handleChange}
-                        // onBlur={handleBlur}
+                        onChange={(e) => {
+                          handleChange(e);
+                          setInitialValues((prevValues) => ({
+                            ...prevValues,
+                            name: e.target.value,
+                          }));
+                        }}
                         value={values.name}
                       />
                       {errors.name && touched.name && errors.name && (
@@ -457,16 +454,19 @@ export default function RegisterControl() {
                           Business Description
                         </span>
                         <span> (Optional)</span>
-                        {/* <span className="form-label-required">*</span> */}
                       </label>
                       <input
                         type="text"
                         id="description"
                         className="form-control custom-input"
-                        // placeholder="email@example.com"
                         name="description"
-                        onChange={handleChange}
-                        // onBlur={handleBlur}
+                        onChange={(e) => {
+                          handleChange(e);
+                          setInitialValues((prevValues) => ({
+                            ...prevValues,
+                            description: e.target.value,
+                          }));
+                        }}
                         value={values.description}
                       />
                       {errors.description &&
@@ -476,7 +476,6 @@ export default function RegisterControl() {
                         )}
                     </div>
 
-                    {/* Phone number */}
                     {buyerData?.isSocialSignedUp && (
                       <div className="mb-4 col-lg-12 d-flex custom-pinput">
                         <div className="w-100">
@@ -555,7 +554,6 @@ export default function RegisterControl() {
                             }));
                           }}
                           value={values?.address?.addressLine2}
-                          // onChange={handleChange}
                         />
                       </div>
                       <div className="mb-3 custom-select-dropdown">
@@ -648,7 +646,6 @@ export default function RegisterControl() {
                               },
                             }));
                           }}
-                          // onChange={handleChange}
                         >
                           <option value="">Select</option>
                           {cities?.map((item: any, index: number) => (
@@ -701,7 +698,6 @@ export default function RegisterControl() {
                         className="form-control"
                         name="business_type"
                         onChange={handleChange}
-                        // onBlur={handleBlur}
                         value={values.business_type}
                       >
                         <option value="">Select</option>
@@ -732,7 +728,6 @@ export default function RegisterControl() {
                           placeholder="Enter business type"
                           name="other_reason"
                           onChange={handleChange}
-                          // onBlur={handleBlur}
                           value={values.other_reason}
                         />
                         {errors.other_reason &&
@@ -750,7 +745,6 @@ export default function RegisterControl() {
                         <span className="form-label-custom">
                           Categories of Interest
                         </span>
-                        {/* <span className="form-label-required">*</span> */}
                       </label>
                       <div className="d-flex flex-wrap justify-content-start">
                         {categories?.map((category: any, index: any) => {

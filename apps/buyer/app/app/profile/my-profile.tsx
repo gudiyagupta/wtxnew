@@ -352,13 +352,7 @@ const BuyerProfile = () => {
                     {payXButtonText}
                   </button>
 
-                  {/* <button
-                    type="submit"
-                    onClick={() => setBankListOpen(true)}
-                    className="btn-filled"
-                  >
-                    Manage Account
-                  </button>
+                 
                   {/* buyer can't edit profile till onboarding isn't done */}
                   {buyerData?.onboardedStatus && (
                     <button
@@ -507,14 +501,7 @@ const BuyerProfile = () => {
                                   ? updatedEmail
                                   : buyerData?.email || 'N/A'}
                               </p>
-                              {/* <button
-                                type="submit"
-                                disabled
-                                onClick={() => setOpen(true)}
-                                className="btn-contained h-30 d-none d-sm-block cursor-not" 
-                              >
-                                Change Email
-                              </button> */}
+                            
                             </div>
                           </div>
                         </div>
@@ -530,58 +517,56 @@ const BuyerProfile = () => {
                             </div>
                           </div>
                         </div>
-                        {/* <button
-                          type="submit"
-                          disabled
-                          onClick={() => setOpen(true)}
-                          className="btn-absol d-block d-sm-none btn-mob-absol btn-save top-10 ms-n5 cursor-not "
-                        >
-                          Change Email
-                        </button> */}
+                       
                       </div>
                     </div>
                   </div>
                 </div>
-                <div className="container max-width-none mt-5">
-                  <div className="row">
-                    <div className="col-lg-8">
-                      <div className="w-100">
-                        <h2 className="table-title1 mt-n-15 p-0">
-                          {GetVerificationStatus(buyerData?.businessType)}{' '}
-                          Status
-                        </h2>
+                   {/* buyer can't see Kyc Status till onboarding isn't done */}
+                {buyerData?.onboardedStatus && (
+                  <div className="container max-width-none mt-5">
+                    <div className="row">
+                      <div className="col-lg-8">
+                        <div className="w-100">
+                          <h2 className="table-title1 mt-n-15 p-0">
+                            {GetVerificationStatus(buyerData?.businessType)}{' '}
+                            Status
+                          </h2>
 
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-4">
-                              <p className="tit-8 mt-2">
-                                {GetVerificationStatus(buyerData?.businessType)}{' '}
-                                Status
-                              </p>
-                            </div>
-                            <div className="col-4">
-                              <p className="tit-7 mt-2">
-                                {KycStatus(buyerData?.kyc?.status)}
-                              </p>
-                            </div>
-                            {getKycStatus(buyerData?.kyc) && (
+                          <div className="d-flex align-items-center info-item1">
+                            <div className="row w-100">
                               <div className="col-4">
-                                <button
-                                  className="btn-filled width-100px"
-                                  onClick={() => {
-                                    handleRequestKyc(RequestKYC);
-                                  }}
-                                >
-                                  Verify Profile
-                                </button>
+                                <p className="tit-8 mt-2">
+                                  {GetVerificationStatus(
+                                    buyerData?.businessType
+                                  )}{' '}
+                                  Status
+                                </p>
                               </div>
-                            )}
+                              <div className="col-4">
+                                <p className="tit-7 mt-2">
+                                  {KycStatus(buyerData?.kyc?.status)}
+                                </p>
+                              </div>
+                              {getKycStatus(buyerData?.kyc) && (
+                                <div className="col-4">
+                                  <button
+                                    className="btn-filled width-100px"
+                                    onClick={() => {
+                                      handleRequestKyc(RequestKYC);
+                                    }}
+                                  >
+                                    Verify Profile
+                                  </button>
+                                </div>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                )}
                 {buyerData?.onboardedStatus && (
                   <>
                     <h2 className="table-title1 mt-n-15 p-0 ms-0 mt-5">
