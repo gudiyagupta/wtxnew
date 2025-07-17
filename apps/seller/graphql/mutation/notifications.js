@@ -12,15 +12,15 @@ export const MARK_AS_READ_NOTIFICATION = gql`
 
 // push notifications
 export const CREATE_PUSH_NOTIFICATION = gql`
-mutation CreateUserDevice($input: CreateUserDeviceInput!) {
-  createUserDevice(input: $input) {
-    success
-    message
-    data {
-      type
-      token
-      userId
+  mutation CreateUserDevice($input: CreateUserDeviceInput!) {
+    createUserDevice(input: $input) {
+      success
+      message
+      data {
+        type
+        token
+        userId
+      }
     }
   }
-}
-`
+`;

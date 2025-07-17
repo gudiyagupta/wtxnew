@@ -75,7 +75,7 @@ export default function RegisterControl() {
           expires: 1,
           secure: true,
         });
-           Cookies.set('onboardedStatus',   data?.socialLogin?.onboardedStatus);
+        Cookies.set('onboardedStatus', data?.socialLogin?.onboardedStatus);
         localStorage.setItem('idToken', data?.socialLogin?.idToken);
         localStorage.setItem('refreshToken', data?.socialLogin?.refreshToken);
         if (data?.socialLogin?.onboardedStatus === true) {
@@ -100,14 +100,14 @@ export default function RegisterControl() {
   //   }
   // }, []);
   useEffect(() => {
-  const token = Cookies.get('accessToken');
-  const onboarded = Cookies.get('onboardedStatus') === 'true';
+    const token = Cookies.get('accessToken');
+    const onboarded = Cookies.get('onboardedStatus') === 'true';
 
-  if (token && onboarded) {
-    router.replace('/app/dashboard');
-  }
-  // else: stay on /login
-}, []);
+    if (token && onboarded) {
+      router.replace('/app/dashboard');
+    }
+    // else: stay on /login
+  }, []);
 
   const backToSignup = () => {
     setShowVerification(false);
@@ -121,11 +121,11 @@ export default function RegisterControl() {
         },
       },
     });
-    
+
     // track mixpanel event
     trackMixpanelEvent(TRACK_RESEND_OTP, {
       email: values.email,
-      success: data?.resendOtp?.success
+      success: data?.resendOtp?.success,
     });
 
     if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
@@ -170,7 +170,7 @@ export default function RegisterControl() {
           'onboardedStatus',
           data?.sellerSignin?.onboardedStatus
         );
-           Cookies.set('onboardedStatus',   data?.sellerSignin?.onboardedStatus);
+        Cookies.set('onboardedStatus', data?.sellerSignin?.onboardedStatus);
         localStorage.setItem('accessToken', data?.sellerSignin?.accessToken);
         Cookies.set('accessToken', data?.sellerSignin?.accessToken, {
           expires: 1,

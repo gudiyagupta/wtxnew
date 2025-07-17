@@ -13,7 +13,12 @@ import Filters from '../../../components/modal/buyer-order-filter';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
-import { BUYER_ORDER_HISTORY_PRIMARY_ORDER_ADD_REVIEW, BUYER_ORDER_HISTORY_SEARCH_PRIMARY_ORDER_LIST, BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_DETAIL, BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_LIST } from 'apps/buyer/constants/mix_panel_constant';
+import {
+  BUYER_ORDER_HISTORY_PRIMARY_ORDER_ADD_REVIEW,
+  BUYER_ORDER_HISTORY_SEARCH_PRIMARY_ORDER_LIST,
+  BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_DETAIL,
+  BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_LIST,
+} from 'apps/buyer/constants/mix_panel_constant';
 
 const OrderList = () => {
   const router = useRouter();
@@ -94,9 +99,9 @@ const OrderList = () => {
       return () => clearTimeout(timer);
     }
   }, [OrderSearch, orderFIlter, getData]);
-  useEffect(()=>{
-  trackMixpanelEvent(BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_LIST)
-  },[])
+  useEffect(() => {
+    trackMixpanelEvent(BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_LIST);
+  }, []);
 
   const getOrderStatus = (value: any) => {
     switch (value) {
@@ -157,9 +162,12 @@ const OrderList = () => {
                   SearchValue={OrderSearch}
                   onChange={(e: any) => {
                     SetOrderSearch(e.target.value);
-                    trackMixpanelEvent(BUYER_ORDER_HISTORY_SEARCH_PRIMARY_ORDER_LIST,{
-                      searchKeyword:e.target.value
-                    })
+                    trackMixpanelEvent(
+                      BUYER_ORDER_HISTORY_SEARCH_PRIMARY_ORDER_LIST,
+                      {
+                        searchKeyword: e.target.value,
+                      }
+                    );
                   }}
                 />
               </div>
@@ -229,7 +237,7 @@ const OrderList = () => {
                               {(product?.item?.name || product?.productName) ??
                                 'N/A'}
                             </td>
-                            {/* Transported By */} 
+                            {/* Transported By */}
                             <td>
                               {product?.logisticsBy === 'ThirdParty'
                                 ? 'Third Party'
@@ -250,10 +258,13 @@ const OrderList = () => {
                               className="link_button view-link cursor-pointer"
                               onClick={() => {
                                 window.location.href = `/app/orders/${product?.id}?PoType=${product?.poType}`;
-                                 trackMixpanelEvent(BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_DETAIL,{
-                      orderId:product?.id,
-                      orderType:product?.poType
-                    })
+                                trackMixpanelEvent(
+                                  BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_DETAIL,
+                                  {
+                                    orderId: product?.id,
+                                    orderType: product?.poType,
+                                  }
+                                );
                                 // GTI
                                 // routerr.push(`/app/orders/${product?.id}`);
                               }}

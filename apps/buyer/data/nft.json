@@ -1,38 +1,36 @@
 {
-    "data": [
-      {
-        "label": "Active",
-        "search_value":"active",
-        "value": true
+  "data": [
+    {
+      "label": "Active",
+      "search_value": "active",
+      "value": true
     },
     {
-        "label": "Inactive",
-        "search_value":"inactive",
-        "value": false
+      "label": "Inactive",
+      "search_value": "inactive",
+      "value": false
     },
-      {
-        "options": [
-          "Order Status"
-        ]
-      },
-      {
-        "tableColumn": [
-          { 
-            "name": "Order number",
-            "key": "orderNumber",
-            "status": true
-          },
-          { 
-            "name": "Seller Name",
-            "key": "name",
-            "status": true
-          },
-          { 
-            "name": "Actions",
-            "key": "",
-            "status": false
-          }
-        ]
-      }
-    ]
-  }
+    {
+      "options": ["Order Status"]
+    },
+    {
+      "tableColumn": [
+        {
+          "name": "Order number",
+          "key": "orderNumber",
+          "status": true
+        },
+        {
+          "name": "Seller Name",
+          "key": "name",
+          "status": true
+        },
+        {
+          "name": "Actions",
+          "key": "",
+          "status": false
+        }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import CloseIcon from '../../assets/Close.png';
 import { formattedAddress } from 'apps/seller/utils';
 
 const ConfirmTracker = (props: any) => {
-  const {onClose,productInfo, rfqDetails, handleConfirmPay} = props;
+  const { onClose, productInfo, rfqDetails, handleConfirmPay } = props;
 
   return (
     <div>

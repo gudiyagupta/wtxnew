@@ -3,17 +3,17 @@ import { Metadata } from 'next';
 import DashboardControl from './[id]/index';
 
 export const metadata: Metadata = {
-    title: `Vehicle Details - ${PAGE_TITLE}`,
-    description: '',
+  title: `Vehicle Details - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const Dashboard = () => {
-    return (
-        <>
-            {/* <AdminPageHeader /> */}
-            <DashboardControl />
-        </>
-    )
-}
+  return (
+    <>
+      {/* <AdminPageHeader /> */}
+      <DashboardControl />
+    </>
+  );
+};
 
-export default Dashboard
+export default Dashboard;

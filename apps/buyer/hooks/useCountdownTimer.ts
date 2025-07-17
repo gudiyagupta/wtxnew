@@ -1,7 +1,13 @@
 import { useState, useEffect } from 'react';
 
-export const useCountdownTimer = (endTime: string, startTime: string, type: string) => {
-  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(endTime, startTime));
+export const useCountdownTimer = (
+  endTime: string,
+  startTime: string,
+  type: string
+) => {
+  const [timeLeft, setTimeLeft] = useState(
+    calculateTimeLeft(endTime, startTime)
+  );
 
   useEffect(() => {
     if (type === 'AUCTION') {
@@ -20,7 +26,7 @@ export const useCountdownTimer = (endTime: string, startTime: string, type: stri
         }
       }, 1000);
 
-      return () => clearInterval(interval); 
+      return () => clearInterval(interval);
     }
   }, [endTime, startTime, type]);
 
@@ -28,9 +34,9 @@ export const useCountdownTimer = (endTime: string, startTime: string, type: stri
 };
 
 const calculateTimeLeft = (endTime: string, startTime: string) => {
-  const now = new Date()
+  const now = new Date();
   const start = new Date(startTime);
-  const end = new Date(endTime); 
+  const end = new Date(endTime);
 
   const difference = end.getTime() - now.getTime();
 

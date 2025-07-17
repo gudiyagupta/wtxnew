@@ -1,43 +1,41 @@
 {
-    "data": [
-      {
-        "label": "Active",
-        "search_value":"active",
-        "value": true
+  "data": [
+    {
+      "label": "Active",
+      "search_value": "active",
+      "value": true
     },
     {
-        "label": "Inactive",
-        "search_value":"inactive",
-        "value": false
+      "label": "Inactive",
+      "search_value": "inactive",
+      "value": false
     },
-      {
-        "options": [
-          "Disputed Status"
-        ]
-      },
-      {
-        "tableColumn": [
-          { 
-            "name": "Order number",
-            "key": "orderNumber",
-            "status": true
-          },
-          { 
-            "name": "Name",
-            "key": "name",
-            "status": true
-          },
-          { 
-            "name": "Return Status",
-            "key": "returnStatus",
-            "status": false
-          },
-          { 
-            "name": "Actions",
-            "key": "",
-            "status": false
-          }
-        ]
-      }
-    ]
-  }
+    {
+      "options": ["Disputed Status"]
+    },
+    {
+      "tableColumn": [
+        {
+          "name": "Order number",
+          "key": "orderNumber",
+          "status": true
+        },
+        {
+          "name": "Name",
+          "key": "name",
+          "status": true
+        },
+        {
+          "name": "Return Status",
+          "key": "returnStatus",
+          "status": false
+        },
+        {
+          "name": "Actions",
+          "key": "",
+          "status": false
+        }
+      ]
+    }
+  ]
+}

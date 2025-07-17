@@ -64,7 +64,7 @@ const Filters = (props: any) => {
                             value="Debit/Credit Card"
                             checked={paymentMethod === 'Debit/Credit Card'}
                             onChange={() =>
-                              setPaymentMethod('Debit/Credit Card') 
+                              setPaymentMethod('Debit/Credit Card')
                             }
                           />
                           <label
@@ -189,7 +189,7 @@ const Filters = (props: any) => {
                           checked={paymentMode === 'Custom'}
                           id="inlineRadio1"
                           value="Custom"
-                          name='payment_mode'
+                          name="payment_mode"
                           onChange={() => setPaymentMode('Custom')}
                         />
                         <label
@@ -204,33 +204,40 @@ const Filters = (props: any) => {
                     <div className="container">
                       <div className="row" style={{ padding: '0 !important' }}>
                         <div className="col-md-6 col-lg-6 p-0 add-vehicle">
-                          <label  className="w-100">
-                          <DatePicker
-                            showIcon
-                            placeholderText='Min'
-                            maxDate={moment().toDate()}
-                            onChange={(e)=> console.log(e)}
-                            name="pickup_date"
-                            icon={
-                              <img src={datePickerImage.src} alt="datePciker" className='cursor-pointer'/>
-                            }
-                          />
+                          <label className="w-100">
+                            <DatePicker
+                              showIcon
+                              placeholderText="Min"
+                              maxDate={moment().toDate()}
+                              onChange={(e) => console.log(e)}
+                              name="pickup_date"
+                              icon={
+                                <img
+                                  src={datePickerImage.src}
+                                  alt="datePciker"
+                                  className="cursor-pointer"
+                                />
+                              }
+                            />
                           </label>
                         </div>
                         <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
-                         <label  className="w-100">
-                         <DatePicker
-                            showIcon
-                            onChange={(e)=> console.log(e)}
-                            placeholderText='Max'
-                            maxDate={moment().toDate()}
-                            name="pickup_date"
-                            icon={
-                              <img src={datePickerImage.src} alt="datePciker" className='cursor-pointer'/>
-                            }
-                          />
-                         </label>
-                          
+                          <label className="w-100">
+                            <DatePicker
+                              showIcon
+                              onChange={(e) => console.log(e)}
+                              placeholderText="Max"
+                              maxDate={moment().toDate()}
+                              name="pickup_date"
+                              icon={
+                                <img
+                                  src={datePickerImage.src}
+                                  alt="datePciker"
+                                  className="cursor-pointer"
+                                />
+                              }
+                            />
+                          </label>
                         </div>
                       </div>
                     </div>

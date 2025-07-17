@@ -569,7 +569,7 @@ const ProductDetailLayout = () => {
               </div> */}
               <div className="ms-1 mt-5 px-4">
                 <h5>{product?.farmName}</h5>
-                <div className="d-flex mt-5">               
+                <div className="d-flex mt-5">
                   <table className="table table-bordered product-details-table border-gray-400">
                     <tbody>
                       {productDetailsRow(

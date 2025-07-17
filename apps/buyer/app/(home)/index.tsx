@@ -30,24 +30,23 @@ import ChatbotButton from 'apps/buyer/components/chatbot-button/ChatbotButton';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetAiHistory } from 'apps/buyer/utils/functions';
 import AiSearchBar from 'apps/buyer/components/ai-searchbar/searcbBar';
-import "./ai-page.css"
+import './ai-page.css';
 
 export default function Home() {
   const pathname = usePathname();
-  const dispatch=useDispatch()
+  const dispatch = useDispatch();
   const [buyerId, setBuyerId] = useState('');
-    const AiData = useSelector((state: any) => state?.AiQueryData);
-    const getLoggedUser = () => {
-      return window.localStorage.getItem('accessToken') || '';
-    };
-    const token=getLoggedUser()
-    console.log("AiData",AiData)
-    console.log("getBuyerID",getLoggedUser())
-    useEffect(() => {
-      if (getLoggedUser() && AiData?.length === 0) {
-        GetAiHistory(dispatch);
-      }
-    }, []);
+  const AiData = useSelector((state: any) => state?.AiQueryData);
+  const getLoggedUser = () => {
+    return window.localStorage.getItem('accessToken') || '';
+  };
+  const token = getLoggedUser();
+
+  useEffect(() => {
+    if (getLoggedUser() && AiData?.length === 0) {
+      GetAiHistory(dispatch);
+    }
+  }, []);
 
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
@@ -57,7 +56,7 @@ export default function Home() {
     variables: {
       getBuyerId: buyerId,
     },
-    skip: !buyerId
+    skip: !buyerId,
   });
   const buyerData = profileData?.getBuyer?.data;
   useEffect(() => {
@@ -150,8 +149,10 @@ export default function Home() {
           </div>
         </div> */}
 
-      <div className="gradient-background d-flex flex-column align-items-center justify-content-center"
-      id="search-section">
+      <div
+        className="gradient-background d-flex flex-column align-items-center justify-content-center"
+        id="search-section"
+      >
         {/* Pill Badge */}
         <div className="container d-flex flex-column align-items-center justify-content-center">
           <div className="pill-badge mb-6">
@@ -178,11 +179,11 @@ export default function Home() {
 
           {/* Search Bar */}
           <div className="w-100 mb-5" style={{ maxWidth: '800px' }}>
-              <div className="search-container-wrapper">
-                        <div className="search-container-main bg-white position-relative mx-auto">
-                          <AiSearchBar />
-                        </div>
-                      </div>
+            <div className="search-container-wrapper">
+              <div className="search-container-main bg-white position-relative mx-auto">
+                <AiSearchBar />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -457,34 +458,32 @@ export default function Home() {
           </div>
         </div>
       </div>
-      {
-        !token &&
-      
-      <div className="position-relative">
-        <div className="">
-          <div className="position-relative">
-            <img src={homePageFrame.src} alt="" className="w-100" />
-          </div>
-          <div className="position-absolute top-50 start-50 translate-middle d-flex text-center flex-column gap-md-6 w-75 w-md-auto">
-            <h1 className="text-white fw-bold responsive-heading">
-              Ready to get started
-            </h1>
-            <p className="text-white responsive-para px-2 px-md-0">
-              Explore from millions of products from trusted suppliers by
-              signing up today
-            </p>
-            <div>
-              <a
-                href="/register"
-                className="btn btn-light py-1 py-md-3 px-5 px-md-14 text-dark"
-              >
-                Sign Up
-              </a>
+      {!token && (
+        <div className="position-relative">
+          <div className="">
+            <div className="position-relative">
+              <img src={homePageFrame.src} alt="" className="w-100" />
+            </div>
+            <div className="position-absolute top-50 start-50 translate-middle d-flex text-center flex-column gap-md-6 w-75 w-md-auto">
+              <h1 className="text-white fw-bold responsive-heading">
+                Ready to get started
+              </h1>
+              <p className="text-white responsive-para px-2 px-md-0">
+                Explore from millions of products from trusted suppliers by
+                signing up today
+              </p>
+              <div>
+                <a
+                  href="/register"
+                  className="btn btn-light py-1 py-md-3 px-5 px-md-14 text-dark"
+                >
+                  Sign Up
+                </a>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-}
+      )}
       {/* Chatbot Button */}
       <ChatbotButton targetId="search-section" />
     </>

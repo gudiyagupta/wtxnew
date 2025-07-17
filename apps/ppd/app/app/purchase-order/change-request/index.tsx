@@ -98,7 +98,6 @@ const ChangeRequestControl = (props: any) => {
         enableReinitialize
         validationSchema={changeRequestValidation}
         onSubmit={(values) => {
-          console.log('values', values);
           toast.success('Request Changed!');
         }}
       >
@@ -328,7 +327,7 @@ const ChangeRequestControl = (props: any) => {
                         <span className="form-label-custom">Delivery Date</span>
                       </label>
                       <div>
-                        <label  className="w-100">
+                        <label className="w-100">
                           <DatePicker
                             showIcon
                             maxDate={moment().toDate()}
@@ -365,7 +364,7 @@ const ChangeRequestControl = (props: any) => {
                         </span>
                       </label>
                       <div>
-                        <label  className="w-100">
+                        <label className="w-100">
                           <DatePicker
                             showIcon
                             maxDate={moment().toDate()}
@@ -513,7 +512,7 @@ const ChangeRequestControl = (props: any) => {
                   className="btn-absol"
                   style={{ background: '#183B59' }}
                 >
-                  Send 
+                  Send
                 </button>
               </div>
             </form>

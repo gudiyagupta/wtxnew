@@ -3,16 +3,16 @@ import { Metadata } from 'next';
 import Carrier from '.';
 
 export const metadata: Metadata = {
-    title: `Carrier - ${PAGE_TITLE}`,
-    description: '',
+  title: `Carrier - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const CarrierPage = () => {
-    return (
-        <>
-            <Carrier />
-        </>
-    )
-}
+  return (
+    <>
+      <Carrier />
+    </>
+  );
+};
 
-export default CarrierPage
+export default CarrierPage;

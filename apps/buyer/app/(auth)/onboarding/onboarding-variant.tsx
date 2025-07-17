@@ -361,7 +361,7 @@ export default function RegisterControl() {
             businessName: name,
             businessDescription: description,
             ...(buyerData?.isSocialSignedUp && {
-              phone: mobileNumber
+              phone: mobileNumber,
             }),
             businessType: business_type,
             mainMarket: markets,
@@ -378,7 +378,7 @@ export default function RegisterControl() {
         setFCMCalled(true);
         refetchBuyerDetails();
         toast.success(data?.buyerOnboarding?.message);
-        Cookies.set('onboardedStatus',"true");
+        Cookies.set('onboardedStatus', 'true');
         window.localStorage.setItem('onboardedStatus', 'true');
         // handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');

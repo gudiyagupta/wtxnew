@@ -36,9 +36,6 @@ const initiateSocket = (type: string, callback: any) => {
     };
   }
 
-  console.log('socketURL', socketURL);
-  console.log('socketHeaders', socketHeaders);
-
   socket = io(`${socketURL}/`, {
     extraHeaders: socketHeaders,
     rejectUnauthorized: false,

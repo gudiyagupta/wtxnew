@@ -108,5 +108,3 @@ ol.stepper li:not(.active)::after {
       calc((var(--circle) - var(--b)) / 2) / 85% var(--b);
   }
 }
-
-

@@ -1,4 +1,3 @@
-
 // third party
 import { Metadata } from 'next';
 // custom

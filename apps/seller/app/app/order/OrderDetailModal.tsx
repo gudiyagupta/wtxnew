@@ -43,20 +43,18 @@ const OrderDetailModal = (props: any) => {
                   {OrderValueCard('Category', orderDetails?.categoryName)}
                   {OrderValueCard('Subcategory', orderDetails?.subcategoryName)}
                   {/* attributes */}
-                  {
-                    orderDetails?.productData?.attributes && (
-                      <>
-                        {Object.entries(
-                          orderDetails?.productData?.attributes
-                        ).map(
-                          ([key, value]: [string, any | null]) =>
-                            value !== null && value !== "" && (
-                              OrderValueCard(getProductAttribute(key),value)
-                            )
-                        )}
-                      </>
-                    )
-                  }
+                  {orderDetails?.productData?.attributes && (
+                    <>
+                      {Object.entries(
+                        orderDetails?.productData?.attributes
+                      ).map(
+                        ([key, value]: [string, any | null]) =>
+                          value !== null &&
+                          value !== '' &&
+                          OrderValueCard(getProductAttribute(key), value)
+                      )}
+                    </>
+                  )}
                 </div>
 
                 {/* Order Details */}

@@ -56,7 +56,7 @@ const EditBusinessProfile: React.FC<EditProfileProps> = ({ details }) => {
           },
         },
       });
-      
+
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);

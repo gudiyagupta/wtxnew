@@ -47,7 +47,7 @@ const ViewRaisedDetails = () => {
     variables: {
       getBuyerId: buyerId,
     },
-    skip: !buyerId
+    skip: !buyerId,
   });
   const buyerData = profileData?.getBuyer?.data;
   useEffect(() => {
@@ -59,7 +59,13 @@ const ViewRaisedDetails = () => {
     values: any,
     setFieldValue: any
   ) => {
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
+    const allowedTypes = [
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'application/pdf',
+      'video/mp4',
+    ];
     const maxFileSize = 10 * 1024 * 1024; // 10MB
     const maxFiles = 6;
 
@@ -72,12 +78,16 @@ const ViewRaisedDetails = () => {
       }
 
       if (file.size > maxFileSize) {
-        toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
+        toast.error(
+          'One or more files exceed the 10 MB size limit. Please upload smaller files.'
+        );
         return;
       }
 
       if (!allowedTypes.includes(file.type)) {
-        toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
+        toast.error(
+          'Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.'
+        );
         return;
       }
 
@@ -112,7 +122,9 @@ const ViewRaisedDetails = () => {
         setFieldValue('attachments', newAttachments);
         toast.success('Uploaded');
       } catch (error) {
-        toast.error('File upload failed. Please check your file format and size, then try again.');
+        toast.error(
+          'File upload failed. Please check your file format and size, then try again.'
+        );
       } finally {
         setIsLoading(false);
         toast.dismiss(toastId);
@@ -120,17 +132,18 @@ const ViewRaisedDetails = () => {
     }
   };
 
-
   const handleProductNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     if (value.length <= 50) {
       setProductName(value);
       setError('');
       if (PROHIBITED_CHARS_REGEX.test(value)) {
-        setError("Special characters like !, $, ?, etc., are not allowed in product names.");
+        setError(
+          'Special characters like !, $, ?, etc., are not allowed in product names.'
+        );
       }
     } else {
-      setError("Product name must not exceed 50 characters.");
+      setError('Product name must not exceed 50 characters.');
     }
   };
 
@@ -164,7 +177,6 @@ const ViewRaisedDetails = () => {
         status: data?.createOpenRFQ?.success,
       });
       if (!data?.createOpenRFQ?.success) {
-
         toast.error(data?.createOpenRFQ?.message);
       } else {
         toast.success('Open RFQ Raised Successfully!');
@@ -240,7 +252,9 @@ const ViewRaisedDetails = () => {
                           value={productName}
                           required
                         />
-                        {error && <div className="text-danger mt-1">{error}</div>}
+                        {error && (
+                          <div className="text-danger mt-1">{error}</div>
+                        )}
                       </div>
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="name">
@@ -417,7 +431,8 @@ const ViewRaisedDetails = () => {
                       Attachments
                     </label>
                     <p className="text-danger font-size-14">
-                      Max file size: 10 MB. Types supported: .jpg, .jpeg, .png, .pdf, .mp4. Maximum of 6 files can be uploaded.
+                      Max file size: 10 MB. Types supported: .jpg, .jpeg, .png,
+                      .pdf, .mp4. Maximum of 6 files can be uploaded.
                     </p>
                     <label
                       htmlFor={'idx_reg'}
@@ -459,7 +474,7 @@ const ViewRaisedDetails = () => {
                           </label>
                         </>
                       </div>
-                      <div className='d-flex flex-wrap gap-8 '>
+                      <div className="d-flex flex-wrap gap-8 ">
                         {values?.attachments?.map((media: any, i: any) => (
                           <div key={i} className="mb-6 d-">
                             {media?.type === 'image' ? (
@@ -668,7 +683,6 @@ const ViewRaisedDetails = () => {
                   buyerData={buyerData}
                 />
               )}
-
             </>
           )}
         </Formik>

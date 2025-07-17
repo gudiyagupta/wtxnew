@@ -6,7 +6,12 @@ import toast from 'react-hot-toast';
 import CloseIcon from '../../assets/Close.png';
 import dropdown from '../../assets/dropdown.png';
 
-const DiscontinueVehicle = ({title='Confirmation',msg='Are you sure you want to disable this driver?',onClose=()=>console.log('clicked'),onSubmit=()=>console.log('clicked submit')}) => {
+const DiscontinueVehicle = ({
+  title = 'Confirmation',
+  msg = 'Are you sure you want to disable this driver?',
+  onClose = () => console.log('clicked'),
+  onSubmit = () => console.log('clicked submit'),
+}) => {
   return (
     <div>
       <div
@@ -41,12 +46,12 @@ const DiscontinueVehicle = ({title='Confirmation',msg='Are you sure you want to 
             >
               <div className="mb-3 text-center">{msg}</div>
               <div className="text-center">
-              <button
+                <button
                   type="submit"
                   className="btn-custom mb-8 mt-6"
                   data-dismiss="modal"
                   onClick={onClose}
-                  style={{width:'100px', marginRight:10}}
+                  style={{ width: '100px', marginRight: 10 }}
                 >
                   No
                 </button>
@@ -55,7 +60,7 @@ const DiscontinueVehicle = ({title='Confirmation',msg='Are you sure you want to 
                   className="btn-yes mb-8 mt-6"
                   data-dismiss="modal"
                   onClick={onSubmit}
-                  style={{width:'100px'}}
+                  style={{ width: '100px' }}
                 >
                   Yes
                 </button>

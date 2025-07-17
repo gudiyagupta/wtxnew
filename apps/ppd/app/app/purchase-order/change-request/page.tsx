@@ -3,16 +3,16 @@ import { Metadata } from 'next';
 import ChangeRequestControl from '.';
 
 export const metadata: Metadata = {
-    title: `Purchase Order - ${PAGE_TITLE}`,
-    description: '',
+  title: `Purchase Order - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const ChangeRequest = () => {
-    return (
-        <>
-            <ChangeRequestControl/>
-        </>
-    )
-}
+  return (
+    <>
+      <ChangeRequestControl />
+    </>
+  );
+};
 
-export default ChangeRequest
+export default ChangeRequest;

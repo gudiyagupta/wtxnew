@@ -420,7 +420,6 @@ const AcceptedRfq = (props: any) => {
     }
   };
 
-
   // handle add Order For Tracker
   const handleAddOrderForTracker = async (values: any) => {
     setPaymentInputData({
@@ -467,7 +466,6 @@ const AcceptedRfq = (props: any) => {
   // function to check if seller has already added data when tracker is false
   const handleAddIntegrity = () => {
     if (rfqDetails) {
-      console.log("rfqDetails",rfqDetails)
       // check if seller has added tracker data
       if (rfqDetails?.trackerData) {
         // open continue to pay modal
@@ -502,8 +500,8 @@ const AcceptedRfq = (props: any) => {
     if (
       item?.trackerData &&
       (item?.trackerData?.isPayed === true ||
-        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated'||
-      item?.trackerData?.trackerOrderStatus === 'Payment_initiated')
+        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated' ||
+        item?.trackerData?.trackerOrderStatus === 'Payment_initiated')
     ) {
       setOpenViewDetailsModal(true);
 

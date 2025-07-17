@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 export default function Orders() {
   return (
     <>
-      <AdminPageHeader name='Orders' />
+      <AdminPageHeader name="Orders" />
       <OrderList />
     </>
-  )
+  );
 }

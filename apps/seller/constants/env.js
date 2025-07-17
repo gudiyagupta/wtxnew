@@ -1,19 +1,21 @@
 export const NODE_ENV = process.env.NODE_ENV;
-export const AUTH_SUBDOMIN = "mvp-auth-api";
+export const AUTH_SUBDOMIN = 'mvp-auth-api';
 export const USER_SUBDOMIN = process.env.REACT_APP_BACK_URL;
-export const SELLER_URL = process.env.NEXT_PUBLIC_BASE_URL_SELLER
-export const BUYER_URL = process.env.NEXT_PUBLIC_BASE_URL_BUYER
-export const ADMIN_URL = process.env.NX_BASE_URL_ADMIN
-export const LOGISTICS_URL = process.env.NEXT_PUBLIC_BASE_URL_LOGISTICS
-export const PPD_URL = process.env.NEXT_PUBLIC_BASE_URL_PPD
-export const TRANSX_URL = process.env.NEXT_PUBLIC_BASE_URL_TRANSX
-export const GRAPHQL_DEV_URL = process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
-export const GRAPHQL_PROD_URL = process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD
-// payment 
-export const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL
-export const PLAID_URL= process.env.NEXT_PUBLIC_PLAID_URL
-export const PAYX_URL= process.env.NEXT_PUBLIC_PAYX_URL
-export const PAYX_SOCKET_URL = process.env.NEXT_PUBLIC_PAYX_SOCKET_URL
+export const SELLER_URL = process.env.NEXT_PUBLIC_BASE_URL_SELLER;
+export const BUYER_URL = process.env.NEXT_PUBLIC_BASE_URL_BUYER;
+export const ADMIN_URL = process.env.NX_BASE_URL_ADMIN;
+export const LOGISTICS_URL = process.env.NEXT_PUBLIC_BASE_URL_LOGISTICS;
+export const PPD_URL = process.env.NEXT_PUBLIC_BASE_URL_PPD;
+export const TRANSX_URL = process.env.NEXT_PUBLIC_BASE_URL_TRANSX;
+export const GRAPHQL_DEV_URL =
+  process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV;
+export const GRAPHQL_PROD_URL =
+  process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
+// payment
+export const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL;
+export const PLAID_URL = process.env.NEXT_PUBLIC_PLAID_URL;
+export const PAYX_URL = process.env.NEXT_PUBLIC_PAYX_URL;
+export const PAYX_SOCKET_URL = process.env.NEXT_PUBLIC_PAYX_SOCKET_URL;
 // firebase
 export const FIREBASE_API_KEY = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
 export const FIREBASE_AUTH_DOMAIN =
@@ -29,8 +31,8 @@ export const FIREBASE_MEASURMENTID =
 export const FIREBASR_VAPID_KEY = process.env.NEXT_PUBLIC_FIREBASR_VAPID_KEY;
 
 // CSV template
-export const CSV_TEMPLATE = process.env.NEXT_PUBLIC_CSV_TEMPLATE
+export const CSV_TEMPLATE = process.env.NEXT_PUBLIC_CSV_TEMPLATE;
 
 // mixpanel
-export const MIX_PANEL_TOKEN = process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN
+export const MIX_PANEL_TOKEN = process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN;
 export const ELASTIC_SEARCH_URL = `${process.env.NEXT_PUBLIC_ELASTIC_SEARCH_BASE_URL}`;

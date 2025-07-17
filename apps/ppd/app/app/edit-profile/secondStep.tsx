@@ -6,7 +6,10 @@ import { useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 
 // Static imports
-import { ONBOARDING_USER, UPDATE_USER_DATA } from '../../../graphql/mutation/auth';
+import {
+  ONBOARDING_USER,
+  UPDATE_USER_DATA,
+} from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/editProfileValidation';
 import validationSchema1 from '../../../validations/onboardingWithoutPersonalProfileValidation';
 import step1validation from '../../../validations/step1validation';
@@ -21,9 +24,9 @@ export default function SecondStep(props: any) {
   const [onBoardUser] = useMutation(ONBOARDING_USER, {
     errorPolicy: 'all',
   });
-  const [userDataUpdate] = useMutation(UPDATE_USER_DATA,{
-    errorPolicy:'all',
-  })
+  const [userDataUpdate] = useMutation(UPDATE_USER_DATA, {
+    errorPolicy: 'all',
+  });
   const [loading, setLoading] = useState(false);
   const [validate, setValidate] = useState(false);
   const [personal, setPersonal] = useState(true);
@@ -56,17 +59,23 @@ export default function SecondStep(props: any) {
     state: apiData?.registrationInformation?.state || '',
     city: apiData?.registrationInformation?.city || '',
     zipcode: apiData?.registrationInformation?.zipcode || '',
-    reg_certificate: apiData?.documents?.filter(function (item: any) {
-      return item.desc === 'reg_certificate'
-    }) || [],
+    reg_certificate:
+      apiData?.documents?.filter(function (item: any) {
+        return item.desc === 'reg_certificate';
+      }) || [],
     reg_number: apiData?.registrationInformation?.businessRegistrationNo || '',
     // Tax Information
-    gst_yes: apiData?.taxInformation?.vatGstApplicable === 'YES' ? 'True' : 'False',
-    gst_no: apiData?.taxInformation?.vatGstApplicable === 'NO' ? 'True' : 'False' || "True",
+    gst_yes:
+      apiData?.taxInformation?.vatGstApplicable === 'YES' ? 'True' : 'False',
+    gst_no:
+      apiData?.taxInformation?.vatGstApplicable === 'NO'
+        ? 'True'
+        : 'False' || 'True',
     gst_number: apiData?.taxInformation?.vatGstRegistrationNo || '',
-    gst_certificate: apiData?.images?.filter(function (item: any) {
-      return item.desc === 'vat_gst'
-    }) || [],
+    gst_certificate:
+      apiData?.images?.filter(function (item: any) {
+        return item.desc === 'vat_gst';
+      }) || [],
     // Additional Business Information
     business_type: apiData?.additionalBusinessInformation?.typeOfBusiness || '',
     industry_type: apiData?.additionalBusinessInformation?.typeOfIndustry || '',
@@ -81,25 +90,31 @@ export default function SecondStep(props: any) {
     additional_certificate_document: '',
     // certificate_number:
     //   apiData?.additionalBusinessInformation?.certificateNo[0] || '',
-    company_logo: apiData?.images?.filter(function (item: any) {
-      return item.desc === 'company_logo'
-    })[0]?.url || '',
-    company_images_videos: apiData?.images?.filter(function (item: any) {
-      return item.desc === 'company_images_videos'
-    }) || [],
-    awards_recognition: apiData?.images?.filter(function (item: any) {
-      return item.desc === 'awards_recognition'
-    }) || [],
+    company_logo:
+      apiData?.images?.filter(function (item: any) {
+        return item.desc === 'company_logo';
+      })[0]?.url || '',
+    company_images_videos:
+      apiData?.images?.filter(function (item: any) {
+        return item.desc === 'company_images_videos';
+      }) || [],
+    awards_recognition:
+      apiData?.images?.filter(function (item: any) {
+        return item.desc === 'awards_recognition';
+      }) || [],
     // Personal Information
-    representative_yes:apiData?.aboutYouInformation?.fullName?.length > 0 ? "True" : 'False',
-    representative_no:apiData?.aboutYouInformation?.fullName?.length < 1 ? "True" : 'False' ,
+    representative_yes:
+      apiData?.aboutYouInformation?.fullName?.length > 0 ? 'True' : 'False',
+    representative_no:
+      apiData?.aboutYouInformation?.fullName?.length < 1 ? 'True' : 'False',
     // Company representative information
     full_name: apiData?.representativeInformation?.fullName || '',
     position: apiData?.representativeInformation?.position || '',
     email_address: apiData?.representativeInformation?.email || '',
-    id_document: apiData?.images?.filter(function (item: any) {
-      return item.desc === 'id_document'
-    }) || [],
+    id_document:
+      apiData?.images?.filter(function (item: any) {
+        return item.desc === 'id_document';
+      }) || [],
     id_document_number:
       apiData?.representativeInformation?.identityDocumentNo || '',
 
@@ -110,9 +125,10 @@ export default function SecondStep(props: any) {
       apiData?.aboutCompanyaboutYouInformation?.position || '',
     applicant_email_address:
       apiData?.aboutCompanyaboutYouInformation?.email || '',
-    applicant_id_document: apiData?.images?.filter(function (item: any) {
-      return item.desc === 'id_document'
-    }) || [],
+    applicant_id_document:
+      apiData?.images?.filter(function (item: any) {
+        return item.desc === 'id_document';
+      }) || [],
     applicant_id_document_number:
       apiData?.aboutCompanyaboutYouInformation?.identityDocumentNo || '',
   });
@@ -129,9 +145,7 @@ export default function SecondStep(props: any) {
     };
   }, []);
 
-  useEffect(()=>{
-
-  },[apiData])
+  useEffect(() => {}, [apiData]);
   // Onboarding form submission
   const submitForm = async (values: any) => {
     try {
@@ -200,7 +214,7 @@ export default function SecondStep(props: any) {
         ? [
             {
               desc: 'company_logo',
-              url: company_logo ,
+              url: company_logo,
             },
           ]
         : [];
@@ -216,7 +230,7 @@ export default function SecondStep(props: any) {
         ? await id_document?.map((ids: any) => {
             return {
               desc: 'id_document',
-              url:  ids.url,
+              url: ids.url,
             };
           })
         : [];
@@ -236,18 +250,24 @@ export default function SecondStep(props: any) {
       // );
       const body = {
         businessAssociationNumber: businessAssociationNumber,
-        fullName:props?.initialValues?.name,
-        country:props?.initialValues?.country,
-        phone:props?.initialValues?.mobileNumber,
-        ...(copmanyImageDocuments?.length || copmanyAwardsDocuments?.lenght ? {images: [
-          // ...companyLogos,
-          // ...regCertificates,
-          ...copmanyImageDocuments,
-          ...copmanyAwardsDocuments,
-          // ...idDocuments,
-          // ...appilicationIdDocuments,
-        ]}:{}),
-        ...(gstCerificates?.length || additionalDocuments?.length ? {documents: [...gstCerificates, ...additionalDocuments]} : {}),
+        fullName: props?.initialValues?.name,
+        country: props?.initialValues?.country,
+        phone: props?.initialValues?.mobileNumber,
+        ...(copmanyImageDocuments?.length || copmanyAwardsDocuments?.lenght
+          ? {
+              images: [
+                // ...companyLogos,
+                // ...regCertificates,
+                ...copmanyImageDocuments,
+                ...copmanyAwardsDocuments,
+                // ...idDocuments,
+                // ...appilicationIdDocuments,
+              ],
+            }
+          : {}),
+        ...(gstCerificates?.length || additionalDocuments?.length
+          ? { documents: [...gstCerificates, ...additionalDocuments] }
+          : {}),
         // registrationInformation: {
         //   businessName: business_name,
         //   country,
@@ -261,7 +281,7 @@ export default function SecondStep(props: any) {
         //   vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
         //   vatGstRegistrationNo: gst_number,
         // },
-        id:localStorage.getItem('userId'),
+        id: localStorage.getItem('userId'),
         // additionalBusinessInformation: {
         //   typeOfBusiness: business_type,
         //   typeOfIndustry: industry_type,
@@ -286,7 +306,7 @@ export default function SecondStep(props: any) {
         //   identityDocumentNo: applicant_id_document_number,
         // },
       };
-      
+
       const { data } = await userDataUpdate({
         variables: {
           input: body,
@@ -296,7 +316,7 @@ export default function SecondStep(props: any) {
       if (!data?.updateProfile?.success)
         toast.error(data?.updateProfile?.message);
       else {
-        props?.refetch()
+        props?.refetch();
         toast.success(data?.updateProfile?.message);
         router.push('/app/dashboard');
       }
@@ -376,7 +396,7 @@ export default function SecondStep(props: any) {
               }
               submitForm(values);
               // ((step === 3 && isMobile) || !isMobile) &&
-                // validateAdditionalCertificates(values);
+              // validateAdditionalCertificates(values);
             }}
           >
             {({
@@ -393,7 +413,6 @@ export default function SecondStep(props: any) {
               <form onSubmit={handleSubmit}>
                 {/* Desktop View */}
                 <div className="display-lg-screen">
-                 
                   <EditAdditionalBusinessInfo
                     setAdditionalDocuments={setAdditionalDocuments}
                     additionalDocuments={additionalDocuments}

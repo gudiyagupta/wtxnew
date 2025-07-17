@@ -3,16 +3,15 @@ import {
   SET_PPD_CARRIER_DATA,
   SET_PPD_SHIPMENT_DATA,
   SET_PPD_DELIVERY_ADDRESS,
-  SET_LOGISTIC_ID
-
+  SET_LOGISTIC_ID,
 } from './constant';
 
 interface State {
   PpdShipmentData: any[];
   PpdCarrierData: any[];
   PpdPaymentId: any;
-  PpdDeliveryAddress:any,
-  logisticOrderId:any
+  PpdDeliveryAddress: any;
+  logisticOrderId: any;
 }
 
 interface Action {
@@ -24,8 +23,8 @@ const initialState: State = {
   PpdShipmentData: [],
   PpdCarrierData: [],
   PpdPaymentId: null,
-  PpdDeliveryAddress:null,
-  logisticOrderId:null,
+  PpdDeliveryAddress: null,
+  logisticOrderId: null,
 };
 
 const rootReducer = (state: State = initialState, action: Action): State => {
@@ -46,16 +45,16 @@ const rootReducer = (state: State = initialState, action: Action): State => {
         ...state,
         PpdPaymentId: action.payload,
       };
-      case SET_LOGISTIC_ID:
-        return {
-          ...state,
-          logisticOrderId: action.payload,
-        };
-      case SET_PPD_DELIVERY_ADDRESS:
-        return {
-          ...state,
-          PpdDeliveryAddress: action.payload,
-        };
+    case SET_LOGISTIC_ID:
+      return {
+        ...state,
+        logisticOrderId: action.payload,
+      };
+    case SET_PPD_DELIVERY_ADDRESS:
+      return {
+        ...state,
+        PpdDeliveryAddress: action.payload,
+      };
 
     default:
       return state;

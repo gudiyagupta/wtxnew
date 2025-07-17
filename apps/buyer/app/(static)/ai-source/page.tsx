@@ -8,7 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const page = () => {
-  return <AiSource/>;
+  return <AiSource />;
 };
 
 export default page;

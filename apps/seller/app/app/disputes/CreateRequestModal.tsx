@@ -4,7 +4,11 @@ import { useMutation } from '@apollo/client';
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
 // custom
-import { CustomInput, CustomTextArea, PrimaryButton } from 'apps/seller/components';
+import {
+  CustomInput,
+  CustomTextArea,
+  PrimaryButton,
+} from 'apps/seller/components';
 import CloseIcon from '../../../assets/Close.png';
 import createRequestValidationSchema from 'apps/seller/validations/createRequestValidation';
 // api
@@ -17,7 +21,11 @@ interface requestProps {
   handleClose: () => void;
 }
 
-const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, handleClose }) => {
+const CreateRequestModal: React.FC<requestProps> = ({
+  userEmail,
+  handleSuccess,
+  handleClose,
+}) => {
   // get user name from local storage
   const UserName = localStorage.getItem('userName');
 
@@ -29,25 +37,25 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
   };
 
   // api - create ticket
-  const [createTicketAction, { loading: createTicketLoading }] = useMutation(CREATE_TICKET_API)
+  const [createTicketAction, { loading: createTicketLoading }] =
+    useMutation(CREATE_TICKET_API);
 
   // function to handle submit request
   const handleSubmitRequest = async (values: any, resetForm: any) => {
     try {
       // api call - create ticket
-      const { data } = await createTicketAction(
-        {
-          variables: {
-            input: {
-              subject: values?.subject,
-              comment: values?.description,
-              requester: {
-                name: UserName ?? '',
-                email: userEmail ?? '',
-              },
-            }
-          }
-        })
+      const { data } = await createTicketAction({
+        variables: {
+          input: {
+            subject: values?.subject,
+            comment: values?.description,
+            requester: {
+              name: UserName ?? '',
+              email: userEmail ?? '',
+            },
+          },
+        },
+      });
 
       // handle response
       if (data?.createTicket?.success) {
@@ -59,7 +67,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
         toast.error(data?.createTicket?.message);
       }
     } catch (err: any) {
-      console.log('err', err?.message)
+      console.log('err', err?.message);
     }
   };
 
@@ -107,10 +115,10 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
                     {/* Email */}
                     <Field
                       component={CustomInput}
-                      label='Email'
-                      name='email'
-                      className='form-control'
-                      type='text'
+                      label="Email"
+                      name="email"
+                      className="form-control"
+                      type="text"
                       showLabel
                       disabled
                     />
@@ -118,26 +126,27 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
                     {/* subject */}
                     <Field
                       component={CustomInput}
-                      label='Subject'
-                      name='subject'
-                      className='form-control'
-                      type='text'
+                      label="Subject"
+                      name="subject"
+                      className="form-control"
+                      type="text"
                       showLabel
                     />
 
                     {/* description */}
                     <Field
                       component={CustomTextArea}
-                      label='Description'
-                      name='description'
-                      className='form-control h130px'
+                      label="Description"
+                      name="description"
+                      className="form-control h130px"
                       showLabel
                     />
 
                     {/* submit request button */}
                     <PrimaryButton
-                      btnText='Submit'
-                      isLoading={createTicketLoading} />
+                      btnText="Submit"
+                      isLoading={createTicketLoading}
+                    />
                   </div>
                 </form>
               )}

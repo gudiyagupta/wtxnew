@@ -14,8 +14,12 @@ const BusinessDetails: React.FC<DetailsProps> = ({
             Edit
           </button>
         </div>
-        <p className="mb-1">Registered Business Name: {details?.registeredBusinessName || 'N/A'}</p>
-        <p className="mb-1">USDA (FSA) Farm Number: {details?.usdaNumber || 'N/A'}</p>
+        <p className="mb-1">
+          Registered Business Name: {details?.registeredBusinessName || 'N/A'}
+        </p>
+        <p className="mb-1">
+          USDA (FSA) Farm Number: {details?.usdaNumber || 'N/A'}
+        </p>
         <p className="mb-0">
           Registered Business Address: {formattedAddress(details)}
         </p>

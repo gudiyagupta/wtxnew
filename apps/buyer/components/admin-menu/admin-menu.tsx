@@ -7,7 +7,6 @@ import items from '../../data/admin_menu';
 
 export function AdminMenu() {
   const pathname = usePathname();
-  
 
   return (
     <div className="simplebar-content" style={{ padding: '0px' }}>

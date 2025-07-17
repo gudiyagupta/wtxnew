@@ -3,17 +3,17 @@ import { Metadata } from 'next';
 import DriverDetailsControl from '.';
 
 export const metadata: Metadata = {
-    title: `Driver Details - ${PAGE_TITLE}`,
-    description: '',
+  title: `Driver Details - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const Dashboard = () => {
-    return (
-        <>
-            {/* <AdminPageHeader /> */}
-            <DriverDetailsControl />
-        </>
-    )
-}
+  return (
+    <>
+      {/* <AdminPageHeader /> */}
+      <DriverDetailsControl />
+    </>
+  );
+};
 
-export default Dashboard
+export default Dashboard;

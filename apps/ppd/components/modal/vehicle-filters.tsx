@@ -26,9 +26,9 @@ const Filters = (props: any) => {
   const handleReset = (resetForm: () => void) => {
     resetForm(); // Reset the form using Formik's resetForm function
     props.setVehicleData({
-    sort: 'NEW_TO_OLD',
-    vehicleType: null,
-    vehicleStatus: ["FREE",'ASSIGNED'],
+      sort: 'NEW_TO_OLD',
+      vehicleType: null,
+      vehicleStatus: ['FREE', 'ASSIGNED'],
     });
   };
 
@@ -84,7 +84,10 @@ const Filters = (props: any) => {
                   initialValues={{
                     sortBy: props.vehicleData.sort || 'NEW_TO_OLD',
                     vehicleTypes: props.vehicleData.vehicleType || null,
-                    vehicleStatus: props.vehicleData.vehicleStatus || ["FREE",'ASSIGNED'],
+                    vehicleStatus: props.vehicleData.vehicleStatus || [
+                      'FREE',
+                      'ASSIGNED',
+                    ],
                   }}
                   // validationSchema={validationSchema}
                   onSubmit={(values, { resetForm }) => {
@@ -153,48 +156,52 @@ const Filters = (props: any) => {
                             <h2 className="sort-title">Vehicle Type</h2>
                             <div className="d-flex flex-wrap">
                               <div className="col-6">
-                                {vehicleTypes.slice(0, halfIndex).map((type, index) => (
-                                  <div
-                                    className="form-check mt-2"
-                                    key={index}
-                                  >
-                                    <Field
-                                      className="form-check-input"
-                                      type="checkbox"
-                                      name="vehicleTypes"
-                                      id={type}
-                                      value={type}
-                                    />
-                                    <label
-                                      className="form-check-label-1"
-                                      htmlFor={type}
+                                {vehicleTypes
+                                  .slice(0, halfIndex)
+                                  .map((type, index) => (
+                                    <div
+                                      className="form-check mt-2"
+                                      key={index}
                                     >
-                                      {formatText(type)}
-                                    </label>
-                                  </div>
-                                ))}
+                                      <Field
+                                        className="form-check-input"
+                                        type="checkbox"
+                                        name="vehicleTypes"
+                                        id={type}
+                                        value={type}
+                                      />
+                                      <label
+                                        className="form-check-label-1"
+                                        htmlFor={type}
+                                      >
+                                        {formatText(type)}
+                                      </label>
+                                    </div>
+                                  ))}
                               </div>
                               <div className="col-6">
-                                {vehicleTypes.slice(halfIndex).map((type, index) => (
-                                  <div
-                                    className="form-check mt-2"
-                                    key={index}
-                                  >
-                                    <Field
-                                      className="form-check-input"
-                                      type="checkbox"
-                                      name="vehicleTypes"
-                                      id={type}
-                                      value={type}
-                                    />
-                                    <label
-                                      className="form-check-label-1"
-                                      htmlFor={type}
+                                {vehicleTypes
+                                  .slice(halfIndex)
+                                  .map((type, index) => (
+                                    <div
+                                      className="form-check mt-2"
+                                      key={index}
                                     >
-                                      {formatText(type)}
-                                    </label>
-                                  </div>
-                                ))}
+                                      <Field
+                                        className="form-check-input"
+                                        type="checkbox"
+                                        name="vehicleTypes"
+                                        id={type}
+                                        value={type}
+                                      />
+                                      <label
+                                        className="form-check-label-1"
+                                        htmlFor={type}
+                                      >
+                                        {formatText(type)}
+                                      </label>
+                                    </div>
+                                  ))}
                               </div>
                               <ErrorMessage
                                 name="vehicleTypes"

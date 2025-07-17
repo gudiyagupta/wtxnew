@@ -4,7 +4,7 @@ import Cookies from 'js-cookie';
 const algorithm = 'aes-256-cbc';
 
 const payAccountId: any = Cookies.get('payxAccountId');
-  
+
 interface EncryptionResult {
   success: boolean;
   encryptedData: string;
@@ -56,7 +56,6 @@ export function encryptAES256CBC(data: any): EncryptionResult {
       iv: iv,
     };
   } catch (e) {
-    console.log('error', e);
     console.error('Encryption Error:', e);
     return {
       success: false,
@@ -66,21 +65,23 @@ export function encryptAES256CBC(data: any): EncryptionResult {
   }
 }
 
-export const decryptAES256CBC = async (body:string) => {
-  const iv:any = Cookies.get('iv');
- try{
-		if (!payAccountId) {
-			return null
-		}
-		const bufferKey = crypto.createHash('sha256').update(payAccountId).digest();
-		const decipher = crypto.createDecipheriv(algorithm, bufferKey, Buffer.from(iv, 'hex'))
-		let decrypted = decipher.update(body, 'hex', 'utf8')
-		decrypted += decipher.final('utf8')
-    console.log("decryption success",decrypted)
-		return decrypted
-	} catch (error:any) {
-    console.log("decryption error",error)
-		console.error('Decryption failed:', error.message)
-		return null
-	}
-}
+export const decryptAES256CBC = async (body: string) => {
+  const iv: any = Cookies.get('iv');
+  try {
+    if (!payAccountId) {
+      return null;
+    }
+    const bufferKey = crypto.createHash('sha256').update(payAccountId).digest();
+    const decipher = crypto.createDecipheriv(
+      algorithm,
+      bufferKey,
+      Buffer.from(iv, 'hex')
+    );
+    let decrypted = decipher.update(body, 'hex', 'utf8');
+    decrypted += decipher.final('utf8');
+    return decrypted;
+  } catch (error: any) {
+    console.error('Decryption failed:', error.message);
+    return null;
+  }
+};

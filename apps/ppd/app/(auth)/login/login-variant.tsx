@@ -10,15 +10,25 @@ import Cookies from 'js-cookie';
 
 // Static imports
 import OtpPage from '../../../components/modal/otp';
-import { LOGIN_USER, SEND_OTP, SOCIAL_SIGNIN_USER } from '../../../graphql/mutation/auth';
+import {
+  LOGIN_USER,
+  SEND_OTP,
+  SOCIAL_SIGNIN_USER,
+} from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/loginValidation';
 import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
 import { clearUserData } from 'apps/ppd/utils';
-import { MixpanelUserIdentity, trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
-import { PPD_AUTH_GOOGLE_SIGN_IN, PPD_AUTH_SIGN_IN } from 'apps/ppd/constants/mix_panel_constant';
+import {
+  MixpanelUserIdentity,
+  trackMixpanelEvent,
+} from 'apps/ppd/utils/mixPanel';
+import {
+  PPD_AUTH_GOOGLE_SIGN_IN,
+  PPD_AUTH_SIGN_IN,
+} from 'apps/ppd/constants/mix_panel_constant';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -50,21 +60,20 @@ export default function RegisterControl() {
     errorPolicy: 'all',
   });
 
-  const verifySignInWithSocials = async (body:any) => {
+  const verifySignInWithSocials = async (body: any) => {
     try {
       const { data } = await socialLogin({
         variables: {
-          input: {token : body},
+          input: { token: body },
         },
       });
-         MixpanelUserIdentity(data?.socialLogin?.userId)
-         trackMixpanelEvent(PPD_AUTH_GOOGLE_SIGN_IN, {
-         status: data?.socialLogin?.success,
-
+      MixpanelUserIdentity(data?.socialLogin?.userId);
+      trackMixpanelEvent(PPD_AUTH_GOOGLE_SIGN_IN, {
+        status: data?.socialLogin?.success,
       });
       if (!data?.socialLogin?.success) {
         toast.error(data?.socialLogin?.message);
-        clearUserData()
+        clearUserData();
       } else {
         setFCMCalled(true);
         toast.success('Logged in Successfully');
@@ -77,17 +86,14 @@ export default function RegisterControl() {
           secure: true,
         });
         localStorage.setItem('idToken', data?.socialLogin?.idToken);
-        localStorage.setItem(
-          'refreshToken',
-          data?.socialLogin?.refreshToken
-        );
-          Cookies.set('onboardedStatus',   data?.socialLogin?.onboardedStatus);
+        localStorage.setItem('refreshToken', data?.socialLogin?.refreshToken);
+        Cookies.set('onboardedStatus', data?.socialLogin?.onboardedStatus);
         localStorage.setItem(
           'onboardedStatus',
           data?.socialLogin?.onboardedStatus
         );
         if (data?.socialLogin?.onboardedStatus === false)
-          window.location.href ='/onboarding';
+          window.location.href = '/onboarding';
         else router.push('/app/dashboard');
       }
       setAccessToken('');
@@ -113,19 +119,18 @@ export default function RegisterControl() {
     }
   }, []);
   useEffect(() => {
-  const token = Cookies.get('accessToken');
-  const onboarded = Cookies.get('onboardedStatus') === 'true';
+    const token = Cookies.get('accessToken');
+    const onboarded = Cookies.get('onboardedStatus') === 'true';
 
-  if (token && onboarded) {
-    router.replace('/app/dashboard');
-  }
-  // else: stay on /login
-}, []);
+    if (token && onboarded) {
+      router.replace('/app/dashboard');
+    }
+    // else: stay on /login
+  }, []);
 
   const backToSignup = () => {
     setShowVerification(false);
   };
-  // console.log('ii', initialValues);
 
   const successHandler = () => {
     // setShowVerification(false);
@@ -164,35 +169,39 @@ export default function RegisterControl() {
           },
         },
       });
-      MixpanelUserIdentity(data?.ppdSignin?.userId)
-       trackMixpanelEvent(PPD_AUTH_SIGN_IN, {
+      MixpanelUserIdentity(data?.ppdSignin?.userId);
+      trackMixpanelEvent(PPD_AUTH_SIGN_IN, {
         status: data?.ppdSignin?.success,
-        email:email,
+        email: email,
       });
       if (data?.ppdSignin?.success) {
         setFCMCalled(true);
         toast.success('Logged in Successfully');
-        Cookies.set('accessToken', data?.ppdSignin?.accessToken, { expires: 1, secure: true });
+        Cookies.set('accessToken', data?.ppdSignin?.accessToken, {
+          expires: 1,
+          secure: true,
+        });
         localStorage.setItem('userId', data?.ppdSignin?.userId);
         localStorage.setItem('userName', data?.ppdSignin?.userName);
         localStorage.setItem('email', data?.ppdSignin?.email);
         localStorage.setItem('accessToken', data?.ppdSignin?.accessToken);
         localStorage.setItem('idToken', data?.ppdSignin?.idToken);
         localStorage.setItem('refreshToken', data?.ppdSignin?.refreshToken);
-          Cookies.set('onboardedStatus',   data?.ppdSignin?.onboardedStatus);
+        Cookies.set('onboardedStatus', data?.ppdSignin?.onboardedStatus);
         localStorage.setItem(
           'onboardedStatus',
           data?.ppdSignin?.onboardedStatus
         );
         if (data?.ppdSignin?.onboardedStatus) {
-          window.location.href ='/app/dashboard';
-        } else {          
-          window.location.href = '/onboarding';}
+          window.location.href = '/app/dashboard';
+        } else {
+          window.location.href = '/onboarding';
+        }
         setLoading(false);
       } else {
         if (data?.ppdSignin?.isEmailVerified === false) {
           setShowVerification(true);
-          setInitialValues({email:email,password:''})
+          setInitialValues({ email: email, password: '' });
           // showOtpModal(values);
         } else toast.error(data?.ppdSignin?.message);
         setLoading(false);
@@ -327,7 +336,6 @@ export default function RegisterControl() {
                           signInWithPopup(auth, provider)
                             .then((data: any) => {
                               setAccessToken(data.user.accessToken);
-                              // console.log("data from firebase", data);
                               verifySignInWithSocials(data.user.accessToken);
                             })
                             .catch((err) => console.log('err', err));
@@ -353,7 +361,6 @@ export default function RegisterControl() {
                             .then((data: any) => {
                               setAccessToken(data.user.accessToken);
                               verifySignInWithSocials(data.user.accessToken);
-                              
                             })
                             .catch((error) => {
                               console.log(error.message);

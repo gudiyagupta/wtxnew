@@ -7,7 +7,7 @@ import moment from 'moment';
 const VehiclesList = (props: any) => {
   const router = useRouter();
   const apiData = props?.data?.getAllVehiclesList?.data;
-const {id} =useParams()
+  const { id } = useParams();
   const newArray: {
     title: string;
     title_value: string;
@@ -43,7 +43,9 @@ const {id} =useParams()
         },
       ],
       type: `${
-        item?.status === 'InActive' ? 'InActive' : item?.assignedDriverId === '' || item?.assignedDriverId === null
+        item?.status === 'InActive'
+          ? 'InActive'
+          : item?.assignedDriverId === '' || item?.assignedDriverId === null
           ? 'Free'
           : 'Assigned'
       }`,
@@ -68,23 +70,29 @@ const {id} =useParams()
             {newArray?.map((item: any, index: number) => (
               <RFQCard
                 data={item}
-                onDiscontinue={() => props.setOpen({
-                  open: true,
-                  title: item?.type === 'InActive' ? 'Continue Vehicle' : 'Discontinue Vehicle',
-                  msg: `Are you sure you want to ${item?.type === 'InActive' ? 'continue' : 'discontinue'} this vehicle?`,
-                  type: item?.type === 'InActive' ? 'continue' : 'discontinue',
-                  id:item?.id,
-                  status:item?.type,
-                })}
+                onDiscontinue={() =>
+                  props.setOpen({
+                    open: true,
+                    title:
+                      item?.type === 'InActive'
+                        ? 'Continue Vehicle'
+                        : 'Discontinue Vehicle',
+                    msg: `Are you sure you want to ${
+                      item?.type === 'InActive' ? 'continue' : 'discontinue'
+                    } this vehicle?`,
+                    type:
+                      item?.type === 'InActive' ? 'continue' : 'discontinue',
+                    id: item?.id,
+                    status: item?.type,
+                  })
+                }
                 type="vehicle_list"
                 key={index}
-                onView={() =>
-                {
-window.location.href=`/app/vehicle-details/${item.id}`
-// GTI
+                onView={() => {
+                  window.location.href = `/app/vehicle-details/${item.id}`;
+                  // GTI
                   // routerr.push(`/app/vehicle-details/${item.id}`)}
-                }
-                }
+                }}
               />
             ))}
           </>

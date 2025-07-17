@@ -1,17 +1,14 @@
-import { Metadata } from "next";
-import RfqBuyer from "./rfq-buyer";
+import { Metadata } from 'next';
+import RfqBuyer from './rfq-buyer';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `RFQ - WorldTradeX`,
-  }
+  };
 }
 
 function RFQ() {
-  return (
-    <RfqBuyer />
-  );
+  return <RfqBuyer />;
 }
 
 export default RFQ;
-

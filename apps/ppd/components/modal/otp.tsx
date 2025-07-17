@@ -49,7 +49,6 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
   const submitOtp = async () => {
     try {
       setLoading(true);
-      // console.log("otp", otp);
       const { data } = await verifyOtp({
         variables: {
           input: {
@@ -58,10 +57,10 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
           },
         },
       });
-       trackMixpanelEvent(PPD_AUTH_OTP_VERIFY,{
-        status:data?.signupOtpVerify?.success,
-        onboardStatus: data?.signupOtpVerify?.onboardedStatus
-      })
+      trackMixpanelEvent(PPD_AUTH_OTP_VERIFY, {
+        status: data?.signupOtpVerify?.success,
+        onboardStatus: data?.signupOtpVerify?.onboardedStatus,
+      });
       if (!data?.signupOtpVerify?.success) {
         toast.error(data?.signupOtpVerify?.message);
       } else {
@@ -71,13 +70,16 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
         localStorage.setItem('email', data?.signupOtpVerify?.email);
         localStorage.setItem('userName', data?.signupOtpVerify?.userName);
         localStorage.setItem('accessToken', data?.signupOtpVerify?.accessToken);
-        Cookies.set('accessToken', data?.signupOtpVerify?.accessToken, { expires: 1, secure: true });
+        Cookies.set('accessToken', data?.signupOtpVerify?.accessToken, {
+          expires: 1,
+          secure: true,
+        });
         localStorage.setItem('idToken', data?.signupOtpVerify?.idToken);
         localStorage.setItem(
           'refreshToken',
           data?.signupOtpVerify?.refreshToken
         );
-         Cookies.set('onboardedStatus',   data?.signupOtpVerify?.onboardedStatus);
+        Cookies.set('onboardedStatus', data?.signupOtpVerify?.onboardedStatus);
         localStorage.setItem(
           'onboardedStatus',
           data?.signupOtpVerify?.onboardedStatus

@@ -1,7 +1,7 @@
 /* eslint-disable import/no-anonymous-default-export */
-import * as actionLabels from "../../actionLabels";
+import * as actionLabels from '../../actionLabels';
 
-const OTHERS = { name: "Others", state_code: "OTH" };
+const OTHERS = { name: 'Others', state_code: 'OTH' };
 export const initialState = {
   isLogin: false,
   isLoggedOut: false,
@@ -10,9 +10,9 @@ export const initialState = {
   isMobileOTPVerified: false,
   userData: null,
   getUserProfileData: null,
-  signupData: "karan@yopmail.com",
-  authToken: "",
-  errorMsg: "",
+  signupData: 'karan@yopmail.com',
+  authToken: '',
+  errorMsg: '',
   isLoading: {
     login: false,
     loginVerify: false,
@@ -35,7 +35,7 @@ export const initialState = {
     state: [],
     city: [],
   },
-  email: "",
+  email: '',
   isResetPasswordLinkValid: false,
 };
 export default (state = initialState, { type, payload }) => {
@@ -50,7 +50,6 @@ export default (state = initialState, { type, payload }) => {
         },
       };
     case actionLabels.LOGIN_SUCCESS: {
-      // console.log("i am called");
       return {
         ...state,
         isLoading: {
@@ -58,7 +57,7 @@ export default (state = initialState, { type, payload }) => {
           login: false,
         },
         userData: payload,
-        errorMsg: "",
+        errorMsg: '',
         isLogin: true,
       };
     }
@@ -90,7 +89,7 @@ export default (state = initialState, { type, payload }) => {
           loginVerify: false,
         },
         userData: payload,
-        errorMsg: "",
+        errorMsg: '',
         isLogin: true,
       };
     }
@@ -123,7 +122,7 @@ export default (state = initialState, { type, payload }) => {
         },
         userData: payload,
         getUserProfileData: payload,
-        errorMsg: "",
+        errorMsg: '',
       };
     }
     case actionLabels.PROFILE_FETCH_FAIL: {
@@ -154,7 +153,7 @@ export default (state = initialState, { type, payload }) => {
           logout: false,
         },
         userData: payload,
-        errorMsg: "",
+        errorMsg: '',
         isLoggedOut: true,
       };
     }
@@ -187,7 +186,7 @@ export default (state = initialState, { type, payload }) => {
           auth: false,
         },
         userData: payload,
-        errorMsg: "",
+        errorMsg: '',
         authToken: payload,
       };
     }
@@ -221,7 +220,7 @@ export default (state = initialState, { type, payload }) => {
           signup: false,
         },
         signupData: payload,
-        errorMsg: "",
+        errorMsg: '',
       };
     }
     case actionLabels.SIGNUP_FAIL: {
@@ -253,7 +252,7 @@ export default (state = initialState, { type, payload }) => {
           ...state.isLoading,
           resendEmailVerification: false,
         },
-        errorMsg: "",
+        errorMsg: '',
       };
     }
     case actionLabels.RESEND_EMAIL_FAIL: {
@@ -285,7 +284,7 @@ export default (state = initialState, { type, payload }) => {
           ...state.isLoading,
           OTPSend: false,
         },
-        errorMsg: "",
+        errorMsg: '',
       };
     }
     case actionLabels.PHONE_SEND_OTP_FAIL: {
@@ -317,7 +316,7 @@ export default (state = initialState, { type, payload }) => {
           ...state.isLoading,
           OTPVerify: false,
         },
-        errorMsg: "",
+        errorMsg: '',
         signupData: payload,
       };
     }
@@ -349,7 +348,7 @@ export default (state = initialState, { type, payload }) => {
           ...state.isLoading,
           forgetPassword: false,
         },
-        errorMsg: "",
+        errorMsg: '',
       };
     }
     case actionLabels.FORGOT_PASSWORD_FAIL: {
@@ -380,7 +379,7 @@ export default (state = initialState, { type, payload }) => {
           ...state.isLoading,
           emailVerification: false,
         },
-        errorMsg: "",
+        errorMsg: '',
       };
     }
     case actionLabels.EMAIL_VERIFICATION_FAIL: {
@@ -411,7 +410,7 @@ export default (state = initialState, { type, payload }) => {
           ...state.isLoading,
           resetPassword: false,
         },
-        errorMsg: "",
+        errorMsg: '',
       };
     }
     case actionLabels.RESET_PASSWORD_FAIL: {
@@ -442,7 +441,7 @@ export default (state = initialState, { type, payload }) => {
           ...state.isLoading,
           resendOtp: false,
         },
-        errorMsg: "",
+        errorMsg: '',
       };
     }
     case actionLabels.RESEND_OTP_FAIL: {
@@ -464,7 +463,7 @@ export default (state = initialState, { type, payload }) => {
       return {
         ...state,
         isLoading: false,
-        errorMsg: "",
+        errorMsg: '',
       };
     }
     case actionLabels.CHECK_USER_ERROR: {
@@ -493,7 +492,7 @@ export default (state = initialState, { type, payload }) => {
           checkResetPasswordLinkValidity: false,
         },
         isResetPasswordLinkValid: payload,
-        errorMsg: "",
+        errorMsg: '',
       };
     }
     case actionLabels.CHECK_RESET_PASSWORD_LINK_VALIDITY_FAIL: {

@@ -39,7 +39,6 @@ const ReviewView = (props: any) => {
       setLoading(false);
     }
   };
-  console.log('productReviewList', productReviewList);
   return (
     <Spinner show={loading}>
       <div>
@@ -139,8 +138,7 @@ const ReviewView = (props: any) => {
                                             <span
                                               className="ms-1 review_info cursor-pointer"
                                               onClick={() => {
-                                                window.location.href =
-                                                  `/app/order/${item?.orderId}`;
+                                                window.location.href = `/app/order/${item?.orderId}`;
                                               }}
                                             >
                                               {item?.orderId}

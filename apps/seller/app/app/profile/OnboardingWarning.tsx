@@ -9,10 +9,11 @@ const OnboardingWarning = () => {
             listing and other WTX platform features.
           </p>
         </div>
-        <button className="bg-danger border-0 btn-danger p-2 rounded text-light"
-        onClick={()=>{
-          window.location.href = '/onboarding'
-        }}
+        <button
+          className="bg-danger border-0 btn-danger p-2 rounded text-light"
+          onClick={() => {
+            window.location.href = '/onboarding';
+          }}
         >
           Complete Onboarding
         </button>

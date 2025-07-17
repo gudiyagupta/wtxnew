@@ -42,7 +42,6 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   router,
   messageLoading,
 }) => {
-  console.log('messagelist', messageList);
   const getMessageClass = () => {
     if (media?.length > 0) return 'message-fixed-height1';
     if (searchMessage?.length > 0) return '';

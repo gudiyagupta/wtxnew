@@ -1,27 +1,29 @@
-.arrow-icon{
-    font-size: 25px !important; 
-    margin-right: 10px !important;
-    color: #010101;
+.arrow-icon {
+  font-size: 25px !important;
+  margin-right: 10px !important;
+  color: #010101;
 }
 .purchase-title {
-    font-family: Inter;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 20px;
-    color: #000;
+  font-family: Inter;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #000;
 }
 .track-card {
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    padding: 35px 50px;
-    height: 200px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 35px 50px;
+  height: 200px;
 }
 .f-18 {
-    font-size: 18px !important;
+  font-size: 18px !important;
 }
-.buyer-order table, td, th {
-    font-weight: 400;
-    font-size: 14px;
-    line-height: 20px;
-    color: #000 !important;
+.buyer-order table,
+td,
+th {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: #000 !important;
 }

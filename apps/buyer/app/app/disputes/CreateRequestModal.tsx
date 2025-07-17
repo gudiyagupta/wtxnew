@@ -17,7 +17,11 @@ interface requestProps {
   handleClose: () => void;
 }
 
-const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, handleClose }) => {
+const CreateRequestModal: React.FC<requestProps> = ({
+  userEmail,
+  handleSuccess,
+  handleClose,
+}) => {
   // get user name from local storage
   const UserName = localStorage.getItem('userName');
 
@@ -29,25 +33,25 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
   };
 
   // api - create ticket
-  const [createTicketAction, { loading: createTicketLoading }] = useMutation(CREATE_TICKET_API)
+  const [createTicketAction, { loading: createTicketLoading }] =
+    useMutation(CREATE_TICKET_API);
 
   // function to handle submit request
   const handleSubmitRequest = async (values: any, resetForm: any) => {
     try {
       // api call - create ticket
-      const { data } = await createTicketAction(
-        {
-          variables: {
-            input: {
-              subject: values?.subject,
-              comment: values?.description,
-              requester: {
-                name: UserName ?? '',
-                email: userEmail,
-              },
-            }
-          }
-        })
+      const { data } = await createTicketAction({
+        variables: {
+          input: {
+            subject: values?.subject,
+            comment: values?.description,
+            requester: {
+              name: UserName ?? '',
+              email: userEmail,
+            },
+          },
+        },
+      });
 
       // handle response
       if (data?.createTicket?.success) {
@@ -59,7 +63,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
         toast.error(data?.createTicket?.message);
       }
     } catch (err: any) {
-      console.log('err', err?.message)
+      console.log('err', err?.message);
     }
   };
 

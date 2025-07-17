@@ -76,7 +76,7 @@ const data = [
     name: 'Disputes',
     iconBlack: disputeBlack,
     iconWhite: disputeWhite,
-    href: '/app/disputes'
+    href: '/app/disputes',
   },
 ];
 

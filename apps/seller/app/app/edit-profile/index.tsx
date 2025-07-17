@@ -12,10 +12,13 @@ import {
   GET_USER_DETAILS,
   UPDATE_SELLER_PROFILE,
 } from '../../../graphql/queries/profile';
-import { handleNameBlur, positionDropdownValues } from 'apps/seller/utils/functions';
+import {
+  handleNameBlur,
+  positionDropdownValues,
+} from 'apps/seller/utils/functions';
 
 const EditProfile = () => {
-  const router = useRouter()
+  const router = useRouter();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [profile, SetProfile] = useState('');
@@ -45,7 +48,11 @@ const EditProfile = () => {
     }
   }, []);
 
-  const { loading, data,refetch:fetchUserDetails } = useQuery(GET_USER_DETAILS, {
+  const {
+    loading,
+    data,
+    refetch: fetchUserDetails,
+  } = useQuery(GET_USER_DETAILS, {
     variables: {
       sellerId: currentSeller,
     },
@@ -81,10 +88,9 @@ const EditProfile = () => {
       setInitialValues({
         email: SellerDetail?.email,
         fullName: SellerDetail?.fullName,
-        position: SellerDetail?.aboutYouInformation
-        ?.position
-        ? SellerDetail?.aboutYouInformation?.position
-        : SellerDetail?.representativeInformation?.position,
+        position: SellerDetail?.aboutYouInformation?.position
+          ? SellerDetail?.aboutYouInformation?.position
+          : SellerDetail?.representativeInformation?.position,
         identityDocumentNo: SellerDetail?.aboutYouInformation
           ?.identityDocumentNo
           ? SellerDetail?.aboutYouInformation?.identityDocumentNo
@@ -389,7 +395,7 @@ const EditProfile = () => {
       if (!data?.updateSellerDetailsById?.success)
         toast.error(data?.updateSellerDetailsById?.message);
       else {
-        fetchUserDetails()
+        fetchUserDetails();
         toast.success('Profile Updated Successfully');
         setTimeout(() => {
           router.push('/app/profile');
@@ -397,7 +403,6 @@ const EditProfile = () => {
       }
       setIsLoading(false);
     } catch (err: any) {
-      console.log('data api error', err);
       toast.error(err?.message);
       setIsLoading(false);
     }
@@ -535,7 +540,9 @@ const EditProfile = () => {
                                   className="form-control custom-input"
                                   name="fullName"
                                   onChange={handleChange}
-                                  onBlur={(e) => handleNameBlur(e, setFieldValue)}
+                                  onBlur={(e) =>
+                                    handleNameBlur(e, setFieldValue)
+                                  }
                                   value={values?.fullName || ''}
                                 />
                                 {errors.fullName &&
@@ -728,7 +735,9 @@ const EditProfile = () => {
                                 <div className="">
                                   <div className="d-flex  mt-2">
                                     <span className="tit-8 col-4">
-                                      {SellerDetail?.usdaSignUp ? 'Entity Name' : 'Business Name'}
+                                      {SellerDetail?.usdaSignUp
+                                        ? 'Entity Name'
+                                        : 'Business Name'}
                                     </span>
                                     <span className="tit-1-a me-12 ms-2">
                                       {SellerDetail?.businessName || 'N/A'}
@@ -745,7 +754,9 @@ const EditProfile = () => {
                                   </div>
                                   <div className="d-flex mt-2">
                                     <span className="tit-8 col-4">
-                                      {SellerDetail?.usdaSignUp ? 'Entity Address' : 'Registered Address'}
+                                      {SellerDetail?.usdaSignUp
+                                        ? 'Entity Address'
+                                        : 'Registered Address'}
                                     </span>
                                     <span className="tit-1-a ms-2">
                                       {
@@ -1359,7 +1370,8 @@ const EditProfile = () => {
                                             }
                                           ></i>
                                         </div>
-                                      </>)  : (
+                                      </>
+                                    ) : (
                                       <div
                                         key={index}
                                         className="mx-2 position-relative "

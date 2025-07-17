@@ -74,7 +74,6 @@ const PackageDetailsModal: React.FC<Props> = ({
     fetchData();
   }, []);
 
-
   // function to store details in redux store
   const handlePackageDetails = (uuid: string, values: any, resetForm: any) => {
     if (!uuid) {
@@ -85,7 +84,7 @@ const PackageDetailsModal: React.FC<Props> = ({
       type: SET_PACKAGE_DETAILS_DATA,
       payload: { uuid, values },
     });
-    toast.success("Package details added successfully!")
+    toast.success('Package details added successfully!');
     handleClose();
     resetForm();
   };
@@ -114,7 +113,6 @@ const PackageDetailsModal: React.FC<Props> = ({
                 enableReinitialize
                 validationSchema={packageDetailValidationSchema}
                 onSubmit={(values, { resetForm }) => {
-                  // console.log(uuid, values);
                   handlePackageDetails(uuid, values, resetForm);
                 }}
               >

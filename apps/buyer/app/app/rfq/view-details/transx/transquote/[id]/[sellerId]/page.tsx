@@ -120,7 +120,6 @@ export default function Id({ params }: Props) {
   const Rfq_Ppd_Quote_Detail = data?.getTransxRFQDetails?.data;
   const QuoteDetail = data?.getTransxRFQDetails?.data?.quote;
   const TransXQuoteDetailData = transxQuoteDetail?.QuotationDetails?.data;
-  console.log('transxQuoteDetail', TransXQuoteDetailData);
 
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
@@ -156,7 +155,6 @@ export default function Id({ params }: Props) {
       try {
         const response = await fetch(COUNTRIES_STATES_API as string);
         const data = await response.json();
-        console.log('data.data', data.data);
         setCountries(data.data);
       } catch (error) {
         console.error('Error fetching countries:', error);
@@ -226,7 +224,6 @@ export default function Id({ params }: Props) {
   const config = {
     token: fetchToken,
     onSuccess: async (public_token: any, metadata: any) => {
-      console.log('metadata', metadata);
       setFetchToken('');
       refetch();
       try {
@@ -382,7 +379,7 @@ export default function Id({ params }: Props) {
       });
       if (data?.acceptTransxRFQ?.success) {
         toast.success(data?.acceptTransxRFQ?.message);
-        window.localStorage.setItem('rfqTabIndex', '2')
+        window.localStorage.setItem('rfqTabIndex', '2');
         window.location.href = '/app/rfq';
         setAcceptOpen(false);
       } else {
@@ -1461,7 +1458,6 @@ export default function Id({ params }: Props) {
                 addBankHandler();
               }}
               PayxSuccessHandler={() => {
-                console.log('PayxSuccessHandler triggered!');
                 setPAyxOpen(true);
                 setAcceptOpen(false);
               }}
@@ -1490,11 +1486,11 @@ export default function Id({ params }: Props) {
               onSubmit={makeDirectTransferApiCall}
             />
           )}
-            {showBankConfirmation && (
-                <BankConfirmationModal
-                  onClose={() => setShoBankConfimation(false)}
-                />
-              )}
+          {showBankConfirmation && (
+            <BankConfirmationModal
+              onClose={() => setShoBankConfimation(false)}
+            />
+          )}
           {bankListOpen && (
             <BankListModal
               banks={bankList}

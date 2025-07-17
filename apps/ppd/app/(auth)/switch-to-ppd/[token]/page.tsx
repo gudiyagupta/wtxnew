@@ -9,7 +9,6 @@ import Cookies from 'js-cookie';
 import { GENERATE_AUTHTOKEN_ACTION } from 'apps/ppd/graphql/mutation/auth';
 import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
 
-
 const SwitchToPPD = () => {
   const { token } = useParams();
   const [fcmCalled, setFCMCalled] = useState(false);
@@ -55,7 +54,10 @@ const SwitchToPPD = () => {
               'idToken',
               response?.generateAuthToken?.idToken
             );
-            localStorage.setItem('userName', response?.generateAuthToken?.userName);
+            localStorage.setItem(
+              'userName',
+              response?.generateAuthToken?.userName
+            );
             localStorage.setItem('email', response?.generateAuthToken?.email);
             localStorage.setItem(
               'refreshToken',

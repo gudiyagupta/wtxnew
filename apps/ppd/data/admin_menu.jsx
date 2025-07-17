@@ -13,47 +13,47 @@ import disputeWhite from '../assets/disputeWhite.png';
 
 const items = [
   {
-    "name": "Dashboard",
-    "iconBlack": dashboardBlack,
-    "iconWhite": dashboardWhite,
-    "href": "/app/dashboard"
+    name: 'Dashboard',
+    iconBlack: dashboardBlack,
+    iconWhite: dashboardWhite,
+    href: '/app/dashboard',
   },
   {
-    "name": "RFQ & PO",
+    name: 'RFQ & PO',
     iconBlack: rfqBlack,
     iconWhite: rfqWhite,
-    "href": "/app/rfq"
+    href: '/app/rfq',
   },
   {
-    "name": "Order History",
+    name: 'Order History',
     iconBlack: orderBlack,
     iconWhite: orderWhite,
-    "href": "/app/order-history"
+    href: '/app/order-history',
   },
   {
-    "name": "Training Managment",
+    name: 'Training Managment',
     iconBlack: rfqBlack,
     iconWhite: rfqWhite,
-    "href": "/app/training"
+    href: '/app/training',
   },
   {
-    "name": "Transactions",
+    name: 'Transactions',
     iconBlack: paymentBlack,
     iconWhite: paymentWhite,
-    "href": "/app/transactions"
+    href: '/app/transactions',
   },
   {
-    "name": "Messages",
+    name: 'Messages',
     iconBlack: messagesBlack,
     iconWhite: messagesWhite,
-    "href": "/app/message"
+    href: '/app/message',
   },
   {
-    "name": "Disputes",
+    name: 'Disputes',
     iconBlack: disputeBlack,
     iconWhite: disputeWhite,
-    "href": "/app/disputes"
-  }
-]
+    href: '/app/disputes',
+  },
+];
 
 export default items;

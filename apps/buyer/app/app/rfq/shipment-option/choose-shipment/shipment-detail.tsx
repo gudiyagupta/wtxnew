@@ -51,7 +51,6 @@ const ChooseShipment = () => {
   // set rates data
   useEffect(() => {
     if (ratesData?.getRates?.data) {
-      // console.log("🎈 ratesData ",ratesData?.getRates?.data);
       setRatesDataList(ratesData?.getRates?.data);
     }
   }, [ratesData?.getRates?.data]);
@@ -133,8 +132,6 @@ const ChooseShipment = () => {
         },
       ],
     };
-
-    // console.log('🎈 complianceInput ', complianceInput);
 
     // api call - get compliance
     fetchCompliance({ variables: { input: complianceInput } });

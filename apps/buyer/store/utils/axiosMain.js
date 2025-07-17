@@ -1,9 +1,9 @@
 /* eslint-disable no-undef */
-import axios from "axios";
+import axios from 'axios';
 
 const axiosMain = axios.create({
   headers: {
-    "Content-Type": "application/json",
+    'Content-Type': 'application/json',
   },
 });
 
@@ -19,7 +19,7 @@ axiosMain.interceptors.response.use(
       //   logout
       setTimeout(() => {
         localStorage.clear();
-        window.location = "/";
+        window.location = '/';
       }, 1000);
 
       return Promise.reject();

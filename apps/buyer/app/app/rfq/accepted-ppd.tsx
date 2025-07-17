@@ -47,9 +47,7 @@ const AcceptedPPD = (props: any) => {
       // skip: !ppoId,
     }
   );
-  console.log('ppdData', ppdData);
-  console.log('RaisedData', RaisedData);
-
+  
   useEffect(() => {
     if (ppdData) {
       if (ppdData?.getPPDRFQDetails?.data?.quote?.ppdId) {
@@ -61,7 +59,7 @@ const AcceptedPPD = (props: any) => {
             image: ppdData?.getPPDRFQDetails?.data?.quote?.ppdImage?.image,
           })
         );
-        window.location.href='/app/message'
+        window.location.href = '/app/message';
         // router.push('/app/message');
       } else {
         // toast.error('No Seller Exist!');
@@ -124,11 +122,8 @@ const AcceptedPPD = (props: any) => {
                       },
                       {
                         key: 'Overall Estimated Amount: ',
-                        value:
-                        formatDecimalPrice(item?.quote?.overallPrice)
-                  
-                      ,
-                       
+                        value: formatDecimalPrice(item?.quote?.overallPrice),
+
                         index: 1,
                       },
                     ],
@@ -150,24 +145,27 @@ const AcceptedPPD = (props: any) => {
                     : null,
                   {
                     type: 'outlined',
-                    name:  item?.ppdRFQId && !item?.ppdPoId ?"View Quotes from PPD providers":'View Details',
+                    name:
+                      item?.ppdRFQId && !item?.ppdPoId
+                        ? 'View Quotes from PPD providers'
+                        : 'View Details',
                     handler: () => {
                       item?.ppdRFQId && !item?.ppdPoId
-                        ?window.location.href= `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
-                        // router.push(
+                        ? (window.location.href = `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`)
+                        : // router.push(
                         //     `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
                         //   )
-                        : item?.ppdRFQId && item?.ppdPoId
-                        ? window.location.href=  `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
-                        // router.push(
+                        item?.ppdRFQId && item?.ppdPoId
+                        ? (window.location.href = `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`)
+                        : // router.push(
                         //     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
                         //   )
-                        : item?.ppdPoId
-                        ? window.location.href=     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
-                        // router.push(
-                        //     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
-                        //   )
-                        : '';
+                        item?.ppdPoId
+                        ? (window.location.href = `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`)
+                        : // router.push(
+                          //     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                          //   )
+                          '';
                     },
                   },
                 ],
@@ -218,10 +216,10 @@ const AcceptedPPD = (props: any) => {
               if (item?.ppdRFQId || item?.ppdPoId) {
                 return {
                   successText: item?.quote?.quoteUpdated
-                  ? 'Quote Updated'
-                  : item?.quote?.newQuote
-                  ? 'New Quote Received'
-                  : '',
+                    ? 'Quote Updated'
+                    : item?.quote?.newQuote
+                    ? 'New Quote Received'
+                    : '',
                   title: 'PO ID:',
                   title_value: `${item?.sellerPoId}`,
                   subtitle1: item?.quote?.productName || 'N/A',
@@ -263,10 +261,8 @@ const AcceptedPPD = (props: any) => {
                         },
                         {
                           key: 'Overall Estimated Amount: ',
-                          value:
-                          formatDecimalPrice(item?.quote?.overallPrice)
-                        
-                      ,
+                          value: formatDecimalPrice(item?.quote?.overallPrice),
+
                           index: 1,
                         },
                       ],
@@ -291,21 +287,21 @@ const AcceptedPPD = (props: any) => {
                       name: 'View Details',
                       handler: () => {
                         item?.ppdRFQId && !item?.ppdPoId
-                          ? window.location.href=  `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
-                          // router.push(
+                          ? (window.location.href = `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`)
+                          : // router.push(
                           //     `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
                           //   )
-                          : item?.ppdRFQId && item?.ppdPoId
-                          ? window.location.href=     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
-                          //  router.push(
+                          item?.ppdRFQId && item?.ppdPoId
+                          ? (window.location.href = `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`)
+                          : //  router.push(
                           //     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
                           //   )
-                          : item?.ppdPoId
-                          ? window.location.href=   `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
-                          // router.push(
-                          //     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
-                          //   )
-                          : '';
+                          item?.ppdPoId
+                          ? (window.location.href = `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`)
+                          : // router.push(
+                            //     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                            //   )
+                            '';
                       },
                     },
                   ],
@@ -391,9 +387,9 @@ const AcceptedPPD = (props: any) => {
                   type="open"
                   key={item}
                   onView={() => {
-                    window.location.href='/app/rfq-details/open-rfq'
+                    window.location.href = '/app/rfq-details/open-rfq';
                   }}
-                    // router.push('/app/rfq-details/open-rfq')}
+                  // router.push('/app/rfq-details/open-rfq')}
                 />
               ))
             ) : (

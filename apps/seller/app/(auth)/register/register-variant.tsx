@@ -35,8 +35,8 @@ export default function RegisterControl() {
   const socialData: any = useSocialAuth();
 
   const [accessToken, setAccessToken] = useState('');
-  
-  const [isSocial, setIsSocial] = useState({social:false, provider:''});
+
+  const [isSocial, setIsSocial] = useState({ social: false, provider: '' });
   const [fcmCalled, setFCMCalled] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loginViaUSDA, setLoginViaUSDA] = useState<boolean>(false);
@@ -156,7 +156,7 @@ export default function RegisterControl() {
         input: body,
       },
     });
-    // track signup event 
+    // track signup event
     trackMixpanelEvent(TRACK_AUTH_SIGNUP, {
       via: isSocial?.provider,
       email: values?.email,
@@ -177,7 +177,7 @@ export default function RegisterControl() {
         secure: true,
       });
       localStorage.setItem('idToken', data?.socialSignUp?.idToken);
-      Cookies.set('onboardedStatus',   data?.socialSignUp?.onboardedStatus);
+      Cookies.set('onboardedStatus', data?.socialSignUp?.onboardedStatus);
       localStorage.setItem('refreshToken', data?.socialSignUp?.refreshToken);
       setFCMCalled(true);
       clearUserData();
@@ -217,7 +217,7 @@ export default function RegisterControl() {
       },
     });
 
-    // track signup event 
+    // track signup event
     trackMixpanelEvent(TRACK_AUTH_SIGNUP, {
       via: loginViaUSDA ? 'USDA' : 'Email',
       email: values?.email,
@@ -246,7 +246,6 @@ export default function RegisterControl() {
         handleUserSignup(values);
       }
     } catch (err: any) {
-      console.log('signup error', err);
       toast.error(err?.message);
       setLoading(false);
     }
@@ -611,17 +610,7 @@ export default function RegisterControl() {
                   </div>
                   {values.email && !values.isMobileVerified && (
                     <div className="w-100 mb-4">
-                      {/* <ReactSliderVerify
-                        ref={ref}
-                        successTips="Email Verified"
-                        tips="Please slide to verify"
-                        onSuccess={() => {
-                          setShowVerification(true)
-                          console.log("aa", values);
-                          
-                          setInitialValues(values)
-                        }}
-                      /> */}
+              
                     </div>
                   )}
                   <div className="form-check custom-check w-auto mb-4">
@@ -641,11 +630,19 @@ export default function RegisterControl() {
                       <p className="checkbox-label1 m-0 p-0">
                         {' '}
                         I agree to{' '}
-                        <a href="/terms" target="_blank" className="checkbox-label">
+                        <a
+                          href="/terms"
+                          target="_blank"
+                          className="checkbox-label"
+                        >
                           Terms & Services{' '}
                         </a>
                         and{' '}
-                        <a href="/privacy-policy" target="_blank" className="checkbox-label">
+                        <a
+                          href="/privacy-policy"
+                          target="_blank"
+                          className="checkbox-label"
+                        >
                           Privacy Policy{' '}
                         </a>{' '}
                       </p>
@@ -691,7 +688,10 @@ export default function RegisterControl() {
                             try {
                               signInWithPopup(auth, provider)
                                 .then((data: any) => {
-                                  setIsSocial({social: true, provider: 'Google' });
+                                  setIsSocial({
+                                    social: true,
+                                    provider: 'Google',
+                                  });
                                   setAccessToken(data.user.accessToken);
                                 })
                                 .catch((err) => console.log('err', err));
@@ -714,7 +714,10 @@ export default function RegisterControl() {
                               e.preventDefault();
                               signInWithPopup(auth, appleProvider)
                                 .then((data: any) => {
-                                  setIsSocial({social: true, provider: 'Apple' });
+                                  setIsSocial({
+                                    social: true,
+                                    provider: 'Apple',
+                                  });
                                   setAccessToken(data.user.accessToken);
                                 })
                                 .catch((error) => {

@@ -175,7 +175,7 @@ export default function Id({ params }: Props) {
                     {Accepted_Seller_Deytail?.buyer?.fullName || 'N/A'}
                   </p>
                   <p className="tit-7 m-0 mb-3 mt-1">
-                      {formattedAddress(Accepted_Seller_Deytail?.buyer?.address)}
+                    {formattedAddress(Accepted_Seller_Deytail?.buyer?.address)}
                   </p>
                 </div>
                 <div className="w-100">
@@ -231,14 +231,16 @@ export default function Id({ params }: Props) {
                   </p>
                 </div>
               </div>
-              {Accepted_Seller_Deytail?.item?.HSNCode && <div className="col-xl-2-3 p-0 m-0">
-                <div className="">
-                  <h2 className="table-title1 p-0">HS Code</h2>
-                  <p className="tit-8 m-0">
-                    {Accepted_Seller_Deytail?.item?.HSNCode || 'N/A'}
-                  </p>
+              {Accepted_Seller_Deytail?.item?.HSNCode && (
+                <div className="col-xl-2-3 p-0 m-0">
+                  <div className="">
+                    <h2 className="table-title1 p-0">HS Code</h2>
+                    <p className="tit-8 m-0">
+                      {Accepted_Seller_Deytail?.item?.HSNCode || 'N/A'}
+                    </p>
+                  </div>
                 </div>
-              </div>}
+              )}
               <div className="col-xl-2-3 p-0 m-0">
                 <div className="">
                   <h2 className="table-title1 p-0">QTY</h2>
@@ -285,14 +287,15 @@ export default function Id({ params }: Props) {
                 </div>
               </div> */}
               {/* Price Breakdown */}
-              <PriceBreakDownCard orderType="primary"
-              IntegrityTracker={Accepted_Seller_Deytail?.integrityTracker}
-              TrackerFee={Accepted_Seller_Deytail?.trackerFee}
-              platformFee={Accepted_Seller_Deytail?.paymentFees}
-              trackerCost={Accepted_Seller_Deytail?.trackerFee}
-              total={Accepted_Seller_Deytail?.total}
-              orderAmoount={Accepted_Seller_Deytail?.subTotal}
-                            />
+              <PriceBreakDownCard
+                orderType="primary"
+                IntegrityTracker={Accepted_Seller_Deytail?.integrityTracker}
+                TrackerFee={Accepted_Seller_Deytail?.trackerFee}
+                platformFee={Accepted_Seller_Deytail?.paymentFees}
+                trackerCost={Accepted_Seller_Deytail?.trackerFee}
+                total={Accepted_Seller_Deytail?.total}
+                orderAmoount={Accepted_Seller_Deytail?.subTotal}
+              />
             </div>
           </div>
           <div className="container max-width-none mt-7">
@@ -346,7 +349,7 @@ export default function Id({ params }: Props) {
                     </div>
                   </div>
                   <p className="tit-7 mt-n-15 mt-1">
-                   {formattedAddress(Accepted_Seller_Deytail?.pickupAddress)}
+                    {formattedAddress(Accepted_Seller_Deytail?.pickupAddress)}
                   </p>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
@@ -389,13 +392,13 @@ export default function Id({ params }: Props) {
               <p className="tit-8 mt-n-15 mt-2">
                 {Accepted_Seller_Deytail?.notes
                   ? Accepted_Seller_Deytail.notes
-                    .split('\n')
-                    .map((line: any, index: any) => (
-                      <span key={index}>
-                        {line}
-                        <br />
-                      </span>
-                    ))
+                      .split('\n')
+                      .map((line: any, index: any) => (
+                        <span key={index}>
+                          {line}
+                          <br />
+                        </span>
+                      ))
                   : 'N/A'}
               </p>
             </div>

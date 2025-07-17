@@ -1,25 +1,29 @@
 import ReactPaginate from 'react-paginate';
-// import './Pagination.css'; 
+// import './Pagination.css';
 
 export interface PaginatedItemsProps {
   totalItems: number; // total number of records
   currentPage: number; // current page index
   pageSize: number; // number of items per page
   onPageChange: (selected: number) => void; // callback when page changes
-  containerClass?: string // custom css
+  containerClass?: string; // custom css
 }
 
 const CustomPagination: React.FC<PaginatedItemsProps> = ({
-   totalItems, currentPage, pageSize, onPageChange, containerClass=''
+  totalItems,
+  currentPage,
+  pageSize,
+  onPageChange,
+  containerClass = '',
 }) => {
- const pageCount = Math.ceil(totalItems / pageSize);
+  const pageCount = Math.ceil(totalItems / pageSize);
 
   const handlePageClick = (event: { selected: number }) => {
     onPageChange(event?.selected);
   };
 
   return (
-     <div className="pagination-wrapper">
+    <div className="pagination-wrapper">
       <ReactPaginate
         breakLabel="..."
         nextLabel="Next >"

@@ -23,13 +23,12 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
+  const [showOnboardingAlert, SetShowOnboardingAlert] =
+    useState<boolean>(false);
 
   const currentDate = new Date();
 
-  const {
-    data: onboardingProgressData,
-  } = useQuery(GET_ONBOARDING_PROGRESS, {
+  const { data: onboardingProgressData } = useQuery(GET_ONBOARDING_PROGRESS, {
     fetchPolicy: 'network-only',
   });
 
@@ -175,20 +174,20 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
           value: formatDate(item.createdAt, 'D-MMM-YY, HH:mm'),
         },
       ],
-      labels:[
-          {
-            name:
-              item?.expiryDate !== null &&
-              currentDate > new Date(item?.expiryDate)
-                ? 'Expired'
-                : 'Active',
-            type:
-              item?.expiryDate !== null &&
-              currentDate > new Date(item?.expiryDate)
-                ? 'error'
-                : 'success',
-          },
-      ]
+      labels: [
+        {
+          name:
+            item?.expiryDate !== null &&
+            currentDate > new Date(item?.expiryDate)
+              ? 'Expired'
+              : 'Active',
+          type:
+            item?.expiryDate !== null &&
+            currentDate > new Date(item?.expiryDate)
+              ? 'error'
+              : 'success',
+        },
+      ],
     }));
   useEffect(() => {
     const id = localStorage.getItem('userId') || '';
@@ -211,11 +210,11 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
       onboardingProgressData?.getOnboardingProgress?.step2Completed &&
       onboardingProgressData?.getOnboardingProgress?.step3Completed
     ) {
-      return true
+      return true;
     } else {
-      return false
+      return false;
     }
-  }
+  };
 
   return (
     <div>
@@ -230,12 +229,12 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
                   key={item.id}
                   index={index}
                   onSendQuote={() => {
-                    const isOnboarded: boolean = handleCheckOnboarding()
-                      if (!isOnboarded) {
-                        SetShowOnboardingAlert(true)
-                      } else {
-                        window.location.href = `/app/open-rfq-quote-form/${item?.id}`;
-                      }
+                    const isOnboarded: boolean = handleCheckOnboarding();
+                    if (!isOnboarded) {
+                      SetShowOnboardingAlert(true);
+                    } else {
+                      window.location.href = `/app/open-rfq-quote-form/${item?.id}`;
+                    }
                   }}
                 />
               ))}
@@ -259,15 +258,15 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
       {showOnboardingAlert && (
         <AlertWarningModal
           handleAlert={() => {
-            SetShowOnboardingAlert(false)
-            window.location.href = '/app/profile'
+            SetShowOnboardingAlert(false);
+            window.location.href = '/app/profile';
           }}
           handleClose={() => {
-            SetShowOnboardingAlert(false)
+            SetShowOnboardingAlert(false);
           }}
-          textLine1='Please complete your onboarding before sending
-quote.'
-          textLine2='To complete onboarding, please click yes.'
+          textLine1="Please complete your onboarding before sending
+quote."
+          textLine2="To complete onboarding, please click yes."
         />
       )}
     </div>

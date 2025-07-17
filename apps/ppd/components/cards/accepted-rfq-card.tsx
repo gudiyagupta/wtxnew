@@ -17,7 +17,6 @@ const AcceptedRFQCard = (props: any) => {
   const router = useRouter();
 
   const handleNavMessage = (item: any) => {
-    console.log('item', item);
 
     if (item?.buyerId) {
       localStorage.setItem(

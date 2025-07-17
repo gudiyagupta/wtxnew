@@ -234,15 +234,15 @@ const InvitedRfq = ({ invitedSearchParam, invitedfilterr }: any) => {
       {showOnboardingAlert && (
         <AlertWarningModal
           handleAlert={() => {
-            SetShowOnboardingAlert(false)
-            window.location.href = '/app/profile'
+            SetShowOnboardingAlert(false);
+            window.location.href = '/app/profile';
           }}
           handleClose={() => {
-            SetShowOnboardingAlert(false)
+            SetShowOnboardingAlert(false);
           }}
-          textLine1='Please complete your onboarding before sending
-quote.'
-          textLine2='To complete onboarding, please click yes.'
+          textLine1="Please complete your onboarding before sending
+quote."
+          textLine2="To complete onboarding, please click yes."
         />
       )}
     </div>

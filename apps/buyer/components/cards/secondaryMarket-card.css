@@ -1,81 +1,81 @@
 .custom-card-link {
-    text-decoration: none;
-    color: inherit;
+  text-decoration: none;
+  color: inherit;
 }
 
 .custom-card {
-    width: 295px;
-    height: 450px;
-    border: 1px solid #ddd;
-    /* box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); */
-    overflow: hidden;
-    transition: transform 0.3s ease;
+  width: 295px;
+  height: 450px;
+  border: 1px solid #ddd;
+  /* box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); */
+  overflow: hidden;
+  transition: transform 0.3s ease;
 }
 
 .custom-card:hover {
-    transform: translateY(-5px);
+  transform: translateY(-5px);
 }
 
 .custom-card-body {
-    /* background: #f9f9f9; */
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    text-align: center;
-    padding: 15px;
+  /* background: #f9f9f9; */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  text-align: center;
+  padding: 15px;
 }
 
 .custom-card-image {
-    padding-top: 20px;
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+  padding-top: 20px;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .custom-card-details {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    padding: 2px;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 2px;
 }
 
 .custom-card-title {
-    font-weight: bold;
-    font-size: 16px;
-    margin: 5px 0;
+  font-weight: bold;
+  font-size: 16px;
+  margin: 5px 0;
 }
 
 .custom-card-weight {
-    margin: 2px 0;
+  margin: 2px 0;
 }
 
 .custom-card-price {
-    font-weight: bold;
-    margin: 5px 0;
+  font-weight: bold;
+  margin: 5px 0;
 }
 .badge {
-    padding: 5px 10px;
-    font-size: 12px;
-    font-weight: bold;
-    position: absolute;
-    transform: rotate(-45deg);
-    /* This rotates the badge */
-    top: 55px;
-    left: 20px;
-    transform-origin: left center;
-    /* This ensures the rotation happens from the left center */
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: bold;
+  position: absolute;
+  transform: rotate(-45deg);
+  /* This rotates the badge */
+  top: 55px;
+  left: 20px;
+  transform-origin: left center;
+  /* This ensures the rotation happens from the left center */
 }
 .badge-2 {
-    border: 2px solid darkturquoise;
-    padding: 5px 10px;
-    font-size: 12px;
-    font-weight: bold;
-    position: absolute;
-    color: black;
+  border: 2px solid darkturquoise;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: bold;
+  position: absolute;
+  color: black;
 }

@@ -439,7 +439,8 @@ const page = (props: any) => {
               <tr>
                 <td>{apiData?.item?.name || 'N/A'}</td>
                 <td>
-                  ${apiData?.item?.price
+                  $
+                  {apiData?.item?.price
                     ? apiData?.item?.price
                     : apiData?.total || 'N/A'}
                 </td>
@@ -585,9 +586,7 @@ const page = (props: any) => {
                                 {item?.sellerPoId || 'N/A'}
                               </td>
                               <td>{item?.orderStatus || 'N/A'}</td>{' '}
-                              <td>
-                                {formattedAddress(apiData?.ppd?.address)}
-                              </td>
+                              <td>{formattedAddress(apiData?.ppd?.address)}</td>
                               <td>
                                 {item?.thirdPartyServiceType
                                   ? item?.thirdPartyServiceType
@@ -666,9 +665,7 @@ const page = (props: any) => {
                           Logistics Label:{' '}
                           <span
                             onClick={() => {
-                              trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_LABEL
-                                
-                              );
+                              trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_LABEL);
                             }}
                           >
                             <Link

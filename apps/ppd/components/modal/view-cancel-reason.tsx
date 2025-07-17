@@ -38,9 +38,7 @@ const ViewCancelReason = (props: any) => {
               style={{ marginTop: '-20px', padding: '0px 30px' }}
             >
               <div className="col-lg-3 col-md-4 col-12 mb-2 mb-lg-0 w-100 mb-3">
-                <form
-                  role="search"
-                >
+                <form role="search">
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Title</span>
@@ -53,7 +51,7 @@ const ViewCancelReason = (props: any) => {
                     <label className="form-label-custom" htmlFor="name">
                       <span className="form-label-custom">Description</span>
                     </label>
-                    <p className='cancel-reason-desc'>
+                    <p className="cancel-reason-desc">
                       Lorem ipsum dolor sit amet, consectetur adipiscing elit.
                       Elementum tortor, vitae tris Lorem ipsum dolor sit amet,
                       consectetur adipiscing elit. Elementum tortor, vitae tris

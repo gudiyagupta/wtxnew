@@ -116,17 +116,17 @@ const Filters = (props: any) => {
                 </div>
               </div>
               <div
-                    className="w-100 d-flex"
-                    style={{ justifyContent: 'space-between' }}
-                  >
-                    <button
-                      type="submit"
-                      className="btn-internal-5 mb-8 w-100"
-                      data-dismiss="modal"
-                    >
-                      Submit
-                    </button>
-                  </div>
+                className="w-100 d-flex"
+                style={{ justifyContent: 'space-between' }}
+              >
+                <button
+                  type="submit"
+                  className="btn-internal-5 mb-8 w-100"
+                  data-dismiss="modal"
+                >
+                  Submit
+                </button>
+              </div>
             </div>
           </div>
         </div>

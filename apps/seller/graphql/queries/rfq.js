@@ -161,315 +161,114 @@ export const GET__INVITED_RFQ_LIST = gql`
 `;
 
 export const GET_ONGOING_RFQ_LIST = gql`
-query GetOngoingDiscussionRFQList($sellerId: ID!, $filter: RFQFilter) {
-  getOngoingDiscussionRFQList(sellerId: $sellerId, filter: $filter) {
-    data {
-      additionalNotes
-      categoryName
-      currentBids
-      attachments {
+  query GetOngoingDiscussionRFQList($sellerId: ID!, $filter: RFQFilter) {
+    getOngoingDiscussionRFQList(sellerId: $sellerId, filter: $filter) {
+      data {
+        additionalNotes
+        categoryName
+        currentBids
+        attachments {
+          id
+          name
+          type
+          url
+        }
+        buyerData {
+          address {
+            address_line1
+            address_line2
+            city
+            country
+            country_code
+            label
+            latitude
+            location
+            longitude
+            postal_code
+            state
+            state_code
+          }
+          businessName
+          businessType
+          createdAt
+          fullName
+          image
+          name
+          onboardedStatus
+          phone
+          registeredEmail
+          updatedAt
+          userStatus
+        }
+        buyerId
+        buyerName
+        createdAt
+        deleted
+        detailRequirements
+        estimateTime
+        expiryDate
+        HSNCode
         id
-        name
-        type
-        url
-      }
-      buyerData {
-        address {
-          address_line1
-          address_line2
+        integrityTracker
+        minOrderQuantity
+        productId
+        productImage
+        productName
+        productUnitPrice
+        quantity
+        quoteId
+        reason
+        sellerId
+        sellerName
+        sellerPoId
+        stage
+        status
+        subCategoryName
+        unit
+        updatedAt
+        updateType
+        farmLocation {
+          lat
+          lan
+          addressLine1
+          addressLine2
           city
           country
-          country_code
-          label
           latitude
-          location
           longitude
-          postal_code
           state
-          state_code
+          zipCode
         }
-        businessName
-        businessType
-        createdAt
-        fullName
-        image
-        name
-        onboardedStatus
-        phone
-        registeredEmail
-        updatedAt
-        userStatus
+        trackerData {
+          pallets
+          boxesPerPallet
+          trackerPerPallet
+          trackerRequired
+          trackerCost
+          isPayed
+        }
+        isSampleOrder
+        sampleQuantityMax
+        samplePricePerPiece
+        sampleDescription
+        sampleTotalPrice
+        customizationDetails {
+          id
+          name
+          type
+          url
+        }
       }
-      buyerId
-      buyerName
-      createdAt
-      deleted
-      detailRequirements
-      estimateTime
-      expiryDate
-      HSNCode
-      id
-      integrityTracker
-      minOrderQuantity
-      productId
-      productImage
-      productName
-      productUnitPrice
-      quantity
-      quoteId
-      reason
-      sellerId
-      sellerName
-      sellerPoId
-      stage
-      status
-      subCategoryName
-      unit
-      updatedAt
-      updateType
-      farmLocation {
-        lat
-        lan
-        addressLine1
-        addressLine2
-        city
-        country
-        latitude
-        longitude
-        state
-        zipCode
-      }
-      trackerData {
-        pallets
-        boxesPerPallet
-        trackerPerPallet
-        trackerRequired
-        trackerCost
-        isPayed
-      }
-      isSampleOrder
-      sampleQuantityMax
-      samplePricePerPiece
-      sampleDescription
-      sampleTotalPrice
-      customizationDetails {
-        id
-        name
-        type
-        url
-      }     
+      message
+      success
     }
-    message
-    success
   }
-}
 `;
 
 export const GET_ACCEPTED_RFQ_LIST = gql`
-query GetAcceptedRFQList($sellerId: ID!, $filter: RFQFilter) {
-  getAcceptedRFQList(sellerId: $sellerId, filter: $filter) {
-    data {
-      additionalNotes
-      categoryName
-      currentBids
-      attachments {
-        id
-        name
-        type
-        url
-      }
-      buyerData {
-        address {
-          address_line1
-          address_line2
-          city
-          country
-          country_code
-          label
-          latitude
-          location
-          longitude
-          postal_code
-          state
-          state_code
-        }
-        businessName
-        businessType
-        createdAt
-        fullName
-        image
-        name
-        onboardedStatus
-        phone
-        registeredEmail
-        updatedAt
-        userStatus
-      }
-      buyerId
-      buyerName
-      createdAt
-      deleted
-      detailRequirements
-      estimateTime
-      expiryDate
-      HSNCode
-      id
-      integrityTracker
-      minOrderQuantity
-      productId
-      productImage
-      productName
-      productUnitPrice
-      quantity
-      quoteId
-      reason
-      sellerId
-      sellerName
-      sellerPoId
-      orderStatus
-      stage
-      status
-      subCategoryName
-      unit
-      updatedAt
-      updateType
-      farmLocation {
-        lat
-        lan
-        addressLine1
-        addressLine2
-        city
-        country
-        latitude
-        longitude
-        state
-        zipCode
-      }
-      trackerData {
-        pallets
-        boxesPerPallet
-        trackerPerPallet
-        trackerRequired
-        trackerCost
-        isPayed
-        trackerOrderStatus
-        trackingLink
-        trackerOrderDate
-      }
-      isSampleOrder
-      sampleQuantityMax
-      samplePricePerPiece
-      sampleDescription
-      sampleTotalPrice
-      customizationDetails {
-        id
-        name
-        type
-        url
-      }
-    }
-    message
-    success
-  }
-}`;
-
-export const GET_REJECTED_RFQ_LIST = gql`
-query GetRejectedRFQList($sellerId: ID!, $filter: FilterRFQInput!) {
-  getRejectedRFQList(sellerId: $sellerId, filter: $filter) {
-    success
-    message
-    data {
-      id
-      productName
-      productImage
-      openRFQ
-      quantity
-      unit
-      buyerId
-      buyerName
-      overallPrice
-      expiryDate
-      reason
-      quoteId
-      updatedAt
-      estimateTime
-      stage
-      createdAt
-      isSampleOrder
-      sampleAvailability
-      sampleQuantityMax
-      samplePricePerPiece
-      sampleDescription
-      sampleTotalPrice
-    }
-  }
-}
-`
-
-export const RFQ_BY_QUOTE_ID = gql`
-query getProductByQuoteID($rfqId: ID!, $status: Status) {
-  getProductByQuoteID(rfqID: $rfqId, status: $status) {
-    data {
-      subCategoryName
-      subCategoryId
-       changeRequest {
-        message
-        read
-      }
-      productQuotePrice
-      productId
-      pickUpAddress {
-        addressLine1
-        addressLine2
-        city
-        country
-        state
-        zipCode
-      }
-      packageDimensions {
-        boxCount
-        height
-        length
-        measurementUnit
-        unit
-        weight
-        width
-      }
-      overallPrice
-      minOrderQuantity
-      furtherNegotiationPossible
-      estimateTime
-      categoryName
-      categoryId
-      additionalNotes
-      HSNCode
-      trackerData {
-        pallets
-        boxesPerPallet
-        trackerPerPallet
-        trackerRequired
-        trackerCost
-        isPayed
-      }
-      customizationDetails {
-        id
-        name
-        type
-        url
-      }
-    }
-    message
-    success
-  }
-}`;
-
-export const GET_SELLER_RFQ_DETAIL=gql`
-query GetRFQDetails($rfqId: ID!, $rfqType: String!) {
-  getRFQDetails(rfqId: $rfqId, rfqType: $rfqType) {
-    success
-    message
-    data {
-      rfqData {
+  query GetAcceptedRFQList($sellerId: ID!, $filter: RFQFilter) {
+    getAcceptedRFQList(sellerId: $sellerId, filter: $filter) {
+      data {
         additionalNotes
         categoryName
         currentBids
@@ -568,11 +367,310 @@ query GetRFQDetails($rfqId: ID!, $rfqType: String!) {
           type
           url
         }
-        categoryId
-        subCategoryId
-        
       }
-      quoteData {
+      message
+      success
+    }
+  }
+`;
+
+export const GET_REJECTED_RFQ_LIST = gql`
+  query GetRejectedRFQList($sellerId: ID!, $filter: FilterRFQInput!) {
+    getRejectedRFQList(sellerId: $sellerId, filter: $filter) {
+      success
+      message
+      data {
+        id
+        productName
+        productImage
+        openRFQ
+        quantity
+        unit
+        buyerId
+        buyerName
+        overallPrice
+        expiryDate
+        reason
+        quoteId
+        updatedAt
+        estimateTime
+        stage
+        createdAt
+        isSampleOrder
+        sampleAvailability
+        sampleQuantityMax
+        samplePricePerPiece
+        sampleDescription
+        sampleTotalPrice
+      }
+    }
+  }
+`;
+
+export const RFQ_BY_QUOTE_ID = gql`
+  query getProductByQuoteID($rfqId: ID!, $status: Status) {
+    getProductByQuoteID(rfqID: $rfqId, status: $status) {
+      data {
+        subCategoryName
+        subCategoryId
+        changeRequest {
+          message
+          read
+        }
+        productQuotePrice
+        productId
+        pickUpAddress {
+          addressLine1
+          addressLine2
+          city
+          country
+          state
+          zipCode
+        }
+        packageDimensions {
+          boxCount
+          height
+          length
+          measurementUnit
+          unit
+          weight
+          width
+        }
+        overallPrice
+        minOrderQuantity
+        furtherNegotiationPossible
+        estimateTime
+        categoryName
+        categoryId
+        additionalNotes
+        HSNCode
+        trackerData {
+          pallets
+          boxesPerPallet
+          trackerPerPallet
+          trackerRequired
+          trackerCost
+          isPayed
+        }
+        customizationDetails {
+          id
+          name
+          type
+          url
+        }
+      }
+      message
+      success
+    }
+  }
+`;
+
+export const GET_SELLER_RFQ_DETAIL = gql`
+  query GetRFQDetails($rfqId: ID!, $rfqType: String!) {
+    getRFQDetails(rfqId: $rfqId, rfqType: $rfqType) {
+      success
+      message
+      data {
+        rfqData {
+          additionalNotes
+          categoryName
+          currentBids
+          attachments {
+            id
+            name
+            type
+            url
+          }
+          buyerData {
+            address {
+              address_line1
+              address_line2
+              city
+              country
+              country_code
+              label
+              latitude
+              location
+              longitude
+              postal_code
+              state
+              state_code
+            }
+            businessName
+            businessType
+            createdAt
+            fullName
+            image
+            name
+            onboardedStatus
+            phone
+            registeredEmail
+            updatedAt
+            userStatus
+          }
+          buyerId
+          buyerName
+          createdAt
+          deleted
+          detailRequirements
+          estimateTime
+          expiryDate
+          HSNCode
+          id
+          integrityTracker
+          minOrderQuantity
+          productId
+          productImage
+          productName
+          productUnitPrice
+          quantity
+          quoteId
+          reason
+          sellerId
+          sellerName
+          sellerPoId
+          orderStatus
+          stage
+          status
+          subCategoryName
+          unit
+          updatedAt
+          updateType
+          farmLocation {
+            lat
+            lan
+            addressLine1
+            addressLine2
+            city
+            country
+            latitude
+            longitude
+            state
+            zipCode
+          }
+          trackerData {
+            pallets
+            boxesPerPallet
+            trackerPerPallet
+            trackerRequired
+            trackerCost
+            isPayed
+            trackerOrderStatus
+            trackingLink
+            trackerOrderDate
+          }
+          isSampleOrder
+          sampleQuantityMax
+          samplePricePerPiece
+          sampleDescription
+          sampleTotalPrice
+          customizationDetails {
+            id
+            name
+            type
+            url
+          }
+          categoryId
+          subCategoryId
+        }
+        quoteData {
+          additionalNotes
+          categoryId
+          estimateTime
+          furtherNegotiationPossible
+          HSNCode
+          minOrderQuantity
+          overallPrice
+          packageDimensions {
+            boxCount
+            height
+            length
+            measurementUnit
+            unit
+            weight
+            width
+          }
+          pickUpAddress {
+            addressLine1
+            addressLine2
+            city
+            country
+            state
+            zipCode
+          }
+          productId
+          productName
+          categoryName
+          productQuotePrice
+          subCategoryId
+          subCategoryName
+          changeRequest {
+            message
+            read
+          }
+          trackerData {
+            pallets
+            boxesPerPallet
+            trackerPerPallet
+            trackerRequired
+            trackerCost
+            isPayed
+            trackerOrderStatus
+            trackingLink
+            trackerOrderDate
+          }
+          customizationDetails {
+            id
+            name
+            type
+            url
+          }
+          createdAt
+          updatedAt
+          quantity
+          productUnitPrice
+          sellerPoId
+          unit
+          buyerData {
+            address {
+              address_line1
+              address_line2
+              city
+              country
+              country_code
+              label
+              latitude
+              location
+              longitude
+              postal_code
+              state
+              state_code
+            }
+            businessName
+            businessType
+            createdAt
+            fullName
+            image
+            name
+            onboardedStatus
+            phone
+            registeredEmail
+            updatedAt
+            userStatus
+          }
+          isSampleOrder
+          status
+          orderStatus
+          integrityTracker
+        }
+      }
+    }
+  }
+`;
+export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
+  query Data($rfqId: ID!, $status: Status) {
+    getProductByQuoteID(rfqID: $rfqId, status: $status) {
+      data {
         additionalNotes
         categoryId
         estimateTime
@@ -661,118 +759,20 @@ query GetRFQDetails($rfqId: ID!, $rfqType: String!) {
         status
         orderStatus
         integrityTracker
-        
-      }
-    }
-  }
-}
-`
-export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL=gql`
-query Data($rfqId: ID!, $status: Status) {
-  getProductByQuoteID(rfqID: $rfqId, status: $status) {
-    data {
-      additionalNotes
-      categoryId
-      estimateTime
-      furtherNegotiationPossible
-      HSNCode
-      minOrderQuantity
-      overallPrice
-      packageDimensions {
-        boxCount
-        height
-        length
-        measurementUnit
-        unit
-        weight
-        width
-      }
-      pickUpAddress {
-        addressLine1
-        addressLine2
-        city
-        country
-        state
-        zipCode
-      }
-      productId
-      productName
-      categoryName
-      productQuotePrice
-      subCategoryId
-      subCategoryName
-      changeRequest {
-        message
-        read
-      }
-      trackerData {
-        pallets
-        boxesPerPallet
-        trackerPerPallet
-        trackerRequired
-        trackerCost
-        isPayed
-        trackerOrderStatus
-        trackingLink
-        trackerOrderDate
-      }
-      customizationDetails {
-        id
-        name
-        type
-        url
-      }
-      createdAt
-      updatedAt
-      quantity
-      productUnitPrice
-      sellerPoId
-      unit
-      buyerData {
-        address {
-          address_line1
-          address_line2
+        farmLocation {
+          lat
+          lan
+          addressLine1
+          addressLine2
           city
           country
-          country_code
-          label
           latitude
-          location
           longitude
-          postal_code
           state
-          state_code
+          zipCode
         }
-        businessName
-        businessType
-        createdAt
-        fullName
-        image
-        name
-        onboardedStatus
-        phone
-        registeredEmail
-        updatedAt
-        userStatus
+        quoteId
       }
-      isSampleOrder
-      status
-      orderStatus
-      integrityTracker
-      farmLocation {
-        lat
-        lan
-        addressLine1
-        addressLine2
-        city
-        country
-        latitude
-        longitude
-        state
-        zipCode
-      }
-      quoteId
     }
   }
-}
-`
+`;

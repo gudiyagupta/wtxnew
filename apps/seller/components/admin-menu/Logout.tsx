@@ -1,12 +1,12 @@
 'use client';
 
 import { Auth } from 'aws-amplify';
-import logoutWhite from "../../assets/logoutWhite.png"
-import logout from "../../assets/logout.png"
+import logoutWhite from '../../assets/logoutWhite.png';
+import logout from '../../assets/logout.png';
 import { useState } from 'react';
 
 export default function LogoutBtn() {
-  const [logoutToggle, setLogoutToggle] = useState(false)
+  const [logoutToggle, setLogoutToggle] = useState(false);
   return (
     <li
       className="nav-item cursor-pointer logout-head"

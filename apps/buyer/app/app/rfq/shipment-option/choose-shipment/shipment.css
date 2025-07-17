@@ -1,130 +1,129 @@
 .container-1 {
-    margin: 20px auto;
-    padding: 15px;
-    border-radius: 8px;
-    box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.2);
+  margin: 20px auto;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.2);
 }
 
 .container h2 {
-    font-size: 1.5em;
-    margin-bottom: 10px;
+  font-size: 1.5em;
+  margin-bottom: 10px;
 }
 
 .container p {
-    font-size: 0.9em;
-    margin: 5px 0;
-    color: #555;
+  font-size: 0.9em;
+  margin: 5px 0;
+  color: #555;
 }
 
 .options {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .option {
-    width: 90%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px;
-    position: relative;
-    box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.2);
+  width: 90%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+  position: relative;
+  box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.2);
 }
 
 .option-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex: 1;
 }
 
 .days {
-    width: 60px;
-    font-size: 1em;
-    font-weight: bold;
-    position: relative;
+  width: 60px;
+  font-size: 1em;
+  font-weight: bold;
+  position: relative;
 }
-.date-label{
-    position: absolute;
-    bottom: 50px;
+.date-label {
+  position: absolute;
+  bottom: 50px;
 }
 
 .logo {
-    width: 250px;
-    max-height: 80px;
-    object-fit: contain;
+  width: 250px;
+  max-height: 80px;
+  object-fit: contain;
 }
 
 .price {
-    position: relative;
-    font-size: 1.2em;
-    font-weight: bold;
+  position: relative;
+  font-size: 1.2em;
+  font-weight: bold;
 }
 .price-label {
-    position: absolute;
-    bottom: 52px;
+  position: absolute;
+  bottom: 52px;
 }
 
 .buttons-1 {
-    display: flex;
-    gap: 10px;
-   
+  display: flex;
+  gap: 10px;
 }
-.view-rates-label{
-    position: absolute;
-    bottom: 50px;
+.view-rates-label {
+  position: absolute;
+  bottom: 50px;
 }
 
 .btn-secondary-2 {
-    padding: 2px 6px;
-    background-color: rgb(99, 203, 99);
-    color: whitesmoke;
-    border-radius: 30px;
-    cursor: pointer;
-    font-size: 10px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    border: none;
+  padding: 2px 6px;
+  background-color: rgb(99, 203, 99);
+  color: whitesmoke;
+  border-radius: 30px;
+  cursor: pointer;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: none;
 }
 
 .checkbox-container {
-    display: flex;
-    align-items: center;
-    gap: 5px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
-.checkbox-container input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    cursor: pointer;
+.checkbox-container input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
 }
 
 .checkbox-container label {
-    font-size: 0.9em;
-    color: #333;
-    cursor: pointer;
+  font-size: 0.9em;
+  color: #333;
+  cursor: pointer;
 }
 
-.checkbox-container input[type="checkbox"]:checked+label {
-    color: #4caf50;
+.checkbox-container input[type='checkbox']:checked + label {
+  color: #4caf50;
 }
 
 /* Responsive styling */
 @media (max-width: 768px) {
-    .option {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-    }
+  .option {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
 
-    .option-content {
-        justify-content: space-between;
-        width: 100%;
-    }
+  .option-content {
+    justify-content: space-between;
+    width: 100%;
+  }
 
-   .checkbox-container {
-       margin-top: 10px;
-   }
+  .checkbox-container {
+    margin-top: 10px;
+  }
 }

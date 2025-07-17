@@ -15,7 +15,7 @@ const SellerShipmentDetail = (props: any) => {
   const {
     values,
     errors,
-                    files,
+    files,
 
     touched,
     handleChange,
@@ -269,7 +269,7 @@ const SellerShipmentDetail = (props: any) => {
               setFieldValue('addressLine2', newAdd1.join(' '));
               setInitialValues((prev: any) => ({
                 ...prev,
-                attachments:files,
+                attachments: files,
                 country: item.long_name,
                 addressLine1:
                   newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
@@ -282,7 +282,7 @@ const SellerShipmentDetail = (props: any) => {
               setFieldValue('state', item.long_name);
               setInitialValues((prev: any) => ({
                 ...prev,
-                attachments:files,
+                attachments: files,
                 state: item.long_name,
               }));
               break;
@@ -291,7 +291,7 @@ const SellerShipmentDetail = (props: any) => {
               setFieldValue('city', item.long_name);
               setInitialValues((prev: any) => ({
                 ...prev,
-                attachments:files,
+                attachments: files,
                 city: item.long_name,
               }));
               break;
@@ -300,7 +300,7 @@ const SellerShipmentDetail = (props: any) => {
               setFieldValue('zipCode', item.long_name);
               setInitialValues((prev: any) => ({
                 ...prev,
-                  attachments:files,
+                attachments: files,
                 zipCode: item.long_name,
               }));
               break;

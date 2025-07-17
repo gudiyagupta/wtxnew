@@ -20,8 +20,8 @@ export function MixpanelUserIdentity(
       mixpanel.identify(identity);
     }
     mixpanel.people.set({
-      '$name': name,
-      '$email': email
+      $name: name,
+      $email: email,
     });
   } catch (error) {
     // Silently ignore any error from mixpanel
@@ -37,7 +37,6 @@ export function MixpanelUserReset() {
   }
 }
 
-
 // track mixpanel events
 export function trackMixpanelEvent(eventName: string, properties = {}) {
   try {
@@ -48,4 +47,3 @@ export function trackMixpanelEvent(eventName: string, properties = {}) {
     // Silently ignore any error from mixpanel
   }
 }
-

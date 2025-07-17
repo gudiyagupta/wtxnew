@@ -22,7 +22,10 @@ import './styles.css';
 import listOrderValidationSchema from 'apps/buyer/validations/listOrderValidation';
 import { GET_PRODUCT } from 'apps/buyer/graphql/queries';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
-import { BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE, BUYER_CREATE_SECONDARY_ORDER_FIXED_TYPE } from 'apps/buyer/constants/mix_panel_constant';
+import {
+  BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE,
+  BUYER_CREATE_SECONDARY_ORDER_FIXED_TYPE,
+} from 'apps/buyer/constants/mix_panel_constant';
 
 const ListOrder = () => {
   const [showPopup, setShowPopup] = useState(false);

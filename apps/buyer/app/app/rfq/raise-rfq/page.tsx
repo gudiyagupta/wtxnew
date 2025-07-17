@@ -16,7 +16,7 @@ const RaiseRFQ = (props: any) => {
   const { loading: detailsLoader, data } = useQuery(GET_RAISED_RFQ_DETAIL, {
     variables: {
       input: {
-        rfqId: productData?.id ,
+        rfqId: productData?.id,
         rfqType: !productData?.openRFQ ? 'Invited' : 'Open',
       },
     },
@@ -31,7 +31,7 @@ const RaiseRFQ = (props: any) => {
     );
     setProductData(details);
   }, []);
-  console.log('productData', productData);
+  
   return (
     <Spinner show={detailsLoader}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
@@ -115,11 +115,10 @@ const RaiseRFQ = (props: any) => {
             <div
               className="raise-container me-2 me-sm-9 cursor-pointer"
               onClick={() => {
-                window.location.href='/app/rfq/raise-rfq-ppd'
+                window.location.href = '/app/rfq/raise-rfq-ppd';
                 // GTI
                 // routerr.push('/app/rfq/raise-rfq-ppd')
-              }
-               }
+              }}
             >
               <p className="font-size-16 color-black text-center fw-bold">
                 Packers, Processors & Distributors
@@ -127,8 +126,9 @@ const RaiseRFQ = (props: any) => {
             </div>
             <div
               className="raise-container cursor-pointer"
-              onClick={() =>
-                window.location.href=  `/app/rfq/raise-rfq-shipment/${productData?.sellerPoId}`
+              onClick={
+                () =>
+                  (window.location.href = `/app/rfq/raise-rfq-shipment/${productData?.sellerPoId}`)
                 // GTI
                 // routerr.push(
                 //   `/app/rfq/raise-rfq-shipment/${productData?.sellerPoId}`

@@ -112,7 +112,6 @@ export default function RegisterControl() {
               enableReinitialize
               validationSchema={validationSchema}
               onSubmit={(values, { setSubmitting }) => {
-                console.log('values', values);
                 verifyOtp(values);
               }}
             >

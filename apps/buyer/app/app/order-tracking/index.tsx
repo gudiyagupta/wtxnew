@@ -263,15 +263,15 @@ const OrderTracking = () => {
                             </div>
                             <div className="line h-100"></div>
                           </div>
-                          <div className='d-flex p-5 pt-0'>
+                          <div className="d-flex p-5 pt-0">
                             <div>
                               <img
                                 src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-lq65sqeo0nh.png"
                                 alt="tick"
-                                style={{ height: "37px", width: "37px"}}
+                                style={{ height: '37px', width: '37px' }}
                               />
                             </div>
-                            <div className='p-5 pt-0'>
+                            <div className="p-5 pt-0">
                               <p className="ot-1">Order Placed</p>
                               <p className="ot-2 n-marg">May 23, 2021</p>
                             </div>
@@ -288,15 +288,15 @@ const OrderTracking = () => {
                             </div>
                             <div className="line h-100"></div>
                           </div>
-                          <div className='d-flex p-5 pt-0'>
+                          <div className="d-flex p-5 pt-0">
                             <div>
                               <img
                                 src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-v3eeubtqke.png"
                                 alt="tick"
-                                style={{ height: "37px", width: "37px"}}
+                                style={{ height: '37px', width: '37px' }}
                               />
                             </div>
-                            <div className='p-5 pt-0'>
+                            <div className="p-5 pt-0">
                               <p className="ot-1">In Logistics</p>
                               <p className="ot-2 n-marg">May 23, 2021</p>
                             </div>
@@ -313,15 +313,15 @@ const OrderTracking = () => {
                             </div>
                             <div className="line-2 h-100"></div>
                           </div>
-                          <div className='d-flex p-5 pt-0'>
+                          <div className="d-flex p-5 pt-0">
                             <div>
                               <img
                                 src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-0z1qc7mg6zgs.png"
                                 alt="tick"
-                                style={{ height: "37px", width: "37px"}}
+                                style={{ height: '37px', width: '37px' }}
                               />
                             </div>
-                            <div className='p-5 pt-0'>
+                            <div className="p-5 pt-0">
                               <p className="ot-1">Order Transit</p>
                               <p className="ot-2 n-marg">May 23, 2021</p>
                             </div>
@@ -338,15 +338,15 @@ const OrderTracking = () => {
                             </div>
                             <div className="line-1 h-100"></div>
                           </div>
-                          <div className='d-flex p-5 pt-0'>
+                          <div className="d-flex p-5 pt-0">
                             <div>
                               <img
                                 src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-yxde0t5nqy.png"
                                 alt="tick"
-                                style={{ height: "37px", width: "37px"}}
+                                style={{ height: '37px', width: '37px' }}
                               />
                             </div>
-                            <div className='p-5 pt-0'>
+                            <div className="p-5 pt-0">
                               <p className="ot-1">Shipping</p>
                               <p className="ot-2 n-marg">May 23, 2021</p>
                             </div>
@@ -363,15 +363,15 @@ const OrderTracking = () => {
                             </div>
                             <div className="line-1 h-100 d-none"></div>
                           </div>
-                          <div className='d-flex p-5 pt-0'>
+                          <div className="d-flex p-5 pt-0">
                             <div>
                               <img
                                 src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-yqq52nwyx0s.png"
                                 alt="tick"
-                                style={{ height: "37px", width: "37px"}}
+                                style={{ height: '37px', width: '37px' }}
                               />
                             </div>
-                            <div className='p-5 pt-0'>
+                            <div className="p-5 pt-0">
                               <p className="ot-1">Delivered</p>
                               <p className="ot-2 n-marg">May 23, 2021</p>
                             </div>

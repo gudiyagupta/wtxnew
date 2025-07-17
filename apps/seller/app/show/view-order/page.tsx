@@ -8,9 +8,7 @@ export const metadata: Metadata = {
 };
 
 const LoginPage = () => {
-  return (
-    <LoginControl />
-  );
-}
+  return <LoginControl />;
+};
 
 export default LoginPage;

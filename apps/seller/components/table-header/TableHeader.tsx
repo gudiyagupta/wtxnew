@@ -6,7 +6,7 @@ import Image from 'next/image';
 // img
 import Plus from './plus.png';
 import Filter from './filter.png';
-import SEARCHBAR_ICON from './Search.png'
+import SEARCHBAR_ICON from './Search.png';
 // css
 import 'react-datepicker/dist/react-datepicker.css';
 
@@ -51,7 +51,7 @@ export function TableHeader(props: any) {
                 role="search"
                 onSubmit={handleFormSubmit}
               >
-                <div className='position-relative'>
+                <div className="position-relative">
                   <input
                     className="form-control search-input ps-7"
                     type="search"
@@ -60,7 +60,13 @@ export function TableHeader(props: any) {
                     onChange={handleOnChange}
                     value={props?.SearchValue}
                   />
-                  <Image src={SEARCHBAR_ICON} className='searchbar_icon' alt="search" width={16} height={16} />
+                  <Image
+                    src={SEARCHBAR_ICON}
+                    className="searchbar_icon"
+                    alt="search"
+                    width={16}
+                    height={16}
+                  />
                 </div>
               </form>
             </div>

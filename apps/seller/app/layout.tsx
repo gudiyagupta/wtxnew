@@ -24,7 +24,11 @@ import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
 import mixpanel from 'mixpanel-browser';
 
 import { MixpanelUserReset, trackMixpanelEvent } from '../utils';
-import { GRAPHQL_DEV_URL, GRAPHQL_PROD_URL, MIX_PANEL_TOKEN } from '../constants/env';
+import {
+  GRAPHQL_DEV_URL,
+  GRAPHQL_PROD_URL,
+  MIX_PANEL_TOKEN,
+} from '../constants/env';
 
 // Function to handle logout
 let hasLoggedOut = false;
@@ -34,7 +38,7 @@ export const logout = () => {
   if (hasLoggedOut) return;
   hasLoggedOut = true;
   localStorage.clear();
-  
+
   // track mixpanel event
   trackMixpanelEvent(TRACK_LOGOUT);
   MixpanelUserReset();
@@ -46,19 +50,18 @@ export const logout = () => {
   // Redirect to login after a short delay
   // Perform logout actions: clear tokens, reset local state, etc.
   setTimeout(() => {
-  window.location.href = '/login';
+    window.location.href = '/login';
   }, 1000);
 };
 // Create an error link to handle authentication errors
- const errorLink = onError(({ graphQLErrors, networkError }) => {
+const errorLink = onError(({ graphQLErrors, networkError }) => {
   if (graphQLErrors) {
     for (const { message, extensions, locations, path } of graphQLErrors) {
-
       // Handle unauthenticated session
       if (extensions?.code === 'UNAUTHENTICATED') {
         logout();
         break;
-      } 
+      }
     }
   }
 });

@@ -6,12 +6,11 @@ interface Props {
 }
 
 const ShippingRatesModal = ({ ratesBreakdown, handleClose }: Props) => {
-  
   const ratesBreakdownData =
-  ratesBreakdown?.thirdParty === 'FEDEX'
-  ? ratesBreakdown?.ratedShipmentDetails[0]
-  : ratesBreakdown;
-  
+    ratesBreakdown?.thirdParty === 'FEDEX'
+      ? ratesBreakdown?.ratedShipmentDetails[0]
+      : ratesBreakdown;
+
   return (
     <div>
       <div

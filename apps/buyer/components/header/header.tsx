@@ -23,15 +23,12 @@ function Header() {
   };
 
   useEffect(() => {
-    console.log('Component mounted or pathname changed'); // Debugging log
-
     // Check login status when component mounts or pathname changes
     checkLoginStatus();
 
     // Listener for storage changes
     const handleStorageChange = () => {
       const token = window.localStorage.getItem('accessToken');
-      console.log('Token from localStorage on storage change:', token); // Debugging log
       setLoggedIn(token);
     };
 

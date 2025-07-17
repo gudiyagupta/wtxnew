@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback } from 'react';
 
 // Custom debounce function
 const debounce = (func: Function, delay: number) => {
@@ -12,17 +12,20 @@ const debounce = (func: Function, delay: number) => {
 interface ChatSearchProps {
   chatList: any[];
   setSearchChatList: (chats: any[]) => void;
-  setSearchChat: (value: string) => void; 
+  setSearchChat: (value: string) => void;
 }
 
-const ChatSidebarSearch: React.FC<ChatSearchProps> = ({ chatList, setSearchChatList, setSearchChat }) => {
-  const [searchChatLocal, setSearchChatLocal] = useState("");
+const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
+  chatList,
+  setSearchChatList,
+  setSearchChat,
+}) => {
+  const [searchChatLocal, setSearchChatLocal] = useState('');
 
   const handleSearch = useCallback(
     debounce((query: string) => {
-      const filteredChats = chatList.filter(
-        (chat) =>
-          chat.receiverUser?.fullName.toLowerCase().includes(query.toLowerCase())
+      const filteredChats = chatList.filter((chat) =>
+        chat.receiverUser?.fullName.toLowerCase().includes(query.toLowerCase())
       );
       setSearchChatList(filteredChats);
     }, 300),
@@ -45,7 +48,7 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({ chatList, setSearchChatL
         type="search"
         value={searchChatLocal}
         onChange={handleChange}
-        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+        onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
       />
     </form>
   );

@@ -15,7 +15,7 @@ export interface TableHeaderProps {
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   isCalendar: boolean;
   selctedTabIndex: number | string;
-  SearchValue:string;
+  SearchValue: string;
 }
 
 export function TableHeader(props: any) {
@@ -37,7 +37,7 @@ export function TableHeader(props: any) {
   };
 
   return (
-    <div className='w-100'>
+    <div className="w-100">
       <div className="px-0 px-sm-6 py-6 pe-sm-0">
         <div className="d-flex justify-content-end mobile-filters">
           {/* form */}
@@ -48,16 +48,22 @@ export function TableHeader(props: any) {
                 role="search"
                 onSubmit={handleFormSubmit}
               >
-                <div className='position-relative'>
-                <input
-                  className="form-control search-input"
-                  type="search"
-                  placeholder={props.searchPlaceholder}
-                  aria-label="Search"
-                  onChange={handleOnChange}
-                  value={props?.SearchValue}
-                />
-                <Image src="/data/Search.png" className='search-icon' alt="search" width={16} height={16} />
+                <div className="position-relative">
+                  <input
+                    className="form-control search-input"
+                    type="search"
+                    placeholder={props.searchPlaceholder}
+                    aria-label="Search"
+                    onChange={handleOnChange}
+                    value={props?.SearchValue}
+                  />
+                  <Image
+                    src="/data/Search.png"
+                    className="search-icon"
+                    alt="search"
+                    width={16}
+                    height={16}
+                  />
                 </div>
               </form>
             </div>
@@ -122,7 +128,9 @@ export function TableHeader(props: any) {
               className="btn-filter"
               style={{ marginRight: '10px' }}
               onClick={
-                props?.selctedTabIndex == 1 || props?.selctedTabIndex == 2 ? props?.onFilter2 : props?.onFilter
+                props?.selctedTabIndex == 1 || props?.selctedTabIndex == 2
+                  ? props?.onFilter2
+                  : props?.onFilter
               }
             >
               <span style={{ marginRight: '5px' }}>

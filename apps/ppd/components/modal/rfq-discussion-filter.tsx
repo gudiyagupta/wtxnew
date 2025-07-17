@@ -45,7 +45,7 @@ const RFQDiscussionFilter = (props: any) => {
   const handleReset = (resetForm: () => void) => {
     resetForm(); // Reset the form using Formik's resetForm function
     props?.setOnDiscussFormData({
-      sortBy: "NEW_TO_OLD",
+      sortBy: 'NEW_TO_OLD',
       deliveryDate: null,
       customFromDate: null,
       customToDate: null,
@@ -54,10 +54,18 @@ const RFQDiscussionFilter = (props: any) => {
   return (
     <Formik
       initialValues={{
-        sortBy: props.onDiscussFormData ? props.onDiscussFormData.sortBy : "NEW_TO_OLD",
-        deliveryDate: props.onDiscussFormData ? props.onDiscussFormData.deliveryDate :'',
-        customFromDate: props.onDiscussFormData ? props.onDiscussFormData.customFromDate :null,
-        customToDate: props.onDiscussFormData ? props.onDiscussFormData.customToDate : null,
+        sortBy: props.onDiscussFormData
+          ? props.onDiscussFormData.sortBy
+          : 'NEW_TO_OLD',
+        deliveryDate: props.onDiscussFormData
+          ? props.onDiscussFormData.deliveryDate
+          : '',
+        customFromDate: props.onDiscussFormData
+          ? props.onDiscussFormData.customFromDate
+          : null,
+        customToDate: props.onDiscussFormData
+          ? props.onDiscussFormData.customToDate
+          : null,
       }}
       // validationSchema={validationSchema}
       enableReinitialize
@@ -67,7 +75,7 @@ const RFQDiscussionFilter = (props: any) => {
         props?.onClose();
       }}
     >
-      {({ setFieldValue, values, errors, resetForm}) => (
+      {({ setFieldValue, values, errors, resetForm }) => (
         <div
           className="modal show d-block"
           style={{ background: ' #00000080', zIndex: 99999 }}
@@ -105,7 +113,7 @@ const RFQDiscussionFilter = (props: any) => {
                         <div className="mb-4">
                           <h2 className="sort-title">Sort By</h2>
                           <div className="d-flex flex-column">
-                          <div className="form-check form-check-inline mt-2">
+                            <div className="form-check form-check-inline mt-2">
                               <Field
                                 className="form-check-input"
                                 type="radio"
@@ -134,7 +142,7 @@ const RFQDiscussionFilter = (props: any) => {
                                 Oldest To Latest
                               </label>
                             </div>
-                            
+
                             <ErrorMessage
                               name="sortBy"
                               component="div"
@@ -254,7 +262,9 @@ const RFQDiscussionFilter = (props: any) => {
                                               moment(date).format('MM/DD/YYYY')
                                             )
                                           }
-                                          minDate={moment(values.customFromDate).toDate()}
+                                          minDate={moment(
+                                            values.customFromDate
+                                          ).toDate()}
                                           placeholderText="To"
                                           className="form-control"
                                           showIcon

@@ -21,7 +21,10 @@ import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
 import ValidateCsvModal from 'apps/seller/components/modal/ValidateCsvModal';
 // queries
 import { GET_PRODUCTS } from '../../../graphql/queries/product';
-import { GET_ONBOARDING_PROGRESS, GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import {
+  GET_ONBOARDING_PROGRESS,
+  GET_USER_DETAILS,
+} from 'apps/seller/graphql/queries/profile';
 import { CLOSE_SESSION, CONFIRM_SESSION } from 'apps/seller/graphql/mutation';
 // context
 import { useProduct } from './useProduct';
@@ -81,7 +84,6 @@ const ProductList = () => {
     fetchPolicy: 'network-only',
   });
 
-  
   // function to check onboarding status
   const handleCheckOnboarding = () => {
     if (

@@ -89,15 +89,6 @@ const ProductList = () => {
     field: 'createdAt',
   });
 
-  // useEffect(() => {
-  //     if (typeof window !== 'undefined' && window.localStorage) {
-  //         const currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
-  //         setcurrentSeller(currentSeller)
-  //     } else {
-  //         console.log("not avaialable");
-  //     }
-  // }, []);
-
   const orderListData = {
     title: 'Order Number !@#$3333',
     top_title: 'Product Name : Mango',

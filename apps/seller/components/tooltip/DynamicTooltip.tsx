@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import { useRef, useState } from 'react';
 import { ALERT_ICON } from 'apps/seller/assets';
-import styles from './Tooltip.module.css'; 
+import styles from './Tooltip.module.css';
 
 const Tooltip = ({ children }: { children: React.ReactNode }) => {
   const [showTooltip, setShowTooltip] = useState(false);
@@ -33,7 +33,9 @@ const Tooltip = ({ children }: { children: React.ReactNode }) => {
     >
       <div
         ref={tooltipRef}
-        className={`${styles.tooltip} ${openAbove ? styles.above : styles.below}`}
+        className={`${styles.tooltip} ${
+          openAbove ? styles.above : styles.below
+        }`}
         style={{
           visibility: showTooltip ? 'visible' : 'hidden',
           opacity: showTooltip ? 1 : 0,

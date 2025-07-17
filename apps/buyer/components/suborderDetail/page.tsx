@@ -41,11 +41,8 @@ const SubOrderDetails: React.FC<SubOrderDetailsProps> = ({
         }, ${pickUpAddress?.city ?? ''}, ${pickUpAddress?.state ?? ''},
         
         ${pickUpAddress?.country ?? ''},
-         ${
-          pickUpAddress?.zipCode ?? ''
-        }
-        `
-        }
+         ${pickUpAddress?.zipCode ?? ''}
+        `}
       </div>
       <div className="col-span-2">
         <span className="font-semibold">Delivery Address:</span>{' '}
@@ -60,8 +57,8 @@ const SubOrderDetails: React.FC<SubOrderDetailsProps> = ({
                   <div className="row">
                     <div className="col-6">
                       <p className="tit-8">
-                      {items?.boxCount}{' '}
-                      {items?.boxCount > 1 ? 'Boxes' : 'Box'}, {' '}
+                        {items?.boxCount}{' '}
+                        {items?.boxCount > 1 ? 'Boxes' : 'Box'},{' '}
                         {items?.length || 0} x {items?.width || 0} x{' '}
                         {items?.height || 0} {items?.measurementUnit || 'cm'} (
                         {items?.weight || 0} {items?.unit || 'kg'})

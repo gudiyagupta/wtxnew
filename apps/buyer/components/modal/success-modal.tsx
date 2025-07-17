@@ -4,8 +4,12 @@ import toast from 'react-hot-toast';
 // Static imports
 import CloseIcon from '../../assets/Close.png';
 
-const RejectInvitedRfq = ({ successHandler, title, subtitle, btnName } : any) => {
-
+const RejectInvitedRfq = ({
+  successHandler,
+  title,
+  subtitle,
+  btnName,
+}: any) => {
   return (
     <div>
       <div
@@ -18,10 +22,7 @@ const RejectInvitedRfq = ({ successHandler, title, subtitle, btnName } : any) =>
       >
         <div className="modal-dialog modal-dialog-centered" role="document">
           <div className="modal-content position-relative">
-            <div
-              className="modal-body"
-              style={{ padding: '0px 30px' }}
-            >
+            <div className="modal-body" style={{ padding: '0px 30px' }}>
               <div className="col-lg-11 mx-auto bac position-relative">
                 <div className="d-flex align-items-center justify-content-center mt-8 cursor-pointer">
                   <img

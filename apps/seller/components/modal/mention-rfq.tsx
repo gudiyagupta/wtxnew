@@ -59,7 +59,6 @@ const MentionRfqModal = (props: any) => {
     setSelectedIndex(index);
   };
 
-
   const handleId = () => {
     if (selectedIndex !== null) {
       const selectedOrderId = data[selectedIndex].title_value;

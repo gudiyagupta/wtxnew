@@ -1,5 +1,21 @@
 import * as yup from 'yup';
-import { ADDRESS_LINE1_REQUIRED, CITY_REQUIRED, COMPANY_NAME_REQUIRED, COUNTRY_REQUIRED, EMAIL_REQUIRED, MAX_TIN_NUMBER, MAX_TIN_TYPE, NAME_REQUIRED, PHONE_REQUIRED, STATE_REQUIRED, TIN_NUMBER_ERROR, TINS_NUMBER_REQUIRED, TINS_TYPE_REQUIRED, VALID_TIN_TYPE, ZIPCODE_REQUIRED } from '../constants/error_constants';
+import {
+  ADDRESS_LINE1_REQUIRED,
+  CITY_REQUIRED,
+  COMPANY_NAME_REQUIRED,
+  COUNTRY_REQUIRED,
+  EMAIL_REQUIRED,
+  MAX_TIN_NUMBER,
+  MAX_TIN_TYPE,
+  NAME_REQUIRED,
+  PHONE_REQUIRED,
+  STATE_REQUIRED,
+  TIN_NUMBER_ERROR,
+  TINS_NUMBER_REQUIRED,
+  TINS_TYPE_REQUIRED,
+  VALID_TIN_TYPE,
+  ZIPCODE_REQUIRED,
+} from '../constants/error_constants';
 import { ALPHANUMERIC_REGEX } from '../constants/regex';
 
 const payerDetailValidationSchemaSchema = yup.object({
@@ -23,10 +39,7 @@ const payerDetailValidationSchemaSchema = yup.object({
   tinsType: yup
     .string()
     .max(18, MAX_TIN_TYPE)
-    .matches(
-      ALPHANUMERIC_REGEX,
-      VALID_TIN_TYPE
-    )
+    .matches(ALPHANUMERIC_REGEX, VALID_TIN_TYPE)
     .required(TINS_TYPE_REQUIRED),
 });
 

@@ -79,7 +79,7 @@ const DashboardControl = () => {
 
   const labels = PieChartData ? Object.keys(PieChartData) : [];
   const dataSet = PieChartData ? Object.values(PieChartData) : [];
-  
+
   // The desired object
   const PieDataResult: any = {
     dataSet,

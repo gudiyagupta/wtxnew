@@ -9,17 +9,16 @@ import { SET_PPD_CARRIER_DATA } from 'apps/ppd/app/(store)/constant';
 
 const Carrier = () => {
   const router = useRouter();
-  const dispatch=useDispatch()
+  const dispatch = useDispatch();
   const [isLoading, setLoading] = useState<boolean>(false);
   const [ShipmentDetailData, setShipmentDetailData] = useState<any>([]);
   const [carrierList, setCarrierList] = useState<any>([]);
   const { id } = useParams();
-  const PPdShipmentData=useSelector((state:any)=>state?.PpdShipmentData)
-  const logisticId=useSelector((state:any)=>state?.logisticOrderId)
+  const PPdShipmentData = useSelector((state: any) => state?.PpdShipmentData);
+  const logisticId = useSelector((state: any) => state?.logisticOrderId);
   useEffect(() => {
-
-      setShipmentDetailData(PPdShipmentData);
-      carrierData(PPdShipmentData);
+    setShipmentDetailData(PPdShipmentData);
+    carrierData(PPdShipmentData);
   }, []);
 
   const carrierData = async (orderData: any) => {
@@ -28,7 +27,7 @@ const Carrier = () => {
     const data = {
       pickupAddress: orderData?.pickupAddress,
       dimensions: orderData?.dimensions,
-      deliveryAddress:orderData?.deliveryAddress
+      deliveryAddress: orderData?.deliveryAddress,
     };
 
     try {
@@ -44,7 +43,7 @@ const Carrier = () => {
       );
 
       const result = await response.json();
-     
+
       if (result) {
         setLoading(false);
         setCarrierList(result);
@@ -54,12 +53,11 @@ const Carrier = () => {
     }
   };
   const CreateShipment = async (orderData: any, carrierData: any) => {
-    console.log('carrierData', carrierData);
     setLoading;
     const data = {
       pickupAddress: orderData?.pickupAddress,
       dimensions: orderData?.dimensions,
-      deliveryAddress:orderData?.deliveryAddress
+      deliveryAddress: orderData?.deliveryAddress,
     };
     const requestOptions: any = {
       method: 'POST',
@@ -83,12 +81,11 @@ const Carrier = () => {
         }
         const FInalResult = [result, { order_id: id }];
         setLoading(false);
-        dispatch({type:SET_PPD_CARRIER_DATA,payload:FInalResult})
+        dispatch({ type: SET_PPD_CARRIER_DATA, payload: FInalResult });
         toast.success('Shipment Created Successfully!');
         window.location.href = `/app/verify-details/${id}`;
-      }else{
+      } else {
         toast.error(result?.Error?.errors[0]?.message);
-
       }
     } catch (error) {
       console.log('error', error);
@@ -97,7 +94,14 @@ const Carrier = () => {
   const handleNavigate = (selectedCarrier: any) => {
     CreateShipment(ShipmentDetailData, selectedCarrier);
   };
-  const carries = carrierList?.length > 0 ? carrierList?.map((item:any)=> item?.filter((item:any) => item.rates > 0)?.map((items:any)=>items)) : [];
+  const carries =
+    carrierList?.length > 0
+      ? carrierList?.map((item: any) =>
+          item
+            ?.filter((item: any) => item.rates > 0)
+            ?.map((items: any) => items)
+        )
+      : [];
 
   return (
     <Spinner show={isLoading}>
@@ -121,69 +125,73 @@ const Carrier = () => {
             </div>
             <h5 className="text-center flex-grow-1 mb-0">Select Carrier</h5>
           </div>
-          
-          {carries?.length > 0 ? carries?.map((item: any, index: any) => {
-            return (
-              item?.length > 0 && (
-                <>
-                  <Accordion defaultActiveKey="0">
-                    <Accordion.Item eventKey={`${index}`} className='mb-5'>
-                      <Accordion.Header>
-                        {item?.[0]?.carrier_name}
-                      </Accordion.Header>
-                      <Accordion.Body>
-                        <div
-                          className={
-                            item?.length > 6 ? 'row accordian-scroll' : 'row'
-                          }
-                        >
-                          
-                          {item?.filter((item:any) => item.rates > 0)?.map((Citem: any, i: any) => {
-                            return (
-                                <>
-                                  <div
-                                    key={i}
-                                    className="col-4 mt-3 cursor-pointer"
-                                    onClick={() => handleNavigate(Citem)}
-                                  >
-                                    <div className="carrier-card  p-4 ">
-                                      <div>
-                                        <div className="d-flex gap-3">
-                                          <div className="fw-bold">
-                                            Service Type
-                                          </div>
-                                          <div>{Citem?.service_type}</div>
-                                        </div>
-                                        {Citem?.package_type && (
+
+          {carries?.length > 0 ? (
+            carries?.map((item: any, index: any) => {
+              return (
+                item?.length > 0 && (
+                  <>
+                    <Accordion defaultActiveKey="0">
+                      <Accordion.Item eventKey={`${index}`} className="mb-5">
+                        <Accordion.Header>
+                          {item?.[0]?.carrier_name}
+                        </Accordion.Header>
+                        <Accordion.Body>
+                          <div
+                            className={
+                              item?.length > 6 ? 'row accordian-scroll' : 'row'
+                            }
+                          >
+                            {item
+                              ?.filter((item: any) => item.rates > 0)
+                              ?.map((Citem: any, i: any) => {
+                                return (
+                                  <>
+                                    <div
+                                      key={i}
+                                      className="col-4 mt-3 cursor-pointer"
+                                      onClick={() => handleNavigate(Citem)}
+                                    >
+                                      <div className="carrier-card  p-4 ">
+                                        <div>
                                           <div className="d-flex gap-3">
                                             <div className="fw-bold">
-                                              Package Type
+                                              Service Type
                                             </div>
-                                            <div>{Citem?.package_type}</div>
+                                            <div>{Citem?.service_type}</div>
                                           </div>
-                                        )}
+                                          {Citem?.package_type && (
+                                            <div className="d-flex gap-3">
+                                              <div className="fw-bold">
+                                                Package Type
+                                              </div>
+                                              <div>{Citem?.package_type}</div>
+                                            </div>
+                                          )}
 
-                                        <div className="d-flex gap-3">
-                                          <div className="fw-bold">
-                                            Est. Price
+                                          <div className="d-flex gap-3">
+                                            <div className="fw-bold">
+                                              Est. Price
+                                            </div>
+                                            <div>{Citem?.rates}</div>
                                           </div>
-                                          <div>{Citem?.rates}</div>
                                         </div>
                                       </div>
                                     </div>
-                                  </div>
-                                </>
-                            );
-                          })}
-                        </div>
-                      </Accordion.Body>
-                    </Accordion.Item>
-                  </Accordion>
-                </>
-              )
-            );
-          }):<div>No Carrier Found!</div>
-          }
+                                  </>
+                                );
+                              })}
+                          </div>
+                        </Accordion.Body>
+                      </Accordion.Item>
+                    </Accordion>
+                  </>
+                )
+              );
+            })
+          ) : (
+            <div>No Carrier Found!</div>
+          )}
         </div>
       </div>
     </Spinner>

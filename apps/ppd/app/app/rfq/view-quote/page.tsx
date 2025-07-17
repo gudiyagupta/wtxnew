@@ -3,16 +3,16 @@ import { Metadata } from 'next';
 import ViewQuoteControl from '.';
 
 export const metadata: Metadata = {
-    title: `View Quote - ${PAGE_TITLE}`,
-    description: '',
+  title: `View Quote - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const ViewQuote = () => {
-    return (
-        <>
-            <ViewQuoteControl />
-        </>
-    )
-}
+  return (
+    <>
+      <ViewQuoteControl />
+    </>
+  );
+};
 
-export default ViewQuote
+export default ViewQuote;

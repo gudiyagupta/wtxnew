@@ -5,7 +5,6 @@ import { useMutation } from '@apollo/client';
 // api
 import { STEP_WISE_ONBOARDING_ACTION } from 'apps/ppd/graphql/mutation/auth';
 
-
 const useOnboarding = () => {
   const [skipStep, setSkipStep] = useState<boolean>(false);
 

@@ -77,7 +77,6 @@ const TrackOrder = () => {
     if (socket) {
       if (trackDataId !== 'AllSummary') {
         socket.on('successfullySubscribe', (data) => {
-          console.log('Subscription successful:', data);
         });
         socket.on('liveTrackerData', (data) => {
           settrackData((prevData: any) => ({
@@ -93,16 +92,13 @@ const TrackOrder = () => {
             humidity: [...prevData?.humidity, data?.humidity], // Merge humidity data
           }));
 
-          console.log('Live Tracker Data:', data);
         });
 
         socket.emit('getTrackerData', { trackerId: trackDataId });
       } else {
         socket.on('successfullySubscribeToSummarize', (data) => {
-          console.log('successfullySubscribeToSummarize successful:', data);
         });
         socket.on('liveCommonTrackerData', (data) => {
-          console.log('liveCommonTrackerData', data);
           settrackData((prevData: any) => ({
             ...prevData, // Keep the existing fields
             updatedAt: data?.updatedAt, // Update only specific fields with new data
@@ -120,10 +116,8 @@ const TrackOrder = () => {
         socket.emit('getAllTrackerData', { orderId: id });
       }
       socket.on('successfullySubscribeToLocationUpdate', (data) => {
-        console.log('successfullySubscribeToLocationUpdate successful:', data);
       });
       socket.on('UpdatedLocations', (data) => {
-        console.log('UpdatedLocations', data);
         settrackData((prevData: any) => ({
           ...prevData, // Keep the existing fields
 

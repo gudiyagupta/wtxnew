@@ -159,65 +159,65 @@ export const GET_SHIPMENT_BY_ID = gql`
 
 // get shipment rates per order
 export const GET_RATES_API = gql`
-query GetRates($input: GetRatesInput!) {
-  getRates(input: $input) {
-    success
-    message
-    data {
-      orderId
-      sellerPoId
-      index
-      pickupAddress {
-        usda
-        addressLine1
-        addressLine2
-        city
-        state
-        country
-        zipCode
-        longitude
-        latitude
-      }
-      deliveryAddress {
-        usda
-        addressLine1
-        addressLine2
-        city
-        state
-        country
-        zipCode
-        longitude
-        latitude
-      }
-      serviceType
-      fedexRates
-      upsRate {
-        date
+  query GetRates($input: GetRatesInput!) {
+    getRates(input: $input) {
+      success
+      message
+      data {
+        orderId
+        sellerPoId
+        index
+        pickupAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+        deliveryAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
         serviceType
-        price
-        fuelSurcharge
-        fuelSurchargePercentage
-      }
-      dhlRate {
-        date
-        serviceType
-        price
-        fuelSurcharge
-        fuelSurchargePercentage
-      }
-      packageDimensions {
-        boxCount
-        height
-        length
-        weight
-        width
-        measurementUnit
-        unit
-        dimensionUnit
+        fedexRates
+        upsRate {
+          date
+          serviceType
+          price
+          fuelSurcharge
+          fuelSurchargePercentage
+        }
+        dhlRate {
+          date
+          serviceType
+          price
+          fuelSurcharge
+          fuelSurchargePercentage
+        }
+        packageDimensions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+          dimensionUnit
+        }
       }
     }
   }
-}
 `;
 
 // get compliance for shipment order

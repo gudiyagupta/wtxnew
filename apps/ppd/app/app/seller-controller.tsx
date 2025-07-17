@@ -36,7 +36,6 @@ const SellerController = () => {
   const [unreadCount, setUnreadCount] = useState(0);
   const [socketUnreadActive, setSocketUnreadActive] = useState(false);
 
-
   const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
   });
@@ -49,42 +48,14 @@ const SellerController = () => {
   } = useQuery(GET_NOTIFICATIONS);
   const list = notificationData?.listNotifications?.notificationList;
 
-  // useEffect(() => {
-  //     try {
-  //         if (typeof window !== 'undefined' && window.localStorage) {
-  //             let currentSellerId = JSON.parse(window.localStorage.getItem("seller") || '');
-  //             let allSellers = JSON.parse(window.localStorage.getItem("sellers") || '');
-  //             setSeller(currentSellerId)
-  //             setSellers(allSellers)
-  //         } else {
-  //             console.log("not avaialable");
-  //         }
-  //         getUserInfo()
-  //     } catch (error) {
-  //         window.location.href = "/"
-  //       console.log(error)
-  //     }
-  // }, [])
-
-  // async function getUserInfo() {
-  //   try {
-  //     let user: any = await Auth.currentAuthenticatedUser();
-  //     const currentUser = await API.graphql<GraphQLQuery<any>>({
-  //       query: customGetUser,
-  //       variables: {
-  //         id: user?.attributes?.sub,
-  //       },
-  //     });
-  //     setUser(currentUser?.data?.getUser);
-  //   } catch (error) {
-  //     console.log(error);
-  //     window.location.href = '/';
-  //   }
-  // }
   const Messagesocket = useMessageSocketHook(); // Always call the hook
 
   useEffect(() => {
-    if (pathname !== '/app/message' && data?.unreadCount?.total !== undefined && !socketUnreadActive) {
+    if (
+      pathname !== '/app/message' &&
+      data?.unreadCount?.total !== undefined &&
+      !socketUnreadActive
+    ) {
       setUnreadCount(data.unreadCount.total);
     }
   }, [pathname, data, socketUnreadActive]);
@@ -171,7 +142,7 @@ const SellerController = () => {
 
   useEffect(() => {
     var addScript = document?.createElement('script');
-    trackMixpanelEvent(PPD_PREFERRED_LANGUAGE)
+    trackMixpanelEvent(PPD_PREFERRED_LANGUAGE);
     addScript.setAttribute(
       'src',
       '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
@@ -234,8 +205,11 @@ const SellerController = () => {
               alt="message"
               height={24}
             />
-            {unreadCount > 0 && <div className="msg-count">{unreadCount > 99 ? '99+' : unreadCount}
-            </div>}
+            {unreadCount > 0 && (
+              <div className="msg-count">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </div>
+            )}
           </Link>
           <div
             className="dropdown-menu dropdown-menu-end p-0 nots-menu"

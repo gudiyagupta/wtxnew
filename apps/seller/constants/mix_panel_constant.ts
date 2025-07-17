@@ -82,24 +82,30 @@ export const TRACK_OPEN_RFQ_QUOTE_SUBMIT = 'seller_rfq_openRfqQuoteSubmit';
 // invited RFQ
 export const TRACK_INVITED_RFQ_SEARCH = 'seller_rfq_invitedRfqSearch';
 export const TRACK_INVITED_RFQ_FILTER = 'seller_rfq_invitedRfqFilter';
-export const TRACK_INVITED_RFQ_QUOTE_SUBMIT = 'seller_rfq_invitedRfqQuoteSubmit';
+export const TRACK_INVITED_RFQ_QUOTE_SUBMIT =
+  'seller_rfq_invitedRfqQuoteSubmit';
 
 // ongoing RFQ
 export const TRACK_ONGOING_RFQ_SEARCH = 'seller_rfq_ongoingRfqSearch';
 export const TRACK_ONGOING_RFQ_FILTER = 'seller_rfq_ongoingRfqFilter';
-export const TRACK_ONGOING_RFQ_QUOTE_UPDATE = 'seller_rfq_ongoingRfqUpdateQuote';
+export const TRACK_ONGOING_RFQ_QUOTE_UPDATE =
+  'seller_rfq_ongoingRfqUpdateQuote';
 
 // accepted RFQ
 export const TRACK_ACCEPTED_RFQ_SEARCH = 'seller_rfq_acceptedRfqSearch';
 export const TRACK_ACCEPTED_RFQ_FILTER = 'seller_rfq_acceptedRfqFilter';
-export const TRACK_ACCEPTED_RFQ_TRACKER_ORDER_CLICKED = 'seller_rfq_acceptedRfqTrackerOrderClicked';
-export const TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED = 'seller_rfq_acceptedRfqTrackerOrderPlaced';
-export const TRACK_ACCEPTED_RFQ_TRACKER_ORDER_DETAILS_VIEW = 'seller_rfq_acceptedRfqTrackerOrderDetailsView';
+export const TRACK_ACCEPTED_RFQ_TRACKER_ORDER_CLICKED =
+  'seller_rfq_acceptedRfqTrackerOrderClicked';
+export const TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED =
+  'seller_rfq_acceptedRfqTrackerOrderPlaced';
+export const TRACK_ACCEPTED_RFQ_TRACKER_ORDER_DETAILS_VIEW =
+  'seller_rfq_acceptedRfqTrackerOrderDetailsView';
 
 // rejected RFQ
 export const TRACK_REJECTED_RFQ_SEARCH = 'seller_rfq_rejectedRfqSearch';
 export const TRACK_REJECTED_RFQ_FILTER = 'seller_rfq_rejectedRfqFilter';
-export const TRACK_REJECTED_RFQ_QUOTE_DETAILS = 'seller_rfq_rejectedRfqViewDetails';
+export const TRACK_REJECTED_RFQ_QUOTE_DETAILS =
+  'seller_rfq_rejectedRfqViewDetails';
 
 // RFQ Download Events
 // static const String rfqDownloadAttachment = 'seller_rfq_downloadAttachment';

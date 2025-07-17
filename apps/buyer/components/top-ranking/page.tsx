@@ -9,9 +9,9 @@ export default function TopRanking(props: any) {
   const [show, setShow] = useState<any>([]);
   const { data: listTopRankings, loading } = useQuery(SEARCH_PRODUCTS, {
     variables: {
-        input: {
-          sort: { direction: 'desc', field: 'rating' },
-        }
+      input: {
+        sort: { direction: 'desc', field: 'rating' },
+      },
     },
   });
 
@@ -24,10 +24,7 @@ export default function TopRanking(props: any) {
           <>
             <div className="d-flex mx-3 justify-content-between">
               <h2 className="p-0 mb-5">Top Ranking</h2>
-              <a
-                className="text-primary"
-                href="/top-ranking"
-              >
+              <a className="text-primary" href="/top-ranking">
                 <u>View more</u>
               </a>
             </div>

@@ -8,7 +8,10 @@ import { useRouter } from 'next/navigation';
 import VehiclesList from './vehicle_list';
 import Filters from '../../../components/modal/vehicle-filters';
 import DiscontinueVehicle from '../../../components/modal/discontinue-vehicle';
-import { GET_DRIVER_LIST, GET_VEHICLE_LIST } from '../../../../ppd/graphql/queries';
+import {
+  GET_DRIVER_LIST,
+  GET_VEHICLE_LIST,
+} from '../../../../ppd/graphql/queries';
 import { useMutation, useQuery } from '@apollo/client';
 import { DISCONTINUE_VEHICLE_MUTATION } from 'apps/ppd/graphql/mutation/query';
 import toast from 'react-hot-toast';
@@ -19,15 +22,15 @@ const RFQ = () => {
   const [vehicleData, setVehicleData] = useState({
     sort: 'NEW_TO_OLD',
     vehicleType: null,
-    vehicleStatus: ["FREE",'ASSIGNED'],
+    vehicleStatus: ['FREE', 'ASSIGNED'],
   });
   const [modalState, setModalState] = useState({
     open: false,
     title: 'Discontinue Vehicle',
     msg: 'Are you sure you want to discontinue this vehicle?',
     type: 'discontinue',
-    id:'',
-    status:''
+    id: '',
+    status: '',
   });
 
   const [search, setSearch] = useState<string>('');
@@ -43,7 +46,7 @@ const RFQ = () => {
     search: null,
   });
 
-  const { data:driverData} = useQuery(GET_DRIVER_LIST, {
+  const { data: driverData } = useQuery(GET_DRIVER_LIST, {
     variables: {
       filter: {
         vehicleType: null,
@@ -71,7 +74,7 @@ const RFQ = () => {
     errorPolicy: 'all',
   });
 
-  const { data, loading ,refetch} = useQuery(GET_VEHICLE_LIST, {
+  const { data, loading, refetch } = useQuery(GET_VEHICLE_LIST, {
     variables: {
       filter: {
         sort: vehicleData.sort,
@@ -85,36 +88,41 @@ const RFQ = () => {
   const [discontinueVehicle] = useMutation(DISCONTINUE_VEHICLE_MUTATION, {
     errorPolicy: 'all',
     onCompleted: (data) => {
-      if(data?.discontinueVehicleById?.success){
+      if (data?.discontinueVehicleById?.success) {
         setModalState({
           open: false,
           title: '',
           msg: '',
           type: '',
-          id:'',
-          status:'',
-        })
-        refetch()
+          id: '',
+          status: '',
+        });
+        refetch();
         toast.success('Updated vehicle status succesfully');
-      }else{
+      } else {
         setModalState({
           open: false,
           title: '',
           msg: '',
           type: '',
-          id:'',
-          status:'',
-        })
+          id: '',
+          status: '',
+        });
         toast.error(data?.discontinueVehicleById?.message);
-
       }
-    
     },
   });
 
-  const handleDiscontinue=()=>{
-    discontinueVehicle({variables:{input:{id:modalState.id,status: modalState.status === 'InActive' ? 'Active' : 'InActive'}}})
-  }
+  const handleDiscontinue = () => {
+    discontinueVehicle({
+      variables: {
+        input: {
+          id: modalState.id,
+          status: modalState.status === 'InActive' ? 'Active' : 'InActive',
+        },
+      },
+    });
+  };
   return (
     <div className="table-tabs rounded">
       <div>
@@ -135,7 +143,7 @@ const RFQ = () => {
           driverData={driverData}
         />
         <Spinner show={loading}>
-          <VehiclesList setOpen={setModalState} data={data}  />
+          <VehiclesList setOpen={setModalState} data={data} />
         </Spinner>
 
         {open && (
@@ -145,24 +153,23 @@ const RFQ = () => {
             vehicleData={vehicleData}
           />
         )}
-        {modalState.open && 
-          <DiscontinueVehicle   title={modalState.title}
-         msg={modalState.msg}
-         onClose={() =>
-           setModalState({
-             open: false,
-             title: '',
-             msg: '',
-             type: '',
-             id:'',
-             status:'',
-           })
-         }
-         onSubmit={
-          handleDiscontinue
-         } />
-        }
-
+        {modalState.open && (
+          <DiscontinueVehicle
+            title={modalState.title}
+            msg={modalState.msg}
+            onClose={() =>
+              setModalState({
+                open: false,
+                title: '',
+                msg: '',
+                type: '',
+                id: '',
+                status: '',
+              })
+            }
+            onSubmit={handleDiscontinue}
+          />
+        )}
       </div>
     </div>
   );

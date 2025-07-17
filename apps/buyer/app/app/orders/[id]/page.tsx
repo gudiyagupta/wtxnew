@@ -1199,9 +1199,8 @@ export default function Id({ params }: Props) {
                   order?.shipmentDetails === null)) &&
                 order?.orderStatus !== 'PAYMENT_INITIATED' &&
                 order?.orderStatus !== 'ON_HOLD' &&
-                order?.transXOrderType!=='Transx_Main' &&
-                PoType!=="Transx" &&
-                 (
+                order?.transXOrderType !== 'Transx_Main' &&
+                PoType !== 'Transx' && (
                   <div className="  mb-3">
                     <div className="row">
                       <div className="d-flex align-items-center ">
@@ -1750,15 +1749,15 @@ export default function Id({ params }: Props) {
                   </table>
                 </div>
               </div>
-            
-            <PriceBreakDownCard
-              orderType="secondary"
-              poType="Order"
-              IntegrityTracker={false}
-              platformFee={order?.dsrFees}
-              total={order?.totalAmount}
-              orderAmoount={order?.fixedPriceDetails?.price}
-            />
+
+              <PriceBreakDownCard
+                orderType="secondary"
+                poType="Order"
+                IntegrityTracker={false}
+                platformFee={order?.dsrFees}
+                total={order?.totalAmount}
+                orderAmoount={order?.fixedPriceDetails?.price}
+              />
             </div>
           </>
         )}

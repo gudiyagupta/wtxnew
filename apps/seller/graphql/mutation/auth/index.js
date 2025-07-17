@@ -179,4 +179,3 @@ export const STEP_WISE_ONBOARDING_ACTION = gql`
     }
   }
 `;
-

@@ -1,377 +1,317 @@
 {
-    "transactionId": "be27c1b8-379d-4b05-a843-0c2c816547e9",
-    "output": {
-        "countryDetails": [
-            {
-                "countryCode": "IN",
-                "category": "IMPORT",
-                "shipmentDetails": [
+  "transactionId": "be27c1b8-379d-4b05-a843-0c2c816547e9",
+  "output": {
+    "countryDetails": [
+      {
+        "countryCode": "IN",
+        "category": "IMPORT",
+        "shipmentDetails": [
+          {
+            "level": "SHIPMENT",
+            "commodityIndex": 1,
+            "regulatoryDocuments": [
+              {
+                "id": "FXEF002",
+                "name": "Air Waybill",
+                "documentType": "AIR_WAYBILL",
+                "supportType": "FEDEX_GENERATED",
+                "allowability": "REQUIRED"
+              },
+              {
+                "id": "FXEF010",
+                "name": "Pro Forma Invoice",
+                "documentType": "PRO_FORMA_INVOICE",
+                "supportType": "FEDEX_GENERATED",
+                "documentUrl": "https%3A%2F%2Fwwwtest.fedex.com%2Fgtm%2Fpdf%2FUPI.pdf",
+                "allowability": "REQUIRED"
+              },
+              {
+                "id": "WWF001",
+                "name": "Commercial Invoice",
+                "documentType": "COMMERCIAL_INVOICE",
+                "supportType": "FEDEX_GENERATED",
+                "documentUrl": "https%3A%2F%2Fwwwtest.fedex.com%2Fgtm%2Fpdf%2FUCI.pdf",
+                "allowability": "REQUIRED"
+              }
+            ],
+            "regulatoryCountryAdvisories": [
+              {
+                "message": {
+                  "code": "INA0124",
+                  "text": "The import of PERSONAL EFFECTS into India is prohibited via FedEx International Priority (IP) service. Contact your local FedEx representative if you need assistance in determining acceptability of your goods to the destination indicated and determining what FedEx Services can be used to meet your needs."
+                },
+                "types": ["FEDEX", "GOVERNMENT"]
+              },
+              {
+                "message": {
+                  "code": "INA0025",
+                  "text": "Bona fide gifts/samples valued up to INR 10,000 are not subject to duties provided the Commercial Invoice and AWB state that the goods are gifts/samples and supplied free of cost. However, duty and tax may be charged on gifts/samples if Customs finds the value unreasonable and/or the contents are not real gifts or samples. For further information please contact the <A href=\"http://cbic.gov.in\"> Department of Customs </A>."
+                },
+                "types": ["GOVERNMENT"]
+              },
+              {
+                "message": {
+                  "code": "INA0009",
+                  "text": "In addition to normal duties and taxes, all shipments having a consignee address listed in Mumbai may be subject to a local municipal tax (Octroi)."
+                },
+                "types": ["GOVERNMENT"]
+              },
+              {
+                "message": {
+                  "code": "INA0100",
+                  "text": "The following commodities require formal clearance regardless of value or weight: 1) animals and parts thereof, plants and parts thereof  2) perishables  3) precious and semi precious stones, gold silver in any form and chemicals with tariff heading 28, 29 and 38 of customs.The shipper to choose Broker Select Option ( BSO) and inform the consignee to appoint a customs broker.  Customs clearance may be subject to additional delays and fees. For further information please contact the <A href=\"http://www.dgft.gov.in\"> Directorate General Foreign Trade </A>."
+                },
+                "types": ["GOVERNMENT"]
+              },
+              {
+                "message": {
+                  "code": "INA0158",
+                  "text": "A packing list is required if the shipment contains more than one package or if the shipment contains multiple items in the same package."
+                },
+                "types": ["GOVERNMENT"]
+              },
+              {
+                "message": {
+                  "code": "INA0181"
+                },
+                "types": ["GOVERNMENT"]
+              },
+              {
+                "message": {
+                  "code": "INA0177",
+                  "text": "All shipments using any kind of plant origin material (hay, straw, wood shaving, wood chips, saw dust, wood waste, WOODEN PALLETS, dunnage mats, wooden packages, coir pith, peat or sphagnum, etc.) for packing, requires the appropriate treatment and marking as per the International Standard for Phytosanitary Measures (ISPM-15) or it must be accompanied by a Phytosanitary Certificate with the treatment endorsed from the country of origin."
+                },
+                "types": ["DOCUMENT_SPECIFIC", "GOVERNMENT"]
+              },
+              {
+                "message": {
+                  "code": "INA0125",
+                  "text": "All importers or exporters must obtain an Importer- Exporter Code (IEC) number along with BIN ( Business Identification Number ) from the Regional Licensing Authority, Jt. Director General of Foreign Trade ( DGFT). For further information, please contact the <A href=\"http://www.dgft.gov.in\"> DGFT </A>."
+                },
+                "types": ["GOVERNMENT"]
+              },
+              {
+                "message": {
+                  "code": "INA0126",
+                  "text": "\"Value for Customs Purposes\" and/or \"0\" is not acceptable on the commercial invoice or any document for shipments to India. A complete description along with the correct market value of the shipment is required. The invoice must have itemized value for the contents with Harmonized Tariff Number of the commodity and it must be signed by the shipper."
+                },
+                "types": ["GOVERNMENT"]
+              },
+              {
+                "message": {
+                  "code": "WWA0084",
+                  "text": "Please ensure that the total customs value listed on their Air Waybill/Shipping Label  and Commercial/Pro-Forma Invoice are the same.  A difference in values may cause clearance delays and/or potential fines."
+                },
+                "types": ["GOVERNMENT"]
+              },
+              {
+                "message": {
+                  "code": "INA0179",
+                  "text": "KYC (Know Your Customer)form is for documenting the identity of an India importer/exporter before initiating customs clearance from the customer concerned. This is a mandatory requirement of India Customs. KYC form is a FedEx internal template that is completed during a phone call. Once the KYC form containing details about their entity is completed, it is submitted with the other KYC documents listed on the form. This is required for 'Non-Document' shipments regardless of value.",
+                  "parameters": [
                     {
-                        "level": "SHIPMENT",
-                        "commodityIndex": 1,
-                        "regulatoryDocuments": [
-                            {
-                                "id": "FXEF002",
-                                "name": "Air Waybill",
-                                "documentType": "AIR_WAYBILL",
-                                "supportType": "FEDEX_GENERATED",
-                                "allowability": "REQUIRED"
-                            },
-                            {
-                                "id": "FXEF010",
-                                "name": "Pro Forma Invoice",
-                                "documentType": "PRO_FORMA_INVOICE",
-                                "supportType": "FEDEX_GENERATED",
-                                "documentUrl": "https%3A%2F%2Fwwwtest.fedex.com%2Fgtm%2Fpdf%2FUPI.pdf",
-                                "allowability": "REQUIRED"
-                            },
-                            {
-                                "id": "WWF001",
-                                "name": "Commercial Invoice",
-                                "documentType": "COMMERCIAL_INVOICE",
-                                "supportType": "FEDEX_GENERATED",
-                                "documentUrl": "https%3A%2F%2Fwwwtest.fedex.com%2Fgtm%2Fpdf%2FUCI.pdf",
-                                "allowability": "REQUIRED"
-                            }
-                        ],
-                        "regulatoryCountryAdvisories": [
-                            {
-                                "message": {
-                                    "code": "INA0124",
-                                    "text": "The import of PERSONAL EFFECTS into India is prohibited via FedEx International Priority (IP) service. Contact your local FedEx representative if you need assistance in determining acceptability of your goods to the destination indicated and determining what FedEx Services can be used to meet your needs."
-                                },
-                                "types": [
-                                    "FEDEX",
-                                    "GOVERNMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "INA0025",
-                                    "text": "Bona fide gifts/samples valued up to INR 10,000 are not subject to duties provided the Commercial Invoice and AWB state that the goods are gifts/samples and supplied free of cost. However, duty and tax may be charged on gifts/samples if Customs finds the value unreasonable and/or the contents are not real gifts or samples. For further information please contact the <A href=\"http://cbic.gov.in\"> Department of Customs </A>."
-                                },
-                                "types": [
-                                    "GOVERNMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "INA0009",
-                                    "text": "In addition to normal duties and taxes, all shipments having a consignee address listed in Mumbai may be subject to a local municipal tax (Octroi)."
-                                },
-                                "types": [
-                                    "GOVERNMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "INA0100",
-                                    "text": "The following commodities require formal clearance regardless of value or weight: 1) animals and parts thereof, plants and parts thereof  2) perishables  3) precious and semi precious stones, gold silver in any form and chemicals with tariff heading 28, 29 and 38 of customs.The shipper to choose Broker Select Option ( BSO) and inform the consignee to appoint a customs broker.  Customs clearance may be subject to additional delays and fees. For further information please contact the <A href=\"http://www.dgft.gov.in\"> Directorate General Foreign Trade </A>."
-                                },
-                                "types": [
-                                    "GOVERNMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "INA0158",
-                                    "text": "A packing list is required if the shipment contains more than one package or if the shipment contains multiple items in the same package."
-                                },
-                                "types": [
-                                    "GOVERNMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "INA0181"
-                                },
-                                "types": [
-                                    "GOVERNMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "INA0177",
-                                    "text": "All shipments using any kind of plant origin material (hay, straw, wood shaving, wood chips, saw dust, wood waste, WOODEN PALLETS, dunnage mats, wooden packages, coir pith, peat or sphagnum, etc.) for packing, requires the appropriate treatment and marking as per the International Standard for Phytosanitary Measures (ISPM-15) or it must be accompanied by a Phytosanitary Certificate with the treatment endorsed from the country of origin."
-                                },
-                                "types": [
-                                    "DOCUMENT_SPECIFIC",
-                                    "GOVERNMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "INA0125",
-                                    "text": "All importers or exporters must obtain an Importer- Exporter Code (IEC) number along with BIN ( Business Identification Number ) from the Regional Licensing Authority, Jt. Director General of Foreign Trade ( DGFT). For further information, please contact the <A href=\"http://www.dgft.gov.in\"> DGFT </A>."
-                                },
-                                "types": [
-                                    "GOVERNMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "INA0126",
-                                    "text": "\"Value for Customs Purposes\" and/or \"0\" is not acceptable on the commercial invoice or any document for shipments to India. A complete description along with the correct market value of the shipment is required. The invoice must have itemized value for the contents with Harmonized Tariff Number of the commodity and it must be signed by the shipper."
-                                },
-                                "types": [
-                                    "GOVERNMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "WWA0084",
-                                    "text": "Please ensure that the total customs value listed on their Air Waybill/Shipping Label  and Commercial/Pro-Forma Invoice are the same.  A difference in values may cause clearance delays and/or potential fines."
-                                },
-                                "types": [
-                                    "GOVERNMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "INA0179",
-                                    "text": "KYC (Know Your Customer)form is for documenting the identity of an India importer/exporter before initiating customs clearance from the customer concerned. This is a mandatory requirement of India Customs. KYC form is a FedEx internal template that is completed during a phone call. Once the KYC form containing details about their entity is completed, it is submitted with the other KYC documents listed on the form. This is required for 'Non-Document' shipments regardless of value.",
-                                    "parameters": [
-                                        {
-                                            "id": "FEDEX",
-                                            "value": "INF098"
-                                        },
-                                        {
-                                            "id": "GOVERNMENT",
-                                            "value": "INF098"
-                                        },
-                                        {
-                                            "id": "MAYBE_DOCUMENT",
-                                            "value": "INF098"
-                                        }
-                                    ]
-                                },
-                                "types": [
-                                    "FEDEX",
-                                    "GOVERNMENT",
-                                    "MAYBE_DOCUMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "INA0183",
-                                    "parameters": [
-                                        {
-                                            "id": "GOVERNMENT",
-                                            "value": "INF101"
-                                        },
-                                        {
-                                            "id": "MAYBE_DOCUMENT",
-                                            "value": "INF101"
-                                        }
-                                    ]
-                                },
-                                "types": [
-                                    "GOVERNMENT",
-                                    "MAYBE_DOCUMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "WWA0071",
-                                    "text": "All newly assembled, repaired or recycled unprocessed raw wood packaging materials (hardwood and softwood) must be either heat treated or fumigated and officially marked in accordance with IPPC (International Plant Protection Convention) ISPM 15 (International Standards for Sanitary Measures) standards.  For further information, please see <A href=\"https://www.ippc.int/publications/regulation-wood-packaging-material-international-trade-0\"> ISPM 15 </A>."
-                                },
-                                "types": [
-                                    "GOVERNMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "WWA0083",
-                                    "text": "Commercial shipments are shipments which contain goods that are intended to enter into the commerce of the country that they are imported into.  As such they are subject to all customs and regulatory requirements as well as any applicable duties, taxes, processing fees, etc that the country of import might impose."
-                                },
-                                "types": [
-                                    "GOVERNMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "FXEA013",
-                                    "text": "The commodity you have selected may be prohibited for shipping FedEx Express. Please visit <A href=\"https://www.fedex.com/content/dam/fedex/us-united-states/services/SG_TermsCond_Intl_2019.pdf\"> FedEx Express Terms and Conditions </A>. For a list of FedEx Express prohibitions, please see pages 13 and 14 to determine if your commodity is prohibited. For additional information, please call 1-800-247-4747 in the U.S. or your local FedEx Customer Service Representative."
-                                },
-                                "types": [
-                                    "FEDEX",
-                                    "GOVERNMENT"
-                                ]
-                            }
-                        ]
-                    }
-                ]
-            },
-            {
-                "countryCode": "US",
-                "category": "EXPORT",
-                "shipmentDetails": [
+                      "id": "FEDEX",
+                      "value": "INF098"
+                    },
                     {
-                        "level": "SHIPMENT",
-                        "commodityIndex": 1,
-                        "regulatoryDocuments": [
-                            {
-                                "id": "WWF017",
-                                "name": "USMCA/T-MEC/CUSMA Certification of Origin (English)",
-                                "supportType": "FEDEX_GENERATED",
-                                "allowability": "PROHIBITED"
-                            },
-                            {
-                                "id": "WWF018",
-                                "name": "USMCA/T-MEC/CUSMA Commercial Invoice ? Certification of Origin (Single Use Only) (English)",
-                                "supportType": "FEDEX_GENERATED",
-                                "allowability": "PROHIBITED"
-                            },
-                            {
-                                "id": "WWF019",
-                                "name": "USMCA/T-MEC/CUSMA Certification of Origin - AEUMC/T-MEC/ACEUM Certification d'origine (Canadian French)",
-                                "supportType": "FEDEX_GENERATED",
-                                "allowability": "PROHIBITED"
-                            },
-                            {
-                                "id": "FXEF002",
-                                "name": "Air Waybill",
-                                "documentType": "AIR_WAYBILL",
-                                "supportType": "FEDEX_GENERATED",
-                                "allowability": "REQUIRED"
-                            },
-                            {
-                                "id": "WWF020",
-                                "name": "AEUMC/T-MEC/ACEUM Facture Commerciale ? Certification D?Origine (À usage unique seulement) (Canadian French)",
-                                "supportType": "FEDEX_GENERATED",
-                                "allowability": "PROHIBITED"
-                            },
-                            {
-                                "id": "WWF021",
-                                "name": "USMCA/T-MEC/CUSMA Certification of Origin - T-MEC/USMCA/CUSMA Certificación de origen (Spanish)",
-                                "supportType": "FEDEX_GENERATED",
-                                "allowability": "PROHIBITED"
-                            },
-                            {
-                                "id": "WWF022",
-                                "name": "T-MEC/USMCA/CUSMA Factura Comercial - Certificacion De Origen (Uso individual únicamente)(Spanish)",
-                                "supportType": "FEDEX_GENERATED",
-                                "allowability": "PROHIBITED"
-                            },
-                            {
-                                "id": "WWF015",
-                                "name": "North American Free Trade Agreement (NAFTA) Certificate of Origin (CBP Form 434)",
-                                "documentType": "NAFTA_CERTIFICATE_OF_ORIGIN",
-                                "supportType": "FEDEX_GENERATED",
-                                "allowability": "PROHIBITED"
-                            }
-                        ],
-                        "regulatoryStatements": [
-                            {
-                                "id": "USS018",
-                                "completionType": "COMPLETE",
-                                "supportType": "FILLABLE",
-                                "documentUrl": "https%3A%2F%2Fwwwtest.fedex.com%2Fgtm%2Fpdf%2FUSS018.pdf",
-                                "documentIds": [
-                                    "USS018"
-                                ],
-                                "allowability": "REQUIRED"
-                            }
-                        ],
-                        "regulatoryCountryAdvisories": [
-                            {
-                                "message": {
-                                    "code": "WWA0083",
-                                    "text": "Commercial shipments are shipments which contain goods that are intended to enter into the commerce of the country that they are imported into.  As such they are subject to all customs and regulatory requirements as well as any applicable duties, taxes, processing fees, etc that the country of import might impose."
-                                },
-                                "types": [
-                                    "GOVERNMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "USA0105",
-                                    "text": "The U.S. Department of Commerce will require all export shipments containing items on the Commerce Control List (CCL) or the U.S. Munitions List (USML) to be reported electronically using AES Option 2.  For more information, please visit the <A href=\"https://www.census.gov/foreign-trade/index.html\"> U.S. Census Bureau </A> website."
-                                },
-                                "types": [
-                                    "GOVERNMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "USA0029",
-                                    "text": "If your shipment requires an US Export License, it is a mandatory requirement for the exporter to file an Electronic Export Information (EEI) formally known as Shipper's Export Declaration (SED) to Automated Export Systems (AES).  The exporter also need to complete a Commercial Invoice which must include the Destination Control Statement. It is the responsibility of the exporter to determine whether or not their commodity requires an Export License. Further information can be found at the <A href=\"http://www.bis.doc.gov\"> Bureau of Industry and Security (BIS) </A>.  You can now authorize FedEx to file SED/EEI as your agent when preparing shipments on fedex.com.  FedEx Export AgentFile was designed to provide exporters with a streamlined SED/EEI filing and shipping label preparation process for regulatory compliance.  The tool stores all of your filings, creating a record you can access online any time within 45 days.  The user interface is easy to use and guides you through all the important steps.  For more information, please visit <A href=\"https://www.fedex.com/en-us/shipping/electronic-export-information.html#export-agentfile\"> FedEx Export AgentFile </A> website.",
-                                    "parameters": [
-                                        {
-                                            "id": "GOVERNMENT",
-                                            "value": "USF037"
-                                        },
-                                        {
-                                            "id": "MAYBE_DOCUMENT",
-                                            "value": "USF037"
-                                        }
-                                    ]
-                                },
-                                "types": [
-                                    "GOVERNMENT",
-                                    "MAYBE_DOCUMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "USA0035",
-                                    "text": "The Bureau of Industry and Security (BIS), serves as a central source of enforcement and information on U.S. export controls.  It is the responsibility of the exporter to determine whether or not their commodity requires an export license.  For further information, visit the <A href=\"http://www.bis.doc.gov\"> BIS website </A>.  Shipments under Drug Enforcement Agency (DEA) permits are acceptable on certain FedEx International Express Services; however, you MUST contact the FedEx Regulatory Consulting Group at 1-800-851-3336 for details PRIOR to shipping."
-                                },
-                                "types": [
-                                    "GOVERNMENT",
-                                    "LICENSE_OR_PERMIT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "FXEA013",
-                                    "text": "The commodity you have selected may be prohibited for shipping FedEx Express. Please visit <A href=\"https://www.fedex.com/content/dam/fedex/us-united-states/services/SG_TermsCond_Intl_2019.pdf\"> FedEx Express Terms and Conditions </A>. For a list of FedEx Express prohibitions, please see pages 13 and 14 to determine if your commodity is prohibited. For additional information, please call 1-800-247-4747 in the U.S. or your local FedEx Customer Service Representative."
-                                },
-                                "types": [
-                                    "FEDEX",
-                                    "GOVERNMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "USA0180"
-                                },
-                                "types": [
-                                    "GOVERNMENT"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "FXEA002",
-                                    "text": "FedEx Express, International Priority Service is limited to packages that do not EXCEED 150 lbs. (68 Kilos) in weight to most countries. If any of the products you are sending exceeds this weight limitation, or for additional information regarding specific weight restrictions for the country you are shipping to, please contact your local FedEx Customer Service Representative."
-                                },
-                                "types": [
-                                    "FEDEX",
-                                    "GOVERNMENT",
-                                    "UNIT_OF_MEASURE"
-                                ]
-                            },
-                            {
-                                "message": {
-                                    "code": "FXEA003",
-                                    "text": "FedEx Express International Priority Service is limited to packages or shipments that do not exceed 50,000 USD (United States Dollar) in value. If any of your products; or the shipment as a whole exceeds this value, please contact your local FedEx Customer Service for information regarding other FedEx services."
-                                },
-                                "types": [
-                                    "FEDEX",
-                                    "GOVERNMENT"
-                                ]
-                            }
-                        ]
+                      "id": "GOVERNMENT",
+                      "value": "INF098"
+                    },
+                    {
+                      "id": "MAYBE_DOCUMENT",
+                      "value": "INF098"
                     }
-                ]
-            }
-        ],
-        "cxsalerts": [
-            {
-                "code": "SHIPMENTREGULATORYDETAILS.INVALIDDOCUMENTFOR.DESTINATION",
-                "message": "We are unable to process this request. Please try again later or contact FedEx Customer Service.",
-                "alertType": "WARNING"
-            }
+                  ]
+                },
+                "types": ["FEDEX", "GOVERNMENT", "MAYBE_DOCUMENT"]
+              },
+              {
+                "message": {
+                  "code": "INA0183",
+                  "parameters": [
+                    {
+                      "id": "GOVERNMENT",
+                      "value": "INF101"
+                    },
+                    {
+                      "id": "MAYBE_DOCUMENT",
+                      "value": "INF101"
+                    }
+                  ]
+                },
+                "types": ["GOVERNMENT", "MAYBE_DOCUMENT"]
+              },
+              {
+                "message": {
+                  "code": "WWA0071",
+                  "text": "All newly assembled, repaired or recycled unprocessed raw wood packaging materials (hardwood and softwood) must be either heat treated or fumigated and officially marked in accordance with IPPC (International Plant Protection Convention) ISPM 15 (International Standards for Sanitary Measures) standards.  For further information, please see <A href=\"https://www.ippc.int/publications/regulation-wood-packaging-material-international-trade-0\"> ISPM 15 </A>."
+                },
+                "types": ["GOVERNMENT"]
+              },
+              {
+                "message": {
+                  "code": "WWA0083",
+                  "text": "Commercial shipments are shipments which contain goods that are intended to enter into the commerce of the country that they are imported into.  As such they are subject to all customs and regulatory requirements as well as any applicable duties, taxes, processing fees, etc that the country of import might impose."
+                },
+                "types": ["GOVERNMENT"]
+              },
+              {
+                "message": {
+                  "code": "FXEA013",
+                  "text": "The commodity you have selected may be prohibited for shipping FedEx Express. Please visit <A href=\"https://www.fedex.com/content/dam/fedex/us-united-states/services/SG_TermsCond_Intl_2019.pdf\"> FedEx Express Terms and Conditions </A>. For a list of FedEx Express prohibitions, please see pages 13 and 14 to determine if your commodity is prohibited. For additional information, please call 1-800-247-4747 in the U.S. or your local FedEx Customer Service Representative."
+                },
+                "types": ["FEDEX", "GOVERNMENT"]
+              }
+            ]
+          }
         ]
-    }
+      },
+      {
+        "countryCode": "US",
+        "category": "EXPORT",
+        "shipmentDetails": [
+          {
+            "level": "SHIPMENT",
+            "commodityIndex": 1,
+            "regulatoryDocuments": [
+              {
+                "id": "WWF017",
+                "name": "USMCA/T-MEC/CUSMA Certification of Origin (English)",
+                "supportType": "FEDEX_GENERATED",
+                "allowability": "PROHIBITED"
+              },
+              {
+                "id": "WWF018",
+                "name": "USMCA/T-MEC/CUSMA Commercial Invoice ? Certification of Origin (Single Use Only) (English)",
+                "supportType": "FEDEX_GENERATED",
+                "allowability": "PROHIBITED"
+              },
+              {
+                "id": "WWF019",
+                "name": "USMCA/T-MEC/CUSMA Certification of Origin - AEUMC/T-MEC/ACEUM Certification d'origine (Canadian French)",
+                "supportType": "FEDEX_GENERATED",
+                "allowability": "PROHIBITED"
+              },
+              {
+                "id": "FXEF002",
+                "name": "Air Waybill",
+                "documentType": "AIR_WAYBILL",
+                "supportType": "FEDEX_GENERATED",
+                "allowability": "REQUIRED"
+              },
+              {
+                "id": "WWF020",
+                "name": "AEUMC/T-MEC/ACEUM Facture Commerciale ? Certification D?Origine (À usage unique seulement) (Canadian French)",
+                "supportType": "FEDEX_GENERATED",
+                "allowability": "PROHIBITED"
+              },
+              {
+                "id": "WWF021",
+                "name": "USMCA/T-MEC/CUSMA Certification of Origin - T-MEC/USMCA/CUSMA Certificación de origen (Spanish)",
+                "supportType": "FEDEX_GENERATED",
+                "allowability": "PROHIBITED"
+              },
+              {
+                "id": "WWF022",
+                "name": "T-MEC/USMCA/CUSMA Factura Comercial - Certificacion De Origen (Uso individual únicamente)(Spanish)",
+                "supportType": "FEDEX_GENERATED",
+                "allowability": "PROHIBITED"
+              },
+              {
+                "id": "WWF015",
+                "name": "North American Free Trade Agreement (NAFTA) Certificate of Origin (CBP Form 434)",
+                "documentType": "NAFTA_CERTIFICATE_OF_ORIGIN",
+                "supportType": "FEDEX_GENERATED",
+                "allowability": "PROHIBITED"
+              }
+            ],
+            "regulatoryStatements": [
+              {
+                "id": "USS018",
+                "completionType": "COMPLETE",
+                "supportType": "FILLABLE",
+                "documentUrl": "https%3A%2F%2Fwwwtest.fedex.com%2Fgtm%2Fpdf%2FUSS018.pdf",
+                "documentIds": ["USS018"],
+                "allowability": "REQUIRED"
+              }
+            ],
+            "regulatoryCountryAdvisories": [
+              {
+                "message": {
+                  "code": "WWA0083",
+                  "text": "Commercial shipments are shipments which contain goods that are intended to enter into the commerce of the country that they are imported into.  As such they are subject to all customs and regulatory requirements as well as any applicable duties, taxes, processing fees, etc that the country of import might impose."
+                },
+                "types": ["GOVERNMENT"]
+              },
+              {
+                "message": {
+                  "code": "USA0105",
+                  "text": "The U.S. Department of Commerce will require all export shipments containing items on the Commerce Control List (CCL) or the U.S. Munitions List (USML) to be reported electronically using AES Option 2.  For more information, please visit the <A href=\"https://www.census.gov/foreign-trade/index.html\"> U.S. Census Bureau </A> website."
+                },
+                "types": ["GOVERNMENT"]
+              },
+              {
+                "message": {
+                  "code": "USA0029",
+                  "text": "If your shipment requires an US Export License, it is a mandatory requirement for the exporter to file an Electronic Export Information (EEI) formally known as Shipper's Export Declaration (SED) to Automated Export Systems (AES).  The exporter also need to complete a Commercial Invoice which must include the Destination Control Statement. It is the responsibility of the exporter to determine whether or not their commodity requires an Export License. Further information can be found at the <A href=\"http://www.bis.doc.gov\"> Bureau of Industry and Security (BIS) </A>.  You can now authorize FedEx to file SED/EEI as your agent when preparing shipments on fedex.com.  FedEx Export AgentFile was designed to provide exporters with a streamlined SED/EEI filing and shipping label preparation process for regulatory compliance.  The tool stores all of your filings, creating a record you can access online any time within 45 days.  The user interface is easy to use and guides you through all the important steps.  For more information, please visit <A href=\"https://www.fedex.com/en-us/shipping/electronic-export-information.html#export-agentfile\"> FedEx Export AgentFile </A> website.",
+                  "parameters": [
+                    {
+                      "id": "GOVERNMENT",
+                      "value": "USF037"
+                    },
+                    {
+                      "id": "MAYBE_DOCUMENT",
+                      "value": "USF037"
+                    }
+                  ]
+                },
+                "types": ["GOVERNMENT", "MAYBE_DOCUMENT"]
+              },
+              {
+                "message": {
+                  "code": "USA0035",
+                  "text": "The Bureau of Industry and Security (BIS), serves as a central source of enforcement and information on U.S. export controls.  It is the responsibility of the exporter to determine whether or not their commodity requires an export license.  For further information, visit the <A href=\"http://www.bis.doc.gov\"> BIS website </A>.  Shipments under Drug Enforcement Agency (DEA) permits are acceptable on certain FedEx International Express Services; however, you MUST contact the FedEx Regulatory Consulting Group at 1-800-851-3336 for details PRIOR to shipping."
+                },
+                "types": ["GOVERNMENT", "LICENSE_OR_PERMIT"]
+              },
+              {
+                "message": {
+                  "code": "FXEA013",
+                  "text": "The commodity you have selected may be prohibited for shipping FedEx Express. Please visit <A href=\"https://www.fedex.com/content/dam/fedex/us-united-states/services/SG_TermsCond_Intl_2019.pdf\"> FedEx Express Terms and Conditions </A>. For a list of FedEx Express prohibitions, please see pages 13 and 14 to determine if your commodity is prohibited. For additional information, please call 1-800-247-4747 in the U.S. or your local FedEx Customer Service Representative."
+                },
+                "types": ["FEDEX", "GOVERNMENT"]
+              },
+              {
+                "message": {
+                  "code": "USA0180"
+                },
+                "types": ["GOVERNMENT"]
+              },
+              {
+                "message": {
+                  "code": "FXEA002",
+                  "text": "FedEx Express, International Priority Service is limited to packages that do not EXCEED 150 lbs. (68 Kilos) in weight to most countries. If any of the products you are sending exceeds this weight limitation, or for additional information regarding specific weight restrictions for the country you are shipping to, please contact your local FedEx Customer Service Representative."
+                },
+                "types": ["FEDEX", "GOVERNMENT", "UNIT_OF_MEASURE"]
+              },
+              {
+                "message": {
+                  "code": "FXEA003",
+                  "text": "FedEx Express International Priority Service is limited to packages or shipments that do not exceed 50,000 USD (United States Dollar) in value. If any of your products; or the shipment as a whole exceeds this value, please contact your local FedEx Customer Service for information regarding other FedEx services."
+                },
+                "types": ["FEDEX", "GOVERNMENT"]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "cxsalerts": [
+      {
+        "code": "SHIPMENTREGULATORYDETAILS.INVALIDDOCUMENTFOR.DESTINATION",
+        "message": "We are unable to process this request. Please try again later or contact FedEx Customer Service.",
+        "alertType": "WARNING"
+      }
+    ]
+  }
 }

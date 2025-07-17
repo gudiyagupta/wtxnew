@@ -40,7 +40,7 @@ export function AdminMenu() {
                   onMouseEnter={() => handleMouseEnter(index)}
                   onMouseLeave={() => handleMouseLeave(index)}
                 >
-                  <Link className="nav-link" href={item.href} target='_self'>
+                  <Link className="nav-link" href={item.href} target="_self">
                     <div className="d-flex align-items-center">
                       <span className="nav-link-icon">
                         <img
@@ -49,8 +49,6 @@ export function AdminMenu() {
                               ? item.iconBlack.src
                               : item?.iconBlack.src
                           }
-                             
-                          
                         />
                       </span>
                       <span

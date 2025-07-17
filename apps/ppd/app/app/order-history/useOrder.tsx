@@ -1,4 +1,4 @@
-import React from 'react'
+import React from 'react';
 
 const useOrder = () => {
   // product details value card
@@ -12,6 +12,6 @@ const useOrder = () => {
   };
 
   return { OrderValueCard };
-}
+};
 
-export default useOrder
+export default useOrder;

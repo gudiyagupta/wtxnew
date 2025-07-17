@@ -29,7 +29,7 @@ export const MAKE_PAYMENT1 = gql`
       message
     }
   }
-`
+`;
 
 export const MAKE_PAYMENT = gql`
   mutation MakeTransfer($input: TransferInputs!, $userType: UserTypes) {
@@ -39,4 +39,4 @@ export const MAKE_PAYMENT = gql`
       message
     }
   }
-`
+`;

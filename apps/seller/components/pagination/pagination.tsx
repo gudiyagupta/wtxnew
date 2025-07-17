@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactPaginate from 'react-paginate';
 // css
-import './index.css'
+import './index.css';
 
 interface PaginatedItemsProps {
   itemsPerPage: number;
@@ -14,7 +14,7 @@ const PaginatedItems: React.FC<PaginatedItemsProps> = ({
   itemsPerPage,
   items,
   setItemOffset,
-  currentPage
+  currentPage,
 }) => {
   const pageCount: number = Math.ceil(items?.length / itemsPerPage);
   const handlePageClick = (event: { selected: number }): void => {
