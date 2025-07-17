@@ -70,7 +70,11 @@ const Dashboard = () => {
 
   const buyerData = profileData?.getBuyer?.data;
   useEffect(() => {
-    if (buyerData && getKycStatus(buyerData.kyc)) {
+    if (
+      buyerData &&
+      getKycStatus(buyerData.kyc) &&
+      buyerData?.onboardedStatus
+    ) {
       setShowAddressPopup(true);
     }
   }, [buyerData]);
