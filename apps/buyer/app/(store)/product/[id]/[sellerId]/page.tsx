@@ -225,7 +225,7 @@ export default function Id(props: Props) {
                 </div>
 
                 <div className="mt-5">
-                  {product?.seller?.images?.length > 0 && <h2>Attachments</h2>}
+                  {product?.seller?.images?.length > 0 && <h2>Company Images and Videos</h2>}
                   <div className="d-flex flex-row gap-4 cursor-pointer flex-wrap mt-7">
                     {product?.seller?.images?.map((media: any, i: any) => (
                       <div key={i} className="mb-6">
