@@ -1,37 +1,38 @@
 {
-    "data": [     {
-        "tableColumn": [
-      { 
-        "name": "Ticket ID",
-        "key": "ticketID",
-        "status": true
-      },
-      { 
-        "name": "Subject",
-        "key": "subject",
-        "status": false
-      },
-      { 
-        "name": "Description",
-        "key": "description",
-        "status": false
-      },
-      { 
-        "name": "Status",
-        "key": "status",
-        "status": false
-      },
-      { 
-        "name": "Created On",
-        "key": "createdAt",
-        "status": true
-      },
-      { 
-        "name": "Action",
-        "key": "action",
-        "status": false
-      }
-        ]
+  "data": [
+    {
+      "tableColumn": [
+        {
+          "name": "Ticket ID",
+          "key": "ticketID",
+          "status": true
+        },
+        {
+          "name": "Subject",
+          "key": "subject",
+          "status": false
+        },
+        {
+          "name": "Description",
+          "key": "description",
+          "status": false
+        },
+        {
+          "name": "Status",
+          "key": "status",
+          "status": false
+        },
+        {
+          "name": "Created On",
+          "key": "createdAt",
+          "status": true
+        },
+        {
+          "name": "Action",
+          "key": "action",
+          "status": false
+        }
+      ]
     }
-]
+  ]
 }

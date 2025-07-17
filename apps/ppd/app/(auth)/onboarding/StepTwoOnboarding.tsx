@@ -20,7 +20,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
   handleStepChange,
   isStepCompleted,
   stepData,
-  refetchUserDetail
+  refetchUserDetail,
 }) => {
   const {
     stepWiseOnboardingAction,
@@ -60,11 +60,11 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
           },
         },
       });
-      
+
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
-        refetchUserDetail()
+        refetchUserDetail();
         // go to next step
         handleStepChange(currentStep + 1);
       } else {
@@ -83,7 +83,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
       handleStepChange(currentStep + 1);
       return;
     }
-    
+
     // call onboarding api to skip step 2
     try {
       setSkipStep(true);
@@ -95,7 +95,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
           },
         },
       });
-      
+
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);

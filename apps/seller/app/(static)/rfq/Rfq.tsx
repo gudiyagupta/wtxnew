@@ -1,15 +1,15 @@
-'use client'
+'use client';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 
 const Rfq = () => {
-  const searchParams = useSearchParams()
-  const platform = searchParams.get('platform')
-  const [hide, setHide] = useState(false)
+  const searchParams = useSearchParams();
+  const platform = searchParams.get('platform');
+  const [hide, setHide] = useState(false);
 
   useEffect(() => {
-    setHide(platform === 'flutter')
-  }, [platform])
+    setHide(platform === 'flutter');
+  }, [platform]);
 
   return (
     <section>
@@ -420,12 +420,14 @@ const Rfq = () => {
               >
                 <span className="fs-5">Chat with consultant</span>
               </button> */}
-              {!hide && <button
-                className="btn btn-white btn-radius text-black px-7 py-2"
-                type="submit"
-              >
-                <span className="fs-5">Start Selling</span>
-              </button>}
+              {!hide && (
+                <button
+                  className="btn btn-white btn-radius text-black px-7 py-2"
+                  type="submit"
+                >
+                  <span className="fs-5">Start Selling</span>
+                </button>
+              )}
             </div>
           </div>
         </div>

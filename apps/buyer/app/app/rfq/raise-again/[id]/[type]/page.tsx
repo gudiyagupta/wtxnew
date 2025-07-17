@@ -56,7 +56,7 @@ const ViewRaisedDetails = (props: any) => {
   const raiseRfqAgainHandler = async (values: any) => {
     try {
       if (Number(count) < raisedDetails?.quantity) {
-        toast.error("Please add quantity greater than minimum order quantity")
+        toast.error('Please add quantity greater than minimum order quantity');
         return;
       }
       setLoading(true);
@@ -104,7 +104,6 @@ const ViewRaisedDetails = (props: any) => {
           enableReinitialize
           // validationSchema={addDriverValidation}
           onSubmit={(values) => {
-            // console.log('values', values);
             raiseRfqAgainHandler(values);
           }}
         >
@@ -225,7 +224,8 @@ const ViewRaisedDetails = (props: any) => {
                             className="form-small-label"
                             htmlFor="textInput"
                           >
-                            Expected Ready for Pickup (Days)<span className="text-danger">*</span>
+                            Expected Ready for Pickup (Days)
+                            <span className="text-danger">*</span>
                           </label>
                           <input
                             type="number"
@@ -238,9 +238,7 @@ const ViewRaisedDetails = (props: any) => {
                             required
                             onChange={handleChange}
                             onKeyDown={(e) => {
-                              if (
-                                ['e', 'E', '+', '-','.'].includes(e.key)
-                              ) {
+                              if (['e', 'E', '+', '-', '.'].includes(e.key)) {
                                 e.preventDefault();
                               }
                             }}
@@ -252,7 +250,8 @@ const ViewRaisedDetails = (props: any) => {
                         <div className="mb-3 add-vehicle">
                           <label className="form-label" htmlFor="email">
                             <span className="form-small-label">
-                              RFQ Expiry Date <span className="text-danger">*</span>
+                              RFQ Expiry Date{' '}
+                              <span className="text-danger">*</span>
                             </span>
                           </label>
                           <div className="w-100">

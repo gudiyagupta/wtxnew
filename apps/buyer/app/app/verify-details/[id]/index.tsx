@@ -46,9 +46,7 @@ const VerifyShipmentDetails = (props: any) => {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
   const { BuyerShipmentData, CarrierData } = useSelector((state: any) => state);
-  console.log('BuyerShipentData', BuyerShipmentData);
-  console.log('CarrierData', CarrierData);
-
+  
   const {
     loading: bankLoader,
     data: bankListData,
@@ -144,7 +142,7 @@ const VerifyShipmentDetails = (props: any) => {
           type: SET_PAYMENT_ID,
           payload: data?.makeTransfer?.paymentId,
         });
-        window.location.href=`/app/payment-confirmation`
+        window.location.href = `/app/payment-confirmation`;
         // GTI
         // routerr.push('/app/payment-confirmation');
       } else {
@@ -175,55 +173,6 @@ const VerifyShipmentDetails = (props: any) => {
     // }
     setIsloading(false);
   }, [isLoading]);
-  // CreateShipmentLabel
-  // const createShipMentLabel = async () => {
-  //   const data = {
-  //     rate_id: carrierDataRateDetail?.rate_id,
-  //     shipment_id: carrierDataSipDetail?.shipment_id,
-  //   };
-  //   const requestOptions: any = {
-  //     method: 'POST',
-  //     headers: {
-  //       'Content-Type': 'application/json',
-  //     },
-  //     body: JSON.stringify(data),
-  //   };
-  //   try {
-  //     const response = await fetch(
-  //       `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/labels`,
-  //       requestOptions
-  //     );
-  //     const result = await response.json();
-  //     if (result) {
-  //       window?.localStorage?.setItem('buyerLabelData', JSON.stringify(result));
-  //       toast.success('Label Created Successfully!');
-  //     }
-  //   } catch (error) {
-  //     console.log('error', error);
-  //   }
-  // };
-  // const handleBack = async () => {
-  //   const requestOptions: any = {
-  //     method: 'POST',
-  //     headers: {
-  //       'Content-Type': 'application/json',
-  //     },
-  //   };
-
-  //   try {
-  //     const response = await fetch(
-  //       `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${carrierDataSipDetail?.shipment_id}/cancel`,
-  //       requestOptions
-  //     );
-  //     const result = await response.json();
-  //     toast.error('Your shipment has been cancelled');
-  //     if (result) {
-  //       window.location.href = `/app/carrier/${id}`;
-  //     }
-  //   } catch (error) {
-  //     console.log('error', error);
-  //   }
-  // };
 
   const handleProceedToPay = () => {
     if (isAgreementChecked) {
@@ -368,7 +317,9 @@ const VerifyShipmentDetails = (props: any) => {
                             </span>
                           </label>
                           <div className="d-flex align-items-center">
-                            <span className="form-label-custom me-2">Length</span>
+                            <span className="form-label-custom me-2">
+                              Length
+                            </span>
                             <input
                               type="text"
                               id="quantity"
@@ -377,7 +328,9 @@ const VerifyShipmentDetails = (props: any) => {
                               value={item?.length}
                               disabled
                             />
-                            <span className="form-label-custom me-2">Width</span>
+                            <span className="form-label-custom me-2">
+                              Width
+                            </span>
                             <input
                               type="text"
                               id="quantity"
@@ -387,7 +340,9 @@ const VerifyShipmentDetails = (props: any) => {
                               required
                               disabled
                             />
-                            <span className="form-label-custom me-2">Height</span>
+                            <span className="form-label-custom me-2">
+                              Height
+                            </span>
                             <input
                               type="text"
                               id="quantity"

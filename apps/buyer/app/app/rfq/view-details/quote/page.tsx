@@ -139,9 +139,7 @@ const QuoteDetails = (props: any) => {
         enableReinitialize
         // validationSchema={addDriverValidation}
         onSubmit={(values) => {
-          // console.log('values', values);
-          // toast.success('Driver Added successfully!');
-          // routerr.push('/app/drivers');
+        
         }}
       >
         {({
@@ -467,7 +465,9 @@ const QuoteDetails = (props: any) => {
                       </div>
                       <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
                         <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom">No. of Boxes</span>
+                          <span className="form-label-custom">
+                            No. of Boxes
+                          </span>
                           {/* <span className="form-label-required">*</span> */}
                         </label>
                         <input
@@ -506,7 +506,10 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
               </div>
-              <label htmlFor="textarea-input" className="form-big-label mt-5 mb-2">
+              <label
+                htmlFor="textarea-input"
+                className="form-big-label mt-5 mb-2"
+              >
                 Delivery Time
               </label>
               <div className="container max-width-none">

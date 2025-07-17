@@ -3,7 +3,7 @@ export const BUYER_URL = process.env.NEXT_PUBLIC_BASE_URL_BUYER;
 export const ADMIN_URL = process.env.NX_BASE_URL_ADMIN;
 export const LOGISTICS_URL = process.env.NEXT_PUBLIC_BASE_URL_LOGISTICS;
 export const PPD_URL = process.env.NEXT_PUBLIC_BASE_URL_PPD;
-export const TRANSX_URL = process.env.NEXT_PUBLIC_BASE_URL_TRANSX
+export const TRANSX_URL = process.env.NEXT_PUBLIC_BASE_URL_TRANSX;
 
 export const FIREBASE_API_KEY = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
 export const FIREBASE_AUTH_DOMAIN =
@@ -20,5 +20,5 @@ export const FIREBASR_VAPID_KEY = process.env.NEXT_PUBLIC_FIREBASR_VAPID_KEY;
 
 // elastic search
 export const ELASTIC_SEARCH_URL = `${process.env.NEXT_PUBLIC_ELASTIC_SEARCH_BASE_URL}`;
-export const ELASTIC_USER_NAME = process.env.NEXT_PUBLIC_USER_NAME
-export const ELASTIC_USER_PASSWORD = process.env.NEXT_PUBLIC_USER_PASSWORD
+export const ELASTIC_USER_NAME = process.env.NEXT_PUBLIC_USER_NAME;
+export const ELASTIC_USER_PASSWORD = process.env.NEXT_PUBLIC_USER_PASSWORD;

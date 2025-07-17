@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Send } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
-import parse from 'html-react-parser'
+import parse from 'html-react-parser';
 import { usePathname } from 'next/navigation';
 import { Copy } from 'lucide-react';
 // custom
@@ -119,7 +119,8 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       prevMessages.map((msg) => {
         const match = businessData?.find(
           (item: any) =>
-            item?.query?.trim().toLowerCase() === msg?.text?.trim().toLowerCase() &&
+            item?.query?.trim().toLowerCase() ===
+              msg?.text?.trim().toLowerCase() &&
             msg?.sender === 'user' &&
             !msg.response
         );
@@ -186,16 +187,16 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   };
 
   const handleCopy = (htmlString: string, index: number) => {
-  // Create a temporary DOM element to extract text content
-  const tempElement = document.createElement('div');
-  tempElement.innerHTML = htmlString;
+    // Create a temporary DOM element to extract text content
+    const tempElement = document.createElement('div');
+    tempElement.innerHTML = htmlString;
 
-  const plainText = tempElement.innerText; // This removes HTML tags
+    const plainText = tempElement.innerText; // This removes HTML tags
 
-  navigator.clipboard.writeText(plainText);
-  setCopiedIndex(index);
-  setTimeout(() => setCopiedIndex(null), 1500);
-};
+    navigator.clipboard.writeText(plainText);
+    setCopiedIndex(index);
+    setTimeout(() => setCopiedIndex(null), 1500);
+  };
 
   // this function renders the message content based on the source of the response
   // if the source is elasticsearch, it displays product details, otherwise it formats the summary from gpt
@@ -221,7 +222,9 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
               {/* {product._source?.image && ( */}
               <img
                 src={
-                  product?._source?.image ? product?._source?.image : WTX_NO_IMAGE
+                  product?._source?.image
+                    ? product?._source?.image
+                    : WTX_NO_IMAGE
                 }
                 alt={product?._source?.name || 'Product Image'}
                 style={{
@@ -346,33 +349,33 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           className="message-content bg-light p-3 rounded mt-2"
           style={{ maxHeight: '300px', overflowY: 'auto' }}
         >
-        {Array.isArray(msg?.response) ? (
-        msg.response.map((PackageData: any, index: number) => (
-          <div key={`dynamo-${index}`} className="mb-3">
-            <PackageDetailCard
-              packageName={PackageData?.packageName}
-              dimensions={
-                PackageData?.packageDimensions
-                  ? `${PackageData?.packageDimensions?.length}x${PackageData?.packageDimensions?.width}x${PackageData?.packageDimensions?.height} ${PackageData?.packageDimensions?.dimensionUnit}`
-                  : ''
-              }
-              weightRange={`${PackageData?.minWeight} - ${PackageData?.maxWeight}`}
-              pricePerWeight={PackageData?.pricePerWeight}
-              transitTime={PackageData?.transitEstimatedDays}
-              shipmentType={PackageData?.shipmentType}
-              fuelCharge={PackageData?.fuelCharge}
-              flightType={PackageData?.flightType}
-              priority={PackageData?.priority}
-              truckType={PackageData?.truckType}
-              freightType={PackageData?.frieghtType}
-            />
-          </div>
-        ))
-      ) : (
-        <p>{msg.response}</p>
-      )}
-      </div>
-    );
+          {Array.isArray(msg?.response) ? (
+            msg.response.map((PackageData: any, index: number) => (
+              <div key={`dynamo-${index}`} className="mb-3">
+                <PackageDetailCard
+                  packageName={PackageData?.packageName}
+                  dimensions={
+                    PackageData?.packageDimensions
+                      ? `${PackageData?.packageDimensions?.length}x${PackageData?.packageDimensions?.width}x${PackageData?.packageDimensions?.height} ${PackageData?.packageDimensions?.dimensionUnit}`
+                      : ''
+                  }
+                  weightRange={`${PackageData?.minWeight} - ${PackageData?.maxWeight}`}
+                  pricePerWeight={PackageData?.pricePerWeight}
+                  transitTime={PackageData?.transitEstimatedDays}
+                  shipmentType={PackageData?.shipmentType}
+                  fuelCharge={PackageData?.fuelCharge}
+                  flightType={PackageData?.flightType}
+                  priority={PackageData?.priority}
+                  truckType={PackageData?.truckType}
+                  freightType={PackageData?.frieghtType}
+                />
+              </div>
+            ))
+          ) : (
+            <p>{msg.response}</p>
+          )}
+        </div>
+      );
     }
     return null;
   };

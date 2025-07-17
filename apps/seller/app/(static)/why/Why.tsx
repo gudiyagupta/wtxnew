@@ -1,16 +1,16 @@
-'use client'
+'use client';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 // import SliderData from '../../../data/sliderData.json';
 
 const Why = () => {
-  const searchParams = useSearchParams()
-  const platform = searchParams.get('platform')
-  const [hide, setHide] = useState(false)
+  const searchParams = useSearchParams();
+  const platform = searchParams.get('platform');
+  const [hide, setHide] = useState(false);
 
   useEffect(() => {
-    setHide(platform === 'flutter')
-  }, [platform])
+    setHide(platform === 'flutter');
+  }, [platform]);
 
   return (
     <section>
@@ -228,14 +228,16 @@ const Why = () => {
               >
                 <span className="fs-5">Chat with consultant</span>
               </button> */}
-             {!hide && <button
-                className="btn btn-white btn-radius text-black px-7 py-2"
-                type="submit"
-              >
-                <a href="/register">
-                  <span className="fs-5 text-dark">Start Selling</span>
-                </a>{' '}
-              </button>}
+              {!hide && (
+                <button
+                  className="btn btn-white btn-radius text-black px-7 py-2"
+                  type="submit"
+                >
+                  <a href="/register">
+                    <span className="fs-5 text-dark">Start Selling</span>
+                  </a>{' '}
+                </button>
+              )}
             </div>
           </div>
         </div>

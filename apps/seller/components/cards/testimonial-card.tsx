@@ -1,7 +1,6 @@
-
-import React from "react";
-import { ProfileBadge } from "../badge/profile";
-import { CompanyBadge } from "../badge/company";
+import React from 'react';
+import { ProfileBadge } from '../badge/profile';
+import { CompanyBadge } from '../badge/company';
 
 interface TestimonialCardProps {
   quote: string;
@@ -67,7 +66,7 @@ export const TestimonialCard: React.FC<TestimonialCardProps> = ({
               src={testimonialImage}
               alt="Testimonial"
               className="img-fluid h-100 w-100 object-fit-cover rounded-end"
-              style={{ maxHeight: "400px" }}
+              style={{ maxHeight: '400px' }}
             />
           </div>
         </div>

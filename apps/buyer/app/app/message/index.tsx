@@ -32,7 +32,7 @@ const Message = () => {
   const [media, setMedia] = useState<any>([]);
   const [searchMessage, setSearchMessage] = useState<any>('');
   const [searchChatList, setSearchChatList] = useState<any>([]);
-  const [searchChat, setSearchChat] = useState("");
+  const [searchChat, setSearchChat] = useState('');
   const [searchMessageList, setSearchMessageList] = useState<any>([]);
   const [hoveredUser, setHoveredUser] = useState<any>(null);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
@@ -77,7 +77,7 @@ const Message = () => {
       setChatList,
       setloading,
       setMessageList,
-      () => selectedUserIdRef.current,
+      () => selectedUserIdRef.current
     );
     return cleanup;
   }, [Messagesocket]);
@@ -101,11 +101,11 @@ const Message = () => {
   }, [selectedUser, activeChatIndex]);
 
   const selectAndJoinChat = (user: any, index: number) => {
-  setSelectedUser(user);
-  setActiveChatIndex(index);
-  setIsChatOpen(true);
-  joinGroupHandler(user.id);
-};
+    setSelectedUser(user);
+    setActiveChatIndex(index);
+    setIsChatOpen(true);
+    joinGroupHandler(user.id);
+  };
 
   // Listen Socket on Chat List event Data
   useEffect(() => {
@@ -147,7 +147,6 @@ const Message = () => {
     }
   }, [chatList]);
 
-
   // When user clicks on particular chat
   const handleUserClick = (user: any, index: number) => {
     setmesssageLoading(true);
@@ -160,7 +159,6 @@ const Message = () => {
 
   // Handle Message Response
   const handleMessageResponse = (response: any) => {
-    console.log('response', response);
     if (!response?.success) {
       toast.error(response?.message);
     } else {
@@ -198,12 +196,12 @@ const Message = () => {
         prev.map((chat) =>
           chat.id === Id
             ? {
-              ...chat,
-              unreadCount: {
-                ...chat.unreadCount,
-                buyer: 0,
-              },
-            }
+                ...chat,
+                unreadCount: {
+                  ...chat.unreadCount,
+                  buyer: 0,
+                },
+              }
             : chat
         )
       );
@@ -257,28 +255,28 @@ const Message = () => {
             prev.map((chat) =>
               chat.id === selectedUser?.id
                 ? {
-                  ...chat,
-                  muted: {
-                    ...chat.muted,
-                    seller: selectedUser?.sellerId ? mute : chat.muted.seller,
-                    ppd: selectedUser?.ppdId ? mute : chat.muted.ppd,
-                    transx: selectedUser?.transxId ? mute : chat.muted.transx,
-                  },
-                }
+                    ...chat,
+                    muted: {
+                      ...chat.muted,
+                      seller: selectedUser?.sellerId ? mute : chat.muted.seller,
+                      ppd: selectedUser?.ppdId ? mute : chat.muted.ppd,
+                      transx: selectedUser?.transxId ? mute : chat.muted.transx,
+                    },
+                  }
                 : chat
             )
           );
           setSelectedUser((prev: any) =>
             prev
               ? {
-                ...prev,
-                muted: {
-                  ...prev.muted,
-                  seller: prev?.sellerId ? mute : prev.muted.seller,
-                  ppd: prev?.ppdId ? mute : prev.muted.ppd,
-                  transx: prev?.transxId ? mute : prev.muted.transx,
-                },
-              }
+                  ...prev,
+                  muted: {
+                    ...prev.muted,
+                    seller: prev?.sellerId ? mute : prev.muted.seller,
+                    ppd: prev?.ppdId ? mute : prev.muted.ppd,
+                    transx: prev?.transxId ? mute : prev.muted.transx,
+                  },
+                }
               : prev
           );
 
@@ -303,7 +301,7 @@ const Message = () => {
         ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
         ...(selectedUser?.sellerId && { sellerId: selectedUser?.sellerId }),
         ...(selectedUser?.transxId && { transxId: selectedUser?.transxId }),
-      }
+      };
       try {
         Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
         Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, (data: any) => {
@@ -327,7 +325,6 @@ const Message = () => {
 
   // Create Message Socket Emit
   const createMessageHandler = async (Id?: any) => {
-    console.log('createmessage handler');
     const CreateMessageBody = {
       chatId: Id ? Id : selectedUser?.id,
       ...(value?.length && {
@@ -370,7 +367,6 @@ const Message = () => {
         SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
 
         (serverMessage: any) => {
-          console.log('create message response', serverMessage);
           if (serverMessage?.success) {
             setMessageList((prevMessages: any) => [
               ...prevMessages,
@@ -419,8 +415,9 @@ const Message = () => {
                   <div className="container-fluid h-100">
                     <div className="row h-100">
                       <div
-                        className={`col-md-12 col-lg-3 bg-white sidebar chat-fixed-height ${isChatOpen ? 'd-none d-lg-block' : 'd-block'
-                          }`}
+                        className={`col-md-12 col-lg-3 bg-white sidebar chat-fixed-height ${
+                          isChatOpen ? 'd-none d-lg-block' : 'd-block'
+                        }`}
                       >
                         {/* Chat Sidebar Search */}
                         <ChatSidebarSearch
@@ -440,8 +437,9 @@ const Message = () => {
                       </div>
 
                       <div
-                        className={`col-md-12 col-lg-9 chat chat-fixed-height ${!isChatOpen ? 'd-none d-lg-block' : 'd-block'
-                          }`}
+                        className={`col-md-12 col-lg-9 chat chat-fixed-height ${
+                          !isChatOpen ? 'd-none d-lg-block' : 'd-block'
+                        }`}
                       >
                         {/* Main Chat Header*/}
                         <ChatHeader

@@ -1,16 +1,14 @@
-import { Metadata } from "next"
-import AddressDetails from "./address-details"
+import { Metadata } from 'next';
+import AddressDetails from './address-details';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `Address Details - WorldTradeX`,
-  }
+  };
 }
 
 const page = () => {
-  return (
-   <AddressDetails />
-  )
-}
+  return <AddressDetails />;
+};
 
-export default page
+export default page;

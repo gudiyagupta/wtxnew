@@ -15,7 +15,10 @@ import 'react-datepicker/dist/react-datepicker.css';
 import ToolTip from '../../../../components/tooltip';
 import datepickerImage from '../../../../assets/datepicker.png';
 import { RAISE_RFQ_PPD } from '../../../../graphql/mutation';
-import { GET_PROFILE_INFO, GET_RFQ_PPD_QUOTE_DETAIL } from 'apps/buyer/graphql/queries';
+import {
+  GET_PROFILE_INFO,
+  GET_RFQ_PPD_QUOTE_DETAIL,
+} from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import { BUYER_RFQPPD_RAISEDPPDRFQ } from 'apps/buyer/constants/mix_panel_constant';
@@ -83,7 +86,6 @@ const RaiseRFQ = () => {
   useEffect(() => {
     getBuyerID();
   }, []);
-  console.log('RaisedPPDDetails', Rfq_Ppd_Quote_Detail);
 
   const [packages, setPackages] = useState<Package[]>([
     {
@@ -243,8 +245,8 @@ const RaiseRFQ = () => {
         },
       });
       trackMixpanelEvent(BUYER_RFQPPD_RAISEDPPDRFQ, {
-        status: data?.raiseRFQPPD?.success
-      })
+        status: data?.raiseRFQPPD?.success,
+      });
       if (data?.raiseRFQPPD?.success) {
         toast.success(data?.raiseRFQPPD?.message);
         window.location.href = '/app/rfq';
@@ -266,7 +268,13 @@ const RaiseRFQ = () => {
     values: any,
     setFieldValue: any
   ) => {
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
+    const allowedTypes = [
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'application/pdf',
+      'video/mp4',
+    ];
     const maxFileSize = 10 * 1024 * 1024; // 10MB
     const maxFiles = 6;
 
@@ -279,12 +287,16 @@ const RaiseRFQ = () => {
       }
 
       if (file.size > maxFileSize) {
-        toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
+        toast.error(
+          'One or more files exceed the 10 MB size limit. Please upload smaller files.'
+        );
         return;
       }
 
       if (!allowedTypes.includes(file.type)) {
-        toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
+        toast.error(
+          'Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.'
+        );
         return;
       }
 
@@ -320,7 +332,9 @@ const RaiseRFQ = () => {
         setFieldValue('attachments', newAttachments);
         toast.success('Uploaded');
       } catch (error) {
-        toast.error('File upload failed. Please check your file format and size, then try again.');
+        toast.error(
+          'File upload failed. Please check your file format and size, then try again.'
+        );
       } finally {
         setIsLoading(false);
         toast.dismiss(toastId);
@@ -361,8 +375,7 @@ const RaiseRFQ = () => {
             handleChange,
             handleSubmit,
             setFieldValue,
-          }:
-            any) => (
+          }: any) => (
             <>
               <form onSubmit={handleSubmit} className="p-2">
                 <div className="container m-0 p-0">
@@ -396,7 +409,6 @@ const RaiseRFQ = () => {
                         {errors.productName && (
                           <p className="text-danger">{errors.productName}</p>
                         )}
-
                       </div>
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="name">
@@ -535,7 +547,8 @@ const RaiseRFQ = () => {
                       Attachments
                     </label>
                     <p className="text-danger font-size-14">
-                      Max file size: 10 MB. Types supported: .jpg, .jpeg, .png, .pdf, .mp4. Maximum of 6 files can be uploaded.
+                      Max file size: 10 MB. Types supported: .jpg, .jpeg, .png,
+                      .pdf, .mp4. Maximum of 6 files can be uploaded.
                     </p>
                     <label
                       htmlFor={'idx_reg'}
@@ -926,7 +939,7 @@ const RaiseRFQ = () => {
                               if (
                                 decimalIndex !== -1 &&
                                 inputValue.substring(decimalIndex + 1).length >
-                                2
+                                  2
                               ) {
                                 // If there are more than two digits, truncate the input
                                 inputValue = inputValue.substring(

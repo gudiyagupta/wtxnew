@@ -39,7 +39,8 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
 
   // form values - step 3
   const stepThreeInitialValues = {
-    businessRegistrationCertificate: stepData?.businessRegistrationCertificate || [],
+    businessRegistrationCertificate:
+      stepData?.businessRegistrationCertificate || [],
     additionalCertificateName: stepData?.additionalCertificateName || '',
     additionalCertifications: stepData?.additionalCertifications || null,
     companyLogo: stepData?.companyLogo || null,
@@ -68,13 +69,16 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
           },
         },
       });
-      
+
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
         setFCMCalled(true);
         Cookies.set('onboardedStatus', data?.stepWiseOnboarding?.isCompleted);
-        window.localStorage.setItem('onboardedStatus',  data?.stepWiseOnboarding?.isCompleted);
+        window.localStorage.setItem(
+          'onboardedStatus',
+          data?.stepWiseOnboarding?.isCompleted
+        );
         toast.success(data?.sellerOnboarding?.message);
         handleRequestKyc(RequestKYC);
         // redirect to dashboard
@@ -106,13 +110,16 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
           },
         },
       });
-      
+
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
         setFCMCalled(true);
         Cookies.set('onboardedStatus', data?.stepWiseOnboarding?.isCompleted);
-        window.localStorage.setItem('onboardedStatus',  data?.stepWiseOnboarding?.isCompleted);
+        window.localStorage.setItem(
+          'onboardedStatus',
+          data?.stepWiseOnboarding?.isCompleted
+        );
         toast.success(data?.sellerOnboarding?.message);
         handleRequestKyc(RequestKYC);
         // redirect to dashboard
@@ -248,7 +255,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                   </button>
 
                   {/* skip & next button */}
-                  <div className='d-flex flex-column flex-sm-row gap-3 w-100'>
+                  <div className="d-flex flex-column flex-sm-row gap-3 w-100">
                     {/* complete */}
                     <button
                       className="btn_dark_blue flex-fill text-nowrap"

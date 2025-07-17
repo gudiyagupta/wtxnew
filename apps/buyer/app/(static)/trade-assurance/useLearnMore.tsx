@@ -93,7 +93,7 @@ const useLearnMore = () => {
 
   const shippingSolutionData = {
     title: 'Explore Shipping Solutions',
-    type:"shipping",
+    type: 'shipping',
     helpCards: [
       // {
       //   iconSrc:
@@ -111,14 +111,14 @@ const useLearnMore = () => {
           'https://cdn.builder.io/api/v1/image/assets/d46e4fd8dd794490be3f09a0e5fce590/54a4789e9204e619d6530916d47954bc868fc683?placeholderIfAbsent=true',
         title: 'Customer Service',
         linkText: 'Get Assistance',
-        redirection:"/app/disputes"
+        redirection: '/app/disputes',
       },
       {
         iconSrc:
           'https://cdn.builder.io/api/v1/image/assets/d46e4fd8dd794490be3f09a0e5fce590/a7d8632cb2ad1b57fcd84d0ae338076f38060b50?placeholderIfAbsent=true',
         title: 'Video Tutorials',
         linkText: 'Learn How to Order',
-        redirection:"/app/training"
+        redirection: '/app/training',
       },
     ],
   };

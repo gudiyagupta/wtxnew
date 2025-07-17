@@ -345,26 +345,23 @@ const PriceComparison = () => {
           updateState={updateOptions}
           selectedTab={selectedTabIndex}
         />
-       
       </div>
       <div
-              className="d-flex align-items-center cursor-pointer back-arrow-container mb-1 mt-1"
-              onClick={() => 
-             
-                router?.back()}
-            >
-              <i
-                className="fa fa-angle-left back-arrow"
-                style={{
-                  fontSize: '25px',
-                  marginLeft:"10px",
-                
-                  color: '#010101',
-                }}
-                aria-hidden="true"
-              ></i>
-              <h5 className="back-button m-0">Go Back</h5>
-            </div>
+        className="d-flex align-items-center cursor-pointer back-arrow-container mb-1 mt-1"
+        onClick={() => router?.back()}
+      >
+        <i
+          className="fa fa-angle-left back-arrow"
+          style={{
+            fontSize: '25px',
+            marginLeft: '10px',
+
+            color: '#010101',
+          }}
+          aria-hidden="true"
+        ></i>
+        <h5 className="back-button m-0">Go Back</h5>
+      </div>
       <div className="container   freight-card-container">
         {renderContent()}
       </div>

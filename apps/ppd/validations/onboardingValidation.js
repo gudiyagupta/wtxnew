@@ -89,10 +89,11 @@ const registerValidationSchema = yup.object({
   representative_no: yup.string(),
   full_name: yup
     .string()
-    .required('Full name is required').max(150, 'Full Name cannot exceed 150 character')
+    .required('Full name is required')
+    .max(150, 'Full Name cannot exceed 150 character')
     .matches(/^\S.*$/, 'Full name cannot start with a space')
     .matches(/^[A-Za-z\s]+$/, 'Full name can only contain letters and spaces'),
- 
+
   position: yup.string().required('Position is required'),
   email_address: yup
     .string()

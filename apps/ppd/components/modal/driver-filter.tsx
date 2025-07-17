@@ -14,7 +14,7 @@ interface FormValues {
 const Filters: React.FC<{
   onClose: () => void;
   setDriverFilterData: (data: any) => void;
-  driverFilterData:any
+  driverFilterData: any;
 }> = (props) => {
   const initialFormValues: FormValues = {
     sort: props.driverFilterData.sort,
@@ -38,7 +38,6 @@ const Filters: React.FC<{
     const { name, value, type, checked } = e.target;
 
     if (type === 'checkbox') {
-
       setFormValues((prevValues) => ({
         ...prevValues,
         status: checked
@@ -71,7 +70,7 @@ const Filters: React.FC<{
         max: formValues.maxExperience,
         min: formValues.minExperience,
       },
-      status:formValues.status,
+      status: formValues.status,
       vehicleStatus: formValues.status,
       search: null,
     });
@@ -305,7 +304,9 @@ const Filters: React.FC<{
                               name="status"
                               id="inlineRadio3"
                               value="ASSIGNED"
-                              defaultChecked={formValues?.status?.includes('ASSIGNED')}
+                              defaultChecked={formValues?.status?.includes(
+                                'ASSIGNED'
+                              )}
                               onChange={handleChange}
                             />
                             <label
@@ -322,7 +323,9 @@ const Filters: React.FC<{
                               name="status"
                               id="inlineRadio4"
                               value="FREE"
-                              defaultChecked={formValues?.status?.includes('FREE')}
+                              defaultChecked={formValues?.status?.includes(
+                                'FREE'
+                              )}
                               onChange={handleChange}
                             />
                             <label

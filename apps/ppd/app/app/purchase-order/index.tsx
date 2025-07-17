@@ -13,10 +13,9 @@ import CancelPo from './cancel-po';
 import CancelledPO from './cancelled-po';
 import CompletedPO from './completed-po';
 
-
 const RFQ = () => {
   const [open, setOpen] = useState(false);
-  const [selctedTabIndex, setSelctedTabIndex] = useState("0")
+  const [selctedTabIndex, setSelctedTabIndex] = useState('0');
   const [options, setOptions] = useState([
     {
       name: 'PO Requests',
@@ -45,19 +44,22 @@ const RFQ = () => {
       if (index === index1) return { ...opt, status: true };
       else return { ...opt, status: false };
     });
-    window.localStorage.setItem("poTabIndex", index.toString())
+    window.localStorage.setItem('poTabIndex', index.toString());
     setOptions(updatedStatus);
   };
 
   useEffect(() => {
-    const getTabIndex = window.localStorage.getItem("poTabIndex") || "0";
-    console.log(getTabIndex, "getTabIndex");
-    setSelctedTabIndex(getTabIndex)
-  },[options])
+    const getTabIndex = window.localStorage.getItem('poTabIndex') || '0';
+    setSelctedTabIndex(getTabIndex);
+  }, [options]);
 
   return (
     <div className="table-tabs rounded poContainer">
-      <Tabs options={options} updateState={updateOptions} selectedTabPO={selctedTabIndex} />
+      <Tabs
+        options={options}
+        updateState={updateOptions}
+        selectedTabPO={selctedTabIndex}
+      />
       <div className="mt-5">
         <h2 className="table-title">List</h2>
         <TableHeader
@@ -73,20 +75,32 @@ const RFQ = () => {
           // }}
           // handleChange={(e: any) => setSelectFilter(e.target.value)}
         />
-        {(options[0]?.status || selctedTabIndex === "0") && (
+        {(options[0]?.status || selctedTabIndex === '0') && (
           <>
             <PoRequests />
           </>
         )}
-        {(options[1]?.status || selctedTabIndex === "1")  && (
+        {(options[1]?.status || selctedTabIndex === '1') && (
           <>
             <AcceptedPO />
           </>
         )}
-        {(options[2]?.status  || selctedTabIndex === "2") && <CancelPo />}
-        {(options[3]?.status  || selctedTabIndex === "3") && <CancelledPO />}
-        {(options[4]?.status  || selctedTabIndex === "4")  && <CompletedPO />}
-        {((open && options[3].status) || (open && options[4].status)) ? <CancelPOFilters cancelledStatus={options[3]?.status ? true : false } onClose={() => setOpen(false)} /> : open && <Filters orderStatus={options[0]?.status ? false : true } onClose={() => setOpen(false)} />}
+        {(options[2]?.status || selctedTabIndex === '2') && <CancelPo />}
+        {(options[3]?.status || selctedTabIndex === '3') && <CancelledPO />}
+        {(options[4]?.status || selctedTabIndex === '4') && <CompletedPO />}
+        {(open && options[3].status) || (open && options[4].status) ? (
+          <CancelPOFilters
+            cancelledStatus={options[3]?.status ? true : false}
+            onClose={() => setOpen(false)}
+          />
+        ) : (
+          open && (
+            <Filters
+              orderStatus={options[0]?.status ? false : true}
+              onClose={() => setOpen(false)}
+            />
+          )
+        )}
       </div>
     </div>
   );

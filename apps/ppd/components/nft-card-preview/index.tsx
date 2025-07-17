@@ -16,7 +16,8 @@ function NftCardPreview(props: any) {
   const router = useRouter();
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose, show, handleQRClick } = props;
-  const isDisabled = order?.orderStatus === 'OPEN' ||
+  const isDisabled =
+    order?.orderStatus === 'OPEN' ||
     order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
     order?.orderStatus === 'PAYMENT_INITIATED' ||
     order?.orderStatus === 'PAYMENT_FAILED' ||
@@ -170,12 +171,13 @@ function NftCardPreview(props: any) {
                   </div>
                   <div className="mt-3">
                     <button
-                       className={`animate-button ${isDisabled ? 'disabled-style' : 'cursor-pointer'
-                        }`}
+                      className={`animate-button ${
+                        isDisabled ? 'disabled-style' : 'cursor-pointer'
+                      }`}
                       disabled={isDisabled}
                       onClick={(e) => {
-                        e.stopPropagation()
-                        window.location.href = `/app/track-order?id=${order?.id}`
+                        e.stopPropagation();
+                        window.location.href = `/app/track-order?id=${order?.id}`;
                       }}
                     >
                       View Live Location
@@ -184,12 +186,13 @@ function NftCardPreview(props: any) {
                   <div className="mt-3">
                     {order?.integrityTracker ? (
                       <button
-                         className={`animate-button ${isDisabled ? 'disabled-style' : 'cursor-pointer'
+                        className={`animate-button ${
+                          isDisabled ? 'disabled-style' : 'cursor-pointer'
                         }`}
                         disabled={isDisabled}
                         onClick={(e) => {
-                          e.stopPropagation()
-                          window.location.href = `/app/track-order?id=${order?.id}`
+                          e.stopPropagation();
+                          window.location.href = `/app/track-order?id=${order?.id}`;
                         }}
                       >
                         View Integrity Tracker record
@@ -198,9 +201,9 @@ function NftCardPreview(props: any) {
                   </div>
                 </div>
               </div>
-              {(isDisabled) && (
+              {isDisabled && (
                 <>
-                  <span className='disabled-info-msg'>
+                  <span className="disabled-info-msg">
                     Live location
                     {order?.integrityTracker ? ' and tracker details' : ''} will
                     be available once the order status is updated to{' '}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import {  useMutation } from '@apollo/client';
+import { useMutation } from '@apollo/client';
 
 import { Package } from './interface';
 // api

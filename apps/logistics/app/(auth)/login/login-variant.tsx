@@ -245,9 +245,6 @@ const [showVerification, setShowVerification] = useState(false);
                           e.preventDefault();
                           signInWithPopup(auth, provider).then((data:any) =>{
                             setAccessToken(data.user.accessToken)
-                            // console.log("data from firebase", data);
-                            // verifySignInWithSocials(data);
-
                           }).catch(err => console.log("err", err))
                         }
                         catch(err){

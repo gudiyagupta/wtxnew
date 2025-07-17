@@ -1,29 +1,29 @@
 [
-    {
-        "image": "/img/verified-stories-1.jpg",
-        "content": [
-            {
-                "h1": "1/3 ",
-                "para": "We're revolutionizing how overseas distributors discover and order products from around the world. I feel like we're on the frontier of something new with WorldTradeX.com."
-            }
-        ]
-    },
-    {
-        "image": "/img/verified-stories-2.jpg",
-        "content": [
-            {
-                "h1": "2/3",
-                "para": "Lorem ipsum dolor sit amet, consectetur adipisicing elit. Veritatis est dolores dolor excepturi magnam unde soluta nobis quod in distinctio!"
-            }
-        ]
-    },
-    {
-        "image": "/img/verified-stories-3.jpg",
-        "content": [
-            {
-                "h1": "3/3",
-                "para": "Lorem ipsum dolor sit amet, consectetur adipisicing elit. Veritatis est dolores dolor excepturi magnam unde soluta nobis quod in distinctio!"
-            }
-        ]
-    }
+  {
+    "image": "/img/verified-stories-1.jpg",
+    "content": [
+      {
+        "h1": "1/3 ",
+        "para": "We're revolutionizing how overseas distributors discover and order products from around the world. I feel like we're on the frontier of something new with WorldTradeX.com."
+      }
+    ]
+  },
+  {
+    "image": "/img/verified-stories-2.jpg",
+    "content": [
+      {
+        "h1": "2/3",
+        "para": "Lorem ipsum dolor sit amet, consectetur adipisicing elit. Veritatis est dolores dolor excepturi magnam unde soluta nobis quod in distinctio!"
+      }
+    ]
+  },
+  {
+    "image": "/img/verified-stories-3.jpg",
+    "content": [
+      {
+        "h1": "3/3",
+        "para": "Lorem ipsum dolor sit amet, consectetur adipisicing elit. Veritatis est dolores dolor excepturi magnam unde soluta nobis quod in distinctio!"
+      }
+    ]
+  }
 ]

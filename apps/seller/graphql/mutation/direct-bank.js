@@ -1,6 +1,6 @@
 import { gql } from '@apollo/client';
 
-// DBT flow - get bank details 
+// DBT flow - get bank details
 export const GET_ADMIN_BANK_DETAIL = gql`
   query AdminBankDetails($country: String) {
     adminBankDetails(country: $country) {

@@ -12,8 +12,11 @@ interface ReplyModalProps {
   onSubmit: (replyContent: string) => void;
 }
 
-const ReplyModal: React.FC<ReplyModalProps> = ({ isLoading = false, onClose, onSubmit }) => {
-
+const ReplyModal: React.FC<ReplyModalProps> = ({
+  isLoading = false,
+  onClose,
+  onSubmit,
+}) => {
   // initial value for form
   const initialValues = {
     replyContent: '',

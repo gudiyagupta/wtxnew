@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Star from '../star/star';
 
 const RFQCard = (props: any) => {
-  const { data,supportLogo } = props;
+  const { data, supportLogo } = props;
   const router = useRouter();
 
   return (
@@ -22,10 +22,12 @@ const RFQCard = (props: any) => {
             }}
             src={
               data?.image ||
-              "https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
+              'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
             }
             alt="Grocery Ecommerce Template"
-            className={supportLogo?"purchase-order-img":"p-image object-fit-contain"}
+            className={
+              supportLogo ? 'purchase-order-img' : 'p-image object-fit-contain'
+            }
           />
         </div>
         <div className="d-flex flex-column prod-detail position-relative h-100 p-image w-100 ms-5">
@@ -131,11 +133,14 @@ const RFQCard = (props: any) => {
                   >
                     <p className="tit-5">
                       {item?.key}
-                      <b className={`${item.key === 'Product Name: ' ? 'cursor-pointer' : ''}`}
+                      <b
+                        className={`${
+                          item.key === 'Product Name: ' ? 'cursor-pointer' : ''
+                        }`}
                         onClick={() => {
                           if (item.key === 'Product Name: ') {
-                            window.location.href=`/product/${data.productId}`
-                               // GTI
+                            window.location.href = `/product/${data.productId}`;
+                            // GTI
                             // routerr.push(`/product/${data.productId}`)
                           }
                         }}
@@ -182,7 +187,9 @@ const RFQCard = (props: any) => {
               return (
                 <button
                   key={item.name}
-                   className={`btn-internal-1 ${props.tabtype === 'Gox' ? 'gox-padding' : ''}`}
+                  className={`btn-internal-1 ${
+                    props.tabtype === 'Gox' ? 'gox-padding' : ''
+                  }`}
                   // className="btn-internal-1"
                   onClick={item.handler}
                   style={{ marginLeft: '10px' }}
@@ -223,8 +230,9 @@ const RFQCard = (props: any) => {
               return (
                 <button
                   key={item.name}
-
-                 className={`btn-internal-1 ${props.tabtype === 'Gox' ? 'gox-padding' : ''}`}
+                  className={`btn-internal-1 ${
+                    props.tabtype === 'Gox' ? 'gox-padding' : ''
+                  }`}
                   style={{ marginRight: '10px' }}
                   onClick={item.handler}
                 >

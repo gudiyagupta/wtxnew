@@ -18,19 +18,27 @@ export const OrderSteps: React.FC<OrderStepsProps> = ({ title, steps }) => {
       <div className="container">
         <div className="row">
           <div className="col-12">
-          <h2>{title}</h2>
+            <h2>{title}</h2>
           </div>
         </div>
 
         <div className="step-indicator-container">
-        {steps.map((step, index) => (
-            <StepIndicator key={index} number={step.number} isLast={index === steps.length - 1} />
+          {steps.map((step, index) => (
+            <StepIndicator
+              key={index}
+              number={step.number}
+              isLast={index === steps.length - 1}
+            />
           ))}
         </div>
 
         <div className="row mt-4">
-        {steps.map((step, index) => (
-            <StepContent key={index} title={step.title} description={step.description} />
+          {steps.map((step, index) => (
+            <StepContent
+              key={index}
+              title={step.title}
+              description={step.description}
+            />
           ))}
         </div>
       </div>

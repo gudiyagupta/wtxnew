@@ -19,9 +19,10 @@ const OrderMessageModal = (props: any) => {
   }, [props?.data]);
 
   const searchRfq = () => {
-    const updatedList = poList?.filter((item: any) =>
-      item?.productName?.toLowerCase()?.includes(search.toLowerCase()) ||
-      item?.id?.toLowerCase()?.includes(search.toLowerCase())
+    const updatedList = poList?.filter(
+      (item: any) =>
+        item?.productName?.toLowerCase()?.includes(search.toLowerCase()) ||
+        item?.id?.toLowerCase()?.includes(search.toLowerCase())
     );
     setSearchList(updatedList);
   };
@@ -106,8 +107,9 @@ const OrderMessageModal = (props: any) => {
                               {item.title ? item.title : 'PO ID: '}
                             </span>
                             <span
-                              className={`tit-2 ${item.id ? 'visible' : 'invisible'
-                                }`}
+                              className={`tit-2 ${
+                                item.id ? 'visible' : 'invisible'
+                              }`}
                             >
                               {' '}
                               {item.id ? `${item.id}` : 'N/A'}
@@ -154,12 +156,12 @@ const OrderMessageModal = (props: any) => {
                                   {
                                     id: item.id,
                                     type: item?.poType,
-                                    rfqId: item?.rfqId
+                                    rfqId: item?.rfqId,
                                   },
                                 ]);
                             }}
                             id={`flexCheckChecked-${index}`}
-                          // checked={true}
+                            // checked={true}
                           />
                         </div>
                       </div>

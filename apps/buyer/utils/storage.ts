@@ -1,10 +1,10 @@
-export const setAiQuery = (query:string) => {
-    try{
-        sessionStorage.setItem('aiQuery', query);
-    } catch (error) {
-        console.error('Error storing AI query', error);
-    }
-}
+export const setAiQuery = (query: string) => {
+  try {
+    sessionStorage.setItem('aiQuery', query);
+  } catch (error) {
+    console.error('Error storing AI query', error);
+  }
+};
 
 export const getAiQuery = () => {
   try {

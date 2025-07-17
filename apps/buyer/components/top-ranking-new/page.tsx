@@ -12,7 +12,7 @@ export default function TopRanking(props: any) {
       // isCallFromHome: true,
     },
   });
-  
+
   return (
     <>
       {loading ? (
@@ -33,8 +33,9 @@ export default function TopRanking(props: any) {
                 <h3 className="mb-4 text-start">Top Rankings</h3>
               )}
               <div className="row">
-                {listTopRankings?.topRankingProducts?.items?.slice(0, !props?.limit ? 18 : props?.limit).map(
-                  (item: any, index: any) => {
+                {listTopRankings?.topRankingProducts?.items
+                  ?.slice(0, !props?.limit ? 18 : props?.limit)
+                  .map((item: any, index: any) => {
                     return (
                       <div
                         key={item.id}
@@ -56,8 +57,7 @@ export default function TopRanking(props: any) {
                         </div>
                       </div>
                     );
-                  }
-                )}
+                  })}
               </div>
             </div>
           </>

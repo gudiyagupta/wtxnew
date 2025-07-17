@@ -3,17 +3,17 @@ import { Metadata } from 'next';
 import AddressMasterControl from './index';
 
 export const metadata: Metadata = {
-    title: `Address Master - ${PAGE_TITLE}`,
-    description: '',
+  title: `Address Master - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const AddressMaster = () => {
-    return (
-        <>
-            {/* <AdminPageHeader /> */}
-            <AddressMasterControl />
-        </>
-    )
-}
+  return (
+    <>
+      {/* <AdminPageHeader /> */}
+      <AddressMasterControl />
+    </>
+  );
+};
 
-export default AddressMaster
+export default AddressMaster;

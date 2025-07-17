@@ -209,25 +209,25 @@ export default function OrderDetails({ params }: any) {
       }
     }
 
-      setStatusLoading(true);
-      try {
-        const { data } = await updateOrderStatus({
-          variables: {
-            poId: id,
-          },
-        });
-        if (data?.updateOrderStatus?.success) {
-          toast.success(data?.updateOrderStatus?.message);
-          window.location.href = '/app/order';
-        } else {
-          toast.error(data?.updateOrderStatus?.message);
-        }
-        setStatusLoading(false);
-      } catch (err: any) {
-        console.log(err);
-        toast.error(err.message);
-        setStatusLoading(false);
+    setStatusLoading(true);
+    try {
+      const { data } = await updateOrderStatus({
+        variables: {
+          poId: id,
+        },
+      });
+      if (data?.updateOrderStatus?.success) {
+        toast.success(data?.updateOrderStatus?.message);
+        window.location.href = '/app/order';
+      } else {
+        toast.error(data?.updateOrderStatus?.message);
       }
+      setStatusLoading(false);
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setStatusLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -538,8 +538,7 @@ export default function OrderDetails({ params }: any) {
                               <>
                                 Logistics -{' '}
                                 <span className="text-dark">
-                                  {orderDetails?.transportedBy ||
-                                    'N/A'}
+                                  {orderDetails?.transportedBy || 'N/A'}
                                 </span>
                                 <br />
                               </>
@@ -700,12 +699,16 @@ export default function OrderDetails({ params }: any) {
                       OrderData?.trackerData?.isPayed === true && (
                         <div className="col-4">
                           <button
-                            className={`btn ${OrderData?.trackerList?.length ? 'btn-primary' : 'btn-danger'} pb-2 mb-2` }
+                            className={`btn ${
+                              OrderData?.trackerList?.length
+                                ? 'btn-primary'
+                                : 'btn-danger'
+                            } pb-2 mb-2`}
                             onClick={() => {
                               // open assigned tracker details popup
                               if (OrderData?.trackerList?.length) {
                                 setOpenAssignedTrackerModal(true);
-                              }else{
+                              } else {
                                 // track mixpanel event
                                 trackMixpanelEvent(
                                   TRACK_ORDER_DETAILS_ASSIGN_TRACKER_CLICKED
@@ -725,7 +728,7 @@ export default function OrderDetails({ params }: any) {
                   </div>
                 </>
               </div>
-             
+
               <div className="row">
                 <div className="col-12">
                   <div className="table-responsive">
@@ -862,7 +865,7 @@ export default function OrderDetails({ params }: any) {
                   </div>
                 </div>
               </div>
-               <PriceBreakDownCard
+              <PriceBreakDownCard
                 orderType="primary"
                 IntegrityTracker={orderDetails?.integrityTracker}
                 TrackerFee={orderDetails?.trackerFee}

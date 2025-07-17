@@ -1,128 +1,128 @@
 .nft-card {
-    width: 340px;
-    height: 521px;
-    border-radius: 24px;
-    background-repeat: no-repeat !important;
-    background-size: 100% 100% !important;
-    /* opacity: 0px; */
-    border: 2px solid linear-gradient(207.44deg, #00ff00 1.94%, #ffe400 99.05%) !important;
-    position: relative;
-    background: url("../../assets/nft-front.png");
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    padding: 30px;
-    margin: auto;
-    box-sizing: border-box;
-    /* overflow: hidden; */
-    /* To ensure the pseudo-element is properly clipped */
-    /* border-image-source: ; */
-  }
-  
-  .nft-product-card {
-    width: 80px;
-    height: 80px;
-    border-radius: 10px;
-    position: relative;
-    box-sizing: border-box;
-    border: 1px solid #61ff00;
-    margin: 5px;
-  }
-  
-  .inner-nft-card {
-    /* border: 1px solid red; */
-    height: 100%;
-    width: 100%;
-  }
-  
-  .sub-inner-nft-card-1 {
-    height: 75%;
-    backdrop-filter: blur(10px);
-    border: 2px solid #ffffff2b;
-    border-radius: 24px;
-  }
-  
-  .sub-inner-nft-card-2 {
-    margin-top: 20px;
-    height: 20%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  
-  .nft-title {
-    font-family: Lalezar;
-    font-size: 30px;
-    font-weight: 400;
-    line-height: 30px;
-    text-align: center;
-    color: #ffe500;
-    /* text-shadow: 0px -2px 9.2px 0px #FDC50073; */
-    margin-top: 20px;
-    margin-bottom: 0;
-    text-shadow: 0px 3.94px 3.94px 0px #ffffff inset;
-    /* text-shadow: -0px -3.94px 3.94px 0px #FCD300 inset; */
-  }
-  
-  .nft-subtitle {
-    font-family: Lalezar;
-    font-size: 15px;
-    font-weight: 400;
-    line-height: 20px;
-    text-align: left;
-    color: white;
-    margin: 0;
-  }
-  
-  .nft-subtitle-1 {
-    font-family: Lalezar;
-    font-size: 20px;
-    margin: 0;
-    text-align: left !important;
-    font-weight: 400;
-    line-height: 25px;
-    text-align: center;
-    color: white;
-  }
-  
-  .nft-product-image {
-    height: 100%;
-    width: 100%;
-    border-radius: 10px;
-    object-fit: cover;
-  }
-  
-  .bank-card {
-    border: 1px solid #bdbdbd;
-    border-radius: 8px;
-    padding: 10px 0px;
-    cursor: pointer;
-  }
-  
-  .add-icon {
-    height: 20px;
-    width: 20px;
-    padding: 0;
-    margin-left: 0;
-    margin-right: 5px;
-  }
-  .animate-button {
-    width: 100%;
-    padding: 7px 10px !important;
-    color: white;
-    background-color: transparent;
-    border: 0.5px solid white;
-  }
+  width: 340px;
+  height: 521px;
+  border-radius: 24px;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+  /* opacity: 0px; */
+  border: 2px solid linear-gradient(207.44deg, #00ff00 1.94%, #ffe400 99.05%) !important;
+  position: relative;
+  background: url('../../assets/nft-front.png');
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 30px;
+  margin: auto;
+  box-sizing: border-box;
+  /* overflow: hidden; */
+  /* To ensure the pseudo-element is properly clipped */
+  /* border-image-source: ; */
+}
 
-  .cursor-not{
-    cursor: not-allowed;
-  }
+.nft-product-card {
+  width: 80px;
+  height: 80px;
+  border-radius: 10px;
+  position: relative;
+  box-sizing: border-box;
+  border: 1px solid #61ff00;
+  margin: 5px;
+}
+
+.inner-nft-card {
+  /* border: 1px solid red; */
+  height: 100%;
+  width: 100%;
+}
+
+.sub-inner-nft-card-1 {
+  height: 75%;
+  backdrop-filter: blur(10px);
+  border: 2px solid #ffffff2b;
+  border-radius: 24px;
+}
+
+.sub-inner-nft-card-2 {
+  margin-top: 20px;
+  height: 20%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nft-title {
+  font-family: Lalezar;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 30px;
+  text-align: center;
+  color: #ffe500;
+  /* text-shadow: 0px -2px 9.2px 0px #FDC50073; */
+  margin-top: 20px;
+  margin-bottom: 0;
+  text-shadow: 0px 3.94px 3.94px 0px #ffffff inset;
+  /* text-shadow: -0px -3.94px 3.94px 0px #FCD300 inset; */
+}
+
+.nft-subtitle {
+  font-family: Lalezar;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: left;
+  color: white;
+  margin: 0;
+}
+
+.nft-subtitle-1 {
+  font-family: Lalezar;
+  font-size: 20px;
+  margin: 0;
+  text-align: left !important;
+  font-weight: 400;
+  line-height: 25px;
+  text-align: center;
+  color: white;
+}
+
+.nft-product-image {
+  height: 100%;
+  width: 100%;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.bank-card {
+  border: 1px solid #bdbdbd;
+  border-radius: 8px;
+  padding: 10px 0px;
+  cursor: pointer;
+}
+
+.add-icon {
+  height: 20px;
+  width: 20px;
+  padding: 0;
+  margin-left: 0;
+  margin-right: 5px;
+}
+.animate-button {
+  width: 100%;
+  padding: 7px 10px !important;
+  color: white;
+  background-color: transparent;
+  border: 0.5px solid white;
+}
+
+.cursor-not {
+  cursor: not-allowed;
+}
 
 .disabled-info-msg {
   display: block;
   margin-top: 6px;
-  font-size: 0.60rem;
+  font-size: 0.6rem;
   color: black;
   background: #909090;
   padding: 6px 8px;

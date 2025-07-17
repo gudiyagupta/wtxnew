@@ -99,20 +99,18 @@ const InvitedRFQ = (props: any) => {
                 data={item}
                 key={index}
                 type="invite"
-                onView={
-                  () => {
-                    const isOnboarded: boolean = handleCheckOnboarding();
-                    if (!isOnboarded) {
-                      SetShowOnboardingAlert(true);
-                      return;
-                    } else {
-                      window.location.href = `/app/rfq-details/invited-${item.title_value}`;
-                      trackMixpanelEvent(PPD_RFQ_ONGOINING_VIEW_QUOTE, {
-                        id: item.title_value,
-                      });
-                    }
+                onView={() => {
+                  const isOnboarded: boolean = handleCheckOnboarding();
+                  if (!isOnboarded) {
+                    SetShowOnboardingAlert(true);
+                    return;
+                  } else {
+                    window.location.href = `/app/rfq-details/invited-${item.title_value}`;
+                    trackMixpanelEvent(PPD_RFQ_ONGOINING_VIEW_QUOTE, {
+                      id: item.title_value,
+                    });
                   }
-                }
+                }}
                 onReject={() => setRejectRfq(true)}
               />
             ))}

@@ -45,14 +45,12 @@ const MovingCard = (props: any) => {
         // @ts-ignore
         delete window.google.translate;
 
-        console.log('Google Translate object removed from window.google ');
       }
       const element = document?.getElementById('google-translate-script');
       const selectElement = document?.getElementById(
         'google_translate_element'
       );
       if (element && selectElement) {
-        console.log('script remove ');
         element.remove();
         selectElement?.remove();
       }
@@ -144,7 +142,7 @@ const MovingCard = (props: any) => {
                     {OngoingInviteDetail?.quote?.productName}
                   </p>
                   <p className="nft-subtitle">
-                    RFQ ID:  {PoIDData ? PoIDData : OngoingInviteDetail?.id}
+                    RFQ ID: {PoIDData ? PoIDData : OngoingInviteDetail?.id}
                   </p>
                   <div className="container mt-2">
                     <div className="row">

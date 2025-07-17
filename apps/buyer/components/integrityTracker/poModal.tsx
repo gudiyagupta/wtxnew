@@ -24,8 +24,8 @@ const PoModal = (props: any) => {
     setPoValue(selectedOption);
     setPoid(selectedOption?.value);
   };
-  
-  const options = OrderList?.map((option: any) => ({    
+
+  const options = OrderList?.map((option: any) => ({
     value: option.id,
     label: `${option?.item?.name} ${option?.id}`,
   }));
@@ -43,7 +43,7 @@ const PoModal = (props: any) => {
       });
       if (data?.connectToPPDOrder?.success) {
         // setLoading(false);
-        
+
         toast.success('Sub PO connected successfully');
         setTimeout(() => {
           window.location.reload();

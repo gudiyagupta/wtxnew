@@ -3,16 +3,16 @@ import { Metadata } from 'next';
 import ViewRaiseRFQ from '.';
 
 export const metadata: Metadata = {
-    title: `Raise RFQ - ${PAGE_TITLE}`,
-    description: '',
+  title: `Raise RFQ - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const ViewQuote = () => {
-    return (
-        <>
-            <ViewRaiseRFQ />
-        </>
-    )
-}
+  return (
+    <>
+      <ViewRaiseRFQ />
+    </>
+  );
+};
 
-export default ViewQuote
+export default ViewQuote;

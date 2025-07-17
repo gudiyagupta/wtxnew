@@ -32,16 +32,16 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
   onClose,
   countriesList,
   isAccountAdded,
-  refetchUserDetails
+  refetchUserDetails,
 }) => {
-// api - get bank details
+  // api - get bank details
   const { loading: BankDetailDataLoading, data: BankDetailData } = useQuery(
     GET_BANK_ACCOUNT_DETAIL,
     {
       fetchPolicy: 'network-only',
     }
   );
-  
+
   // bank account data
   const AccountData = BankDetailData?.getBankAccount?.data;
 
@@ -132,9 +132,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
 
             <div className="modal-header border-0 justify-content-center">
               <h5 className="modal-title">
-                {isAccountAdded
-                  ? 'Edit Bank Details'
-                  : 'Add Bank Details'}
+                {isAccountAdded ? 'Edit Bank Details' : 'Add Bank Details'}
               </h5>
             </div>
             {BankDetailDataLoading ? (

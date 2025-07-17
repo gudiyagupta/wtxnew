@@ -1,9 +1,8 @@
-
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { Button } from './ui/button';
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from 'lucide-react';
 
 const CtaSection = () => {
   const [ref, inView] = useInView({
@@ -21,9 +20,12 @@ const CtaSection = () => {
           transition={{ duration: 0.6 }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">Get Started Today!</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
+            Get Started Today!
+          </h2>
           <p className="text-gray-400 text-lg md:max-w-2xl mx-auto">
-            Download PayX and start making payments effortlessly. Available on iOS and Android.
+            Download PayX and start making payments effortlessly. Available on
+            iOS and Android.
           </p>
         </motion.div>
 
@@ -34,23 +36,23 @@ const CtaSection = () => {
             transition={{ duration: 0.6, delay: 0.2 }}
           >
             <a href="#" className="block">
-              <img 
-                 src="/data/payx/app-store.png" 
-                alt="Download on the App Store" 
+              <img
+                src="/data/payx/app-store.png"
+                alt="Download on the App Store"
                 className="h-14"
               />
             </a>
           </motion.div>
-          
+
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={inView ? { opacity: 1, x: 0 } : { opacity: 0, x: 20 }}
             transition={{ duration: 0.6, delay: 0.3 }}
           >
             <a href="#" className="block">
-              <img 
-                 src="/data/payx/google-store.png" 
-                alt="Get it on Google Play" 
+              <img
+                src="/data/payx/google-store.png"
+                alt="Get it on Google Play"
                 className="h-14"
               />
             </a>

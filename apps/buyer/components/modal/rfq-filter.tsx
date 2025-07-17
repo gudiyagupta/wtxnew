@@ -128,23 +128,19 @@ const Filters = (props: any) => {
                             id="inlineRadio3"
                             checked={
                               SelectRaisedFilter?.postedOn?.startDate ===
-                              isoDateToday?.startDate &&
+                                isoDateToday?.startDate &&
                               SelectRaisedFilter?.postedOn?.endDate ===
-                              isoDateToday?.endDate
+                                isoDateToday?.endDate
                             }
                             onChange={() => {
                               setSelectRaisedFilter({
                                 ...SelectRaisedFilter,
                                 postedOn: isoDateToday,
                               });
-                           
-                          
+
                               setCustomSelected(false);
                               setShowCustom(false);
                             }}
-                           
-                         
-                          
                           />
                           <label
                             className="form-check-label-1 cursor-pointer"
@@ -269,7 +265,9 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate = moment(e).startOf("day").toISOString();
+                                      const formattedDate = moment(e)
+                                        .startOf('day')
+                                        .toISOString();
                                       setSelectRaisedFilter({
                                         ...SelectRaisedFilter,
                                         postedOn: {
@@ -313,7 +311,9 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                         const formattedDate = moment(e).endOf("day").toISOString();
+                                      const formattedDate = moment(e)
+                                        .endOf('day')
+                                        .toISOString();
                                       setSelectRaisedFilter({
                                         ...SelectRaisedFilter,
                                         postedOn: {

@@ -1,18 +1,18 @@
-import { Metadata } from "next"
-import TransactionList from "./transaction-list"
+import { Metadata } from 'next';
+import TransactionList from './transaction-list';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `Transaction List - WorldTradeX`,
-  }
+  };
 }
 
 const Transactions = () => {
   return (
     <>
-    <TransactionList />
+      <TransactionList />
     </>
-  )
-}
+  );
+};
 
-export default Transactions
+export default Transactions;

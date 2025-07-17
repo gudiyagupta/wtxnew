@@ -7,7 +7,7 @@ import { toast } from 'react-hot-toast';
 import ReactCountryFlag from 'react-country-flag';
 import { usePlaidLink } from 'react-plaid-link';
 import Cookies from 'js-cookie';
-// Static 
+// Static
 import { Spinner } from '@wtx/shared/ui';
 import OtpPage from '../../../components/modal/otp-modal';
 import UpdateEmailModal from '../../../components/modal/update-email-modal';
@@ -69,9 +69,9 @@ const BuyerProfile = () => {
     variables: {
       getBuyerId: buyerId,
     },
-    skip: !buyerId
+    skip: !buyerId,
   });
-  
+
   const [imgUrl, setImgUrl] = useState('');
   const [updatedEmail, setUpdatedEmail] = useState('');
   const buyerData = data?.getBuyer?.data;
@@ -173,9 +173,9 @@ const BuyerProfile = () => {
         const mappedCountries = result?.data?.map((country: any) => ({
           name: country.name,
           label: country.name,
-          code:country.iso2
+          code: country.iso2,
         }));
-        setCountrieesList(mappedCountries)
+        setCountrieesList(mappedCountries);
       })
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
@@ -202,7 +202,7 @@ const BuyerProfile = () => {
     setOpen(true);
   };
   const handleAddBankClick = () => {
-    setAddBankModal(true);  // Open the modal  
+    setAddBankModal(true); // Open the modal
   };
 
   const successHandler = (email: any) => {
@@ -321,14 +321,14 @@ const BuyerProfile = () => {
     toast.success('Bank account linked successfully');
     setOpenPayXBankList(false);
   };
-  
+
   return (
     <Spinner show={loading}>
       <div className="container mt-5">
         <div className="row">
           <div className="col-lg-12 col-12 p-0">
             {/* card */}
-            
+
             {/* card body */}
             <div className="">
               {/* <h2>Buyer Profile</h2> */}
@@ -371,14 +371,13 @@ const BuyerProfile = () => {
                       Edit Profile
                     </button>
                   )}
-                  {/* </button> */} 
-                        <button
-                               className="btn-filled"
-                              onClick={() => setOpenChangePassword(true)}
-                            >
-                              Change Password
-                            </button>
-                  
+                  {/* </button> */}
+                  <button
+                    className="btn-filled"
+                    onClick={() => setOpenChangePassword(true)}
+                  >
+                    Change Password
+                  </button>
                 </div>
                 <div className="d-flex align-items-start">
                   <div className="position-relative">
@@ -583,89 +582,92 @@ const BuyerProfile = () => {
                     </div>
                   </div>
                 </div>
-                {buyerData?.onboardedStatus && <>
-                <h2 className="table-title1 mt-n-15 p-0 ms-0 mt-5">
-                  Company Information
-                </h2>
-                <div className="container max-width-none">
-                  <div className="row">
-                    <div className="col-lg-8">
-                      <div className="w-100">
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-4">
-                              <p className="tit-8">Company Name</p>
+                {buyerData?.onboardedStatus && (
+                  <>
+                    <h2 className="table-title1 mt-n-15 p-0 ms-0 mt-5">
+                      Company Information
+                    </h2>
+                    <div className="container max-width-none">
+                      <div className="row">
+                        <div className="col-lg-8">
+                          <div className="w-100">
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">Company Name</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">
+                                    {buyerData?.businessName || 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
                             </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                {buyerData?.businessName || 'N/A'}
-                              </p>
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">User Type</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">
+                                    {buyerData?.businessType || 'N/A'}{' '}
+                                  </p>
+                                </div>
+                              </div>
                             </div>
-                          </div>
-                        </div>
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-4">
-                              <p className="tit-8">User Type</p>
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">Business Description</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">
+                                    {buyerData?.businessDescription || 'N/A'}{' '}
+                                  </p>
+                                </div>
+                              </div>
                             </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                {buyerData?.businessType || 'N/A'}{' '}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-4">
-                              <p className="tit-8">Business Description</p>
-                            </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                {buyerData?.businessDescription || 'N/A'}{' '}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-4">
-                              <p className="tit-8">Business Address</p>
-                            </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                {formattedAddress(buyerData?.address)}
-                              </p>
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">Business Address</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">
+                                    {formattedAddress(buyerData?.address)}
+                                  </p>
+                                </div>
+                              </div>
                             </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </div>
-                </>}
+                  </>
+                )}
                 {!buyerData?.onboardedStatus && (
-              <div className="stat-card-container-1 my-5 px-3 w-100 bg-light-danger">
-                <div className="d-flex gap-2">
-                  <h6>
-                    We kindly request you to complete your onboarding process to
-                    enjoy the full features of our platform. Please note that
-                    until onboarding is completed, access to certain sections
-                    may remain limited. Completing your onboarding ensures a
-                    smoother and more secure experience tailored to your needs.
-                  </h6>
-                  <button
-                    type="submit"
-                    onClick={() => {
-                      window.location.href = '/onboarding';
-                    }}
-                    className="bg-danger btn-filled mt-5 mt-md-0 text_no_wrap"
-                  >
-                    Complete the Onboarding
-                  </button>
-                </div>
-              </div>
-            )}
+                  <div className="stat-card-container-1 my-5 px-3 w-100 bg-light-danger">
+                    <div className="d-flex gap-2">
+                      <h6>
+                        We kindly request you to complete your onboarding
+                        process to enjoy the full features of our platform.
+                        Please note that until onboarding is completed, access
+                        to certain sections may remain limited. Completing your
+                        onboarding ensures a smoother and more secure experience
+                        tailored to your needs.
+                      </h6>
+                      <button
+                        type="submit"
+                        onClick={() => {
+                          window.location.href = '/onboarding';
+                        }}
+                        className="bg-danger btn-filled mt-5 mt-md-0 text_no_wrap"
+                      >
+                        Complete the Onboarding
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -730,7 +732,7 @@ const BuyerProfile = () => {
             setSelectedBank={setSelectedBank}
           />
         )}
-           {openChangePassword && (
+        {openChangePassword && (
           <ForgotPassword
             onClose={() => setOpenChangePassword(false)}
             email={buyerData?.email}

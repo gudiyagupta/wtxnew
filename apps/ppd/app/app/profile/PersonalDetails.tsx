@@ -40,7 +40,10 @@ const PersonalDetails: React.FC<PersonalDetailsProps> = ({
           <p className="mb-1">Registered On: {registeredOn}</p>
           <p className="mb-0">KYB Status: {kycStatus || 'N/A'}</p>
           {kycStatus && (
-            <button className="btn_light_blue mt-2" onClick={handleVerifyProfile}>
+            <button
+              className="btn_light_blue mt-2"
+              onClick={handleVerifyProfile}
+            >
               Verify Profile
             </button>
           )}

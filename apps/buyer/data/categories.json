@@ -256,15 +256,17 @@
     "id": "other-agriculture-products",
     "name": "More",
     "image": "https://5.imimg.com/data5/SELLER/Default/2020/9/XP/HK/UQ/113167197/grocery-items-500x500.jpg",
-    "items": [{
-      "id": "ba8cb9ae-2a4c-4a11-932a-bb56c1c67aa7",
-      "name": "Lithium",
-      "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/mllnndbl3sk.jpeg"
-    },
-    {
-      "id": "c9e3b6ae-322f-46e5-acd4-261fe5ab73b1",
-      "name": "Emerald",
-      "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/qiuhvfndyn.jpeg"
-    }]
+    "items": [
+      {
+        "id": "ba8cb9ae-2a4c-4a11-932a-bb56c1c67aa7",
+        "name": "Lithium",
+        "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/mllnndbl3sk.jpeg"
+      },
+      {
+        "id": "c9e3b6ae-322f-46e5-acd4-261fe5ab73b1",
+        "name": "Emerald",
+        "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/qiuhvfndyn.jpeg"
+      }
+    ]
   }
 ]

@@ -1,4 +1,4 @@
-import './index.css'
+import './index.css';
 
 interface ComparisonCardProps {
   service: string;
@@ -8,17 +8,16 @@ interface ComparisonCardProps {
 const ComparisonCard: React.FC<ComparisonCardProps> = ({
   service,
   location,
-  details
+  details,
 }) => {
   return (
-
-    <div className='freight-card'>
-      <div className='freight-card-left'>
+    <div className="freight-card">
+      <div className="freight-card-left">
         <h3>{service}</h3>
         <p className="freight-card-location">{location}</p>
       </div>
 
-      <div className='freight-card-right'>
+      <div className="freight-card-right">
         {details && details.length > 0 ? (
           details.map((detail, index) => (
             <p key={index}>
@@ -30,9 +29,7 @@ const ComparisonCard: React.FC<ComparisonCardProps> = ({
         )}
       </div>
     </div>
+  );
+};
 
-  )
-}
-
-
-export default ComparisonCard
+export default ComparisonCard;

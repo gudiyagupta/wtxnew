@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from "react";
+import { useEffect } from 'react';
 
 interface Props {
   editPickup: boolean;
@@ -41,7 +41,6 @@ const PickupAddressComponent: React.FC<Props> = ({
       ...prevData,
       state: value,
     }));
-
   };
 
   // function to handle city change
@@ -115,7 +114,7 @@ const PickupAddressComponent: React.FC<Props> = ({
           }
         }
       }
-      
+
       setPickupData((prevData: any) => ({
         ...prevData,
         addressLine1:
@@ -131,9 +130,9 @@ const PickupAddressComponent: React.FC<Props> = ({
       handleStateChange(addressComponents.state);
     });
   };
-  useEffect(()=>{
-    getCities(pickupData?.state, pickupData?.country)
-  },[pickupData?.state])
+  useEffect(() => {
+    getCities(pickupData?.state, pickupData?.country);
+  }, [pickupData?.state]);
 
   return (
     <>
@@ -229,7 +228,7 @@ const PickupAddressComponent: React.FC<Props> = ({
                   setPickupData((prev: any) => ({
                     ...prev,
                     state: e.target.value,
-                    city: ''
+                    city: '',
                   }));
                 }}
                 value={pickupData?.state}

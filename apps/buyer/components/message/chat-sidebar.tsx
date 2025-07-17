@@ -44,12 +44,8 @@ const ChatSidebar: React.FC<ChatListProps> = ({
   handleUserClick,
   formatDate,
 }) => {
-   if (!mainChatList || mainChatList.length === 0) {
-    return (
-      <div className="text-center text-muted py-4">
-        No result found
-      </div>
-    );
+  if (!mainChatList || mainChatList.length === 0) {
+    return <div className="text-center text-muted py-4">No result found</div>;
   }
   return (
     <ul className="custom-list-group">
@@ -70,7 +66,7 @@ const ChatSidebar: React.FC<ChatListProps> = ({
         const isMuted =
           muted?.buyer || muted?.seller || muted?.ppd || muted?.transx;
         const unreadMessages = isMuted ? 0 : unreadCount?.buyer || 0;
-        
+
         return (
           <li
             key={id}

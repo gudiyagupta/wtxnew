@@ -148,7 +148,6 @@ export default function RegisterControl() {
       }
       setLoading(false);
     } catch (err: any) {
-      console.log('data api error', err);
       toast.error(err?.message);
       setLoading(false);
     }
@@ -207,7 +206,6 @@ export default function RegisterControl() {
                     : step2validation
                 }
                 onSubmit={(values, { setSubmitting }) => {
-                  console.log('values', values);
                   if (isMobile) {
                     step < 2 && setStep(step + 1);
                     window.scrollTo(20, 20);

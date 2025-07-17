@@ -14,17 +14,17 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
 
   const [sampleCount, setSampleCount] = useState<number>(1);
 
-  // function to handle get sample 
+  // function to handle get sample
   const handleGetSample = () => {
     setShowSampleDetail(!showSampleDetail);
-    if(!showSampleDetail){
+    if (!showSampleDetail) {
       localStorage.setItem('itemUnit', sampleCount.toString());
     }
-  }
+  };
 
   useEffect(() => {
-  setItemTotal(sampleCount * productData?.samplePricePerPiece);
-}, [sampleCount, productData]);
+    setItemTotal(sampleCount * productData?.samplePricePerPiece);
+  }, [sampleCount, productData]);
 
   return (
     <>
@@ -73,7 +73,9 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
               <label htmlFor="sampleDesc" className="form-label">
                 <strong>Sample Description</strong>
               </label>
-              <p className='border p-2 rounded'>{productData?.sampleDescription}</p>
+              <p className="border p-2 rounded">
+                {productData?.sampleDescription}
+              </p>
             </div>
 
             {/* Price Summary */}

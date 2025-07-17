@@ -8,5 +8,6 @@ export const bidValidationSchema = (currentBid: string) =>
     .test(
       'greater-than-current-bid',
       'Your bid must be greater than the current highest bid',
-      (value) => value !== undefined && parseFloat(value) > parseFloat(currentBid)
+      (value) =>
+        value !== undefined && parseFloat(value) > parseFloat(currentBid)
     );

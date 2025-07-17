@@ -89,7 +89,6 @@ const Filters = (props: any) => {
                   }}
                   enableReinitialize
                   onSubmit={(values) => {
-                    console.log('values', values);
                     props.onClose();
                   }}
                 >

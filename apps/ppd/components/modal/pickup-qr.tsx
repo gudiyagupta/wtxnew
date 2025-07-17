@@ -27,15 +27,15 @@ const PickupQr = (props: any) => {
       (data?.orderStatusCheck?.data?.orderStatus === 'IN_TRANSIT_PPD' ||
         data?.orderStatusCheck?.data?.orderStatus === 'IN_TRANSIT')
     ) {
-      props?.setFlyDown(false)
+      props?.setFlyDown(false);
       props?.onClose();
       props.setshowNftReceivedCard(true);
-      props?.setFlyUp(true)
-      setTimeout(()=>{
-      props?.setFlyUp(false)
-      props.setshowNftReceivedCard(false);
-      props?.refetch()
-      },500)
+      props?.setFlyUp(true);
+      setTimeout(() => {
+        props?.setFlyUp(false);
+        props.setshowNftReceivedCard(false);
+        props?.refetch();
+      }, 500);
     }
   }, [data?.orderStatusCheck?.data]);
 

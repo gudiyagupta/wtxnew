@@ -3,17 +3,17 @@ import { Metadata } from 'next';
 import MasterControl from './index';
 
 export const metadata: Metadata = {
-    title: `Master - ${PAGE_TITLE}`,
-    description: '',
+  title: `Master - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const Dashboard = () => {
-    return (
-        <>
-            {/* <AdminPageHeader /> */}
-            <MasterControl />
-        </>
-    )
-}
+  return (
+    <>
+      {/* <AdminPageHeader /> */}
+      <MasterControl />
+    </>
+  );
+};
 
-export default Dashboard
+export default Dashboard;

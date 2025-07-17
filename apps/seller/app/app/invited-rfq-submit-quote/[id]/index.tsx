@@ -528,7 +528,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
       let state: any;
       let country: any;
       google.maps.event.addListener(autocomplete, 'place_changed', async () => {
-        console.log('called listener');
         const place = autocomplete.getPlace();
         let address: any = place.address_components;
         let newAdd: any = [];

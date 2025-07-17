@@ -1,11 +1,11 @@
-import React from "react";
+import React from 'react';
 
 const IntroSection: React.FC = () => {
   const statistics = [
-    { value: "150+", label: "Countries and Regions" },
-    { value: "30+", label: "Agricultural Industries" },
-    { value: "4,500+", label: "Product Categories" },
-    { value: "12", label: "Languages Translated" },
+    { value: '150+', label: 'Countries and Regions' },
+    { value: '30+', label: 'Agricultural Industries' },
+    { value: '4,500+', label: 'Product Categories' },
+    { value: '12', label: 'Languages Translated' },
   ];
 
   return (
@@ -23,7 +23,10 @@ const IntroSection: React.FC = () => {
       </div>
       <div className="flex justify-between items-center w-full max-w-[1156px] mt-[70px] max-md:flex-wrap max-md:gap-10 max-sm:flex-col max-sm:gap-[30px]">
         {statistics.map((stat, index) => (
-          <div key={index} className="flex flex-col items-start gap-[11px] pl-[31px] border-l-[6px] border-[#6CC358]">
+          <div
+            key={index}
+            className="flex flex-col items-start gap-[11px] pl-[31px] border-l-[6px] border-[#6CC358]"
+          >
             <div className="text-[#011E2B] text-[56px] font-bold leading-[56px] max-md:text-5xl max-sm:text-[40px]">
               {stat.value}
             </div>

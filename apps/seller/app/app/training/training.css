@@ -1,70 +1,69 @@
 .tutorial-list {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    width: 100%;
-    padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  padding: 20px;
 }
 
 .tutorial-card {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    background-color: #fff;
-    padding: 15px;
-    gap: 20px;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+  padding: 15px;
+  gap: 20px;
 }
 
 .card-left .attachment-container {
-    order: 1;
+  order: 1;
 }
 
 .card-left .text-container {
-    order: 2;
+  order: 2;
 }
 
 .card-right .text-container {
-    order: 1;
+  order: 1;
 }
 
 .card-right .attachment-container {
-    order: 2;
+  order: 2;
 }
 
 .attachment-container {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-width: 150px;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 150px;
 }
 
 .text-container {
-    flex: 2;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .text-container h3 {
-    font-size: 18px;
-    margin: 0 0 10px;
+  font-size: 18px;
+  margin: 0 0 10px;
 }
 
 .text-container p {
-    font-size: 14px;
-    color: #555;
-    margin: 0 0 15px;
+  font-size: 14px;
+  color: #555;
+  margin: 0 0 15px;
 }
 
 .tb-title {
-    font-weight: 700;
-    font-size: 18px;
-    line-height: 28px;
-    color: #000000;
-    text-align: center;
-  
-  }
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 28px;
+  color: #000000;
+  text-align: center;
+}

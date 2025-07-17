@@ -1,9 +1,7 @@
 [
   {
     "title": "Get Support",
-    "links": [
-      { "text": "Help Center", "url": "/contact-us" }
-    ]
+    "links": [{ "text": "Help Center", "url": "/contact-us" }]
   },
   {
     "title": "Trade Assurance",
@@ -15,7 +13,10 @@
   {
     "title": "Source on WorldTradeX",
     "links": [
-      { "text": "WorldTradeX Logistics", "url": "https://devgox.worldtradex.com" }
+      {
+        "text": "WorldTradeX Logistics",
+        "url": "https://devgox.worldtradex.com"
+      }
     ]
   },
   {
@@ -27,8 +28,6 @@
   },
   {
     "title": "Get to know us",
-    "links": [
-      { "text": "About WorldTradeX", "url": "/get-to-know-us" }
-    ]
+    "links": [{ "text": "About WorldTradeX", "url": "/get-to-know-us" }]
   }
 ]

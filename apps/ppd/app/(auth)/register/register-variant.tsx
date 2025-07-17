@@ -169,7 +169,7 @@ export default function RegisterControl() {
             secure: true,
           });
           localStorage.setItem('idToken', data?.socialSignUp?.idToken);
-          Cookies.set('onboardedStatus',   data?.socialSignUp?.onboardedStatus);
+          Cookies.set('onboardedStatus', data?.socialSignUp?.onboardedStatus);
           localStorage.setItem(
             'refreshToken',
             data?.socialSignUp?.refreshToken
@@ -183,8 +183,7 @@ export default function RegisterControl() {
           setShowVerification(true);
           setInitialValues(values);
         }
-      } 
-      else {
+      } else {
         const { data } = await signupUser({
           variables: {
             input: body,
@@ -211,7 +210,6 @@ export default function RegisterControl() {
         }
       }
     } catch (err: any) {
-      console.log('data api error', err);
       toast.error(err?.message);
       setLoading(false);
     }
@@ -240,8 +238,6 @@ export default function RegisterControl() {
               }
               onSubmit={(values, { setSubmitting }) => {
                 submitForm(values);
-                console.log('values', values);
-                // router.push('/onboarding');
               }}
             >
               {({
@@ -489,17 +485,7 @@ export default function RegisterControl() {
                   </div> */}
                   {values.email && !values.isMobileVerified && (
                     <div className="w-100 mb-4">
-                      {/* <ReactSliderVerify
-                        ref={ref}
-                        successTips="Email Verified"
-                        tips="Please slide to verify"
-                        onSuccess={() => {
-                          setShowVerification(true)
-                          console.log("aa", values);
-                          
-                          setInitialValues(values)
-                        }}
-                      /> */}
+                
                     </div>
                   )}
 
@@ -511,7 +497,6 @@ export default function RegisterControl() {
                       name="tc"
                       checked={values.tc}
                       onChange={(e) => {
-                        console.log(e, 'handleChange called');
                         handleChange(e);
                       }}
                       // onBlur={handleBlur}
@@ -521,11 +506,19 @@ export default function RegisterControl() {
                         <p className="checkbox-label1 m-0">
                           {' '}
                           I agree to{' '}
-                          <a href="/terms" target="_blank" className="checkbox-label">
+                          <a
+                            href="/terms"
+                            target="_blank"
+                            className="checkbox-label"
+                          >
                             Terms & Services{' '}
                           </a>
                           and{' '}
-                          <a href="/privacy-policy" target="_blank" className="checkbox-label">
+                          <a
+                            href="/privacy-policy"
+                            target="_blank"
+                            className="checkbox-label"
+                          >
                             Privacy Policy{' '}
                           </a>{' '}
                         </p>

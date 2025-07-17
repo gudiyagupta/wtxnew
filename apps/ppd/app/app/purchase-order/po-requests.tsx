@@ -58,7 +58,9 @@ const PoRequests = () => {
             onAcceptPo={() => setAcceptPo(true)}
             type="po_requests"
             key={item}
-            onRequestChange={() => router.push('/app/purchase-order/change-request')}
+            onRequestChange={() =>
+              router.push('/app/purchase-order/change-request')
+            }
             onView={() => router.push('/app/rfq-details/open-rfq')}
           />
         ))}

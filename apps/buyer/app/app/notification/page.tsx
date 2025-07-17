@@ -34,7 +34,6 @@ const Notification = () => {
         : '';
       return; // Exit the function to avoid making the API call
     }
-    console.log('indexedId', indexId);
     try {
       const { data } = await markNotificationAsRead({
         variables: {
@@ -67,8 +66,7 @@ const Notification = () => {
             <h2 className="header-main-2">Notifications</h2>
             {CountNumber > 0 && (
               <div
-              onClick={() => MarkNotificationRead('allread')}
-               
+                onClick={() => MarkNotificationRead('allread')}
                 className="cursor-pointer "
               >
                 <span>
@@ -81,7 +79,7 @@ const Notification = () => {
               </div>
             )}
           </div>
-          {list?.length  > 0 ? (
+          {list?.length > 0 ? (
             <>
               {list?.map((item: any) => (
                 <div

@@ -255,8 +255,6 @@ export default function RegisterControl() {
             vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
           };
 
-      console.log(additionalCertificates.length);
-
       const body = {
         businessAssociationNumber: businessAssociationNumber,
         images: [
@@ -324,14 +322,13 @@ export default function RegisterControl() {
         toast.error(data?.ppdOnboarding?.message);
       else {
         toast.success(data?.ppdOnboarding?.message);
-        Cookies.set('onboardedStatus',"true");
+        Cookies.set('onboardedStatus', 'true');
         window.localStorage.setItem('onboardedStatus', 'true');
         // handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
       }
       setLoading(false);
     } catch (err: any) {
-      console.log('data api error', err);
       toast.error(err?.message);
       setLoading(false);
     }
@@ -339,17 +336,6 @@ export default function RegisterControl() {
 
   // Additinal certificates validation manually without use of formik validator
   const validateAdditionalCertificates = (values: any) => {
-    // const validation = additionalDetails?.map((item: any) => {
-    //   if (
-    //     item.additional_certificate.length &&
-    //     item.additional_certificate_document[0].medias.length &&
-    //     item.certificate_number.length
-    //   )
-    //     return true;
-    //   else return false;
-    // });
-    console.log('VALUES', values);
-
     if (values?.representative_yes === 'False') {
       delete values.aboutYouInformation;
     }

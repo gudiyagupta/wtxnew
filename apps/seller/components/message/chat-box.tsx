@@ -163,11 +163,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         />
 
         <button className="mic-button mt-0" data-bs-toggle="dropdown">
-          <Image
-            className="mentionIcon h-30"
-            src={AT_ICON}
-            alt="mention"
-          />
+          <Image className="mentionIcon h-30" src={AT_ICON} alt="mention" />
         </button>
         <ul className="dropdown-menu">
           <li>

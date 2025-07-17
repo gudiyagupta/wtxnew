@@ -377,5 +377,3 @@ export const CustomFileUploader: React.FC<CustomFileUploaderProps> = ({
     </div>
   );
 };
-
-

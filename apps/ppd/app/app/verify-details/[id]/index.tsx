@@ -21,7 +21,7 @@ import { SET_PPD_PAYMENT_ID } from 'apps/ppd/app/(store)/constant';
 
 const VerifyShipmentDetails = (props: any) => {
   const router = useRouter();
-  const dispatch=useDispatch()
+  const dispatch = useDispatch();
   const [carrierData, setCarrierData] = useState<any>(null);
   const [shipmentDetails, setShipmentDetails] = useState<any>(null);
   const { id } = useParams();
@@ -40,7 +40,9 @@ const VerifyShipmentDetails = (props: any) => {
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
-  const {PpdDeliveryAddress,PpdCarrierData,PpdShipmentData}=useSelector((state:any)=>state)
+  const { PpdDeliveryAddress, PpdCarrierData, PpdShipmentData } = useSelector(
+    (state: any) => state
+  );
   let toastId: any;
 
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
@@ -119,7 +121,6 @@ const VerifyShipmentDetails = (props: any) => {
 
   const { open: openPlaid, ready } = usePlaidLink(config);
 
-
   const makeTransferApiCall = async () => {
     toastId = toast.loading('Payment in progress...');
     setTranferLoader(true);
@@ -129,8 +130,12 @@ const VerifyShipmentDetails = (props: any) => {
           input: {
             accountId: selectedBank?.account_id,
             // // Todo : Harcoded for now - Remove after confirmation with Vipin
-            amount: parseFloat(carrierDataRateDetail?.shipping_amount?.amount +
-              carrierDataRateDetail?.other_amount?.amount).toFixed(2).toString(),
+            amount: parseFloat(
+              carrierDataRateDetail?.shipping_amount?.amount +
+                carrierDataRateDetail?.other_amount?.amount
+            )
+              .toFixed(2)
+              .toString(),
             receipientEmail: 'vani@yopmail.com',
             receipientId: '1234567890',
             receipientName: 'Vipin',
@@ -140,13 +145,13 @@ const VerifyShipmentDetails = (props: any) => {
         },
       });
       if (data?.makeTransfer?.success) {
-
-        dispatch({type:SET_PPD_PAYMENT_ID,payload: data?.makeTransfer?.paymentId})
-        window.location.href='/app/payment-confirmation'
+        dispatch({
+          type: SET_PPD_PAYMENT_ID,
+          payload: data?.makeTransfer?.paymentId,
+        });
+        window.location.href = '/app/payment-confirmation';
         // GTI
-          // routerr.push('/app/payment-confirmation');
-        
-
+        // routerr.push('/app/payment-confirmation');
       } else {
         toast.error(data?.makeTransfer?.message);
       }
@@ -170,47 +175,14 @@ const VerifyShipmentDetails = (props: any) => {
   useEffect(() => {
     setIsloading(true);
 
-      setCarrierDataShipDetail(
-        PpdCarrierData?.[0]?.shipment?.shipments?.[0]
-      );
-      setCarrierDataRateDetail(PpdCarrierData?.[0]?.rates?.[0]);
-      setFinalDeliveryAddress(PpdDeliveryAddress);
-      setShipmentDetails(PpdShipmentData);
-    
+    setCarrierDataShipDetail(PpdCarrierData?.[0]?.shipment?.shipments?.[0]);
+    setCarrierDataRateDetail(PpdCarrierData?.[0]?.rates?.[0]);
+    setFinalDeliveryAddress(PpdDeliveryAddress);
+    setShipmentDetails(PpdShipmentData);
+
     setIsloading(false);
   }, []);
 
-  // const createShipMentLabel = async () => {
-  //   const data = {
-  //     rate_id: carrierDataRateDetail?.rate_id,
-  //     shipment_id: carrierDataSipDetail?.shipment_id,
-  //   };
-  //   const requestOptions: any = {
-  //     method: 'POST',
-  //     headers: {
-  //       'Content-Type': 'application/json',
-  //     },
-  //     body: JSON.stringify(data),
-  //   };
-  //   try {
-  //     const response = await fetch(
-  //       `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/labels`,
-  //       requestOptions
-  //     );
-  //     const result = await response.json();
-  //     if (result?.shipment) {
-  //       window?.localStorage?.setItem('ppdLabelData', JSON.stringify(result));
-  //       toast.success('Label Created Successfully!');
-  //       router.push('/app/payment-confirmation');
-  //     }
-  //     else{
-  //       toast.error(result?.Error?.errors[0]?.message || "Label not created yet.");
-  //       window?.localStorage?.removeItem('ppdLabelData');
-  //     }
-  //   } catch (error) {
-  //     console.log('error', error);
-  //   }
-  // };
   const handleBack = async () => {
     const requestOptions: any = {
       method: 'POST',
@@ -244,7 +216,7 @@ const VerifyShipmentDetails = (props: any) => {
       );
     }
   };
-  
+
   return (
     <Spinner show={isLoading}>
       <div className="container">
@@ -314,9 +286,7 @@ const VerifyShipmentDetails = (props: any) => {
                   type="text"
                   id="inputProductName"
                   className="form-control"
-                 
                   value={PpdShipmentData?.pickupAddress?.country}
-              
                   disabled
                 />
               </div>
@@ -326,7 +296,6 @@ const VerifyShipmentDetails = (props: any) => {
                   id="inputProductName"
                   className="form-control"
                   value={PpdShipmentData?.pickupAddress?.state}
-                 
                   disabled
                 />
               </div>
@@ -365,127 +334,131 @@ const VerifyShipmentDetails = (props: any) => {
               </div>
             </div>
 
-           
-
-              {/* First Dimension */}
-              <div className="mb-5">
-                <label htmlFor="textarea-input" className="form-big-label mb-3">
-                  Package Dimension/Weight
-                </label>
-                {shipmentDetails?.dimensions?.map((item: any, index: any) => {
-                  return (
-                    <>
-                      <div className="container p-0 m-0 mt-2">
-                        <div className="row p-0 m-0">
-                          <div className="col-12 col-sm-6 m-0 p-0">
-                            <label className="form-label-custom" htmlFor="name">
-                              <span className="form-label-custom">
-                                <span className="form-label-required">*</span>
-                                Dimension (L x W x H Per Box)
-                              </span>
-                            </label>
-                            <div className="d-flex align-items-center">
-                              <span className="form-label-custom me-2">Lenght</span>
-                              <input
-                                type="text"
-                                id="quantity"
-                                className="form-control custom-input w-50 me-2"
-                                name="length"
-                                value={item?.length}
+            {/* First Dimension */}
+            <div className="mb-5">
+              <label htmlFor="textarea-input" className="form-big-label mb-3">
+                Package Dimension/Weight
+              </label>
+              {shipmentDetails?.dimensions?.map((item: any, index: any) => {
+                return (
+                  <>
+                    <div className="container p-0 m-0 mt-2">
+                      <div className="row p-0 m-0">
+                        <div className="col-12 col-sm-6 m-0 p-0">
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom">
+                              <span className="form-label-required">*</span>
+                              Dimension (L x W x H Per Box)
+                            </span>
+                          </label>
+                          <div className="d-flex align-items-center">
+                            <span className="form-label-custom me-2">
+                              Lenght
+                            </span>
+                            <input
+                              type="text"
+                              id="quantity"
+                              className="form-control custom-input w-50 me-2"
+                              name="length"
+                              value={item?.length}
+                              disabled
+                            />
+                            <span className="form-label-custom me-2">
+                              Width
+                            </span>
+                            <input
+                              type="text"
+                              id="quantity"
+                              className="form-control custom-input w-50 me-2"
+                              name="width"
+                              value={item?.width}
+                              required
+                              disabled
+                            />
+                            <span className="form-label-custom me-2">
+                              Height
+                            </span>
+                            <input
+                              type="text"
+                              id="quantity"
+                              className="form-control custom-input w-50 me-2"
+                              name="height"
+                              value={item?.height}
+                              required
+                              disabled
+                            />
+                            <div className="custom-select-dropdown w-50">
+                              <select
+                                className="form-control"
+                                name="measurementUnit"
                                 disabled
-                              />
-                              <span className="form-label-custom me-2">Width</span>
-                              <input
-                                type="text"
-                                id="quantity"
-                                className="form-control custom-input w-50 me-2"
-                                name="width"
-                                value={item?.width}
-                                required
-                                disabled
-                              />
-                              <span className="form-label-custom me-2">Height</span>
-                              <input
-                                type="text"
-                                id="quantity"
-                                className="form-control custom-input w-50 me-2"
-                                name="height"
-                                value={item?.height}
-                                required
-                                disabled
-                              />
-                              <div className="custom-select-dropdown w-50">
-                                <select
-                                  className="form-control"
-                                  name="measurementUnit"
-                                  disabled
-                                  value={item?.measurementUnit}
-                                >
-                                  <option value="centimeter">CM</option>
-                                  <option value="inch">INCH</option>
-                                </select>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
-                            <label className="form-label-custom" htmlFor="name">
-                              <span className="form-label-custom ms-2">
-                                <span className="form-label-required">*</span>
-                                Weight(Per Box)
-                              </span>
-                            </label>
-                            <div className="d-flex align-items-center">
-                              <input
-                                type="text"
-                                id="quantity"
-                                className="form-control custom-input w-50 ms-2 me-2"
-                                name="weight"
-                                value={item?.weight}
-                                disabled
-                              />
-                              <div className="custom-select-dropdown w-50">
-                                <select
-                                  className="form-control"
-                                  name="unit"
-                                  required
-                                  disabled
-                                  value={item?.unit}
-                                >
-                                  <option value="ounce">OUNCE</option>
-                                  <option value="pound">POUND</option>
-                                  <option value="gram">GRAM</option>
-                                  <option value="kilogram">KG</option>
-                                </select>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
-                            <label className="form-label-custom" htmlFor="name">
-                              <span className="form-label-custom ms-2">
-                                <span className="form-label-required">*</span>#
-                                of Boxes
-                              </span>
-                            </label>
-                            <div className="d-flex align-items-center justify-content-between">
-                              <input
-                                type="text"
-                                id="quantity"
-                                disabled
-                                className="form-control custom-input w-50 ms-2"
-                                name="no_of_box"
-                                value={item?.boxCount}
-                              />
-                              <div></div>
+                                value={item?.measurementUnit}
+                              >
+                                <option value="centimeter">CM</option>
+                                <option value="inch">INCH</option>
+                              </select>
                             </div>
                           </div>
                         </div>
+                        <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom ms-2">
+                              <span className="form-label-required">*</span>
+                              Weight(Per Box)
+                            </span>
+                          </label>
+                          <div className="d-flex align-items-center">
+                            <input
+                              type="text"
+                              id="quantity"
+                              className="form-control custom-input w-50 ms-2 me-2"
+                              name="weight"
+                              value={item?.weight}
+                              disabled
+                            />
+                            <div className="custom-select-dropdown w-50">
+                              <select
+                                className="form-control"
+                                name="unit"
+                                required
+                                disabled
+                                value={item?.unit}
+                              >
+                                <option value="ounce">OUNCE</option>
+                                <option value="pound">POUND</option>
+                                <option value="gram">GRAM</option>
+                                <option value="kilogram">KG</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom ms-2">
+                              <span className="form-label-required">*</span># of
+                              Boxes
+                            </span>
+                          </label>
+                          <div className="d-flex align-items-center justify-content-between">
+                            <input
+                              type="text"
+                              id="quantity"
+                              disabled
+                              className="form-control custom-input w-50 ms-2"
+                              name="no_of_box"
+                              value={item?.boxCount}
+                            />
+                            <div></div>
+                          </div>
+                        </div>
                       </div>
-                    </>
-                  );
-                })}
-              </div>
+                    </div>
+                  </>
+                );
+              })}
+            </div>
 
-              {/* First Dimension ends*/}
+            {/* First Dimension ends*/}
 
             <div className="mt-2">
               <p className="fw-bold">Please fill the below required details:</p>
@@ -561,7 +534,8 @@ const VerifyShipmentDetails = (props: any) => {
                 <div className="d-flex justify-content-between">
                   <p className="confirmationText">Insurance Amount</p>
                   <p className="confirmationText">
-                    $ {carrierDataRateDetail?.insurance_amount?.amount || '0.00'}
+                    ${' '}
+                    {carrierDataRateDetail?.insurance_amount?.amount || '0.00'}
                   </p>
                 </div>
                 <div className="d-flex justify-content-between">
@@ -603,8 +577,6 @@ const VerifyShipmentDetails = (props: any) => {
             </div>
           </div>
 
-
-
           {open && <Filters onClose={() => setOpen(false)} />}
           {bankListOpen && (
             <BankListModal
@@ -625,7 +597,6 @@ const VerifyShipmentDetails = (props: any) => {
               selectedBank={selectedBank}
               setSelectedBank={setSelectedBank}
             />
-        
           )}
         </div>
       </div>

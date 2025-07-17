@@ -1,4 +1,4 @@
-'use client'
+'use client';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -11,13 +11,13 @@ import {
 } from 'apps/seller/assets';
 
 const HowToSell = () => {
-  const searchParams = useSearchParams()
-  const platform = searchParams.get('platform')
-  const [hide, setHide] = useState(false)
+  const searchParams = useSearchParams();
+  const platform = searchParams.get('platform');
+  const [hide, setHide] = useState(false);
 
   useEffect(() => {
-    setHide(platform === 'flutter')
-  }, [platform])
+    setHide(platform === 'flutter');
+  }, [platform]);
 
   return (
     <section>
@@ -573,13 +573,15 @@ const HowToSell = () => {
                   website designing services, optimized product posting, keyword
                   recommendation, and more.
                 </p>
-                {!hide && <div className="py-10">
-                  <a href="https://devbuyer.worldtradex.com/contact-us">
-                    <button className="btn btn-dark fs fw px-10">
-                      Contact Us
-                    </button>
-                  </a>
-                </div>}
+                {!hide && (
+                  <div className="py-10">
+                    <a href="https://devbuyer.worldtradex.com/contact-us">
+                      <button className="btn btn-dark fs fw px-10">
+                        Contact Us
+                      </button>
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -599,14 +601,16 @@ const HowToSell = () => {
               >
                 <span className="fs-5">Chat with consultant</span>
               </button> */}
-              {!hide && <button
-                className="btn btn-white btn-radius text-black px-7 py-2"
-                type="submit"
-              >
-                <a href="/register">
-                  <span className="fs-5 text-dark">Start Selling</span>
-                </a>{' '}
-              </button>}
+              {!hide && (
+                <button
+                  className="btn btn-white btn-radius text-black px-7 py-2"
+                  type="submit"
+                >
+                  <a href="/register">
+                    <span className="fs-5 text-dark">Start Selling</span>
+                  </a>{' '}
+                </button>
+              )}
             </div>
           </div>
         </div>

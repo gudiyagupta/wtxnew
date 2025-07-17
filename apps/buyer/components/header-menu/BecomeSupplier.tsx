@@ -1,6 +1,6 @@
 'use client';
 
-import { SELLER_URL } from "apps/buyer/constants/env";
+import { SELLER_URL } from 'apps/buyer/constants/env';
 
 interface BecomeSupplierProps {
   isOpen: boolean;

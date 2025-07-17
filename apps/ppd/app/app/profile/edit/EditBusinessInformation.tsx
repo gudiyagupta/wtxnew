@@ -72,7 +72,7 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
           },
         },
       });
-     
+
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
@@ -105,26 +105,26 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
   // handle fetch country
   useEffect(() => {
     const fetchData = async () => {
-      const countriesData = await fetchCountriesStates()
-      setCountryOptions([...countriesData])
-    }
+      const countriesData = await fetchCountriesStates();
+      setCountryOptions([...countriesData]);
+    };
 
-    fetchData()
-  }, [])
+    fetchData();
+  }, []);
 
   // fetch address dropdown values
   useEffect(() => {
     const fetchList = async () => {
       if (details?.country && countryOptions?.length > 0) {
-        await handleCountryChange(details?.country)
+        await handleCountryChange(details?.country);
         if (details?.provinceState) {
-          await handleStateChange(details?.provinceState, details?.country)
+          await handleStateChange(details?.provinceState, details?.country);
         }
       }
-    }
+    };
 
-    fetchList()
-  }, [details?.country, details?.provinceState, countryOptions])
+    fetchList();
+  }, [details?.country, details?.provinceState, countryOptions]);
 
   return (
     <div>

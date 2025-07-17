@@ -3,9 +3,9 @@ import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { ButtonSpinner } from 'apps/buyer/components';
-import {  Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 
-export const AiSearchBar = ({id}:any) => {
+export const AiSearchBar = ({ id }: any) => {
   const dispatch = useDispatch();
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState<boolean>(false);
@@ -28,32 +28,31 @@ export const AiSearchBar = ({id}:any) => {
   };
   return (
     <>
-    <div>
-      <form onSubmit={handleSearch}>
-        <input
-          type="text"
-          className="search-input w-100"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          onClick={() => searchQuery.trim()}
-          placeholder="Ask AI..."
-          aria-label="Search"
-        />
-        <button type="submit" className="search-btn" disabled={loading}>
-          {loading ? (
-            <>
-              <ButtonSpinner />
-            </>
-          ) : (
-            <>
-              <Search className="me-1" size={16} />
-              Search
-            </>
-          )}
-        </button>
-      </form>
-    </div>
-     
+      <div>
+        <form onSubmit={handleSearch}>
+          <input
+            type="text"
+            className="search-input w-100"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onClick={() => searchQuery.trim()}
+            placeholder="Ask AI..."
+            aria-label="Search"
+          />
+          <button type="submit" className="search-btn" disabled={loading}>
+            {loading ? (
+              <>
+                <ButtonSpinner />
+              </>
+            ) : (
+              <>
+                <Search className="me-1" size={16} />
+                Search
+              </>
+            )}
+          </button>
+        </form>
+      </div>
     </>
   );
 };

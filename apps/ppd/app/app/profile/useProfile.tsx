@@ -1,13 +1,13 @@
-'use client'
+'use client';
 import { useMutation } from '@apollo/client';
 import { STEP_WISE_ONBOARDING_ACTION } from 'apps/ppd/graphql/mutation/auth';
 
 const useProfile = () => {
-    // api - step vise onboarding
-      const [stepWiseOnboardingAction, { loading: stepWiseOnboardingLoading }] =
-        useMutation(STEP_WISE_ONBOARDING_ACTION);
+  // api - step vise onboarding
+  const [stepWiseOnboardingAction, { loading: stepWiseOnboardingLoading }] =
+    useMutation(STEP_WISE_ONBOARDING_ACTION);
 
-  return { stepWiseOnboardingAction, stepWiseOnboardingLoading }
-}
+  return { stepWiseOnboardingAction, stepWiseOnboardingLoading };
+};
 
-export default useProfile
+export default useProfile;

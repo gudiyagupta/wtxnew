@@ -134,17 +134,16 @@ const Filters = (props: any) => {
                             id="inlineRadio1"
                             checked={
                               SelectOngoingDetailFilter?.postedOn?.startDate ===
-                              isoDateToday?.startDate &&
+                                isoDateToday?.startDate &&
                               SelectOngoingDetailFilter?.postedOn?.endDate ===
-                              isoDateToday?.endDate
+                                isoDateToday?.endDate
                             }
                             onChange={() => {
                               setSelectOngoingDetailFIlter({
                                 ...SelectOngoingDetailFilter,
                                 postedOn: isoDateToday,
                               });
-                         
-                          
+
                               setOngoingDetailCustomSelected(false);
                               SetShowOngoingDetailShow(false);
                             }}
@@ -273,8 +272,9 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                               
-                                        const formattedDate = moment(e).startOf("day").toISOString();
+                                      const formattedDate = moment(e)
+                                        .startOf('day')
+                                        .toISOString();
                                       setSelectOngoingDetailFIlter({
                                         ...SelectOngoingDetailFilter,
                                         postedOn: {
@@ -320,8 +320,9 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                  
-                                           const formattedDate = moment(e).endOf("day").toISOString();
+                                      const formattedDate = moment(e)
+                                        .endOf('day')
+                                        .toISOString();
                                       setSelectOngoingDetailFIlter({
                                         ...SelectOngoingDetailFilter,
                                         postedOn: {

@@ -1,6 +1,6 @@
 export interface DetailsProps {
   details: any;
-  handleEditDetails: () => void
+  handleEditDetails: () => void;
 }
 
 export interface EditProfileProps {

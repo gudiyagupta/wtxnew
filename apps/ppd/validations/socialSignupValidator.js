@@ -1,5 +1,5 @@
 /* eslint-disable no-useless-escape */
-import * as yup from "yup";
+import * as yup from 'yup';
 
 import {
   EMAIL_VALID,
@@ -15,21 +15,35 @@ import {
   TC_REQUIRED,
   // PHONE_NOT_VERIFIED,
   NAME_REQUIRED,
-} from "../constants/error_constants";
+} from '../constants/error_constants';
 
 const SocialValidationSchema = yup.object({
   // business_name: yup.string().max(256, "Must be of maximum 256 letters").trim().required("Business Name is required"),
   country: yup.string().required(COUNTRY_REQUIRED),
-  email: yup.string().matches(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/, EMAIL_VALID).required(EMAIL_REQUIRED),
-  name: yup.string().max(256, "Must be of maximum 256 letters").trim().required(NAME_REQUIRED),
-  mobileNumber: yup.string().min(8, PHONE_VALID).max(13, PHONE_VALID).required(PHONE_REQUIRED),
+  email: yup
+    .string()
+    .matches(
+      /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
+      EMAIL_VALID
+    )
+    .required(EMAIL_REQUIRED),
+  name: yup
+    .string()
+    .max(256, 'Must be of maximum 256 letters')
+    .trim()
+    .required(NAME_REQUIRED),
+  mobileNumber: yup
+    .string()
+    .min(8, PHONE_VALID)
+    .max(13, PHONE_VALID)
+    .required(PHONE_REQUIRED),
   tc: yup.bool().oneOf([true], TC_REQUIRED),
   // isMobileVerified: yup.bool().oneOf([true], PHONE_NOT_VERIFIED),
-//   website_url: yup.string()
-//   .matches(
-//     /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
-//     'Enter correct url'
-// ),
+  //   website_url: yup.string()
+  //   .matches(
+  //     /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
+  //     'Enter correct url'
+  // ),
 });
 
 export default SocialValidationSchema;

@@ -16,10 +16,10 @@
 .modal-description {
   height: 146px;
 }
-.ship-dropdown{
-  width:250px!important;
-  height:40px!important;
-  border:1px solid black;
+.ship-dropdown {
+  width: 250px !important;
+  height: 40px !important;
+  border: 1px solid black;
 }
 .text-danger-modal {
   color: #ff3344;
@@ -34,25 +34,25 @@
   line-height: 14.52px;
   color: #000000;
 }
-.details_title{
+.details_title {
   font-size: 16px;
-    font-weight: 600;
-    line-height: 24px;
-    letter-spacing: 0em;
-  }
-  .view_quote_img img{
-    height: 100px;
-    width: 100px;
-    margin-left: 32px;
-  }
-  .postReceivedCon{
-    display: flex;
-    align-items: center;
-    justify-content: end;
-  }
-  .btn-send{
-    font-size: 11px !important;
-  }
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: 0em;
+}
+.view_quote_img img {
+  height: 100px;
+  width: 100px;
+  margin-left: 32px;
+}
+.postReceivedCon {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+}
+.btn-send {
+  font-size: 11px !important;
+}
 .driverContainer .detail-top-box {
   padding: 15px 20px;
 }
@@ -71,8 +71,6 @@
   display: inline-block;
   width: 100%;
 }
-
-
 
 .custom-select-dropdown select {
   appearance: none;
@@ -114,12 +112,12 @@
   cursor: 'pointer';
 }
 .address_master {
-  border-bottom: 1px solid #E0E0E0;
+  border-bottom: 1px solid #e0e0e0;
   padding: 12px 30px;
 }
-.rfd_message_input.form-control{
+.rfd_message_input.form-control {
   width: 97%;
-} 
+}
 .tb-title {
   font-weight: 700;
   font-size: 18px;
@@ -134,10 +132,10 @@
   letter-spacing: 0em;
   color: #1a96f0 !important;
 }
-.w-250{
+.w-250 {
   width: 250px;
 }
-.mobile-warning{
+.mobile-warning {
   position: fixed;
   top: 0;
   height: 100%;
@@ -151,60 +149,64 @@
   padding: 5px;
   z-index: 11111111;
 }
-.z-auto{
+.z-auto {
   z-index: auto !important;
 }
-.fly-up{
-  -webkit-animation: rotateY-anim 1s linear infinite,floatBubble 0.5s infinite  normal ease-out;
-  animation: rotateY-anim 1s linear infinite, floatBubble 0.5s infinite  normal ease-out;
+.fly-up {
+  -webkit-animation: rotateY-anim 1s linear infinite,
+    floatBubble 0.5s infinite normal ease-out;
+  animation: rotateY-anim 1s linear infinite,
+    floatBubble 0.5s infinite normal ease-out;
 }
 
-.fly-down{
-  -webkit-animation:  rotateY-anim 1s linear infinite, floatBubbleDown 0.5s infinite  normal ease-out;
-  animation: rotateY-anim 1s linear infinite, floatBubbleDown 0.5s infinite  normal ease-out;
+.fly-down {
+  -webkit-animation: rotateY-anim 1s linear infinite,
+    floatBubbleDown 0.5s infinite normal ease-out;
+  animation: rotateY-anim 1s linear infinite,
+    floatBubbleDown 0.5s infinite normal ease-out;
 }
 
 @keyframes rotateY-anim {
-	0% {
-		transform: rotateY(0deg);
-	}
+  0% {
+    transform: rotateY(0deg);
+  }
 
-	100% {
-		transform: rotateY(360deg);
-	}
+  100% {
+    transform: rotateY(360deg);
+  }
 }
 
 @-webkit-keyframes floatBubble {
   0% {
-      top: 500px;
+    top: 500px;
   }
   100% {
-      top: -400px;
+    top: -400px;
   }
 }
 @keyframes floatBubble {
   0% {
-      top: 500px;
+    top: 500px;
   }
   100% {
-      top: -400px;
+    top: -400px;
   }
 }
 
 @-webkit-keyframes floatBubbleDown {
   0% {
-      top:-500px;
+    top: -500px;
   }
   100% {
-      top: 150px;
+    top: 150px;
   }
 }
 @keyframes floatBubbleDown {
   0% {
-      top:-500px;
+    top: -500px;
   }
   100% {
-      top: 150px;
+    top: 150px;
   }
 }
 .status_open {

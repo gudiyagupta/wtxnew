@@ -45,8 +45,6 @@ const AdditionalBusinessInfo = (props: any) => {
         const newState = structuredClone(
           additionalDetails[idx].additional_certificate_document
         );
-        // console.log("str clone", newState);
-
         const temp: any = {};
         temp.id = result.key;
         temp.name = result.key;
@@ -672,7 +670,7 @@ const AdditionalBusinessInfo = (props: any) => {
           )
         )}
       </div>
-      
+
       {/* Awards & Recognition */}
       <div className="form-group d-flex flex-wrap gap-2 mb-3">
         <label className="form-label-custom w-100" htmlFor="name">

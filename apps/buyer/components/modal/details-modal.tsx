@@ -75,10 +75,16 @@ const DetailsModal = (props: any) => {
                           </h2>
                         </div>
                         <div className="col-8 d-flex flex-column col-lg-8">
-                          {
-                            item?.data.map((itemx: any, ind: any) => (
-                              <h2 className={`header-main-1 ${ind !== 0 && "mt-2"} ${item.type === "status" && "color-grey"}`} key={i}>{itemx}</h2>
-                            ))}
+                          {item?.data.map((itemx: any, ind: any) => (
+                            <h2
+                              className={`header-main-1 ${
+                                ind !== 0 && 'mt-2'
+                              } ${item.type === 'status' && 'color-grey'}`}
+                              key={i}
+                            >
+                              {itemx}
+                            </h2>
+                          ))}
                         </div>
                       </div>
                     </div>

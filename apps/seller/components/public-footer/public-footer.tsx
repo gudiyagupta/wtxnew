@@ -61,7 +61,7 @@ export function PublicFooter() {
             </div>
           </div>
         </footer>
-        
+
         <div className="py-4 text-center">
           <div className="row align-items-center grid-center">
             <div className="flex-column align-items-center text-secondary">

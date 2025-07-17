@@ -7,12 +7,12 @@ interface CounterProps {
   ProductID: string;
   price: any;
   setItemTotal: any;
-  disabled? : boolean;
-  disableIncrement? : boolean;
-  disableDecrement? : boolean;
+  disabled?: boolean;
+  disableIncrement?: boolean;
+  disableDecrement?: boolean;
   minQuantity?: any;
   unitType?: string;
-  readOnly?: boolean
+  readOnly?: boolean;
 }
 
 const Counter = ({
@@ -24,11 +24,10 @@ const Counter = ({
   disabled = false,
   disableIncrement = false,
   disableDecrement = false,
-  minQuantity=0,
-  unitType="Unit",
-  readOnly=true
-}:any) => {
- 
+  minQuantity = 0,
+  unitType = 'Unit',
+  readOnly = true,
+}: any) => {
   const handleIncrement = () => {
     const newCount = count + 1;
     setCount(newCount);
@@ -47,8 +46,8 @@ const Counter = ({
     // const value = Number(e.target.value);
     // setCount(value);
     const newValue = e.target.value;
-     setCount(newValue === '' ? '' : parseInt(newValue, 10)); // set '' to avoid 0 on empty
-      localStorage.setItem('itemUnit', newValue.toString());
+    setCount(newValue === '' ? '' : parseInt(newValue, 10)); // set '' to avoid 0 on empty
+    localStorage.setItem('itemUnit', newValue.toString());
   };
 
   // const handleBlur = () => {
@@ -58,17 +57,17 @@ const Counter = ({
   //   }
   // };
   const handleBlur = () => {
-  if (typeof count === 'string') {
-    const num = parseInt(count, 10);
-    if (isNaN(num) || num < minQuantity) {
-      toast.error(`Minimum order quantity is ${minQuantity} ${unitType}`);
-      setCount(minQuantity);
-    } else {
-      setCount(num);
+    if (typeof count === 'string') {
+      const num = parseInt(count, 10);
+      if (isNaN(num) || num < minQuantity) {
+        toast.error(`Minimum order quantity is ${minQuantity} ${unitType}`);
+        setCount(minQuantity);
+      } else {
+        setCount(num);
+      }
     }
-  }
-};
-  
+  };
+
   return (
     <>
       <div>
@@ -78,10 +77,10 @@ const Counter = ({
             type="button"
             value="-"
             onClick={handleDecrement}
-            disabled={disabled || minQuantity===count}
+            disabled={disabled || minQuantity === count}
           />
           <input
-            className="text-center mx-2 counter-value rounded-0 border"   
+            className="text-center mx-2 counter-value rounded-0 border"
             type="number"
             // value={count}
             value={count || ''} // avoid showing "0" as default if undesired

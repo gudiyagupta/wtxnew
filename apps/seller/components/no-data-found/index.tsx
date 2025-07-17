@@ -1,13 +1,14 @@
 interface Props {
-  text?: string
-  textClassName?: string
+  text?: string;
+  textClassName?: string;
 }
 
-const NoDataFound: React.FC<Props> = ({ text = 'Data', textClassName = '' }) => {
+const NoDataFound: React.FC<Props> = ({
+  text = 'Data',
+  textClassName = '',
+}) => {
   return (
-    <div
-      className={`d-flex flex-column align-items-center p-10 w-100 `}
-    >
+    <div className={`d-flex flex-column align-items-center p-10 w-100 `}>
       {/* <img
         src="https://lynethhealthcare.in/images/no-product.png"
         alt="no-data"

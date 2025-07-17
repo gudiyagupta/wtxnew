@@ -92,65 +92,67 @@ const Filters = (props: any) => {
                       </div>
                     </div>
                   </div>
-                  { props.cancelledStatus && <div className="col-md-6 col-lg-6">
-                    <h2 className="sort-title">Cancelled By</h2>
-                    <div className="d-flex flex-column">
-                      <div className="form-check form-check-inline mt-2">
-                      <input
-                          className="form-check-input"
-                          type="checkbox"
-                          // onChange={() =>
-                          //   setFieldValue('truck_freight', !values.truck_freight)
-                          // }
-                          value=""
-                          id="flexCheckChecked"
-                          checked={true}
-                        />
-                        <label
-                          className="form-check-label-1"
-                          htmlFor="inlineRadio1"
-                        >
-                          Buyer
-                        </label>
-                      </div>
-                      <div className="form-check form-check-inline mt-2">
-                      <input
-                          className="form-check-input"
-                          type="checkbox"
-                          // onChange={() =>
-                          //   setFieldValue('truck_freight', !values.truck_freight)
-                          // }
-                          value=""
-                          id="flexCheckChecked"
-                          checked={true}
-                        />
-                        <label
-                          className="form-check-label-1"
-                          htmlFor="inlineRadio1"
-                        >
-                          Seller
-                        </label>
-                      </div>
-                      <div className="form-check form-check-inline mt-2">
-                      <input
-                          className="form-check-input"
-                          type="checkbox"
-                          // onChange={() =>
-                          //   setFieldValue('truck_freight', !values.truck_freight)
-                          // }
-                          value=""
-                          id="flexCheckChecked"
-                          checked={true}
-                        />
-                        <label
-                          className="form-check-label-1"
-                          htmlFor="inlineRadio1"
-                        >
-                          Me
-                        </label>
+                  {props.cancelledStatus && (
+                    <div className="col-md-6 col-lg-6">
+                      <h2 className="sort-title">Cancelled By</h2>
+                      <div className="d-flex flex-column">
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="checkbox"
+                            // onChange={() =>
+                            //   setFieldValue('truck_freight', !values.truck_freight)
+                            // }
+                            value=""
+                            id="flexCheckChecked"
+                            checked={true}
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            Buyer
+                          </label>
+                        </div>
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="checkbox"
+                            // onChange={() =>
+                            //   setFieldValue('truck_freight', !values.truck_freight)
+                            // }
+                            value=""
+                            id="flexCheckChecked"
+                            checked={true}
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            Seller
+                          </label>
+                        </div>
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="checkbox"
+                            // onChange={() =>
+                            //   setFieldValue('truck_freight', !values.truck_freight)
+                            // }
+                            value=""
+                            id="flexCheckChecked"
+                            checked={true}
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            Me
+                          </label>
+                        </div>
                       </div>
                     </div>
-                  </div> }
+                  )}
                 </div>
               </div>
               <div

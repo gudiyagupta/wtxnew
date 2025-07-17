@@ -1,21 +1,21 @@
 .bank-card {
-    border: 1px solid #bdbdbd;
-    border-radius: 8px;
-    padding: 10px 0;
-    cursor: pointer;
+  border: 1px solid #bdbdbd;
+  border-radius: 8px;
+  padding: 10px 0;
+  cursor: pointer;
 }
-.h-25-custom{
-    height: 25vh !important;
+.h-25-custom {
+  height: 25vh !important;
 }
 .fixed-bank-height {
-    min-height: 40vh;
-    max-height: 58vh;
-    height: auto;
-    overflow: scroll;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+  min-height: 40vh;
+  max-height: 58vh;
+  height: auto;
+  overflow: scroll;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 /* select bank */
 .modal-fixed-container {
-    max-height: 75vh !important;
+  max-height: 75vh !important;
 }

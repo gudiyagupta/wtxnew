@@ -45,7 +45,6 @@ const Filters = (props: any) => {
         temp.url = ImageUrl;
         newState.push(temp);
         toast.success('Uploaded');
-        console.log('upload', newState);
         setFieldValue(type, newState);
         setIsLoading(false);
       } catch (error) {
@@ -105,7 +104,6 @@ const Filters = (props: any) => {
                 }}
                 enableReinitialize
                 onSubmit={(values) => {
-                  console.log('values', values);
                   toast.success('Vehicle Added successfully!');
                 }}
               >
@@ -247,7 +245,7 @@ const Filters = (props: any) => {
                               Date of Payment
                             </span>
                           </label>
-                          <label  className="w-100">
+                          <label className="w-100">
                             <DatePicker
                               showIcon
                               maxDate={moment().toDate()}

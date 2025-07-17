@@ -48,12 +48,13 @@ export const PRODUCT_REQUEST_ACTION = gql`
 // upload product CSV
 export const UPLOAD_CSV_ACTION = gql`
   mutation UploadCSV($doc: Upload!) {
-  uploadCSV(doc: $doc) {
-    message
-    success
-    data
-    invalidData
-    existingProducts
-    errors
+    uploadCSV(doc: $doc) {
+      message
+      success
+      data
+      invalidData
+      existingProducts
+      errors
+    }
   }
-}`;
+`;

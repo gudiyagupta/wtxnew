@@ -28,9 +28,8 @@ const DetailsModal: React.FC<CancelProps> = ({ detail, setOpen }) => {
                 src={CloseIcon}
                 alt="close"
                 className="cursor-pointer"
-                onClick={() => setOpen({show: false, reason: ''})}
+                onClick={() => setOpen({ show: false, reason: '' })}
               />
-            
             </div>
             <div
               className="modal-body col-12 col-md-12 col-xl-12 w-100"

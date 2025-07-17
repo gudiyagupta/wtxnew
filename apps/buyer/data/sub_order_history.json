@@ -1,40 +1,39 @@
 {
-    "tableColumn": [
-      {
-        "name": "PO ID",
-        "key": "po_id",
-        "status": true
-      },
-      {
-        "name": "Order Type",
-        "key": "type",
-        "status": true
-      },
-      {
-        "name": "Main Hub",
-        "key": "main_hub",
-        "status": true
-      },
-      {
-        "name": "Total Amount",
-        "key": "price",
-        "status": true
-      },
-      {
-        "name": "Created At",
-        "key": "createdAt",
-        "status": true
-      },
-      {
-        "name": "Status",
-        "key": "status",
-        "status": true
-      },
-      {
-        "name": "Action",
-        "key": "",
-        "status": true
-      }
-    ]
-  }
-  
+  "tableColumn": [
+    {
+      "name": "PO ID",
+      "key": "po_id",
+      "status": true
+    },
+    {
+      "name": "Order Type",
+      "key": "type",
+      "status": true
+    },
+    {
+      "name": "Main Hub",
+      "key": "main_hub",
+      "status": true
+    },
+    {
+      "name": "Total Amount",
+      "key": "price",
+      "status": true
+    },
+    {
+      "name": "Created At",
+      "key": "createdAt",
+      "status": true
+    },
+    {
+      "name": "Status",
+      "key": "status",
+      "status": true
+    },
+    {
+      "name": "Action",
+      "key": "",
+      "status": true
+    }
+  ]
+}

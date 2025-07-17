@@ -1,7 +1,12 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { GoogleMap, useLoadScript, Marker, Polyline } from '@react-google-maps/api';
+import {
+  GoogleMap,
+  useLoadScript,
+  Marker,
+  Polyline,
+} from '@react-google-maps/api';
 import { Line } from 'react-chartjs-2';
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
@@ -68,12 +73,10 @@ const TrackOrder = () => {
   Chart.register(CategoryScale);
   const token = window.localStorage.getItem('accessToken');
   useSocketHook();
-  console.log('socket', socket);
   useEffect(() => {
     if (socket) {
       if (trackDataId !== 'AllSummary') {
         socket.on('successfullySubscribe', (data) => {
-          console.log('Subscription successful:', data);
         });
         socket.on('liveTrackerData', (data) => {
           settrackData((prevData: any) => ({
@@ -89,16 +92,13 @@ const TrackOrder = () => {
             humidity: [...prevData?.humidity, data?.humidity], // Merge humidity data
           }));
 
-          console.log('Live Tracker Data:', data);
         });
 
         socket.emit('getTrackerData', { trackerId: trackDataId });
       } else {
         socket.on('successfullySubscribeToSummarize', (data) => {
-          console.log('successfullySubscribeToSummarize successful:', data);
         });
         socket.on('liveCommonTrackerData', (data) => {
-          console.log('liveCommonTrackerData', data);
           settrackData((prevData: any) => ({
             ...prevData, // Keep the existing fields
             updatedAt: data?.updatedAt, // Update only specific fields with new data
@@ -116,10 +116,8 @@ const TrackOrder = () => {
         socket.emit('getAllTrackerData', { orderId: id });
       }
       socket.on('successfullySubscribeToLocationUpdate', (data) => {
-        console.log('successfullySubscribeToLocationUpdate successful:', data);
       });
       socket.on('UpdatedLocations', (data) => {
-        console.log('UpdatedLocations', data);
         settrackData((prevData: any) => ({
           ...prevData, // Keep the existing fields
 
@@ -130,7 +128,6 @@ const TrackOrder = () => {
       socket.emit('getLocationUpdates', { orderId: id });
     }
   }, [socket, trackDataId]);
-  console.log('trackData', trackData);
   const getTrackerList = async () => {
     setloading(true);
     try {
@@ -171,7 +168,6 @@ const TrackOrder = () => {
 
       const result = await response.json();
       if (result) {
-        console.log('result from Order Id', result);
         setloading(false);
         settrackData(result?.data);
       }
@@ -196,7 +192,6 @@ const TrackOrder = () => {
 
       const result = await response.json();
       if (result) {
-        console.log('result from TrackerId', result);
         setloading(false);
         settrackData(result?.data);
       }
@@ -205,7 +200,6 @@ const TrackOrder = () => {
       console.error('Error:', error);
     }
   };
-  console.log('trackerID', trackerId);
   useEffect(() => {
     if (trackDataId === 'AllSummary') {
       getDataByOrderId();
@@ -215,7 +209,7 @@ const TrackOrder = () => {
   }, [trackDataId, token]);
   const TrackOrderDetail = trackData;
   const LiveTempData = trackData?.liveTemperature;
-  const LastTransmittedData:any =
+  const LastTransmittedData: any =
     TrackOrderDetail?.liveTemperature?.length > 0 &&
     moment(
       TrackOrderDetail?.liveTemperature?.sort((a: any, b: any) => {
@@ -224,10 +218,13 @@ const TrackOrder = () => {
         );
       })[0]?.timeStamp
     )?.format('MM/DD/YY HH mm');
-    const LastBatteryData = TrackOrderDetail?.battery?.length > 0
-    ? TrackOrderDetail?.battery
-        ?.sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0]
-    : null;
+  const LastBatteryData =
+    TrackOrderDetail?.battery?.length > 0
+      ? TrackOrderDetail?.battery?.sort(
+          (a: any, b: any) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )[0]
+      : null;
   const data = {
     labels:
       TrackOrderDetail?.liveTemperature?.length > 0
@@ -397,36 +394,40 @@ const TrackOrder = () => {
         []
       )
     : [];
-    const humidityRecords: HumidityRecord[] = TrackOrderDetail?.humidity || [];
-    const BatteryRecords: BatteryRecord[] = TrackOrderDetail?.battery || [];
+  const humidityRecords: HumidityRecord[] = TrackOrderDetail?.humidity || [];
+  const BatteryRecords: BatteryRecord[] = TrackOrderDetail?.battery || [];
 
-const combinedRecords = uniqueRecords.map((tempRecord) => {
-  const truncatedTempTime = truncateToMinute(tempRecord?.timeStamp);
-  
-  // Find the matching humidity record
-  const matchingHumidityRecord = humidityRecords?.find(
-    (humidityRecord) =>
-      truncateToMinute(humidityRecord?.createdAt) === truncatedTempTime
-  );
-  const matchingBattingRecord = BatteryRecords?.find(
-    (batteryRecord) =>
-      truncateToMinute(batteryRecord?.createdAt) === truncatedTempTime
-  );
+  const combinedRecords = uniqueRecords.map((tempRecord) => {
+    const truncatedTempTime = truncateToMinute(tempRecord?.timeStamp);
 
-  // If matching humidity is found, add it to the temperature record
-  return {
-    ...tempRecord,
-    humidity: matchingHumidityRecord ? matchingHumidityRecord.humidity : undefined,
-    battery: matchingBattingRecord ? matchingBattingRecord.battery : undefined,
-  };
-});
+    // Find the matching humidity record
+    const matchingHumidityRecord = humidityRecords?.find(
+      (humidityRecord) =>
+        truncateToMinute(humidityRecord?.createdAt) === truncatedTempTime
+    );
+    const matchingBattingRecord = BatteryRecords?.find(
+      (batteryRecord) =>
+        truncateToMinute(batteryRecord?.createdAt) === truncatedTempTime
+    );
+
+    // If matching humidity is found, add it to the temperature record
+    return {
+      ...tempRecord,
+      humidity: matchingHumidityRecord
+        ? matchingHumidityRecord.humidity
+        : undefined,
+      battery: matchingBattingRecord
+        ? matchingBattingRecord.battery
+        : undefined,
+    };
+  });
   const handleTrackerChange = (selectedOption: any) => {
     setTackerId(selectedOption);
     setTrackDataId(selectedOption?.value);
   };
   return (
     <Spinner show={loading || !isLoaded}>
-       <div className="container mt-4 mb-4 track-order-detail bg-white">
+      <div className="container mt-4 mb-4 track-order-detail bg-white">
         <div className="h-100 pb-10">
           <div className="d-flex justify-content-between detail-top-box2 ms-2 px-3">
             <div
@@ -467,54 +468,52 @@ const combinedRecords = uniqueRecords.map((tempRecord) => {
             <div className="row">
               <div className="col-5">
                 <div className="ps-3 mt-4 mb-4">
-                  {
-                    TrackOrderDetail?.integrityTracker  &&
-                
-                  <div className="row">
-                    <div className="col-6">
-                      <Select
-                        value={trackerId}
-                        onChange={handleTrackerChange}
-                        theme={selectColor}
-                        styles={{
-                          control: (base) => ({
-                            ...base,
-                            width: '185px',
-                          }),
-                        }}
-                        placeholder="Tracker(Summary)"
-                        options={[
-                          { label: 'All Summary', value: 'AllSummary' },
+                  {TrackOrderDetail?.integrityTracker && (
+                    <div className="row">
+                      <div className="col-6">
+                        <Select
+                          value={trackerId}
+                          onChange={handleTrackerChange}
+                          theme={selectColor}
+                          styles={{
+                            control: (base) => ({
+                              ...base,
+                              width: '185px',
+                            }),
+                          }}
+                          placeholder="Tracker(Summary)"
+                          options={[
+                            { label: 'All Summary', value: 'AllSummary' },
 
-                          ...(trackerList?.length > 0
-                            ? trackerList.map((item: any) => ({
-                                label: (
-                                  <div className="d-flex gap-3">
-                                    <div>{item.name}</div>{' '}
-                                    <div
-                                      className={item?.name && className}
-                                    ></div>{' '}
-                                  </div>
-                                ),
-                                value: item.trackerId,
-                              }))
-                            : []),
-                        ]}
-                      />
-                    </div>
-                    <div className="col-1">
-                      <div className={className}></div>
-                    </div>
-                    <div className="col-5">
-                      <div className="purchase-title">
-                        Last data transmitted on{' '}
-                        {LastTransmittedData && LastTransmittedData}
-                        {LastBatteryData?.battery &&
-                          ` with ${LastBatteryData?.battery} % Battery`}
+                            ...(trackerList?.length > 0
+                              ? trackerList.map((item: any) => ({
+                                  label: (
+                                    <div className="d-flex gap-3">
+                                      <div>{item.name}</div>{' '}
+                                      <div
+                                        className={item?.name && className}
+                                      ></div>{' '}
+                                    </div>
+                                  ),
+                                  value: item.trackerId,
+                                }))
+                              : []),
+                          ]}
+                        />
+                      </div>
+                      <div className="col-1">
+                        <div className={className}></div>
+                      </div>
+                      <div className="col-5">
+                        <div className="purchase-title">
+                          Last data transmitted on{' '}
+                          {LastTransmittedData && LastTransmittedData}
+                          {LastBatteryData?.battery &&
+                            ` with ${LastBatteryData?.battery} % Battery`}
+                        </div>
                       </div>
                     </div>
-                  </div>
-}
+                  )}
 
                   <h3 className="purchase-title f-16 mt-1">
                     Real Time Location
@@ -550,16 +549,18 @@ const combinedRecords = uniqueRecords.map((tempRecord) => {
                             }}
                           />
                         ))}
-                           {TrackOrderDetail?.liveLocation?.length > 1 && (
+                    {TrackOrderDetail?.liveLocation?.length > 1 && (
                       <Polyline
-                        path={TrackOrderDetail?.liveLocation?.map((loc: any) => ({
-                          lat: +loc.lat,
-                          lng: +loc.lan
-                        }))}
+                        path={TrackOrderDetail?.liveLocation?.map(
+                          (loc: any) => ({
+                            lat: +loc.lat,
+                            lng: +loc.lan,
+                          })
+                        )}
                         options={{
                           strokeColor: '#87CEEB', // Sky blue (asmani) color
                           strokeOpacity: 1.0, // Fully opaque
-                          strokeWeight: 6 // Thickness of the line
+                          strokeWeight: 6, // Thickness of the line
                         }}
                       />
                     )}
@@ -567,24 +568,23 @@ const combinedRecords = uniqueRecords.map((tempRecord) => {
                 </div>
               </div>
               <div className="col-7">
-                {
-                  TrackOrderDetail?.integrityTracker &&
-                    <div className="d-flex justify-content-between">
-                  <div className="ps-3 mt-4 mb-4">
-                    <h3 className="purchase-title f-16 ">
-                      {' '}
-                      Temperature Monitoring
-                    </h3>
+                {TrackOrderDetail?.integrityTracker && (
+                  <div className="d-flex justify-content-between">
+                    <div className="ps-3 mt-4 mb-4">
+                      <h3 className="purchase-title f-16 ">
+                        {' '}
+                        Temperature Monitoring
+                      </h3>
+                    </div>
+                    <div className="ps-3 mt-4 mb-4 d-flex gap-4">
+                      <div
+                        className="d-flex flex-column gap-4"
+                        style={{ marginTop: '-8px' }}
+                      ></div>
+                    </div>
                   </div>
-                  <div className="ps-3 mt-4 mb-4 d-flex gap-4">
-                    <div
-                      className="d-flex flex-column gap-4"
-                      style={{ marginTop: '-8px' }}
-                    ></div>
-                  </div>
-                </div>
-                }
-              
+                )}
+
                 {TrackOrderDetail?.integrityTracker ? (
                   <>
                     <div
@@ -613,7 +613,7 @@ const combinedRecords = uniqueRecords.map((tempRecord) => {
                   </>
                 ) : (
                   <>
-                   <TrackerNotAssinged/>
+                    <TrackerNotAssinged />
                   </>
                 )}
               </div>
@@ -659,7 +659,7 @@ const combinedRecords = uniqueRecords.map((tempRecord) => {
                               <tr key={idx} className="cursor-pointer">
                                 <td>
                                   {moment(product?.timeStamp)?.format(
-                                'MM/DD/YY HH mm ss'
+                                    'MM/DD/YY HH mm ss'
                                   )}
                                 </td>
                                 <td>{product?.temp}</td>

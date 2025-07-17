@@ -1,56 +1,56 @@
 .container-2 {
-    margin: 0 auto;
+  margin: 0 auto;
 }
 
 .title {
-    text-align: center;
+  text-align: center;
 }
 
 .shipment-details {
-    display: flex;
-    flex-direction: column;
+  display: flex;
+  flex-direction: column;
 }
 
 .shipment-card {
-    padding: 6px;
-    border-radius: 8px;
-    background: #fff;
-    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+  padding: 6px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
 }
-.shipment-card p{
-    margin: 0px !important;
+.shipment-card p {
+  margin: 0px !important;
 }
-.shipment-logo{
-    width: 250px;
-    max-height: 80px;
-    object-fit: contain;
+.shipment-logo {
+  width: 250px;
+  max-height: 80px;
+  object-fit: contain;
 }
-.detail{
-    text-decoration: underline;
+.detail {
+  text-decoration: underline;
 }
 
 .header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: bold;
-    margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: bold;
+  margin-bottom: 10px;
 }
 
 .footer-2 {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-left: 10px;
-    padding-right: 10px;
-    margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 10px;
+  padding-right: 10px;
+  margin-top: 4px;
 }
 .footer-2 span {
-    font-weight: 700;
+  font-weight: 700;
 }
 
 .total {
-    border-top: 1px solid black;
-    padding-top: 12px;
-    font-size: 18px;
+  border-top: 1px solid black;
+  padding-top: 12px;
+  font-size: 18px;
 }

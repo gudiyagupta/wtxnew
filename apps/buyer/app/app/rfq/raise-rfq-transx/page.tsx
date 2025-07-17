@@ -585,7 +585,13 @@ const RaiseRFQ = () => {
     values: any,
     setFieldValue: any
   ) => {
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
+    const allowedTypes = [
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'application/pdf',
+      'video/mp4',
+    ];
     const maxFileSize = 10 * 1024 * 1024; // 10MB
     const maxFiles = 6;
 
@@ -598,12 +604,16 @@ const RaiseRFQ = () => {
       }
 
       if (file.size > maxFileSize) {
-        toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
+        toast.error(
+          'One or more files exceed the 10 MB size limit. Please upload smaller files.'
+        );
         return;
       }
 
       if (!allowedTypes.includes(file.type)) {
-        toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
+        toast.error(
+          'Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.'
+        );
         return;
       }
 
@@ -639,7 +649,9 @@ const RaiseRFQ = () => {
         setFieldValue('attachments', newAttachments);
         toast.success('Uploaded');
       } catch (error) {
-        toast.error('File upload failed. Please check your file format and size, then try again.');
+        toast.error(
+          'File upload failed. Please check your file format and size, then try again.'
+        );
       } finally {
         setIsLoading(false);
         toast.dismiss(toastId);
@@ -647,13 +659,13 @@ const RaiseRFQ = () => {
     }
   };
 
-
   const poOptions = OrderListData?.map((order: any) => ({
     value: order.id,
-    label: `${order?.item?.name || order?.productName || 'Unnamed'} - ${order.id}`,
+    label: `${order?.item?.name || order?.productName || 'Unnamed'} - ${
+      order.id
+    }`,
     data: order,
   }));
-
 
   return (
     <Spinner show={detailsLoader}>
@@ -679,7 +691,7 @@ const RaiseRFQ = () => {
             handleSubmit(values);
             // routerr.push('/app/rfq');
           }}
-        // validationSchema={raiseRfqValidation}
+          // validationSchema={raiseRfqValidation}
         >
           {({
             values,
@@ -690,7 +702,7 @@ const RaiseRFQ = () => {
             handleSubmit,
             setFieldValue,
           }: /* and other goodies */
-            any) => (
+          any) => (
             <>
               <form onSubmit={handleSubmit} className="p-2">
                 <div className="container m-0 p-0">
@@ -768,22 +780,32 @@ const RaiseRFQ = () => {
                             classNamePrefix="react-select"
                             options={poOptions}
                             isSearchable
-                            value={poOptions?.find((option: any) => option.value === values.PoId) || null}
+                            value={
+                              poOptions?.find(
+                                (option: any) => option.value === values.PoId
+                              ) || null
+                            }
                             onChange={(selectedOption: any) => {
                               const selectedOrder = selectedOption?.data;
 
                               setInitialValues((prev: any) => ({
                                 ...prev,
                                 PoId: selectedOrder?.id,
-                                productName: selectedOrder?.item?.name || selectedOrder?.productName,
+                                productName:
+                                  selectedOrder?.item?.name ||
+                                  selectedOrder?.productName,
                                 addressLine1:
                                   selectedOrder?.orderStatus === 'DELIVERED'
-                                    ? selectedOrder?.deliveryAddress?.addressLine1
-                                    : selectedOrder?.pickupAddress?.addressLine1,
+                                    ? selectedOrder?.deliveryAddress
+                                        ?.addressLine1
+                                    : selectedOrder?.pickupAddress
+                                        ?.addressLine1,
                                 addressLine2:
                                   selectedOrder?.orderStatus === 'DELIVERED'
-                                    ? selectedOrder?.deliveryAddress?.addressLine2
-                                    : selectedOrder?.pickupAddress?.addressLine2,
+                                    ? selectedOrder?.deliveryAddress
+                                        ?.addressLine2
+                                    : selectedOrder?.pickupAddress
+                                        ?.addressLine2,
                                 country:
                                   selectedOrder?.orderStatus === 'DELIVERED'
                                     ? selectedOrder?.deliveryAddress?.country
@@ -801,12 +823,22 @@ const RaiseRFQ = () => {
                                     ? selectedOrder?.deliveryAddress?.zipCode
                                     : selectedOrder?.pickupAddress?.zipCode,
                                 deliveryAddress: {
-                                  addressLine1: selectedOrder?.deliveryAddress?.addressLine1 || '',
-                                  addressLine2: selectedOrder?.deliveryAddress?.addressLine2 || '',
-                                  country: selectedOrder?.deliveryAddress?.country || '',
-                                  state: selectedOrder?.deliveryAddress?.state || '',
-                                  zipCode: selectedOrder?.deliveryAddress?.zipCode || '',
-                                  city: selectedOrder?.deliveryAddress?.city || '',
+                                  addressLine1:
+                                    selectedOrder?.deliveryAddress
+                                      ?.addressLine1 || '',
+                                  addressLine2:
+                                    selectedOrder?.deliveryAddress
+                                      ?.addressLine2 || '',
+                                  country:
+                                    selectedOrder?.deliveryAddress?.country ||
+                                    '',
+                                  state:
+                                    selectedOrder?.deliveryAddress?.state || '',
+                                  zipCode:
+                                    selectedOrder?.deliveryAddress?.zipCode ||
+                                    '',
+                                  city:
+                                    selectedOrder?.deliveryAddress?.city || '',
                                 },
                               }));
 
@@ -969,7 +1001,8 @@ const RaiseRFQ = () => {
                       Attachments
                     </label>
                     <p className="text-danger font-size-14">
-                      Max file size: 10 MB. Types supported: .jpg, .jpeg, .png, .pdf, .mp4. Maximum of 6 files can be uploaded.
+                      Max file size: 10 MB. Types supported: .jpg, .jpeg, .png,
+                      .pdf, .mp4. Maximum of 6 files can be uploaded.
                     </p>
                     <label
                       htmlFor={'idx_reg'}
@@ -1499,7 +1532,7 @@ const RaiseRFQ = () => {
                               if (
                                 decimalIndex !== -1 &&
                                 inputValue.substring(decimalIndex + 1).length >
-                                2
+                                  2
                               ) {
                                 // If there are more than two digits, truncate the input
                                 inputValue = inputValue.substring(

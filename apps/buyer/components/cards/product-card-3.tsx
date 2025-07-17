@@ -18,7 +18,7 @@ const ProductCard3 = (props: any) => {
   if (props?.items?.thumbnailImageSrc) {
     ImgArray?.push(props?.items?.thumbnailImageSrc);
   }
-  
+
   const images =
     ImgArray?.length > 0 ? ImgArray : [props?.items?.thumbnailImageSrc];
   const onItemChange = (event: any) => {
@@ -38,13 +38,13 @@ const ProductCard3 = (props: any) => {
     );
   };
   // useEffect(() => {
-  
+
   //     setGalleryImages(images);
-    
+
   // }, [images]);
   return (
     <div className="col cursor-pointer" key={props?.unique}>
-      <div className="card" style={{height:"330px"}}>
+      <div className="card" style={{ height: '330px' }}>
         <Galleria
           value={images}
           className="card-product-img p-0"
@@ -58,19 +58,18 @@ const ProductCard3 = (props: any) => {
           activeIndex={currentIndex}
         />
 
-        <div className="card-body mt-2"
-            onClick={(e) => {
-              e.preventDefault();
-               trackMixpanelEvent(BUYER_PRODUCT_VIEWED,{
-                product_id: props?.items?.Id,
-                       })
-                // Mixpanel tracking
-               
-          
-                // Navigate to the product page
-                window.location.href = `/product/${props?.items?.Id}`;
-              
-            }}
+        <div
+          className="card-body mt-2"
+          onClick={(e) => {
+            e.preventDefault();
+            trackMixpanelEvent(BUYER_PRODUCT_VIEWED, {
+              product_id: props?.items?.Id,
+            });
+            // Mixpanel tracking
+
+            // Navigate to the product page
+            window.location.href = `/product/${props?.items?.Id}`;
+          }}
         >
           <p
             onClick={() => router.push(`/product/${props?.items?.Id}`)}
@@ -78,13 +77,15 @@ const ProductCard3 = (props: any) => {
           >
             {props?.items?.title ? props?.items?.title : ''}
           </p>
-          {props?.items?.discount!=="null" ? (
+          {props?.items?.discount !== 'null' ? (
             <p
               className="card-1-label"
               onClick={() => router.push(`/product/${props?.items?.Id}`)}
             >
               Price:{' '}
-              <span className="text-strike-through">$ {props?.items?.price}</span>
+              <span className="text-strike-through">
+                $ {props?.items?.price}
+              </span>
               <span className="ms-2 fw-bold">$ {props?.items?.discount}</span>
             </p>
           ) : (

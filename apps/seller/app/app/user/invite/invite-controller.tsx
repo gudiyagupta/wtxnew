@@ -19,40 +19,39 @@ interface searchUsersProps {
 interface SellerUsersBySellerIdProps {
   sellerUsersBySellerId: {
     items: {
-      id: string | null
-      sellerId: string | null
-      userId: string | null
-      role: string | null
-      createdAt: string | null
+      id: string | null;
+      sellerId: string | null;
+      userId: string | null;
+      role: string | null;
+      createdAt: string | null;
       user: {
-        email: string | null
-        id: string | null
-        name: string | null
-        photo: string | null
-        role: string | null
-        deleted: boolean | null
-      }
-    }[]
-    nextToken: string | null
-  }
+        email: string | null;
+        id: string | null;
+        name: string | null;
+        photo: string | null;
+        role: string | null;
+        deleted: boolean | null;
+      };
+    }[];
+    nextToken: string | null;
+  };
 }
 
-
 const InviteController = () => {
-  const router = useRouter()
-  const [seller, setSeller] = useState<any>()
-  const [spinner, showSpinner] = useState(false)
+  const router = useRouter();
+  const [seller, setSeller] = useState<any>();
+  const [spinner, showSpinner] = useState(false);
   const [formData, setFormData] = useState<any>({
     name: '',
     email: '',
     role: '',
-    password: 'X@5d#9qM'
+    password: 'X@5d#9qM',
   });
 
   useEffect(() => {
-    let sellerUser = JSON.parse(localStorage.getItem('seller') || '')
-    setSeller(sellerUser)
-  }, [])
+    let sellerUser = JSON.parse(localStorage.getItem('seller') || '');
+    setSeller(sellerUser);
+  }, []);
 
   const handleChange = (e: any) => {
     setFormData((prev: any) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -60,38 +59,43 @@ const InviteController = () => {
 
   const onSubmit = async (e: any) => {
     e.preventDefault();
-    showSpinner(true)
-    let flag = false
+    showSpinner(true);
+    let flag = false;
     try {
       let userDetails = await API.graphql<GraphQLQuery<any>>({
         query: searchUsers,
         variables: {
-          filter: { email: { eq: formData.email.trim().toLowerCase() } }
-        }
-      })
+          filter: { email: { eq: formData.email.trim().toLowerCase() } },
+        },
+      });
       if (userDetails?.data?.searchUsers?.items?.length > 0) {
-        flag = true
-        const sellerData: any = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
+        flag = true;
+        const sellerData: any = await API.graphql<
+          GraphQLQuery<SellerUsersBySellerIdProps>
+        >({
           query: customSellerUsersBySellerId,
           variables: {
             sellerId: seller?.sellerId,
             sort: { direction: 'desc', field: 'createdAt' },
-          }
-        })
-        const allSellerData = sellerData?.data?.sellerUsersBySellerId?.items
+          },
+        });
+        const allSellerData = sellerData?.data?.sellerUsersBySellerId?.items;
         if (allSellerData?.length > 0) {
-          const filter = allSellerData?.filter((item: any) => item?.user?.email === formData?.email);
+          const filter = allSellerData?.filter(
+            (item: any) => item?.user?.email === formData?.email
+          );
           if (filter?.length > 0) {
             toast.error('User already exist');
-            showSpinner(false)
+            showSpinner(false);
             return;
           }
         }
-      } if (!flag) {
+      }
+      if (!flag) {
         const signUpUser = await Auth.signUp({
           username: formData.email,
           password: formData.password,
-        })
+        });
         if (signUpUser?.userSub) {
           const userCreate = await API.graphql<GraphQLQuery<any>>({
             query: createUser,
@@ -100,9 +104,9 @@ const InviteController = () => {
                 id: signUpUser?.userSub,
                 name: formData?.name,
                 email: formData?.email.trim().toLowerCase(),
-              }
-            }
-          })
+              },
+            },
+          });
           if (userCreate?.data?.createUser?.id) {
             const sellerUserCreate = await API.graphql<GraphQLQuery<any>>({
               query: createSellerUser,
@@ -110,16 +114,16 @@ const InviteController = () => {
                 input: {
                   userId: userCreate?.data?.createUser?.id,
                   sellerId: seller?.sellerId,
-                  role: formData?.role
-                }
-              }
-            })
-            toast.success('User Invited successfully')
+                  role: formData?.role,
+                },
+              },
+            });
+            toast.success('User Invited successfully');
             setTimeout(() => {
-              showSpinner(false)
-              router.push('/app/user')
+              showSpinner(false);
+              router.push('/app/user');
               // window.location.href = '/app/user'
-            }, 2000)
+            }, 2000);
           }
         }
       } else {
@@ -129,21 +133,20 @@ const InviteController = () => {
             input: {
               userId: userDetails?.data?.searchUsers?.items[0]?.id,
               sellerId: seller?.sellerId,
-              role: formData?.role
-            }
-          }
-        })
-        toast.success('User Invited successfully')
+              role: formData?.role,
+            },
+          },
+        });
+        toast.success('User Invited successfully');
         setTimeout(() => {
-          router.push('/app/user')
+          router.push('/app/user');
           // window.location.href = '/app/user'
-        }, 2000)
+        }, 2000);
       }
-
     } catch (err: any) {
-      console.log(err)
-      toast.error(err.message)
-      showSpinner(false)
+      console.log(err);
+      toast.error(err.message);
+      showSpinner(false);
     }
   };
 
@@ -156,8 +159,8 @@ const InviteController = () => {
               <div>
                 <h2>Invite User</h2>
               </div>
-              <Link href='/app/user'>
-                <button className='btn btn-dark'>Back</button>
+              <Link href="/app/user">
+                <button className="btn btn-dark">Back</button>
               </Link>
             </div>
           </div>
@@ -262,7 +265,6 @@ const createSellerUser = /* GraphQL */ `
   }
 `;
 
-
 const customSellerUsersBySellerId = /* GraphQL */ `
   query SellerUsersBySellerId(
     $sellerId: ID!
@@ -285,21 +287,22 @@ const customSellerUsersBySellerId = /* GraphQL */ `
         role
         createdAt
         updatedAt
-         user {
-        email
-        id
-        name
-        photo
-        role
-        deleted
-      }
+        user {
+          email
+          id
+          name
+          photo
+          role
+          deleted
+        }
       }
       nextToken
     }
   }
 `;
 
-const customCreateUser = /* GraphQL */ `mutation CreateUser(
+const customCreateUser = /* GraphQL */ `
+  mutation CreateUser(
     $input: CreateUserInput!
     $condition: ModelUserConditionInput
   ) {
@@ -340,23 +343,24 @@ const customCreateUser = /* GraphQL */ `mutation CreateUser(
       __typename
     }
   }
-  `
+`;
 
-export const createUser = /* GraphQL */ `mutation CreateUser(
-  $input: CreateUserInput!
-  $condition: ModelUserConditionInput
-) {
-  createUser(input: $input, condition: $condition) {
-    id
-    name
-    photo
-    phone
-    email
-    role
-    deleted
-    createdAt
-    updatedAt
-    __typename
+export const createUser = /* GraphQL */ `
+  mutation CreateUser(
+    $input: CreateUserInput!
+    $condition: ModelUserConditionInput
+  ) {
+    createUser(input: $input, condition: $condition) {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      createdAt
+      updatedAt
+      __typename
+    }
   }
-}
-`
+`;

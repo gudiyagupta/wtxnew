@@ -130,9 +130,9 @@ export default function Id({ params }: Props) {
                   name: 'View Quote',
                   handler: () => {
                     window.location.href = `/app/rfq/view-details/transx/transquote/${RfqId}/${item?.id}`;
-                     trackMixpanelEvent(BUYER_RFQGOX_ONGOINGVIEWQUOTE,{
-                                          quoteid:item?.id
-                                        })
+                    trackMixpanelEvent(BUYER_RFQGOX_ONGOINGVIEWQUOTE, {
+                      quoteid: item?.id,
+                    });
                   },
                 },
               ],

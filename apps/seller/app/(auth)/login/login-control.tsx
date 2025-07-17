@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 
 export default function LoginControl() {
   const [spinner, showSpinner] = useState(true);
-  const router = useRouter()
+  const router = useRouter();
   useEffect(() => {
     const intialLoad = () => {
       Auth.currentAuthenticatedUser()
@@ -18,9 +18,9 @@ export default function LoginControl() {
         .catch((error: any) => {
           showSpinner(false);
         });
-    }
+    };
 
-    intialLoad()
+    intialLoad();
   }, []);
 
   const components: any = {
@@ -32,10 +32,16 @@ export default function LoginControl() {
       );
     },
     Footer() {
-      <div className='text-muted text-center fs-6'>
-        Don't have an account yet? <span onClick={() =>  router.push('/register')} className='text-blue cursor-pointer fs-6' >Create Account</span>
-      </div>
-    }
+      <div className="text-muted text-center fs-6">
+        Don't have an account yet?{' '}
+        <span
+          onClick={() => router.push('/register')}
+          className="text-blue cursor-pointer fs-6"
+        >
+          Create Account
+        </span>
+      </div>;
+    },
   };
 
   return (
@@ -43,13 +49,15 @@ export default function LoginControl() {
       <section className="row justify-content-center">
         <div className="col-12 col-md-6 col-xl-4 my-5">
           <Spinner show={spinner}>
-            <Authenticator initialState='signIn' className='login' components={components}>
-              {
-              ({ user }) => {
+            <Authenticator
+              initialState="signIn"
+              className="login"
+              components={components}
+            >
+              {({ user }) => {
                 if (user) window.location.href = '/sso';
-                return <></>
-              }
-            }
+                return <></>;
+              }}
             </Authenticator>
           </Spinner>
         </div>

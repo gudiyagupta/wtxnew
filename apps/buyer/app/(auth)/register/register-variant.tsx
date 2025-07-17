@@ -9,17 +9,23 @@ import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 // custom
 import validationSchema from '../../../validations/registerValidation';
-import socialValidationSchema from '../../../validations/socialSignupValidation'
+import socialValidationSchema from '../../../validations/socialSignupValidation';
 import OtpPage from '../../../components/modal/otp';
 import countriesList from '../../../data/countries.json';
-import { auth, provider, appleProvider} from '../../../firebase';
+import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import useSocialAuth from 'apps/buyer/hooks/useSocialAuth';
 import { clearUserData } from 'apps/buyer/utils/functions';
 // api
-import { SIGNUP_USER, SOCIAL_SIGNUP_USER } from '../../../graphql/mutation/auth';
+import {
+  SIGNUP_USER,
+  SOCIAL_SIGNUP_USER,
+} from '../../../graphql/mutation/auth';
 // mixpanel events
-import { MixPanelRegister, trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import {
+  MixPanelRegister,
+  trackMixpanelEvent,
+} from 'apps/buyer/utils/mixPanel';
 import { BUYER_REGISTER } from 'apps/buyer/constants/mix_panel_constant';
 // css
 import 'react-slider-verify/dist/index.css';
@@ -28,8 +34,8 @@ export default function RegisterControl() {
   const router = useRouter();
   const socialData: any = useSocialAuth();
 
-  const [accessToken, setAccessToken] = useState("")
-  const [loading, setLoading] = useState(false)
+  const [accessToken, setAccessToken] = useState('');
+  const [loading, setLoading] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
   const [show, setShow] = useState({
     old: false,
@@ -47,10 +53,10 @@ export default function RegisterControl() {
   });
   const [isSocial, setIsSocial] = useState(false);
   const [fcmCalled, setFCMCalled] = useState(false);
-  
-  const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */ 
-  
-  // api - social signup 
+
+  const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */
+
+  // api - social signup
   const [socialSignupUser] = useMutation(SOCIAL_SIGNUP_USER, {
     errorPolicy: 'all',
   });
@@ -58,11 +64,10 @@ export default function RegisterControl() {
   const backToSignup = () => {
     setShowVerification(false);
   };
-  
+
   const successHandler = () => {
     router.push('/login');
   };
-
 
   // function to handle social signup
   const handleSocialSignup = async (values: any) => {
@@ -90,8 +95,8 @@ export default function RegisterControl() {
         expires: 1,
         secure: true,
       });
-    
-               Cookies.set('onboardedStatus',   data?.socialSignUp?.onboardedStatus);
+
+      Cookies.set('onboardedStatus', data?.socialSignUp?.onboardedStatus);
       localStorage.setItem('idToken', data?.socialSignUp?.idToken);
       localStorage.setItem('refreshToken', data?.socialSignUp?.refreshToken);
       setFCMCalled(true);
@@ -104,48 +109,46 @@ export default function RegisterControl() {
     }
   };
 
-  const handleUserSignup = async (values:any) => {
-    const { name, email, password, country, mobileNumber } =
-    values;
-  const body = {
-    fullName: name,
-    email,
-    password,
-    phone: mobileNumber,
-    country,
+  const handleUserSignup = async (values: any) => {
+    const { name, email, password, country, mobileNumber } = values;
+    const body = {
+      fullName: name,
+      email,
+      password,
+      phone: mobileNumber,
+      country,
+    };
+    const { data } = await signupUser({
+      variables: {
+        input: body,
+      },
+    });
+    MixPanelRegister({
+      fullName: name,
+      phone: mobileNumber,
+      email: email,
+      country: country,
+      status: data?.buyerSignup?.success,
+    });
+    trackMixpanelEvent(BUYER_REGISTER);
+    if (!data?.buyerSignup?.success) {
+      toast.error(data?.buyerSignup?.message);
+      setLoading(false);
+    } else {
+      toast.success('Otp sent successfully!');
+      setShowVerification(true);
+      setInitialValues(values);
+      setLoading(false);
+    }
   };
-  const { data } = await signupUser({
-    variables: {
-      input: body,
-    },
-  });
-  MixPanelRegister({
-    "fullName": name,
-    "phone": mobileNumber,
-    "email":email,
-    "country":country,
-    "status":data?.buyerSignup?.success
-  })
-  trackMixpanelEvent(BUYER_REGISTER)
-  if (!data?.buyerSignup?.success){
-    toast.error(data?.buyerSignup?.message);
-    setLoading(false);
-  }
-  else {
-    toast.success("Otp sent successfully!");
-    setShowVerification(true);
-    setInitialValues(values);
-    setLoading(false);
-  }
-  }
 
   const submitForm = async (values: any) => {
     try {
       setLoading(true);
-      if(isSocial){
-        handleSocialSignup(values)
-      }else{
-        handleUserSignup(values)
+      if (isSocial) {
+        handleSocialSignup(values);
+      } else {
+        handleUserSignup(values);
       }
     } catch (err: any) {
       console.log('data api error', err);
@@ -161,19 +164,17 @@ export default function RegisterControl() {
         email: socialData?.email,
         mobileNumber: socialData?.phoneNumber,
         name: socialData?.displayName,
-        socialToken:socialData?.accessToken
+        socialToken: socialData?.accessToken,
       }));
     }
   }, [socialData]);
 
-  useEffect(()=>{
-    clearUserData()
-  },[])
-  
+  useEffect(() => {
+    clearUserData();
+  }, []);
+
   return (
-    <div
-      className="col-12 col-md-12 col-xl-12 sign_up_container p-4 position-relative  mt-15"
-    >
+    <div className="col-12 col-md-12 col-xl-12 sign_up_container p-4 position-relative  mt-15">
       <div
         className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}
@@ -186,7 +187,9 @@ export default function RegisterControl() {
             <Formik
               initialValues={initialValues}
               enableReinitialize
-              validationSchema={isSocial ? socialValidationSchema : validationSchema}
+              validationSchema={
+                isSocial ? socialValidationSchema : validationSchema
+              }
               onSubmit={(values) => {
                 submitForm(values);
               }}
@@ -361,33 +364,37 @@ export default function RegisterControl() {
                   </div>
 
                   {/* phone number */}
-                  {!isSocial && <div className="mb-4 col-lg-12 d-flex custom-pinput">
-                    <div className="w-100">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Phone Number</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <PhoneInput
-                        name="mobileNumber"
-                        // placeholder="Enter phone number"
-                        placeholder="Eg. 9999065439"
-                        defaultCountry="US"
-                        value={values.mobileNumber}
-                        onChange={(e) => setFieldValue('mobileNumber', e)}
-                      />
-                      {errors.mobileNumber &&
-                        touched.mobileNumber &&
-                        errors.mobileNumber && (
-                          <p className="text-danger">
-                            {errors?.mobileNumber as string}
-                          </p>
-                        )}
-                      {/* {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
+                  {!isSocial && (
+                    <div className="mb-4 col-lg-12 d-flex custom-pinput">
+                      <div className="w-100">
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">
+                            Phone Number
+                          </span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <PhoneInput
+                          name="mobileNumber"
+                          // placeholder="Enter phone number"
+                          placeholder="Eg. 9999065439"
+                          defaultCountry="US"
+                          value={values.mobileNumber}
+                          onChange={(e) => setFieldValue('mobileNumber', e)}
+                        />
+                        {errors.mobileNumber &&
+                          touched.mobileNumber &&
+                          errors.mobileNumber && (
+                            <p className="text-danger">
+                              {errors?.mobileNumber as string}
+                            </p>
+                          )}
+                        {/* {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
                       <p className="text-danger">Mobile Number not verified!</p>
                     )} */}
+                      </div>
                     </div>
-                  </div>}
-                  
+                  )}
+
                   {/* t&c */}
                   <div className="form-check custom-check">
                     <input
@@ -406,11 +413,19 @@ export default function RegisterControl() {
                       <p className="checkbox-label1">
                         {' '}
                         I agree to{' '}
-                        <a href="/terms" target="_blank" className="checkbox-label">
+                        <a
+                          href="/terms"
+                          target="_blank"
+                          className="checkbox-label"
+                        >
                           Terms & Services{' '}
                         </a>
                         and{' '}
-                        <a href="/privacy-policy" target="_blank" className="checkbox-label">
+                        <a
+                          href="/privacy-policy"
+                          target="_blank"
+                          className="checkbox-label"
+                        >
                           Privacy Policy{' '}
                         </a>{' '}
                       </p>
@@ -451,7 +466,6 @@ export default function RegisterControl() {
                       </div>
                       <div className="d-lg-flex gap-2">
                         <button
-                          // disabled={loading}
                           className="btn-custom1 mb-lg-10 mt-4"
                           onClick={(e) => {
                             try {
@@ -460,8 +474,6 @@ export default function RegisterControl() {
                                 .then((data: any) => {
                                   setIsSocial(true);
                                   setAccessToken(data.user.accessToken);
-                                  // console.log("data from firebase", data);
-                                  // verifySignInWithSocials(data);
                                 })
                                 .catch((err) => console.log('err', err));
                             } catch (err) {

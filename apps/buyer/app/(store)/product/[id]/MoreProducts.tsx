@@ -13,7 +13,6 @@ import {
 } from '../../../../graphql/queries/index';
 
 export default function MoreProducts(props: any) {
-
   const [loading, setLoading] = useState<boolean>(false);
   // const [lastKey, setLastKey] = useState<string | null>(null);
   const [ProductListData, setProductListData] = useState<any>([]);
@@ -21,7 +20,7 @@ export default function MoreProducts(props: any) {
 
   const { data } = useQuery(GET_PRODUCT, {
     variables: { getProductId: props?.sellerId },
-    skip: !props?.sellerId || props?.tab !== 'seller-tab'
+    skip: !props?.sellerId || props?.tab !== 'seller-tab',
   });
 
   const product = data?.getProduct?.data?.moreProducts;
@@ -73,13 +72,11 @@ export default function MoreProducts(props: any) {
   //   }
   // };
 
-
   // const handleScroll = useCallback(() => {
   //   const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
 
   //   // Check if the user has scrolled to the bottom (or near the bottom)
   //   if (scrollTop + clientHeight >= scrollHeight - 10 && lastKey && !loading) {
-  //     console.log('Reached bottom, loading more items...');
   //     getProductList(true); // Load more products if lastKey exists
   //   }
   // }, [loading, lastKey]);
@@ -104,7 +101,8 @@ export default function MoreProducts(props: any) {
               { term: { active: true } },
               {
                 term: {
-                  'productCategoryId.keyword': props?.ProductDetail?.productCategoryId,
+                  'productCategoryId.keyword':
+                    props?.ProductDetail?.productCategoryId,
                 },
               },
             ],
@@ -118,7 +116,6 @@ export default function MoreProducts(props: any) {
           },
         ],
       };
-
 
       const res = await elasticSearchRequest(body);
 

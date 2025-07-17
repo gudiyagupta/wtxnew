@@ -53,13 +53,13 @@ const Files = (props: any) => {
           {register_Image?.length ? (
             register_Image?.map((item: any, index: number) => (
               <div className="d-block" key={index}>
-                  <a href={addStaticUrl(item?.url)} target="_blank">
-                <img
-                  className="p-image1"
-                  src={addStaticUrl(item?.url)}
-                  alt="product"
-                />
-                <p className="text-center">{item?.desc}</p>
+                <a href={addStaticUrl(item?.url)} target="_blank">
+                  <img
+                    className="p-image1"
+                    src={addStaticUrl(item?.url)}
+                    alt="product"
+                  />
+                  <p className="text-center">{item?.desc}</p>
                 </a>
               </div>
             ))
@@ -123,14 +123,14 @@ const Files = (props: any) => {
               ) : (
                 <>
                   <a href={addStaticUrl(item?.url)} target="_blank">
-                  <img
-                    className="p-image1"
-                    src={addStaticUrl(item?.url)}
-                    alt="product"
-                  />
-                  <p className="text-center" style={{ marginTop: 6 }}>
-                    {item?.desc}
-                  </p>
+                    <img
+                      className="p-image1"
+                      src={addStaticUrl(item?.url)}
+                      alt="product"
+                    />
+                    <p className="text-center" style={{ marginTop: 6 }}>
+                      {item?.desc}
+                    </p>
                   </a>
                 </>
               )}

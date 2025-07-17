@@ -8,9 +8,7 @@ export const metadata: Metadata = {
 };
 
 const LogoutPage = () => {
-  return (
-    <LogoutControl />
-  );
-}
+  return <LogoutControl />;
+};
 
 export default LogoutPage;

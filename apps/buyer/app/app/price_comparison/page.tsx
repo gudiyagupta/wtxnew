@@ -1,19 +1,18 @@
-
-import { Metadata } from 'next'
-import PriceComparison from './index'
-import { PAGE_TITLE } from '@wtx/helper'
+import { Metadata } from 'next';
+import PriceComparison from './index';
+import { PAGE_TITLE } from '@wtx/helper';
 
 export const metadata: Metadata = {
   title: `Price Comparison - ${PAGE_TITLE}`,
-  description: ''
-}
+  description: '',
+};
 
 const Dashboard: React.FC = () => {
   return (
     <>
       <PriceComparison />
     </>
-  )
-}
+  );
+};
 
-export default Dashboard
+export default Dashboard;

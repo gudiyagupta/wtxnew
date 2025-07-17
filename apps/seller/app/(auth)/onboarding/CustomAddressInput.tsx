@@ -1,24 +1,24 @@
-'use client'
+'use client';
 // third party
-import { useEffect, useRef } from 'react'
-import { Field, useFormikContext } from 'formik'
+import { useEffect, useRef } from 'react';
+import { Field, useFormikContext } from 'formik';
 // custom
-import { CountryOption } from 'apps/seller/utils'
-import { CustomInput } from 'apps/seller/components'
+import { CountryOption } from 'apps/seller/utils';
+import { CustomInput } from 'apps/seller/components';
 
 interface CustomAddressInputProps {
-  label: string
-  name: string
-  id?: string
-  placeHolder?: string
-  className?: string
-  type?: string
-  showLabel?: boolean
-  showInputBelow?: boolean
-  innerRef?: React.RefObject<HTMLInputElement>
-  countryOptions: CountryOption[]
-  handleCountryChange: (country: string) => Promise<void>
-  handleStateChange: (state: string, country: string) => Promise<void>
+  label: string;
+  name: string;
+  id?: string;
+  placeHolder?: string;
+  className?: string;
+  type?: string;
+  showLabel?: boolean;
+  showInputBelow?: boolean;
+  innerRef?: React.RefObject<HTMLInputElement>;
+  countryOptions: CountryOption[];
+  handleCountryChange: (country: string) => Promise<void>;
+  handleStateChange: (state: string, country: string) => Promise<void>;
 }
 
 const CustomAddressInput: React.FC<CustomAddressInputProps> = ({
@@ -33,31 +33,33 @@ const CustomAddressInput: React.FC<CustomAddressInputProps> = ({
   innerRef,
   countryOptions,
   handleCountryChange,
-  handleStateChange
+  handleStateChange,
 }) => {
-  const { setFieldValue } = useFormikContext<any>()
+  const { setFieldValue } = useFormikContext<any>();
 
-  const parsedCountryRef = useRef<string | null>(null)
-  const parsedStateRef = useRef<string | null>(null)
+  const parsedCountryRef = useRef<string | null>(null);
+  const parsedStateRef = useRef<string | null>(null);
 
   useEffect(() => {
     const initAutocomplete = async () => {
-      if (!innerRef || !innerRef.current) return
+      if (!innerRef || !innerRef.current) return;
 
-      const autocomplete = new google.maps.places.Autocomplete(innerRef.current)
+      const autocomplete = new google.maps.places.Autocomplete(
+        innerRef.current
+      );
 
       autocomplete.addListener('place_changed', async () => {
-        const place = autocomplete.getPlace()
-        const address = place?.address_components || []
+        const place = autocomplete.getPlace();
+        const address = place?.address_components || [];
 
-        let addressLineParts: string[] = []
-        let country = ''
-        let state = ''
-        let city = ''
-        let postalCode = ''
+        let addressLineParts: string[] = [];
+        let country = '';
+        let state = '';
+        let city = '';
+        let postalCode = '';
 
         for (const item of address) {
-          const type = item.types[0]
+          const type = item.types[0];
           switch (type) {
             case 'floor':
             case 'neighborhood':
@@ -74,58 +76,58 @@ const CustomAddressInput: React.FC<CustomAddressInputProps> = ({
             case 'sublocality_level_3':
             case 'sublocality_level_4':
             case 'sublocality_level_5':
-              addressLineParts.push(item.long_name)
-              break
+              addressLineParts.push(item.long_name);
+              break;
             case 'administrative_area_level_1':
-              state = item.long_name
-              break
+              state = item.long_name;
+              break;
             case 'country':
-              country = item.long_name
-              break
+              country = item.long_name;
+              break;
             case 'locality':
-              city = item.long_name
-              break
+              city = item.long_name;
+              break;
             case 'postal_code':
-              postalCode = item.long_name
-              break
+              postalCode = item.long_name;
+              break;
           }
         }
 
-        const line = addressLineParts.join(' ')
+        const line = addressLineParts.join(' ');
 
-        setFieldValue('addressLine', line)
-        setFieldValue('country', country)
-        setFieldValue('provinceState', state)
-        setFieldValue('city', city)
-        setFieldValue('zipPostalCode', postalCode)
+        setFieldValue('addressLine', line);
+        setFieldValue('country', country);
+        setFieldValue('provinceState', state);
+        setFieldValue('city', city);
+        setFieldValue('zipPostalCode', postalCode);
 
-        parsedCountryRef.current = country
-        parsedStateRef.current = state
-      })
-    }
+        parsedCountryRef.current = country;
+        parsedStateRef.current = state;
+      });
+    };
 
     setTimeout(() => {
-      initAutocomplete()
-    }, 1000)
-  }, [])
+      initAutocomplete();
+    }, 1000);
+  }, []);
 
   useEffect(() => {
-    const country = parsedCountryRef?.current
-    const state = parsedStateRef?.current
+    const country = parsedCountryRef?.current;
+    const state = parsedStateRef?.current;
 
     if (!country || countryOptions?.length === 0) {
-      return
+      return;
     }
 
     const fetchDropdowns = async () => {
-      await handleCountryChange(country)
-      if (state) await handleStateChange(state, country)
-      parsedCountryRef.current = null
-      parsedStateRef.current = null
-    }
+      await handleCountryChange(country);
+      if (state) await handleStateChange(state, country);
+      parsedCountryRef.current = null;
+      parsedStateRef.current = null;
+    };
 
-    fetchDropdowns()
-  }, [countryOptions, parsedCountryRef?.current, parsedStateRef?.current])
+    fetchDropdowns();
+  }, [countryOptions, parsedCountryRef?.current, parsedStateRef?.current]);
 
   return (
     <Field
@@ -140,7 +142,7 @@ const CustomAddressInput: React.FC<CustomAddressInputProps> = ({
       showInputBelow={showInputBelow}
       innerRef={innerRef}
     />
-  )
-}
+  );
+};
 
-export default CustomAddressInput
+export default CustomAddressInput;

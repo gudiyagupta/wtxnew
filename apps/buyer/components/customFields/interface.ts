@@ -24,6 +24,6 @@ export interface CustomDropdownProps {
   showLabel?: boolean;
   showError?: boolean;
   isRequired?: boolean;
-  showSelect? : boolean;
+  showSelect?: boolean;
   handleChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
 }

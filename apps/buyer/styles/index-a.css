@@ -46,7 +46,7 @@
 }
 
 .card-2-image {
-  height: 70px!important;
+  height: 70px !important;
   object-fit: cover;
   border-radius: 10px;
   width: 100%;
@@ -783,7 +783,8 @@
   margin-bottom: 0px;
 }
 
-.color-blue, .color-blue:hover {
+.color-blue,
+.color-blue:hover {
   color: #1a96f0;
 }
 
@@ -823,9 +824,9 @@
   color: white;
 }
 .gox-padding {
-  height:42px!important;
-  font-size: 10px!important;
-  padding: 2px 7px!important;
+  height: 42px !important;
+  font-size: 10px !important;
+  padding: 2px 7px !important;
 }
 .btn-internal-1 {
   height: 32px;
@@ -1358,7 +1359,7 @@ input:disabled {
   width: 24px;
   height: 24px;
   bottom: -6px;
-  filter: brightness(0.2) saturate(100%); 
+  filter: brightness(0.2) saturate(100%);
 }
 
 .micIcon {
@@ -1492,7 +1493,7 @@ input:disabled {
 .tooltipContainer:hover .tooltip {
   visibility: visible;
   opacity: 1;
-} 
+}
 
 /* custom scrollbar */
 .custom_scrollbar {
@@ -1508,7 +1509,7 @@ input:disabled {
   border-radius: 10px;
 }
 
-.maxH200{
+.maxH200 {
   max-height: 200px;
 }
 
@@ -1613,9 +1614,14 @@ input:disabled {
   overflow: hidden;
 }
 .shine::before {
-	background: linear-gradient(90deg, rgba(255,255,255,0.2) 0%, rgba(253,226,29,1) 50%, rgba(255,255,255,0.2) 100%);
-	background-color: yellow;
-  content: "";
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(253, 226, 29, 1) 50%,
+    rgba(255, 255, 255, 0.2) 100%
+  );
+  background-color: yellow;
+  content: '';
   display: block;
   height: 100%;
   left: -150%;
@@ -1625,7 +1631,7 @@ input:disabled {
   width: 2.5%;
   z-index: 2;
   animation: shine 3s infinite linear;
-	filter: blur(4px); /* line blur effect */
+  filter: blur(4px); /* line blur effect */
 }
 @keyframes shine {
   100% {
@@ -1633,7 +1639,7 @@ input:disabled {
   }
 }
 /* shine css end */
-.nft_card_center{
+.nft_card_center {
   position: relative !important;
   top: auto !important;
   left: auto !important;
@@ -1858,7 +1864,6 @@ input:disabled {
   }
 }
 
-
 @media (max-width: 600px) {
   .stat-card-container-1 {
     padding: 20px 0px;
@@ -2052,62 +2057,66 @@ input:disabled {
 }
 @media (max-width: 1150px) {
   .gox-padding {
-  height:42px!important;
-  font-size: 9px!important;
-  padding: 0px 2px!important;
-}
+    height: 42px !important;
+    font-size: 9px !important;
+    padding: 0px 2px !important;
+  }
 }
 /*  */
-.fly-up{
-  -webkit-animation: rotateY-anim 1s linear infinite,floatBubble 0.5s infinite  normal ease-out;
-  animation: rotateY-anim 1s linear infinite, floatBubble 0.5s infinite  normal ease-out;
+.fly-up {
+  -webkit-animation: rotateY-anim 1s linear infinite,
+    floatBubble 0.5s infinite normal ease-out;
+  animation: rotateY-anim 1s linear infinite,
+    floatBubble 0.5s infinite normal ease-out;
 }
 
-.fly-down{
-  -webkit-animation:  rotateY-anim 1s linear infinite, floatBubbleDown 0.5s infinite  normal ease-out;
-  animation: rotateY-anim 1s linear infinite, floatBubbleDown 0.5s infinite  normal ease-out;
+.fly-down {
+  -webkit-animation: rotateY-anim 1s linear infinite,
+    floatBubbleDown 0.5s infinite normal ease-out;
+  animation: rotateY-anim 1s linear infinite,
+    floatBubbleDown 0.5s infinite normal ease-out;
 }
 
 @keyframes rotateY-anim {
-	0% {
-		transform: rotateY(0deg);
-	}
+  0% {
+    transform: rotateY(0deg);
+  }
 
-	100% {
-		transform: rotateY(360deg);
-	}
+  100% {
+    transform: rotateY(360deg);
+  }
 }
 
 @-webkit-keyframes floatBubble {
   0% {
-      top: 500px;
+    top: 500px;
   }
   100% {
-      top: -400px;
+    top: -400px;
   }
 }
 @keyframes floatBubble {
   0% {
-      top: 500px;
+    top: 500px;
   }
   100% {
-      top: -400px;
+    top: -400px;
   }
 }
 
 @-webkit-keyframes floatBubbleDown {
   0% {
-      top:-500px;
+    top: -500px;
   }
   100% {
-      top: 150px;
+    top: 150px;
   }
 }
 @keyframes floatBubbleDown {
   0% {
-      top:-500px;
+    top: -500px;
   }
   100% {
-      top: 150px;
+    top: 150px;
   }
 }

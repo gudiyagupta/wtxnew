@@ -28,10 +28,8 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
   const { buyerDetails, buyerIdInfo, payerInitialValues } =
     useConfirmShipment();
 
-    // define payer initial values using useMemo
-    const initialValues = useMemo(() => {
-    // console.log("🎈 buyerIdInfo", buyerIdInfo)
-    // console.log("🎈 buyerDetails", buyerDetails)
+  // define payer initial values using useMemo
+  const initialValues = useMemo(() => {
     return (
       buyerDetails || {
         ...payerInitialValues,
@@ -67,11 +65,8 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
   });
 
   const fetchData = async () => {
-
     try {
-      const response = await fetch(
-        COUNTRIES_STATES_API as string
-      );
+      const response = await fetch(COUNTRIES_STATES_API as string);
       const result = await response.json();
 
       const formattedCountries = result?.data?.map((item: any) => ({
@@ -81,17 +76,19 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
         states: item?.states,
       }));
       setCountriesAndStates(formattedCountries);
-       const country = buyerIdInfo?.address?.country;
+      const country = buyerIdInfo?.address?.country;
       if (country) {
         const selectedCountryData = formattedCountries.find(
           (item: any) => item?.value === country
         );
 
-        const formattedStates = selectedCountryData?.states?.map((item: any) => ({
-          label: item?.name,
-          value: item?.name,
-          state_code: item?.state_code,
-        }));
+        const formattedStates = selectedCountryData?.states?.map(
+          (item: any) => ({
+            label: item?.name,
+            value: item?.name,
+            state_code: item?.state_code,
+          })
+        );
 
         setStates(formattedStates || []);
 
@@ -155,10 +152,8 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
   // handles address value changes
   useEffect(() => {
     setTimeout(() => {
-      // console.log('location');
       // Ensure the ref exists before initializing Google Autocomplete
       if (payerAddressRef.current) {
-        // console.log('searching location');
         const autocompletePayer: any = new google.maps.places.Autocomplete(
           payerAddressRef.current
         );
@@ -325,14 +320,13 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
     fetchData();
   }, [buyerIdInfo]);
 
-
   // function to save payer data in redux
   const handleSavePayerData = (values: any) => {
     dispatch({
       type: SET_BUYER_DATA,
       payload: values,
     });
-    toast.success("Payer details added successfully!")
+    toast.success('Payer details added successfully!');
     handleClose();
   };
 

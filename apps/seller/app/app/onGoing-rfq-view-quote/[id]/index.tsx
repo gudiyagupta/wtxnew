@@ -119,7 +119,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
   const [bankList, setBankList] = useState([]);
   const [open, setOpen] = useState<boolean>(false);
 
-
   const [formData, setFormData] = useState({
     category: '',
     subCategory: '',
@@ -912,57 +911,57 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         </div>
                       </div>
 
-                       {rfqDetails?.sampleDescription ||
-                                         rfqDetails?.additionalNotes ? (
-                                           <div className="row">
-                                             <h5 className="mb-2 mt-4">
-                                               {rfqDetails?.isSampleOrder
-                                                 ? 'Customization Details'
-                                                 : ''}
-                                             </h5>
-                                             {rfqDetails?.isSampleOrder ? (
-                                               <div className="col-md-12">
-                                                 <p className="">
-                                                   {rfqDetails?.isSampleOrder
-                                                     ? rfqDetails?.sampleDescription
-                                                     : ''}
-                                                 </p>
-                                               </div>
-                                             ) : (
-                                               <>
-                                                 <div className="container-fluid mt-5">
-                                                   <div className="row align-items-center">
-                                                     <div className="col-md-12 col-xs-12">
-                                                       <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
-                                                         <h5 className="mb-2 mt-4">
-                                                           Additional Notes By Buyer
-                                                         </h5>
-                                                         <button
-                                                           className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
-                                                           onClick={() => setOpen(true)}
-                                                           disabled={
-                                                             !rfqDetails?.additionalNotes ||
-                                                             rfqDetails?.additionalNotes?.length <
-                                                               300
-                                                           }
-                                                         >
-                                                           View on Full Screen
-                                                         </button>
-                                                       </div>
-                                                       <div className="note-parse-html">
-                                                         {(rfqDetails?.additionalNotes &&
-                                                           parse(rfqDetails?.additionalNotes)) ||
-                                                           'N/A'}
-                                                       </div>
-                                                     </div>
-                                                   </div>
-                                                 </div>
-                                               </>
-                                             )}
-                                           </div>
-                                         ) : (
-                                           ''
-                                         )}
+                      {rfqDetails?.sampleDescription ||
+                      rfqDetails?.additionalNotes ? (
+                        <div className="row">
+                          <h5 className="mb-2 mt-4">
+                            {rfqDetails?.isSampleOrder
+                              ? 'Customization Details'
+                              : ''}
+                          </h5>
+                          {rfqDetails?.isSampleOrder ? (
+                            <div className="col-md-12">
+                              <p className="">
+                                {rfqDetails?.isSampleOrder
+                                  ? rfqDetails?.sampleDescription
+                                  : ''}
+                              </p>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="container-fluid mt-5">
+                                <div className="row align-items-center">
+                                  <div className="col-md-12 col-xs-12">
+                                    <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
+                                      <h5 className="mb-2 mt-4">
+                                        Additional Notes By Buyer
+                                      </h5>
+                                      <button
+                                        className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
+                                        onClick={() => setOpen(true)}
+                                        disabled={
+                                          !rfqDetails?.additionalNotes ||
+                                          rfqDetails?.additionalNotes?.length <
+                                            300
+                                        }
+                                      >
+                                        View on Full Screen
+                                      </button>
+                                    </div>
+                                    <div className="note-parse-html">
+                                      {(rfqDetails?.additionalNotes &&
+                                        parse(rfqDetails?.additionalNotes)) ||
+                                        'N/A'}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      ) : (
+                        ''
+                      )}
                       {/* attached */}
                       {rfqDetails?.isSampleOrder &&
                         rfqDetails?.customizationDetails?.length > 0 && (
@@ -2090,13 +2089,13 @@ const OngoingRfqSumbitQuote = (props: any) => {
                           </form>
                         )}
                       </Formik>
-                        {open && (
-                    <Filters
-                      onClose={() => setOpen(false)}
-                      content={rfqDetails?.additionalNotes}
-                      isParse
-                    />
-                  )}
+                      {open && (
+                        <Filters
+                          onClose={() => setOpen(false)}
+                          content={rfqDetails?.additionalNotes}
+                          isParse
+                        />
+                      )}
                     </div>
                   </div>
                 </Spinner>

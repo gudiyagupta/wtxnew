@@ -187,7 +187,7 @@ export default function RootLayout({
               {children}
             </section>
             {pathname !== '/' && (
-              <div className='ai-search-bar'>
+              <div className="ai-search-bar">
                 <SearchBar />
               </div>
             )}

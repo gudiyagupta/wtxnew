@@ -1,5 +1,5 @@
 // custom
-import { FILE_ICONS } from "apps/seller/utils";
+import { FILE_ICONS } from 'apps/seller/utils';
 
 interface RenderMediaProps {
   item: {
@@ -55,4 +55,4 @@ const RenderMedia: React.FC<RenderMediaProps> = ({ item, onRemove }) => {
   );
 };
 
-export default RenderMedia
+export default RenderMedia;

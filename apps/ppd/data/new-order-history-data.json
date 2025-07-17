@@ -1,40 +1,39 @@
 {
-    "tableColumn": [
-      {
-        "name": "PO ID",
-        "key": "code",
-        "status": true
-      },
-      {
-        "name": "Product Name",
-        "key": "productname",
-        "status": true
-      },
-      {
-        "name": "Buyer Name",
-        "key": "buyername",
-        "status": true
-      },
-      {
-        "name": "Total Amount",
-        "key": "total",
-        "status": true
-      },
-      {
-        "name": "Created At",
-        "key": "createdAt",
-        "status": true
-      },
-      {
-        "name": "Status",
-        "key": "orderStatus",
-        "status": true
-      },
-      {
-        "name": "Action",
-        "key": "",
-        "status": true
-      }
-    ]
-  }
-  
+  "tableColumn": [
+    {
+      "name": "PO ID",
+      "key": "code",
+      "status": true
+    },
+    {
+      "name": "Product Name",
+      "key": "productname",
+      "status": true
+    },
+    {
+      "name": "Buyer Name",
+      "key": "buyername",
+      "status": true
+    },
+    {
+      "name": "Total Amount",
+      "key": "total",
+      "status": true
+    },
+    {
+      "name": "Created At",
+      "key": "createdAt",
+      "status": true
+    },
+    {
+      "name": "Status",
+      "key": "orderStatus",
+      "status": true
+    },
+    {
+      "name": "Action",
+      "key": "",
+      "status": true
+    }
+  ]
+}

@@ -3,16 +3,16 @@ import { Metadata } from 'next';
 import SendQuoteControl from '.';
 
 export const metadata: Metadata = {
-    title: `Send Quote - ${PAGE_TITLE}`,
-    description: '',
+  title: `Send Quote - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const SendQuote = () => {
-    return (
-        <>
-           <SendQuoteControl />
-        </>
-    )
-}
+  return (
+    <>
+      <SendQuoteControl />
+    </>
+  );
+};
 
-export default SendQuote
+export default SendQuote;

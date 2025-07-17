@@ -59,7 +59,6 @@ export default function Id({ params }: Props) {
         return;
     }
   };
-  console.log('transactionDetail', transactionDetail);
   return (
     <Spinner show={transactionLoader}>
       <div className="container mt-4 mb-4 bg-white">
@@ -119,9 +118,8 @@ export default function Id({ params }: Props) {
 
                   <p>
                     Transaction Date :{' '}
-                    {moment(transactionDetail?.createdAt)?.format(
-                      'lll'
-                    ) || 'N/A'}
+                    {moment(transactionDetail?.createdAt)?.format('lll') ||
+                      'N/A'}
                   </p>
 
                   <p>Transaction Amount : $ {transactionDetail?.amount}</p>

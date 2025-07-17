@@ -152,7 +152,7 @@ const UserProfile = () => {
       sellerId: currentSeller,
     },
     skip: !currentSeller,
-    fetchPolicy: 'network-only'
+    fetchPolicy: 'network-only',
   });
   const { loading: farmLoading, data: sellerFarmDetail } = useQuery(
     GET_SELLER_FARM_DETAIL,

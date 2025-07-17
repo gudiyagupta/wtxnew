@@ -10,7 +10,6 @@ import infoIcon from '../../../../../assets/info-temp-icon.png';
 import Select from 'react-select';
 // import { selectColor } from 'apps/admin/components/utils/utils';
 
-
 const labels = [
   '15Jul 2024 0h',
   '19Jul 2024 6h',
@@ -130,8 +129,8 @@ const TrackOrder = () => {
         return { name: 'In Transit', class: 'status_transnit' };
       case 'PROCESSING':
         return { name: 'Processing', class: 'status_open' };
-        case 'PROCESS':
-          return { name: 'Process', class: 'status_open' };
+      case 'PROCESS':
+        return { name: 'Process', class: 'status_open' };
       case 'READY_FOR_PICKUP_PPD':
         return { name: 'Ready for pickup', class: 'status_pickup' };
       case 'DELIVERED':
@@ -148,34 +147,9 @@ const TrackOrder = () => {
     if (TrackOrderDetail) {
       setlatitude(TrackOrderDetail?.liveLocation?.[0]?.lat);
       setlongitude(TrackOrderDetail?.liveLocation?.[0]?.lan);
-      // setMaxcData(TrackOrderDetail?.maxTemp);
-      // setMinData(TrackOrderDetail?.minTemp);
     }
   }, [TrackOrderDetail]);
-  // const SetAlertHandler = async () => {
-  //   setisloading(true);
-  //   try {
-  //     const { data } = await setAlert({
-  //       variables: {
-  //         input: {
-  //           maxTemp: MaxTemp,
-  //           minTemp: MinTemp,
-  //           orderId: id,
-  //         },
-  //       },
-  //     });
-  //     if (data?.setAlert?.success) {
-  //       toast.success(data?.setAlert?.message);
-  //     } else {
-  //       toast.error(data?.setAlert?.message);
-  //     }
-  //     setisloading(false);
-  //   } catch (err: any) {
-  //     console.log(err);
-  //     toast.error(err.message);
-  //     setisloading(false);
-  //   }
-  // };
+
   return (
     <Spinner show={isloading}>
       <div className="container mt-4 mb-4 track-order-detail bg-white">
@@ -241,7 +215,7 @@ const TrackOrder = () => {
             <div className="row">
               <div className="col-4">
                 <div className="ps-3 mt-4 mb-4">
-                <div className="row">
+                  <div className="row">
                     <div className="col-7">
                       <Select
                         theme={selectColor}
@@ -296,7 +270,9 @@ const TrackOrder = () => {
                       </div>
                     </div>
                   </div>
-                  <h3 className="purchase-title f-16 mt-1">Real Time Location</h3>
+                  <h3 className="purchase-title f-16 mt-1">
+                    Real Time Location
+                  </h3>
                   <GoogleMap
                     mapContainerStyle={mapContainerStyle}
                     zoom={10}
@@ -367,7 +343,10 @@ const TrackOrder = () => {
                     </div>
                   </div> */}
                 </div>
-                <div style={{ width: '100%', height: '210px' }} className='mt-9'>
+                <div
+                  style={{ width: '100%', height: '210px' }}
+                  className="mt-9"
+                >
                   <Line data={data} />
                 </div>
                 <div className="row text-center mt-2 px-2">
@@ -420,7 +399,11 @@ const TrackOrder = () => {
                             <td>{product?.threshold}</td>
                             <td>
                               <img
-                                src={product?.cargoAlert !== 1 ? rightVerified?.src : infoIcon?.src}
+                                src={
+                                  product?.cargoAlert !== 1
+                                    ? rightVerified?.src
+                                    : infoIcon?.src
+                                }
                                 alt="tick"
                                 width={18}
                                 height={18}

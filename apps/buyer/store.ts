@@ -1,11 +1,9 @@
-import { NODE_ENV } from "./constants/env";
-import { createStore, applyMiddleware, compose } from "redux";
-import createSagaMiddleware from "redux-saga";
-import {
-  watchAuthentication,
-} from "./store/sagas";
+import { NODE_ENV } from './constants/env';
+import { createStore, applyMiddleware, compose } from 'redux';
+import createSagaMiddleware from 'redux-saga';
+import { watchAuthentication } from './store/sagas';
 
-import rootReducer from "./store/reducer";
+import rootReducer from './store/reducer';
 
 const composeEnhancers = compose;
 
@@ -15,7 +13,10 @@ const composeEnhancers = compose;
 
 const sagaMiddleware = createSagaMiddleware();
 
-const store = createStore(rootReducer, composeEnhancers(applyMiddleware(sagaMiddleware)));
+const store = createStore(
+  rootReducer,
+  composeEnhancers(applyMiddleware(sagaMiddleware))
+);
 
 sagaMiddleware.run(watchAuthentication);
 

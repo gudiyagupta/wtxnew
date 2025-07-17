@@ -4,8 +4,8 @@ import { useRouter } from 'next/navigation';
 const PlaidPayment = (props: any) => {
   const router = useRouter();
   const handleNavigate = () => {
-    window.location.href='/app/payment-confirmation'
-       // GTI
+    window.location.href = '/app/payment-confirmation';
+    // GTI
     // routerr.push('/app/payment-confirmation');
   };
   return (
