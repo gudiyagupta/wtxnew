@@ -504,6 +504,7 @@ const UserProfile = () => {
 
                     {/* personal details  */}
                     <PersonalDetails
+                      onboardStatus={SellerDetail?.onboardedStatus}
                       userImage={SellerDetail?.image}
                       fullName={SellerDetail?.fullName}
                       email={SellerDetail?.email}

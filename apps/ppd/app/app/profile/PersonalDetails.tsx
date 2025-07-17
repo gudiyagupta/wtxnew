@@ -1,6 +1,7 @@
 import { FALLBACK_PROFILE_ICON } from 'apps/ppd/assets';
 
 interface PersonalDetailsProps {
+  onboardStatus: boolean;
   userImage: string;
   fullName: string;
   email: string;
@@ -11,6 +12,7 @@ interface PersonalDetailsProps {
 }
 
 const PersonalDetails: React.FC<PersonalDetailsProps> = ({
+  onboardStatus,
   userImage,
   fullName,
   email,
@@ -38,8 +40,8 @@ const PersonalDetails: React.FC<PersonalDetailsProps> = ({
           <p className="mb-1">Full Name: {fullName || 'N/A'}</p>
           <p className="mb-1">Email ID: {email || 'N/A'}</p>
           <p className="mb-1">Registered On: {registeredOn}</p>
-          <p className="mb-0">KYB Status: {kycStatus || 'N/A'}</p>
-          {kycStatus && (
+          {onboardStatus && <p className="mb-0">KYB Status: {kycStatus || 'N/A'}</p>}
+          {kycStatus !== 'Verified' && onboardStatus && ( 
             <button
               className="btn_light_blue mt-2"
               onClick={handleVerifyProfile}

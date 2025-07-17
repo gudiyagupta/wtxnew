@@ -62,7 +62,7 @@ const Dashboard = () => {
   const orderData = data?.getOrderHistory?.data;
   const PpdUserDetail = userData?.getUser?.data;
   useEffect(() => {
-    if (PpdUserDetail && getKycStatus(PpdUserDetail.kyc)) {
+    if (PpdUserDetail && getKycStatus(PpdUserDetail.kyc) && PpdUserDetail?.onboardedStatus ) {
       setShowAddressPopup(true);
     }
   }, [PpdUserDetail]);
