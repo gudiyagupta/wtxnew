@@ -69,7 +69,7 @@ const DashboardControl = () => {
     return months?.indexOf(a[0]) - months?.indexOf(b[0]);
   });
   useEffect(() => {
-    if (SellerDetail && getKycStatus(SellerDetail.kyc)) {
+    if (SellerDetail && getKycStatus(SellerDetail?.kyc) && SellerDetail?.onboardedStatus) {
       setShowAddressPopup(true);
     }
   }, [SellerDetail]);

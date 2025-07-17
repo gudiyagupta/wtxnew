@@ -258,6 +258,7 @@ const ProfileControl = () => {
 
                       {/* personal details  */}
                       <PersonalDetails
+                        onboardStatus={data?.getUser?.data?.onboardedStatus}
                         userImage={data?.getUser?.data?.image}
                         fullName={data?.getUser?.data?.fullName}
                         email={data?.getUser?.data?.email}
