@@ -437,16 +437,17 @@ const UserProfile = () => {
                       {/* profile buttons */}
                       <div className="btn-group gap-2">
                         {/* Verify Profile */}
-                        {getKycStatus(SellerDetail?.kyc) && (
-                          <button
-                            className="btn_dark_blue"
-                            onClick={() => {
-                              handleRequestKyc(RequestKYC);
-                            }}
-                          >
-                            Verify Profile
-                          </button>
-                        )}
+                        {getKycStatus(SellerDetail?.kyc) &&
+                          SellerDetail?.onboardedStatus && (
+                            <button
+                              className="btn_dark_blue"
+                              onClick={() => {
+                                handleRequestKyc(RequestKYC);
+                              }}
+                            >
+                              Verify Profile
+                            </button>
+                          )}
 
                         {/* Switch To PPD */}
                         {SellerDetail?.generatedFromPPD === true && (
