@@ -26,8 +26,12 @@
       { "text": "Partnerships", "url": "/contact-us" }
     ]
   },
+  
   {
     "title": "Get to know us",
-    "links": [{ "text": "About WorldTradeX", "url": "/get-to-know-us" }]
+    "links": [{ "text": "About WorldTradeX", "url": "/get-to-know-us" },
+    { "text": "Investor", "url": "/investor" }
+  ]
+    
   }
 ]

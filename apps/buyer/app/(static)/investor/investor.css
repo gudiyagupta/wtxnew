@@ -1,0 +1,74 @@
+body {
+  font-family: 'Amazon Ember', Arial, sans-serif;
+  background-color: #f8f9fa;
+}
+
+.sidebar-custom {
+  /* background-color: #f4f4f4; */
+  padding: 20px;
+  border-right: 1px solid #ccc;
+  height: 100%;
+}
+
+.sidebar-item {
+  padding: 10px 15px;
+  cursor: pointer;
+  color: #333;
+  border-left: 4px solid transparent;
+  font-weight: 500;
+}
+
+.sidebar-item:hover {
+  background-color: #e9ecef;
+}
+
+.sidebar-item.active {
+  background-color: #f4f4f4;
+  border-left: 4px solid #232f3e;
+  color: #232f3e;
+}
+
+.content-custom {
+  background-color: #ffffff;
+  min-height: 100vh;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.05);
+}
+
+.accordion-button {
+  background-color: #232f3e;
+  color: white;
+}
+
+.accordion-button:not(.collapsed) {
+  background-color: #232f3e;
+  color: white;
+}
+.investor-title {
+  font-size: 1.4rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+  color: #6c757d;
+}
+.investor-section {
+  margin-top: 6.5rem !important;
+}
+.breadcrumb-bar {
+  font-size: 0.9rem;
+  color: #6c757d;
+  padding: 0.75rem 1rem;
+  background-color: #f8f9fa;
+  border: 1px solid #e0e0e0;
+  border-left: 4px solid #232f3e;
+  font-weight: 500;
+}
+
+.breadcrumb-bar strong {
+  color: #232f3e;
+}
+
+.content-heading {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #232f3e;
+  margin-bottom: 1rem;
+}
