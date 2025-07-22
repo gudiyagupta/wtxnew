@@ -72,3 +72,13 @@ body {
   color: #232f3e;
   margin-bottom: 1rem;
 }
+
+/* styles.css */
+.amazon-link {
+  color: #00afd6 !important; /* Amazon-style blue */
+  text-decoration: none!important;
+}
+
+.amazon-link:hover {
+  text-decoration: underline!important;
+}
