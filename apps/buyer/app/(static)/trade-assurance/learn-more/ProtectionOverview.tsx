@@ -64,7 +64,7 @@ const ProtectionOverview: React.FC = () => {
           </div>
 
           <div className="col-lg-6">
-            <img src={LEARN_MORE.src} alt="learn more" className='img-fluid' />
+            <img src={LEARN_MORE.src} alt="learn more" className="img-fluid" />
           </div>
         </div>
       </div>

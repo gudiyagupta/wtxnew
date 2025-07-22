@@ -2,18 +2,17 @@ import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
 import Rfq from './Rfq';
 
-
 export const metadata: Metadata = {
-    title: `RFQ - ${PAGE_TITLE}`,
-    description: '',
+  title: `RFQ - ${PAGE_TITLE}`,
+  description: '',
 };
 
-const page  = () => {
-    return (
-        <>
-            <Rfq />
-        </>
-    )
-}
+const page = () => {
+  return (
+    <>
+      <Rfq />
+    </>
+  );
+};
 
-export default page
+export default page;

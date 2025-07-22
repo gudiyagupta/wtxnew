@@ -82,7 +82,6 @@ const OtpPage = ({
     }
     try {
       setLoading(true);
-      // console.log("otp", otp);
       const { data } = await verifyOtp({
         variables: {
           input: {
@@ -99,13 +98,19 @@ const OtpPage = ({
         toast.success('Otp Verified Successfully!');
         localStorage.setItem('accessToken', data?.signupOtpVerify?.accessToken);
         localStorage.setItem('idToken', data?.signupOtpVerify?.idToken);
-        localStorage.setItem('refreshToken', data?.signupOtpVerify?.refreshToken);
+        localStorage.setItem(
+          'refreshToken',
+          data?.signupOtpVerify?.refreshToken
+        );
         localStorage.setItem('userId', data?.signupOtpVerify?.userId);
         localStorage.setItem('email', data?.signupOtpVerify?.email);
         localStorage.setItem('userName', data?.signupOtpVerify?.userName);
-        Cookies.set('accessToken',  data?.signupOtpVerify?.accessToken);
-        Cookies.set('onboardedStatus',   data?.signupOtpVerify?.onboardedStatus);
-        localStorage.setItem('onboardedStatus', data?.signupOtpVerify?.onboardedStatus);
+        Cookies.set('accessToken', data?.signupOtpVerify?.accessToken);
+        Cookies.set('onboardedStatus', data?.signupOtpVerify?.onboardedStatus);
+        localStorage.setItem(
+          'onboardedStatus',
+          data?.signupOtpVerify?.onboardedStatus
+        );
         window.location.href = '/onboarding';
       }
       setLoading(false);

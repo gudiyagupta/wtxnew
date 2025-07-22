@@ -12,15 +12,15 @@ const debounce = (func: Function, delay: number) => {
 interface ChatSearchProps {
   chatList: any[];
   setSearchChatList: (chats: any[]) => void;
-  setSearchChat: (value: string) => void; 
+  setSearchChat: (value: string) => void;
 }
 
 const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
   chatList,
   setSearchChatList,
-  setSearchChat
+  setSearchChat,
 }) => {
-  const [searchChatLocal, setSearchChatLocal] = useState("");
+  const [searchChatLocal, setSearchChatLocal] = useState('');
 
   const handleSearch = useCallback(
     debounce((query: string) => {

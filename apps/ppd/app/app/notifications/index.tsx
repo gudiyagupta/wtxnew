@@ -33,7 +33,7 @@ const Notification = () => {
   };
   const handleMarkAsRead = async (data: any, index: string) => {
     try {
-      const { data:newData } = await markAsReadNotification({
+      const { data: newData } = await markAsReadNotification({
         variables: {
           index: index || '',
         },
@@ -57,7 +57,7 @@ const Notification = () => {
                 <button className="bg-transparent border-0 " type="button">
                   <h6
                     className="see-all mb-0 p-3 cursor-pointer"
-                    onClick={() => handleMarkAsRead(null,'')}
+                    onClick={() => handleMarkAsRead(null, '')}
                   >
                     Mark All As Read
                   </h6>
@@ -72,7 +72,7 @@ const Notification = () => {
                       !item?.read ? 'notification-active' : ''
                     }`}
                     key={idx}
-                    onClick={() => handleMarkAsRead(item,item?.index)}
+                    onClick={() => handleMarkAsRead(item, item?.index)}
                   >
                     <div className="d-flex align-items-center w-85">
                       <div className=" me-2">

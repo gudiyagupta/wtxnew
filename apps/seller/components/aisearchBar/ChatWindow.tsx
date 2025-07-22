@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Send, Copy } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import parse from 'html-react-parser'
+import parse from 'html-react-parser';
 // query
 import { fetchAiQuery, formatSummary, GetAiHistory } from 'apps/seller/utils';
 // css
@@ -106,18 +106,18 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
     // eslint-disable-next-line
   }, [historyLoaded, initialMessage, setsearchQuery]);
-  
-   const handleCopy = (htmlString: string, index: number) => {
-  // Create a temporary DOM element to extract text content
-  const tempElement = document.createElement('div');
-  tempElement.innerHTML = htmlString;
 
-  const plainText = tempElement.innerText; // This removes HTML tags
+  const handleCopy = (htmlString: string, index: number) => {
+    // Create a temporary DOM element to extract text content
+    const tempElement = document.createElement('div');
+    tempElement.innerHTML = htmlString;
 
-  navigator.clipboard.writeText(plainText);
-  setCopiedIndex(index);
-  setTimeout(() => setCopiedIndex(null), 1500);
-};
+    const plainText = tempElement.innerText; // This removes HTML tags
+
+    navigator.clipboard.writeText(plainText);
+    setCopiedIndex(index);
+    setTimeout(() => setCopiedIndex(null), 1500);
+  };
 
   // Function to call the ai query and fetch data (GPT only)
   const handleQuery = async (query: string) => {

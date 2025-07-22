@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 
 interface TestimonialPaginationProps {
   total: number;
@@ -25,7 +25,7 @@ export const TestimonialPagination: React.FC<TestimonialPaginationProps> = ({
               cx="7"
               cy="7"
               r="7"
-              fill={index === current ? "#183B59" : "#E2E2E2"}
+              fill={index === current ? '#183B59' : '#E2E2E2'}
             />
           </svg>
         </div>

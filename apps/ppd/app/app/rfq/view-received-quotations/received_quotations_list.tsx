@@ -11,7 +11,8 @@ const ReceivedQuotationList = (props: any) => {
     title_value: '1',
     subtitle1: 'Quote Id: ######',
     // subtitle1_value: '######',
-    image: "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ydlio9w8d5.png",
+    image:
+      'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ydlio9w8d5.png',
     items: [
       {
         key: 'Send by: Carrier User Name',
@@ -30,15 +31,14 @@ const ReceivedQuotationList = (props: any) => {
             onDiscontinue={() => props.setOpen(true)}
             type="posted_received_quotation"
             key={item}
-            onViewPreviousQuote={() =>
-            {
-              window.location.href= 'app/rfq/view-received-quotations/previous-quote-details'
+            onViewPreviousQuote={() => {
+              window.location.href =
+                'app/rfq/view-received-quotations/previous-quote-details';
               // GTI
               // routerr.push(
               //   'app/rfq/view-received-quotations/previous-quote-details'
               // )
-            }
-            }
+            }}
           />
         ))}
       </div>

@@ -20,21 +20,22 @@ const PaginatedItems: React.FC<PaginatedItemsProps> = ({
   return (
     <>
       <div className="mt-2 nb-8">
-      {items?.length > 10 &&
-        <ReactPaginate
-          breakLabel="..."
-          nextLabel="Next >"
-          onPageChange={handlePageClick}
-          // pageRangeDisplayed={5}
-          pageCount={pageCount}
-          previousLabel="< Previous"
-          renderOnZeroPageCount={null}
-          breakClassName={'break-me'}
-          // marginPagesDisplayed={2}
-          containerClassName={'custom-pagination'}
-          activeClassName={'selected'}
-          disabledClassName={'disabled'}
-        />}
+        {items?.length > 10 && (
+          <ReactPaginate
+            breakLabel="..."
+            nextLabel="Next >"
+            onPageChange={handlePageClick}
+            // pageRangeDisplayed={5}
+            pageCount={pageCount}
+            previousLabel="< Previous"
+            renderOnZeroPageCount={null}
+            breakClassName={'break-me'}
+            // marginPagesDisplayed={2}
+            containerClassName={'custom-pagination'}
+            activeClassName={'selected'}
+            disabledClassName={'disabled'}
+          />
+        )}
       </div>
     </>
   );

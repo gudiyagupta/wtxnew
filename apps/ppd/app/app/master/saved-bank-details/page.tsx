@@ -3,17 +3,17 @@ import { Metadata } from 'next';
 import SavedBankDetailsControl from './index';
 
 export const metadata: Metadata = {
-    title: `Saved Bank Details - ${PAGE_TITLE}`,
-    description: '',
+  title: `Saved Bank Details - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const SavedBank = () => {
-    return (
-        <>
-            {/* <AdminPageHeader /> */}
-            <SavedBankDetailsControl />
-        </>
-    )
-}
+  return (
+    <>
+      {/* <AdminPageHeader /> */}
+      <SavedBankDetailsControl />
+    </>
+  );
+};
 
-export default SavedBank
+export default SavedBank;

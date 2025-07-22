@@ -11,19 +11,22 @@ import { StepOnboardingProps } from './interface';
 import { certificatesDropdown } from './constant';
 import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
 import stepThreeValidationSchema from 'apps/ppd/validations/onboarding/stepThreeValidation';
-import { ButtonSpinner, CustomDropdown, CustomFileUploader } from 'apps/ppd/components';
+import {
+  ButtonSpinner,
+  CustomDropdown,
+  CustomFileUploader,
+} from 'apps/ppd/components';
 import { BACK_ARROW_ICON } from 'apps/ppd/assets';
 import { handleRequestKyc } from 'apps/ppd/utils';
 // api
 import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
-
 
 const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
   handleStepChange,
   isStepCompleted,
   stepData,
-  refetchUserDetail
+  refetchUserDetail,
 }) => {
   const {
     stepWiseOnboardingAction,
@@ -37,7 +40,8 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
 
   // form values - step 3
   const stepThreeInitialValues = {
-    businessRegistrationCertificate: stepData?.businessRegistrationCertificate || [],
+    businessRegistrationCertificate:
+      stepData?.businessRegistrationCertificate || [],
     additionalCertificateName: stepData?.additionalCertificateName || '',
     additionalCertifications: stepData?.additionalCertifications || null,
     companyLogo: stepData?.companyLogo || null,
@@ -66,13 +70,16 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
           },
         },
       });
-      
+
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
         setFCMCalled(true);
         Cookies.set('onboardedStatus', data?.stepWiseOnboarding?.isCompleted);
-        window.localStorage.setItem('onboardedStatus',  data?.stepWiseOnboarding?.isCompleted);
+        window.localStorage.setItem(
+          'onboardedStatus',
+          data?.stepWiseOnboarding?.isCompleted
+        );
         toast.success(data?.sellerOnboarding?.message);
         handleRequestKyc(RequestKYC);
         // redirect to dashboard
@@ -92,7 +99,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
       window.location.href = '/app/dashboard';
       return;
     }
-    
+
     // call onboarding api to skip step 3
     try {
       setSkipStep(true);
@@ -104,13 +111,16 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
           },
         },
       });
-      
+
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
         setFCMCalled(true);
         Cookies.set('onboardedStatus', data?.stepWiseOnboarding?.isCompleted);
-        window.localStorage.setItem('onboardedStatus',  data?.stepWiseOnboarding?.isCompleted);
+        window.localStorage.setItem(
+          'onboardedStatus',
+          data?.stepWiseOnboarding?.isCompleted
+        );
         handleRequestKyc(RequestKYC);
         // redirect to dashboard
         window.location.href = '/app/dashboard';

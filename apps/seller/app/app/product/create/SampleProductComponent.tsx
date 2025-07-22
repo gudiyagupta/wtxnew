@@ -48,14 +48,14 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
         </div>
 
         {values?.sampleAvailability && (
-          <div className='mt-3'>
+          <div className="mt-3">
             {/* Sample Price (Per Unit) */}
             <div className="col-lg-12 mb-3">
               <label className="form-label">
-                Sample Price (Per Unit){' '} <span className="text-danger">*</span>
+                Sample Price (Per Unit) <span className="text-danger">*</span>
               </label>
               <input
-                name='samplePricePerPiece'
+                name="samplePricePerPiece"
                 step={0.01}
                 type="number"
                 className="form-control"
@@ -76,10 +76,10 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
             {/* Maximum Order Quantity */}
             <div className="col-lg-12 mt-3 mb-3">
               <label className="form-label">
-                Maximum Order Quantity{' '} <span className="text-danger">*</span>
+                Maximum Order Quantity <span className="text-danger">*</span>
               </label>
               <input
-                name='sampleQuantityMax'
+                name="sampleQuantityMax"
                 step={1}
                 type="number"
                 className="form-control"
@@ -100,8 +100,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
             {/* Sample Unit */}
             <div className="col-lg-12 mb-3">
               <label className="form-label">
-                Sample Unit{' '}
-                <span className="text-danger">*</span>
+                Sample Unit <span className="text-danger">*</span>
               </label>
               <div className="custom-select-dropdown">
                 <select
@@ -132,7 +131,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
             {/* Description */}
             <div className="col-lg-12 mb-3">
               <label className="form-label">
-                Description{' '} <span className="text-danger">*</span>
+                Description <span className="text-danger">*</span>
               </label>
               <textarea
                 className="form-control"

@@ -12,16 +12,16 @@ const ForgotPassword = (props: any) => {
   const [show, setShow] = useState({
     old: false,
     new: false,
-    cNew:false
+    cNew: false,
   });
 
   const [changePassword] = useMutation(CHANGE_PASSWORD, {
     errorPolicy: 'all',
     onCompleted: (data) => {
-      if(data?.changePassword?.success){
+      if (data?.changePassword?.success) {
         toast.success(`${data.changePassword.message}`);
         props.onClose();
-      }else{
+      } else {
         toast.error(`${data.changePassword.message}`);
       }
     },
@@ -66,7 +66,7 @@ const ForgotPassword = (props: any) => {
                 initialValues={{
                   newPassword: '',
                   oldPassword: '',
-                  confirm_password:''
+                  confirm_password: '',
                 }}
                 enableReinitialize
                 validationSchema={changePassValidationSchema}
@@ -210,10 +210,11 @@ const ForgotPassword = (props: any) => {
                         {errors.confirm_password &&
                           touched.confirm_password &&
                           errors.confirm_password && (
-                            <p className="text-danger">{errors?.confirm_password}</p>
+                            <p className="text-danger">
+                              {errors?.confirm_password}
+                            </p>
                           )}
                       </div>
-
 
                       <div className="w-100">
                         <button

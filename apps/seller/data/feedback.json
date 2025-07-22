@@ -1,50 +1,46 @@
 {
-    "data": [
+  "data": [
+    {
+      "label": "Active",
+      "search_value": "active",
+      "value": true
+    },
+    {
+      "label": "Inactive",
+      "search_value": "inactive",
+      "value": false
+    },
+    {
+      "options": ["All", "Active", "Inactive"]
+    },
+    {
+      "tableColumn": [
         {
-            "label": "Active",
-            "search_value":"active",
-            "value": true
+          "name": "Image",
+          "key": "image",
+          "status": false
         },
         {
-            "label": "Inactive",
-            "search_value":"inactive",
-            "value": false
+          "name": "Product Name",
+          "key": "name",
+          "status": false
         },
         {
-            "options": [
-                "All",
-                "Active",
-                "Inactive"
-            ]
+          "name": "Status",
+          "key": "active",
+          "status": false
         },
         {
-            "tableColumn": [
-                { 
-            "name": "Image",
-            "key": "image",
-            "status": false
-          },
-          { 
-            "name": "Product Name",
-            "key": "name",
-            "status": false
-          },
-          { 
-            "name": "Status",
-            "key": "active",
-            "status": false
-          },
-          { 
-            "name": "Rating",
-            "key": "rating",
-            "status": true
-          },
-          { 
-            "name": "View",
-            "key": "view",
-            "status": false
-          }
-            ]
+          "name": "Rating",
+          "key": "rating",
+          "status": true
+        },
+        {
+          "name": "View",
+          "key": "view",
+          "status": false
         }
-    ]
+      ]
+    }
+  ]
 }

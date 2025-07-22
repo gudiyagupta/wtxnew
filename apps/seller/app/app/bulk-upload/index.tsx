@@ -37,8 +37,8 @@ const BulkUpload = () => {
       <div className="mt-5">
         <h2 className="table-title">Bulk Upload</h2>
         {options[0]?.status && (
-          <div className='d-flex justify-content-center'>
-            <div className='bulk-main-container'>
+          <div className="d-flex justify-content-center">
+            <div className="bulk-main-container">
               <div
                 className="d-flex align-items-center flex-column-sm"
                 style={{ justifyContent: 'space-between' }}
@@ -51,7 +51,9 @@ const BulkUpload = () => {
               <div className="bulk-container">
                 <div className="d-flex flex-column justify-content-center align-items-center">
                   <Image src={TemplateImage} alt="template" />
-                  <p className='redirect-link2'>Drag file here or browse for the file upload</p>
+                  <p className="redirect-link2">
+                    Drag file here or browse for the file upload
+                  </p>
                 </div>
               </div>
               <div className="d-flex justify-content-center mt-5">

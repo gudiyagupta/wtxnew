@@ -89,7 +89,6 @@ export default function RegisterControl() {
   const backToSignup = () => {
     setShowVerification(false);
   };
-  // console.log('ii', initialValues);
 
   const successHandler = () => {
     // setShowVerification(false);
@@ -381,17 +380,7 @@ export default function RegisterControl() {
                   </div>
                   {values.email && !(values.isMobileVerified) && (
                     <div className="w-100 mb-4">
-                      {/* <ReactSliderVerify
-                        ref={ref}
-                        successTips="Email Verified"
-                        tips="Please slide to verify"
-                        onSuccess={() => {
-                          setShowVerification(true)
-                          console.log("aa", values);
-                          
-                          setInitialValues(values)
-                        }}
-                      /> */}
+    
                     </div>
                   )}
                   <div className="form-check custom-check">
@@ -448,9 +437,7 @@ export default function RegisterControl() {
                           e.preventDefault();
                           signInWithPopup(auth, provider).then((data:any) =>{
                             setAccessToken(data.user.accessToken)
-                            // console.log("data from firebase", data);
-                            // verifySignInWithSocials(data);
-
+                        
                           }).catch(err => console.log("err", err))
                         }
                         catch(err){

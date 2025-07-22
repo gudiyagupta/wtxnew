@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
-import { toast } from 'react-hot-toast'
-import { Storage } from 'aws-amplify'
+import { toast } from 'react-hot-toast';
+import { Storage } from 'aws-amplify';
 
 // Static imports
 import Tabs from '../../../components/tabs';
@@ -31,61 +31,28 @@ const BulkUpload = () => {
     },
   ]);
 
-  console.log("docs", documents);
-
-//   const handleChangeProfile = async (e: any, name:string) => {
-//     if (e.target.files && e.target.files[0]) {
-//         const toastId = toast.loading('Uploading...');
-//         try {
-//             e.preventDefault()
-//         const file = e.target.files[0]
-//         const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
-//         const url = await Storage.get(result.key, { level: 'public' })
-//         const imgUrl = url.split('?')[0]
-//         console.log("aa", imgUrl);
-        
-//         const isFieldAvailable = documents.find((o: any) => o.name === name);
-//         const obj = {
-//             name,
-//             previews: isFieldAvailable ? [...isFieldAvailable.previews, preview] : [preview],
-//             files: isFieldAvailable
-//               ? [...isFieldAvailable.files, e.target.files[0]]
-//               : [e.target.files[0]],
-//           };
-//         setDocuments([...profileImg1, imgUrl])
-//         setFieldValue("applicant_id_document", [...profileImg1, imgUrl])
-//         toast.success("Uploaded")
-//     }
-//     catch (error) {
-//         toast.error("Failed to Uploaded.Try Again !")
-//     } finally { toast.dismiss(toastId) }
-// }
-
-// }
-  
-
   const handleChangeProfile1 = (e: any, name: string) => {
-    console.log('aa', e);
     try {
       if (e.target.files && e.target.files[0]) {
-        const preview = URL.createObjectURL(e.target.files[0])
+        const preview = URL.createObjectURL(e.target.files[0]);
         const isFieldAvailable = documents.find((o: any) => o.name === name);
         const obj = {
           name,
-          previews: isFieldAvailable ? [...isFieldAvailable.previews, preview] : [preview],
+          previews: isFieldAvailable
+            ? [...isFieldAvailable.previews, preview]
+            : [preview],
           files: isFieldAvailable
             ? [...isFieldAvailable.files, e.target.files[0]]
             : [e.target.files[0]],
         };
-        if(!isFieldAvailable){
-            setDocuments([...documents, obj])
-        }
-        else{
-            const updatedDocs = documents.map((item:any) => {
-                if(item.name === name) return obj
-                else return item 
-            })
-            setDocuments(updatedDocs);
+        if (!isFieldAvailable) {
+          setDocuments([...documents, obj]);
+        } else {
+          const updatedDocs = documents.map((item: any) => {
+            if (item.name === name) return obj;
+            else return item;
+          });
+          setDocuments(updatedDocs);
         }
       }
     } catch (err) {
@@ -120,7 +87,7 @@ const BulkUpload = () => {
               width={100}
               type="file"
               id="profile1"
-            //   onChange={(e) => handleChangeProfile(e, 'id_proof')}
+              //   onChange={(e) => handleChangeProfile(e, 'id_proof')}
             />
             <label
               htmlFor="profile1"
@@ -146,7 +113,7 @@ const BulkUpload = () => {
               <p className="upload-text">Upload</p>
             </label>
             <div className="d-flex gap-2">
-              {documents["id_proof"]?.previews?.map((img: any, ind: any) => (
+              {documents['id_proof']?.previews?.map((img: any, ind: any) => (
                 <div key={img} className="mx-2 position-relative mb-3">
                   <div className="d-flex gap-2">
                     <a href={img} target="_blank">
@@ -192,7 +159,7 @@ const BulkUpload = () => {
               width={100}
               type="file"
               id="profile2"
-            //   onChange={(e) => handleChangeProfile(e, 'address')}
+              //   onChange={(e) => handleChangeProfile(e, 'address')}
             />
             <label
               htmlFor="profile2"
@@ -264,7 +231,7 @@ const BulkUpload = () => {
               width={100}
               type="file"
               id="profile1"
-            //   onChange={(e) => handleChangeProfile(e, 'income_proof')}
+              //   onChange={(e) => handleChangeProfile(e, 'income_proof')}
             />
             <label
               htmlFor="profile1"
@@ -338,7 +305,7 @@ const BulkUpload = () => {
               width={100}
               type="file"
               id="profile1"
-            //   onChange={(e) => handleChangeProfile(e, 'farming_documents')}
+              //   onChange={(e) => handleChangeProfile(e, 'farming_documents')}
             />
             <label
               htmlFor="profile1"
@@ -410,7 +377,7 @@ const BulkUpload = () => {
               width={100}
               type="file"
               id="profile1"
-            //   onChange={(e) => handleChangeProfile(e, 'photo_id_proof')}
+              //   onChange={(e) => handleChangeProfile(e, 'photo_id_proof')}
             />
             <label
               htmlFor="profile1"
@@ -484,7 +451,7 @@ const BulkUpload = () => {
               width={100}
               type="file"
               id="profile1"
-            //   onChange={(e) => handleChangeProfile(e, 'other_documents')}
+              //   onChange={(e) => handleChangeProfile(e, 'other_documents')}
             />
             <label
               htmlFor="profile1"

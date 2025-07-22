@@ -80,7 +80,6 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
             options={countriesAndStates}
             showLabel
             handleChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-              console.log(e?.target?.value);
               handleChange(e);
               handleCountryChange(e?.target?.value, prefix);
               setFormData((prev: any) => ({

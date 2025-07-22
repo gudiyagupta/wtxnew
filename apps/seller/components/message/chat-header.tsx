@@ -57,7 +57,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   const handleBackClick = () => {
     setIsChatOpen(false);
   };
-  
+
   return (
     <div className="chat-header d-flex align-items-md-center flex-column flex-md-row">
       <div className="avatar-container d-flex flex-row align-items-center">

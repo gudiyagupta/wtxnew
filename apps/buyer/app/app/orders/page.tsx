@@ -7,7 +7,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const page = () => {
-  return <OrderHistoryTab/>;
+  return <OrderHistoryTab />;
 };
 
 export default page;

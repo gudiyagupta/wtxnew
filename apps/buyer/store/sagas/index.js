@@ -1,12 +1,8 @@
-import { all, takeEvery, takeLatest } from "redux-saga/effects";
-import * as actionLabels from "../actionLabels";
+import { all, takeEvery, takeLatest } from 'redux-saga/effects';
+import * as actionLabels from '../actionLabels';
 
 // Auth actions based imports
-import {
-  loginSaga,
-  logoutSaga,
-} from "./auth";
-
+import { loginSaga, logoutSaga } from './auth';
 
 // Auth actions based saga
 export function* watchAuthentication() {

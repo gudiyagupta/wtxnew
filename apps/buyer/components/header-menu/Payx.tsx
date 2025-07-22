@@ -1,18 +1,18 @@
 'use client';
 
-import { useRouter } from "next/navigation";
+import { useRouter } from 'next/navigation';
 
 interface Props {
   isOpen: boolean;
 }
 
 const Payx = ({ isOpen }: Props) => {
-  const router=useRouter()
+  const router = useRouter();
   return (
     <div>
       <button
-        onClick={()=>{
-          window.location.href="/payx"
+        onClick={() => {
+          window.location.href = '/payx';
         }}
         className={`btn ${
           isOpen ? 'btn-dark' : 'text-dark'

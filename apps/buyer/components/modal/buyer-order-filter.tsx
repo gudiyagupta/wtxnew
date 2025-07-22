@@ -26,7 +26,6 @@ const Filters = (props: any) => {
     setSelectOrderFilter,
     type,
   } = props;
-  console.log('customOrderShow', customOrderShow);
 
   return (
     <div>
@@ -133,9 +132,9 @@ const Filters = (props: any) => {
                               id="inlineRadio3"
                               checked={
                                 SelectOrderFilter?.dateFilter?.startDate ===
-                                isoDateToday?.startDate &&
+                                  isoDateToday?.startDate &&
                                 SelectOrderFilter?.dateFilter?.endDate ===
-                                isoDateToday?.endDate
+                                  isoDateToday?.endDate
                               }
                               onChange={() => {
                                 setSelectOrderFilter({
@@ -269,8 +268,9 @@ const Filters = (props: any) => {
                                         />
                                       }
                                       onChange={(e: any) => {
-                                     
-                                          const formattedDate = moment(e).startOf("day").toISOString();
+                                        const formattedDate = moment(e)
+                                          .startOf('day')
+                                          .toISOString();
                                         setSelectOrderFilter({
                                           ...SelectOrderFilter,
                                           dateFilter: {
@@ -314,9 +314,9 @@ const Filters = (props: any) => {
                                         />
                                       }
                                       onChange={(e: any) => {
-                                     
-                                         
-                                          const formattedDate = moment(e).endOf("day").toISOString();
+                                        const formattedDate = moment(e)
+                                          .endOf('day')
+                                          .toISOString();
                                         setSelectOrderFilter({
                                           ...SelectOrderFilter,
                                           dateFilter: {

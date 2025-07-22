@@ -3,16 +3,16 @@ import { Metadata } from 'next';
 import RFQDashboard from '.';
 
 export const metadata: Metadata = {
-    title: `RFQ - Request For Quotation - ${PAGE_TITLE}`,
-    description: '',
+  title: `RFQ - Request For Quotation - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const Page = () => {
-    return (
-        <>
-            <RFQDashboard />
-        </>
-    )
-}
+  return (
+    <>
+      <RFQDashboard />
+    </>
+  );
+};
 
-export default Page
+export default Page;

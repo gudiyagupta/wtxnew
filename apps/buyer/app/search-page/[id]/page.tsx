@@ -114,91 +114,90 @@ const SearchPage = (props: any) => {
 
     const requestData =
       searchValue?.length > 0
-        ?
-        {
-          query: {
-            bool: {
-              must: [
-                // searchValue?.length > 0 && {
-                //   wildcard: {
-                //     name: `*${searchValue.toLowerCase()}*`, // Wildcard search for "contains"
-                //   },
-                // },
-                searchValue.includes(" ")
-                  ? {
-                    match_phrase: {
-                      name: searchValue.toLowerCase(),
-                    },
-                  }
-                  : {
-                    wildcard: {
-                      name: `*${searchValue.toLowerCase()}*`,
+        ? {
+            query: {
+              bool: {
+                must: [
+                  // searchValue?.length > 0 && {
+                  //   wildcard: {
+                  //     name: `*${searchValue.toLowerCase()}*`, // Wildcard search for "contains"
+                  //   },
+                  // },
+                  searchValue.includes(' ')
+                    ? {
+                        match_phrase: {
+                          name: searchValue.toLowerCase(),
+                        },
+                      }
+                    : {
+                        wildcard: {
+                          name: `*${searchValue.toLowerCase()}*`,
+                        },
+                      },
+                  filters.minRating && {
+                    term: { averageRating: Number(filters.minRating) },
+                  },
+                  filters.minPrice && {
+                    range: {
+                      discountedPrice: {
+                        ...(filters.minPrice && { gte: filters.minPrice }), // Include minPrice if it exists
+                        ...(filters.maxPrice && { lte: filters.maxPrice }),
+                      },
                     },
                   },
-                filters.minRating && {
-                  term: { averageRating: Number(filters.minRating) },
-                },
-                filters.minPrice && {
-                  range: {
-                    discountedPrice: {
-                      ...(filters.minPrice && { gte: filters.minPrice }), // Include minPrice if it exists
-                      ...(filters.maxPrice && { lte: filters.maxPrice }),
+                  filters.minOrder && {
+                    range: {
+                      minQuantity: {
+                        gte: Number(filters.minOrder),
+                      },
                     },
                   },
-                },
-                filters.minOrder && {
-                  range: {
-                    minQuantity: {
-                      gte: Number(filters.minOrder),
-                    },
+                  filters.unitType && {
+                    term: { unitType: filters.unitType },
                   },
-                },
-                filters.unitType && {
-                  term: { unitType: filters.unitType },
-                },
-                filters.countries.length > 0 && {
-                  terms: { country: filters.countries },
-                },
-              ].filter(Boolean),
+                  filters.countries.length > 0 && {
+                    terms: { country: filters.countries },
+                  },
+                ].filter(Boolean),
+              },
             },
-          },
-          from: currentPage * pageSize, // Starting index for fetching results
-          size: pageSize, //
-        }
+            from: currentPage * pageSize, // Starting index for fetching results
+            size: pageSize, //
+          }
         : {
-          query: {
-            bool: {
-              must: [
-                filters.minRating && {
-                  term: { averageRating: Number(filters.minRating) },
-                },
-                filters.minPrice && {
-                  range: {
-                    discountedPrice: {
-                      ...(filters.minPrice && { gte: filters.minPrice }), // Include minPrice if it exists
-                      ...(filters.maxPrice && { lte: filters.maxPrice }),
+            query: {
+              bool: {
+                must: [
+                  filters.minRating && {
+                    term: { averageRating: Number(filters.minRating) },
+                  },
+                  filters.minPrice && {
+                    range: {
+                      discountedPrice: {
+                        ...(filters.minPrice && { gte: filters.minPrice }), // Include minPrice if it exists
+                        ...(filters.maxPrice && { lte: filters.maxPrice }),
+                      },
                     },
                   },
-                },
-                filters.minOrder && {
-                  range: {
-                    minQuantity: {
-                      gte: Number(filters.minOrder),
+                  filters.minOrder && {
+                    range: {
+                      minQuantity: {
+                        gte: Number(filters.minOrder),
+                      },
                     },
                   },
-                },
-                filters.unitType && {
-                  term: { unitType: filters.unitType },
-                },
-                filters.countries.length > 0 && {
-                  terms: { country: filters.countries },
-                },
-              ].filter(Boolean),
+                  filters.unitType && {
+                    term: { unitType: filters.unitType },
+                  },
+                  filters.countries.length > 0 && {
+                    terms: { country: filters.countries },
+                  },
+                ].filter(Boolean),
+              },
             },
-          },
-          from: currentPage * pageSize, // Starting index for fetching results
-          size: pageSize, //
-        };
+            from: currentPage * pageSize, // Starting index for fetching results
+            size: pageSize, //
+          };
 
     const config = {
       headers: {
@@ -264,29 +263,30 @@ const SearchPage = (props: any) => {
             system
           </p>
 
-          {['All', '1.0 & up', '2.0 & up', '3.0 & up', '4.0 & up', '5.0'].map((label, idx) => {
-            const value = idx === 0 ? '' : idx.toString(); 
-            const id = `inlineRadio${idx + 1}`;
-            return (
-              <div key={id}>
-                <div className="form-check form-check-inline">
-                  <input
-                    className="form-check-input"
-                    type="radio"
-                    name="minRating"
-                    id={id}
-                    value={value}
-                    checked={minRating === value}
-                    onChange={(e) => setMinRating(e.target.value)}
-                  />
-                  <label className="form-check-label" htmlFor={id}>
-                    {label}
-                  </label>
+          {['All', '1.0 & up', '2.0 & up', '3.0 & up', '4.0 & up', '5.0'].map(
+            (label, idx) => {
+              const value = idx === 0 ? '' : idx.toString();
+              const id = `inlineRadio${idx + 1}`;
+              return (
+                <div key={id}>
+                  <div className="form-check form-check-inline">
+                    <input
+                      className="form-check-input"
+                      type="radio"
+                      name="minRating"
+                      id={id}
+                      value={value}
+                      checked={minRating === value}
+                      onChange={(e) => setMinRating(e.target.value)}
+                    />
+                    <label className="form-check-label" htmlFor={id}>
+                      {label}
+                    </label>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-
+              );
+            }
+          )}
 
           <h5 className="mt-4 filter-sub-title">Price</h5>
           <div className="container">

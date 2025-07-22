@@ -87,24 +87,6 @@ const RfqOpenSendQuote = (props: any) => {
     }
   );
   const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData;
-  //   const {
-  //   loading:sellerloading,
-  //   data:sellerdata,
-  //   refetch: refetchSellerDetails,
-  // } = useQuery(GET_USER_DETAILS, {
-  //   variables: {
-  //     sellerId: currentSeller,
-  //   },
-  //   skip: !currentSeller,
-  // });
-  //  const SellerDetail = sellerdata?.getSellerDetailsById?.data;
-  //  console.log("SellerDetail",SellerDetail)
-  //  useEffect(()=>{
-  //   if(!SellerDetail?.isAccountAdded){
-  //     console.log("click")
-  //     setShoBankConfimation(true)
-  //   }
-  //  },[SellerDetail])
   const {
     loading: sellerloading,
     data: sellerdata,
@@ -299,7 +281,6 @@ const RfqOpenSendQuote = (props: any) => {
       let state: any;
       let country: any;
       google.maps.event.addListener(autocomplete, 'place_changed', async () => {
-        console.log('called listener');
         const place = autocomplete.getPlace();
         let address: any = place.address_components;
         let newAdd: any = [];

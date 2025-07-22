@@ -11,13 +11,13 @@ import saveBankValidation from '../../../../validations/saveBankValidation';
 
 const SavedBankDetails = (props: any) => {
   const initialValues = {
-   name: '',
-   address: '',
-   bank_name: '',
-   bank_bic: '',
-   branch_name: '',
-   account_type: '',
-   account_number: ''
+    name: '',
+    address: '',
+    bank_name: '',
+    bank_bic: '',
+    branch_name: '',
+    account_type: '',
+    account_number: '',
   };
   const router = useRouter();
   return (
@@ -40,7 +40,6 @@ const SavedBankDetails = (props: any) => {
         enableReinitialize
         validationSchema={saveBankValidation}
         onSubmit={(values) => {
-          console.log('values', values);
           toast.success('Added Sucessfully!');
           // handleLoginSubmit(values);
         }}
@@ -100,11 +99,9 @@ const SavedBankDetails = (props: any) => {
                         }}
                         value={values.address}
                       />
-                      {errors.address &&
-                        touched.address &&
-                        errors.address && (
-                          <p className="text-danger">{errors?.address}</p>
-                        )}
+                      {errors.address && touched.address && errors.address && (
+                        <p className="text-danger">{errors?.address}</p>
+                      )}
                     </div>
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="email">
@@ -123,9 +120,11 @@ const SavedBankDetails = (props: any) => {
                         }}
                         value={values.bank_name}
                       />
-                      {errors.bank_name && touched.bank_name && errors.bank_name && (
-                        <p className="text-danger">{errors?.bank_name}</p>
-                      )}
+                      {errors.bank_name &&
+                        touched.bank_name &&
+                        errors.bank_name && (
+                          <p className="text-danger">{errors?.bank_name}</p>
+                        )}
                     </div>
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="email">
@@ -144,9 +143,11 @@ const SavedBankDetails = (props: any) => {
                         }}
                         value={values.bank_bic}
                       />
-                      {errors.bank_bic && touched.bank_bic && errors.bank_bic && (
-                        <p className="text-danger">{errors?.bank_bic}</p>
-                      )}
+                      {errors.bank_bic &&
+                        touched.bank_bic &&
+                        errors.bank_bic && (
+                          <p className="text-danger">{errors?.bank_bic}</p>
+                        )}
                     </div>
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="email">
@@ -210,7 +211,9 @@ const SavedBankDetails = (props: any) => {
                       {errors.account_number &&
                         touched.account_number &&
                         errors.account_number && (
-                          <p className="text-danger">{errors?.account_number}</p>
+                          <p className="text-danger">
+                            {errors?.account_number}
+                          </p>
                         )}
                     </div>
                   </div>

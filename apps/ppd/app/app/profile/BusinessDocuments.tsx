@@ -1,4 +1,3 @@
-
 import { RenderMedia } from 'apps/ppd/components';
 import { DetailsProps } from './interface';
 
@@ -27,7 +26,9 @@ const BusinessDocuments: React.FC<DetailsProps> = ({
       <div className="mb-4">
         <div className="d-flex align-items-baseline justify-content-between">
           <h5 className="fw-bold">Business Documents</h5>
-          <button className="btn_light_blue" onClick={handleEditDetails}>Edit</button>
+          <button className="btn_light_blue" onClick={handleEditDetails}>
+            Edit
+          </button>
         </div>
         {renderSection(
           details?.businessRegistrationCertificate,

@@ -8,7 +8,10 @@ import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
 
 // static data
-import { GET_REJECTED_RFQ_LIST, RFQ_BY_QUOTE_ID } from '../../../../graphql/queries/rfq';
+import {
+  GET_REJECTED_RFQ_LIST,
+  RFQ_BY_QUOTE_ID,
+} from '../../../../graphql/queries/rfq';
 
 interface RfqProps {
   id: string;
@@ -25,11 +28,11 @@ interface RfqProps {
   buyerName: string;
   quoteId: string;
   reason: string;
-  categoryName:string;
-  subCategoryName:string;
-  updatedAt:string;
-  sellerPoId:string;
-  productUnitPrice:number;
+  categoryName: string;
+  subCategoryName: string;
+  updatedAt: string;
+  sellerPoId: string;
+  productUnitPrice: number;
 }
 
 interface businessProps {
@@ -72,7 +75,7 @@ const RejectedRfqViewQuote = (props: any) => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
   const [businessAddress, setBusinessAddress] =
-  useState<businessAddressProps>();
+    useState<businessAddressProps>();
   const [rfqDetails, setRfqDetails] = useState<RfqProps>();
   const [rfqStatus, setRfqStatus] = useState('');
   const [formData, setFormData] = useState({
@@ -91,7 +94,7 @@ const RejectedRfqViewQuote = (props: any) => {
     zipCode: '',
     additionalNotes: '',
     furtherNegotiationPossible: '',
-    productAdditionalNote:""
+    productAdditionalNote: '',
   });
 
   const [packages, setPackages] = useState<Package[]>([
@@ -109,10 +112,10 @@ const RejectedRfqViewQuote = (props: any) => {
     variables: {
       // sellerId: currentSeller,
       // for displaying hte data use static id
-      sellerId:"b6b3b800-f67e-4e98-9936-9e670e026caf",
-      filter:{
-        asc:true,
-      }
+      sellerId: 'b6b3b800-f67e-4e98-9936-9e670e026caf',
+      filter: {
+        asc: true,
+      },
     },
   });
 
@@ -129,7 +132,7 @@ const RejectedRfqViewQuote = (props: any) => {
       if (res) {
         const matchedItem = res.find((item: any) => item.id === id);
         // setRfqDetails(matchedItem);
-        setRfqStatus(matchedItem?.status)
+        setRfqStatus(matchedItem?.status);
         setBusinessDetails(matchedItem?.buyerData);
         setBusinessAddress(matchedItem?.buyerData?.address[0]);
         setShowSpinner(false);
@@ -149,7 +152,7 @@ const RejectedRfqViewQuote = (props: any) => {
     }
   }, []);
 
-  const { data: productInfo,loading } = useQuery(RFQ_BY_QUOTE_ID, {
+  const { data: productInfo, loading } = useQuery(RFQ_BY_QUOTE_ID, {
     variables: {
       rfqId: id,
       status: 'REJECTED',
@@ -166,7 +169,7 @@ const RejectedRfqViewQuote = (props: any) => {
     setShowSpinner(true);
     try {
       const res = productInfo?.getProductByQuoteID?.data;
-      setRfqDetails(productInfo?.getProductByQuoteID?.data)
+      setRfqDetails(productInfo?.getProductByQuoteID?.data);
       if (res) {
         setFormData({
           ...formData,
@@ -180,7 +183,7 @@ const RejectedRfqViewQuote = (props: any) => {
           zipCode: res?.pickUpAddress?.zipCode,
           hsnCode: res?.attributes?.hsnCode,
           productAdditionalNote: res?.additionalNotes,
-          estimatedPreparationTime:res?. estimateTime,
+          estimatedPreparationTime: res?.estimateTime,
           furtherNegotiationPossible:
             res?.furtherNegotiationPossible === true ? 'Yes' : 'No',
         });
@@ -210,7 +213,6 @@ const RejectedRfqViewQuote = (props: any) => {
       setShowSpinner(false);
     }
   };
-
 
   return (
     <section className="">
@@ -244,7 +246,9 @@ const RejectedRfqViewQuote = (props: any) => {
                               <p className="tit-8"> RFQ ID</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{rfqDetails?.id ? rfqDetails?.id :"N/A"}</p>
+                              <p className="tit-2-a">
+                                {rfqDetails?.id ? rfqDetails?.id : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -264,9 +268,13 @@ const RejectedRfqViewQuote = (props: any) => {
                               <p className="tit-8">Quote Rejected on</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{rfqDetails?.updatedAt ? moment(rfqDetails?.updatedAt).format(
-                                  'MM/DD/YYYY HH:mm:ss'
-                                ) : "N/A"}</p>
+                              <p className="tit-2-a">
+                                {rfqDetails?.updatedAt
+                                  ? moment(rfqDetails?.updatedAt).format(
+                                      'MM/DD/YYYY HH:mm:ss'
+                                    )
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -286,9 +294,11 @@ const RejectedRfqViewQuote = (props: any) => {
                               <p className="tit-8">Category</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{rfqDetails?.categoryName
+                              <p className="tit-2-a">
+                                {rfqDetails?.categoryName
                                   ? rfqDetails?.categoryName
-                                  : 'N/A'}</p>
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -296,9 +306,11 @@ const RejectedRfqViewQuote = (props: any) => {
                               <p className="tit-8">Sub Category</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-1">{rfqDetails?.subCategoryName
+                              <p className="tit-1">
+                                {rfqDetails?.subCategoryName
                                   ? rfqDetails?.subCategoryName
-                                  : 'N/A'}</p>
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -324,9 +336,11 @@ const RejectedRfqViewQuote = (props: any) => {
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
                                 {' '}
-                                {rfqDetails?.createdAt ? moment(rfqDetails?.createdAt).format(
-                                  'MM/DD/YYYY HH:mm:ss'
-                                ): 'N/A'}
+                                {rfqDetails?.createdAt
+                                  ? moment(rfqDetails?.createdAt).format(
+                                      'MM/DD/YYYY HH:mm:ss'
+                                    )
+                                  : 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -336,7 +350,11 @@ const RejectedRfqViewQuote = (props: any) => {
                             </div>
                             {/* static data */}
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{rfqDetails?.quantity ? `${rfqDetails?.quantity} ${rfqDetails?.unit}` : "N/A"}</p>
+                              <p className="tit-2-a">
+                                {rfqDetails?.quantity
+                                  ? `${rfqDetails?.quantity} ${rfqDetails?.unit}`
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -345,7 +363,15 @@ const RejectedRfqViewQuote = (props: any) => {
                             </div>
                             {/* static data */}
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{rfqDetails?.productUnitPrice && rfqDetails?.quantity ? `$ ${(rfqDetails?.productUnitPrice * rfqDetails?.quantity)?.toFixed(2)}` : "N/A"}</p>
+                              <p className="tit-2-a">
+                                {rfqDetails?.productUnitPrice &&
+                                rfqDetails?.quantity
+                                  ? `$ ${(
+                                      rfqDetails?.productUnitPrice *
+                                      rfqDetails?.quantity
+                                    )?.toFixed(2)}`
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -399,11 +425,13 @@ const RejectedRfqViewQuote = (props: any) => {
                               <p className="tit-8">Full Name</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{businessDetails?.name
+                              <p className="tit-2-a">
+                                {businessDetails?.name
                                   ? businessDetails?.name
                                   : businessDetails?.fullName
                                   ? businessDetails?.fullName
-                                  : 'N/A'}</p>
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -411,9 +439,11 @@ const RejectedRfqViewQuote = (props: any) => {
                               <p className="tit-8">Business Name</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{businessDetails?.businessName
+                              <p className="tit-2-a">
+                                {businessDetails?.businessName
                                   ? businessDetails?.businessName
-                                  : 'N/A'}</p>
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -421,11 +451,13 @@ const RejectedRfqViewQuote = (props: any) => {
                               <p className="tit-8">Joined WorldTradeX</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{businessDetails?.createdAt
+                              <p className="tit-2-a">
+                                {businessDetails?.createdAt
                                   ? moment(businessDetails?.createdAt).format(
                                       'YYYY'
                                     )
-                                  : 'N/A'}</p>
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -434,7 +466,7 @@ const RejectedRfqViewQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
-                              {businessAddress?.address_line1
+                                {businessAddress?.address_line1
                                   ? `${businessAddress.address_line1},`
                                   : 'N/A'}
                                 {businessAddress?.address_line2 &&
@@ -457,9 +489,11 @@ const RejectedRfqViewQuote = (props: any) => {
                               <p className="tit-8">Business Contact No.</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{businessDetails?.phone
+                              <p className="tit-2-a">
+                                {businessDetails?.phone
                                   ? businessDetails?.phone
-                                  : 'N/A'}</p>
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -467,9 +501,11 @@ const RejectedRfqViewQuote = (props: any) => {
                               <p className="tit-8">Business Type</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{businessDetails?.businessType
+                              <p className="tit-2-a">
+                                {businessDetails?.businessType
                                   ? businessDetails?.businessType
-                                  : 'N/A'}</p>
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           {/* <div className="row">
@@ -588,124 +624,82 @@ const RejectedRfqViewQuote = (props: any) => {
                           </div>
                         </div>
                       </div>
-                      {packages?.length > 0 ? 
-                      <div className="row">
-                        <div className="col-12 col-md-12 col-lg-12 mt-3">
-                          <div className="row mb-2">
-                            <div className="">
-                              <h5 className="mt-5">Package dimension/weight</h5>
-                              {packages?.map((packageItem, index) => (
-                                <>
-                                  <div className="row align-items-center mb-3 dimensions_section position-relative">
-                                    <div className="col-md-6">
-                                      <label
-                                        htmlFor="dimension"
-                                        className="py-2"
-                                      >
-                                        Dimension (L x W x H Per Box)
-                                      </label>
-                                      <div className="d-flex ">
-                                        <div className="d-flex align-items-center input-group me-1">
-                                          <label
-                                            htmlFor="length"
-                                            className="me-2"
-                                          >
-                                            Length
-                                          </label>
-                                          <input
-                                            type="text"
-                                            id="length"
-                                            className="form-control "
-                                            placeholder="Length"
-                                            disabled
-                                            value={packageItem.dimension.length}
-                                          />
-                                        </div>
-                                        <div className="d-flex align-items-center input-group me-1">
-                                          <label
-                                            htmlFor="width"
-                                            className="me-2"
-                                          >
-                                            Width
-                                          </label>
-                                          <input
-                                            type="text"
-                                            id="width"
-                                            className="form-control"
-                                            placeholder="Width"
-                                            disabled
-                                            value={packageItem.dimension.width}
-                                          />
-                                        </div>
-                                        <div className="d-flex align-items-center input-group me-1">
-                                          <label
-                                            htmlFor="height"
-                                            className="me-2"
-                                          >
-                                            Height
-                                          </label>
-                                          <input
-                                            type="text"
-                                            id="height"
-                                            className="form-control"
-                                            placeholder="Height"
-                                            disabled
-                                            value={packageItem.dimension.height}
-                                          />
-                                        </div>
-                                        <select
-                                          className="input-group-text dropdown_small_screen"
-                                          id="lengthUnit"
-                                          disabled
-                                        >
-                                          <option
-                                            value=""
-                                            className="text-start"
-                                          >
-                                            Select
-                                          </option>
-                                          <option
-                                            value="cm"
-                                            className="text-start"
-                                            selected={"CM" === packageItem.dimension.unit}
-                                          >
-                                            CM
-                                          </option>
-                                          <option
-                                            value="in"
-                                            className="text-start"
-                                            selected={("INCH" || "in") === packageItem.dimension.unit}
-                                          >
-                                            IN
-                                          </option>
-                                        </select>
-                                      </div>
-                                    </div>
-                                    <div className="col-md-5 d-flex justify-items-evenly">
-                                      <div className="col-lg-6 mb-md-0 mb-2 d-flex flex-column justify-content-between  text-start me-2">
+                      {packages?.length > 0 ? (
+                        <div className="row">
+                          <div className="col-12 col-md-12 col-lg-12 mt-3">
+                            <div className="row mb-2">
+                              <div className="">
+                                <h5 className="mt-5">
+                                  Package dimension/weight
+                                </h5>
+                                {packages?.map((packageItem, index) => (
+                                  <>
+                                    <div className="row align-items-center mb-3 dimensions_section position-relative">
+                                      <div className="col-md-6">
                                         <label
-                                          htmlFor="weight-div"
+                                          htmlFor="dimension"
                                           className="py-2"
                                         >
-                                          Weight (Per Box)
+                                          Dimension (L x W x H Per Box)
                                         </label>
-                                        <div
-                                          id="weight-div"
-                                          className="d-flex flex-row"
-                                        >
-                                          <input
-                                            type="text"
-                                            id="weight"
-                                            className="form-control me-2 w-50"
-                                            placeholder=""
-                                            disabled
-                                            value={
-                                              packageItem.weight.noOfboxes
-                                            }
-                                          />
+                                        <div className="d-flex ">
+                                          <div className="d-flex align-items-center input-group me-1">
+                                            <label
+                                              htmlFor="length"
+                                              className="me-2"
+                                            >
+                                              Length
+                                            </label>
+                                            <input
+                                              type="text"
+                                              id="length"
+                                              className="form-control "
+                                              placeholder="Length"
+                                              disabled
+                                              value={
+                                                packageItem.dimension.length
+                                              }
+                                            />
+                                          </div>
+                                          <div className="d-flex align-items-center input-group me-1">
+                                            <label
+                                              htmlFor="width"
+                                              className="me-2"
+                                            >
+                                              Width
+                                            </label>
+                                            <input
+                                              type="text"
+                                              id="width"
+                                              className="form-control"
+                                              placeholder="Width"
+                                              disabled
+                                              value={
+                                                packageItem.dimension.width
+                                              }
+                                            />
+                                          </div>
+                                          <div className="d-flex align-items-center input-group me-1">
+                                            <label
+                                              htmlFor="height"
+                                              className="me-2"
+                                            >
+                                              Height
+                                            </label>
+                                            <input
+                                              type="text"
+                                              id="height"
+                                              className="form-control"
+                                              placeholder="Height"
+                                              disabled
+                                              value={
+                                                packageItem.dimension.height
+                                              }
+                                            />
+                                          </div>
                                           <select
                                             className="input-group-text dropdown_small_screen"
-                                            id="weightUnit"
+                                            id="lengthUnit"
                                             disabled
                                           >
                                             <option
@@ -715,55 +709,124 @@ const RejectedRfqViewQuote = (props: any) => {
                                               Select
                                             </option>
                                             <option
-                                              value="kg"
+                                              value="cm"
                                               className="text-start"
-                                              selected={"KG" === packageItem.weight.unit}
+                                              selected={
+                                                'CM' ===
+                                                packageItem.dimension.unit
+                                              }
                                             >
-                                              KG
+                                              CM
                                             </option>
                                             <option
-                                              value="lbs"
+                                              value="in"
                                               className="text-start"
-                                              selected={("GM" || "lbs") === packageItem?.weight?.unit}
+                                              selected={
+                                                ('INCH' || 'in') ===
+                                                packageItem.dimension.unit
+                                              }
                                             >
-                                              LBS
+                                              IN
                                             </option>
                                           </select>
                                         </div>
                                       </div>
-                                      <div className="col-lg-6">
-                                        <label htmlFor="boxes" className="py-2">
-                                          # of Boxes
-                                        </label>
-                                        <input
-                                          type="number"
-                                          id="boxes"
-                                          className="form-control"
-                                          disabled
-                                          value={
-                                            packageItem.numberOfBoxes
-                                          }
-                                        />
+                                      <div className="col-md-5 d-flex justify-items-evenly">
+                                        <div className="col-lg-6 mb-md-0 mb-2 d-flex flex-column justify-content-between  text-start me-2">
+                                          <label
+                                            htmlFor="weight-div"
+                                            className="py-2"
+                                          >
+                                            Weight (Per Box)
+                                          </label>
+                                          <div
+                                            id="weight-div"
+                                            className="d-flex flex-row"
+                                          >
+                                            <input
+                                              type="text"
+                                              id="weight"
+                                              className="form-control me-2 w-50"
+                                              placeholder=""
+                                              disabled
+                                              value={
+                                                packageItem.weight.noOfboxes
+                                              }
+                                            />
+                                            <select
+                                              className="input-group-text dropdown_small_screen"
+                                              id="weightUnit"
+                                              disabled
+                                            >
+                                              <option
+                                                value=""
+                                                className="text-start"
+                                              >
+                                                Select
+                                              </option>
+                                              <option
+                                                value="kg"
+                                                className="text-start"
+                                                selected={
+                                                  'KG' ===
+                                                  packageItem.weight.unit
+                                                }
+                                              >
+                                                KG
+                                              </option>
+                                              <option
+                                                value="lbs"
+                                                className="text-start"
+                                                selected={
+                                                  ('GM' || 'lbs') ===
+                                                  packageItem?.weight?.unit
+                                                }
+                                              >
+                                                LBS
+                                              </option>
+                                            </select>
+                                          </div>
+                                        </div>
+                                        <div className="col-lg-6">
+                                          <label
+                                            htmlFor="boxes"
+                                            className="py-2"
+                                          >
+                                            # of Boxes
+                                          </label>
+                                          <input
+                                            type="number"
+                                            id="boxes"
+                                            className="form-control"
+                                            disabled
+                                            value={packageItem.numberOfBoxes}
+                                          />
+                                        </div>
                                       </div>
                                     </div>
-                                  </div>
-                                </>
-                              ))}
+                                  </>
+                                ))}
+                              </div>
                             </div>
                           </div>
                         </div>
-                      </div>
-                      :" " }
-                      {formData?.additionalNotes ? <div className="row">
-                        <h5 className="mb-2 mt-4">Additional Notes</h5>
-                        <div className="col-md-12">
-                          <div className="notes_descp">
-                            <p className="tit-2-a">
-                              {formData?.additionalNotes}
-                            </p>
+                      ) : (
+                        ' '
+                      )}
+                      {formData?.additionalNotes ? (
+                        <div className="row">
+                          <h5 className="mb-2 mt-4">Additional Notes</h5>
+                          <div className="col-md-12">
+                            <div className="notes_descp">
+                              <p className="tit-2-a">
+                                {formData?.additionalNotes}
+                              </p>
+                            </div>
                           </div>
                         </div>
-                      </div> :""}
+                      ) : (
+                        ''
+                      )}
                       <div className="row">
                         <h5 className="mb-2 mt-4">
                           {' '}
@@ -776,8 +839,7 @@ const RejectedRfqViewQuote = (props: any) => {
                                 type="radio"
                                 value="Yes"
                                 checked={
-                                  formData.furtherNegotiationPossible ===
-                                  'Yes'
+                                  formData.furtherNegotiationPossible === 'Yes'
                                 }
                                 className="mx-1"
                                 disabled
@@ -789,8 +851,7 @@ const RejectedRfqViewQuote = (props: any) => {
                                 type="radio"
                                 value="No"
                                 checked={
-                                  formData.furtherNegotiationPossible ===
-                                  'No'
+                                  formData.furtherNegotiationPossible === 'No'
                                 }
                                 className="mx-1"
                                 disabled

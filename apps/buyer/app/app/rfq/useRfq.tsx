@@ -84,7 +84,7 @@ const useRfq = () => {
     statusOptions,
     updateTypeOptions,
     getCreatedFor,
-    formatQuantity
+    formatQuantity,
   };
 };
 

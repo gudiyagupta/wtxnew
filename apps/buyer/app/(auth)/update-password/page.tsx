@@ -3,14 +3,12 @@ import { Metadata } from 'next';
 import RegisterControl from './update-password-variant';
 
 export const metadata: Metadata = {
-    title: `Update Password - ${PAGE_TITLE}`,
-    description: '',
+  title: `Update Password - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const RegisterPage = () => {
-    return (
-        <RegisterControl />
-    )
-}
+  return <RegisterControl />;
+};
 
 export default RegisterPage;

@@ -16,28 +16,27 @@ interface BuyerInfo {
   phone: string;
 }
 
-interface OrderInfo{
+interface OrderInfo {
   id: string;
   date: string;
   totalAmount?: string;
 }
 
-interface ProductInfo{
-  coverImage:string;
-  price:string;
-  quantity:string;
-  unit:string;
-  total:string;
-  productName:string;
+interface ProductInfo {
+  coverImage: string;
+  price: string;
+  quantity: string;
+  unit: string;
+  total: string;
+  productName: string;
 }
 
-interface PaymentInfo{
-  updatedAt:string;
-  status:string;
+interface PaymentInfo {
+  updatedAt: string;
+  status: string;
 }
 
 const PaymentHistory = (props: any) => {
-
   const orderDetails = props.selectedPaymentData;
   const orderId = orderDetails?.id;
   const sellerID = props?.sellerId?.userId;
@@ -45,8 +44,6 @@ const PaymentHistory = (props: any) => {
   const [orderInfo, setOrderInfo] = useState<OrderInfo>();
   const [paymentInfo, setPaymentInfo] = useState<PaymentInfo>();
   const [productInfo, setProductInfo] = useState<ProductInfo>();
-
-
 
   const { data: paymentData } = useQuery(GET_PAYMENT_DETAILS_BY_ID, {
     variables: {
@@ -57,16 +54,26 @@ const PaymentHistory = (props: any) => {
   useEffect(() => {
     if (paymentData) {
       const orderDatadyID = paymentData?.getPaymentDetailsById?.data[0];
-      setBuyerInfo(orderDatadyID?.buyer)
-      setOrderInfo(orderDatadyID?.order)
-      setPaymentInfo(orderDatadyID?.payment)
-      setProductInfo(orderDatadyID?.product)
+      setBuyerInfo(orderDatadyID?.buyer);
+      setOrderInfo(orderDatadyID?.order);
+      setPaymentInfo(orderDatadyID?.payment);
+      setProductInfo(orderDatadyID?.product);
     }
   }, [paymentData]);
 
   const steps = [
-    { title: paymentInfo?.status === "INITIATED" ?'Payment Initiated' : "Payment Initiated" 
-    , showText: paymentInfo?.updatedAt ? moment(paymentInfo?.updatedAt).local().format('D-MMM-YY, HH:mm').toString() : "N/A"},
+    {
+      title:
+        paymentInfo?.status === 'INITIATED'
+          ? 'Payment Initiated'
+          : 'Payment Initiated',
+      showText: paymentInfo?.updatedAt
+        ? moment(paymentInfo?.updatedAt)
+            .local()
+            .format('D-MMM-YY, HH:mm')
+            .toString()
+        : 'N/A',
+    },
     { title: 'Payment Processing', showText: '04/12/2024 14:24' },
     { title: 'Payment in Escrow', showText: '04/12/2024 14:24' },
     { title: 'Payment Completed', showText: '04/12/2024 14:24' },
@@ -124,9 +131,8 @@ const PaymentHistory = (props: any) => {
                             {buyerInfo?.name}
                             <br />
                             {/* Static Data */}
-                           {buyerInfo?.email}
-                            <br />
-                            +{buyerInfo?.phone}
+                            {buyerInfo?.email}
+                            <br />+{buyerInfo?.phone}
                           </p>
                         </div>
                       </div>
@@ -151,7 +157,9 @@ const PaymentHistory = (props: any) => {
                             <br />
                             Order Total:{' '}
                             <span className="text-dark">
-                              {orderInfo && orderInfo.totalAmount ? `$${orderInfo.totalAmount}` : "N/A"}
+                              {orderInfo && orderInfo.totalAmount
+                                ? `$${orderInfo.totalAmount}`
+                                : 'N/A'}
                             </span>
                           </p>
                         </div>
@@ -180,21 +188,39 @@ const PaymentHistory = (props: any) => {
                               <div className="d-flex align-items-center">
                                 <div>
                                   <img
-                                    src={productInfo?.coverImage ? productInfo?.coverImage : ""}
+                                    src={
+                                      productInfo?.coverImage
+                                        ? productInfo?.coverImage
+                                        : ''
+                                    }
                                     className="icon-shape icon-lg"
                                   />
                                 </div>
                                 <div className="ms-lg-4 mt-2 mt-lg-0">
-                                  <h5 className="mb-0 h6">{productInfo?.productName ? productInfo?.productName : ""}</h5>
+                                  <h5 className="mb-0 h6">
+                                    {productInfo?.productName
+                                      ? productInfo?.productName
+                                      : ''}
+                                  </h5>
                                 </div>
                               </div>
                             </a>
                           </td>
                           <td>
-                            <span className="text-body">{productInfo?.price ? productInfo?.price : "N/A"}</span>
+                            <span className="text-body">
+                              {productInfo?.price ? productInfo?.price : 'N/A'}
+                            </span>
                           </td>
-                          <td> {productInfo?.quantity ? productInfo?.quantity : "N/A"}{productInfo?.unit ? productInfo?.unit : ""}</td>
-                          <td>{productInfo?.total ? productInfo?.total : "N/A"}</td>
+                          <td>
+                            {' '}
+                            {productInfo?.quantity
+                              ? productInfo?.quantity
+                              : 'N/A'}
+                            {productInfo?.unit ? productInfo?.unit : ''}
+                          </td>
+                          <td>
+                            {productInfo?.total ? productInfo?.total : 'N/A'}
+                          </td>
                         </tr>
                       </tbody>
                     </table>

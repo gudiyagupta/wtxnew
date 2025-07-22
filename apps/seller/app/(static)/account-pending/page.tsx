@@ -1,9 +1,7 @@
-import SellerPending from "apps/seller/components/seller-pending-approval/seller-pending"
+import SellerPending from 'apps/seller/components/seller-pending-approval/seller-pending';
 
 const AccountPending = () => {
-    return (
-        <SellerPending />
-    )
-}
+  return <SellerPending />;
+};
 
-export default AccountPending
+export default AccountPending;

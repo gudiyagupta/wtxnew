@@ -18,7 +18,7 @@ const UpdateEmailModal = (props: any) => {
     try {
       const { data } = await updateEmail({
         variables: {
-            email: values.email,
+          email: values.email,
         },
       });
       if (data?.updateEmail?.success) {
@@ -77,7 +77,6 @@ const UpdateEmailModal = (props: any) => {
                     enableReinitialize
                     validationSchema={emailValidation}
                     onSubmit={(values, { setSubmitting }) => {
-                      console.log('values', values);
                       updateEmailHandler(values);
                       //   submitForm(values);
                       // toast.success("Profile Created Successfully!")
@@ -119,7 +118,11 @@ const UpdateEmailModal = (props: any) => {
                           )}
                         </div>
                         <div className="d-flex justify-content-center mt-7">
-                          <button disabled={loading} type="submit" className="btn-filled w-40">
+                          <button
+                            disabled={loading}
+                            type="submit"
+                            className="btn-filled w-40"
+                          >
                             {!loading ? (
                               'Send OTP'
                             ) : (

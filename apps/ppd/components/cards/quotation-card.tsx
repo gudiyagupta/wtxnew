@@ -1,11 +1,7 @@
 import React from 'react';
 
 const QuotationCard = (props: any) => {
-  const {
-    onView,
-    data,
-    type,
-  } = props;
+  const { onView, data, type } = props;
   return (
     <div className="row rfq-container">
       <div
@@ -25,7 +21,7 @@ const QuotationCard = (props: any) => {
           />
         </div>
         <div className="d-flex flex-column prod-detail position-relative h-100">
-          <p className='m-0 mt-5'>
+          <p className="m-0 mt-5">
             <span className={`tit-1 ${data?.title ? 'visible' : 'invisible'}`}>
               {data?.title ? data?.title : 'RFQ ID: '}{' '}
             </span>
@@ -42,9 +38,7 @@ const QuotationCard = (props: any) => {
           <p className="tit-3">
             {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
           </p>
-          <div
-            className="position-absolute bottom-0 mb-5"
-          >
+          <div className="position-absolute bottom-0 mb-5">
             {data?.items?.map((item: any) => (
               <>
                 <p className="tit-5">

@@ -39,7 +39,6 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
     setShowDropdown((prev) => !prev);
   };
 
-
   const searchRef = useRef<HTMLDivElement>(null);
   //  toggle for showing the search Bar
   const toggleSearch = () => setIsSearchOpen((prev) => !prev);
@@ -147,15 +146,15 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                         selectedUser?.ppdId
                           ? !selectedUser?.muted?.ppd
                           : selectedUser?.sellerId
-                            ? !selectedUser?.muted?.seller
-                            : !selectedUser?.muted?.transx
+                          ? !selectedUser?.muted?.seller
+                          : !selectedUser?.muted?.transx
                       )
                     }
                   >
                     <p className="user-option-text">
                       {(selectedUser?.ppdId && selectedUser?.muted?.ppd) ||
-                        (selectedUser?.sellerId && selectedUser?.muted?.seller) ||
-                        (selectedUser?.transxId && selectedUser?.muted?.transx)
+                      (selectedUser?.sellerId && selectedUser?.muted?.seller) ||
+                      (selectedUser?.transxId && selectedUser?.muted?.transx)
                         ? 'Unmute User'
                         : 'Mute User'}
                     </p>
@@ -164,7 +163,6 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
               </ul>
             )}
           </div>
-
         </div>
       </div>
     </div>

@@ -131,17 +131,17 @@ const Filters = (props: any) => {
                             name="postedOn"
                             id="inlineRadio3"
                             checked={
-                              SelectacceptedSellerFilter?.postedOn?.startDate ===
-                              isoDateToday?.startDate &&
+                              SelectacceptedSellerFilter?.postedOn
+                                ?.startDate === isoDateToday?.startDate &&
                               SelectacceptedSellerFilter?.postedOn?.endDate ===
-                              isoDateToday?.endDate
+                                isoDateToday?.endDate
                             }
                             onChange={() => {
                               setSelectacceptedsellerfilter({
                                 ...SelectacceptedSellerFilter,
                                 postedOn: isoDateToday,
                               });
-                           
+
                               setAcceptedSellerCustomSelected(false);
                               setShowSellerAccepted(false);
                             }}
@@ -270,7 +270,9 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate = moment(e).startOf("day").toISOString();
+                                      const formattedDate = moment(e)
+                                        .startOf('day')
+                                        .toISOString();
                                       setSelectacceptedsellerfilter({
                                         ...SelectacceptedSellerFilter,
                                         postedOn: {
@@ -316,7 +318,9 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                        const formattedDate = moment(e).endOf("day").toISOString();
+                                      const formattedDate = moment(e)
+                                        .endOf('day')
+                                        .toISOString();
                                       setSelectacceptedsellerfilter({
                                         ...SelectacceptedSellerFilter,
                                         postedOn: {

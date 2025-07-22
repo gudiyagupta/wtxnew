@@ -12,41 +12,40 @@ import { useState, useEffect } from 'react';
 export default function RegisterControl() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [sendOtp] = useMutation(FORGOT_PASSWORD)
+  const [sendOtp] = useMutation(FORGOT_PASSWORD);
   const [initialValues, setInitialValues] = useState({
     email: '',
   });
 
   const validateAuth = () => {
-    const loggedIn = window.localStorage.getItem("accessToken")
+    const loggedIn = window.localStorage.getItem('accessToken');
     return loggedIn;
-  }
+  };
 
   useEffect(() => {
-    if(validateAuth()){
-      router.push("/app/dashboard")
+    if (validateAuth()) {
+      router.push('/app/dashboard');
     }
-  }, [])
+  }, []);
 
-  const resendOtp = async(email:string) => {
+  const resendOtp = async (email: string) => {
     setLoading(true);
     const { data } = await sendOtp({
       variables: {
-        email
+        email,
       },
     });
-    if (!data?.forgotPassword?.success){
-        toast.error(data?.forgotPassword?.message);
-        setLoading(false);
+    if (!data?.forgotPassword?.success) {
+      toast.error(data?.forgotPassword?.message);
+      setLoading(false);
+    } else {
+      toast.success(data?.forgotPassword?.message);
+      setInitialValues({ email });
+      localStorage.setItem('email', email);
+      router.push('/update-password');
+      // setLoading(false);
     }
-      else {
-        toast.success(data?.forgotPassword?.message);
-        setInitialValues({ email})
-        localStorage.setItem('email', email)
-        router.push("/update-password");
-        // setLoading(false);
-      }
-  }
+  };
 
   return (
     <div
@@ -60,15 +59,15 @@ export default function RegisterControl() {
         <div className="col-lg-11 mx-auto bac">
           <div
             className="d-flex align-items-center mt-3 cursor-pointer back-arrow-container"
-            onClick={() => router.push("/login") }
-                >
+            onClick={() => router.push('/login')}
+          >
             <i
-            className="fa fa-angle-left back-arrow"
-            style={{ fontSize: '25px',  marginRight: '10px', color: "black"}}
-            aria-hidden="true"
+              className="fa fa-angle-left back-arrow"
+              style={{ fontSize: '25px', marginRight: '10px', color: 'black' }}
+              aria-hidden="true"
             ></i>
             <h5 className="back-button m-0">Back</h5>
-        </div>
+          </div>
           <div className="d-flex justify-content-center mb-4">
             <h2 className="text-center header-main">Forgot Password?</h2>
           </div>
@@ -77,7 +76,7 @@ export default function RegisterControl() {
             enableReinitialize
             validationSchema={validationSchema}
             onSubmit={(values, { setSubmitting }) => {
-              resendOtp(values.email)
+              resendOtp(values.email);
             }}
           >
             {({
@@ -120,10 +119,18 @@ export default function RegisterControl() {
                     disabled={loading}
                     className="btn-custom mb-4 mt-6"
                   >
-                    {!loading ? 'Proceed' : <>
-                      <span className="spinner-border spinner-border-sm loader-btn" role="status" aria-hidden="true"></span>
-                      <span className="sr-only">     Loading...</span>
-                      </> }
+                    {!loading ? (
+                      'Proceed'
+                    ) : (
+                      <>
+                        <span
+                          className="spinner-border spinner-border-sm loader-btn"
+                          role="status"
+                          aria-hidden="true"
+                        ></span>
+                        <span className="sr-only"> Loading...</span>
+                      </>
+                    )}
                   </button>
                 </div>
               </form>

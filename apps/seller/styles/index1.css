@@ -394,12 +394,12 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   padding-bottom: 30px;
 }
 .date-picker input {
-  height: 41px!important;
-  border: 1px solid #dfe2e1!important;
-  border-radius: 0.5rem!important;
+  height: 41px !important;
+  border: 1px solid #dfe2e1 !important;
+  border-radius: 0.5rem !important;
   padding-left: 26px !important;
-  width: 100%!important;
-  background-color: #dfe2e1!important;
+  width: 100% !important;
+  background-color: #dfe2e1 !important;
 }
 .btn-internal-4 {
   height: 48px;
@@ -753,7 +753,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   height: 24px;
   bottom: 0px;
 }
-.h-30{
+.h-30 {
   height: 30px !important;
 }
 .send-button {
@@ -868,8 +868,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 .product_keyword > .css-13cymwt-control,
 .product_keyword > .css-13cymwt-control:hover,
-.product_keyword > .css-13cymwt-control:focus
- {
+.product_keyword > .css-13cymwt-control:focus {
   border: 1px solid #dfe2e1;
   border-radius: 0.5rem;
 }
@@ -889,59 +888,63 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   max-height: 101px !important;
   overflow-y: scroll !important;
 }
-.fly-up{
-  -webkit-animation: rotateY-anim 1s linear infinite,floatBubble 0.5s infinite  normal ease-out;
-  animation: rotateY-anim 1s linear infinite, floatBubble 0.5s infinite  normal ease-out;
+.fly-up {
+  -webkit-animation: rotateY-anim 1s linear infinite,
+    floatBubble 0.5s infinite normal ease-out;
+  animation: rotateY-anim 1s linear infinite,
+    floatBubble 0.5s infinite normal ease-out;
 }
 
-.fly-down{
-  -webkit-animation:  rotateY-anim 1s linear infinite, floatBubbleDown 0.5s infinite  normal ease-out;
-  animation: rotateY-anim 1s linear infinite, floatBubbleDown 0.5s infinite  normal ease-out;
+.fly-down {
+  -webkit-animation: rotateY-anim 1s linear infinite,
+    floatBubbleDown 0.5s infinite normal ease-out;
+  animation: rotateY-anim 1s linear infinite,
+    floatBubbleDown 0.5s infinite normal ease-out;
 }
 @keyframes rotateY-anim {
-	0% {
-		transform: rotateY(0deg);
-	}
+  0% {
+    transform: rotateY(0deg);
+  }
 
-	100% {
-		transform: rotateY(360deg);
-	}
+  100% {
+    transform: rotateY(360deg);
+  }
 }
 
 @-webkit-keyframes floatBubble {
   0% {
-      top: 100px;
+    top: 100px;
   }
   100% {
-      top: -800px;
+    top: -800px;
   }
 }
 @keyframes floatBubble {
   0% {
-      top: 100px;
+    top: 100px;
   }
   100% {
-      top: -800px;
+    top: -800px;
   }
 }
 
 @-webkit-keyframes floatBubbleDown {
   0% {
-      top:-500px;
+    top: -500px;
   }
   100% {
-      top: 100px;
+    top: 100px;
   }
 }
 @keyframes floatBubbleDown {
   0% {
-      top:-500px;
+    top: -500px;
   }
   100% {
-      top: 100px;
+    top: 100px;
   }
 }
-.hide_scrollbar{
+.hide_scrollbar {
   scrollbar-width: none !important;
 }
 .btn-add {
@@ -1506,13 +1509,13 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   border: 0.5px solid white;
 }
 
-.cursor-not{
+.cursor-not {
   cursor: not-allowed;
 }
 .disabled-info-msg {
   display: block;
   margin-top: 6px;
-  font-size: 0.60rem;
+  font-size: 0.6rem;
   color: black;
   background: #909090;
   padding: 6px 8px;
@@ -1549,17 +1552,11 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   padding: 0 13px;
   border-radius: 10px;
   border-color: #eeeeee;
-  background-image:
-    linear-gradient(45deg, transparent 50%, black 50%),
+  background-image: linear-gradient(45deg, transparent 50%, black 50%),
     linear-gradient(135deg, black 50%, transparent 50%);
-  background-position:
-    calc(100% - 30px) calc(1em + 6px),
-    calc(100% - 25px) calc(1em + 6px),
-    100% 0;
-  background-size:
-    5px 5px,
-    5px 5px,
-    2.5em 2.5em;
+  background-position: calc(100% - 30px) calc(1em + 6px),
+    calc(100% - 25px) calc(1em + 6px), 100% 0;
+  background-size: 5px 5px, 5px 5px, 2.5em 2.5em;
   background-repeat: no-repeat;
   background-color: #eeeeee;
 }
@@ -1579,7 +1576,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   width: 300px;
   float: right;
   text-align: right;
-  display: block
+  display: block;
 }
 
 .goog-te-banner-frame.skiptranslate {
@@ -1611,7 +1608,7 @@ body {
 .started-activity-container {
   display: none !important;
 }
-.VIpgJd-ZVi9od-aZ2wEe-wOHMyf-ti6hGc{
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf-ti6hGc {
   display: none;
 }
 
@@ -1647,7 +1644,7 @@ body {
 }
 
 /* restrict mobile view */
-.mobile-warning{
+.mobile-warning {
   position: fixed;
   top: 0;
   height: 100%;

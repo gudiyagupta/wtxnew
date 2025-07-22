@@ -74,7 +74,6 @@ export default function Id({ params }: Props) {
       try {
         const response = await fetch(COUNTRIES_STATES_API as string);
         const data = await response.json();
-        console.log('data.data', data.data);
         setCountries(data.data);
       } catch (error) {
         console.error('Error fetching countries:', error);
@@ -109,7 +108,6 @@ export default function Id({ params }: Props) {
     }
   };
 
-  console.log('OrderList', OrderList);
   const getData = data?.searchOrders?.items;
   const Accepted_Ppd_Po_Detail = data?.getPoById?.data;
   useEffect(() => {
@@ -220,7 +218,7 @@ export default function Id({ params }: Props) {
                                 </div>
                                 <div className="col-8">
                                   <p className="tit-7">
-                                     {Accepted_Ppd_Po_Detail?.id}
+                                    {Accepted_Ppd_Po_Detail?.id}
                                   </p>
                                 </div>
                               </div>
@@ -247,7 +245,7 @@ export default function Id({ params }: Props) {
                                 </div>
                                 <div className="col-8">
                                   <p className="tit-7">
-                                     {Accepted_Ppd_Po_Detail?.transxPo?.rfqId}
+                                    {Accepted_Ppd_Po_Detail?.transxPo?.rfqId}
                                   </p>
                                 </div>
                               </div>
@@ -436,8 +434,8 @@ export default function Id({ params }: Props) {
                                         </button>
                                       ) : item?.sellerPoId ? (
                                         <p className="table-title1 p-0">
-                                          - Sub Po {item?.sellerPoId} ,
-                                          Seller- {item?.seller} , Status -{' '}
+                                          - Sub Po {item?.sellerPoId} , Seller-{' '}
+                                          {item?.seller} , Status -{' '}
                                           {item?.orderStatus}
                                         </p>
                                       ) : (
@@ -744,7 +742,7 @@ export default function Id({ params }: Props) {
                                               htmlFor="boxes"
                                               className="py-2"
                                             >
-                                               Number of Boxes
+                                              Number of Boxes
                                             </label>
                                             <input
                                               type="number"

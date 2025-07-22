@@ -1,2 +1,2 @@
-export * from './queries/product'
-export * from './mutation/product'
+export * from './queries/product';
+export * from './mutation/product';

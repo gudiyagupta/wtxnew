@@ -172,10 +172,6 @@ const ConfirmShipment = () => {
     });
   };
 
-  // useEffect(() => {
-  //   console.log('🎈 selectedShipmentData', selectedShipmentData);
-  // }, [selectedShipmentData]);
-
   // shipment data mapping
   const shipmentDetails =
     selectedShipmentData &&
@@ -217,8 +213,6 @@ const ConfirmShipment = () => {
   // set input for delivery & sellerPo
   useEffect(() => {
     if (selectedShipmentData) {
-      // console.log('🎈 selectedShipmentData ', selectedShipmentData);
-
       const deliveryDataInput = selectedShipmentData
         ? Object?.values(selectedShipmentData)
             ?.filter((item: any) => item?.sellerIndex)
@@ -505,7 +499,7 @@ const ConfirmShipment = () => {
           input: {
             paymentBy: 'SHIPMENT',
             accountId: UserId,
-            amount:   parseFloat(totalPrice).toFixed(2),
+            amount: parseFloat(totalPrice).toFixed(2),
             receipientEmail: 'vani@yopmail.com',
             receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
             receipientName: 'WTX ADMIN',
@@ -720,9 +714,7 @@ const ConfirmShipment = () => {
             // btnName3="Cancel"
             ordertype="rfq"
             setamount={setamount}
-            orderAmount={
-               parseFloat(totalPrice).toFixed(2)
-            }
+            orderAmount={parseFloat(totalPrice).toFixed(2)}
             integrityTracker={false}
             onClose={() => {
               setOpenPaymentOptionModal(false);

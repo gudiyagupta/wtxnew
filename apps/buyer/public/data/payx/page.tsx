@@ -11,7 +11,7 @@ import SecuritySection from 'apps/buyer/components/Payx-component/SecuritySectio
 import UniqueFeatureSection from 'apps/buyer/components/Payx-component/UniqueFeatureSection';
 import WorldTradeXSection from 'apps/buyer/components/Payx-component/WorldTradexSection';
 import React, { useEffect } from 'react';
-import '../../../styles/tailwind.css'
+import '../../../styles/tailwind.css';
 
 const Payx = () => {
   useEffect(() => {

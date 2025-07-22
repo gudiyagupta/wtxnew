@@ -1,35 +1,35 @@
 .product {
-    position: absolute;
-    top: -20%;
-    transform: translateY(0%);
-    padding: 20px;
-    color: #aaa;
-    opacity: 0;
-    pointer-events: none;
+  position: absolute;
+  top: -20%;
+  transform: translateY(0%);
+  padding: 20px;
+  color: #aaa;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .product.animate {
-    animation: slideUp 4s ease-in-out forwards;
+  animation: slideUp 4s ease-in-out forwards;
 }
 
 @keyframes slideUp {
-    0% {
-        opacity: 0;
-        transform: translateY(30%);
-    }
+  0% {
+    opacity: 0;
+    transform: translateY(30%);
+  }
 
-    20% {
-        opacity: 1;
-        transform: translateY(0%);
-    }
+  20% {
+    opacity: 1;
+    transform: translateY(0%);
+  }
 
-    50% {
-        opacity: 1;
-        transform: translateY(0%);
-    }
+  50% {
+    opacity: 1;
+    transform: translateY(0%);
+  }
 
-    100% {
-        opacity: 0;
-        transform: translateY(-50%);
-    }
+  100% {
+    opacity: 0;
+    transform: translateY(-50%);
+  }
 }

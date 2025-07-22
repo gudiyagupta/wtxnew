@@ -42,15 +42,14 @@ const OrderHistoryTab = () => {
       />
       {(options[0]?.status || selectedMainTabIndex === '0') && (
         <>
-        <OrderList/>
+          <OrderList />
         </>
       )}
       {(options[1]?.status || selectedMainTabIndex === '1') && (
         <>
-       <SecondaryList/>
+          <SecondaryList />
         </>
       )}
-    
     </div>
   );
 };

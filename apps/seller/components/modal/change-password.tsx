@@ -29,7 +29,9 @@ const ForgotPassword = (props: any) => {
       }
       if (values.newPassword !== values.confirmPassword) {
         setIsLoading(false);
-        return toast.error('New Password and Confirm New Password does not match');
+        return toast.error(
+          'New Password and Confirm New Password does not match'
+        );
       }
       const { data } = await changePassword({
         variables: {

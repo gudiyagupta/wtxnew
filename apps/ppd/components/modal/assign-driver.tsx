@@ -22,8 +22,6 @@ const AssignDriver = (props: any) => {
   const apiVehicleData = vehicleData?.getAllVehiclesList?.data;
   const DriverListData = driverData?.getDriversList?.data;
 
-  console.log('DriverListData', DriverListData);
-
   return (
     <div>
       <div

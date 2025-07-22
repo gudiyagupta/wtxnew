@@ -11,13 +11,13 @@ import ChatbotButton from '../components/chatbotButton/ChatbotButton';
 
 const LandingPage = () => {
   const [token, setToken] = useState<string | null>(null);
-  const searchParams = useSearchParams()
-  const platform = searchParams.get('platform')
-  const [hide, setHide] = useState(false)
+  const searchParams = useSearchParams();
+  const platform = searchParams.get('platform');
+  const [hide, setHide] = useState(false);
 
   useEffect(() => {
-    setHide(platform === 'flutter')
-  }, [platform])
+    setHide(platform === 'flutter');
+  }, [platform]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -63,51 +63,57 @@ const LandingPage = () => {
                     Reach millions of B2B buyers globally
                   </h1>
                   <div className="d-flex gap-5 pt-9">
-                    {!hide && <button
-                      className="btn btn-light btn-radius"
-                      onClick={handleStartSelling}
-                    >
-                     Start Selling
-                    </button>}
-                    {!hide && <button
-                      className="btn btn-outline-light btn-radius btn-padding"
-                      onClick={() =>
-                        window.open(
-                          'https://devbuyer.worldtradex.com',
-                          '_blank',
-                          'noopener,noreferrer'
-                        )
-                      }
-                    >
-                      Find buyers now
-                    </button>}
+                    {!hide && (
+                      <button
+                        className="btn btn-light btn-radius"
+                        onClick={handleStartSelling}
+                      >
+                        Start Selling
+                      </button>
+                    )}
+                    {!hide && (
+                      <button
+                        className="btn btn-outline-light btn-radius btn-padding"
+                        onClick={() =>
+                          window.open(
+                            'https://devbuyer.worldtradex.com',
+                            '_blank',
+                            'noopener,noreferrer'
+                          )
+                        }
+                      >
+                        Find buyers now
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
             </section>
           </div>
 
-         {!hide && <div className="gradient-background d-flex flex-column align-items-center justify-content-center mt-12">
-            {/* Pill Badge */}
-            <div className="container d-flex flex-column align-items-center justify-content-center">
-              <div className="pill-badge mb-6">
-                <Globe size={16} />
-                <span>The Future of Global B2B Commerce</span>
-              </div>
-              <h1 className="fs-1 text-white fw-bold mb-6">
-                WorldTradeX AI Assistant
-              </h1>
-              <p className="fs-4 text-white mb-6">
-                Your intelligent guide to global trade, procurement,
-                manufacturing, and logistics
-              </p>
+          {!hide && (
+            <div className="gradient-background d-flex flex-column align-items-center justify-content-center mt-12">
+              {/* Pill Badge */}
+              <div className="container d-flex flex-column align-items-center justify-content-center">
+                <div className="pill-badge mb-6">
+                  <Globe size={16} />
+                  <span>The Future of Global B2B Commerce</span>
+                </div>
+                <h1 className="fs-1 text-white fw-bold mb-6">
+                  WorldTradeX AI Assistant
+                </h1>
+                <p className="fs-4 text-white mb-6">
+                  Your intelligent guide to global trade, procurement,
+                  manufacturing, and logistics
+                </p>
 
-              {/* Search Bar */}
-              <div className="w-100 mb-5" style={{ maxWidth: '800px' }}>
-                <SearchBar id="search-section" />
+                {/* Search Bar */}
+                <div className="w-100 mb-5" style={{ maxWidth: '800px' }}>
+                  <SearchBar id="search-section" />
+                </div>
               </div>
             </div>
-          </div>}
+          )}
 
           <div className="pt-12 container">
             <section className="container mb-10">

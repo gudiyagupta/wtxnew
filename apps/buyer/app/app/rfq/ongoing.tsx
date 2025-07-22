@@ -178,8 +178,8 @@ const OngoingRFQ = (props: any) => {
                 : '',
             type: 'basic',
           },
-           {
-            name:  'Action Needed',
+          {
+            name: 'Action Needed',
             type: 'basic',
           },
           ...(item?.isSampleOrder

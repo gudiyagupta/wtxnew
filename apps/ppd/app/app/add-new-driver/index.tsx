@@ -123,10 +123,10 @@ const AddNewDriverControl = (props: any) => {
     errorPolicy: 'all',
     onCompleted: (data) => {
       if (data.addNewPpdDriver.success === false) {
-      toast.error(`${data.addNewPpdDriver.message}`);
+        toast.error(`${data.addNewPpdDriver.message}`);
         return;
       } else {
-      toast.success(`${data.addNewPpdDriver.message}`);
+        toast.success(`${data.addNewPpdDriver.message}`);
         window.location.href = '/app/drivers';
       }
     },
@@ -136,10 +136,10 @@ const AddNewDriverControl = (props: any) => {
     errorPolicy: 'all',
     onCompleted: (data) => {
       if (data.updateDriverData.success === false) {
-      toast.error(`${data.updateDriverData.message}`);
+        toast.error(`${data.updateDriverData.message}`);
         return;
       } else {
-      toast.success(`${data.updateDriverData.message}`);
+        toast.success(`${data.updateDriverData.message}`);
 
         window.location.href = '/app/drivers';
       }
@@ -150,10 +150,10 @@ const AddNewDriverControl = (props: any) => {
     errorPolicy: 'all',
     onCompleted: (data) => {
       if (data.updateDriverPassword.success === false) {
-      toast.error(`${data.updateDriverPassword.message}`);
+        toast.error(`${data.updateDriverPassword.message}`);
         return;
       } else {
-      toast.success(`${data.updateDriverPassword.message}`);
+        toast.success(`${data.updateDriverPassword.message}`);
         window.location.href = '/app/drivers';
       }
     },
@@ -179,7 +179,7 @@ const AddNewDriverControl = (props: any) => {
   const getDriveData: any = driverData?.getDriverData?.data;
 
   useEffect(() => {
-    setTimeout(()=>{
+    setTimeout(() => {
       const autocomplete: any = new google.maps.places.Autocomplete(
         document.getElementById('address1') as HTMLInputElement
       );
@@ -195,7 +195,7 @@ const AddNewDriverControl = (props: any) => {
           method: 'GET',
           redirect: 'follow' as RequestRedirect,
         };
-  
+
         try {
           const response = await fetch(
             'https://countriesnow.space/api/v0.1/countries/states',
@@ -236,7 +236,7 @@ const AddNewDriverControl = (props: any) => {
               newAdd.push(item?.long_name);
               break;
             }
-  
+
             case 'intersection': {
               newAdd1.push(item?.long_name);
               break;
@@ -269,7 +269,7 @@ const AddNewDriverControl = (props: any) => {
               newAdd1.push(item?.long_name);
               break;
             }
-  
+
             case 'country': {
               country = item?.long_name;
               setLocation((prev) => ({
@@ -283,7 +283,7 @@ const AddNewDriverControl = (props: any) => {
             }
             case 'administrative_area_level_1': {
               state = item?.long_name;
-  
+
               setLocation((prev) => ({
                 ...prev,
                 state: item.long_name,
@@ -311,7 +311,7 @@ const AddNewDriverControl = (props: any) => {
         let selectedCountryData: any = await temp.find(
           (item: any) => item?.name === country
         );
-  
+
         setStates(selectedCountryData?.states || []);
         getCities(state, country);
         // setFieldValue("address1",address[0].long_name)
@@ -321,7 +321,7 @@ const AddNewDriverControl = (props: any) => {
         // setFieldValue("city",address[4].long_name)
         // setFieldValue("pincode",address[8].long_name)
       });
-    },1000)
+    }, 1000);
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
 
@@ -406,12 +406,16 @@ const AddNewDriverControl = (props: any) => {
     e: React.ChangeEvent<HTMLInputElement>,
     state: any = {},
     setState: any,
-    type:string,
+    type: string
   ) => {
     let toastId;
     try {
       e.preventDefault();
-      if (e.target.files && e.target.files.length > 0 && isValidImageFileUploaded(e?.target?.files[0],type)) {
+      if (
+        e.target.files &&
+        e.target.files.length > 0 &&
+        isValidImageFileUploaded(e?.target?.files[0], type)
+      ) {
         toastId = toast.loading('Uploading...');
 
         const file: any = e.target.files[0];
@@ -432,13 +436,11 @@ const AddNewDriverControl = (props: any) => {
         temp.name = result?.key;
         temp.type = file?.type.substring(0, file?.type.indexOf('/'));
         temp.url = ImageUrl;
-        console.log('here-2', temp);
-
         newState.push(temp);
         setState(newState);
         toast.success('Uploaded');
-      }else{
-        toast.error("Uploaded file is not supported. Please upload again.")
+      } else {
+        toast.error('Uploaded file is not supported. Please upload again.');
       }
     } catch (error) {
       toast.error('Failed to Uploaded.Try Again !');
@@ -452,7 +454,6 @@ const AddNewDriverControl = (props: any) => {
   };
 
   const handleUpdatePass = () => {
-    console.log('DELETE', newPass);
     if (newPass !== '' && id) {
       updateDriverPass({
         variables: {
@@ -504,8 +505,6 @@ const AddNewDriverControl = (props: any) => {
       });
   };
   const handleUpdateDriver = (input: any, setSubmitting: any) => {
-    console.log("here");
-    
     let param = {
       ...input,
       id: id,
@@ -644,7 +643,9 @@ const AddNewDriverControl = (props: any) => {
                     {errors.last_name &&
                       touched.last_name &&
                       errors.last_name && (
-                        <p className="text-danger mt-2">{errors?.last_name as string}</p>
+                        <p className="text-danger mt-2">
+                          {errors?.last_name as string}
+                        </p>
                       )}
                   </div>
 
@@ -662,9 +663,11 @@ const AddNewDriverControl = (props: any) => {
                         value={values.phone}
                         onChange={(e) => setFieldValue('phone', e)}
                       />
-                      
+
                       {errors.phone && touched.phone && errors.phone && (
-                        <p className="text-danger mt-2">{errors?.phone as string}</p>
+                        <p className="text-danger mt-2">
+                          {errors?.phone as string}
+                        </p>
                       )}
                     </div>
                   </div>
@@ -681,28 +684,32 @@ const AddNewDriverControl = (props: any) => {
                       <span className="form-label-custom">Address Line 1</span>
                     </label>
                     {id ? (
-                        <input
-                          className="form-control custom-input"
-                          id="address1"
-                          value={getDriveData?.addressLine1}
-                          disabled
-                        />
-                      ) : (  <input
-                      type="text"
-                      id="address1"
-                      className="form-control custom-input"
-                      name="address1"
-                      onChange={(e) => {
-                        handleChange(e),
-                          setLocation((prev) => ({
-                            ...prev,
-                            address1: e.target.value,
-                          }));
-                      }}
-                      value={values.address1}
-                    />)}
+                      <input
+                        className="form-control custom-input"
+                        id="address1"
+                        value={getDriveData?.addressLine1}
+                        disabled
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        id="address1"
+                        className="form-control custom-input"
+                        name="address1"
+                        onChange={(e) => {
+                          handleChange(e),
+                            setLocation((prev) => ({
+                              ...prev,
+                              address1: e.target.value,
+                            }));
+                        }}
+                        value={values.address1}
+                      />
+                    )}
                     {errors.address1 && touched.address1 && errors.address1 && (
-                      <p className="text-danger mt-2">{errors?.address1 as string}</p>
+                      <p className="text-danger mt-2">
+                        {errors?.address1 as string}
+                      </p>
                     )}
                   </div>
 
@@ -711,29 +718,31 @@ const AddNewDriverControl = (props: any) => {
                       <span className="form-label-custom">Address Line 2</span>
                     </label>
                     {id ? (
-                        <input
-                          className="form-control custom-input"
-                          value={getDriveData?.addressLine2
-                            
-                          }
-                          disabled
-                        />
-                      ) : ( <input
-                      type="text"
-                      id="address2"
-                      className="form-control custom-input"
-                      name="address2"
-                      onChange={(e) => {
-                        handleChange(e),
-                          setLocation((prev) => ({
-                            ...prev,
-                            address2: e.target.value,
-                          }));
-                      }}
-                      value={values.address2}
-                    />)}
+                      <input
+                        className="form-control custom-input"
+                        value={getDriveData?.addressLine2}
+                        disabled
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        id="address2"
+                        className="form-control custom-input"
+                        name="address2"
+                        onChange={(e) => {
+                          handleChange(e),
+                            setLocation((prev) => ({
+                              ...prev,
+                              address2: e.target.value,
+                            }));
+                        }}
+                        value={values.address2}
+                      />
+                    )}
                     {errors.address2 && touched.address2 && errors.address2 && (
-                      <p className="text-danger mt-2">{errors?.address2 as string}</p>
+                      <p className="text-danger mt-2">
+                        {errors?.address2 as string}
+                      </p>
                     )}
                   </div>
 
@@ -779,7 +788,9 @@ const AddNewDriverControl = (props: any) => {
                       errors.country &&
                       touched.country &&
                       errors.country && (
-                        <p className="text-danger mt-2">{errors?.country as string}</p>
+                        <p className="text-danger mt-2">
+                          {errors?.country as string}
+                        </p>
                       )}
                   </div>
 
@@ -821,7 +832,9 @@ const AddNewDriverControl = (props: any) => {
                     </div>
 
                     {!id && errors.state && touched.state && errors.state && (
-                      <p className="text-danger mt-2">{errors?.state as string}</p>
+                      <p className="text-danger mt-2">
+                        {errors?.state as string}
+                      </p>
                     )}
                   </div>
 
@@ -862,7 +875,9 @@ const AddNewDriverControl = (props: any) => {
                     </div>
 
                     {!id && errors.city && touched.city && errors.city && (
-                      <p className="text-danger mt-2">{errors?.city as string}</p>
+                      <p className="text-danger mt-2">
+                        {errors?.city as string}
+                      </p>
                     )}
                   </div>
 
@@ -871,27 +886,31 @@ const AddNewDriverControl = (props: any) => {
                       <span className="form-label-custom">Pincode</span>
                     </label>
                     {id ? (
-                        <input
-                          className="form-control custom-input"
-                          value={getDriveData?.pincode}
-                          disabled
-                        />
-                      ) : ( <input
-                      type="text"
-                      id="pincode"
-                      className="form-control custom-input"
-                      name="pincode"
-                      onChange={(e) => {
-                        handleChange(e),
-                          setLocation((prev) => ({
-                            ...prev,
-                            pincode: e.target.value,
-                          }));
-                      }}
-                      value={values.pincode}
-                    />)}
+                      <input
+                        className="form-control custom-input"
+                        value={getDriveData?.pincode}
+                        disabled
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        id="pincode"
+                        className="form-control custom-input"
+                        name="pincode"
+                        onChange={(e) => {
+                          handleChange(e),
+                            setLocation((prev) => ({
+                              ...prev,
+                              pincode: e.target.value,
+                            }));
+                        }}
+                        value={values.pincode}
+                      />
+                    )}
                     {errors.pincode && touched.pincode && errors.pincode && (
-                      <p className="text-danger mt-2">{errors?.pincode as string}</p>
+                      <p className="text-danger mt-2">
+                        {errors?.pincode as string}
+                      </p>
                     )}
                   </div>
 
@@ -1000,7 +1019,9 @@ const AddNewDriverControl = (props: any) => {
                       width={100}
                       type="file"
                       id="license"
-                      onChange={(e) => handleUploadImg(e, license, setLicense,'1')}
+                      onChange={(e) =>
+                        handleUploadImg(e, license, setLicense, '1')
+                      }
                     />
                     <label
                       htmlFor="license"
@@ -1076,7 +1097,7 @@ const AddNewDriverControl = (props: any) => {
                       type="file"
                       id="profile_photo"
                       onChange={(e) =>
-                        handleUploadImg(e, profilePhoto, setProfilePhoto,'1')
+                        handleUploadImg(e, profilePhoto, setProfilePhoto, '1')
                       }
                     />
                     <label
@@ -1193,7 +1214,9 @@ const AddNewDriverControl = (props: any) => {
                       value={values.email}
                     />
                     {errors.email && touched.email && errors.email && (
-                      <p className="text-danger mt-2">{errors?.email as string}</p>
+                      <p className="text-danger mt-2">
+                        {errors?.email as string}
+                      </p>
                     )}
                   </div>
 

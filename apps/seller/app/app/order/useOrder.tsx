@@ -28,7 +28,7 @@ const useOrder = () => {
     );
   };
 
-  return { getfilterValue,OrderValueCard };
+  return { getfilterValue, OrderValueCard };
 };
 
 export default useOrder;

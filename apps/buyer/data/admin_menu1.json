@@ -1,54 +1,52 @@
 [
-    {
-      "name": "Dashboard",
-      "icon": "house",
-      "href": "/app/dashboard"
-    },
-    {
-      "name": "Payments",
-      "icon": "shop",
-      "href": "/app/payments"
-    },
-    {
-      "name": "Profile",
-      "icon": "shop",
-      "href": "/app/personal-profile"
-    },
-    {
-      "name": "Orders",
-      "icon": "shop",
-      "href": "/app/orders"
-    },
-    {
-      "name": "Transactions",
-      "icon": "shop",
-      "href": "/app/transactions"
-    },
-    {
-      "name": "Business Details",
-      "icon": "shop",
-      "href": "/app/profile"
-    },
-    {
-      "name": "Support & Disputes",
-      "icon": "map",
-      "href": "/app/support-and-disputes"
-    },
-    {
-      "name": "NFT Details",
-      "icon": "trello",
-      "href": "/app/nft"
-    },
-    {
-      "name": "Track Orders",
-      "icon": "trello",
-      "href": "/app/order-tracking"
-    },
-    {
-      "name": "My Referrals",
-      "icon": "trello",
-      "href": "/app/referrals"
-    }
-  ]
-  
-  
+  {
+    "name": "Dashboard",
+    "icon": "house",
+    "href": "/app/dashboard"
+  },
+  {
+    "name": "Payments",
+    "icon": "shop",
+    "href": "/app/payments"
+  },
+  {
+    "name": "Profile",
+    "icon": "shop",
+    "href": "/app/personal-profile"
+  },
+  {
+    "name": "Orders",
+    "icon": "shop",
+    "href": "/app/orders"
+  },
+  {
+    "name": "Transactions",
+    "icon": "shop",
+    "href": "/app/transactions"
+  },
+  {
+    "name": "Business Details",
+    "icon": "shop",
+    "href": "/app/profile"
+  },
+  {
+    "name": "Support & Disputes",
+    "icon": "map",
+    "href": "/app/support-and-disputes"
+  },
+  {
+    "name": "NFT Details",
+    "icon": "trello",
+    "href": "/app/nft"
+  },
+  {
+    "name": "Track Orders",
+    "icon": "trello",
+    "href": "/app/order-tracking"
+  },
+  {
+    "name": "My Referrals",
+    "icon": "trello",
+    "href": "/app/referrals"
+  }
+]

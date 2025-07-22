@@ -27,16 +27,16 @@ export default function Id({ params }: Props) {
 
   // RFQ filter inputs
   const [filterInput, setFilterInput] = useState<any>({
-    sort: 'NEW_TO_OLD'
-  })
-  
+    sort: 'NEW_TO_OLD',
+  });
+
   // API - ongoing RFQ quote list
   const { loading, data: QueteData } = useQuery(GET_ONGOING_OPEN_RFQ_QUOTE, {
     variables: {
       input: {
         rfqId: RfqId,
         rfqType: 'Seller',
-        ...filterInput
+        ...filterInput,
       },
     },
     skip: !RfqId,
@@ -44,7 +44,7 @@ export default function Id({ params }: Props) {
   });
 
   const OnGoing_Rfq_Detail = QueteData?.getQuotesRFQ?.items;
-  
+
   const getRaisedList = () => {
     setsearchloading(true);
     try {
@@ -132,9 +132,9 @@ export default function Id({ params }: Props) {
                   name: 'View Quote',
                   handler: () => {
                     window.location.href = `/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`;
-                     trackMixpanelEvent(BUYER_RFQSELLER_ONGOINGVIEWQUOTE,{
-                      quoteId:item?.id
-                    })
+                    trackMixpanelEvent(BUYER_RFQSELLER_ONGOINGVIEWQUOTE, {
+                      quoteId: item?.id,
+                    });
                   },
                 },
               ],
@@ -231,9 +231,9 @@ export default function Id({ params }: Props) {
                   name: 'View Quote',
                   handler: () => {
                     window.location.href = `/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`;
-                    trackMixpanelEvent(BUYER_RFQSELLER_ONGOINGVIEWQUOTE,{
-                      quoteId:item?.id
-                    })
+                    trackMixpanelEvent(BUYER_RFQSELLER_ONGOINGVIEWQUOTE, {
+                      quoteId: item?.id,
+                    });
                   },
                 },
               ],
@@ -294,7 +294,7 @@ export default function Id({ params }: Props) {
             <h5 className="back-button m-0">View Details</h5>
           </div>
         </div>
-        
+
         <div className="row container rfq-container1 p-0 m-0  mt-2">
           {/* RFQ filter */}
           <div className="col-2 pt-5 border-end">
@@ -340,7 +340,6 @@ export default function Id({ params }: Props) {
           </div>
         </div>
       </div>
-
     </>
   );
 }

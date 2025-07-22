@@ -193,7 +193,7 @@ const Filters = (props: any) => {
                     <div className="container">
                       <div className="row" style={{ padding: '0 !important' }}>
                         <div className="col-md-6 col-lg-6 p-0 add-vehicle">
-                          <label  className="w-100">
+                          <label className="w-100">
                             <DatePicker
                               showIcon
                               placeholderText="Min"
@@ -211,7 +211,7 @@ const Filters = (props: any) => {
                           </label>
                         </div>
                         <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
-                          <label  className="w-100">
+                          <label className="w-100">
                             <DatePicker
                               showIcon
                               placeholderText="Max"

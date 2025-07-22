@@ -90,43 +90,43 @@ const PaymentList = () => {
   });
 
   const orderListData = {
-    title: "Order Number !@#$3333",
-    top_title: "Product Name : Mango",
+    title: 'Order Number !@#$3333',
+    top_title: 'Product Name : Mango',
     top_keys: [
       {
-        key:"Quantity Ordered" ,
-        value: "1000Units",
+        key: 'Quantity Ordered',
+        value: '1000Units',
       },
       {
-        key:"Amount" ,
-        value: "$500",
+        key: 'Amount',
+        value: '$500',
       },
       {
-        key:"Seller Details" ,
-        value: "1Alex Paine",
-      }
+        key: 'Seller Details',
+        value: '1Alex Paine',
+      },
     ],
-    items:[{
-      name: "Payment Details",
-      data: [
-        "Payment ID : M1243",
-        "Payment Date: 5/10/2002",
-        "Payment Methord: Credit Card",
-        "Card Number: 20XX-XXXX-XX45",
-        "Amount: $500",
-        "Payer: Seler Name",
-        "Batch: S09867DD",
-        "Payment Category: Standard"
-      ]
-    },{
-      name: "Payment Status",
-      type: "status",
-      data: [
-        "Send to admin for Approval"
-      ]
-    }
-  ]
-  }
+    items: [
+      {
+        name: 'Payment Details',
+        data: [
+          'Payment ID : M1243',
+          'Payment Date: 5/10/2002',
+          'Payment Methord: Credit Card',
+          'Card Number: 20XX-XXXX-XX45',
+          'Amount: $500',
+          'Payer: Seler Name',
+          'Batch: S09867DD',
+          'Payment Category: Standard',
+        ],
+      },
+      {
+        name: 'Payment Status',
+        type: 'status',
+        data: ['Send to admin for Approval'],
+      },
+    ],
+  };
 
   const [PaymentList, setPaymentList] = useState([
     {
@@ -470,7 +470,9 @@ const PaymentList = () => {
             </div>
           </div>
         </div>
-        {open && <ViewOrder data={orderListData} onClose={() => setOpen(false)} />}
+        {open && (
+          <ViewOrder data={orderListData} onClose={() => setOpen(false)} />
+        )}
       </div>
     </>
   );

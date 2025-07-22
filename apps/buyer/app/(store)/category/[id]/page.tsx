@@ -1,4 +1,4 @@
-"use client";
+'use client';
 import { ProductCard } from 'apps/buyer/components/product-card/product-card';
 import Link from 'next/link';
 import {
@@ -26,11 +26,14 @@ const Id = (props: Props) => {
   });
   const products = productsData?.searchProducts?.items;
 
-  const { data: subCategoriesData } = useQuery(PRODUCT_SUBCATEGORIES_BY_PRODUCT_CATEGORY_ID, {
-    variables: { productCategoryId: id },
-  });
-  const subCategories = subCategoriesData?.productSubCategoriesByProductCategoryId?.items;
-
+  const { data: subCategoriesData } = useQuery(
+    PRODUCT_SUBCATEGORIES_BY_PRODUCT_CATEGORY_ID,
+    {
+      variables: { productCategoryId: id },
+    }
+  );
+  const subCategories =
+    subCategoriesData?.productSubCategoriesByProductCategoryId?.items;
 
   return (
     <>
@@ -111,6 +114,6 @@ const Id = (props: Props) => {
       </div>
     </>
   );
-}
+};
 
 export default Id;

@@ -1,76 +1,73 @@
 {
-    "data": [
-      {
-        "label": "Active",
-        "search_value":"active",
-        "value": true
+  "data": [
+    {
+      "label": "Active",
+      "search_value": "active",
+      "value": true
     },
     {
-        "label": "Inactive",
-        "search_value":"inactive",
-        "value": false
+      "label": "Inactive",
+      "search_value": "inactive",
+      "value": false
     },
-      {
-        "options": [
-          "Disputed Status"
-        ]
-      },
-      {
-        "tableColumn": [
-          { 
-            "name": "Order Type",
-            "key": "orderType",
-            "status": true
-          },
-         
-        
-          { 
-            "name": "PO ID",
-            "key": "PoId",
-            "status": true
-          },
-          { 
-            "name": "Product Name",
-            "key": "productName",
-            "status": true
-          },
-          { 
-            "name": "Quantity",
-            "key": "quantity",
-            "status": true
-          },
-          { 
-            "name": "Listing Method",
-            "key": "listingMethod",
-            "status": true
-          },
-        
-          { 
-            "name": "Price/Bid",
-            "key": "price",
-            "status": true
-          },
-          { 
-            "name": "Created At",
-            "key": "createdAt",
-            "status": true
-          },
-          { 
-            "name": "End Date",
-            "key": "endDate",
-            "status": true
-          },
-          { 
-            "name": "Status",
-            "key": "status",
-            "status": false
-          },
-          { 
-            "name": "Action",
-            "key": "",
-            "status": false
-          }
-        ]
-      }
-    ]
-  }
+    {
+      "options": ["Disputed Status"]
+    },
+    {
+      "tableColumn": [
+        {
+          "name": "Order Type",
+          "key": "orderType",
+          "status": true
+        },
+
+        {
+          "name": "PO ID",
+          "key": "PoId",
+          "status": true
+        },
+        {
+          "name": "Product Name",
+          "key": "productName",
+          "status": true
+        },
+        {
+          "name": "Quantity",
+          "key": "quantity",
+          "status": true
+        },
+        {
+          "name": "Listing Method",
+          "key": "listingMethod",
+          "status": true
+        },
+
+        {
+          "name": "Price/Bid",
+          "key": "price",
+          "status": true
+        },
+        {
+          "name": "Created At",
+          "key": "createdAt",
+          "status": true
+        },
+        {
+          "name": "End Date",
+          "key": "endDate",
+          "status": true
+        },
+        {
+          "name": "Status",
+          "key": "status",
+          "status": false
+        },
+        {
+          "name": "Action",
+          "key": "",
+          "status": false
+        }
+      ]
+    }
+  ]
+}

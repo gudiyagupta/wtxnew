@@ -134,7 +134,6 @@ export default function Id({ params }: Props) {
   const config = {
     token: fetchToken,
     onSuccess: async (public_token: any, metadata: any) => {
-      console.log('metadata', metadata);
       setFetchToken('');
       refetch();
       try {
@@ -386,10 +385,10 @@ export default function Id({ params }: Props) {
                 className="btn-relative me-2 bg-accept mt-1"
                 onClick={() => {
                   if (!Rfq_Ppd_Quote_Detail?.isBankAdded) {
-                     const UserId = getUserId();
+                    const UserId = getUserId();
                     const returnPath = {
                       path: window.location.pathname, // current path
-                     
+
                       userId: UserId, // assuming you have this
                     };
                     sessionStorage.setItem(
@@ -1082,11 +1081,11 @@ export default function Id({ params }: Props) {
               }}
             />
           )}
-            {showBankConfirmation && (
-                <BankConfirmationModal
-                  onClose={() => setShoBankConfimation(false)}
-                />
-              )}
+          {showBankConfirmation && (
+            <BankConfirmationModal
+              onClose={() => setShoBankConfimation(false)}
+            />
+          )}
           {requestOpen && (
             <Request
               refetch={() => {

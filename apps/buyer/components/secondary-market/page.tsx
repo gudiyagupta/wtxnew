@@ -19,7 +19,7 @@ export default function SecondaryMarket(props: any) {
     SECONDARY_PRODUCT_LIST
   );
   const [SecondaryList, setSecondaryList] = useState<any[]>([]);
-   const [openAuthModal, setOpenAuthModal] = useState(false);
+  const [openAuthModal, setOpenAuthModal] = useState(false);
   // Calling the Socket Connection Hook Here
   useSocketHook(pathName);
   useEffect(() => {
@@ -39,66 +39,65 @@ export default function SecondaryMarket(props: any) {
     <>
       {loading ? (
         <Loader />
-      ) : (
-        SecondaryList?.length > 0 ? (
-          <>
-            <div className="d-flex mx-3 justify-content-between">
-              <h2 className="p-0 mb-5">Secondary Marketplace</h2>
-              <a className="text-primary mb-4" href="/secondary-market">
-                <u className="btn btn-outline-dark rounded py-1 py-md-3 text-nowrap">
-                  View more
-                </u>
-                {/* <img
+      ) : SecondaryList?.length > 0 ? (
+        <>
+          <div className="d-flex mx-3 justify-content-between">
+            <h2 className="p-0 mb-5">Secondary Marketplace</h2>
+            <a className="text-primary mb-4" href="/secondary-market">
+              <u className="btn btn-outline-dark rounded py-1 py-md-3 text-nowrap">
+                View more
+              </u>
+              {/* <img
                   src="/data/next.png"
                   alt="Grocery Ecommerce Template"
                   className="arrowRight1"
                 /> */}
-              </a>
-            </div>
-            <div className={`container-fluid ${!props?.limit && 'my-5'}`}>
-              {!props?.limit && <h3 className="mb-4">Secondary Marketplace</h3>}
-              <div className="d-flex gap-5 flex-wrap justify-content-center justify-content-md-start">
-                {SecondaryList?.slice(
-                  0,
-                  !props?.limit ? SecondaryList?.length : props?.limit
-                )?.map((item: any, index: any) => {
-                  const endTime = item?.auctionDetails?.endTime;
-                  return (
-                    <SecondaryMarketCard
-                      key={item.id}
-                      item={item}
-                      endTime={endTime}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-          </>
-        )
-          :
-          <>
-          <div className='bg-light d-flex flex-column justify-content-center align-items-center'style={{height:"200px"}}>
-          <h2>List Your Secondary Marketplace Order</h2>
-          <br/>
-          <button
-            onClick={() => {
-              trackMixpanelEvent(BUYER_LIST_YOUR_SECONDARY_ORDER)
-                if (!props?.buyertoken) {
-                          setOpenAuthModal(true);
-                          return;
-                        }
-                        window.location.href = '/list-order'
-            }}
-            className="btn btn-primary"
-          >
-            List Your Order
-          </button>
+            </a>
           </div>
-          </>
-
-        
+          <div className={`container-fluid ${!props?.limit && 'my-5'}`}>
+            {!props?.limit && <h3 className="mb-4">Secondary Marketplace</h3>}
+            <div className="d-flex gap-5 flex-wrap justify-content-center justify-content-md-start">
+              {SecondaryList?.slice(
+                0,
+                !props?.limit ? SecondaryList?.length : props?.limit
+              )?.map((item: any, index: any) => {
+                const endTime = item?.auctionDetails?.endTime;
+                return (
+                  <SecondaryMarketCard
+                    key={item.id}
+                    item={item}
+                    endTime={endTime}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          <div
+            className="bg-light d-flex flex-column justify-content-center align-items-center"
+            style={{ height: '200px' }}
+          >
+            <h2>List Your Secondary Marketplace Order</h2>
+            <br />
+            <button
+              onClick={() => {
+                trackMixpanelEvent(BUYER_LIST_YOUR_SECONDARY_ORDER);
+                if (!props?.buyertoken) {
+                  setOpenAuthModal(true);
+                  return;
+                }
+                window.location.href = '/list-order';
+              }}
+              className="btn btn-primary"
+            >
+              List Your Order
+            </button>
+          </div>
+        </>
       )}
-        {openAuthModal && <AuthModal onClose={() => setOpenAuthModal(false)} />}
+      {openAuthModal && <AuthModal onClose={() => setOpenAuthModal(false)} />}
     </>
   );
 }

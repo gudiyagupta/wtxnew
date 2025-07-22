@@ -48,9 +48,9 @@ const RejectInvitedRfq = (props: any) => {
                       className="form-control"
                       id="textarea-input"
                       rows={8}
-                    //   placeholder="Enter Description"
-                    //   value={values.details}
-                    //   onChange={handleChange}
+                      //   placeholder="Enter Description"
+                      //   value={values.details}
+                      //   onChange={handleChange}
                     />
                   </div>
                   <div className="w-100">

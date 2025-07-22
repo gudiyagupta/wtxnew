@@ -31,11 +31,23 @@
   {
     "title": "Sell on WorldTradeX",
     "links": [
-      { "text": "Start Selling", "url": "https://seller.worldtradex.com/signup" },
-      { "text": "Seller Central", "url": "https://seller.worldtradex.com/signup" },
-      { "text": "Become a Verified Supplier", "url": "https://seller.worldtradex.com/verified-supplier" },
+      {
+        "text": "Start Selling",
+        "url": "https://seller.worldtradex.com/signup"
+      },
+      {
+        "text": "Seller Central",
+        "url": "https://seller.worldtradex.com/signup"
+      },
+      {
+        "text": "Become a Verified Supplier",
+        "url": "https://seller.worldtradex.com/verified-supplier"
+      },
       { "text": "Partnerships", "url": "/partnership" },
-      { "text": "Download the app for suppliers", "url": "https://appdistribution.firebase.dev/i/4f8391a88051acde" }
+      {
+        "text": "Download the app for suppliers",
+        "url": "https://appdistribution.firebase.dev/i/4f8391a88051acde"
+      }
     ]
   },
   {

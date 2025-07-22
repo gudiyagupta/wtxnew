@@ -3,7 +3,7 @@ import CloseIcon from '../../assets/Close.png';
 import PineApple from '../../assets/pineapple.png';
 import '../../styles/stepper.css';
 const PaymentStatus = (props: any) => {
-    let str = 'Step A \nHello world';
+  let str = 'Step A \nHello world';
 
   return (
     <div className="modal-wrapper">
@@ -110,26 +110,26 @@ const PaymentStatus = (props: any) => {
                   </li>
                   <li>
                     <span>
-                      Payment Processing <br /> 
+                      Payment Processing <br />
                       04/12/2024
                     </span>
-                     {/* <pre>{str}</pre> */}
+                    {/* <pre>{str}</pre> */}
                   </li>
-                  <li >
+                  <li>
                     <span>
                       Payment In Escrow
                       <br />
                       04/12/2024
                     </span>
-                     {/* <pre>{str}</pre> */}
+                    {/* <pre>{str}</pre> */}
                   </li>
 
                   <li>
                     <span>
-                      Payment Completed <br /> 
+                      Payment Completed <br />
                       04/12/2024
                     </span>
-                     {/* <pre>{str}</pre> */}
+                    {/* <pre>{str}</pre> */}
                   </li>
                 </ol>
               </div>

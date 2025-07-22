@@ -41,7 +41,6 @@ const Filters = (props: any) => {
     setSelectOpenFIlter,
   } = props;
 
-  console.log('seelctedtabindex', selctedTabIndex);
   type PostedOnKey = 'today' | 'this_week' | 'this_month';
   const handleDateChange = (value: string) => {
     setSelectedOption(value);
@@ -80,7 +79,6 @@ const Filters = (props: any) => {
       }));
     }
   }, [formattedDateRange]);
-  console.log('seelctedopt', selectedOption);
   const dateLabel = 'Posted On';
   // runs only when selected tab index changes
   return (
@@ -285,10 +283,9 @@ const Filters = (props: any) => {
                     setSelectOpenFIlter({
                       sortBy: 'desc',
                     });
-                    setSelectedOption("")
+                    setSelectedOption('');
                     props?.onClose();
                   }}
-                               
                 >
                   Reset
                 </button>

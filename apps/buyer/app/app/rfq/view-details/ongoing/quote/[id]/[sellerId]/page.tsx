@@ -148,7 +148,6 @@ export default function Id({ params }: Props) {
   const config = {
     token: fetchToken,
     onSuccess: async (public_token: any, metadata: any) => {
-      console.log('metadata', metadata);
       setFetchToken('');
       refetch();
       try {
@@ -326,12 +325,9 @@ export default function Id({ params }: Props) {
         // Remove the google.translate object
         // @ts-ignore
         delete window.google.translate;
-
-        console.log('Google Translate object removed from window.google');
       }
       const element = document?.getElementById('google-translate-script');
       if (element) {
-        console.log('script remove');
         element.remove();
       }
       trackMixpanelEvent(BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED, {
@@ -429,7 +425,6 @@ export default function Id({ params }: Props) {
       MarkQuoteRead();
     }
   }, [QuoteDetail]);
-  console.log('totalOrderAmount', amount);
 
   return (
     <>
@@ -1290,7 +1285,6 @@ export default function Id({ params }: Props) {
                 addBankHandler();
               }}
               PayxSuccessHandler={() => {
-                console.log('PayxSuccessHandler triggered!');
                 setPAyxOpen(true);
                 setAcceptOpen(false);
                 setOptionMethod(false);

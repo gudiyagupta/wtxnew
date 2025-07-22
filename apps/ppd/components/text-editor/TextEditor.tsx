@@ -32,7 +32,7 @@ const TextEditor: React.FC<TextEditorProps> = ({
     <JoditEditor
       ref={editor}
       value={content}
-        config={{
+      config={{
         readonly: false,
         placeholder: placeholder || '',
         height: 300,
@@ -45,7 +45,7 @@ const TextEditor: React.FC<TextEditorProps> = ({
         showXPathInStatusbar: false,
         askBeforePasteFromWord: false,
         disablePlugins: ['speechRecognition'],
-         events: {
+        events: {
           error: () => false,
         },
       }}

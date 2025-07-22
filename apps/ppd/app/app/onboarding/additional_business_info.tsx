@@ -48,8 +48,7 @@ const AdditionalBusinessInfo = (props: any) => {
         const newState = structuredClone(
           additionalDetails[idx].additional_certificate_document
         );
-        // console.log("str clone", newState);
-
+        
         const temp: any = {};
         temp.id = result.key;
         temp.name = result.key;

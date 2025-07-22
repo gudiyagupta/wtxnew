@@ -87,15 +87,6 @@ const NftList = () => {
     field: 'createdAt',
   });
 
-  // useEffect(() => {
-  //     if (typeof window !== 'undefined' && window.localStorage) {
-  //         const currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
-  //         setcurrentSeller(currentSeller)
-  //     } else {
-  //         console.log("not avaialable");
-  //     }
-  // }, []);
-
   const [NftList, setNftList] = useState([
     {
       id: 'ff54cb26-79b5-4819-b4ca-92c796f10c01',
@@ -294,8 +285,7 @@ const NftList = () => {
               isCalendar={true}
               dropdown
               statusOptions={
-                NftListData?.data[NftListData?.data?.length - 2]
-                  .options || []
+                NftListData?.data[NftListData?.data?.length - 2].options || []
               }
               searchPlaceholder="Search"
               onChange={(e: any) => {
@@ -356,7 +346,6 @@ const NftList = () => {
                                 <td
                                   className="link_button"
                                   onClick={() =>
-                                    
                                     router.push('/show/view-order')
                                   }
                                 >

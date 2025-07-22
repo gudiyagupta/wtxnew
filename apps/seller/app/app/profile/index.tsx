@@ -152,7 +152,7 @@ const UserProfile = () => {
       sellerId: currentSeller,
     },
     skip: !currentSeller,
-    fetchPolicy: 'network-only'
+    fetchPolicy: 'network-only',
   });
   const { loading: farmLoading, data: sellerFarmDetail } = useQuery(
     GET_SELLER_FARM_DETAIL,
@@ -437,16 +437,17 @@ const UserProfile = () => {
                       {/* profile buttons */}
                       <div className="btn-group gap-2">
                         {/* Verify Profile */}
-                        {getKycStatus(SellerDetail?.kyc) && (
-                          <button
-                            className="btn_dark_blue"
-                            onClick={() => {
-                              handleRequestKyc(RequestKYC);
-                            }}
-                          >
-                            Verify Profile
-                          </button>
-                        )}
+                        {getKycStatus(SellerDetail?.kyc) &&
+                          SellerDetail?.onboardedStatus && (
+                            <button
+                              className="btn_dark_blue"
+                              onClick={() => {
+                                handleRequestKyc(RequestKYC);
+                              }}
+                            >
+                              Verify Profile
+                            </button>
+                          )}
 
                         {/* Switch To PPD */}
                         {SellerDetail?.generatedFromPPD === true && (
@@ -504,6 +505,7 @@ const UserProfile = () => {
 
                     {/* personal details  */}
                     <PersonalDetails
+                      onboardStatus={SellerDetail?.onboardedStatus}
                       userImage={SellerDetail?.image}
                       fullName={SellerDetail?.fullName}
                       email={SellerDetail?.email}

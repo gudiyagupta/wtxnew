@@ -27,7 +27,7 @@ export interface CustomDropdownProps {
   showLabel?: boolean;
   showError?: boolean;
   isRequired?: boolean;
-  showSelect? : boolean;
+  showSelect?: boolean;
   showInputBelow?: boolean;
   handleChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
 }
@@ -35,13 +35,13 @@ export interface CustomDropdownProps {
 export interface CustomFileInputProps {
   label?: string;
   name: string;
-  acceptance : string;
+  acceptance: string;
   showLabel?: boolean;
   showError?: boolean;
   field: FieldInputProps<any>;
   form: FormikProps<any>;
   handleChange?: () => void;
-  handleUploadCSV?: (e:any) => void;
+  handleUploadCSV?: (e: any) => void;
   setFieldValue: (field: string, value: any) => void;
 }
 

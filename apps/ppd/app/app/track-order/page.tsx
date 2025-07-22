@@ -3,15 +3,12 @@ import { Metadata } from 'next';
 import TrackOrder from '.';
 
 export const metadata: Metadata = {
-    title: `Track Order - ${PAGE_TITLE}`,
-    description: '',
+  title: `Track Order - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const TrackingOrder = () => {
-    return (
+  return <TrackOrder />;
+};
 
-           <TrackOrder />
-    )
-}
-
-export default TrackingOrder
+export default TrackingOrder;

@@ -2,8 +2,8 @@
 import React, { useState } from 'react';
 import { useSpring, animated } from '@react-spring/web';
 import Image from 'next/image';
-import Logo from "../../../assets/wtx-logo.png";
-import  QR from "../../../assets/qr.png";
+import Logo from '../../../assets/wtx-logo.png';
+import QR from '../../../assets/qr.png';
 
 const AnimatedCard = () => {
   const [flipped, setFlipped] = useState(false);
@@ -15,10 +15,10 @@ const AnimatedCard = () => {
     to: { scale: 1 },
     config: { tension: 150, friction: 20 },
     onRest: () => {
-      setInitial(false)
+      setInitial(false);
       setTimeout(() => {
-        handleClick()
-      },800)
+        handleClick();
+      }, 800);
     }, // Set initial to false after the initial animation completes
   });
 
@@ -53,16 +53,14 @@ const AnimatedCard = () => {
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            transform: initial ? scale.to(s => `scale(${s})`) : transform,
+            transform: initial ? scale.to((s) => `scale(${s})`) : transform,
             opacity,
             position: 'relative',
             perspective: '1000px', // Add perspective for 3D effect
           }}
           onClick={handleClick}
         >
-          <div
-            className="nft-card cursor-pointer"
-          >
+          <div className="nft-card cursor-pointer">
             <div className="inner-nft-card">
               <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
                 <Image
@@ -120,9 +118,14 @@ const AnimatedCard = () => {
           </div>
         </animated.div>
       ) : (
-        <div className='text-white' onClick={() => {
-          //
-        }}>NFT Sent</div>
+        <div
+          className="text-white"
+          onClick={() => {
+            //
+          }}
+        >
+          NFT Sent
+        </div>
       )}
     </div>
   );

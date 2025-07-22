@@ -14,9 +14,7 @@ const openRfqFormValidation = yup.object().shape({
   estimatedPreparationTime: yup
     .number()
     .required('Estimation preparation time is required'),
-  hsnCode: yup
-    .number()
-    .typeError('HS code must be a number'),
+  hsnCode: yup.number().typeError('HS code must be a number'),
   estimatedInvoiceAmount: yup
     .number()
     .min(0.1, 'Estimation amount can not be zero')
@@ -28,9 +26,7 @@ const openRfqFormValidation = yup.object().shape({
   country: yup.string().required('Country is required'),
   city: yup.string().required('City is required'),
   state: yup.string().required('State is required'),
-  zipCode: yup
-    .string()
-    .required('Zip Code is required'),
+  zipCode: yup.string().required('Zip Code is required'),
   additionalNotes: yup
     .string()
     .required('Additional Notes are required')

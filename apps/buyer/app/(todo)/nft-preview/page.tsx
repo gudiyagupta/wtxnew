@@ -14,12 +14,13 @@ const NftCardPreview = (props: any) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose, handleQRClick, PoType } = props;
 
-  const isDisabled = order?.orderStatus === 'OPEN' ||
+  const isDisabled =
+    order?.orderStatus === 'OPEN' ||
     order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
     order?.orderStatus === 'PAYMENT_INITIATED' ||
     order?.orderStatus === 'PAYMENT_FAILED' ||
     order?.orderStatus === 'ON_HOLD' ||
-    order?.orderStatus === 'PROCESS'
+    order?.orderStatus === 'PROCESS';
 
   return (
     <div className="modal-wrapper">
@@ -65,7 +66,7 @@ const NftCardPreview = (props: any) => {
                     style={{ background: '' }}
                   />
                   <p className="nft-title">{order?.item?.name}</p>
-                  <p className="nft-subtitle">PO ID:  {order?.id}</p>
+                  <p className="nft-subtitle">PO ID: {order?.id}</p>
                   <div className="container mt-2">
                     <div className="row">
                       <div className="col-8">
@@ -77,10 +78,10 @@ const NftCardPreview = (props: any) => {
                           {PoType === 'Seller'
                             ? order?.seller?.businessName || 'N/A'
                             : PoType === 'Ppd'
-                              ? order?.ppd?.businessName
-                              : PoType === 'Transx'
-                                ? order?.transx?.businessName
-                                : 'Buyer'}
+                            ? order?.ppd?.businessName
+                            : PoType === 'Transx'
+                            ? order?.transx?.businessName
+                            : 'Buyer'}
                         </p>
                       </div>
                       <div className="col-4">
@@ -156,9 +157,7 @@ const NftCardPreview = (props: any) => {
                   {order?.deliveryAddress?.[0]?.addressLine1 && (
                     <div className="mt-3">
                       <div className="nft-subtitle"> Delivery Address</div>
-                      <div>
-                        {formattedAddress(order?.deliveryAddress?.[0])}
-                      </div>
+                      <div>{formattedAddress(order?.deliveryAddress?.[0])}</div>
                     </div>
                   )}
                   <div className="mt-3">
@@ -173,11 +172,12 @@ const NftCardPreview = (props: any) => {
                   </div>
                   <div className="mt-3">
                     <button
-                      className={`animate-button ${isDisabled ? 'disabled-style' : 'cursor-pointer'
-                        }`}
+                      className={`animate-button ${
+                        isDisabled ? 'disabled-style' : 'cursor-pointer'
+                      }`}
                       disabled={isDisabled}
                       onClick={(e) => {
-                        e.stopPropagation()
+                        e.stopPropagation();
                         window.location.href = `/app/orders/track-order/${order?.id}`;
                       }}
                     >
@@ -187,11 +187,12 @@ const NftCardPreview = (props: any) => {
                   {order?.integrityTracker && (
                     <div className="mt-3">
                       <button
-                        className={`animate-button ${isDisabled ? 'disabled-style' : 'cursor-pointer'
-                          }`}
+                        className={`animate-button ${
+                          isDisabled ? 'disabled-style' : 'cursor-pointer'
+                        }`}
                         disabled={isDisabled}
                         onClick={(e) => {
-                          e.stopPropagation()
+                          e.stopPropagation();
                           window.location.href = `/app/orders/track-order/${order?.id}`;
                         }}
                       >
@@ -201,13 +202,13 @@ const NftCardPreview = (props: any) => {
                   )}
                 </div>
               </div>
-              {(isDisabled) && (
+              {isDisabled && (
                 <>
-                  <span className='disabled-info-msg'>
+                  <span className="disabled-info-msg">
                     Live location
                     {order?.integrityTracker ? ' and tracker details' : ''} will
-                    be available once the order status is updated to
-                    {' '}<strong> In_Transit</strong>.
+                    be available once the order status is updated to{' '}
+                    <strong> In_Transit</strong>.
                   </span>
                 </>
               )}

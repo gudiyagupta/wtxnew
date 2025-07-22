@@ -64,8 +64,7 @@ const Onboarding = () => {
   const [certificates, setCertificates] = useState<any>([]);
   const [profileImg, setProfileImg] = useState<any>('');
   const [cognitoData, setCognitoData] = useState<any>({});
- 
-  
+
   useEffect(() => {
     showListSpinner(true);
     handleGetItems();
@@ -91,12 +90,16 @@ const Onboarding = () => {
     e: React.ChangeEvent<HTMLInputElement>,
     state: any,
     setState: any,
-    type:string
+    type: string
   ) => {
     let toastId;
     try {
       e.preventDefault();
-      if (e.target.files  && e.target.files.length > 0 && isValidImageFileUploaded(e?.target?.files[0],type)) {
+      if (
+        e.target.files &&
+        e.target.files.length > 0 &&
+        isValidImageFileUploaded(e?.target?.files[0], type)
+      ) {
         toastId = toast.loading('Uploading...');
         const file = e.target.files[0];
         const result: any = await Storage.put(
@@ -119,8 +122,8 @@ const Onboarding = () => {
         newState.push(temp);
         setState(newState);
         toast.success('Uploaded');
-      } else{
-        toast.error("Uploaded file is not supported. Please upload again.")
+      } else {
+        toast.error('Uploaded file is not supported. Please upload again.');
       }
     } catch (error) {
       toast.error('Failed to Uploaded.Try Again !');
@@ -176,10 +179,10 @@ const Onboarding = () => {
     e: React.ChangeEvent<HTMLInputElement>,
     idx: any
   ) => {
-   let toastId;
-    if (e.target.files  && e.target.files.length > 0) {
+    let toastId;
+    if (e.target.files && e.target.files.length > 0) {
       try {
-       toastId = toast.loading('Uploading...');
+        toastId = toast.loading('Uploading...');
         const file = e.target.files[0];
         const result: any = await Storage.put(
           `WTX-${Math.random().toString(36).substring(2, 15)}.${
@@ -486,24 +489,23 @@ const Onboarding = () => {
                           Type of Industry{' '}
                           <span className="text-danger">*</span>
                         </label>
-                        <div className='custom-select-dropdown'>
-                        <select
-                          className="form-select"
-                          value={formData?.industry_type || ''}
-                          onChange={(e) => handleChange(e, 'industry_type')}
-                          aria-label="industry_type"
-                        >
-                          <option value="" className="text-muted">
-                            Select Industry
-                          </option>
-                          {industries?.map((item: any) => (
-                            <option key={item?.id} value={item?.id}>
-                              {item?.name}
+                        <div className="custom-select-dropdown">
+                          <select
+                            className="form-select"
+                            value={formData?.industry_type || ''}
+                            onChange={(e) => handleChange(e, 'industry_type')}
+                            aria-label="industry_type"
+                          >
+                            <option value="" className="text-muted">
+                              Select Industry
                             </option>
-                          ))}
-                        </select>
+                            {industries?.map((item: any) => (
+                              <option key={item?.id} value={item?.id}>
+                                {item?.name}
+                              </option>
+                            ))}
+                          </select>
                         </div>
-                       
                       </div>
                     </div>
 
@@ -780,7 +782,7 @@ const Onboarding = () => {
                           multiple
                           accept="image/*,video/mp4"
                           onChange={(e) =>
-                            handleUploadImg(e, gallery, setGallery,'2')
+                            handleUploadImg(e, gallery, setGallery, '2')
                           }
                         />
                         {gallery?.map((item: any, index: any) =>
@@ -862,7 +864,12 @@ const Onboarding = () => {
                           multiple
                           accept="image/*"
                           onChange={(e) =>
-                            handleUploadImg(e, certificates, setCertificates,'3')
+                            handleUploadImg(
+                              e,
+                              certificates,
+                              setCertificates,
+                              '3'
+                            )
                           }
                         />
                         {certificates?.map((item: any, index: any) => (
@@ -940,25 +947,24 @@ const Onboarding = () => {
                           className="bg-light p-2 rounded mt-3 d-flex flex-column gap-2"
                           key={index}
                         >
-                            <div className='custom-select-dropdown'>
-
-                          <select
-                            className="form-select"
-                            aria-label="Certificate"
-                            value={item?.documentName}
-                            required
-                            onChange={(e: any) => {
-                              let temp = structuredClone(documents);
-                              temp[index].documentName = e.target.value;
-                              setDocuments(temp);
-                            }}
-                          >
-                            {certificateNames?.map((item: any) => (
-                              <option key={item} value={item}>
-                                {item}
-                              </option>
-                            ))}
-                          </select>
+                          <div className="custom-select-dropdown">
+                            <select
+                              className="form-select"
+                              aria-label="Certificate"
+                              value={item?.documentName}
+                              required
+                              onChange={(e: any) => {
+                                let temp = structuredClone(documents);
+                                temp[index].documentName = e.target.value;
+                                setDocuments(temp);
+                              }}
+                            >
+                              {certificateNames?.map((item: any) => (
+                                <option key={item} value={item}>
+                                  {item}
+                                </option>
+                              ))}
+                            </select>
                           </div>
                           <div>
                             <input

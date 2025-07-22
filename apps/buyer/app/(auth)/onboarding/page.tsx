@@ -3,16 +3,16 @@ import { Metadata } from 'next';
 import OnboardingControl from './onboarding-variant';
 
 export const metadata: Metadata = {
-    title: `Buyer Onboarding - ${PAGE_TITLE}`,
-    description: '',
+  title: `Buyer Onboarding - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const SellerOnboarding = () => {
-    return (
-        <>
-            <OnboardingControl />
-        </>
-    );
-}
+  return (
+    <>
+      <OnboardingControl />
+    </>
+  );
+};
 
 export default SellerOnboarding;

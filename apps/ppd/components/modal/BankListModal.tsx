@@ -4,7 +4,7 @@ import { Spinner } from '@wtx/shared/ui';
 import { toast } from 'react-hot-toast';
 import { useMutation } from '@apollo/client';
 // custom components
-import CloseIcon from '../../assets/Close.png'
+import CloseIcon from '../../assets/Close.png';
 // import { DELETE_BANK_ACCOUNT } from 'apps/seller/graphql/mutation/plaid';
 import ConfirmationModal from './confirmation-modal';
 import { DELETE_BANK } from 'apps/ppd/graphql/mutation/query';
@@ -41,7 +41,6 @@ const BankListModal = (props: any) => {
   useEffect(() => {
     setTempList(props?.banks);
   }, [props?.banks]);
-
 
   return (
     <Spinner show={props?.loading}>
@@ -90,7 +89,6 @@ const BankListModal = (props: any) => {
                       }}
                       className="d-flex align-items-center mb-2 bank-card justify-content-between p-3"
                     >
-                      
                       <div className="d-flex flex-column prod-detail1 position-relative h-100">
                         <p className="tit-3 mb-0">
                           {item.name
@@ -133,7 +131,7 @@ const BankListModal = (props: any) => {
                 <button
                   onClick={() => {
                     props?.addBank && props?.addBank();
-                    props?.handleLinkAccount && props?.handleLinkAccount()
+                    props?.handleLinkAccount && props?.handleLinkAccount();
                   }}
                   className="btn-internal-submit-button mb-4 mt-4"
                   data-dismiss="modal"

@@ -1,5 +1,5 @@
 /* eslint-disable no-useless-escape */
-import * as yup from "yup";
+import * as yup from 'yup';
 
 import {
   EMAIL_VALID,
@@ -15,11 +15,21 @@ import {
   TC_REQUIRED,
   PHONE_NOT_VERIFIED,
   NAME_REQUIRED,
-} from "../constants/error_constants";
+} from '../constants/error_constants';
 
 const registerValidationSchema = yup.object({
-  name: yup.string().max(256, "Must be of maximum 256 letters").trim().required(NAME_REQUIRED),
-  email: yup.string().matches(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/, EMAIL_VALID).required(EMAIL_REQUIRED),
+  name: yup
+    .string()
+    .max(256, 'Must be of maximum 256 letters')
+    .trim()
+    .required(NAME_REQUIRED),
+  email: yup
+    .string()
+    .matches(
+      /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
+      EMAIL_VALID
+    )
+    .required(EMAIL_REQUIRED),
   country: yup.string().required(COUNTRY_REQUIRED),
   isMobileVerified: yup.bool().oneOf([true], PHONE_NOT_VERIFIED),
   tc: yup.bool().oneOf([true], TC_REQUIRED),

@@ -1,5 +1,4 @@
-
-import React from "react";
+import React from 'react';
 
 // import {
 //   Carousel,
@@ -8,20 +7,22 @@ import React from "react";
 //   CarouselNext,
 //   CarouselPrevious,
 // } from "@/components/ui/carousel";
-import { TestimonialCard } from "../cards/testimonial-card";
+import { TestimonialCard } from '../cards/testimonial-card';
 
 export const TestimonialSection: React.FC = () => {
   const testimonials = [
     {
       id: 1,
-      quote: "MGS Accessories was in the red before we joined worldtradex.com Sales were very slow. Now, we have the opposite problem. We're so busy we can't keep up!",
-      profileImage: "/data/w-stories.png",
-      name: "Rashee Gupta",
-      role: "Founder",
-      companyName: "MGS Accessories",
-      countryFlag: "https://cdn.builder.io/api/v1/image/assets/TEMP/d91734e4dd59d42131e465f2f2ecf8e335d9fc5a",
-      country: "United States",
-      testimonialImage: "/data/w-stories.png",
+      quote:
+        "MGS Accessories was in the red before we joined worldtradex.com Sales were very slow. Now, we have the opposite problem. We're so busy we can't keep up!",
+      profileImage: '/data/w-stories.png',
+      name: 'Rashee Gupta',
+      role: 'Founder',
+      companyName: 'MGS Accessories',
+      countryFlag:
+        'https://cdn.builder.io/api/v1/image/assets/TEMP/d91734e4dd59d42131e465f2f2ecf8e335d9fc5a',
+      country: 'United States',
+      testimonialImage: '/data/w-stories.png',
     },
     // {
     //   id: 2,
@@ -67,30 +68,30 @@ export const TestimonialSection: React.FC = () => {
           </h2>
         </div>
       </div>
-      
+
       <div className="row justify-content-center">
         <div className="col-md-10 col-lg-8">
           {/* <Carousel className="w-full">
             <CarouselContent> */}
-              {testimonials.map((testimonial) => (
-                // <CarouselItem key={testimonial.id}>
-                  <TestimonialCard
-                    quote={testimonial.quote}
-                    profileImage={testimonial.profileImage}
-                    name={testimonial.name}
-                    role={testimonial.role}
-                    companyName={testimonial.companyName}
-                    countryFlag={testimonial.countryFlag}
-                    country={testimonial.country}
-                    testimonialImage={testimonial.testimonialImage}
-                  />
-                // </CarouselItem>
-              ))}
-            {/* </CarouselContent> */}
-            <div className="flex items-center justify-center mt-4">
-              {/* <CarouselPrevious className="relative translate-y-0 left-0 mx-2" />
+          {testimonials.map((testimonial) => (
+            // <CarouselItem key={testimonial.id}>
+            <TestimonialCard
+              quote={testimonial.quote}
+              profileImage={testimonial.profileImage}
+              name={testimonial.name}
+              role={testimonial.role}
+              companyName={testimonial.companyName}
+              countryFlag={testimonial.countryFlag}
+              country={testimonial.country}
+              testimonialImage={testimonial.testimonialImage}
+            />
+            // </CarouselItem>
+          ))}
+          {/* </CarouselContent> */}
+          <div className="flex items-center justify-center mt-4">
+            {/* <CarouselPrevious className="relative translate-y-0 left-0 mx-2" />
               <CarouselNext className="relative translate-y-0 right-0 mx-2" /> */}
-            </div>
+          </div>
           {/* </Carousel> */}
         </div>
       </div>

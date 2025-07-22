@@ -5,16 +5,16 @@ import { PAGE_TITLE } from '@wtx/helper';
 import OnboardingPage from './OnboardingPage';
 
 export const metadata: Metadata = {
-    title: `PPD Onboarding - ${PAGE_TITLE}`,
-    description: '',
+  title: `PPD Onboarding - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const SellerOnboarding = () => {
-    return (
-        <>
-            <OnboardingPage />
-        </>
-    );
-}
+  return (
+    <>
+      <OnboardingPage />
+    </>
+  );
+};
 
 export default SellerOnboarding;

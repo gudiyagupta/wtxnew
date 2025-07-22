@@ -3,8 +3,7 @@
 import { useQuery } from '@apollo/client';
 import { SEARCH_PRODUCTS } from '../../../graphql/queries';
 
-export default  function SavingspotLightProducts(props: any) {
-
+export default function SavingspotLightProducts(props: any) {
   const { data } = useQuery(SEARCH_PRODUCTS, {
     variables: {
       sort: { direction: 'desc', field: 'createdAt' },
@@ -21,7 +20,10 @@ export default  function SavingspotLightProducts(props: any) {
           ?.slice(0, !props?.limit ? 18 : props?.limit)
           .map((item: any) => {
             return (
-              <div className="col-xl-2 col-lg-3 col-sm-3 col-md-4 col-6 mb-4 m-0 p-1" key={item?.index}>
+              <div
+                className="col-xl-2 col-lg-3 col-sm-3 col-md-4 col-6 mb-4 m-0 p-1"
+                key={item?.index}
+              >
                 <a
                   href={`/product/${item?.id}`}
                   className="text-decoration-none text-inherit"

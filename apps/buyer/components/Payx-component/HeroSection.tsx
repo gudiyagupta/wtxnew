@@ -3,8 +3,8 @@ import { motion } from 'framer-motion';
 import { Button } from './ui/button';
 import { ArrowRight, CheckCircle } from 'lucide-react';
 
-const HeroSection = ({targetId}:any) => {
-   const scrollToTarget = () => {
+const HeroSection = ({ targetId }: any) => {
+  const scrollToTarget = () => {
     const targetElement = document.getElementById(targetId);
 
     if (targetElement) {
@@ -59,14 +59,14 @@ const HeroSection = ({targetId}:any) => {
               {/* <Button className="bg-white hover:bg-gray-200 text-black rounded-full text-lg px-8 py-6 shadow-btn flex items-center gap-2">
                 Get Started <ArrowRight size={18} />
               </Button> */}
-              <div >
-              <Button
-                variant="outline"
-                className="border-2 border-white text-white bg-white/10 rounded-full text-lg px-8 py-6"
-                onClick={scrollToTarget}
-              >
-                Learn More
-              </Button>
+              <div>
+                <Button
+                  variant="outline"
+                  className="border-2 border-white text-white bg-white/10 rounded-full text-lg px-8 py-6"
+                  onClick={scrollToTarget}
+                >
+                  Learn More
+                </Button>
               </div>
             </div>
 

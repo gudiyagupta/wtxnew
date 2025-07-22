@@ -141,7 +141,6 @@ export default function Id({ params }: Props) {
   const config = {
     token: fetchToken,
     onSuccess: async (public_token: any, metadata: any) => {
-      console.log('metadata', metadata);
       setFetchToken('');
       refetch();
       try {
@@ -304,12 +303,9 @@ export default function Id({ params }: Props) {
         // Remove the google.translate object
         // @ts-ignore
         delete window.google.translate;
-
-        console.log('Google Translate object removed from window.google');
       }
       const element = document?.getElementById('google-translate-script');
       if (element) {
-        console.log('script remove');
         element.remove();
       }
       trackMixpanelEvent(BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED, {
@@ -329,7 +325,7 @@ export default function Id({ params }: Props) {
         setCardMove(false);
 
         setShowNFTCard(true);
-        window.localStorage.setItem('rfqTabIndex','2')
+        window.localStorage.setItem('rfqTabIndex', '2');
         setTimeout(() => {
           window.location.href = '/app/rfq';
         }, 6000);
@@ -1288,11 +1284,11 @@ export default function Id({ params }: Props) {
               }}
             />
           )}
-            {showBankConfirmation && (
-                <BankConfirmationModal
-                  onClose={() => setShoBankConfimation(false)}
-                />
-              )}
+          {showBankConfirmation && (
+            <BankConfirmationModal
+              onClose={() => setShoBankConfimation(false)}
+            />
+          )}
 
           {bankListOpen && (
             <BankListModal

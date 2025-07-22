@@ -123,9 +123,9 @@ export default function Id({ params }: Props) {
                   name: 'View Quote',
                   handler: () => {
                     window.location.href = `/app/rfq/view-details/ppd/ppdquote/${RfqId}/${item?.id}`;
-                    trackMixpanelEvent(BUYER_RFQPPD_ONGOINGVIEWQUOTE,{
-                      quoteid:item?.id
-                    })
+                    trackMixpanelEvent(BUYER_RFQPPD_ONGOINGVIEWQUOTE, {
+                      quoteid: item?.id,
+                    });
                   },
                 },
               ],
@@ -254,7 +254,6 @@ export default function Id({ params }: Props) {
               searchPlaceholder="Search By Name ,Id"
             />
           </div>
-
         </div>
 
         <div className="d-flex justify-content-between detail-top-box2 ms-2">

@@ -19,7 +19,11 @@ interface TabItemProps {
   selected: boolean;
 }
 
-const TabItem: React.FunctionComponent<TabItemProps> = ({ href, title, selected }) => {
+const TabItem: React.FunctionComponent<TabItemProps> = ({
+  href,
+  title,
+  selected,
+}) => {
   return (
     <div className="d-flex flex-column align-items-center me-4">
       <div className="pt-2">
@@ -27,7 +31,10 @@ const TabItem: React.FunctionComponent<TabItemProps> = ({ href, title, selected 
           {title}
         </Link>
       </div>
-      <div style={{ height: '2px' }} className={`w-50 ${selected ? 'bg-dark' : 'bg-white'} rounded-pill`}></div>
+      <div
+        style={{ height: '2px' }}
+        className={`w-50 ${selected ? 'bg-dark' : 'bg-white'} rounded-pill`}
+      ></div>
     </div>
   );
 };

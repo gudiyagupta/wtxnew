@@ -46,27 +46,27 @@ interface State {
   selectedShipmentData: any;
   buyerDetails: any;
   packageDetailsData: PackageDetailsState;
-  AiQueryData:any;
-  AiHistoryData:any
+  AiQueryData: any;
+  AiHistoryData: any;
 }
 
 interface Action {
   type: string;
   payload: any[];
-  source:any
+  source: any;
 }
 
 const initialState: State = {
   BuyerShipmentData: [],
   CarrierData: [],
-  AiQueryData:[],
+  AiQueryData: [],
   PaymentId: null,
-  AiHistoryData:[],
+  AiHistoryData: [],
   selectedTabIndex: '0',
   chooseShipmentData: null,
   selectedShipmentData: null,
   buyerDetails: null,
-  packageDetailsData:  { packageDetailsData: {} },
+  packageDetailsData: { packageDetailsData: {} },
 };
 
 const rootReducer = (state: State = initialState, action: Action): State => {
@@ -82,22 +82,22 @@ const rootReducer = (state: State = initialState, action: Action): State => {
         ...state,
         CarrierData: action.payload,
       };
-        case SET_AI_LOCAL_DATA: {
-        
-          if (action?.source === 'AiQueries') {
-            return {
-              ...state,
-              AiQueryData: [...state.AiQueryData,action.payload],
-            };
-          }
-        
-          if (action?.source === 'history') {
-            return {
-              ...state,
-              AiQueryData: [...state.AiQueryData,...action.payload],
-            };
-          }};
-        
+    case SET_AI_LOCAL_DATA: {
+      if (action?.source === 'AiQueries') {
+        return {
+          ...state,
+          AiQueryData: [...state.AiQueryData, action.payload],
+        };
+      }
+
+      if (action?.source === 'history') {
+        return {
+          ...state,
+          AiQueryData: [...state.AiQueryData, ...action.payload],
+        };
+      }
+    }
+
     case SET_PAYMENT_ID:
       return {
         ...state,

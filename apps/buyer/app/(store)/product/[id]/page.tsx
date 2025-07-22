@@ -458,7 +458,7 @@ export default function Id(props: Props) {
                         {data?.custom
                           ? data.name === 'Category'
                             ? product?.productCategory?.name
-                            : product?.productSubCategory?.name                    
+                            : product?.productSubCategory?.name
                           : product?.attributes[`${data.key}`] || 'N/A'}
                       </td>
                     </tr>

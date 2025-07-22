@@ -92,7 +92,10 @@ function Footer() {
             <div className="col-lg-6 mt-4 mt-md-0">
               <ul className="list-inline mb-0 text-lg-end text-center">
                 <li className="list-inline-item ms-4">
-                  <a href="https://apps.apple.com/bj/developer/apple/id284417353?mt=12" target="_blank">
+                  <a
+                    href="https://apps.apple.com/bj/developer/apple/id284417353?mt=12"
+                    target="_blank"
+                  >
                     <img
                       src="https://cdn.worldtradex.com/img/appstore-btn.svg"
                       style={{ width: 140 }}
@@ -100,7 +103,10 @@ function Footer() {
                   </a>
                 </li>
                 <li className="list-inline-item">
-                  <a href="https://play.google.com/store/games?hl=en_IN&pli=1" target="_blank">
+                  <a
+                    href="https://play.google.com/store/games?hl=en_IN&pli=1"
+                    target="_blank"
+                  >
                     <img
                       src="https://cdn.worldtradex.com/img/googleplay-btn.svg"
                       style={{ width: 140 }}

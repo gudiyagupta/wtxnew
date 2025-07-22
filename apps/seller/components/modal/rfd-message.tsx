@@ -80,7 +80,10 @@ const RFDMessageModal = (props: any) => {
               <div className="modal-body modal-fixed-container p-5 py-0">
                 <div className="flex-column d-flex  overflow-y-auto mh400px">
                   {finalList?.map((item: any, index: number) => (
-                    <div key={index} className="d-flex align-items-center mb-3 justify-content-between w-100">
+                    <div
+                      key={index}
+                      className="d-flex align-items-center mb-3 justify-content-between w-100"
+                    >
                       {/* product image */}
                       <div>
                         <img
@@ -95,67 +98,67 @@ const RFDMessageModal = (props: any) => {
 
                       <div className="d-flex justify-content-between align-items-center w-100 me-2">
                         {/* product details */}
-                      <div className="d-flex flex-column prod-detail1 position-relative h-100">
-                        <p className="mb-2">
-                          <span className="tit-1">
-                            {item.title ? item.title : 'RFQ ID: '}
-                          </span>
-                          <span
-                            className={`tit-2 ${
-                              item.id ? 'visible' : 'invisible'
-                            }`}
-                          >
-                            {' '}
-                            {item?.id ? item?.id : 'xxxxxx'}
-                          </span>
-                        </p>
-                        <p className="tit-3 mb-0">
-                          {item.productName ? item.productName : 'N/A'}
-                        </p>
-                        <p className="rfq-title-4 mb-1">
-                          {item.subtitle2
-                            ? item.subtitle2
-                            : 'Quantity Ordered:'}
-                          {item.quantity
-                            ? item.quantity + ' ' + item?.unit
-                            : 'N/A'}
-                        </p>
-                      </div>
-                      {/* checkobox */}
-                      <div className="justify-content-end align-items-center">
-                        <input
-                          className="form-check-input custom-check rounded-1"
-                          type="checkbox"
-                          value=""
-                          checked={
-                            tempList.filter(
-                              (item1: any) => item1.id === item.id
-                            )?.length > 0
-                          }
-                          onChange={() => {
-                            if (
+                        <div className="d-flex flex-column prod-detail1 position-relative h-100">
+                          <p className="mb-2">
+                            <span className="tit-1">
+                              {item.title ? item.title : 'RFQ ID: '}
+                            </span>
+                            <span
+                              className={`tit-2 ${
+                                item.id ? 'visible' : 'invisible'
+                              }`}
+                            >
+                              {' '}
+                              {item?.id ? item?.id : 'xxxxxx'}
+                            </span>
+                          </p>
+                          <p className="tit-3 mb-0">
+                            {item.productName ? item.productName : 'N/A'}
+                          </p>
+                          <p className="rfq-title-4 mb-1">
+                            {item.subtitle2
+                              ? item.subtitle2
+                              : 'Quantity Ordered:'}
+                            {item.quantity
+                              ? item.quantity + ' ' + item?.unit
+                              : 'N/A'}
+                          </p>
+                        </div>
+                        {/* checkobox */}
+                        <div className="justify-content-end align-items-center">
+                          <input
+                            className="form-check-input custom-check rounded-1"
+                            type="checkbox"
+                            value=""
+                            checked={
                               tempList.filter(
                                 (item1: any) => item1.id === item.id
-                              ).length > 0
-                            )
-                              setTempList(
+                              )?.length > 0
+                            }
+                            onChange={() => {
+                              if (
                                 tempList.filter(
-                                  (item1: any) => item1.id !== item.id
-                                )
-                              );
-                            else
-                              setTempList([
-                                ...tempList,
-                                {
-                                  id: item.id,
-                                  type: item?.rfqType,
-                                },
-                              ]);
-                          }}
-                          id={`flexCheckChecked-${index}`}
-                          // checked={true}
-                        />
-                         </div>
+                                  (item1: any) => item1.id === item.id
+                                ).length > 0
+                              )
+                                setTempList(
+                                  tempList.filter(
+                                    (item1: any) => item1.id !== item.id
+                                  )
+                                );
+                              else
+                                setTempList([
+                                  ...tempList,
+                                  {
+                                    id: item.id,
+                                    type: item?.rfqType,
+                                  },
+                                ]);
+                            }}
+                            id={`flexCheckChecked-${index}`}
+                            // checked={true}
+                          />
+                        </div>
                       </div>
                     </div>
                   ))}

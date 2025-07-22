@@ -14,10 +14,7 @@ import {
 } from 'apps/seller/constants';
 
 const stepOneValidationSchema = yup.object({
-  usdaNumber: yup
-    .string()
-    .max(20, INVALID_USDA_LENGTH)
-    .required(USDA_REQUIRED),
+  usdaNumber: yup.string().max(20, INVALID_USDA_LENGTH).required(USDA_REQUIRED),
   // check with BA for length - registeredBusinessName
   registeredBusinessName: yup
     .string()

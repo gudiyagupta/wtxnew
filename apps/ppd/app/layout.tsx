@@ -47,16 +47,14 @@ export const logout = () => {
     window.location.href = '/login';
   }, 1000);
 };
- const errorLink = onError(({ graphQLErrors, networkError }) => {
+const errorLink = onError(({ graphQLErrors, networkError }) => {
   if (graphQLErrors) {
     for (const { message, extensions, locations, path } of graphQLErrors) {
-    
-
       // Handle unauthenticated session
       if (extensions?.code === 'UNAUTHENTICATED') {
         logout();
         break;
-      } 
+      }
     }
   }
 });
@@ -98,7 +96,7 @@ const httpLink = new HttpLink({
 });
 
 const plaidLink = new HttpLink({
-    uri:process.env.NEXT_PUBLIC_PLAID_URL,
+  uri: process.env.NEXT_PUBLIC_PLAID_URL,
 });
 
 const link = ApolloLink.split(
@@ -178,10 +176,10 @@ export default function RootLayout({
     '/onboarding',
     '/app/dashboard',
   ];
-    mixpanel.init(`${process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN}`, {
-    autocapture: true,    // enable autocapture
-    debug:true
-});
+  mixpanel.init(`${process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN}`, {
+    autocapture: true, // enable autocapture
+    debug: true,
+  });
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
     if (typeof window !== 'undefined') {
@@ -199,7 +197,7 @@ export default function RootLayout({
       // Clean up the event listener on component unmount
       return () => window.removeEventListener('resize', handleResize);
     }
-  }, []); 
+  }, []);
 
   return (
     <html lang="en">
@@ -249,7 +247,7 @@ export default function RootLayout({
         ></script>
       </head>
       <body>
-      <Provider store={store}>
+        <Provider store={store}>
           <PersistGate
             persistor={persistor}
             loading={

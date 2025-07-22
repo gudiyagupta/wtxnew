@@ -8,7 +8,16 @@ const Tabs = (props: any) => {
       <ul className="nav nav-tabs">
         {options.map((item: any, index: number) => (
           <li className="nav-item" key={index}>
-            <a className={`nav-link ${(item?.status || selectedTab === index.toString() || selectedTabPO ===index.toString( )) && 'active'}`} aria-current="page" onClick={() => updateState(index)}>
+            <a
+              className={`nav-link ${
+                (item?.status ||
+                  selectedTab === index.toString() ||
+                  selectedTabPO === index.toString()) &&
+                'active'
+              }`}
+              aria-current="page"
+              onClick={() => updateState(index)}
+            >
               {item?.name}
             </a>
           </li>

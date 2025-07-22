@@ -13,7 +13,7 @@ const RejectInvitedRfq = (props: any) => {
   const [loading, setLoading] = useState(false);
   const [changeReason, setChangeReason] = useState('');
   const { quoteData, type } = props;
-  
+
   const cancelRfqRaised = async () => {
     try {
       setLoading(true);
@@ -44,7 +44,7 @@ const RejectInvitedRfq = (props: any) => {
             router.push('/app/message');
           }
         } else if (type === 'GOXRequest') {
-            if (quoteData?.id) {
+          if (quoteData?.id) {
             localStorage.setItem(
               'mDetails',
               JSON.stringify({

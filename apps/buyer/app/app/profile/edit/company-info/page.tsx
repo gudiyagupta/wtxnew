@@ -45,7 +45,7 @@ export default function RegisterControl() {
     variables: {
       getBuyerId: buyerId,
     },
-    skip: !buyerId
+    skip: !buyerId,
   });
   const buyerData = data?.getBuyer?.data;
   const {
@@ -695,13 +695,16 @@ export default function RegisterControl() {
                             className="form-control"
                             name={`address.state`}
                             value={values?.address?.state}
-                            onChange={ (e) => {
+                            onChange={(e) => {
                               handleChange(e);
-                              getCities( e.target.value,initialValues?.address?.country)
-                          // fetchCity(
-                          //       values?.addresss?.country,
-                          //       e.target.value
-                          //     );
+                              getCities(
+                                e.target.value,
+                                initialValues?.address?.country
+                              );
+                              // fetchCity(
+                              //       values?.addresss?.country,
+                              //       e.target.value
+                              //     );
                               setInitialValues((prevValues) => ({
                                 ...prevValues,
                                 address: {
@@ -793,9 +796,7 @@ export default function RegisterControl() {
 
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">
-                            User Type
-                          </span>
+                          <span className="form-label-custom">User Type</span>
                           <span className="form-label-required">*</span>
                         </label>
                         <select

@@ -9,7 +9,9 @@ const AdditionalInfo: React.FC<DetailsProps> = ({
       <div className="mb-4 position-relative">
         <div className="d-flex align-items-baseline justify-content-between">
           <h5 className="fw-bold">Business Profile</h5>
-          <button className="btn_light_blue" onClick={handleEditDetails}>Edit</button>
+          <button className="btn_light_blue" onClick={handleEditDetails}>
+            Edit
+          </button>
         </div>
         <div className="row">
           <div className="col-md-6">

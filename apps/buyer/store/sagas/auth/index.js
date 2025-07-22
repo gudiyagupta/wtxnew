@@ -1,8 +1,8 @@
 /* eslint-disable func-names */
 /* eslint-disable no-unused-expressions */
-import { put, call } from "redux-saga/effects";
-import errorHandler from "../../utils/errorHandler";
-import toaster from "react-hot-toast";
+import { put, call } from 'redux-saga/effects';
+import errorHandler from '../../utils/errorHandler';
+import toaster from 'react-hot-toast';
 
 import {
   loginSuccess,
@@ -54,16 +54,16 @@ import {
   emailVerificationStart,
   emailVerificationSuccess,
   emailVerificationFail,
-} from "../../actions";
-import axios from "axios";
-import { USER_SUBDOMIN } from "../../../constants/env";
+} from '../../actions';
+import axios from 'axios';
+import { USER_SUBDOMIN } from '../../../constants/env';
 
-let cancelReq = "";
+let cancelReq = '';
 
 const axiosMain = axios.create({
   baseURL: `${USER_SUBDOMIN}/api/v1`,
   headers: {
-    "Content-Type": "application/json",
+    'Content-Type': 'application/json',
   },
 });
 
@@ -78,22 +78,6 @@ export function* loginSaga({ payload }) {
   const { requestBody, navigate } = payload;
   yield put(loginStart());
   yield put(loginSuccess(requestBody));
-  // console.log("saga", requestBody);
-  // yield errorHandler({
-  //   endpoint: `/auth/login`,
-  //   subDomin: USER_SUBDOMIN,
-  //   successHandler: yield function* onLoginSuccess(response) {
-  //     yield put(signupSuccess(response.data));
-  //     // navigate("/otp", { state: { isLogin: true } });
-  //   },
-  //   failHandler: yield function* onLoginFail(response) {
-  //     yield put(loginFail(response));
-  //     toaster.error(response);
-  //   },
-  //   failHandlerType: "CUSTOM",
-  //   payload: { ...requestBody },
-  //   apiType: "post",
-  // });
 }
 
 // profile details
@@ -114,10 +98,10 @@ export function* profileFetchSaga({ payload }) {
       toaster.error(response);
       onFail && onFail();
     },
-    failHandlerType: "CUSTOM",
+    failHandlerType: 'CUSTOM',
     payload: {},
     token: true,
-    apiType: "get",
+    apiType: 'get',
   });
 }
 
@@ -135,10 +119,10 @@ export function* profileUpdateSaga({ payload }) {
       yield put(profileFetchFail(response));
       toaster.error(response);
     },
-    failHandlerType: "CUSTOM",
+    failHandlerType: 'CUSTOM',
     payload: { ...requestBody },
     token: true,
-    apiType: "put",
+    apiType: 'put',
   });
 }
 
@@ -151,16 +135,16 @@ export function* logoutSaga() {
       const { data } = response;
       localStorage.clear();
       yield put(logoutSuccess(data));
-      window.location = "/login";
+      window.location = '/login';
     },
     failHandler: yield function* onLogoutFail(response) {
       yield put(logoutFail(response));
       toaster.error(response);
     },
-    failHandlerType: "CUSTOM",
+    failHandlerType: 'CUSTOM',
     payload: {},
     token: true,
-    apiType: "post",
+    apiType: 'post',
   });
 }
 
@@ -173,44 +157,43 @@ export function* loginAuthenticationSaga({ payload }) {
     subDomin: USER_SUBDOMIN,
     successHandler: yield function* onLoginAuthenticationSuccess(response) {
       const { data, message } = response;
-      console.log("data", data);
       yield put(loginAuthenticationSuccess(data));
       toaster.success(message);
-      setErr("");
+      setErr('');
       // Storing data in local storage
       yield call(
-        [localStorage, "setItem"],
-        "authToken",
+        [localStorage, 'setItem'],
+        'authToken',
         response.data.authToken
       );
-      yield call([localStorage, "setItem"], "toaster-type", "success");
-      if (data.userType == "developer") {
-        localStorage.setItem("isDeveloper", "developer");
+      yield call([localStorage, 'setItem'], 'toaster-type', 'success');
+      if (data.userType == 'developer') {
+        localStorage.setItem('isDeveloper', 'developer');
         if (data.registrationFee.isPaid) {
           // window.location = "/dashboard-listing";
-          window.location = "/marketplace";
+          window.location = '/marketplace';
         } else {
-          window.location = "/verification-stepper";
+          window.location = '/verification-stepper';
         }
       } else {
-        if (data.stripe.account.status == "verified") {
+        if (data.stripe.account.status == 'verified') {
           // window.location = "/investor-dashboard-listing";
-          window.location = "/marketplace";
+          window.location = '/marketplace';
         } else {
-          window.location = "/verification-stepper";
+          window.location = '/verification-stepper';
         }
       }
     },
     failHandler: yield function* onSendOTPFail(response) {
       yield put(loginAuthenticationFail(response));
       toaster.error(response);
-      setErr("err");
+      setErr('err');
     },
-    failHandlerType: "CUSTOM",
+    failHandlerType: 'CUSTOM',
     payload: {
       ...requestBody,
     },
-    apiType: "post",
+    apiType: 'post',
   });
 }
 
@@ -254,9 +237,9 @@ export function* resendOTPSaga(action) {
       yield put(resendOtpFail(response.msg));
       toaster.error(response.msg);
     },
-    failHandlerType: "CUSTOM",
+    failHandlerType: 'CUSTOM',
     payload: requestBody,
-    apiType: "post",
+    apiType: 'post',
   });
 }
 
@@ -276,10 +259,10 @@ export function* resendEmailVerificationSaga(action) {
       yield put(resendEmailFail(response.msg));
       toaster.error(response.msg);
     },
-    failHandlerType: "CUSTOM",
+    failHandlerType: 'CUSTOM',
     payload: requestBody,
     token: true,
-    apiType: "put",
+    apiType: 'put',
   });
 }
 
@@ -297,15 +280,15 @@ export function* signupSaga(action) {
           isEmailVerified: true,
         })
       );
-      navigate("/otp", { state: { isLogin: false } });
+      navigate('/otp', { state: { isLogin: false } });
     },
     failHandler: yield function* onSignupFail(response) {
       yield put(signupFail(response));
       toaster.error(response);
     },
-    failHandlerType: "CUSTOM",
+    failHandlerType: 'CUSTOM',
     payload: requestBody,
-    apiType: "post",
+    apiType: 'post',
   });
 }
 
@@ -323,13 +306,13 @@ export function* emailVerificationSaga(action) {
     },
     failHandler: yield function* (response) {
       yield put(emailVerificationFail(response));
-      const errMsg = yield window.localStorage.getItem("toaster-message");
+      const errMsg = yield window.localStorage.getItem('toaster-message');
       toaster.error(errMsg);
     },
 
-    failHandlerType: "CUSTOM",
+    failHandlerType: 'CUSTOM',
     payload: requestBody,
-    apiType: "post",
+    apiType: 'post',
   });
 }
 
@@ -351,7 +334,7 @@ export function* verifyOTPSaga(action) {
       yield put(verifyOTPFail(response));
       toaster.error(response);
     },
-    failHandlerType: "CUSTOM",
+    failHandlerType: 'CUSTOM',
     // request body can either be for email or phone
     // Example EMAIL Payload
     //   {
@@ -367,7 +350,7 @@ export function* verifyOTPSaga(action) {
     //     "code": "050495"
     //   }
     payload: requestBody,
-    apiType: "post",
+    apiType: 'post',
   });
 }
 
@@ -387,9 +370,9 @@ export function* forgotPasswordSaga(action) {
       yield put(forgotPasswordFail(response));
       toaster.error(response);
     },
-    failHandlerType: "CUSTOM",
+    failHandlerType: 'CUSTOM',
     payload: requestBody,
-    apiType: "post",
+    apiType: 'post',
   });
 }
 
@@ -410,9 +393,9 @@ export function* resetPasswordSaga(action) {
       yield put(resetPasswordFail(response));
       toaster.error(response);
     },
-    failHandlerType: "CUSTOM",
+    failHandlerType: 'CUSTOM',
     payload: requestBody,
-    apiType: "patch",
+    apiType: 'patch',
   });
 }
 
@@ -436,9 +419,9 @@ export function* resetPasswordAuthSaga(action) {
       yield put(resetPasswordAuthFail(response));
       toaster.error(response);
     },
-    failHandlerType: "CUSTOM",
+    failHandlerType: 'CUSTOM',
     payload: requestBody,
-    apiType: "post",
+    apiType: 'post',
     token: true,
   });
 }
@@ -452,7 +435,7 @@ export function* userCheckSaga(action) {
   try {
     const response = yield axios
       .post(
-        "/auth/checkUser",
+        '/auth/checkUser',
         { [name]: value },
         { cancelToken: cancelReq.token }
       )
@@ -461,16 +444,16 @@ export function* userCheckSaga(action) {
     if (response.status === 200) {
       yield put(checkUserError({ name, error: response.data.msg }));
     } else {
-      yield put(checkUserError({ name, error: "" }));
+      yield put(checkUserError({ name, error: '' }));
     }
   } catch (err) {
-    // console.log(err);
+    console.log(err);
   }
 }
 
 export function* authenticationValidatorSaga() {
   yield put(loginStart());
-  const token = yield window.localStorage.getItem("authToken");
+  const token = yield window.localStorage.getItem('authToken');
   if (!token) {
     // yield put(logout()); // logout action
     // alert("You are not logged in");
@@ -492,8 +475,8 @@ export function* checkResetPasswordLinkValidity(action) {
       yield put(checkResetPasswordLinkValidityFail(response));
       toaster.error(response);
     },
-    failHandlerType: "CUSTOM",
+    failHandlerType: 'CUSTOM',
     payload: action.payload,
-    apiType: "post",
+    apiType: 'post',
   });
 }

@@ -1,19 +1,20 @@
-
-
 table.product-details-table > tbody > tr:nth-child(odd) > td {
-  background-color: #E7E9EA !important; /* or your desired bg */
+  background-color: #e7e9ea !important; /* or your desired bg */
 }
-table.product-details-table > tbody > tr:nth-child(odd) > td.product_table_value {
-  background-color: #FFFFFF !important;
+table.product-details-table
+  > tbody
+  > tr:nth-child(odd)
+  > td.product_table_value {
+  background-color: #ffffff !important;
 }
 .product_table_title {
-    width: 40%;
-    color: #363B3C !important;
-    background-color: #E7E9EA !important;
+  width: 40%;
+  color: #363b3c !important;
+  background-color: #e7e9ea !important;
 }
 .product_table_value {
-    white-space: pre-wrap;
-    word-wrap: break-word;
-    background-color: #FFFFFF !important;   
-    color: #001E2B !important
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  background-color: #ffffff !important;
+  color: #001e2b !important;
 }

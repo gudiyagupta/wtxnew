@@ -49,15 +49,22 @@ const useShipment = () => {
   ];
 
   const pickupAddr = {
-    "addressLine1": null,
-    "addressLine2": null,
-    "city": null,
-    "state": null,
-    "country": null,
-    "zipCode": null
-  }
+    addressLine1: null,
+    addressLine2: null,
+    city: null,
+    state: null,
+    country: null,
+    zipCode: null,
+  };
 
-  return { rfqValidation, fedExLogo, DHLlogo, UPSLogo, deliveryAddr, pickupAddr };
+  return {
+    rfqValidation,
+    fedExLogo,
+    DHLlogo,
+    UPSLogo,
+    deliveryAddr,
+    pickupAddr,
+  };
 };
 
 export default useShipment;

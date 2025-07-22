@@ -42,7 +42,11 @@ const SellerController = () => {
   const Messagesocket = useMessageSocketHook(); // Always call the hook
 
   useEffect(() => {
-    if (pathname !== '/app/message' && data?.unreadCount?.total !== undefined && !socketUnreadActive) {
+    if (
+      pathname !== '/app/message' &&
+      data?.unreadCount?.total !== undefined &&
+      !socketUnreadActive
+    ) {
       setUnreadCount(data.unreadCount.total);
     }
   }, [pathname, data, socketUnreadActive]);
@@ -111,7 +115,6 @@ const SellerController = () => {
       },
     });
 
-    console.log('data', data);
     if (data) {
       // Auth.signOut()
       window.localStorage.clear();
@@ -131,17 +134,16 @@ const SellerController = () => {
       type === 'CHAT'
         ? router.push('app/message')
         : type === 'RFQ'
-          ? router.push('app/rfq')
-          : type === 'PAYMENT'
-            ? router.push('app/transactions')
-            : type === 'ORDER'
-              ? router.push(`app/orders/track-order/${typeId}`)
-              : type === 'QUOTE'
-                ? router.push('app/rfq')
-                : '';
+        ? router.push('app/rfq')
+        : type === 'PAYMENT'
+        ? router.push('app/transactions')
+        : type === 'ORDER'
+        ? router.push(`app/orders/track-order/${typeId}`)
+        : type === 'QUOTE'
+        ? router.push('app/rfq')
+        : '';
       return; // Exit the function to avoid making the API call
     }
-    console.log('indexedId', indexId);
     try {
       const { data } = await markNotificationAsRead({
         variables: {
@@ -152,14 +154,14 @@ const SellerController = () => {
         type === 'CHAT'
           ? router.push('app/message')
           : type === 'RFQ'
-            ? router.push('app/rfq')
-            : type === 'PAYMENT'
-              ? router.push('app/transactions')
-              : type === 'ORDER'
-                ? router.push(`app/orders/track-order/${typeId}`)
-                : type === 'QUOTE'
-                  ? router.push('app/rfq')
-                  : '';
+          ? router.push('app/rfq')
+          : type === 'PAYMENT'
+          ? router.push('app/transactions')
+          : type === 'ORDER'
+          ? router.push(`app/orders/track-order/${typeId}`)
+          : type === 'QUOTE'
+          ? router.push('app/rfq')
+          : '';
       } else {
         toast.error(data?.markNotificationAsRead?.message);
       }
@@ -219,15 +221,17 @@ const SellerController = () => {
         {!pathname.includes('/onboarding') && (
           <>
             <div
-              className={`d-flex ${pathname.includes('/app')
+              className={`d-flex ${
+                pathname.includes('/app')
                   ? 'justify_navbar align-items-center'
                   : 'justify-content-end align-items-center'
-                }`}
+              }`}
             >
               {/* navbar icon */}
               <div
-                className={`d-flex align-items-center display_navbar ${pathname.includes('/app') ? 'd-block' : 'd-none'
-                  }`}
+                className={`d-flex align-items-center display_navbar ${
+                  pathname.includes('/app') ? 'd-block' : 'd-none'
+                }`}
               >
                 <a
                   className="text-inherit d-block d-xl-none me-4"
@@ -282,10 +286,11 @@ const SellerController = () => {
                       <img src={messageIcon.src} alt="bell" />
                       {unreadCount > 0 && (
                         <span
-                          className={`notification-count ${pathname === '/payx'
+                          className={`notification-count ${
+                            pathname === '/payx'
                               ? 'notification-count-payx'
                               : 'notification-count-buyer'
-                            }`}
+                          }`}
                         >
                           {unreadCount > 99 ? '99+' : unreadCount}
                         </span>

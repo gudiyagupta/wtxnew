@@ -143,7 +143,6 @@ const RequestForQuotation = (props: any) => {
         toast.error('You can only upload up to 6 attachments.');
         return;
       }
-      console.log('e.target.files', e.target.files[0]);
       if (e.target.files[0].type === 'video/mp4') {
         toast.error('File type not supported');
         return;

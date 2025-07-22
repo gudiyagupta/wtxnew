@@ -131,17 +131,16 @@ const Filters = (props: any) => {
                             id="inlineRadio1"
                             checked={
                               SelectacceptetPpdFilter?.postedOn?.startDate ===
-                              isoDateToday?.startDate &&
+                                isoDateToday?.startDate &&
                               SelectacceptetPpdFilter?.postedOn?.endDate ===
-                              isoDateToday?.endDate
+                                isoDateToday?.endDate
                             }
                             onChange={() => {
                               setSelectacceptedPpdFilter({
                                 ...SelectacceptetPpdFilter,
                                 postedOn: isoDateToday,
                               });
-                         
-                          
+
                               setAcceptedPpdCustomSelected(false);
                               SetCUstomAcceptedShow(false);
                             }}
@@ -208,7 +207,7 @@ const Filters = (props: any) => {
                             className="form-check-label-1"
                             htmlFor="inlineRadio1"
                           >
-                          This Month
+                            This Month
                           </label>
                         </div>
 
@@ -270,7 +269,9 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate = moment(e).startOf("day").toISOString();
+                                      const formattedDate = moment(e)
+                                        .startOf('day')
+                                        .toISOString();
                                       setSelectacceptedPpdFilter({
                                         ...SelectacceptetPpdFilter,
                                         postedOn: {
@@ -315,7 +316,9 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                          const formattedDate = moment(e).endOf("day").toISOString();
+                                      const formattedDate = moment(e)
+                                        .endOf('day')
+                                        .toISOString();
                                       setSelectacceptedPpdFilter({
                                         ...SelectacceptetPpdFilter,
                                         postedOn: {

@@ -8,13 +8,16 @@ export { default as PPD_TAB_ICON } from './ppd_tab_icon.png';
 export { default as GOX_TAB_ICON } from './gox_tab_icon.png';
 export { default as TRASH_ICON } from './trash.png';
 export { default as SEARCH_ICON } from './searchIcon.png';
-export { default as DATEPICKER_ICON } from './datepicker.png'
+export { default as DATEPICKER_ICON } from './datepicker.png';
 export { default as STEP1_ICON } from './step1-icon.png';
 export { default as STEP2_ICON } from './step2-icon.png';
 export { default as STEP3_ICON } from './step3-icon.png';
-export const DOC_ICON = 'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
-export const PDF_ICON = 'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-export const NO_IMG_ICON = 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+export const DOC_ICON =
+  'https://cdn-icons-png.flaticon.com/512/3997/3997559.png';
+export const PDF_ICON =
+  'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png';
+export const NO_IMG_ICON =
+  'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
 
 // green white step
 export { default as STEP1_GREEN_ICON } from './step1_green.png';
@@ -43,20 +46,22 @@ export { default as CLAIM_ICON } from './trade-assurance/claim.png';
 export { default as LEARN_MORE } from './trade-assurance/learn_more.jpg';
 
 // get started - why Trade X
-export { default as GET_STARTED_COVER } from './get_started_cover.png'
-export { default as GET_STARTED_COVER2 } from './get_started_cover2.png'
+export { default as GET_STARTED_COVER } from './get_started_cover.png';
+export { default as GET_STARTED_COVER2 } from './get_started_cover2.png';
 
 // verified supplier
-export { default as VERIFIED_SUPPLIER_BANNER } from './verified-supplier cover.png'
-export { default as BOTTOM_BANNER } from './bottom cover.png'
-export { default as ONION} from './onion.png'
-export { default as ORANGE} from './orange.png'
-export { default as GRAPES} from './grapes.png'
+export { default as VERIFIED_SUPPLIER_BANNER } from './verified-supplier cover.png';
+export { default as BOTTOM_BANNER } from './bottom cover.png';
+export { default as ONION } from './onion.png';
+export { default as ORANGE } from './orange.png';
+export { default as GRAPES } from './grapes.png';
 
 // safe-and-easy-payments
-export { default as ALL_PRODUCTS_COVER } from './all-product.png' 
-export { default as WHY_US_COVER } from './howsourcing.png'
+export { default as ALL_PRODUCTS_COVER } from './all-product.png';
+export { default as WHY_US_COVER } from './howsourcing.png';
 
 // store icons
- export const APP_STORE_ICON = 'https://cdn.worldtradex.com/img/appstore-btn.svg';
- export const GOOGLE_PLAY_ICON = 'https://cdn.worldtradex.com/img/googleplay-btn.svg';
+export const APP_STORE_ICON =
+  'https://cdn.worldtradex.com/img/appstore-btn.svg';
+export const GOOGLE_PLAY_ICON =
+  'https://cdn.worldtradex.com/img/googleplay-btn.svg';

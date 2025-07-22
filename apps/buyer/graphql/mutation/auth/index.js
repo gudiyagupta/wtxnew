@@ -1,4 +1,4 @@
-import { gql } from '@apollo/client'
+import { gql } from '@apollo/client';
 
 export const SIGNUP_USER = gql`
   mutation buyerSignup($input: SignupInputs!) {
@@ -7,7 +7,7 @@ export const SIGNUP_USER = gql`
       message
     }
   }
-`
+`;
 
 export const ONBOARDING_USER = gql`
   mutation BuyerOnboarding($input: BuyerOnboardingInputs!) {
@@ -16,7 +16,7 @@ export const ONBOARDING_USER = gql`
       message
     }
   }
-`
+`;
 
 export const SEND_OTP = gql`
   mutation resendOtp($input: ResentOtpInputs!) {
@@ -25,7 +25,7 @@ export const SEND_OTP = gql`
       message
     }
   }
-`
+`;
 
 export const FORGOT_PASSWORD = gql`
   mutation forgotPassword($email: String!) {
@@ -34,26 +34,26 @@ export const FORGOT_PASSWORD = gql`
       message
     }
   }
-`
+`;
 
 export const VERIFY_OTP = gql`
-mutation SignupOtpVerify($input: OtpVerifyInputs!) {
-  signupOtpVerify(input: $input) {
-    success
-    message
-    errors
-    accessToken
-    idToken
-    refreshToken
-    onboardedStatus
-    userType
-    userId
-    isEmailVerified
-    email
-    userName
+  mutation SignupOtpVerify($input: OtpVerifyInputs!) {
+    signupOtpVerify(input: $input) {
+      success
+      message
+      errors
+      accessToken
+      idToken
+      refreshToken
+      onboardedStatus
+      userType
+      userId
+      isEmailVerified
+      email
+      userName
+    }
   }
-}
-`
+`;
 
 export const LOGIN_USER = gql`
   mutation BuyerSignin($input: SigninInputs!) {
@@ -81,7 +81,7 @@ export const LOGOUT_USER = gql`
       message
     }
   }
-`
+`;
 
 export const CONFIRM_NEW_PASSWORD = gql`
   mutation confirmNewPassword($input: ConfirmPasswordInputs!) {
@@ -90,26 +90,26 @@ export const CONFIRM_NEW_PASSWORD = gql`
       message
     }
   }
-`
+`;
 
 // social login
 export const SOCIAL_SIGNIN_USER = gql`
   mutation SocialLogin($input: socialLoginInputs!) {
-  socialLogin(input: $input) {
-    userId
-    accessToken
-    refreshToken
-    idToken
-    success
-    message
-    onboardedStatus
-    isEmailVerified
-    email
-    userType
-    businessName
-    userName
+    socialLogin(input: $input) {
+      userId
+      accessToken
+      refreshToken
+      idToken
+      success
+      message
+      onboardedStatus
+      isEmailVerified
+      email
+      userType
+      businessName
+      userName
+    }
   }
-}
 `;
 
 // social signup
@@ -133,10 +133,10 @@ export const SOCIAL_SIGNUP_USER = gql`
 `;
 
 export const BUYER_CHANGE_PASSWORD = gql`
- mutation ChangePassword($input: ChangePasswordInputs!) {
-  changePassword(input: $input) {
-    success
-    message
+  mutation ChangePassword($input: ChangePasswordInputs!) {
+    changePassword(input: $input) {
+      success
+      message
+    }
   }
-}
 `;

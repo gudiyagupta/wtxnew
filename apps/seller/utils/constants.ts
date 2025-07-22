@@ -1,4 +1,11 @@
-import { DEFAULT_FILE_ICON, DOC_ICON, PDF_ICON, PPT_ICON, TXT_ICON, XLS_ICON } from "../assets";
+import {
+  DEFAULT_FILE_ICON,
+  DOC_ICON,
+  PDF_ICON,
+  PPT_ICON,
+  TXT_ICON,
+  XLS_ICON,
+} from '../assets';
 
 export const weightDropdownOption = [
   { label: 'KG', value: 'kg' },

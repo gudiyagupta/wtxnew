@@ -1,32 +1,74 @@
 import { gql } from '@apollo/client';
-// seller message 
+// seller message
 
 export const CREATE_CHAT = gql`
-mutation CreateChat($input: CreateChatInput!) {
-  createChat(input: $input) {
-    success
-    message
-    data {
-      id
-      buyerId
-      ppdId
-      updatedAt
-      chatMessageId
-      muted {
-        buyer
-        seller
-        ppd
+  mutation CreateChat($input: CreateChatInput!) {
+    createChat(input: $input) {
+      success
+      message
+      data {
+        id
+        buyerId
+        ppdId
+        updatedAt
+        chatMessageId
+        muted {
+          buyer
+          seller
+          ppd
+        }
+        unreadCount {
+          buyer
+          seller
+          ppd
+        }
+        receiverUser {
+          fullName
+          image
+        }
+        lastMessage {
+          id
+          content {
+            productQuantity
+            productImage
+            text
+            productId
+            productName
+            type
+          }
+          media {
+            url
+            desc
+            name
+            type
+          }
+          readBy {
+            buyer
+            seller
+            ppd
+          }
+          createdAt
+          updatedAt
+          sender
+          mentionedRFQs {
+            id
+            type
+          }
+          mentionedPOs {
+            id
+            type
+          }
+        }
       }
-      unreadCount {
-        buyer
-        seller
-        ppd
-      }
-      receiverUser {
-        fullName
-        image
-      }
-      lastMessage {
+    }
+  }
+`;
+export const CREATE_MESSAGE = gql`
+  mutation CreateMessage($input: CreateMessageInput!) {
+    createMessage(input: $input) {
+      message
+      success
+      data {
         id
         content {
           productQuantity
@@ -53,119 +95,81 @@ mutation CreateChat($input: CreateChatInput!) {
         mentionedRFQs {
           id
           type
+          status
         }
         mentionedPOs {
           id
           type
+          rfqId
         }
-      }
-    }    
-  }
-}
-`
-export const CREATE_MESSAGE = gql`
-mutation CreateMessage($input: CreateMessageInput!) {
-  createMessage(input: $input) {
-    message
-    success
-    data {
-      id
-      content {
-        productQuantity
-        productImage
-        text
-        productId
-        productName
-        type
-      }
-      media {
-        url
-        desc
-        name
-        type
-      }
-      readBy {
-        buyer
-        seller
-        ppd
-      }
-      createdAt
-      updatedAt
-      sender
-      mentionedRFQs {
-        id
-        type
-        status
-      }
-      mentionedPOs {
-        id
-        type
-        rfqId
       }
     }
   }
-}
-`
+`;
 export const CLEAR_CHAT = gql`
-mutation ClearChat($chatId: String!) {
-  clearChat(chatId: $chatId) {
-    success
-    message
+  mutation ClearChat($chatId: String!) {
+    clearChat(chatId: $chatId) {
+      success
+      message
+    }
   }
-}
-`
-
+`;
 
 export const MUTE_CHAT = gql`
-mutation MuteChat($chatId: String!, $muteBuyer: Boolean!, $mutePpd: Boolean!) {
-  muteChat(chatId: $chatId, muteBuyer: $muteBuyer, mutePPD: $mutePpd) {
-    success
-    message
+  mutation MuteChat(
+    $chatId: String!
+    $muteBuyer: Boolean!
+    $mutePpd: Boolean!
+  ) {
+    muteChat(chatId: $chatId, muteBuyer: $muteBuyer, mutePPD: $mutePpd) {
+      success
+      message
+    }
   }
-}
-`
+`;
 export const DELETE_CHAT = gql`
-mutation DeleteChat($chatId: String!) {
-  deleteChat(chatId: $chatId) {
-    success
-    message
+  mutation DeleteChat($chatId: String!) {
+    deleteChat(chatId: $chatId) {
+      success
+      message
+    }
   }
-}
-`
+`;
 
 export const MARK_AS_READ_CHAT = gql`
-mutation MarkMessagesAsRead($chatId: String!) {
-  markMessagesAsRead(chatId: $chatId) {
-    success
-    message
+  mutation MarkMessagesAsRead($chatId: String!) {
+    markMessagesAsRead(chatId: $chatId) {
+      success
+      message
+    }
   }
-}
-`
+`;
 
 // api - switch to PPD profile
 export const SWITCH_TO_PPD_ACTION = gql`
-mutation SwitchToPPDProfile {
-  switchToPPDProfile {
-    success
-    message
-    generateAuthToken
+  mutation SwitchToPPDProfile {
+    switchToPPDProfile {
+      success
+      message
+      generateAuthToken
+    }
   }
-}`
+`;
 
 // validate csv
 export const VALIDATE_CSV = gql`
- mutation ValidateCSV($doc: Upload!) {
-  validateCSV(doc: $doc) {
-    message
-    success
-    validProductCount
-    invalidProductCount
-    invalidProductsCSVLink
-    sessionId
-    validData
-    invalidData
+  mutation ValidateCSV($doc: Upload!) {
+    validateCSV(doc: $doc) {
+      message
+      success
+      validProductCount
+      invalidProductCount
+      invalidProductsCSVLink
+      sessionId
+      validData
+      invalidData
+    }
   }
-}
 `;
 
 // confirm csv upload

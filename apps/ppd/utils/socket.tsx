@@ -11,7 +11,7 @@ const initiatesocket = (callback: any) => {
     // path: "/connect-socket",
     // token: token,
     extraHeaders: {
-        token: token!,
+      token: token!,
     },
     rejectUnauthorized: false,
   }).on('connect', () => {

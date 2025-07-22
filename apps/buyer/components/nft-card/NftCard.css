@@ -1,120 +1,119 @@
 .nft-card-2 {
-    width: 200px;
-    height: 300px;
-    /* border-radius: 24px; */
-    background: url('../../assets/nft-front.png') no-repeat center center / cover;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    object-fit: contain;
-    /* padding: 20px; */
-    /* box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25); */
-    color: white;
-    text-align: center;
-    font-family: 'Arial', sans-serif;
+  width: 200px;
+  height: 300px;
+  /* border-radius: 24px; */
+  background: url('../../assets/nft-front.png') no-repeat center center / cover;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  object-fit: contain;
+  /* padding: 20px; */
+  /* box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25); */
+  color: white;
+  text-align: center;
+  font-family: 'Arial', sans-serif;
 }
 
 .nft-card-2.small {
-    width: 160px;
-    height: 220px;
+  width: 160px;
+  height: 220px;
 }
 
 /* Large Card Size */
 .nft-card-2.large {
-    width: 270px;
-    height: 400px;
+  width: 270px;
+  height: 400px;
 }
 
-.inner-nft-2{
-    width: 80%;
-    height: 80%;
-    padding-top: 18px;
+.inner-nft-2 {
+  width: 80%;
+  height: 80%;
+  padding-top: 18px;
 }
 
-.nft-card-2.small .inner-nft-2{
-    width: 80%;
-    height: 80%;
-    /* padding-top: 14px; */
+.nft-card-2.small .inner-nft-2 {
+  width: 80%;
+  height: 80%;
+  /* padding-top: 14px; */
 }
 
 .sub-inner-2 {
-    height: 95%;
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    border: 2px solid #ffffff2b;
-    border-radius: 24px;
+  height: 95%;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 2px solid #ffffff2b;
+  border-radius: 24px;
 }
 
-.nft-card-2.small .sub-inner-2{
-    height: 100%;
+.nft-card-2.small .sub-inner-2 {
+  height: 100%;
 }
 
 .nft-logo-section-2 {
-    margin-top: 10px;
+  margin-top: 10px;
 }
 .nft-card-2.small .nft-image-size {
-    width: 40px;
-    height: 40px;
+  width: 40px;
+  height: 40px;
 }
 
 .nft-title-2 h2 {
-    font-size: 1rem;
-    margin: 10px 0 5px;
-    color: #ff0;
+  font-size: 1rem;
+  margin: 10px 0 5px;
+  color: #ff0;
 }
 .nft-card-2.small .nft-title-2 h2 {
-    font-size: 12px;
+  font-size: 12px;
 }
 
 .nft-card-2.large .nft-title-2 h2 {
-    font-size: 1.5rem;
+  font-size: 1.5rem;
 }
 .nft-id-2 {
-    font-size: 10px;
-    margin: 0 !important;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 90px;
-    display: inline-block;
+  font-size: 10px;
+  margin: 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 90px;
+  display: inline-block;
 }
 p.nft-id-2 font {
-    background: transparent !important;
-    border: none !important;
-    vertical-align: baseline !important;
-    box-shadow: none !important;
+  background: transparent !important;
+  border: none !important;
+  vertical-align: baseline !important;
+  box-shadow: none !important;
 }
-
 
 .nft-card-2.large .nft-details-2 {
-    font-size: 14px;
-    display: flex;
-    flex-direction: column;
-    text-align: left;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
 }
 .nft-card-2.small .nft-details-2 {
-    font-size: 8px;
-    display: flex;
-    flex-direction: column;
-    text-align: left;
+  font-size: 8px;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
 }
 .nft-details-2 {
-    font-size: 9px;
-    display: flex;
-    flex-direction: column;
-    text-align: left;
+  font-size: 9px;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
 }
 .nft-details-2 p {
-    margin: 0 !important;
-    font-weight: 800;
+  margin: 0 !important;
+  font-weight: 800;
 }
 
 .nft-qr-2 {
-    margin-bottom: 10px;
-} 
+  margin-bottom: 10px;
+}
 
-.nft-card-2.small .nft-qr-image-size{
-    width: 25px;
-    height: 25px;
+.nft-card-2.small .nft-qr-image-size {
+  width: 25px;
+  height: 25px;
 }

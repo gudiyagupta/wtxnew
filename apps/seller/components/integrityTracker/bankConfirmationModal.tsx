@@ -1,6 +1,6 @@
 import React from 'react';
 const BankConfirmationModal = (props: any) => {
-  const { onClose} = props;
+  const { onClose } = props;
   return (
     <div>
       <div

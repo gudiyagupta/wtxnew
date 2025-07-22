@@ -1,12 +1,12 @@
 import CloseIcon from '../../assets/Close.png';
 
 interface Props {
-  successHandler: () => void
+  successHandler: () => void;
   title: any;
   subtitle?: any;
   note?: any;
   btnName: any;
-  handleClose?:  () => void
+  handleClose?: () => void;
 }
 
 const AlertModal = ({
@@ -15,7 +15,7 @@ const AlertModal = ({
   subtitle = '',
   btnName = '',
   note = '',
-  handleClose 
+  handleClose,
 }: Props) => {
   return (
     <div>
@@ -32,17 +32,19 @@ const AlertModal = ({
           role="document"
         >
           <div className="modal-content position-relative p-4">
-            {handleClose && <div
-              className="position-absolute"
-              style={{ right: '10px', top: '10px' }}
-            >
-              <img
-                src={CloseIcon.src}
-                alt="close"
-                className="cursor-pointer"
-                onClick={handleClose}
-              />
-            </div>}
+            {handleClose && (
+              <div
+                className="position-absolute"
+                style={{ right: '10px', top: '10px' }}
+              >
+                <img
+                  src={CloseIcon.src}
+                  alt="close"
+                  className="cursor-pointer"
+                  onClick={handleClose}
+                />
+              </div>
+            )}
             <div className="gap-2">
               <h2 className="text-center header-main-success-1">{title}</h2>
               {subtitle && (

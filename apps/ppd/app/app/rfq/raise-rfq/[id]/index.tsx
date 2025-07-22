@@ -9,7 +9,11 @@ import { VIEW_RFQ_ORDER_HISTORY } from '../../../../../graphql/queries/index';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { Spinner } from '@wtx/shared/ui';
-import { SET_LOGISTIC_ID, SET_PPD_DELIVERY_ADDRESS, SET_PPD_SHIPMENT_DATA } from 'apps/ppd/app/(store)/constant';
+import {
+  SET_LOGISTIC_ID,
+  SET_PPD_DELIVERY_ADDRESS,
+  SET_PPD_SHIPMENT_DATA,
+} from 'apps/ppd/app/(store)/constant';
 import { useDispatch } from 'react-redux';
 interface Dimension {
   length: string;
@@ -41,7 +45,7 @@ const validationSchema = Yup.object().shape({
 });
 
 const ViewRaiseRFQ = (props: any) => {
-  const dispatch=useDispatch()
+  const dispatch = useDispatch();
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
@@ -177,7 +181,7 @@ const ViewRaiseRFQ = (props: any) => {
     }
   }, [FinalData]);
   const handleNavigate = () => {
-    window.location.href=`/app/carrier/${final?.sellerPo?.poId}`
+    window.location.href = `/app/carrier/${final?.sellerPo?.poId}`;
     // GTI
     // routerr.push(`/app/carrier/${final?.sellerPo?.poId}`);
   };
@@ -248,15 +252,18 @@ const ViewRaiseRFQ = (props: any) => {
         dimensions: newPackageDimensions,
       };
       dispatch({ type: SET_PPD_SHIPMENT_DATA, payload: NewBody });
-      dispatch({ type: SET_PPD_DELIVERY_ADDRESS, payload: final?.deliveryAddress });
-      dispatch({type:SET_LOGISTIC_ID,payload:id})
+      dispatch({
+        type: SET_PPD_DELIVERY_ADDRESS,
+        payload: final?.deliveryAddress,
+      });
+      dispatch({ type: SET_LOGISTIC_ID, payload: id });
       setError('');
       handleNavigate();
     },
   });
   useEffect(() => {
-    setTimeout(()=>{
-      const autocomplete:any = new google.maps.places.Autocomplete(
+    setTimeout(() => {
+      const autocomplete: any = new google.maps.places.Autocomplete(
         document.getElementById('addressLine1') as HTMLInputElement
       );
       let state: any;
@@ -271,7 +278,7 @@ const ViewRaiseRFQ = (props: any) => {
           method: 'GET',
           redirect: 'follow' as RequestRedirect,
         };
-  
+
         try {
           const response = await fetch(
             'https://countriesnow.space/api/v0.1/countries/states',
@@ -312,7 +319,7 @@ const ViewRaiseRFQ = (props: any) => {
               newAdd.push(item?.long_name);
               break;
             }
-  
+
             case 'intersection': {
               newAdd1.push(item?.long_name);
               break;
@@ -345,7 +352,7 @@ const ViewRaiseRFQ = (props: any) => {
               newAdd1.push(item?.long_name);
               break;
             }
-  
+
             case 'country': {
               country = item?.long_name;
               formik.setFieldValue('country', item.long_name);
@@ -354,7 +361,7 @@ const ViewRaiseRFQ = (props: any) => {
                 newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name
               );
               formik.setFieldValue('addressLine2', newAdd1.join(' '));
-  
+
               // setLocation((prev) => ({
               //   ...prev,
               //   address1: newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
@@ -383,7 +390,7 @@ const ViewRaiseRFQ = (props: any) => {
         let selectedCountryData: any = await temp.find(
           (item: any) => item?.name === country
         );
-  
+
         setStates(selectedCountryData?.states || []);
         getCities(state, country);
         // setFieldValue("address1",address[0].long_name)
@@ -393,7 +400,7 @@ const ViewRaiseRFQ = (props: any) => {
         // setFieldValue("city",address[4].long_name)
         // setFieldValue("pincode",address[8].long_name)
       });
-    },1000)
+    }, 1000);
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
   return (

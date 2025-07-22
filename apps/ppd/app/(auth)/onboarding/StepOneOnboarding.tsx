@@ -73,7 +73,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
           },
         },
       });
-      
+
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
@@ -96,7 +96,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
       handleStepChange(currentStep + 1);
       return;
     }
-    
+
     // call onboarding api to skip step 1
     try {
       setSkipStep(true);
@@ -108,7 +108,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
           },
         },
       });
-      
+
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
