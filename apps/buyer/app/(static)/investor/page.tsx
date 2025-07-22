@@ -1,23 +1,20 @@
 'use client';
 import React, { useState } from 'react';
-import './investor.css';
 import AnnualReports from './annual-report';
 import QuarterlyResults from './quarterly-report';
 import Section16Filings from './sec-filling';
 import Officers from './officer-director';
 import CorporateGovernance from './corporate-governance';
 import ContactForm from './contact';
+import './investor.css';
 
 const menuItems: string[] = [
   'Annual reports, proxies and shareholder letters',
   'Quarterly results',
   'SEC filings',
-  // 'Press releases',
-  // 'FAQs',
   'Officers and directors',
   'Corporate governance',
   'Contact us and request documents',
-  // 'Events',
 ];
 
 interface ContentPanelProps {
@@ -31,14 +28,14 @@ const ContentPanel: React.FC<ContentPanelProps> = ({ activeIndex }) => {
         return <AnnualReports />;
       case 1:
         return <QuarterlyResults />;
-           case 2:
+      case 2:
         return <Section16Filings />;
-        case 3:
+      case 3:
         return <Officers />;
-           case 4:
+      case 4:
         return <CorporateGovernance />;
-         case 5:
-        return <ContactForm/>;
+      case 5:
+        return <ContactForm />;
       default:
         return <h3 className="content-heading">{menuItems[activeIndex]}</h3>;
     }

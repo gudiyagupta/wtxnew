@@ -76,9 +76,9 @@ body {
 /* styles.css */
 .amazon-link {
   color: #00afd6 !important; /* Amazon-style blue */
-  text-decoration: none!important;
+  text-decoration: none !important;
 }
 
 .amazon-link:hover {
-  text-decoration: underline!important;
+  text-decoration: underline !important;
 }
