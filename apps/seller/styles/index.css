@@ -1384,3 +1384,8 @@
   height: 36px !important;
   padding: 8px 10px !important;
 }
+
+.modal-scroll{
+  max-height: 60vh;
+  overflow-y: auto;
+}

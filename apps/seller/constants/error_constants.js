@@ -70,7 +70,7 @@ export const ACCOUNT_NUMBER_REQUIRED = 'Account number is required';
 export const ROUTING_NUMBER_REQUIRED = 'Routing number is required';
 
 // create request
-export const SUBJECT_REQUIRED = 'Subject is required';
+export const SUBJECT_REQUIRED = 'Issue Type is required';
 
 // RFQ
 export const PACKAGE_DETAILS_REQUIRED = 'Package Dimensions/Weight is required';

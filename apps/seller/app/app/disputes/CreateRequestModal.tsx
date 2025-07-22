@@ -1,175 +1,17 @@
-// 'use client';
-// // third party
-// import { useMutation } from '@apollo/client';
-// import { Field, Formik } from 'formik';
-// import toast from 'react-hot-toast';
-// // custom
-// import { CustomInput, CustomTextArea, PrimaryButton } from 'apps/seller/components';
-// import CloseIcon from '../../../assets/Close.png';
-// import createRequestValidationSchema from 'apps/seller/validations/createRequestValidation';
-// // api
-// import { CREATE_TICKET_API } from 'apps/seller/graphql/mutation/disputes';
-
-// // props
-// interface requestProps {
-//   userEmail: string;
-//   handleSuccess: () => void;
-//   handleClose: () => void;
-// }
-
-// const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, handleClose }) => {
-//   // get user name from local storage
-//   const UserName = localStorage.getItem('userName');
-
-//   // initial values for form
-//   const initialValues = {
-//     email: userEmail,
-//     subject: '',
-//     description: '',
-//   };
-
-//   // api - create ticket
-//   const [createTicketAction, { loading: createTicketLoading }] = useMutation(CREATE_TICKET_API)
-
-//   // function to handle submit request
-//   const handleSubmitRequest = async (values: any, resetForm: any) => {
-//     try {
-//       // api call - create ticket
-//       const { data } = await createTicketAction(
-//         {
-//           variables: {
-//             input: {
-//               subject: values?.subject,
-//               comment: values?.description,
-//               requester: {
-//                 name: UserName ?? '',
-//                 email: userEmail ?? '',
-//               },
-//             }
-//           }
-//         })
-
-//       // handle response
-//       if (data?.createTicket?.success) {
-//         resetForm();
-//         handleSuccess();
-//         handleClose();
-//         toast.success(data?.createTicket?.message);
-//       } else {
-//         toast.error(data?.createTicket?.message);
-//       }
-//     } catch (err: any) {
-//       console.log('err', err?.message)
-//     }
-//   };
-
-//   return (
-//     <div>
-//       <div
-//         className="modal show d-block"
-//         id="exampleModalCenter"
-//         role="dialog"
-//         aria-labelledby="exampleModalCenterTitle"
-//         aria-hidden="true"
-//       >
-//         <div className="modal-dialog modal-dialog-centered" role="document">
-//           <div className="modal-content position-relative">
-//             {/* close button */}
-//             <div className="d-flex justify-content-end m-2">
-//               <img
-//                 src={CloseIcon.src}
-//                 alt="close"
-//                 className="cursor-pointer"
-//                 onClick={() => {
-//                   handleClose();
-//                 }}
-//               />
-//             </div>
-
-//             <Formik
-//               initialValues={initialValues}
-//               enableReinitialize
-//               validationSchema={createRequestValidationSchema}
-//               onSubmit={(values, { resetForm }) => {
-//                 handleSubmitRequest(values, resetForm);
-//               }}
-//             >
-//               {({ values, errors, touched, handleChange, handleSubmit }) => (
-//                 <form onSubmit={handleSubmit}>
-//                   {/* modal title */}
-//                   <div className="modal-header p-0 justify-content-center border-0">
-//                     <h5 className="" id="exampleModalLongTitle ">
-//                       Create New Support Ticket
-//                     </h5>
-//                   </div>
-
-//                   <div className="modal-body">
-//                     {/* Email */}
-//                     <Field
-//                       component={CustomInput}
-//                       label='Email'
-//                       name='email'
-//                       className='form-control'
-//                       type='text'
-//                       showLabel
-//                       disabled
-//                     />
-
-//                     {/* subject */}
-//                     <Field
-//                       component={CustomInput}
-//                       label='Subject'
-//                       name='subject'
-//                       className='form-control'
-//                       type='text'
-//                       showLabel
-//                     />
-
-//                     {/* description */}
-//                     <Field
-//                       component={CustomTextArea}
-//                       label='Description'
-//                       name='description'
-//                       className='form-control h130px'
-//                       showLabel
-//                     />
-
-//                     {/* submit request button */}
-//                     <PrimaryButton
-//                       btnText='Submit'
-//                       isLoading={createTicketLoading} />
-//                   </div>
-//                 </form>
-//               )}
-//             </Formik>
-//           </div>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default CreateRequestModal;
-
 'use client';
 // third party
-import { useMutation } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
 import { useEffect, useState } from 'react';
-import { Storage } from 'aws-amplify';
+import Select from 'react-select';
 // custom
 import { ButtonSpinner } from 'apps/seller/components';
 import CloseIcon from '../../../assets/Close.png';
 import createRequestValidationSchema from 'apps/seller/validations/createRequestValidation';
 // api
-import { CREATE_TICKET_API } from 'apps/seller/graphql/mutation/disputes';
-
-// utils - fetch orders & transactions (fake placeholders)
-const getOrders = async () => [{ id: 'PO123', name: 'Apples' }];
-const getTransactions = async () => [
-  { id: 'TX456', poId: 'PO789', type: 'RFQ' },
-];
+import { CREATE_TICKET_API, GENERATE_UPLOAD } from 'apps/seller/graphql/mutation/disputes';
+import { GET_TRANSACTIONS, LIST_ORDERS } from 'apps/seller/graphql/queries/disputes';
 
 interface requestProps {
   userEmail: string;
@@ -185,29 +27,44 @@ interface Attachment {
 }
 
 const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, handleClose }) => {
-  const UserName = localStorage.getItem('userName');
+  const UserName = typeof window !== 'undefined' ? localStorage.getItem('userName') : '';
+  const UserId = typeof window !== 'undefined' ? localStorage.getItem('userId') : '';
+
 
   const [orders, setOrders] = useState([]);
   const [transactions, setTransactions] = useState([]);
 
-  useEffect(() => {
-    getOrders().then(setOrders);
-    getTransactions().then(setTransactions);
-  }, []);
-
   const [createTicketAction, { loading: createTicketLoading }] = useMutation(CREATE_TICKET_API);
+  const { data: orderData } = useQuery(LIST_ORDERS);
+  const { data: transactionData } = useQuery(GET_TRANSACTIONS, {
+    variables: {
+      sellerId : UserId
+    },
+    skip : !UserId
+  });
+  const [generateUpload] = useMutation(GENERATE_UPLOAD);
 
   const initialValues = {
     email: userEmail,
     issueType: '',
     referenceId: '',
     description: '',
-    attachments: []
+    attachments: [],
+    uploads: [],
   };
+
+  useEffect(() => {
+    if (orderData?.listOrders?.data) {
+      setOrders(orderData.listOrders.data);
+    }
+    if (transactionData?.getPaymentDetailsBySellerId?.data) {
+      setTransactions(transactionData.getPaymentDetailsBySellerId?.data);
+    }
+  }, [orderData, transactionData]);
 
   const handleUploadDocx = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    values: { attachments: Attachment[] },
+    values: { attachments: Attachment[]; uploads: string[] },
     setFieldValue: (field: string, value: any) => void
   ) => {
     const allowedTypes = [
@@ -217,60 +74,54 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
       'application/msword',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     ];
-    const MAX_FILE_SIZE = 10485760; // 10 MB
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
     const MAX_FILES = 5;
 
     const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
 
-    const file = files[0];
-    const errors: string[] = [];
+    for (const file of files) {
+      const errors: string[] = [];
 
-    // === VALIDATION BLOCK ===
-    if (file.size === 0) {
-      errors.push(`File is empty.`);
-    }
+      if (file.size === 0) errors.push('File is empty.');
+      if (file.size > MAX_FILE_SIZE) errors.push('File exceeds 10MB size limit.');
+      if (!allowedTypes.includes(file.type)) errors.push('Unsupported file type.');
+      if (values.attachments.length >= MAX_FILES) errors.push(`You can only upload ${MAX_FILES} files.`);
 
-    if (!allowedTypes.includes(file.type)) {
-      errors.push(`File has unsupported file type.`);
-    }
+      if (errors.length > 0) {
+        toast.error(errors.join(' '));
+        continue;
+      }
 
-    if (file.size > MAX_FILE_SIZE) {
-      errors.push(`File exceeds 10MB size limit.`);
-    }
+      const toastId = toast.loading('Validating upload...');
 
-    if (values.attachments.length >= MAX_FILES) {
-      errors.push(`You can only upload up to ${MAX_FILES} attachments.`);
-    }
+      try {
+        const { data } = await generateUpload({
+          variables: { doc: [file] },
+        });
 
-    if (errors.length > 0) {
-      toast.error(errors.join(' ')); // Show all messages in a single toast
-      return;
-    }
+        const url = data?.generateUpload?.data?.[0];
+        if (!url) throw new Error('Upload failed');
 
-    const toastId = toast.loading('Uploading...');
-    try {
-      const key = `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.').pop()}`;
-      const result: any = await Storage.put(key, file, { contentType: file.type });
+        const newAttachment: Attachment = {
+          id: url,
+          name: file.name,
+          type: file.type.split('/')[0],
+          url: url,
+        };
 
-      const url = await Storage.get(result.key, { level: 'public' });
-      const ImageUrl = url.split('?')[0];
+        const updatedAttachments = [...values.attachments, newAttachment];
+        const updatedUploads = [...(values.uploads || []), url];
 
-      const newFile: Attachment = {
-        id: result.key,
-        name: file.name,
-        type: file.type.split('/')[0],
-        url: ImageUrl,
-      };
+        setFieldValue('attachments', updatedAttachments);
+        setFieldValue('uploads', updatedUploads);
 
-      const updatedFiles = [...values.attachments, newFile];
-
-      setFieldValue('attachments', updatedFiles);
-      toast.success('Uploaded');
-    } catch (error) {
-      toast.error('Failed to upload! Try again.');
-    } finally {
-      toast.dismiss(toastId);
+        toast.success('Uploaded');
+      } catch (err) {
+        toast.error('Upload failed! Check console.');
+        console.error(err);
+      } finally {
+        toast.dismiss(toastId);
+      }
     }
   };
 
@@ -283,8 +134,9 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
           name: UserName ?? '',
           email: values.email,
         },
-        referenceId: values.referenceId || '',
-        attachments: values.attachments || [],
+        orderId: values.issueType === 'Order related' ? values.referenceId : null,
+        transactionId: values.issueType === 'Payment related' ? values.referenceId : null,
+        uploads: values.uploads,
       };
 
       const { data } = await createTicketAction({ variables: { input } });
@@ -303,6 +155,17 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
   };
 
   const issueTypes = ['Order related', 'Payment related', 'Generic'];
+
+  const orderOptions = orders.map((o: any) => ({
+    label: `${o?.id} - [${o?.poType === 'Transx' ? o?.productName || 'N/A' : o?.item?.name || 'N/A'}]`,
+    value: o?.id,
+  }));
+
+
+  const transactionOptions = transactions.map((t: any) => ({
+    label: `${t?.id} (PO: ${t?.orderNumber || 'N/A'}, Type: ${t?.paymentBy || 'N/A'})`,
+    value: t?.id,
+  }));
 
   return (
     <div className="modal show d-block" role="dialog" id="exampleModalCenter">
@@ -324,7 +187,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
                   <h5>Create New Support Ticket</h5>
                 </div>
 
-                <div className="modal-body">
+                <div className="modal-body modal-scroll">
                   <div className="form-group py-2">
                     <label>Email<span className="text-danger">*</span></label>
                     <input
@@ -349,39 +212,44 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
                         <option key={type} value={type}>{type}</option>
                       ))}
                     </select>
+                    {touched.issueType && errors.issueType && (
+                      <div className="text-danger mt-1">{errors.issueType}</div>
+                    )}
                   </div>
 
                   {values.issueType === 'Order related' && (
                     <div className="form-group py-2">
-                      <label>Associated Order<span className="text-danger">*</span></label>
-                      <select
-                        className="form-control"
-                        name="referenceId"
-                        value={values.referenceId}
-                        onChange={handleChange}
-                      >
-                        <option value="">Select Order</option>
-                        {orders.map((o: any) => (
-                          <option key={o.id} value={o.id}>{o.id} - [{o.name}]</option>
-                        ))}
-                      </select>
+                      <label>
+                        Associated Order <span className="text-danger">*</span>
+                      </label>
+                      <Select
+                        options={orderOptions}
+                        value={orderOptions.find((o) => o.value === values.referenceId) || null}
+                        onChange={(selected) => setFieldValue('referenceId', selected?.value)}
+                        placeholder="Select Order"
+                        isClearable
+                      />
+                      {touched.referenceId && errors.referenceId && (
+                        <div className="text-danger mt-1">{errors.referenceId}</div>
+                      )}
                     </div>
                   )}
 
                   {values.issueType === 'Payment related' && (
                     <div className="form-group py-2">
-                      <label>Associated Transaction<span className="text-danger">*</span></label>
-                      <select
-                        className="form-control"
-                        name="referenceId"
-                        value={values.referenceId}
-                        onChange={handleChange}
-                      >
-                        <option value="">Select Transaction</option>
-                        {transactions.map((t: any) => (
-                          <option key={t.id} value={t.id}>{t.id} (PO: {t.poId}, Type: {t.type})</option>
-                        ))}
-                      </select>
+                      <label>
+                        Associated Transaction <span className="text-danger">*</span>
+                      </label>
+                      <Select
+                        options={transactionOptions}
+                        value={transactionOptions.find((t) => t.value === values.referenceId) || null}
+                        onChange={(selected) => setFieldValue('referenceId', selected?.value)}
+                        placeholder="Select Transaction"
+                        isClearable
+                      />
+                      {touched.referenceId && errors.referenceId && (
+                        <div className="text-danger mt-1">{errors.referenceId}</div>
+                      )}
                     </div>
                   )}
 
@@ -394,6 +262,9 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
                       value={values.description}
                       onChange={handleChange}
                     />
+                    {touched.description && errors.description && (
+                      <div className="text-danger mt-1">{errors.description}</div>
+                    )}
                   </div>
 
                   <label className="form-label-custom">
@@ -421,7 +292,9 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
                           className="btn btn-sm btn-outline-danger"
                           onClick={() => {
                             const filtered = values.attachments.filter((_: any, i: number) => i !== index);
+                            const updatedUploads = values.uploads.filter((_: any, i: number) => i !== index);
                             setFieldValue('attachments', filtered);
+                            setFieldValue('uploads', updatedUploads);
                           }}
                         >
                           Remove
@@ -434,7 +307,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
                     <button
                       type="submit"
                       className="btn-custom mt-4 px-4"
-                      disabled={createTicketLoading}
+                      disabled = {createTicketLoading}
                     >
                       {!createTicketLoading ? 'Submit' : <ButtonSpinner />}
                     </button>
@@ -450,4 +323,8 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
 };
 
 export default CreateRequestModal;
+
+
+
+
 

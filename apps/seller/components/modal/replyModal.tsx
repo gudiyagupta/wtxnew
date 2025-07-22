@@ -1,114 +1,14 @@
-// 'use client';
-// // third-party
-// import { Formik, Form, Field } from 'formik';
-// // custom
-// import CloseIcon from '../../assets/Close.png';
-// import ButtonSpinner from '../spinner/ButtonSpinner';
-// import { replyModalvalidationSchema } from 'apps/seller/validations/replyModalValidation';
-
-// interface ReplyModalProps {
-//   isLoading: boolean;
-//   onClose: () => void;
-//   onSubmit: (replyContent: string) => void;
-// }
-
-// const ReplyModal: React.FC<ReplyModalProps> = ({ isLoading = false, onClose, onSubmit }) => {
-
-//   // initial value for form
-//   const initialValues = {
-//     replyContent: '',
-//   };
-
-//   // Form submit handler
-//   const handleSubmit = async (values: { replyContent: string }) => {
-//     try {
-//       onSubmit(values.replyContent);
-//     } catch (err) {
-//       console.error('Error submitting reply:', err);
-//     }
-//   };
-
-//   return (
-//     <div>
-//       <div
-//         className="modal show d-block"
-//         id="exampleModalCenter"
-//         role="dialog"
-//         aria-labelledby="exampleModalCenterTitle"
-//         aria-hidden="true"
-//       >
-//         <div className="modal-dialog modal-dialog-centered" role="document">
-//           <div className="modal-content position-relative">
-//             <div className="position-absolute top-0 end-0 p-2">
-//               <img
-//                 src={CloseIcon.src}
-//                 alt="close"
-//                 className="cursor-pointer"
-//                 onClick={onClose}
-//               />
-//             </div>
-//             <div className="modal-header border-0 d-flex justify-content-center">
-//               <h5 className="modal-header border-0">Reply</h5>
-//             </div>
-//             <div className="modal-body px-4">
-//               <Formik
-//                 initialValues={initialValues}
-//                 validationSchema={replyModalvalidationSchema}
-//                 onSubmit={(values) => handleSubmit(values)}
-//               >
-//                 {({ values, errors, touched }) => (
-//                   <Form>
-//                     <div className="mb-3">
-//                       <label
-//                         className="form-label-custom"
-//                         htmlFor="replyContent"
-//                       >
-//                         Description<span className="text-danger">*</span>
-//                       </label>
-//                       <Field
-//                         as="textarea"
-//                         name="replyContent"
-//                         className="form-control"
-//                         id="textarea-input"
-//                         rows={5}
-//                       />
-//                       {errors.replyContent && touched.replyContent && (
-//                         <p className="text-danger">{errors?.replyContent}</p>
-//                       )}
-//                     </div>
-//                     <div className="w-100">
-//                       <button
-//                         type="submit"
-//                         className="btn-custom mb-8 mt-6 w-100"
-//                         disabled={isLoading || !values.replyContent}
-//                       >
-//                         {!isLoading ? 'Submit' : <ButtonSpinner />}
-//                       </button>
-//                     </div>
-//                   </Form>
-//                 )}
-//               </Formik>
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default ReplyModal;
-
-
 'use client';
 // third-party
 import { Formik, Form, Field } from 'formik';
-import { Storage } from 'aws-amplify';
 import toast from 'react-hot-toast';
+import { useMutation } from '@apollo/client';
 // custom
 import CloseIcon from '../../assets/Close.png';
 import ButtonSpinner from '../spinner/ButtonSpinner';
 import { replyModalvalidationSchema } from 'apps/seller/validations/replyModalValidation';
-
+// api
+import { GENERATE_UPLOAD } from 'apps/seller/graphql/mutation/disputes';
 interface Attachment {
   id: string;
   name: string;
@@ -119,18 +19,21 @@ interface Attachment {
 interface ReplyModalProps {
   isLoading: boolean;
   onClose: () => void;
-  onSubmit: (replyContent: string, attachments: Attachment[]) => void;
+  onSubmit: (replyContent: string, uploads: string[]) => void;
 }
 
 const ReplyModal: React.FC<ReplyModalProps> = ({ isLoading = false, onClose, onSubmit }) => {
+  const [generateUpload] = useMutation(GENERATE_UPLOAD);
+
   const initialValues = {
     replyContent: '',
     attachments: [] as Attachment[],
+    uploads: [] as string[],   
   };
 
   const handleUploadDocx = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    values: { attachments: Attachment[] },
+    values: { attachments: Attachment[]; uploads: string[] },
     setFieldValue: (field: string, value: any) => void
   ) => {
     const allowedTypes = [
@@ -140,66 +43,60 @@ const ReplyModal: React.FC<ReplyModalProps> = ({ isLoading = false, onClose, onS
       'application/msword',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     ];
-    const MAX_FILE_SIZE = 10485760; // 10 MB
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
     const MAX_FILES = 5;
 
     const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
 
-    const file = files[0];
-    const errors: string[] = [];
+    for (const file of files) {
+      const errors: string[] = [];
 
-    // === VALIDATION BLOCK ===
-    if (file.size === 0) {
-      errors.push(`File is empty.`);
-    }
+      if (file.size === 0) errors.push('File is empty.');
+      if (file.size > MAX_FILE_SIZE) errors.push('File exceeds 10MB size limit.');
+      if (!allowedTypes.includes(file.type)) errors.push('Unsupported file type.');
+      if (values.attachments.length >= MAX_FILES) errors.push(`You can only upload ${MAX_FILES} files.`);
 
-    if (!allowedTypes.includes(file.type)) {
-      errors.push(`File has unsupported file type.`);
-    }
+      if (errors.length > 0) {
+        toast.error(errors.join(' '));
+        continue;
+      }
 
-    if (file.size > MAX_FILE_SIZE) {
-      errors.push(`File exceeds 10MB size limit.`);
-    }
+      const toastId = toast.loading('Validating upload...');
 
-    if (values.attachments.length >= MAX_FILES) {
-      errors.push(`You can only upload up to ${MAX_FILES} attachments.`);
-    }
+      try {
+        const { data } = await generateUpload({
+          variables: { doc: [file] },
+        });
 
-    if (errors.length > 0) {
-      toast.error(errors.join(' ')); // Show all messages in a single toast
-      return;
-    }
+        const url = data?.generateUpload?.data?.[0];
+        if (!url) throw new Error('Upload failed');
 
-    const toastId = toast.loading('Uploading...');
-    try {
-      const key = `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.').pop()}`;
-      const result: any = await Storage.put(key, file, { contentType: file.type });
+        const newAttachment: Attachment = {
+          id: url,
+          name: file.name,
+          type: file.type.split('/')[0],
+          url: url,
+        };
 
-      const url = await Storage.get(result.key, { level: 'public' });
-      const ImageUrl = url.split('?')[0];
+        const updatedAttachments = [...values.attachments, newAttachment];
+        const updatedUploads = [...(values.uploads || []), url];
 
-      const newFile: Attachment = {
-        id: result.key,
-        name: file.name,
-        type: file.type.split('/')[0],
-        url: ImageUrl,
-      };
+        setFieldValue('attachments', updatedAttachments);
+        setFieldValue('uploads', updatedUploads);
 
-      const updatedFiles = [...values.attachments, newFile];
-
-      setFieldValue('attachments', updatedFiles);
-      toast.success('Uploaded');
-    } catch (error) {
-      toast.error('Failed to upload! Try again.');
-    } finally {
-      toast.dismiss(toastId);
+        toast.success('Uploaded');
+      } catch (err) {
+        toast.error('Upload failed! Check console.');
+        console.error(err);
+      } finally {
+        toast.dismiss(toastId);
+      }
     }
   };
 
   const handleSubmit = async (values: typeof initialValues) => {
     try {
-      onSubmit(values.replyContent, values.attachments);
+      onSubmit(values.replyContent, values?.uploads);
     } catch (err) {
       console.error('Error submitting reply:', err);
     }
@@ -299,3 +196,4 @@ const ReplyModal: React.FC<ReplyModalProps> = ({ isLoading = false, onClose, onS
 };
 
 export default ReplyModal;
+

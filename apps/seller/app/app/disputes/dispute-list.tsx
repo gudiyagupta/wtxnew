@@ -13,6 +13,8 @@ import PaginatedItems from 'apps/seller/components/pagination/pagination';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { CREATE_CLIENT_API } from 'apps/seller/graphql/mutation/disputes';
 import { LIST_TICKET_API } from 'apps/seller/graphql/queries/disputes';
+import TableHeader from 'apps/seller/components/table-header/TableHeader';
+import FilterModal from 'apps/seller/components/modal/DisputeFilter';
 
 const DisputeList = () => {
   // states
@@ -22,10 +24,14 @@ const DisputeList = () => {
   const [clientCreated, setClientCreated] = useState<boolean>(false);
   const [ticketList, setTicketList] = useState<any>([]);
   // pagination
-  const [sortingParam, setSortingParam] = useState<any>('desc');
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10); // Set the number of items per page
-
+  const [open, setOpen] = useState<boolean>(false);
+  const [filters, setFilters] = useState<{ subject: string | null; status: string | null }>({
+    subject: null,
+    status: null,
+  });
+  const [sortingParam, setSortingParam] = useState<'asc' | 'desc' | null>('desc');
   const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentItems = ticketList
@@ -51,6 +57,10 @@ const DisputeList = () => {
   } = useQuery(LIST_TICKET_API, {
     variables: {
       sortOrder: sortingParam,
+      filters: {
+        ...(filters.subject ? { subject: filters.subject } : {}),
+        ...(filters.status ? { status: filters.status } : {}),
+      },
     },
     skip: !clientCreated,
     fetchPolicy: 'network-only',
@@ -66,11 +76,6 @@ const DisputeList = () => {
     typeof window !== 'undefined' && localStorage.getItem('userName') !== 'null'
       ? localStorage.getItem('userName')
       : null;
-
-  // function to handle sorting in list
-  const sortTable = () => {
-    setSortingParam(sortingParam === 'desc' ? 'asc' : 'desc');
-  };
 
   // function to handle request modal
   const handleOpenRequestModal = () => {
@@ -136,9 +141,11 @@ const DisputeList = () => {
   useEffect(() => {
     if (
       ticketListData?.listTicket?.data &&
-      ticketListData?.listTicket?.data?.tickets?.length
+      ticketListData?.listTicket?.data?.results?.length
     ) {
-      setTicketList(ticketListData?.listTicket?.data?.tickets);
+      setTicketList(ticketListData?.listTicket?.data?.results);
+    } else {
+      setTicketList([])
     }
   }, [ticketListData]);
 
@@ -156,7 +163,14 @@ const DisputeList = () => {
         </div>
         {/* request list */}
       </div>
-      <div className="row ">
+      <TableHeader
+        isCalendar={false}
+        customFilter
+        onFilter={() => {
+          setOpen(!open);
+        }}
+      />
+      <div className="row mt-2">
         <div className="col-xl-12 col-12 mb-5">
           <div className="card h-100 card-lg py-3">
             <Spinner show={ticketListLoading}>
@@ -171,11 +185,9 @@ const DisputeList = () => {
                           <th key={column?.name}>
                             <span>{column?.name}</span>
                             <span
-                              className={`${
-                                !column?.status && 'd-none'
-                              } cursor-pointer`}
+                              className={`${!column?.status && 'd-none'
+                                } cursor-pointer`}
                               style={{ marginLeft: '5px' }}
-                              onClick={sortTable}
                             >
                               <i className="fa fa-fw fa-sort"></i>
                             </span>
@@ -257,6 +269,19 @@ const DisputeList = () => {
           userEmail={userEmail as string}
           handleSuccess={refetchTicketList}
           handleClose={() => setOpenCreateRequestModal(false)}
+        />
+      )}
+      {open && (
+        <FilterModal
+          onClose={() => {
+            setOpen(false);
+          }} currentFilters={filters}
+          currentSort={sortingParam}
+          onApply={(newFilters, newSort) => {
+            setFilters(newFilters);
+            setSortingParam(newSort);
+            setOpen(false);
+          }}
         />
       )}
     </>
