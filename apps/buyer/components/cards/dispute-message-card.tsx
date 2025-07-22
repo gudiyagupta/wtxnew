@@ -21,7 +21,9 @@ interface MessageCardProps {
 const RenderMedia = (item: Attachment) => {
   return (
     <div className="attachment-item">
-      {item?.content_type?.startsWith('image') ? (
+      {['.png', '.jpg', '.jpeg'].some(ext =>
+        item?.content_url?.toLowerCase().endsWith(ext)
+      ) ? (
         <a href={item.content_url} target="_blank" rel="noopener noreferrer">
           <img
             alt={item.file_name}
@@ -117,32 +119,6 @@ const DisputeMessageCard: React.FC<MessageCardProps> = ({
         )}
       </div>
     </div>
-
-    // <div className={`message-block ${from === 'api' ? 'admin' : 'user'}`}>
-    //   <div className="message-header">
-    //     <div className="d-flex gap-2">
-    //       <strong>{from === 'api' ? 'To:' : 'From:'}</strong>
-    //       <p>Support Team</p>
-    //     </div>
-    //     {from === 'api' && (
-    //       <div className="d-flex gap-2">
-    //         <strong>From: </strong>
-    //         <p>{userEmail}</p>
-    //       </div>
-    //     )}
-    //     <div className="d-flex gap-2">
-    //       <p>{formatDate(creationTime)}</p>
-    //     </div>
-    //   </div>
-    //   <div>{parseHtmlString(content)}</div>
-    //   {attachments.length > 0 && (
-    //     <div className="attachments">
-    //       {attachments.map((attachment, index) => (
-    //         <div key={index}>{RenderMedia(attachment)}</div>
-    //       ))}
-    //     </div>
-    //   )}
-    // </div>
   );
 };
 
