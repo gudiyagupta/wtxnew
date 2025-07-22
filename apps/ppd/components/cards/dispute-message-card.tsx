@@ -21,7 +21,9 @@ interface MessageCardProps {
 const RenderMedia = (item: Attachment) => {
   return (
     <div className="attachment-item">
-      {item?.content_type?.startsWith('image') ? (
+      {['.png', '.jpg', '.jpeg'].some(ext =>
+        item?.content_url?.toLowerCase().endsWith(ext)
+      ) ? (
         <a href={item.content_url} target="_blank" rel="noopener noreferrer">
           <img
             alt={item.file_name}

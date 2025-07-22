@@ -33,10 +33,22 @@ mutation GetTicket($ticketId: ID!) {
 
 // add comment
 export const ADD_COMMENT_API = gql`
-mutation AddComment($ticketId: ID!, $comment: String!) {
-  addComment(ticketId: $ticketId, comment: $comment) {
+mutation AddComment($ticketId: ID!, $comment: String!, $uploads: [String]) {
+  addComment(ticketId: $ticketId, comment: $comment, uploads: $uploads) {
+    success
+    message
+    isBankAdded
+    data
+  }
+}`
+
+// generate upload
+export const GENERATE_UPLOAD = gql`
+mutation GenerateUpload($doc: [Upload!]!) {
+  generateUpload(doc: $doc) {
     success
     message
     data
   }
-}`
+}
+`
