@@ -73,8 +73,8 @@ const ConfirmTracker = (props: any) => {
                 <p className="form-label-custom-1 ">Delivery Address</p>
 
                 <p className="form-label-custom-1 text-end">
-                  {productInfo && productInfo?.farmLocation
-                    ? formattedAddress(productInfo?.farmLocation)
+                  {productInfo && productInfo?.pickUpAddress
+                    ? formattedAddress(productInfo?.pickUpAddress)
                     : 'N/A'}
                 </p>
               </div>
