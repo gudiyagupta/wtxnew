@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
+import { Building2 } from 'lucide-react';
 // custom
 import useOnboarding from './useOnboarding';
+
 import { StepOnboardingProps } from './interface';
 import stepOneValidationSchema from 'apps/ppd/validations/onboarding/stepOneValidation';
 import {
@@ -111,7 +113,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
 
       // handle response
       if (data?.stepWiseOnboarding?.success) {
-        toast.success(data?.stepWiseOnboarding?.message);
+        // toast.success(data?.stepWiseOnboarding?.message);
         // go to next step
         handleStepChange(currentStep + 1);
       } else {
@@ -183,7 +185,12 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                 {/* Registered Business Name - Required */}
                 <Field
                   component={CustomInput}
-                  label="Registered Business Name"
+                  label={
+                    <span>
+                      <Building2 size={16} className="me-1" />
+                      Registered Business Name
+                    </span>
+                  }
                   name="registeredBusinessName"
                   placeHolder="Enter your registered business name"
                   className="form-control"

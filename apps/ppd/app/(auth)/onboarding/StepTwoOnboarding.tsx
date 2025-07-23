@@ -98,7 +98,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
 
       // handle response
       if (data?.stepWiseOnboarding?.success) {
-        toast.success(data?.stepWiseOnboarding?.message);
+        // toast.success(data?.stepWiseOnboarding?.message);
         // go to next step
         handleStepChange(currentStep + 1);
       } else {

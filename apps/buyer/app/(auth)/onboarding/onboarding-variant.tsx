@@ -383,6 +383,21 @@ export default function RegisterControl() {
       setLoading(false);
     }
   };
+  const isFormFilled = (values: typeof initialValues): boolean => {
+    const isAddressFilled = Object.values(values.address).some(
+      (val) => val !== ''
+    );
+    return (
+      values.business_type !== '' ||
+      values.description !== '' ||
+      values.name !== '' ||
+      values.mobileNumber !== '' ||
+      values.other_reason !== '' ||
+      values.categories.length > 0 ||
+      values.markets.length > 0 ||
+      isAddressFilled
+    );
+  };
 
   return (
     <>
@@ -697,7 +712,13 @@ export default function RegisterControl() {
                       <select
                         className="form-control"
                         name="business_type"
-                        onChange={handleChange}
+                        onChange={(e) => {
+                          handleChange(e);
+                          setInitialValues((prevValues) => ({
+                            ...prevValues,
+                            business_type: e.target.value,
+                          }));
+                        }}
                         value={values.business_type}
                       >
                         <option value="">Select</option>
@@ -811,7 +832,7 @@ export default function RegisterControl() {
                       {/* skip button */}
                       <button
                         type="button"
-                        disabled={loading}
+                        disabled={loading || isFormFilled(values)}
                         className="mb-10 mt-6 w-50 rounded-1 bg-white"
                         onClick={() => {
                           setFCMCalled(true);

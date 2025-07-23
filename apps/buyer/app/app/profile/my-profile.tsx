@@ -352,7 +352,6 @@ const BuyerProfile = () => {
                     {payXButtonText}
                   </button>
 
-                 
                   {/* buyer can't edit profile till onboarding isn't done */}
                   {buyerData?.onboardedStatus && (
                     <button
@@ -501,7 +500,6 @@ const BuyerProfile = () => {
                                   ? updatedEmail
                                   : buyerData?.email || 'N/A'}
                               </p>
-                            
                             </div>
                           </div>
                         </div>
@@ -517,12 +515,11 @@ const BuyerProfile = () => {
                             </div>
                           </div>
                         </div>
-                       
                       </div>
                     </div>
                   </div>
                 </div>
-                   {/* buyer can't see Kyc Status till onboarding isn't done */}
+                {/* buyer can't see Kyc Status till onboarding isn't done */}
                 {buyerData?.onboardedStatus && (
                   <div className="container max-width-none mt-5">
                     <div className="row">
@@ -632,14 +629,10 @@ const BuyerProfile = () => {
                 )}
                 {!buyerData?.onboardedStatus && (
                   <div className="stat-card-container-1 my-5 px-3 w-100 bg-light-danger">
-                    <div className="d-flex gap-2">
+                    <div className="d-flex gap-2 align-items-center">
                       <h6>
-                        We kindly request you to complete your onboarding
-                        process to enjoy the full features of our platform.
-                        Please note that until onboarding is completed, access
-                        to certain sections may remain limited. Completing your
-                        onboarding ensures a smoother and more secure experience
-                        tailored to your needs.
+                        You must complete your Buyer Onboarding and KYC to
+                        access WTX platform features.
                       </h6>
                       <button
                         type="submit"

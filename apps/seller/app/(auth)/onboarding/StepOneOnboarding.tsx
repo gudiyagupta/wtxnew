@@ -10,6 +10,7 @@ import {
   CustomDropdown,
   CustomInput,
 } from 'apps/seller/components';
+import { Hash, Building2 } from 'lucide-react';
 import stepOneValidationSchema from 'apps/seller/validations/onboarding/stepOneValidation';
 import { StepOnboardingProps } from './interface';
 import {
@@ -115,7 +116,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
 
       // handle response
       if (data?.stepWiseOnboarding?.success) {
-        toast.success(data?.stepWiseOnboarding?.message);
+        // toast.success(data?.stepWiseOnboarding?.message);
         // go to next step
         handleStepChange(currentStep + 1);
       } else {
@@ -189,9 +190,16 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
                 {/* USDA (FSA) Farm Number - Required */}
+
                 <Field
                   component={CustomInput}
-                  label="USDA Farm Number"
+                  label={
+                    <span>
+                      <Hash size={16} className="me-1" />
+                      USDA Farm Number
+                    </span>
+                  }
+                  // label="USDA Farm Number"
                   name="usdaNumber"
                   placeHolder="Enter USDA farm number"
                   className="form-control"
@@ -209,7 +217,12 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                 {/* Registered Business Name - Required */}
                 <Field
                   component={CustomInput}
-                  label="Registered Business Name"
+                  label={
+                    <span>
+                      <Building2 size={16} className="me-1" />
+                      Registered Business Name
+                    </span>
+                  }
                   name="registeredBusinessName"
                   placeHolder="Enter your registered business name"
                   className="form-control"
