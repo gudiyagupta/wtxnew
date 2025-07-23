@@ -5,7 +5,7 @@ const OnboardingWarning = () => {
         <div>
           <h5 className="fw-bold mb-1">Onboarding Incomplete</h5>
           <p className="mb-0 small text-muted">
-            You must complete your PPD Onboarding and KYC to access WTX platform
+            You must complete your PPD Onboarding and KYB to access WTX platform
             features.
           </p>
         </div>

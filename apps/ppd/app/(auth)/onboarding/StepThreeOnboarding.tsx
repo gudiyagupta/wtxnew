@@ -80,8 +80,8 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
           'onboardedStatus',
           data?.stepWiseOnboarding?.isCompleted
         );
-        toast.success(data?.sellerOnboarding?.message);
-        handleRequestKyc(RequestKYC);
+        // toast.success(data?.sellerOnboarding?.message);
+        // handleRequestKyc(RequestKYC);
         // redirect to dashboard
         window.location.href = '/app/dashboard';
       } else {
@@ -114,14 +114,14 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
 
       // handle response
       if (data?.stepWiseOnboarding?.success) {
-        toast.success(data?.stepWiseOnboarding?.message);
+        // toast.success(data?.stepWiseOnboarding?.message);
         setFCMCalled(true);
         Cookies.set('onboardedStatus', data?.stepWiseOnboarding?.isCompleted);
         window.localStorage.setItem(
           'onboardedStatus',
           data?.stepWiseOnboarding?.isCompleted
         );
-        handleRequestKyc(RequestKYC);
+        // handleRequestKyc(RequestKYC);
         // redirect to dashboard
         window.location.href = '/app/dashboard';
       } else {
