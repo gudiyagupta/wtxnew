@@ -15,6 +15,13 @@ import {
 } from 'apps/seller/graphql/mutation/disputes';
 
 // message interface
+
+interface Attachment {
+  id: string;
+  name: string;
+  type: string;
+  url: string;
+}
 interface Message {
   id: number;
   from: 'Admin' | 'User';
@@ -55,17 +62,16 @@ const DetailPage = () => {
     }
   };
 
-  // adding current message to the previous messages
-  const handleReplySubmit = async (replyContent: string) => {
+   const handleReplySubmit = async (replyContent: string, uploads: string[]) => {
     try {
       const { data } = await addCommentAction({
         variables: {
           ticketId: id,
           comment: replyContent,
+          uploads: uploads, 
         },
       });
 
-      // handle response
       if (data?.addComment?.success) {
         toast.success(data?.addComment?.message);
         setTicketDetails(data?.addComment?.data);
@@ -125,9 +131,11 @@ const DetailPage = () => {
             ))}
           {/* reply on ticket if not solved yet */}
           {ticketDetails?.status !== 'solved' && (
-            <button className="btn btn-dark mt-2" onClick={openReplyModal}>
-              Reply
-            </button>
+             <div className="d-flex justify-content-center mt-2">
+              <button className="btn btn-dark" onClick={openReplyModal}>
+                Reply
+              </button>
+            </div>
           )}
         </div>
         {/* reply modal */}
@@ -135,7 +143,9 @@ const DetailPage = () => {
           <ReplyModal
             isLoading={addCommentLoading}
             onClose={() => setShowReplyModal(false)}
-            onSubmit={(replyContent: string) => handleReplySubmit(replyContent)}
+            onSubmit={(replyContent: string, uploads: string[]) =>
+                handleReplySubmit(replyContent, uploads)
+              }
           />
         )}
       </Spinner>

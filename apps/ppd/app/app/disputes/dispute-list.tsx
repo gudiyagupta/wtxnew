@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
 // custom
-import { Spinner } from '@wtx/shared/ui';
+import { Spinner, TableHeader } from '@wtx/shared/ui';
 import disputeListData from '../../../data/disputeList.json';
 import { capitalizeString, formatDate } from 'apps/ppd/utils';
 import CreateRequestModal from './CreateRequestModal';
@@ -13,6 +13,7 @@ import PaginatedItems from 'apps/ppd/components/pagination/pagination';
 import { CREATE_CLIENT_API } from 'apps/ppd/graphql/mutation/disputes';
 import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
 import { LIST_TICKET_API } from 'apps/ppd/graphql/queries/disputes';
+import FilterModal from 'apps/ppd/components/modal/DisputeFilter';
 
 const DisputeList = () => {
   // states
@@ -22,9 +23,14 @@ const DisputeList = () => {
   const [clientCreated, setClientCreated] = useState<boolean>(false);
   const [ticketList, setTicketList] = useState<any>([]);
   // pagination
-  const [sortingParam, setSortingParam] = useState<any>('desc');
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10); // Set the number of items per page
+  const [open, setOpen] = useState<boolean>(false);
+  const [filters, setFilters] = useState<{ subject: string | null; status: string | null }>({
+    subject: null,
+    status: null,
+  });
+  const [sortingParam, setSortingParam] = useState<'asc' | 'desc' | null>('desc');
 
   const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
@@ -51,6 +57,10 @@ const DisputeList = () => {
   } = useQuery(LIST_TICKET_API, {
     variables: {
       sortOrder: sortingParam,
+      filters: {
+        ...(filters.subject ? { subject: filters.subject } : {}),
+        ...(filters.status ? { status: filters.status } : {}),
+      },
     },
     skip: !clientCreated,
     fetchPolicy: 'network-only',
@@ -66,11 +76,6 @@ const DisputeList = () => {
     typeof window !== 'undefined' && localStorage.getItem('userName') !== 'null'
       ? localStorage.getItem('userName')
       : null;
-
-  // function to handle sorting in list
-  const sortTable = () => {
-    setSortingParam(sortingParam === 'desc' ? 'asc' : 'desc');
-  };
 
   // function to handle request modal
   const handleOpenRequestModal = () => {
@@ -136,9 +141,11 @@ const DisputeList = () => {
   useEffect(() => {
     if (
       ticketListData?.listTicket?.data &&
-      ticketListData?.listTicket?.data?.tickets?.length
+      ticketListData?.listTicket?.data?.results?.length
     ) {
-      setTicketList(ticketListData?.listTicket?.data?.tickets);
+      setTicketList(ticketListData?.listTicket?.data?.results)
+    } else {
+      setTicketList([])
     }
   }, [ticketListData]);
 
@@ -154,9 +161,16 @@ const DisputeList = () => {
             Create New Support Ticket
           </button>
         </div>
+        <TableHeader
+          isCalendar={false}
+          customFilter
+          onFilter={() => {
+            setOpen(!open);
+          }}
+        />
         {/* request list */}
       </div>
-      <div className="row ">
+      <div className="row mt-2">
         <div className="col-xl-12 col-12 mb-5">
           <div className="card h-100 card-lg py-3">
             <Spinner show={ticketListLoading}>
@@ -171,11 +185,9 @@ const DisputeList = () => {
                           <th key={column?.name}>
                             <span>{column?.name}</span>
                             <span
-                              className={`${
-                                !column?.status && 'd-none'
-                              } cursor-pointer`}
+                              className={`${!column?.status && 'd-none'
+                                } cursor-pointer`}
                               style={{ marginLeft: '5px' }}
-                              onClick={sortTable}
                             >
                               <i className="fa fa-fw fa-sort"></i>
                             </span>
@@ -242,7 +254,7 @@ const DisputeList = () => {
                     itemsPerPage={itemsPerPage}
                     items={ticketList}
                     setItemOffset={setItemOffset}
-                    // currentPage={itemOffset}
+                  // currentPage={itemOffset}
                   />
                 )}
               </div>
@@ -257,6 +269,20 @@ const DisputeList = () => {
           userEmail={userEmail as string}
           handleSuccess={refetchTicketList}
           handleClose={() => setOpenCreateRequestModal(false)}
+        />
+      )}
+
+       {open && (
+        <FilterModal
+          onClose={() => {
+            setOpen(false);
+          }} currentFilters={filters}
+          currentSort={sortingParam}
+          onApply={(newFilters, newSort) => {
+            setFilters(newFilters);
+            setSortingParam(newSort);
+            setOpen(false);
+          }}
         />
       )}
     </>

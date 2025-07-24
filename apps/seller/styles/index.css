@@ -310,11 +310,6 @@
   font-size: 14px;
 }
 
-.custom-check .form-check-input:checked {
-  /* color: #1A96F0 !important;
-    background-color: #1A96F0 !important; */
-}
-
 .custom-pinput .PhoneInputInput {
   border-top-right-radius: 0px;
   border-bottom-right-radius: 0px;
@@ -1394,4 +1389,9 @@
 .viewFullScreen-btn {
   height: 36px !important;
   padding: 8px 10px !important;
+}
+
+.modal-scroll{
+  max-height: 60vh;
+  overflow-y: auto;
 }

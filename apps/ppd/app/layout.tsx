@@ -20,18 +20,9 @@ import { onError } from '@apollo/client/link/error';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './(store)/store';
+import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
 
-// Function to handle logout
-// const logout = () => {
-//   // Perform logout actions: clear tokens, reset local state, etc.
-//   Cookies.remove('accessToken')
-//   localStorage.clear();
-//   MixpanelUserReset()
-//   trackMixpanelEvent(PPD_AUTH_LOGOUT)
-//   clearUserData()
-//   toast.error('Session Timeout! Please Login.');
-//   window.location.href = '/login';
-// };
+
 let hasLoggedOut = false;
 
 // Logout function that only runs once
@@ -74,6 +65,17 @@ const wsLink = new GraphQLWsLink(
   })
 );
 
+// Upload Link for file uploads
+const uploadLink = createUploadLink({
+  uri:
+    process.env.NODE_ENV === 'development'
+      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
+  headers: {
+    'keep-alive': 'true',
+  },
+});
+
 const authLink = setContext((_, { headers }) => {
   const accessToken = window.localStorage.getItem('accessToken');
   const idToken = window.localStorage.getItem('idToken');
@@ -109,7 +111,23 @@ const link = ApolloLink.split(
   ApolloLink.split(
     (operation) => operation.getContext().clientName === 'plaid',
     plaidLink,
-    httpLink
+    ApolloLink.split(
+        ({ query }) => {
+          const definition = getMainDefinition(query);
+          return (
+            definition.kind === 'OperationDefinition' &&
+            definition.operation === 'mutation' &&
+            query.definitions.some(
+              (def: any) =>
+                'name' in def &&
+                (def.name?.value.toLowerCase().includes('upload') ||
+                  def.name?.value.toLowerCase().includes('generate'))
+            )
+          );
+        },
+        uploadLink, // Use uploadLink for file uploads
+        httpLink // Default to normal HTTP link
+      )
   )
 );
 
@@ -241,20 +259,20 @@ export default function RootLayout({
               </div>
             }
           >
-            <ApolloProvider client={client}>
-              <main>
-                {width < 800 && !pathNameArray?.includes(pathname) ? (
-                  <div className="mobile-warning">
-                    For the best experience with World Trade X, we recommend
-                    using the web view.
-                  </div>
-                ) : (
-                  children
-                )}
-              </main>
-              <Toaster />
-            </ApolloProvider>
-          </PersistGate>
+        <ApolloProvider client={client}>
+          <main>
+          {width < 800 && !pathNameArray?.includes(pathname)  ? (
+            <div className="mobile-warning">
+              For the best experience with World Trade X, we recommend using the
+              web view.
+            </div>
+          ) : (
+            children
+          )}
+          </main>
+          <Toaster containerStyle={{ zIndex: 9999999999 }}/>
+        </ApolloProvider>
+        </PersistGate>
         </Provider>
       </body>
     </html>

@@ -35,11 +35,20 @@ export const GET_TICKET_API = gql`
 
 // add comment
 export const ADD_COMMENT_API = gql`
-  mutation AddComment($ticketId: ID!, $comment: String!) {
-    addComment(ticketId: $ticketId, comment: $comment) {
-      success
-      message
-      data
-    }
+mutation AddComment($ticketId: ID!, $comment: String!, $uploads: [String]) {
+  addComment(ticketId: $ticketId, comment: $comment, uploads: $uploads) {
+    success
+    message
+    data
   }
-`;
+}`
+
+export const GENERATE_UPLOAD = gql`
+mutation GenerateUpload($doc: [Upload!]!) {
+  generateUpload(doc: $doc) {
+    success
+    message
+    data
+  }
+}
+`
