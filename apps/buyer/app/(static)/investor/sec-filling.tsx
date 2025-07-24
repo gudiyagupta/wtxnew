@@ -101,7 +101,12 @@ const Section16Filings: React.FC = () => {
                   </a>
                 </td>
                 <td>{filing.description ?? '-'}</td>
-                <td>{getFileIcon(filing.document?.file)}</td>
+                <td className="cursor-pointer">
+                  <a href={filing.document?.file?.url} target="_blank">
+                    {' '}
+                    {getFileIcon(filing.document?.file)}
+                  </a>
+                </td>
               </tr>
             ))}
           </tbody>
