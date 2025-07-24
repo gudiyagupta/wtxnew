@@ -880,7 +880,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               {/* hsn */}
                               <div className="row">
                                 <div className="col-md-6 col-6">
-                                  <p className="tit-8">HSN Code</p>
+                                  <p className="tit-8">HS Code</p>
                                 </div>
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">

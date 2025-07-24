@@ -150,7 +150,7 @@ export const CustomDropdown: React.FC<any> = ({
             {...props}
             onChange={handleChange}
           >
-            {showSelect && <option value="">{placeHolder}</option>}
+            {showSelect && <option disabled selected hidden value="">{placeHolder}</option>}
             {options?.map((item: any) => (
               <option key={item.id} value={item.name}>
                 {item?.label}
@@ -262,7 +262,14 @@ const CustomFileUploader: React.FC<CustomFileUploaderProps> = ({
 
     try {
       const fileList = Array?.from(files);
+      const emptyFiles = fileList?.some((file) => file?.size === 0);
 
+      if (emptyFiles) {
+        toast.error(
+          'One or more files are empty (0 KB). Please upload valid files.'
+        );
+        return;
+      }
       const oversized = fileList?.some(
         (file) => file?.size > maxSizeMB * 1024 * 1024
       );
