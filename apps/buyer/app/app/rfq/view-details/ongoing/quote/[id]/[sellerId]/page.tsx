@@ -608,7 +608,7 @@ export default function Id({ params }: Props) {
             initialValues={{
               product: QuoteDetail?.productName || 'N/A',
               category: QuoteDetail?.category?.name || 'N/A',
-              hsn_code: `${QuoteDetail?.HSNCode}`,
+              hsn_code: `${QuoteDetail?.HSNCode}`||'N/A',
               subcategory: QuoteDetail?.subCategory?.name || 'N/A',
               product_quote_price:
                 formatDecimalPrice(QuoteDetail?.productQuotePrice) || 'N/A',
