@@ -8,6 +8,7 @@ query ListTicket($sortOrder: searchTicket, $filters: filtersInput) {
     message
     data
   }
+}
 `
 
 export const ADD_MANUAL_BANK = gql`
@@ -43,7 +44,8 @@ export const UPDATE_MANUAL_BANK = gql`
       message
     }
   }
-`;
+`
+
 export const GET_BANK_ACCOUNT_DETAIL = gql`
   query GetBankAccount {
     getBankAccount {
@@ -60,7 +62,6 @@ export const GET_BANK_ACCOUNT_DETAIL = gql`
       message
     }
   }
-}
 `
 
 // LIST ORDERS
