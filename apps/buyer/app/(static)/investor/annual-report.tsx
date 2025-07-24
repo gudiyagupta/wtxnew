@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import { useCMSData } from 'apps/buyer/hooks/useCmsData';
+import { getFileIcon } from './sec-filling';
 
 // ---------------- Types ----------------
 
@@ -165,8 +166,8 @@ const AnnualReports: React.FC = () => {
                               e.currentTarget.style.textDecoration = 'none';
                             }}
                           >
-                            <PdfIcon />
-                            <span className="fs-6">
+                            {getFileIcon(doc?.file)}
+                            <span className="fs-6 ms-2">
                               {doc?.file?.name ?? 'Untitled Document'}
                             </span>
                           </a>
