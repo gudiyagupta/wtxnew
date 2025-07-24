@@ -1,8 +1,11 @@
 // components/CorporateGovernance.tsx
 import React from 'react';
 import './investor.css';
+import { useCMSData } from 'apps/buyer/hooks/useCmsData';
 
 const CorporateGovernance: React.FC = () => {
+  const { data:reports, loading } = useCMSData<any>('governance-documents');
+  
   return (
     <div className="container py-5">
       <h2 className="mb-3 fw-bold">Corporate governance</h2>

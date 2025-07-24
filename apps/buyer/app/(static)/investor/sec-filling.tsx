@@ -1,6 +1,7 @@
 import React from 'react';
 import { FileText, FileSpreadsheet } from 'lucide-react';
 import { Container, Row, Col, Table, Form } from 'react-bootstrap';
+import { useCMSData } from 'apps/buyer/hooks/useCmsData';
 
 interface Filing {
   date: string;
@@ -84,6 +85,7 @@ const filings: Filing[] = [
 ];
 
 const Section16Filings: React.FC = () => {
+     const { data:reports, loading } = useCMSData<any>('sec-filings');
   return (
     <Container className="mt-4">
       <Row className="mb-3">

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import { Image } from 'react-bootstrap';
+import { useCMSData } from 'apps/buyer/hooks/useCmsData';
 
 interface Officer {
   name: string;
@@ -122,6 +123,7 @@ const officers: Officer[] = [
 
 const Officers: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState<number | null>(0);
+    const { data:reports, loading } = useCMSData<any>('board-members');
 
   const toggle = (index: number) => {
     setActiveIndex((prev) => (prev === index ? null : index));

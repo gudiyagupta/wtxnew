@@ -2,6 +2,7 @@
 import React from 'react';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
+import { useCMSData } from 'apps/buyer/hooks/useCmsData';
 
 const countries = [
   'United States',
@@ -31,6 +32,7 @@ const validationSchema = Yup.object().shape({
 });
 
 const ContactForm: React.FC = () => {
+   const { data:reports, loading } = useCMSData<any>('contact-us');
   return (
     <div className="container my-4">
       <h4>Contact us and request documents</h4>

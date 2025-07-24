@@ -1,78 +1,33 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
+import { Spinner } from '@wtx/shared/ui';
+import { useCMSData } from 'apps/buyer/hooks/useCmsData';
 
-interface Document {
-  id: string;
-  title: string;
-  type: 'pdf' | 'doc';
+// ---------------- Types ----------------
+
+interface CMSFile {
   url?: string;
+  name?: string;
+  type?: string;
+  id?: string;
 }
 
-interface YearData {
-  year: number;
-  documents: Document[];
+interface CMSDocument {
+  file?: CMSFile;
 }
 
-const annualReportsData: YearData[] = [
-  {
-    year: 2025,
-    documents: [
-      { id: '1', title: '2025 Proxy Statement', type: 'pdf' },
-      { id: '2', title: '2024 Annual Report', type: 'pdf' },
-      { id: '3', title: '2024 Letter to Shareholders', type: 'pdf' },
-    ],
-  },
-  {
-    year: 2024,
-    documents: [
-      { id: '4', title: '2024 Proxy Statement', type: 'pdf' },
-      { id: '5', title: '2023 Annual Report', type: 'pdf' },
-      { id: '6', title: '2023 Letter to Shareholders', type: 'pdf' },
-    ],
-  },
-  {
-    year: 2023,
-    documents: [
-      { id: '7', title: '2023 Proxy Statement', type: 'pdf' },
-      { id: '8', title: '2022 Annual Report', type: 'pdf' },
-      { id: '9', title: '2022 Letter to Shareholders', type: 'pdf' },
-    ],
-  },
-  {
-    year: 2022,
-    documents: [
-      { id: '10', title: '2022 Proxy Statement', type: 'pdf' },
-      { id: '11', title: '2021 Annual Report', type: 'pdf' },
-      { id: '12', title: '2021 Letter to Shareholders', type: 'pdf' },
-    ],
-  },
-  {
-    year: 2021,
-    documents: [
-      { id: '13', title: '2021 Proxy Statement', type: 'pdf' },
-      { id: '14', title: '2020 Annual Report', type: 'pdf' },
-      { id: '15', title: '2020 Letter to Shareholders', type: 'pdf' },
-    ],
-  },
-  {
-    year: 2020,
-    documents: [
-      { id: '16', title: '2020 Proxy Statement', type: 'pdf' },
-      { id: '17', title: '2019 Annual Report', type: 'pdf' },
-      { id: '18', title: '2019 Letter to Shareholders', type: 'pdf' },
-    ],
-  },
-  {
-    year: 2019,
-    documents: [
-      { id: '19', title: '2019 Proxy Statement', type: 'pdf' },
-      { id: '20', title: '2018 Annual Report', type: 'pdf' },
-      { id: '21', title: '2018 Letter to Shareholders', type: 'pdf' },
-    ],
-  },
-];
+interface CMSYearlyReport {
+  year?: number;
+  documents?: CMSDocument[];
+}
 
-// PDF Icon SVG matching the original design
-const PdfIcon = () => (
+interface CMSResponse {
+  success?: boolean;
+  items?: CMSYearlyReport[];
+}
+
+// ---------------- Icons ----------------
+
+const PdfIcon: React.FC = () => (
   <svg
     width="16"
     height="16"
@@ -89,7 +44,7 @@ const PdfIcon = () => (
   </svg>
 );
 
-const ChevronRight = () => (
+const ChevronRight: React.FC = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
     <path
       fillRule="evenodd"
@@ -98,7 +53,7 @@ const ChevronRight = () => (
   </svg>
 );
 
-const ChevronDown = () => (
+const ChevronDown: React.FC = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
     <path
       fillRule="evenodd"
@@ -107,100 +62,129 @@ const ChevronDown = () => (
   </svg>
 );
 
-export const AnnualReports: React.FC = () => {
-  const [expandedYear, setExpandedYear] = useState<number | null>(2025); // Only one year can be open
+// ---------------- Component ----------------
 
-  const toggleYear = (year: number) => {
-    // If clicking the currently expanded year, close it. Otherwise, open the clicked year
-    setExpandedYear(expandedYear === year ? null : year);
-  };
+const AnnualReports: React.FC = () => {
+  const [expandedYear, setExpandedYear] = useState<number | null>(2025);
+  const { data, loading } = useCMSData<CMSResponse>('annual-reports');
+  const reports = data?.items ?? [];
 
-  const isExpanded = (year: number) => expandedYear === year;
+  const toggleYear = useCallback((year?: number) => {
+    if (!year) return;
+    setExpandedYear((prev) => (prev === year ? null : year));
+  }, []);
+
+  const isExpanded = useCallback(
+    (year?: number) => expandedYear === year,
+    [expandedYear]
+  );
 
   return (
-    <div className="container-fluid" style={{ maxWidth: '800px' }}>
-      <h3 className="mb-4">Annual reports, proxies and shareholder letters</h3>
+    <Spinner show={loading}>
+      <div className="container-fluid" style={{ maxWidth: '800px' }}>
+        <h3 className="mb-4">
+          Annual reports, proxies and shareholder letters
+        </h3>
 
-      <div className="bg-white border border-light-subtle shadow-sm">
-        {annualReportsData.map((yearData, index) => (
-          <div
-            key={yearData.year}
-            className={`border-bottom mt-1 border-light-subtle ${
-              index === annualReportsData.length - 1 ? 'border-bottom-0' : ''
-            }`}
-          >
-            {/* Year Header */}
-            <button
-              onClick={() => toggleYear(yearData.year)}
-              className={` w-100 d-flex align-items-center justify-content-between px-3 px-md-4 py-3 text-start border-0 rounded-0 ${
-                isExpanded(yearData.year) ? 'text-white' : 'bg-light text-dark'
-              }`}
-              style={{
-                backgroundColor: isExpanded(yearData.year)
-                  ? '#495057'
-                  : '#f8f9fa',
-                transition: 'all 0.2s ease',
-              }}
-              onMouseEnter={(e) => {
-                if (!isExpanded(yearData.year)) {
-                  e.currentTarget.style.backgroundColor = '#e9ecef';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!isExpanded(yearData.year)) {
-                  e.currentTarget.style.backgroundColor = '#f8f9fa';
-                }
-              }}
-            >
-              <span className="fs-5 fw-medium">{yearData.year}</span>
-              <div className="ms-4">
-                {isExpanded(yearData.year) ? <ChevronDown /> : <ChevronRight />}
-              </div>
-            </button>
-
-            {/* Documents Content */}
-            <div
-              className="overflow-hidden"
-              style={{
-                maxHeight: isExpanded(yearData.year) ? '400px' : '0',
-                opacity: isExpanded(yearData.year) ? 1 : 0,
-                transition: 'all 0.3s ease-in-out',
-              }}
-            >
-              <div style={{ backgroundColor: '#f8f9fa' }}>
-                {yearData.documents.map((doc, docIndex) => (
-                  <div
-                    key={doc.id}
-                    className={`border-bottom border-light ${
-                      docIndex === yearData.documents.length - 1
-                        ? 'border-bottom-0'
-                        : ''
-                    }`}
-                  >
-                    <a
-                      href={doc.url || '#'}
-                      className="d-flex align-items-center px-4 px-md-5 py-3 text-decoration-none text-primary"
-                      style={{ transition: 'background-color 0.2s ease' }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.backgroundColor = '#e9ecef';
-                        e.currentTarget.style.textDecoration = 'underline';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.backgroundColor = 'transparent';
-                        e.currentTarget.style.textDecoration = 'none';
-                      }}
-                    >
-                      <PdfIcon />
-                      <span className="fs-6">{doc.title}</span>
-                    </a>
+        {reports?.length === 0 ? (
+          <div className="text-muted">No data available.</div>
+        ) : (
+          <div className="bg-white border border-light-subtle shadow-sm">
+            {reports?.map((yearData, index) => (
+              <div
+                key={yearData?.year ?? index}
+                className={`border-bottom mt-1 border-light-subtle ${
+                  index === (reports?.length ?? 0) - 1 ? 'border-bottom-0' : ''
+                }`}
+              >
+                {/* Year Header */}
+                <button
+                  onClick={() => toggleYear(yearData?.year)}
+                  className={`w-100 d-flex align-items-center justify-content-between px-3 px-md-4 py-3 text-start border-0 rounded-0 ${
+                    isExpanded(yearData?.year) ? 'text-white' : 'text-dark'
+                  }`}
+                  style={{
+                    backgroundColor: isExpanded(yearData?.year)
+                      ? '#495057'
+                      : '#f8f9fa',
+                    transition: 'all 0.2s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isExpanded(yearData?.year))
+                      e.currentTarget.style.backgroundColor = '#e9ecef';
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isExpanded(yearData?.year))
+                      e.currentTarget.style.backgroundColor = '#f8f9fa';
+                  }}
+                >
+                  <span className="fs-5 fw-medium">{yearData?.year}</span>
+                  <div className="ms-4">
+                    {isExpanded(yearData?.year) ? (
+                      <ChevronDown />
+                    ) : (
+                      <ChevronRight />
+                    )}
                   </div>
-                ))}
+                </button>
+
+                {/* Documents */}
+                <div
+                  className="overflow-hidden"
+                  style={{
+                    maxHeight: isExpanded(yearData?.year) ? '400px' : '0',
+                    opacity: isExpanded(yearData?.year) ? 1 : 0,
+                    transition: 'all 0.3s ease-in-out',
+                  }}
+                >
+                  <div style={{ backgroundColor: '#f8f9fa' }}>
+                    {yearData?.documents?.length ? (
+                      yearData?.documents?.map((doc, docIndex) => (
+                        <div
+                          key={doc?.file?.id ?? docIndex}
+                          className={`border-bottom border-light ${
+                            docIndex === (yearData?.documents?.length ?? 0) - 1
+                              ? 'border-bottom-0'
+                              : ''
+                          }`}
+                        >
+                          <a
+                            href={doc?.file?.url ?? '#'}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="d-flex align-items-center px-4 px-md-5 py-3 text-decoration-none text-primary"
+                            style={{ transition: 'background-color 0.2s ease' }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.backgroundColor = '#e9ecef';
+                              e.currentTarget.style.textDecoration =
+                                'underline';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.backgroundColor =
+                                'transparent';
+                              e.currentTarget.style.textDecoration = 'none';
+                            }}
+                          >
+                            <PdfIcon />
+                            <span className="fs-6">
+                              {doc?.file?.name ?? 'Untitled Document'}
+                            </span>
+                          </a>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="px-4 py-3 text-muted">
+                        No documents available.
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
+            ))}
           </div>
-        ))}
+        )}
       </div>
-    </div>
+    </Spinner>
   );
 };
 

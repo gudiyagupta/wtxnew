@@ -1,5 +1,6 @@
 import React from 'react';
 import { FileText, Download, Mic, Presentation } from 'lucide-react';
+import { useCMSData } from 'apps/buyer/hooks/useCmsData';
 
 interface DocumentItem {
   type: 'earnings' | 'earnings-pdf' | 'webcast' | 'presentation' | '10-q';
@@ -94,6 +95,8 @@ const getIcon = (type: DocumentItem['type']) => {
 };
 
 const QuarterlyResults: React.FC = () => {
+   const { data:reports, loading } = useCMSData<any>('quarterly-reports');
+    
   return (
     <div className="container py-5">
       <h3 className="mb-4">Quarterly results</h3>
