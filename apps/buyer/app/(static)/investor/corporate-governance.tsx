@@ -1,103 +1,120 @@
-// components/CorporateGovernance.tsx
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import './investor.css';
 import { useCMSData } from 'apps/buyer/hooks/useCmsData';
+import { Spinner } from '@wtx/shared/ui';
+import { getFileIcon } from './sec-filling';
+
+interface Document {
+  _id: string;
+  file?: {
+    name?: string;
+    url?: string;
+    mimeType?: string;
+  };
+}
+
+interface GovernanceItem {
+  _id: string;
+  title?: string;
+  description?: string;
+  documents?: Document[];
+}
 
 const CorporateGovernance: React.FC = () => {
-  const { data:reports, loading } = useCMSData<any>('governance-documents');
-  
+  const { data, loading } = useCMSData<{ items: GovernanceItem[] }>(
+    'governance-documents'
+  );
+  const CorporateDetail = data?.items ?? [];
+
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+  // Auto-expand first item with more than one document
+  useEffect(() => {
+    const firstWithMultipleDocs = CorporateDetail.findIndex(
+      (item) => (item.documents?.length ?? 0) > 1
+    );
+    if (firstWithMultipleDocs !== -1) {
+      setActiveIndex(firstWithMultipleDocs);
+    }
+  }, [CorporateDetail]);
+
+  const handleClick = (index: number, documents: Document[] = []) => {
+    if (documents.length === 1 && documents[0]?.file?.url) {
+      window.open(documents[0].file.url, '_blank');
+    } else {
+      setActiveIndex((prev) => (prev === index ? null : index));
+    }
+  };
+
   return (
-    <div className="container py-5">
-      <h2 className="mb-3 fw-bold">Corporate governance</h2>
+    <Spinner show={loading}>
+      <div className="container py-5">
+        <h2 className="mb-3 fw-bold">Corporate governance</h2>
+        {CorporateDetail?.length === 0 ? (
+          <tr>
+            <td colSpan={4} className="text-center">
+              No data available
+            </td>
+          </tr>
+        ) : (
+          <>
+            {/* Tab Navigation */}
+            <div className="mb-4 text-uppercase fw-semibold small d-flex flex-wrap gap-3">
+              {CorporateDetail?.map((item, index) => (
+                <a
+                  key={item._id}
+                  href="#"
+                  className={`amazon-link ${
+                    activeIndex === index ? 'active' : ''
+                  }`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleClick(index, item?.documents);
+                  }}
+                >
+                  {item?.title}
+                </a>
+              ))}
+            </div>
 
-      {/* Navigation Links */}
-      <div className="mb-4 text-uppercase fw-semibold small d-flex flex-wrap gap-3">
-        <a href="#" className="amazon-link">
-          Documents and Charters
-        </a>
-        <a href="#" className="amazon-link">
-          Letters to Shareholders
-        </a>
-        <a href="#" className="amazon-link">
-          Most Recent Proxy
-        </a>
-        <a href="#" className="amazon-link">
-          Conflict Minerals Report
-        </a>
-        <a href="#" className="amazon-link">
-          1997 Stock Incentive Plan
-        </a>
-        <a href="#" className="amazon-link">
-          Political Engagement
-        </a>
-        <a href="#" className="amazon-link">
-          Sustainable Bond Framework
-        </a>
-        <a href="#" className="amazon-link">
-          Sustainability Bond Allocation Report
-        </a>
-        <a href="#" className="amazon-link">
-          Tax
-        </a>
+            {/* Content Area */}
+            {CorporateDetail?.map((item, index) => {
+              const isActive = index === activeIndex;
+              const hasMultipleDocs = (item?.documents?.length ?? 0) > 1;
+
+              if (!isActive || !hasMultipleDocs) return null;
+
+              return (
+                <div key={item._id} className="p-3 mb-3 rounded shadow-sm">
+                  <h5 className="text-dark">{item?.title}</h5>
+                  <ul className="list-unstyled">
+                    {item.documents?.map((doc) => (
+                      <li
+                        key={doc._id}
+                        className="mb-2 d-flex align-items-center"
+                      >
+                        {getFileIcon(doc?.file)}
+                        <a
+                          href={doc?.file?.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ms-2 d-flex align-items-center text-decoration-none text-dark"
+                        >
+                          {doc?.file?.name ?? 'Untitled Document'}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  {item?.description && (
+                    <p className="mb-2">{item?.description}</p>
+                  )}
+                </div>
+              );
+            })}
+          </>
+        )}
       </div>
-
-      {/* Message Section */}
-      <h5 className="mb-3 text-muted fw-semibold">
-        A Message to Our Shareowners
-      </h5>
-      <p>
-        As we stated in our{' '}
-        <a href="#" className="text-decoration-none text-primary">
-          1997 Letter to Shareholders
-        </a>
-        , “A fundamental measure of our success will be the shareholder value we
-        create over the long term.” From the very beginning, our emphasis has
-        been on the long term and as a result, we may make decisions and weigh
-        tradeoffs differently than some other companies.
-      </p>
-      <p>
-        Accordingly, it is important for you, our shareholders, to understand
-        our fundamental management and decision-making approach so that you may
-        ensure that it is consistent with your own investment philosophy. We
-        will continue to:
-      </p>
-
-      <ul>
-        <li>Focus relentlessly on our customers.</li>
-        <li>
-          Make bold investment decisions in light of long-term leadership
-          considerations rather than short-term profitability considerations.
-        </li>
-        <li>
-          Focus on cash. When forced to choose between optimizing the appearance
-          of our GAAP accounting and maximizing the present value of future cash
-          flows, we’ll take the cash flows.
-        </li>
-        <li>
-          Work hard to spend wisely and maintain our lean culture. We understand
-          the importance of continually reinforcing a cost-conscious culture.
-        </li>
-        <li>
-          Focus on hiring and retaining versatile and talented employees, and
-          weight their compensation to significant stock ownership rather than
-          cash.
-        </li>
-      </ul>
-
-      <p>
-        We are firm believers that the long-term interests of shareholders are
-        tightly linked to the interests of our customers. If we do our jobs
-        right, today’s customers will buy more tomorrow, we’ll add more
-        customers in the process, and it will all add up to more cash flow and
-        more long-term value for our shareholders.
-      </p>
-
-      <p className="fw-medium">
-        As Amazonians, we thank you, our owners, for your support, your
-        encouragement, and for joining us on this adventure. If you’re a
-        customer, we thank you again!
-      </p>
-    </div>
+    </Spinner>
   );
 };
 

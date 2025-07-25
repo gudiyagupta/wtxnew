@@ -11,9 +11,9 @@ const axiosClient = axios.create({
   },
 });
 
-export const fetchCMSData = async <T>(endpoint: string): Promise<T> => {
+export const fetchCMSData = async <T>(endpoint: string, params?: Record<string, any>): Promise<T> => {
   try {
-    const response = await axiosClient.get<T>(endpoint);
+    const response = await axiosClient.get<T>(endpoint, { params });
     return response.data;
   } catch (error: any) {
     console.error('Axios Fetch Error:', error);
