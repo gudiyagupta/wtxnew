@@ -37,3 +37,5 @@ export const ELASTIC_USER_PASSWORD = process.env.NEXT_PUBLIC_USER_PASSWORD;
 export const APPLE_STORE_URL = process.env.NEXT_PUBLIC_APPLE_STORE_URL;
 export const GOOGLE_PLAY_STORE_URL =
   process.env.NEXT_PUBLIC_GOOGLE_PLAY_STORE_URL;
+// Investor CMS URL
+export const PUBLIC_INVESTOR_CMS_URL=`${process.env.NEXT_PUBLIC_SOCKET_URL}/api/cms/`;
