@@ -4,6 +4,9 @@ import * as Yup from 'yup';
 import { useCMSData } from 'apps/buyer/hooks/useCmsData';
 import { Spinner } from '@wtx/shared/ui';
 import parse from 'html-react-parser';
+import axios from 'axios';
+import { PUBLIC_INVESTOR_CMS_URL } from 'apps/buyer/constants/env';
+import toast from 'react-hot-toast';
 
 interface ContactFormValues {
   Name: string;
@@ -38,7 +41,33 @@ const ContactForm: React.FC = () => {
     address: '',
     description: '',
   };
+  const handleSubmit = async (
+    values: ContactFormValues,
+    { resetForm }: any
+  ) => {
+    try {
+      const payload = {
+        email: values.email,
+        fullName: values.Name,
+        title: values.title,
+        address: values.address,
+        description: values.description || '',
+      };
 
+      const response = await axios.post(
+        `${PUBLIC_INVESTOR_CMS_URL}document-request`,
+        payload
+      );
+      if (response?.status === 200 || response?.status === 201) {
+        toast.success(response?.data?.message);
+        resetForm();
+      } else {
+        toast.error(response?.data?.message);
+      }
+    } catch (error: any) {
+      console.error('Submission error:', error);
+    }
+  };
   return (
     <Spinner show={loading}>
       <div className="container my-4">
@@ -52,10 +81,7 @@ const ContactForm: React.FC = () => {
         <Formik
           initialValues={initialValues}
           validationSchema={validationSchema}
-          onSubmit={(values, { resetForm }) => {
-            alert(JSON.stringify(values, null, 2));
-            resetForm();
-          }}
+          onSubmit={handleSubmit}
         >
           <Form className="mt-4">
             <div className="row">
