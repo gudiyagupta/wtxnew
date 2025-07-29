@@ -740,7 +740,7 @@ const BuyerProfile = () => {
         {manageAccount && (
           <ManageAccountModal
             successHandler={() => setdeleteAccount(true)}
-            requestHandler={() => setManageAccount(false)}
+            requestHandler={() => (window.location.href = '/app/request-data')}
             handleClose={() => setManageAccount(false)}
           />
         )}
