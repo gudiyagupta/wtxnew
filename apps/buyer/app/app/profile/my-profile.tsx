@@ -38,6 +38,8 @@ import {
 import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
 // css
 import 'react-toastify/dist/ReactToastify.css';
+import ManageAccountModal from 'apps/buyer/components/modal/gdpr/ManageAccountModal';
+import DeleteAccountModal from 'apps/buyer/components/modal/gdpr/DeleteAccountModal';
 
 const BuyerProfile = () => {
   const [updateBuyer] = useMutation(UPDATE_BUYER);
@@ -51,6 +53,8 @@ const BuyerProfile = () => {
   const [bankList, setBankList] = useState([]);
   const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
   const [payxloading, setpayxLoading] = useState(false);
+  const [manageAccount, setManageAccount] = useState(false);
+  const [deleteAccount, setdeleteAccount] = useState(false);
 
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
@@ -334,6 +338,15 @@ const BuyerProfile = () => {
               {/* <h2>Buyer Profile</h2> */}
               <div className="mb-4 d-flex position-relative profile-card card pb-5">
                 <div className="d-flex justify-content-end gap-2 position-absolute m-0 me-4 end-0">
+                  <button
+                    type="submit"
+                    onClick={() => {
+                      setManageAccount(true);
+                    }}
+                    className="btn-filled"
+                  >
+                    Manage Profile
+                  </button>
                   {getKycStatus(buyerData?.kyc) === false && (
                     <button
                       type="submit"
@@ -724,6 +737,24 @@ const BuyerProfile = () => {
             refetchUserDetails={getprofile}
           />
         )}
+        {manageAccount && (
+          <ManageAccountModal
+            successHandler={() => setdeleteAccount(true)}
+            requestHandler={() => setManageAccount(false)}
+            handleClose={() => setManageAccount(false)}
+          />
+        )}
+        <DeleteAccountModal
+          show={deleteAccount}
+          onClose={() => {
+            setdeleteAccount(false);
+            setManageAccount(false);
+          }}
+          onConfirmDelete={() => {
+            setdeleteAccount(false);
+            setManageAccount(false);
+          }}
+        />
       </div>
     </Spinner>
   );
