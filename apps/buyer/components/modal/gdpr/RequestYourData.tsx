@@ -35,10 +35,6 @@ const RequestData: React.FC = () => {
   const handleSubmit = () => {
     setShowModal(true);
   };
-
-  const handleClose = () => {
-    setShowModal(false);
-  };
   return (
     <Container className="my-5">
       <h3 className="fw-bold mb-2">Request your Data</h3>
