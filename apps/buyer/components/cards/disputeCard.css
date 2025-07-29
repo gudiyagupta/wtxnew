@@ -1,6 +1,6 @@
 
 .message-block {
-  max-width: 70%;
+  min-width: 50%;
   margin-bottom: 20px;
   padding: 12px;
   border-radius: 8px;
@@ -11,7 +11,7 @@
   background-color: #daf0ff;
   align-self: flex-end;
   margin-left: auto;
-  text-align: right;
+  text-align: left;
 }
 
 .message-block.admin {

@@ -93,8 +93,8 @@ const DetailPage = () => {
   return (
     <>
       <Spinner show={getTicketLoading}>
-        <div className="dispute-back-content p-3 mt-5">
-          <div className="mb-2 d-flex justify-content-end">
+        <div className="mt-2">
+          <div className="d-flex justify-content-start">
             <button
               className="btn btn-dark"
               onClick={() => {
@@ -104,15 +104,15 @@ const DetailPage = () => {
               Back
             </button>
           </div>
-          <div className="col-xl-12 col-12 mb-5">
-            {/* ticket details */}
-            <div className="d-flex justify-content-between py-3">
+            <div className="d-flex justify-content-between py-2">
               <h5>Ticket ID : {ticketDetails?.id}</h5>
-              <h5 className="text-truncate-container">
+              <h5 className="">
                 Subject : {ticketDetails?.subject}
               </h5>
               <h5>Status : {capitalizeString(ticketDetails?.status)}</h5>
             </div>
+          <div className="col-xl-12 col-12 max-h-60vh dispute-back-content p-4 rounded">
+            {/* ticket details */}
             {/* comments */}
             {ticketDetails?.comments?.length &&
               ticketDetails?.comments?.map((item: any, index: number) => (
@@ -125,6 +125,7 @@ const DetailPage = () => {
                 />
               ))}
             {/* reply on ticket if not solved yet */}
+          </div>
             {ticketDetails?.status !== 'solved' && (
               <div className="d-flex justify-content-center mt-2">
                 <button className="btn btn-dark" onClick={openReplyModal}>
@@ -132,7 +133,6 @@ const DetailPage = () => {
                 </button>
               </div>
             )}
-          </div>
           {/* reply modal */}
           {showReplyModal && (
             <ReplyModal

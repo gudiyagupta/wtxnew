@@ -1975,3 +1975,17 @@ body {
   position: absolute;
   right: 20px;
 }
+
+
+.max-h-60vh {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.max-h-60vh::-webkit-scrollbar {
+  width: 6px;
+}
+.max-h-60vh::-webkit-scrollbar-thumb {
+  background: lightgray;
+  border-radius: 5px;
+}
