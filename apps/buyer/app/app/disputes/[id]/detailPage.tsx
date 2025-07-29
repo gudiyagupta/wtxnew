@@ -96,7 +96,7 @@ const DetailPage = () => {
         <div className="mt-2">
           <div className="d-flex justify-content-start">
             <button
-              className="btn btn-dark"
+              className="btn btn-dark btn-sm"
               onClick={() => {
                 window.location.href = '/app/disputes';
               }}
@@ -104,12 +104,12 @@ const DetailPage = () => {
               Back
             </button>
           </div>
-            <div className="d-flex justify-content-between py-2">
-              <h5>Ticket ID : {ticketDetails?.id}</h5>
-              <h5 className="">
+            <div className="d-flex flex-column justify-content-between pt-2">
+              <h6>Ticket ID : {ticketDetails?.id}</h6>
+              <h6>
                 Subject : {ticketDetails?.subject}
-              </h5>
-              <h5>Status : {capitalizeString(ticketDetails?.status)}</h5>
+              </h6>
+              <h6>Status : {capitalizeString(ticketDetails?.status)}</h6>
             </div>
           <div className="col-xl-12 col-12 max-h-60vh dispute-back-content p-4 rounded">
             {/* ticket details */}

@@ -1,6 +1,6 @@
 
 .message-block {
-  min-width: 50%;
+  max-width: 60%;
   margin-bottom: 20px;
   padding: 12px;
   border-radius: 8px;
