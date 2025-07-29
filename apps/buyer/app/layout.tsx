@@ -56,16 +56,16 @@ const httpLink = new HttpLink({
       : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
 });
 
-  // Upload Link for file uploads
-  const uploadLink = createUploadLink({
-    uri:
-      process.env.NODE_ENV === 'development'
-        ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
-        : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
-    headers: {
-      'keep-alive': 'true',
-    },
-  });
+// Upload Link for file uploads
+const uploadLink = createUploadLink({
+  uri:
+    process.env.NODE_ENV === 'development'
+      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
+  headers: {
+    'keep-alive': 'true',
+  },
+});
 
 
 const plaidLink = new HttpLink({
@@ -304,9 +304,7 @@ export default function RootLayout({
               <>
                 {!hide && <Header />}
                 {width < 800 &&
-                  pathname !== '/' &&
-                  pathname !== '/register' &&
-                  pathname !== '/onboarding' && (
+                  !['/', '/register', '/onboarding', '/terms', '/privacy-policy', '/why-us', '/safe-and-easy-payments'].includes(pathname) && (
                     <div className="mobile-warning">
                       For the best experience with [World Trade X], download our
                       mobile app and enjoy seamless browsing and enhanced

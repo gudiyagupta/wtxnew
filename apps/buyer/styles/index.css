@@ -1988,3 +1988,9 @@ body {
   background: lightgray;
   border-radius: 5px;
 }
+@media (max-width: 600px) {
+  .banner-height {
+    height: 260px !important;
+    object-fit: cover;
+  }
+}
