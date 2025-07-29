@@ -1975,3 +1975,10 @@ body {
   position: absolute;
   right: 20px;
 }
+
+@media (max-width: 600px) {
+  .banner-height {
+    height: 260px !important;
+    object-fit: cover;
+  }
+}
