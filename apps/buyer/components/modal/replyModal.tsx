@@ -143,6 +143,7 @@ const ReplyModal: React.FC<ReplyModalProps> = ({ isLoading = false, onClose, onS
                     
                     <label className="form-label-custom">
                         Attach Supporting File (Optional)
+                        <p className="text-danger p-0 m-0">(Allowed formats: .jpg, .png, .pdf, .doc, .docx).Max size: 10 MB per file, maximum 5 files.</p>
                     </label>
                     <input
                       type="file"

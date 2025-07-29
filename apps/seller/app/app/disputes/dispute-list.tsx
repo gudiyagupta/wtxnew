@@ -158,7 +158,7 @@ const DisputeList = () => {
             <h2>Disputes</h2>
           </div>
           <div className='d-flex align-items-center'>
-            <button className="btn btn-dark" onClick={handleOpenRequestModal}>
+            <button className="btn btn-dark text-nowrap" onClick={handleOpenRequestModal}>
               Create New Support Ticket
             </button>
             <TableHeader
