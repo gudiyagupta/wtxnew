@@ -226,7 +226,7 @@ const DisputeMessageCard: React.FC<MessageCardProps> = ({
         </div>
 
         {/* Content */}
-        <div>{parseHtmlString(content)}</div>
+        <div className='text-overflow-wrapper'>{parseHtmlString(content)}</div>
 
         {/* Attachments */}
         {attachments.length > 0 && (

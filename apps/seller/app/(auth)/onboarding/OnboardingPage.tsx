@@ -86,9 +86,14 @@ const OnboardingPage = () => {
         return null;
     }
   };
+  const completedCount = [
+    userDetails?.step1Completed,
+    userDetails?.step2Completed,
+    userDetails?.step3Completed,
+  ].filter(Boolean).length;
   return (
     <>
-      <PageStepWrapper currentStep={step} totalSteps={totalSteps}>
+      <PageStepWrapper currentStep={step} totalSteps={totalSteps} completedCount={completedCount}>
         {renderStep()}
       </PageStepWrapper>
     </>

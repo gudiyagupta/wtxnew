@@ -221,23 +221,23 @@ const TrackOrder = () => {
   const LastBatteryData =
     TrackOrderDetail?.battery?.length > 0
       ? TrackOrderDetail?.battery?.sort(
-          (a: any, b: any) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        )[0]
+        (a: any, b: any) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      )[0]
       : null;
   const data = {
     labels:
       TrackOrderDetail?.liveTemperature?.length > 0
         ? TrackOrderDetail?.liveTemperature
-            ?.sort((a: any, b: any) => {
-              return (
-                new Date(b.timeStamp).getTime() -
-                new Date(a.timeStamp).getTime()
-              );
-            })
-            ?.map((item: any) => {
-              return moment(item?.timeStamp)?.format('MM/DD/YY HH mm');
-            })
+          ?.sort((a: any, b: any) => {
+            return (
+              new Date(b.timeStamp).getTime() -
+              new Date(a.timeStamp).getTime()
+            );
+          })
+          ?.map((item: any) => {
+            return moment(item?.timeStamp)?.format('MM/DD/YY HH mm');
+          })
         : [],
     datasets: [
       {
@@ -248,15 +248,15 @@ const TrackOrder = () => {
         data:
           TrackOrderDetail?.liveTemperature?.length > 0
             ? TrackOrderDetail?.liveTemperature
-                ?.sort((a: any, b: any) => {
-                  return (
-                    new Date(b.timeStamp).getTime() -
-                    new Date(a.timeStamp).getTime()
-                  );
-                })
-                ?.map((item: any) => {
-                  return +item?.temp?.split(' ')[0];
-                })
+              ?.sort((a: any, b: any) => {
+                return (
+                  new Date(b.timeStamp).getTime() -
+                  new Date(a.timeStamp).getTime()
+                );
+              })
+              ?.map((item: any) => {
+                return +item?.temp?.split(' ')[0];
+              })
             : [],
       },
     ],
@@ -381,18 +381,18 @@ const TrackOrder = () => {
   // Filter out records with duplicate timestamps based on minute precision
   const uniqueRecords: TemperatureRecord[] = TrackOrderDetail?.liveTemperature
     ? TrackOrderDetail?.liveTemperature?.reduce(
-        (acc: TemperatureRecord[], current: TemperatureRecord) => {
-          const truncatedCurrent = truncateToMinute(current?.timeStamp);
-          const exists = acc?.some(
-            (item) => truncateToMinute(item?.timeStamp) === truncatedCurrent
-          );
-          if (!exists) {
-            return [...acc, current];
-          }
-          return acc;
-        },
-        []
-      )
+      (acc: TemperatureRecord[], current: TemperatureRecord) => {
+        const truncatedCurrent = truncateToMinute(current?.timeStamp);
+        const exists = acc?.some(
+          (item) => truncateToMinute(item?.timeStamp) === truncatedCurrent
+        );
+        if (!exists) {
+          return [...acc, current];
+        }
+        return acc;
+      },
+      []
+    )
     : [];
   const humidityRecords: HumidityRecord[] = TrackOrderDetail?.humidity || [];
   const BatteryRecords: BatteryRecord[] = TrackOrderDetail?.battery || [];
@@ -425,6 +425,18 @@ const TrackOrder = () => {
     setTackerId(selectedOption);
     setTrackDataId(selectedOption?.value);
   };
+
+  const live = TrackOrderDetail?.liveLocation;
+  const hasLive = Array.isArray(live) && live.length > 0;
+  const lastLive = hasLive ? live[live.length - 1] : null;
+
+  const centerLat = lastLive
+    ? Number(lastLive.lat)
+    : Number(TrackOrderDetail?.farmLocation?.lat);
+  const centerLng = lastLive
+    ? Number(lastLive.lan)
+    : Number(TrackOrderDetail?.farmLocation?.lan);
+ 
   return (
     <Spinner show={loading || !isLoaded}>
       <div className="container mt-4 mb-4 track-order-detail bg-white">
@@ -450,8 +462,8 @@ const TrackOrder = () => {
                 Estimated Delivery:{' '}
                 {TrackOrderDetail?.estimatedDeliveryDate
                   ? moment(TrackOrderDetail?.estimatedDeliveryDate).format(
-                      'DD/MM/YYYY'
-                    )
+                    'DD/MM/YYYY'
+                  )
                   : 'N/A'}
               </p>
             </div>
@@ -487,16 +499,16 @@ const TrackOrder = () => {
 
                             ...(trackerList?.length > 0
                               ? trackerList.map((item: any) => ({
-                                  label: (
-                                    <div className="d-flex gap-3">
-                                      <div>{item.name}</div>{' '}
-                                      <div
-                                        className={item?.name && className}
-                                      ></div>{' '}
-                                    </div>
-                                  ),
-                                  value: item.trackerId,
-                                }))
+                                label: (
+                                  <div className="d-flex gap-3">
+                                    <div>{item.name}</div>{' '}
+                                    <div
+                                      className={item?.name && className}
+                                    ></div>{' '}
+                                  </div>
+                                ),
+                                value: item.trackerId,
+                              }))
                               : []),
                           ]}
                         />
@@ -521,16 +533,17 @@ const TrackOrder = () => {
                   <GoogleMap
                     mapContainerStyle={mapContainerStyle}
                     zoom={10}
-                    center={{
-                      lat:
-                        +TrackOrderDetail?.liveLocation?.[
-                          TrackOrderDetail?.liveLocation?.length - 1
-                        ]?.lat || TrackOrderDetail?.farmLocation?.lat, // default latitude
-                      lng:
-                        +TrackOrderDetail?.liveLocation?.[
-                          TrackOrderDetail?.liveLocation?.length - 1
-                        ]?.lan || TrackOrderDetail?.farmLocation?.lan, // default longitude
-                    }}
+                    // center={{
+                    //   lat:
+                    //     +TrackOrderDetail?.liveLocation?.[
+                    //       TrackOrderDetail?.liveLocation?.length - 1
+                    //     ]?.lat || TrackOrderDetail?.farmLocation?.lat, // default latitude
+                    //   lng:
+                    //     +TrackOrderDetail?.liveLocation?.[
+                    //       TrackOrderDetail?.liveLocation?.length - 1
+                    //     ]?.lan || TrackOrderDetail?.farmLocation?.lan, // default longitude
+                    // }}
+                    center={{ lat: centerLat, lng: centerLng }}
                   >
                     {TrackOrderDetail?.liveLocation?.length &&
                       TrackOrderDetail?.liveLocation

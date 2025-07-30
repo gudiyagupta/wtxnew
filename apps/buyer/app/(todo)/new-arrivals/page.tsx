@@ -39,6 +39,7 @@ export default function TopRanking(props: any) {
   const [page, setPage] = useState<number>(0);
   const [hasMore, setHasMore] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(false);
+  const [activeTabIndex, setActiveTabIndex] = useState(0);
   const observer = useRef<IntersectionObserver>();
 
   const { data: productCategories } = useQuery<CategoryData>(
@@ -133,6 +134,7 @@ export default function TopRanking(props: any) {
   }, [productCategories]);
 
   const updateOptions = (index: number) => {
+    setActiveTabIndex(index);
     const updatedStatus = options.map((opt: Category, index1: number) => {
       if (index === index1) {
         setSelectedCategory(opt.id || '');
@@ -191,12 +193,12 @@ export default function TopRanking(props: any) {
           </div>
         </div>
         <div className="overflow-hidden t-scroll">
-          <Tabs options={options} updateState={updateOptions} />
+          <Tabs options={options} updateState={updateOptions} activeIndex={activeTabIndex}/>
         </div>
         <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
           <div className="row p-0">
             {listData?.map((item: Product, index: number) => {
-              if (listData?.length === index + 1) {
+              if (listData?.length === index + 1 && hasMore) {
                 return (
                   <div ref={lastElementRef} key={item.key}>
                     <ProductCard1
