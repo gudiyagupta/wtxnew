@@ -573,7 +573,7 @@ export default function ProductDetailsPage() {
                 Buyer Info
               </button>
             </li>
-            <li className="nav-item">
+            {/* <li className="nav-item">
               <button
                 className={`nav-link ${
                   activeTab === 'reviews' ? 'active' : ''
@@ -582,7 +582,7 @@ export default function ProductDetailsPage() {
               >
                 Reviews
               </button>
-            </li>
+            </li> */}
           </ul>
 
           <div className="tab-content mt-3">
@@ -689,11 +689,11 @@ export default function ProductDetailsPage() {
             )}
 
             {/* Reviews Tab */}
-            {activeTab === 'reviews' && (
+            {/* {activeTab === 'reviews' && (
               <div className="tab-pane fade show active">
                 <p>No reviews yet.</p>
               </div>
-            )}
+            )} */}
           </div>
           {isModalOpen && (
             <PlaceBidModal

@@ -8,7 +8,7 @@ export const PaymentOption: React.FC = () => {
       <div className="container">
         <div className="row text-center">
           <div className="col-12">
-            <h2>Multiple Payment Options</h2>
+            <h2 className='display-6'>Multiple Payment Options</h2>
             <p>Pay the way that suits you best! Choose from:</p>
           </div>
         </div>

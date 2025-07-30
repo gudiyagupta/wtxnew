@@ -153,23 +153,24 @@ const DisputeList = () => {
     <>
       <div>
         {/* page title */}
-        <div className="d-flex justify-content-between mb-5">
+       <div className="d-flex justify-content-between align-items-center mt-5">
           <div>
             <h2>Disputes</h2>
           </div>
-          <button className="btn btn-dark" onClick={handleOpenRequestModal}>
-            Create New Support Ticket
-          </button>
+          <div className='d-flex align-items-center'>
+            <button className="btn btn-dark text-nowrap" onClick={handleOpenRequestModal}>
+              Create New Support Ticket
+            </button>
+            <TableHeader
+              isCalendar={false}
+              customFilter
+              onFilter={() => {
+                setOpen(!open);
+              }}
+            />
+          </div>
         </div>
-        {/* request list */}
-      </div>
-      <TableHeader
-        isCalendar={false}
-        customFilter
-        onFilter={() => {
-          setOpen(!open);
-        }}
-      />
+       </div> 
       <div className="row mt-2">
         <div className="col-xl-12 col-12 mb-5">
           <div className="card h-100 card-lg py-3">

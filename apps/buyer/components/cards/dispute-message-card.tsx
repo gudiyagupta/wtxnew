@@ -3,6 +3,7 @@
 import { formatDate, parseHtmlString } from 'apps/buyer/utils/functions';
 // css
 import './disputeCard.css';
+import { DOC_ICON, EXCEL_ICON, PDF_ICON } from 'apps/buyer/assets';
 
 interface Attachment {
   content_url: string;
@@ -32,38 +33,40 @@ const RenderMedia = (item: Attachment) => {
           />
         </a>
       ) : item?.content_type?.startsWith('video') ? (
-        <video height={100} controls className="training-attachment-2">
-          <source src={item.content_url} />
-        </video>
+        <a href={item.content_url} target="_blank" rel="noopener noreferrer">
+          <video height={100} controls className="training-attachment-2">
+            <source src={item.content_url} />
+          </video>
+        </a>
       ) : item?.content_type?.startsWith('audio') ? (
-        <audio controls className="training-attachment-2">
-          <source src={item.content_url} />
-        </audio>
+        <a href={item.content_url} target="_blank" rel="noopener noreferrer">
+          <audio controls className="training-attachment-2">
+            <source src={item.content_url} />
+          </audio>
+        </a>
       ) : item.file_name.endsWith('.doc') ||
         item.file_name.endsWith('.docx') ? (
         <a href={item.content_url} target="_blank" rel="noopener noreferrer">
           <img
             alt="Document"
-            src="https://cdn-icons-png.flaticon.com/512/3997/3997559.png"
+            src={DOC_ICON}
             className="training-attachment-2"
           />
-          {/* <p>{item.file_name}</p> */}
         </a>
       ) : item.file_name.endsWith('.pdf') ? (
         <a href={item.content_url} target="_blank" rel="noopener noreferrer">
           <img
             alt="PDF Document"
-            src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
+            src={PDF_ICON}
             className="training-attachment-2"
           />
-          {/* <p>{item.file_name}</p> */}
         </a>
       ) : (
         <a href={item.content_url} target="_blank" rel="noopener noreferrer">
           <img
             alt="Excel Document"
-            src="https://www.tenforums.com/geek/gars/images/2/types/thumb__xcel.png"
-            className="training-attachment"
+            src={EXCEL_ICON.src}
+            className="training-attachment-2"
           />
         </a>
       )}
@@ -91,16 +94,16 @@ const DisputeMessageCard: React.FC<MessageCardProps> = ({
       <div className={`message-block ${from === 'api' ? 'user' : 'admin'}`}>
         {/* Header */}
         <div className="message-header">
-          <div className="d-flex gap-2">
+          {/* <div className="d-flex gap-2">
             <strong>{from === 'api' ? 'To:' : 'From:'}</strong>
             <p>Support Team</p>
-          </div>
-          {from === 'api' && (
+          </div> */}
+          {/* {from === 'api' && (
             <div className="d-flex gap-2">
               <strong>From: </strong>
               <p>{userEmail}</p>
             </div>
-          )}
+          )} */}
           <div className="d-flex gap-2">
             <p>{formatDate(creationTime)}</p>
           </div>
