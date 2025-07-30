@@ -13,3 +13,4 @@ export const FALLBACK_PROFILE_ICON =
   'https://wtx-cdn.s3.amazonaws.com/img/profile.png';
 
 export { default as BACK_ARROW_ICON } from './back_arrow_icon.png';
+export { default as EXCEL_ICON } from './xls.png';
