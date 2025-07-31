@@ -183,7 +183,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
           handleSubmitStepOne(values);
         }}
       >
-        {({ values, setFieldValue, handleChange, handleSubmit }) => (
+        {({ values, setFieldValue, handleChange, handleSubmit, errors, touched }) => (
           <>
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
@@ -238,7 +238,18 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                       className="basic-multi-select"
                       classNamePrefix="select"
                       placeholder="Select countries"
+                      onBlur={() => setFieldValue('serviceProvidedIn', values.serviceProvidedIn)}
                     />
+                    {/* Show validation error */}
+                    {touched.serviceProvidedIn && errors.serviceProvidedIn && (
+                      <div className="text-danger mt-1">
+                        {typeof errors.serviceProvidedIn === 'string'
+                          ? errors.serviceProvidedIn
+                          : Array.isArray(errors.serviceProvidedIn)
+                          ? errors.serviceProvidedIn.join(', ')
+                          : null}
+                      </div>
+                    )}
                   </div>
                 </div>
 
