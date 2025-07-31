@@ -37,6 +37,7 @@ import {
   TRACK_PRODUCT_REQUEST_CUSTOM_PRODUCT,
   TRACK_PRODUCT_UPDATED,
 } from 'apps/seller/constants';
+import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 
 const components = {
   DropdownIndicator: null,
@@ -88,6 +89,8 @@ const CreateProductLayout = () => {
   const [selectedUnitType, setSelectedUnitType] = useState('');
   const [selectedStorageType, setSelectedStorageType] = useState('');
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
+  const [showOnboardingAlert, SetShowOnboardingAlert] =
+    useState<boolean>(false);
   const [cities, setCities] = useState<any>([]);
   const [error, setError] = useState({
     manufacturerDate: '',
@@ -316,8 +319,7 @@ const CreateProductLayout = () => {
         toastId = toast.loading('Uploading...');
         const file = e.target.files[0];
         const stored = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
           }`,
           file,
           { contentType: file.type }
@@ -808,9 +810,9 @@ const CreateProductLayout = () => {
         setRequestApproval(true);
         const temp = adminProductNamesList?.length
           ? adminProductNamesList?.filter(
-              (item: any) =>
-                item?.productName === productDetails?.productDetails
-            )
+            (item: any) =>
+              item?.productName === productDetails?.productDetails
+          )
           : [];
         setSelectedAdminProduct(temp);
       }
@@ -818,10 +820,19 @@ const CreateProductLayout = () => {
   }, [getProductDetails]);
   // Showing the status of kyc/kyb to user
   useEffect(() => {
-    if (sellerData && getKycStatus(sellerData?.kyc)) {
+    if (!sellerData) return;
+
+    if (!sellerData.onboardedStatus) {
+      SetShowOnboardingAlert(true);
+      setShowKybPopup(false);
+      return;
+    }
+    if (sellerData && getKycStatus(sellerData?.kyc) && sellerData?.onboardedStatus) {
+      SetShowOnboardingAlert(false);
       setShowKybPopup(true);
     }
   }, [sellerData]);
+  
   const getProductData = () => {
     showSpinner(true);
     try {
@@ -1003,9 +1014,8 @@ const CreateProductLayout = () => {
                               {/* productStatus !== 'accepted' && */}
                               {productStatus !== 'pending' && (
                                 <div
-                                  className={`${
-                                    requestApproval ? 'col-lg-6' : 'col-lg-12'
-                                  } form-group pb-3`}
+                                  className={`${requestApproval ? 'col-lg-6' : 'col-lg-12'
+                                    } form-group pb-3`}
                                 >
                                   <label className="form-label">
                                     Product Name{' '}
@@ -1031,36 +1041,36 @@ const CreateProductLayout = () => {
                               {/* enter product name */}
                               {(requestApproval ||
                                 productStatus === 'pending') && (
-                                <div className="col-lg-6 form-group pb-3">
-                                  <label className="form-label">
-                                    Enter Product Name{' '}
-                                    <span className="text-danger">*</span>
-                                  </label>
-                                  <input
-                                    className="form-control "
-                                    type="text"
-                                    name="productName"
-                                    value={formData?.productName}
-                                    disabled={disableForm}
-                                    onChange={(e) => {
-                                      const inputValue = e.target.value;
-                                      // prevent to enter char > 50
-                                      if (inputValue.length <= 50) {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          productName: inputValue,
-                                        }));
-                                      }
-                                    }}
-                                  />
-                                  {errors.productName &&
-                                    touched.productName && (
-                                      <p className="text-danger">
-                                        {errors.productName}
-                                      </p>
-                                    )}
-                                </div>
-                              )}
+                                  <div className="col-lg-6 form-group pb-3">
+                                    <label className="form-label">
+                                      Enter Product Name{' '}
+                                      <span className="text-danger">*</span>
+                                    </label>
+                                    <input
+                                      className="form-control "
+                                      type="text"
+                                      name="productName"
+                                      value={formData?.productName}
+                                      disabled={disableForm}
+                                      onChange={(e) => {
+                                        const inputValue = e.target.value;
+                                        // prevent to enter char > 50
+                                        if (inputValue.length <= 50) {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            productName: inputValue,
+                                          }));
+                                        }
+                                      }}
+                                    />
+                                    {errors.productName &&
+                                      touched.productName && (
+                                        <p className="text-danger">
+                                          {errors.productName}
+                                        </p>
+                                      )}
+                                  </div>
+                                )}
                             </div>
 
                             {/* category */}
@@ -1771,8 +1781,8 @@ const CreateProductLayout = () => {
                                   </div>
                                   {(errors.minDuration &&
                                     touched.minDuration) ||
-                                  (errors.maxDuration &&
-                                    touched.maxDuration) ? (
+                                    (errors.maxDuration &&
+                                      touched.maxDuration) ? (
                                     <p className="text-danger">
                                       {errors.minDuration || errors.maxDuration}
                                     </p>
@@ -1804,13 +1814,13 @@ const CreateProductLayout = () => {
                                           item?.name === 'Storage Type' ||
                                           item?.name === 'Manufacture Date' ||
                                           item?.name === 'Expiry Date') && (
-                                          <span className="text-danger">*</span>
-                                        )}
+                                            <span className="text-danger">*</span>
+                                          )}
                                       </label>
                                       {item?.type === 'date' ? (
                                         <>
                                           {item?.name ===
-                                          'Manufactured Date' ? (
+                                            'Manufactured Date' ? (
                                             <>
                                               <input
                                                 className="form-control cursor-pointer"
@@ -1917,19 +1927,19 @@ const CreateProductLayout = () => {
                                             }
                                           }}
 
-                                          // onChange={(e) => {
-                                          //   const inputValue = e.target.value;
-                                          //   // Check if the input is not negative
-                                          //   if (
-                                          //     parseFloat(inputValue) >= 0 ||
-                                          //     inputValue === '' ||
-                                          //     inputValue === '-'
-                                          //   ) {
-                                          //     let temp = [...attributes];
-                                          //     temp[index].value = inputValue;
-                                          //     setAttributes(temp);
-                                          //   }
-                                          // }}
+                                        // onChange={(e) => {
+                                        //   const inputValue = e.target.value;
+                                        //   // Check if the input is not negative
+                                        //   if (
+                                        //     parseFloat(inputValue) >= 0 ||
+                                        //     inputValue === '' ||
+                                        //     inputValue === '-'
+                                        //   ) {
+                                        //     let temp = [...attributes];
+                                        //     temp[index].value = inputValue;
+                                        //     setAttributes(temp);
+                                        //   }
+                                        // }}
                                         />
                                       ) : item?.label === 'customAttributes' ? (
                                         <>
@@ -2105,6 +2115,19 @@ const CreateProductLayout = () => {
           countriesAndStates={countriesAndStates}
           setCities={setCities}
           fetchCity={fetchCity}
+        />
+      )}
+      {showOnboardingAlert && (
+        <AlertWarningModal
+          handleAlert={() => {
+            SetShowOnboardingAlert(false);
+            window.location.href = '/app/profile';
+          }}
+          handleClose={() => {
+            SetShowOnboardingAlert(false);
+          }}
+          textLine1="Please complete your onboarding before listing product."
+          textLine2="To complete onboarding, please click yes."
         />
       )}
       {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}

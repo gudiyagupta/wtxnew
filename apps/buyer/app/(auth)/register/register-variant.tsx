@@ -364,7 +364,6 @@ export default function RegisterControl() {
                   </div>
 
                   {/* phone number */}
-                  {!isSocial && (
                     <div className="mb-4 col-lg-12 d-flex custom-pinput">
                       <div className="w-100">
                         <label className="form-label-custom" htmlFor="email">
@@ -393,7 +392,6 @@ export default function RegisterControl() {
                     )} */}
                       </div>
                     </div>
-                  )}
 
                   {/* t&c */}
                   <div className="form-check custom-check">

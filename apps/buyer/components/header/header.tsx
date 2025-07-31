@@ -8,9 +8,12 @@ import SearchProduct from '../search-producet/search-product-variant';
 import HeaderMenu from '../header-menu/HeaderMenu';
 import wtxlogo from '../../assets/wtx-logo.png';
 import GlobalLaunchBanner from './launchheader';
+import FcmTokenComp from '../firebaseForeground/firebaseForeground';
 
 function Header() {
   const [loggedIn, setLoggedIn] = useState<string | null>(null);
+  const [fcmCalled, setFCMCalled] = useState(false);
+  
   const pathname = usePathname();
 
   // Function to check if user is logged in
@@ -83,6 +86,7 @@ function Header() {
                       src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
                       alt="WTX Logo"
                       className="responsive-logo"
+                      onClick={() => setFCMCalled(true)}
                     />
                   </Link>
                   <Link className="d-block d-md-none" href="/">
@@ -118,6 +122,7 @@ function Header() {
           {ShowHeaderMenu(pathname) && <HeaderMenu />}
         </header>
       </div>
+      {fcmCalled && <FcmTokenComp />}
     </div>
   );
 }

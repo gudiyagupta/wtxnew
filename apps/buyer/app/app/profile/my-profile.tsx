@@ -218,8 +218,7 @@ const BuyerProfile = () => {
     if (e.target.files) {
       const file = e.target.files[0];
       const stored = await Storage.put(
-        `WTX-${Math.random().toString(36).substring(2, 15)}.${
-          file.name.split('.')[1]
+        `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
         }`,
         file,
         { contentType: file.type }
@@ -592,7 +591,7 @@ const BuyerProfile = () => {
                                 </div>
                                 <div className="col-8">
                                   <p className="tit-7">
-                                    {buyerData?.businessType || 'N/A'}{' '}
+                                    {buyerData?.businessType === 'Other' ? buyerData?.otherBusinessType || 'N/A' : buyerData?.businessType || 'N/A'}{' '}
                                   </p>
                                 </div>
                               </div>
@@ -628,22 +627,23 @@ const BuyerProfile = () => {
                   </>
                 )}
                 {!buyerData?.onboardedStatus && (
-                  <div className="stat-card-container-1 my-5 px-3 w-100 bg-light-danger">
-                    <div className="d-flex gap-2 align-items-center">
-                      <h6>
-                        You must complete your Buyer Onboarding and KYC to
-                        access WTX platform features.
-                      </h6>
-                      <button
+                  <div className="align-items-center bg-light-danger border-0 d-flex justify-content-between mt-10 p-4 rounded">
+                    <div>
+                      <h5 className="fw-bold mb-1">Onboarding Incomplete</h5>
+                      <p className="mb-0 small text-muted">
+                        You must complete your Seller Onboarding and KYB to access product
+                        listing and other WTX platform features.
+                      </p>
+                    </div>
+                     <button
                         type="submit"
                         onClick={() => {
                           window.location.href = '/onboarding';
                         }}
-                        className="bg-danger btn-filled mt-5 mt-md-0 text_no_wrap"
+                        className="bg-danger border-0 btn-danger p-2 rounded text-light"
                       >
-                        Complete the Onboarding
+                        Complete Onboarding
                       </button>
-                    </div>
                   </div>
                 )}
               </div>
