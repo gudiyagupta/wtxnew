@@ -31,7 +31,7 @@ const LoginDeletionBanner: React.FC<Props> = ({
       <p className="text-muted mb-3" style={{ fontSize: '14px' }}>
         Click below to cancel deletion and restore full access to your account.
       </p>
-      <button type="submit" className="btn-internal-5 w-25">
+      <button onClick={onReactivate} className="btn-internal-5 w-25">
         <RotateCcw size={16} className="me-1 mb-1" />
         Reactivate Account
       </button>

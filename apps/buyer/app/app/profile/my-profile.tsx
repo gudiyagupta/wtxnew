@@ -40,6 +40,7 @@ import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
 import 'react-toastify/dist/ReactToastify.css';
 import ManageAccountModal from 'apps/buyer/components/modal/gdpr/ManageAccountModal';
 import DeleteAccountModal from 'apps/buyer/components/modal/gdpr/DeleteAccountModal';
+import { GDPR_DELETE_USER } from 'apps/buyer/graphql/queries/gdpr';
 
 const BuyerProfile = () => {
   const [updateBuyer] = useMutation(UPDATE_BUYER);
@@ -94,6 +95,7 @@ const BuyerProfile = () => {
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
+  const [CreateGDPRDeleteRequest] = useMutation(GDPR_DELETE_USER);
 
   const {
     loading: bankLoader,
@@ -127,6 +129,29 @@ const BuyerProfile = () => {
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
+  const handledeleteAction = async () => {
+    try {
+      const { data } = await CreateGDPRDeleteRequest({
+        variables: {
+          input: {
+            userId: buyerId,
+            userType: 'Buyer',
+          },
+        },
+      });
+      if (data?.createGDPRDeleteRequest?.success) {
+        toast.success(data.createGDPRDeleteRequest.message);
+        setdeleteAccount(false);
+        setManageAccount(false);
+      } else {
+        toast.error(data?.createGDPRDeleteRequest?.message);
+        setdeleteAccount(false);
+        setManageAccount(false);
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Something went wrong');
+    }
+  };
   // Plaid logic starts here
 
   const config = {
@@ -751,8 +776,7 @@ const BuyerProfile = () => {
             setManageAccount(false);
           }}
           onConfirmDelete={() => {
-            setdeleteAccount(false);
-            setManageAccount(false);
+            handledeleteAction();
           }}
         />
       </div>
