@@ -72,7 +72,7 @@ const WarningModal: React.FC<AlertModalProps> = ({
                   className="btn-internal-5 mb-2 w-25"
                   onClick={handleAlert}
                 >
-                  yes
+                  Yes
                 </button>
               </div>
             </div>

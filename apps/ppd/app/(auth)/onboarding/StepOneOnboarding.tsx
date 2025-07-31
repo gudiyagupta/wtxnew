@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
 import { Building2 } from 'lucide-react';
+import Select from 'react-select';
 // custom
 import useOnboarding from './useOnboarding';
 
@@ -46,6 +47,8 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
     provinceState: stepData?.provinceState || '',
     city: stepData?.city || '',
     zipPostalCode: stepData?.zipPostalCode || '',
+    serviceProvidedIn: stepData?.serviceProvidedIn || [],
+    businessAssociationNumber: stepData?.businessAssociationNumber || '',
   };
 
   const addressRef = useRef<HTMLInputElement>(null);
@@ -71,6 +74,8 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
               provinceState: values?.provinceState,
               city: values?.city,
               zipPostalCode: values?.zipPostalCode,
+              serviceProvidedIn: values?.serviceProvidedIn,
+              businessAssociationNumber: values?.businessAssociationNumber,
             },
           },
         },
@@ -178,7 +183,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
           handleSubmitStepOne(values);
         }}
       >
-        {({ values, setFieldValue, handleChange, handleSubmit }) => (
+        {({ values, setFieldValue, handleChange, handleSubmit, errors, touched }) => (
           <>
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
@@ -198,6 +203,55 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                   showLabel
                   showInputBelow
                 />
+
+                <Field
+                  component={CustomInput}
+                  label='Business Association Number'
+                  name="businessAssociationNumber"
+                  placeHolder="Enter your business association number"
+                  className="form-control"
+                  type="string"
+                  showLabel
+                  showInputBelow
+                />
+                {/* Service Provided In - Multi Select using react-select */}
+                <div className="d-flex flex-column mt-3">
+                  <div className="col-4">
+                    <label className="form-label-custom fw-semibold text-nowrap">
+                      Service Provided In <span className="form-label-required">*</span>
+                    </label>
+                  </div>
+                  <div className="col-12">
+                    <Select
+                      isMulti
+                      name="serviceProvidedIn"
+                      options={countryOptions}
+                      value={countryOptions.filter(option =>
+                        values.serviceProvidedIn.includes(option.value)
+                      )}
+                      onChange={(selectedOptions) => {
+                        setFieldValue(
+                          'serviceProvidedIn',
+                          selectedOptions ? selectedOptions.map((opt: any) => opt.value) : []
+                        );
+                      }}
+                      className="basic-multi-select"
+                      classNamePrefix="select"
+                      placeholder="Select countries"
+                      onBlur={() => setFieldValue('serviceProvidedIn', values.serviceProvidedIn)}
+                    />
+                    {/* Show validation error */}
+                    {touched.serviceProvidedIn && errors.serviceProvidedIn && (
+                      <div className="text-danger mt-1">
+                        {typeof errors.serviceProvidedIn === 'string'
+                          ? errors.serviceProvidedIn
+                          : Array.isArray(errors.serviceProvidedIn)
+                          ? errors.serviceProvidedIn.join(', ')
+                          : null}
+                      </div>
+                    )}
+                  </div>
+                </div>
 
                 {/* Registered Business Address - Required */}
                 {/* title */}

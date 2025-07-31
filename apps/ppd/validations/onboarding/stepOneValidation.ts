@@ -22,6 +22,14 @@ const stepOneValidationSchema = yup.object({
   provinceState: yup.string().required(PROVINCE_STATE_REQUIRED),
   city: yup.string().required(CITY_REQUIRED),
   zipPostalCode: yup.string().required(ZIP_POSTAL_CODE_REQUIRED),
+  serviceProvidedIn: yup
+    .array()
+    .of(yup.string())
+    .min(1, 'Select at least one country')
+    .required('Service Provided In is required'),
+  businessAssociationNumber: yup
+    .string()
+    .required('Business Association Number is required'),
 });
 
 export default stepOneValidationSchema;
