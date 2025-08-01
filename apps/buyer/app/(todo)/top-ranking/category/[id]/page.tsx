@@ -1,39 +1,52 @@
-
 'use client';
+
 import { useEffect, useState, ChangeEvent } from 'react';
 import { useQuery } from '@apollo/client';
+import { useRouter } from 'next/navigation';
 import { TopRankings } from '../../../../../graphql/queries';
 import { ProductCard1 } from '../../../../../components/cards/product-card-1';
-import { useRouter } from 'next/navigation';
 import Loader from '../../../../../components/Loader';
 import NoDataFound from '../../../../../components/no-data-found';
 
-interface Params {
-  params: { id: string };
-  limit?: number;
+interface PageProps {
+  params: {
+    id: string;
+  };
 }
 
-export default function TopRanking({ params: { id }, limit }: Params) {
-  const router = useRouter();
-  const [searchTerm, setSearchTerm] = useState<string>('');
-  const [products, setProducts] = useState<any[]>([]);
-  const [subcategoryName, setSubcategoryName] = useState<string>('');
+interface Product {
+  id: string;
+  name: string;
+  image?: string;
+  unitPrice?: number;
+  minQuantity?: number;
+  unitType?: string;
+}
 
-  // Fetch products directly for the given subcategoryId
+export default function Page({ params }: PageProps) {
+  const { id } = params;
+  const router = useRouter();
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [products, setProducts] = useState<Product[]>([]);
+  const [subcategoryName, setSubcategoryName] = useState('');
+
   const { data, loading } = useQuery(TopRankings, {
     variables: { categoryId: id },
   });
 
   useEffect(() => {
-    if (data?.topRankingProducts?.items?.length) {
-      const entry = data.topRankingProducts.items[0];
-      setSubcategoryName(entry.categoryName);
-      setProducts(entry.products);
+    const firstItem = data?.topRankingProducts?.items?.[0];
+    if (firstItem) {
+      setSubcategoryName(firstItem.categoryName);
+      setProducts(firstItem.products || []);
     }
-  }, [data, id]);
+  }, [data]);
 
   const filteredProducts = searchTerm
-    ? products?.filter(p => p?.name?.toLowerCase().includes(searchTerm?.toLowerCase()))
+    ? products.filter(product =>
+        product.name?.toLowerCase().includes(searchTerm.toLowerCase())
+      )
     : products;
 
   const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -41,14 +54,14 @@ export default function TopRanking({ params: { id }, limit }: Params) {
   };
 
   return (
-    <div className={`container-fluid custom-tab-container mt-15 ${!limit ? 'my-4' : ''} px-7`}>
+    <div className="container-fluid custom-tab-container mt-15 px-7 my-4">
       <div className="d-flex align-items-center w-100 mb-4">
         <div className="container p-0 m-0 max-width-none">
           <div className="row p-0 m-0">
             <div className="col-lg-8 col-md-6 col-12 p-0 d-flex align-items-center">
               <img
                 src="/data/backButton.png"
-                alt="back"
+                alt="Back"
                 className="back-button1 cursor-pointer"
                 onClick={() => router.back()}
               />
@@ -73,10 +86,10 @@ export default function TopRanking({ params: { id }, limit }: Params) {
       <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
         {loading ? (
           <Loader />
-        ) : filteredProducts?.length > 0 ? (
+        ) : filteredProducts.length > 0 ? (
           <div className="row p-0">
-            {filteredProducts?.map(item => (
-              <ProductCard1 key={item?.id} item={item} category limit={5} />
+            {filteredProducts.map(product => (
+              <ProductCard1 key={product.id} item={product} category limit={5} />
             ))}
           </div>
         ) : (
@@ -86,5 +99,3 @@ export default function TopRanking({ params: { id }, limit }: Params) {
     </div>
   );
 }
-
-
