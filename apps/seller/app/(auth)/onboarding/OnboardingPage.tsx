@@ -91,6 +91,7 @@ const OnboardingPage = () => {
     userDetails?.step2Completed,
     userDetails?.step3Completed,
   ].filter(Boolean).length;
+  
   return (
     <>
       <PageStepWrapper currentStep={step} totalSteps={totalSteps} completedCount={completedCount}>

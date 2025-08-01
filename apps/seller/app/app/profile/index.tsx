@@ -86,7 +86,7 @@ const UserProfile = () => {
     if (
       onboardingProgressData &&
       onboardingProgressData?.getOnboardingProgress?.completedSteps !==
-        onboardingProgressData?.getOnboardingProgress?.totalSteps
+      onboardingProgressData?.getOnboardingProgress?.totalSteps
     ) {
       setOnboardingPending(true);
     }
@@ -234,11 +234,11 @@ const UserProfile = () => {
     (item: any) => item?.desc === 'applicant_id_document'
   ).length
     ? data?.getSellerDetailsById?.data?.images?.filter(
-        (item: any) => item?.desc === 'applicant_id_document'
-      )
+      (item: any) => item?.desc === 'applicant_id_document'
+    )
     : data?.getSellerDetailsById?.data?.images?.filter(
-        (item: any) => item?.desc === 'id_document'
-      );
+      (item: any) => item?.desc === 'id_document'
+    );
 
   // set bank details on get seller details api
   useEffect(() => {
@@ -520,41 +520,41 @@ const UserProfile = () => {
                     {onboardingPending && <OnboardingWarning />}
 
                     {/* business details */}
-                    {!onboardingPending && (
-                      <>
-                        <BusinessDetails
-                          details={SellerDetail?.step1Data}
-                          handleEditDetails={() => {
-                            window.location.href = `/app/profile/edit?details=business-info`;
-                          }}
-                        />
-                        <AdditionalInfo
-                          details={SellerDetail?.step2Data}
-                          handleEditDetails={() => {
-                            window.location.href = `/app/profile/edit?details=business-profile`;
-                          }}
-                        />
-                        <BusinessDocuments
-                          details={SellerDetail?.step3Data}
-                          handleEditDetails={() => {
-                            window.location.href = `/app/profile/edit?details=business-documents`;
-                          }}
-                        />
-                        <FarmDetails
-                          details={FarmDetail}
-                          handleAddFarm={() => {
-                            if (
-                              SellerDetail?.kyc?.status ===
-                              'verification.accepted'
-                            ) {
-                              setShowFarmModal(true);
-                            } else {
-                              toast.error('Please verify your KYB first');
-                            }
-                          }}
-                        />
-                      </>
-                    )}
+                    {/* {!onboardingPending && ( */}
+                    <>
+                      {SellerDetail?.step1Data && (<BusinessDetails
+                        details={SellerDetail?.step1Data}
+                        handleEditDetails={() => {
+                          window.location.href = `/app/profile/edit?details=business-info`;
+                        }}
+                      />)}
+                      {SellerDetail?.step2Data && (<AdditionalInfo
+                        details={SellerDetail?.step2Data}
+                        handleEditDetails={() => {
+                          window.location.href = `/app/profile/edit?details=business-profile`;
+                        }}
+                      />)}
+                      {SellerDetail?.step3Data && (<BusinessDocuments
+                        details={SellerDetail?.step3Data}
+                        handleEditDetails={() => {
+                          window.location.href = `/app/profile/edit?details=business-documents`;
+                        }}
+                      />)}
+                      {FarmDetail && (<FarmDetails
+                        details={FarmDetail}
+                        handleAddFarm={() => {
+                          if (
+                            SellerDetail?.kyc?.status ===
+                            'verification.accepted'
+                          ) {
+                            setShowFarmModal(true);
+                          } else {
+                            toast.error('Please verify your KYB first');
+                          }
+                        }}
+                      />)}
+                    </>
+                    {/* )} */}
                   </div>
 
                   {/* old code - remove once new changes are verified */}

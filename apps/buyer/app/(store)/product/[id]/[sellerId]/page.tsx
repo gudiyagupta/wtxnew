@@ -38,7 +38,7 @@ export default function Id(props: Props) {
           No Result Found
         </div>
       ) : (
-        <div className="container-fluid">
+        <div className="container-fluid mt-15">
           <div key={product?.id}>
             <div className="row mx-auto mb-2 mt-2">
               <div className="col-lg-8 mx-auto">

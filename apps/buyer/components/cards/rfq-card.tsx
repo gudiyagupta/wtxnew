@@ -157,7 +157,7 @@ const RFQCard = (props: any) => {
               {data?.items
                 ?.filter((item1: any) => item1.index === 2)
                 .map((item: any) =>
-                  item.value > 0 && (
+                  (
                     <div
                       className="col-12 col-md-6 col-lg-6 col-xl-6 m-0 p-0"
                       key={item.key}
