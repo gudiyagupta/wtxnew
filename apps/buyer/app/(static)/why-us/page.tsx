@@ -1,7 +1,7 @@
 import { StepCard } from 'apps/buyer/components/cards/step-card';
 import { StepHeader } from 'apps/buyer/components/cards/step-header';
 import { TipCard } from 'apps/buyer/components/cards/tip-card';
-import Banner from '../trade-assurance/learn-more/Banner';
+import Banner from 'apps/buyer/components/banner/Banner';
 import { WHY_US_COVER } from 'apps/buyer/assets';
 
 const WhyUs = () => {

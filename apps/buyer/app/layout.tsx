@@ -275,9 +275,7 @@ export default function RootLayout({
               <>
                 {!hide && <Header />}
                 {width < 800 &&
-                  pathname !== '/' &&
-                  pathname !== '/register' &&
-                  pathname !== '/onboarding' && (
+                  !['/', '/register', '/onboarding', '/terms', '/privacy-policy', '/why-us', '/safe-and-easy-payments'].includes(pathname) && (
                     <div className="mobile-warning">
                       For the best experience with [World Trade X], download our
                       mobile app and enjoy seamless browsing and enhanced

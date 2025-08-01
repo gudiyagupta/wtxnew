@@ -42,7 +42,7 @@ const ProductCard2 = (props: any) => {
               {item.name}
             </p>
             <p className="ms-2 card-2-label">
-              Best-reviewed score: 
+              Review score: 
               {Number.isInteger(item.rating)
                 ? item.rating
                 : item.rating?.toFixed(2)}
