@@ -135,7 +135,7 @@ export default function RegisterControl() {
       toast.error(data?.buyerSignup?.message);
       setLoading(false);
     } else {
-      toast.success('Otp sent successfully!');
+      toast.success(data?.buyerSignup?.message);
       setShowVerification(true);
       setInitialValues(values);
       setLoading(false);

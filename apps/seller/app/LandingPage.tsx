@@ -8,6 +8,7 @@ import PublicFooter from '../components/public-footer/public-footer';
 import PublicHeader from '../components/public-header/public-header';
 import SearchBar from '../components/aisearchBar/SearchBar';
 import ChatbotButton from '../components/chatbotButton/ChatbotButton';
+import { BUYER_URL } from '../constants';
 
 const LandingPage = () => {
   const [token, setToken] = useState<string | null>(null);
@@ -76,7 +77,7 @@ const LandingPage = () => {
                         className="btn btn-outline-light btn-radius btn-padding"
                         onClick={() =>
                           window.open(
-                            'https://devbuyer.worldtradex.com',
+                            `${BUYER_URL}`,
                             '_blank',
                             'noopener,noreferrer'
                           )

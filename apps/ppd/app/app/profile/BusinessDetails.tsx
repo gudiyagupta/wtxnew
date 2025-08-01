@@ -17,8 +17,16 @@ const BusinessDetails: React.FC<DetailsProps> = ({
         <p className="mb-1">
           Registered Business Name: {details?.registeredBusinessName || 'N/A'}
         </p>
-        <p className="mb-0">
+        <p className="mb-1">
           Registered Business Address: {formattedAddress(details)}
+        </p>
+         <p className="mb-1">
+          Business Association Number: {details?.businessAssociationNumber || 'N/A'}
+        </p>
+         <p className="mb-0">
+          Service Provide In: {details?.serviceProvidedIn?.length > 0
+            ? details?.serviceProvidedIn.join(', ')
+            : 'N/A'}
         </p>
       </div>
     </>

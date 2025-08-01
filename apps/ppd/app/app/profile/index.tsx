@@ -183,7 +183,7 @@ const ProfileControl = () => {
     if (
       onboardingProgressData &&
       onboardingProgressData?.getOnboardingProgress?.completedSteps !==
-        onboardingProgressData?.getOnboardingProgress?.totalSteps
+      onboardingProgressData?.getOnboardingProgress?.totalSteps
     ) {
       setOnboardingPending(true);
     }
@@ -277,45 +277,53 @@ const ProfileControl = () => {
                       {/* onboarding warning */}
                       {onboardingPending && <OnboardingWarning />}
 
-                      {!onboardingPending && (
-                        <>
-                          {/* business details */}
-                          <BusinessDetails
-                            details={
-                              onboardingProgressData?.getOnboardingProgress
-                                ?.step1Data
-                            }
-                            handleEditDetails={() => {
-                              window.location.href = `/app/profile/edit?details=business-info`;
-                            }}
-                          />
-                          {/* additional details */}
-                          <AdditionalInfo
-                            details={
-                              onboardingProgressData?.getOnboardingProgress
-                                ?.step2Data
-                            }
-                            handleEditDetails={() => {
-                              window.location.href = `/app/profile/edit?details=business-profile`;
-                            }}
-                          />
-                          {/* business documents */}
-                          <BusinessDocuments
-                            details={
-                              onboardingProgressData?.getOnboardingProgress
-                                ?.step3Data
-                            }
-                            handleEditDetails={() => {
-                              window.location.href = `/app/profile/edit?details=business-documents`;
-                            }}
-                          />
+                      {/* {!onboardingPending && ( */}
+                      <>
+                        {/* business details */}
+                        {onboardingProgressData?.getOnboardingProgress
+                          ?.step1Data && (
+                            <BusinessDetails
+                              details={
+                                onboardingProgressData?.getOnboardingProgress
+                                  ?.step1Data
+                              }
+                              handleEditDetails={() => {
+                                window.location.href = `/app/profile/edit?details=business-info`;
+                              }}
+                            />)}
+                        {/* additional details */}
+                        {onboardingProgressData?.getOnboardingProgress
+                          ?.step2Data && (
+                            <AdditionalInfo
+                              details={
+                                onboardingProgressData?.getOnboardingProgress
+                                  ?.step2Data
+                              }
+                              handleEditDetails={() => {
+                                window.location.href = `/app/profile/edit?details=business-profile`;
+                              }}
+                            />)}
+                        {/* business documents */}
+                        {onboardingProgressData?.getOnboardingProgress
+                          ?.step3Data && (
+                            <BusinessDocuments
+                              details={
+                                onboardingProgressData?.getOnboardingProgress
+                                  ?.step3Data
+                              }
+                              handleEditDetails={() => {
+                                window.location.href = `/app/profile/edit?details=business-documents`;
+                              }}
+                            />)}
 
-                          {/* reviews */}
+                        {/* reviews */}
+                        {data?.getUser?.data?.averageRating && (
                           <Reviews
                             averageRating={data?.getUser?.data?.averageRating}
                           />
-                        </>
-                      )}
+                        )}
+                      </>
+                      {/* )} */}
                     </div>
                   </div>
                 </div>

@@ -1,5 +1,7 @@
 // import { FIREBASE_API_KEY, FIREBASE_APP_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_MEASURMENTID, FIREBASE_MESSAGING_SENDER_ID, FIREBASE_PROJECT_ID, FIREBASE_STORAGE_BUCKET }  from "../constants/env";
 
+import { PPD_URL } from "../constants";
+
 importScripts(
   'https://www.gstatic.com/firebasejs/10.5.0/firebase-app-compat.js'
 );
@@ -94,10 +96,10 @@ const getRedirectionRoute = (type, id) => {
 self.addEventListener('notificationclick', (event) => {
   if (event?.notification?.data && event?.notification?.data?.type) {
     self.clients.openWindow(
-      `${`https://devppd.worldtradex.com${getRedirectionRoute(
+      `${PPD_URL}${getRedirectionRoute(
         event?.notification?.data?.type,
         event?.notification?.data?.event?.notification?.data?.typeId
-      )}`}`
+      )}`
     );
   }
 
