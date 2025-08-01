@@ -26,3 +26,20 @@ mutation CancelGDPRDeleteRequest($input: CancelGDPRDeleteRequestInput!) {
 }
 
 `
+export const GDPR_REQUEST_DETAIL=gql`
+query GdprRequests($userId: String!) {
+  gdprRequests(userId: $userId) {
+    success
+    data {
+      id
+      userId
+      userType
+      isRequestCancel
+      isRequestCompleted
+      createdAt
+      updatedAt
+    }
+    message
+  }
+}
+`

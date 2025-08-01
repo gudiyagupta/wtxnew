@@ -74,6 +74,9 @@ const plaidLink = new HttpLink({
 const payxLink = new HttpLink({
   uri: 'https://dev-payx-api.worldtradex.com/graphql',
 });
+const gdpRLink = new HttpLink({
+  uri: PUBLIC_GDPR_URL,
+});
 
 const link = ApolloLink.split(
   ({ query }) => {
@@ -90,6 +93,9 @@ const link = ApolloLink.split(
     ApolloLink.split(
       (operation) => operation.getContext().clientName === 'payx',
       payxLink,
+       ApolloLink.split(
+    (operation) => operation.getContext().clientName === 'gdpr',
+    gdpRLink,
       ApolloLink.split(
         ({ query }) => {
           const definition = getMainDefinition(query);
@@ -109,6 +115,7 @@ const link = ApolloLink.split(
       )
     )
   )
+)
 );
 
 import '@aws-amplify/ui-react/styles.css';
@@ -124,6 +131,7 @@ import SearchBar from '../components/searchbar/SearchBar';
 import mixpanel from 'mixpanel-browser';
 import { MixpanelUserReset } from '../utils/mixPanel';
 import { clearAllCookies } from '../utils/functions';
+import { PUBLIC_GDPR_URL } from '../constants/env';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =

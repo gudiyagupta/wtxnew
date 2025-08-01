@@ -13,6 +13,7 @@ import OtpPage from '../../../components/modal/otp-modal';
 import UpdateEmailModal from '../../../components/modal/update-email-modal';
 import BankListModal from '../../../components/modal/bank-list-modal';
 import {
+  clearAllCookies,
   formatDate,
   formattedAddress,
   getKycStatus,
@@ -41,6 +42,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import ManageAccountModal from 'apps/buyer/components/modal/gdpr/ManageAccountModal';
 import DeleteAccountModal from 'apps/buyer/components/modal/gdpr/DeleteAccountModal';
 import { GDPR_DELETE_USER } from 'apps/buyer/graphql/queries/gdpr';
+import { MixpanelUserReset } from 'apps/buyer/utils/mixPanel';
 
 const BuyerProfile = () => {
   const [updateBuyer] = useMutation(UPDATE_BUYER);
@@ -95,8 +97,9 @@ const BuyerProfile = () => {
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
-  const [CreateGDPRDeleteRequest] = useMutation(GDPR_DELETE_USER);
-
+  const [CreateGDPRDeleteRequest] = useMutation(GDPR_DELETE_USER, {
+    context: { clientName: 'gdpr' },
+  });
   const {
     loading: bankLoader,
     data: bankListData,
@@ -143,6 +146,14 @@ const BuyerProfile = () => {
         toast.success(data.createGDPRDeleteRequest.message);
         setdeleteAccount(false);
         setManageAccount(false);
+        localStorage.clear();
+        sessionStorage.clear();
+
+        clearAllCookies();
+
+        MixpanelUserReset();
+
+        MixpanelUserReset();
       } else {
         toast.error(data?.createGDPRDeleteRequest?.message);
         setdeleteAccount(false);
