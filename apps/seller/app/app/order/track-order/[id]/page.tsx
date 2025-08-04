@@ -218,6 +218,46 @@ const TrackOrder = () => {
         );
       })[0]?.timeStamp
     )?.format('MM/DD/YY HH mm');
+
+  const hasLiveLocation = Array.isArray(TrackOrderDetail?.liveLocation) && TrackOrderDetail.liveLocation.length > 0;
+  const isAllSummary = trackDataId === 'AllSummary';
+  const integrityTracker = !!TrackOrderDetail?.integrityTracker;
+  const trackerListExists = Array.isArray(trackerList) && trackerList.length > 0;
+
+  // Map center logic
+  let mapCenter = { lat: 0, lng: 0 };
+  if (hasLiveLocation) {
+    // Use last live location
+    const lastLoc = TrackOrderDetail.liveLocation[TrackOrderDetail.liveLocation.length - 1];
+    mapCenter = { lat: +lastLoc.lat, lng: +lastLoc.lan };
+  } else if (TrackOrderDetail?.farmLocation) {
+    // Use farm location
+    mapCenter = {
+      lat: +TrackOrderDetail.farmLocation.lat,
+      lng: +TrackOrderDetail.farmLocation.lan,
+    };
+  }
+
+  // Map display condition
+  let shouldShowMap = false;
+
+  if (!integrityTracker) {
+    // Tracker not required: always show map (live or farm location)
+    shouldShowMap = true;
+  } else if (isAllSummary) {
+    // Tracker required, All Summary tab
+    if (!trackerListExists) {
+      // No trackers assigned at all: show map (farm location)
+      shouldShowMap = true;
+    } else {
+      // Trackers assigned: never show map in All Summary
+      shouldShowMap = false;
+    }
+  } else {
+    // Tracker required, tracker tab
+    shouldShowMap = true;
+  }
+
   const LastBatteryData =
     TrackOrderDetail?.battery?.length > 0
       ? TrackOrderDetail?.battery?.sort(
@@ -426,17 +466,7 @@ const TrackOrder = () => {
     setTrackDataId(selectedOption?.value);
   };
 
-  const live = TrackOrderDetail?.liveLocation;
-  const hasLive = Array.isArray(live) && live.length > 0;
-  const lastLive = hasLive ? live[live.length - 1] : null;
 
-  const centerLat = lastLive
-    ? Number(lastLive.lat)
-    : Number(TrackOrderDetail?.farmLocation?.lat);
-  const centerLng = lastLive
-    ? Number(lastLive.lan)
-    : Number(TrackOrderDetail?.farmLocation?.lan);
- 
   return (
     <Spinner show={loading || !isLoaded}>
       <div className="container mt-4 mb-4 track-order-detail bg-white">
@@ -526,11 +556,7 @@ const TrackOrder = () => {
                       </div>
                     </div>
                   )}
-
-                  <h3 className="purchase-title f-16 mt-1">
-                    Real Time Location
-                  </h3>
-                  <GoogleMap
+                  {/* <GoogleMap
                     mapContainerStyle={mapContainerStyle}
                     zoom={10}
                     // center={{
@@ -577,7 +603,49 @@ const TrackOrder = () => {
                         }}
                       />
                     )}
-                  </GoogleMap>
+                  </GoogleMap> */}
+                  {shouldShowMap && (
+                    <>
+                      <h3 className="purchase-title f-16 mt-1">
+                        Real Time Location
+                      </h3>
+                      <GoogleMap
+                        mapContainerStyle={mapContainerStyle}
+                        zoom={10}
+                        center={mapCenter}
+                      >
+                        {/* Only show markers/polyline if liveLocation exists and not AllSummary */}
+                        {!isAllSummary && hasLiveLocation && (
+                          <>
+                            {TrackOrderDetail.liveLocation
+                              .sort((a: any, b: any) => new Date(b.timeStamp).getTime() - new Date(a.timeStamp).getTime())
+                              .map((marker: any, idx: any) => (
+                                <Marker
+                                  key={idx}
+                                  position={{ lat: +marker.lat, lng: +marker.lan }}
+                                />
+                              ))}
+                            {TrackOrderDetail.liveLocation.length > 1 && (
+                              <Polyline
+                                path={TrackOrderDetail.liveLocation.map((loc: any) => ({
+                                  lat: +loc.lat,
+                                  lng: +loc.lan,
+                                }))}
+                                options={{
+                                  strokeColor: '#87CEEB',
+                                  strokeOpacity: 1.0,
+                                  strokeWeight: 6,
+                                }}
+                              />
+                            )}
+                          </>
+                        )}
+                      </GoogleMap>
+                      {/* {!isAllSummary && !hasLiveLocation && (
+                        <div>No data available yet</div>
+                      )} */}
+                    </>
+                  )}
                 </div>
               </div>
               <div className="col-7">
