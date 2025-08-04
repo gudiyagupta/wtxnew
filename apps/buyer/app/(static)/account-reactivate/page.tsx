@@ -12,6 +12,7 @@ import toast from 'react-hot-toast';
 
 const AccountReactivation: React.FC = () => {
   const [buyerId, setBuyerId] = useState('');
+    const [isLoading, setIsLoading] = useState<boolean>(false);
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
 
@@ -35,6 +36,7 @@ const FinalDate = moment(Number(GdprDetail?.createdAt)).isValid()
   ? moment(Number(GdprDetail?.createdAt)).add(14, 'days').format('D MMMM YYYY HH:mm')
   : moment().add(14, 'days').format('D MMMM YYYY HH:mm');
   const handleReactivationAction = async () => {
+    setIsLoading(true)
     try {
       const { data } = await CancelGDPRDeleteRequest({
         variables: {
@@ -45,18 +47,21 @@ const FinalDate = moment(Number(GdprDetail?.createdAt)).isValid()
       });
       if (data?.cancelGDPRDeleteRequest?.success) {
         toast.success(data.cancelGDPRDeleteRequest.message);
+         setIsLoading(false)
       } else {
         toast.error(data?.cancelGDPRDeleteRequest?.message);
       }
     } catch (err: any) {
       toast.error(err?.message || 'Something went wrong');
     }
+    setIsLoading(false)
   };
   return (
     <>
       <div className="mt-100 mb-10">
         <Spinner show={loading}>
           <LoginDeletionBanner
+          isloading={isLoading}
             deletionDate={FinalDate}
             onReactivate={() => handleReactivationAction()}
           />

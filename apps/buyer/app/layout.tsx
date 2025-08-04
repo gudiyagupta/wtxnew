@@ -76,6 +76,7 @@ const payxLink = new HttpLink({
 });
 const gdpRLink = new HttpLink({
   uri: PUBLIC_GDPR_URL,
+  // uri:'https://c97e97939ab4.ngrok-free.app/graphql'
 });
 
 const link = ApolloLink.split(

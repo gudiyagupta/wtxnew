@@ -43,3 +43,28 @@ query GdprRequests($userId: String!) {
   }
 }
 `
+export const CREATE_GDPR_DATA_REQUEST=gql`
+mutation CreateGdprRequest($input: CreateGdprRequestInput!) {
+  createGdprRequest(input: $input) {
+    success
+    message
+  }
+}
+`
+export const CONFIRM_GDPR_DATA_REQUEST=gql`
+mutation ConfirmGdprRequestedData($verificationToken: String!) {
+  confirmGdprRequestedData(verificationToken: $verificationToken) {
+    success
+    message
+  }
+}
+`
+export const GDPR_DOWNLOAD_REQUEST=gql`
+query DownloadGdprData($requestDownloadVerificationToken: String!) {
+  downloadGdprData(requestDownloadVerificationToken: $requestDownloadVerificationToken) {
+    name
+    size
+    url
+  }
+}
+`

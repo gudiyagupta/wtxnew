@@ -6,12 +6,14 @@ interface Props {
   show: boolean;
   onClose: () => void;
   onConfirmDelete: () => void;
+  isloading?: boolean;
 }
 
 const DeleteAccountModal: React.FC<Props> = ({
   show,
   onClose,
   onConfirmDelete,
+  isloading,
 }) => {
   if (!show) return null;
 
@@ -73,8 +75,24 @@ const DeleteAccountModal: React.FC<Props> = ({
             <button className="btn btn-outline-secondary" onClick={onClose}>
               Cancel
             </button>
-            <button className="btn btn-danger" onClick={onConfirmDelete}>
-              Confirm Delete
+
+            <button
+              onClick={onConfirmDelete}
+              className="btn btn-danger"
+              disabled={isloading}
+            >
+              {isloading ? (
+                <>
+                  <span
+                    className="spinner-border spinner-border-sm me-2"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
+                  loading...
+                </>
+              ) : (
+                ' Confirm Delete'
+              )}
             </button>
           </div>
         </div>

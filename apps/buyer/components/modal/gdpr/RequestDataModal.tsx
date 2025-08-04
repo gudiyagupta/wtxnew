@@ -54,14 +54,6 @@ const DataRequestModal: React.FC<Props> = ({ show, handleClose }) => {
             World Trade X account, where you can also manage and update your
             personal information.
           </p>
-
-          <button
-            type="button"
-            className="btn btn-secondary mt-3 px-4"
-            onClick={handleClose}
-          >
-            Close
-          </button>
         </div>
       </div>
     </div>

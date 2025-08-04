@@ -62,6 +62,7 @@ const BuyerProfile = () => {
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [SignIn] = useMutation(LOGIN_PAYX_USER, {
     context: { clientName: 'payx' }, // Set the endpoint context
   });
@@ -133,6 +134,7 @@ const BuyerProfile = () => {
   }, [bankListData]);
 
   const handledeleteAction = async () => {
+    setIsLoading(true)
     try {
       const { data } = await CreateGDPRDeleteRequest({
         variables: {
@@ -154,6 +156,7 @@ const BuyerProfile = () => {
         MixpanelUserReset();
 
         MixpanelUserReset();
+          setIsLoading(false)
       } else {
         toast.error(data?.createGDPRDeleteRequest?.message);
         setdeleteAccount(false);
@@ -162,6 +165,7 @@ const BuyerProfile = () => {
     } catch (err: any) {
       toast.error(err?.message || 'Something went wrong');
     }
+    setIsLoading(false)
   };
   // Plaid logic starts here
 
@@ -776,7 +780,7 @@ const BuyerProfile = () => {
         {manageAccount && (
           <ManageAccountModal
             successHandler={() => setdeleteAccount(true)}
-            requestHandler={() => (window.location.href = '/app/request-data')}
+            requestHandler={() => (window.location.href = '/app/data-request')}
             handleClose={() => setManageAccount(false)}
           />
         )}
@@ -786,6 +790,7 @@ const BuyerProfile = () => {
             setdeleteAccount(false);
             setManageAccount(false);
           }}
+          isloading={isLoading}
           onConfirmDelete={() => {
             handledeleteAction();
           }}

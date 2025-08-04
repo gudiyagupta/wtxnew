@@ -4,11 +4,13 @@ import { AlertTriangle, RotateCcw } from 'lucide-react';
 interface Props {
   deletionDate: string; // e.g., "August 1, 2025"
   onReactivate: () => void;
+  isloading?: boolean;
 }
 
 const LoginDeletionBanner: React.FC<Props> = ({
   deletionDate,
   onReactivate,
+  isloading,
 }) => {
   return (
     <div className="d-flex flex-column align-items-center text-center p-4">
@@ -31,9 +33,28 @@ const LoginDeletionBanner: React.FC<Props> = ({
       <p className="text-muted mb-3" style={{ fontSize: '14px' }}>
         Click below to cancel deletion and restore full access to your account.
       </p>
-      <button onClick={onReactivate} className="btn-internal-5 w-25">
-        <RotateCcw size={16} className="me-1 mb-1" />
-        Reactivate Account
+
+      <button
+        type="button"
+        onClick={onReactivate}
+        className="btn-internal-5 w-25"
+        disabled={isloading}
+      >
+        {isloading ? (
+          <>
+            <span
+              className="spinner-border spinner-border-sm me-2"
+              role="status"
+              aria-hidden="true"
+            ></span>
+            Loading...
+          </>
+        ) : (
+          <>
+            <RotateCcw size={16} className="me-1 mb-1" />
+            Reactivate Account
+          </>
+        )}
       </button>
     </div>
   );
