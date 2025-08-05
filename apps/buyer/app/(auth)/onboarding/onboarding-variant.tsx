@@ -130,6 +130,11 @@ export default function RegisterControl() {
     }
   };
   useEffect(() => {
+    const script = document.createElement('script');
+    script.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places'; // replace with your script URL
+    script.async = true; // or false depending on use case
+    document.head.appendChild(script); // or document.body
+    
     setTimeout(() => {
       const autocomplete: any = new google.maps.places.Autocomplete(
         document.getElementById('addressLine1') as HTMLInputElement
@@ -280,7 +285,7 @@ export default function RegisterControl() {
         setStates(selectedCountryData?.states || []);
         getCities(state, country);
       });
-    }, 1000);
+    }, 2000);
   }, []);
 
   const [initialValues, setInitialValues] = useState({
@@ -772,11 +777,10 @@ export default function RegisterControl() {
                           return (
                             <button
                               key={index}
-                              className={`btn-outline-secondary mb-2 me-2 chip-btn ${
-                                selectedCategories.includes(category?.id)
+                              className={`btn-outline-secondary mb-2 me-2 chip-btn ${selectedCategories.includes(category?.id)
                                   ? 'chip-btn-selected'
                                   : ''
-                              }`}
+                                }`}
                               onClick={(e) => {
                                 e.preventDefault();
                                 !loading &&
@@ -808,11 +812,10 @@ export default function RegisterControl() {
                           return (
                             <button
                               key={index}
-                              className={`btn-outline-secondary mb-2 me-2 chip-btn ${
-                                selectedMarkets.includes(market)
+                              className={`btn-outline-secondary mb-2 me-2 chip-btn ${selectedMarkets.includes(market)
                                   ? 'chip-btn-selected'
                                   : ''
-                              }`}
+                                }`}
                               onClick={(e) => {
                                 e.preventDefault();
                                 !loading &&
