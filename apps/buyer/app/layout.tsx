@@ -124,6 +124,7 @@ import SearchBar from '../components/searchbar/SearchBar';
 import mixpanel from 'mixpanel-browser';
 import { MixpanelUserReset } from '../utils/mixPanel';
 import { clearAllCookies } from '../utils/functions';
+import Script from 'next/script';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -280,7 +281,11 @@ export default function RootLayout({
           crossOrigin="anonymous"
         ></script>
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
-        <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places"></script>
+        {/* <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places"></script> */}
+        <Script
+          src={`https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&libraries=places`}
+          strategy="afterInteractive"
+        />
         <script
           src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js"
           integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh"
