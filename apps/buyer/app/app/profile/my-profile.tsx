@@ -13,6 +13,7 @@ import OtpPage from '../../../components/modal/otp-modal';
 import UpdateEmailModal from '../../../components/modal/update-email-modal';
 import BankListModal from '../../../components/modal/bank-list-modal';
 import {
+  clearAllCookies,
   formatDate,
   formattedAddress,
   getKycStatus,
@@ -38,6 +39,10 @@ import {
 import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
 // css
 import 'react-toastify/dist/ReactToastify.css';
+import ManageAccountModal from 'apps/buyer/components/modal/gdpr/ManageAccountModal';
+import DeleteAccountModal from 'apps/buyer/components/modal/gdpr/DeleteAccountModal';
+import { GDPR_DELETE_USER } from 'apps/buyer/graphql/queries/gdpr';
+import { MixpanelUserReset } from 'apps/buyer/utils/mixPanel';
 
 const BuyerProfile = () => {
   const [updateBuyer] = useMutation(UPDATE_BUYER);
@@ -51,10 +56,13 @@ const BuyerProfile = () => {
   const [bankList, setBankList] = useState([]);
   const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
   const [payxloading, setpayxLoading] = useState(false);
+  const [manageAccount, setManageAccount] = useState(false);
+  const [deleteAccount, setdeleteAccount] = useState(false);
 
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [SignIn] = useMutation(LOGIN_PAYX_USER, {
     context: { clientName: 'payx' }, // Set the endpoint context
   });
@@ -90,7 +98,9 @@ const BuyerProfile = () => {
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
-
+  const [CreateGDPRDeleteRequest] = useMutation(GDPR_DELETE_USER, {
+    context: { clientName: 'gdpr' },
+  });
   const {
     loading: bankLoader,
     data: bankListData,
@@ -123,6 +133,40 @@ const BuyerProfile = () => {
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
+  const handledeleteAction = async () => {
+    setIsLoading(true)
+    try {
+      const { data } = await CreateGDPRDeleteRequest({
+        variables: {
+          input: {
+            userId: buyerId,
+            userType: 'Buyer',
+          },
+        },
+      });
+      if (data?.createGDPRDeleteRequest?.success) {
+        toast.success(data.createGDPRDeleteRequest.message);
+        setdeleteAccount(false);
+        setManageAccount(false);
+        localStorage.clear();
+        sessionStorage.clear();
+
+        clearAllCookies();
+
+        MixpanelUserReset();
+
+        MixpanelUserReset();
+          setIsLoading(false)
+      } else {
+        toast.error(data?.createGDPRDeleteRequest?.message);
+        setdeleteAccount(false);
+        setManageAccount(false);
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Something went wrong');
+    }
+    setIsLoading(false)
+  };
   // Plaid logic starts here
 
   const config = {
@@ -333,6 +377,15 @@ const BuyerProfile = () => {
               {/* <h2>Buyer Profile</h2> */}
               <div className="mb-4 d-flex position-relative profile-card card pb-5">
                 <div className="d-flex justify-content-end gap-2 position-absolute m-0 me-4 end-0">
+                  <button
+                    type="submit"
+                    onClick={() => {
+                      setManageAccount(true);
+                    }}
+                    className="btn-filled"
+                  >
+                    Manage Profile
+                  </button>
                   {getKycStatus(buyerData?.kyc) === false && (
                     <button
                       type="submit"
@@ -724,6 +777,24 @@ const BuyerProfile = () => {
             refetchUserDetails={getprofile}
           />
         )}
+        {manageAccount && (
+          <ManageAccountModal
+            successHandler={() => setdeleteAccount(true)}
+            requestHandler={() => (window.location.href = '/app/data-request')}
+            handleClose={() => setManageAccount(false)}
+          />
+        )}
+        <DeleteAccountModal
+          show={deleteAccount}
+          onClose={() => {
+            setdeleteAccount(false);
+            setManageAccount(false);
+          }}
+          isloading={isLoading}
+          onConfirmDelete={() => {
+            handledeleteAction();
+          }}
+        />
       </div>
     </Spinner>
   );

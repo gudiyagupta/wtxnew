@@ -168,6 +168,10 @@ export default function RegisterControl() {
         Cookies.set('onboardedStatus', data?.buyerSignin?.onboardedStatus);
         trackMixpanelEvent(BUYER_SIGN_IN);
         MixpanelUserIdentity(data?.buyerSignin?.userId);
+        if(data?.buyerSignin?.deleteRequest){
+          window.location.href="/account-reactivate"
+          return;
+        }
 
         if (data?.buyerSignin?.onboardedStatus) {
           const sessionTempId = sessionStorage.getItem('visitorTempId');
