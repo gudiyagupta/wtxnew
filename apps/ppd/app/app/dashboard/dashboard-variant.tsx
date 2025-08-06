@@ -18,11 +18,12 @@ import AddressModal from 'apps/ppd/components/modal/addressModal';
 import { getKycStatus } from 'apps/ppd/utils';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
+import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
 
 const Dashboard = () => {
   const router = useRouter();
   const [userId, setUserId] = useState('');
-
+  const [showOnboardingAlert, setShowOnboardingAlert] = useState(true);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
 
   const validateAuth = () => {
@@ -61,12 +62,32 @@ const Dashboard = () => {
   }
   const orderData = data?.getOrderHistory?.data;
   const PpdUserDetail = userData?.getUser?.data;
+
+  const handleAlert = () => {
+    setShowOnboardingAlert(false);
+    window.location.href = '/app/profile';
+  };
+
+  const handleClose = () => {
+    setShowOnboardingAlert(false);
+  };
+
   useEffect(() => {
-    if (PpdUserDetail && getKycStatus(PpdUserDetail.kyc) && PpdUserDetail?.onboardedStatus ) {
+    if (!PpdUserDetail) return;
+
+    if (!PpdUserDetail?.onboardedStatus) {
+      setShowOnboardingAlert(true);
+      setShowAddressPopup(false);
+      return;
+    }
+    if (PpdUserDetail && getKycStatus(PpdUserDetail?.kyc) && PpdUserDetail?.onboardedStatus) {
+      setShowOnboardingAlert(false);
       setShowAddressPopup(true);
     }
   }, [PpdUserDetail]);
+
   useSocketHook();
+
   useEffect(() => {
     if (!validateAuth()) {
       router.push('/login');
@@ -120,8 +141,8 @@ const Dashboard = () => {
                       $
                       {dashboardStatsData?.getDashboardData?.data?.totalEarnings
                         ? dashboardStatsData?.getDashboardData?.data?.totalEarnings.toFixed(
-                            2
-                          )
+                          2
+                        )
                         : 0}
                     </h2>
                     <p className="mb-0 text-dark">Earning</p>
@@ -206,14 +227,14 @@ const Dashboard = () => {
                                   {order?.orderStatus === 'READY_FOR_PICKUP'
                                     ? 'Ready for Pickup (PPD)'
                                     : order?.orderStatus === 'PROCESSING'
-                                    ? 'Processing'
-                                    : order?.orderStatus === 'IN_TRANSIT'
-                                    ? 'In Transit (PPD)'
-                                    : order?.orderStatus === 'PROCESS'
-                                    ? 'Process'
-                                    : order?.orderStatus === 'DELIVERED'
-                                    ? 'Delivered (PPD)'
-                                    : order?.orderStatus}
+                                      ? 'Processing'
+                                      : order?.orderStatus === 'IN_TRANSIT'
+                                        ? 'In Transit (PPD)'
+                                        : order?.orderStatus === 'PROCESS'
+                                          ? 'Process'
+                                          : order?.orderStatus === 'DELIVERED'
+                                            ? 'Delivered (PPD)'
+                                            : order?.orderStatus}
                                 </td>
                               </tr>
                             </>
@@ -237,6 +258,14 @@ const Dashboard = () => {
             title={true}
             onClose={() => setShowAddressPopup(false)}
             buyerData={PpdUserDetail}
+          />
+        )}
+        {showOnboardingAlert && (
+          <AlertWarningModal
+            textLine1="Please complete your onboarding before sending quote."
+            textLine2="To complete onboarding, please click yes."
+            handleAlert={handleAlert}
+            handleClose={handleClose}
           />
         )}
       </div>

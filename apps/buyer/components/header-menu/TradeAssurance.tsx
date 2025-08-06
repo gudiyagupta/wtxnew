@@ -1,5 +1,7 @@
 'use client';
 
+import { TRANSX_URL } from "apps/buyer/constants/env";
+
 interface TradeAssuranceProps {
   isOpen: boolean;
   onToggle: () => void;
@@ -68,7 +70,7 @@ export function TradeAssurance({ isOpen, onToggle }: TradeAssuranceProps) {
 
                 <div className="col-12">
                   <a
-                    href="https://devgox.worldtradex.com"
+                    href={TRANSX_URL}
                     className="text-decoration-none cursor pointer"
                   >
                     <div className="card bg-light mb-2">

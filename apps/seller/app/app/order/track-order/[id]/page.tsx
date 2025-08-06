@@ -218,26 +218,66 @@ const TrackOrder = () => {
         );
       })[0]?.timeStamp
     )?.format('MM/DD/YY HH mm');
+
+  const hasLiveLocation = Array.isArray(TrackOrderDetail?.liveLocation) && TrackOrderDetail.liveLocation.length > 0;
+  const isAllSummary = trackDataId === 'AllSummary';
+  const integrityTracker = !!TrackOrderDetail?.integrityTracker;
+  const trackerListExists = Array.isArray(trackerList) && trackerList.length > 0;
+
+  // Map center logic
+  let mapCenter = { lat: 0, lng: 0 };
+  if (hasLiveLocation) {
+    // Use last live location
+    const lastLoc = TrackOrderDetail.liveLocation[TrackOrderDetail.liveLocation.length - 1];
+    mapCenter = { lat: +lastLoc.lat, lng: +lastLoc.lan };
+  } else if (TrackOrderDetail?.farmLocation) {
+    // Use farm location
+    mapCenter = {
+      lat: +TrackOrderDetail.farmLocation.lat,
+      lng: +TrackOrderDetail.farmLocation.lan,
+    };
+  }
+
+  // Map display condition
+  let shouldShowMap = false;
+
+  if (!integrityTracker) {
+    // Tracker not required: always show map (live or farm location)
+    shouldShowMap = true;
+  } else if (isAllSummary) {
+    // Tracker required, All Summary tab
+    if (!trackerListExists) {
+      // No trackers assigned at all: show map (farm location)
+      shouldShowMap = true;
+    } else {
+      // Trackers assigned: never show map in All Summary
+      shouldShowMap = false;
+    }
+  } else {
+    // Tracker required, tracker tab
+    shouldShowMap = true;
+  }
+
   const LastBatteryData =
     TrackOrderDetail?.battery?.length > 0
       ? TrackOrderDetail?.battery?.sort(
-          (a: any, b: any) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        )[0]
+        (a: any, b: any) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      )[0]
       : null;
   const data = {
     labels:
       TrackOrderDetail?.liveTemperature?.length > 0
         ? TrackOrderDetail?.liveTemperature
-            ?.sort((a: any, b: any) => {
-              return (
-                new Date(b.timeStamp).getTime() -
-                new Date(a.timeStamp).getTime()
-              );
-            })
-            ?.map((item: any) => {
-              return moment(item?.timeStamp)?.format('MM/DD/YY HH mm');
-            })
+          ?.sort((a: any, b: any) => {
+            return (
+              new Date(b.timeStamp).getTime() -
+              new Date(a.timeStamp).getTime()
+            );
+          })
+          ?.map((item: any) => {
+            return moment(item?.timeStamp)?.format('MM/DD/YY HH mm');
+          })
         : [],
     datasets: [
       {
@@ -248,15 +288,15 @@ const TrackOrder = () => {
         data:
           TrackOrderDetail?.liveTemperature?.length > 0
             ? TrackOrderDetail?.liveTemperature
-                ?.sort((a: any, b: any) => {
-                  return (
-                    new Date(b.timeStamp).getTime() -
-                    new Date(a.timeStamp).getTime()
-                  );
-                })
-                ?.map((item: any) => {
-                  return +item?.temp?.split(' ')[0];
-                })
+              ?.sort((a: any, b: any) => {
+                return (
+                  new Date(b.timeStamp).getTime() -
+                  new Date(a.timeStamp).getTime()
+                );
+              })
+              ?.map((item: any) => {
+                return +item?.temp?.split(' ')[0];
+              })
             : [],
       },
     ],
@@ -381,18 +421,18 @@ const TrackOrder = () => {
   // Filter out records with duplicate timestamps based on minute precision
   const uniqueRecords: TemperatureRecord[] = TrackOrderDetail?.liveTemperature
     ? TrackOrderDetail?.liveTemperature?.reduce(
-        (acc: TemperatureRecord[], current: TemperatureRecord) => {
-          const truncatedCurrent = truncateToMinute(current?.timeStamp);
-          const exists = acc?.some(
-            (item) => truncateToMinute(item?.timeStamp) === truncatedCurrent
-          );
-          if (!exists) {
-            return [...acc, current];
-          }
-          return acc;
-        },
-        []
-      )
+      (acc: TemperatureRecord[], current: TemperatureRecord) => {
+        const truncatedCurrent = truncateToMinute(current?.timeStamp);
+        const exists = acc?.some(
+          (item) => truncateToMinute(item?.timeStamp) === truncatedCurrent
+        );
+        if (!exists) {
+          return [...acc, current];
+        }
+        return acc;
+      },
+      []
+    )
     : [];
   const humidityRecords: HumidityRecord[] = TrackOrderDetail?.humidity || [];
   const BatteryRecords: BatteryRecord[] = TrackOrderDetail?.battery || [];
@@ -425,6 +465,8 @@ const TrackOrder = () => {
     setTackerId(selectedOption);
     setTrackDataId(selectedOption?.value);
   };
+
+
   return (
     <Spinner show={loading || !isLoaded}>
       <div className="container mt-4 mb-4 track-order-detail bg-white">
@@ -450,8 +492,8 @@ const TrackOrder = () => {
                 Estimated Delivery:{' '}
                 {TrackOrderDetail?.estimatedDeliveryDate
                   ? moment(TrackOrderDetail?.estimatedDeliveryDate).format(
-                      'DD/MM/YYYY'
-                    )
+                    'DD/MM/YYYY'
+                  )
                   : 'N/A'}
               </p>
             </div>
@@ -487,16 +529,16 @@ const TrackOrder = () => {
 
                             ...(trackerList?.length > 0
                               ? trackerList.map((item: any) => ({
-                                  label: (
-                                    <div className="d-flex gap-3">
-                                      <div>{item.name}</div>{' '}
-                                      <div
-                                        className={item?.name && className}
-                                      ></div>{' '}
-                                    </div>
-                                  ),
-                                  value: item.trackerId,
-                                }))
+                                label: (
+                                  <div className="d-flex gap-3">
+                                    <div>{item.name}</div>{' '}
+                                    <div
+                                      className={item?.name && className}
+                                    ></div>{' '}
+                                  </div>
+                                ),
+                                value: item.trackerId,
+                              }))
                               : []),
                           ]}
                         />
@@ -514,23 +556,20 @@ const TrackOrder = () => {
                       </div>
                     </div>
                   )}
-
-                  <h3 className="purchase-title f-16 mt-1">
-                    Real Time Location
-                  </h3>
-                  <GoogleMap
+                  {/* <GoogleMap
                     mapContainerStyle={mapContainerStyle}
                     zoom={10}
-                    center={{
-                      lat:
-                        +TrackOrderDetail?.liveLocation?.[
-                          TrackOrderDetail?.liveLocation?.length - 1
-                        ]?.lat || TrackOrderDetail?.farmLocation?.lat, // default latitude
-                      lng:
-                        +TrackOrderDetail?.liveLocation?.[
-                          TrackOrderDetail?.liveLocation?.length - 1
-                        ]?.lan || TrackOrderDetail?.farmLocation?.lan, // default longitude
-                    }}
+                    // center={{
+                    //   lat:
+                    //     +TrackOrderDetail?.liveLocation?.[
+                    //       TrackOrderDetail?.liveLocation?.length - 1
+                    //     ]?.lat || TrackOrderDetail?.farmLocation?.lat, // default latitude
+                    //   lng:
+                    //     +TrackOrderDetail?.liveLocation?.[
+                    //       TrackOrderDetail?.liveLocation?.length - 1
+                    //     ]?.lan || TrackOrderDetail?.farmLocation?.lan, // default longitude
+                    // }}
+                    center={{ lat: centerLat, lng: centerLng }}
                   >
                     {TrackOrderDetail?.liveLocation?.length &&
                       TrackOrderDetail?.liveLocation
@@ -564,7 +603,49 @@ const TrackOrder = () => {
                         }}
                       />
                     )}
-                  </GoogleMap>
+                  </GoogleMap> */}
+                  {shouldShowMap && (
+                    <>
+                      <h3 className="purchase-title f-16 mt-1">
+                        Real Time Location
+                      </h3>
+                      <GoogleMap
+                        mapContainerStyle={mapContainerStyle}
+                        zoom={10}
+                        center={mapCenter}
+                      >
+                        {/* Only show markers/polyline if liveLocation exists and not AllSummary */}
+                        {!isAllSummary && hasLiveLocation && (
+                          <>
+                            {TrackOrderDetail.liveLocation
+                              .sort((a: any, b: any) => new Date(b.timeStamp).getTime() - new Date(a.timeStamp).getTime())
+                              .map((marker: any, idx: any) => (
+                                <Marker
+                                  key={idx}
+                                  position={{ lat: +marker.lat, lng: +marker.lan }}
+                                />
+                              ))}
+                            {TrackOrderDetail.liveLocation.length > 1 && (
+                              <Polyline
+                                path={TrackOrderDetail.liveLocation.map((loc: any) => ({
+                                  lat: +loc.lat,
+                                  lng: +loc.lan,
+                                }))}
+                                options={{
+                                  strokeColor: '#87CEEB',
+                                  strokeOpacity: 1.0,
+                                  strokeWeight: 6,
+                                }}
+                              />
+                            )}
+                          </>
+                        )}
+                      </GoogleMap>
+                      {/* {!isAllSummary && !hasLiveLocation && (
+                        <div>No data available yet</div>
+                      )} */}
+                    </>
+                  )}
                 </div>
               </div>
               <div className="col-7">

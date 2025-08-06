@@ -98,9 +98,9 @@ self.addEventListener('notificationclick', (event) => {
 
   if (event?.notification?.data && event?.notification?.data?.type) {
     self.clients.openWindow(
-      `${`https://devbuyer.worldtradex.com${getRedirectionRoute(
+      `${BUYER_URL}${getRedirectionRoute(
         event?.notification?.data
-      )}`}`
+      )}`
     );
   }
 

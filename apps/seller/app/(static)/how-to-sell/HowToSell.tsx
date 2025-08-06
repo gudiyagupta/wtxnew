@@ -9,6 +9,7 @@ import {
   START_SELLING,
   STAY_CONNECTED,
 } from 'apps/seller/assets';
+import { BUYER_URL } from 'apps/seller/constants';
 
 const HowToSell = () => {
   const searchParams = useSearchParams();
@@ -575,7 +576,7 @@ const HowToSell = () => {
                 </p>
                 {!hide && (
                   <div className="py-10">
-                    <a href="https://devbuyer.worldtradex.com/contact-us">
+                    <a href={`${BUYER_URL}/contact-us`}>
                       <button className="btn btn-dark fs fw px-10">
                         Contact Us
                       </button>

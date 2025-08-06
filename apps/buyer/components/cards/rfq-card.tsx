@@ -156,23 +156,25 @@ const RFQCard = (props: any) => {
             <div className="row m-0 p-0">
               {data?.items
                 ?.filter((item1: any) => item1.index === 2)
-                .map((item: any) => (
-                  <div
-                    className="col-12 col-md-6 col-lg-6 col-xl-6 m-0 p-0"
-                    key={item.key}
-                  >
-                    <p className="tit-5 d-flex align-items-center">
-                      {item?.key}
-                      {item.key === 'Product Rating: ' ? (
-                        <p className="font-size-16 p-0 m-0">
-                          <Star rating={item?.value} maxRating={5} />
-                        </p>
-                      ) : (
-                        <b>{item.value}</b>
-                      )}
-                    </p>
-                  </div>
-                ))}
+                .map((item: any) =>
+                  (
+                    <div
+                      className="col-12 col-md-6 col-lg-6 col-xl-6 m-0 p-0"
+                      key={item.key}
+                    >
+                      <p className="tit-5 d-flex align-items-center">
+                        {item?.key}
+                        {item.key === 'Product Rating: ' ? (
+                          <span className="font-size-16 p-0 m-0">
+                            <Star rating={item?.value} maxRating={5} />
+                          </span>
+                        ) : (
+                          <b>{item.value}</b>
+                        )}
+                      </p>
+                    </div>
+                  )
+                )}
             </div>
           </div>
         </div>

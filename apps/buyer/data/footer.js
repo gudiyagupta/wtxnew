@@ -1,4 +1,6 @@
-[
+import { TRANSX_URL } from "../constants/env";
+
+export const footer = [
   {
     "title": "Get Support",
     "links": [{ "text": "Help Center", "url": "/contact-us" }]
@@ -7,7 +9,7 @@
     "title": "Trade Assurance",
     "links": [
       { "text": "Safe and easy payments", "url": "/safe-and-easy-payments" },
-      { "text": "On time shipping", "url": "https://devgox.worldtradex.com" }
+      { "text": "On time shipping", "url": TRANSX_URL }
     ]
   },
   {
@@ -15,7 +17,7 @@
     "links": [
       {
         "text": "WorldTradeX Logistics",
-        "url": "https://devgox.worldtradex.com"
+        "url": TRANSX_URL
       }
     ]
   },

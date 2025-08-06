@@ -111,7 +111,7 @@ export default function RegisterControl() {
                 className="img-reg"
               />
               <p className="reg-title">
-                Packers, Processors & Distributors Signup
+                Packers, Processors & Distributors 
               </p>
             </div>
             {/* transx */}

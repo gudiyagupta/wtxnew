@@ -9,7 +9,7 @@ import ProductCard2 from '../cards/product-card-2';
 export default function TopRanking(props: any) {
   const { data: listTopRankings, loading } = useQuery(TopRankings, {
     variables: {
-      // isCallFromHome: true,
+      isCallFromHome: true,
     },
   });
 
@@ -45,7 +45,7 @@ export default function TopRanking(props: any) {
                           <div className="card-body py-3">
                             <div className="card-2-header">
                               <p className="text-truncate card-1-label1">
-                                {item?.subcategoryName}
+                                {item?.categoryName}
                               </p>
                             </div>
                             <div>

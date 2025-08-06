@@ -4,6 +4,7 @@ import { BACK_ARROW_ICON } from 'apps/seller/assets';
 interface PageStepWrapperProps {
   currentStep: number;
   totalSteps: number;
+  completedCount?: number | undefined; 
   children: React.ReactNode;
 }
 
@@ -11,9 +12,10 @@ const PageStepWrapper: React.FC<PageStepWrapperProps> = ({
   currentStep,
   totalSteps,
   children,
+  completedCount
 }) => {
   // progressbar percent
-  const percentage = Math.round((currentStep / totalSteps) * 100);
+  const percentage = Math.round(((completedCount ?? 0) / totalSteps) * 100);
 
   return (
     <>

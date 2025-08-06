@@ -22,6 +22,7 @@ import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_QUATATAION_RAISED } from 'apps/buyer/constants/mix_panel_constant';
 import { Storage } from 'aws-amplify';
 import requestProductQuoteValidationSchema from 'apps/buyer/validations/requestProductQuoteValidation';
+import AlertWarningModal from 'apps/buyer/components/modal/AlertWarningModal';
 
 const RequestForQuotation = (props: any) => {
   const id = props?.params?.id;
@@ -40,6 +41,7 @@ const RequestForQuotation = (props: any) => {
   const [loading, setLoading] = useState(false);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [openTracker, setOpenTracker] = useState(false);
+  const [showOnboardingAlert, setShowOnboardingAlert] = useState(true);
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
     setBuyerId(userID);
@@ -71,8 +73,26 @@ const RequestForQuotation = (props: any) => {
   const product = data ? data.getProduct.data : {};
 
   // For showing the kyb/kyc status to user
+
+  const handleAlert = () => {
+    setShowOnboardingAlert(false);
+    window.location.href = '/app/profile';
+  };
+
+  const handleClose = () => {
+    setShowOnboardingAlert(false);
+  };
+
   useEffect(() => {
-    if (buyerData && getKycStatus(buyerData.kyc)) {
+    if (!buyerData) return;
+
+    if (!buyerData?.onboardedStatus) {
+      setShowOnboardingAlert(true);
+      setShowAddressPopup(false);
+      return;
+    }
+    if (buyerData && getKycStatus(buyerData?.kyc) && buyerData?.onboardedStatus) {
+      setShowOnboardingAlert(false);
       setShowAddressPopup(true);
     }
   }, [buyerData]);
@@ -152,8 +172,7 @@ const RequestForQuotation = (props: any) => {
         setIsLoading(true);
         const file = e.target.files[0];
         const result: any = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
           }`,
           file,
           { contentType: file.type }
@@ -253,9 +272,8 @@ const RequestForQuotation = (props: any) => {
                         <b>
                           {isSampleProduct
                             ? `${product?.sampleQuantityMax} ${product?.sampleUnit}`
-                            : `${product?.minQuantity || 'N/A'} ${
-                                product?.unitType
-                              }`}
+                            : `${product?.minQuantity || 'N/A'} ${product?.unitType
+                            }`}
                         </b>
                       </p>
                     </div>
@@ -318,25 +336,25 @@ const RequestForQuotation = (props: any) => {
                                 : product?.unitType
                             }
                             readOnly={false}
-                            // disableIncrement={
-                            //   count >= product?.sampleQuantityMax
-                            // }
+                          // disableIncrement={
+                          //   count >= product?.sampleQuantityMax
+                          // }
                           />
                           <h6 className="d-flex ms-5 me-5 rfq-title3">
                             USD&nbsp;
                             {isSampleProduct
                               ? parseFloat(
-                                  (
-                                    product?.samplePricePerPiece * Number(count)
-                                  ).toString()
-                                ).toFixed(2)
+                                (
+                                  product?.samplePricePerPiece * Number(count)
+                                ).toString()
+                              ).toFixed(2)
                               : product?.discountedPrice
-                              ? parseFloat(
+                                ? parseFloat(
                                   (
                                     product?.discountedPrice * Number(count)
                                   ).toString()
                                 ).toFixed(2)
-                              : parseFloat(
+                                : parseFloat(
                                   (
                                     product?.unitPrice * Number(count)
                                   ).toString()
@@ -360,7 +378,7 @@ const RequestForQuotation = (props: any) => {
                       placeholder="Enter Description"
                       value={values.details}
                       onChange={handleChange}
-                      // maxLength={250}
+                    // maxLength={250}
                     />
                     <span className="text-danger">
                       {errors && errors?.details}
@@ -454,8 +472,8 @@ const RequestForQuotation = (props: any) => {
                                     ></i>
                                   </div>
                                 ) : media?.name
-                                    ?.toLowerCase()
-                                    .includes('doc') ||
+                                  ?.toLowerCase()
+                                  .includes('doc') ||
                                   media?.name
                                     ?.toLowerCase()
                                     .includes('docx') ? (
@@ -774,6 +792,14 @@ const RequestForQuotation = (props: any) => {
                   <AddressModal
                     onClose={() => setShowAddressPopup(false)}
                     buyerData={buyerData}
+                  />
+                )}
+                {showOnboardingAlert && (
+                  <AlertWarningModal
+                    textLine1="Please complete your onboarding before sending quote."
+                    textLine2="To complete onboarding, please click yes."
+                    handleAlert={handleAlert}
+                    handleClose={handleClose}
                   />
                 )}
               </div>

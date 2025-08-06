@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import footer from '../../data/footer.json';
+import { footer } from 'apps/buyer/data/footer';
 
 function Footer() {
   const token = localStorage.getItem('accessToken');
