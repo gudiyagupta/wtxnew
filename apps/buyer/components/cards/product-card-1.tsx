@@ -67,7 +67,7 @@ export const ProductCard1 = (props: any) => {
               </p>
               {category && (
                 <p className="mb-0 font-size-14">
-                  Popularity Score: {item?.rating || 0}
+                  Review Score: {item?.rating || 0}
                 </p>
               )}
             </div>

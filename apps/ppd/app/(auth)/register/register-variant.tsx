@@ -178,7 +178,7 @@ export default function RegisterControl() {
           clearUserData();
           window.location.href = '/onboarding';
         } else {
-          toast.success('Otp sent successfully!');
+          toast.success('OTP sent successfully!');
           setLoading(false);
           setShowVerification(true);
           setInitialValues(values);
@@ -203,7 +203,7 @@ export default function RegisterControl() {
           toast.error(data?.ppdSignup?.message);
           setLoading(false);
         } else {
-          toast.success('Otp sent successfully!');
+          toast.success('OTP sent successfully!');
           setLoading(false);
           setShowVerification(true);
           setInitialValues(values);

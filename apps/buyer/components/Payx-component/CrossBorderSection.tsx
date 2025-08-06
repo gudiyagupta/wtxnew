@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
+import { EXPERTIES } from 'apps/buyer/assets';
 
 const CrossBorderExpertiseSection = () => {
   const [ref, inView] = useInView({
@@ -40,7 +41,7 @@ const CrossBorderExpertiseSection = () => {
           >
             <motion.img
               variants={itemVariants}
-              src="/data/payx/gold.png"
+              src={EXPERTIES.src}
               alt="Global trade map showing cross-border transactions"
               className="w-full h-auto"
             />

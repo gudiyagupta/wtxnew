@@ -342,6 +342,7 @@ export default function Id({ params }: Props) {
         setIsComponentVisible(true);
         setCardMove(false);
         setShowNFTCard(true);
+        window.localStorage.setItem('rfqTabIndex', '2');
         setTimeout(() => {
           window.location.href = '/app/rfq';
         }, 6000);

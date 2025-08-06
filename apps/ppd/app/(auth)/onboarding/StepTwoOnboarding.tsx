@@ -3,6 +3,11 @@
 import toast from 'react-hot-toast';
 import { Field, Formik } from 'formik';
 import PhoneInputWithCountrySelect from 'react-phone-number-input';
+import { PiBuildingsBold , PiHashBold } from "react-icons/pi";
+import { MdEmail } from "react-icons/md";
+import { IoGlobeSharp } from "react-icons/io5";
+import { FaPhone } from "react-icons/fa6";
+import { FaFileAlt } from "react-icons/fa";
 // custom
 import useOnboarding from './useOnboarding';
 import { StepOnboardingProps } from './interface';
@@ -145,6 +150,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                 placeHolder="Business Registration Number"
                 className="form-control"
                 type="string"
+                icon={<PiHashBold size={16}/>}
                 showLabel
                 showInputBelow
               />
@@ -158,6 +164,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                 className="form-control"
                 type="string"
                 showLabel
+                icon={<PiBuildingsBold size={16} />}
                 showInputBelow
                 options={businessTypeDropdown}
                 handleChange={handleChange}
@@ -185,6 +192,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                 placeHolder="Business Email ID"
                 className="form-control"
                 type="string"
+                icon={<MdEmail size={16}/>}
                 showLabel
                 showInputBelow
                 isRequired={false}
@@ -193,6 +201,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
               {/* Business Phone Number - Not Required */}
               <div className="my-3">
                 <label className="form-label-custom" htmlFor="name">
+                  <FaPhone className='me-1'/>
                   <span className="form-label-custom fw-semibold">
                     Business Phone
                   </span>
@@ -216,6 +225,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                 placeHolder="Company Website"
                 className="form-control"
                 type="string"
+                icon={<IoGlobeSharp size={16}/>}
                 showLabel
                 showInputBelow
                 isRequired={false}
@@ -229,6 +239,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                 placeHolder="About Company"
                 className="form-control"
                 type="string"
+                icon={<FaFileAlt size={16}/>}
                 showLabel
                 showInputBelow
                 isRequired={false}
