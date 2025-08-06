@@ -68,3 +68,18 @@ query DownloadGdprData($requestDownloadVerificationToken: String!) {
   }
 }
 `
+export const GET_AVAILABLE_DOWNLOAD=gql`
+query GetAvailableDownloadList($requestDownloadVerificationToken: String!) {
+  getAvailableDownloadList(requestDownloadVerificationToken: $requestDownloadVerificationToken) {
+    success
+    message
+    data {
+      name
+      size
+      url
+    }
+    totalCount
+  }
+}
+ 
+`
