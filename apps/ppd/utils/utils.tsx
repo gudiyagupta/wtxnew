@@ -308,7 +308,7 @@ export const buildRFQQuery = ({
     // Open
     must.push(
       { terms: { status: ['Raised', 'Ongoing_Discussion'] } },
-      { range: { expiryDate: { gte: TodayDae } } }
+      { range: { expiryDate: { gte: TodayDae } } } 
     );
     must_not.push({ terms: { quoteSenderIds: [loginUserID] } });
     must_not.push({ terms: { cancelledQuoteSenderIds: [loginUserID] } });
