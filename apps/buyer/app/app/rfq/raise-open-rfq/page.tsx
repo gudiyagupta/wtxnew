@@ -637,7 +637,7 @@ const ViewRaisedDetails = () => {
                               date = new Date(now.getTime()); // Or add 5 mins if needed
                             } else if (!isToday) {
                               // Optional: Reset time to 00:00:00 for future dates
-                              selected.setHours(0, 0, 0, 0);
+                              // selected.setHours(0, 0, 0, 0);s
                               date = selected;
                             }
 

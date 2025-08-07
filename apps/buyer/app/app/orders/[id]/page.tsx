@@ -870,9 +870,13 @@ export default function Id({ params }: Props) {
                                           </td>
                                           {/* Status */}
                                           <td>
-                                            {item?.orderStatus
+                                            {item?.isSellerOrderRequired ===
+                                              false &&
+                                            item?.orderStatus === null
+                                              ? 'Skipped Po'
+                                              : item?.orderStatus
                                               ? item?.orderStatus
-                                              : 'Skipped Po'}
+                                              : 'N/A'}
                                           </td>
                                           {order?.logisticsBy ===
                                             'ThirdParty' && (
