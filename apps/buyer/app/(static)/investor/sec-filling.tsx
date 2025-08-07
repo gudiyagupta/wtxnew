@@ -171,16 +171,25 @@ const Section16Filings: React.FC = () => {
               filings.map((filing, idx) => (
                 <tr key={idx}>
                   <td>
-                    {filing?.updatedAt
-                      ? formatDate(filing?.updatedAt)
-                      : '-'}
+                    {filing?.updatedAt ? formatDate(filing?.updatedAt) : '-'}
                   </td>
                   <td>
                     <span className="text-primary">
                       {filing?.formName ?? '-'}
                     </span>
                   </td>
-                  <td>{filing?.description ?? '-'}</td>
+                  <td
+                    className="text-break"
+                    style={{ maxWidth: '200px', whiteSpace: 'normal' }}
+                    title={filing?.description ?? '-'}
+                  >
+                    {filing?.description
+                      ? filing.description.length <= 120
+                        ? filing.description
+                        : `${filing.description.slice(0, 100)}...`
+                      : '-'}
+                  </td>
+                  {/* <td>{filing?.description ?? '-'}</td> */}
                   <td>
                     {filing?.document?.file?.url ? (
                       <a

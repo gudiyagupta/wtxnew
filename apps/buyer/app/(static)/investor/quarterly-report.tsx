@@ -106,12 +106,12 @@ const QuarterlyResults: React.FC = () => {
                       className="col-md-6 col-lg-3 mb-4"
                     >
                       <div>
-                        <h6 className="border-bottom pb-2 mb-3">
-                          {quarter?.quarter}
-                        </h6>
+                      <h6 className="border-bottom border-dark pb-2 mb-3">
+  {quarter?.quarter}
+</h6>
                         <ul className="list-unstyled">
                           {quarter?.documents?.map((doc, idx) => (
-                            <li key={idx} className="mb-2">
+                            <li key={idx} className="mb-2 bg-light p-1">
                               <a
                                 href={doc?.url ?? '#'}
                                 className="d-flex align-items-center text-decoration-none text-dark"
