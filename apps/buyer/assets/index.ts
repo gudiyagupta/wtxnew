@@ -13,12 +13,16 @@ export { default as STEP1_ICON } from './step1-icon.png';
 export { default as STEP2_ICON } from './step2-icon.png';
 export { default as STEP3_ICON } from './step3-icon.png';
 export { default as EXCEL_ICON } from './xls.png';
+export { default as EXPERTIES } from './expertise.jpg'
+export { default as LEVERAGING } from './leveraging.jpg'
+
 export const DOC_ICON =
   'https://cdn-icons-png.flaticon.com/512/3997/3997559.png';
 export const PDF_ICON =
   'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png';
 export const NO_IMG_ICON =
   'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'; 
+export { default as NO_PROFILE_IMAGE } from './no_profile.jpg';
 
 // green white step
 export { default as STEP1_GREEN_ICON } from './step1_green.png';

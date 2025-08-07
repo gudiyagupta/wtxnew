@@ -130,7 +130,7 @@ export default function RegisterControl() {
 
     if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
     else {
-      toast.success('Otp sent successfully!');
+      toast.success('OTP sent successfully!');
       setShowVerification(true);
       setInitialValues(values);
     }

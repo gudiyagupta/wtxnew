@@ -27,6 +27,7 @@ export const CustomInput: React.FC<customInputProp> = ({
   isRequired = true,
   innerRef,
   handleChange,
+  icon,
   ...props
 }) => {
   const touch = getIn(touched, field?.name);
@@ -43,6 +44,7 @@ export const CustomInput: React.FC<customInputProp> = ({
           <div className={showInputBelow ? 'col-12 mb-1' : 'col-4'}>
             <label className="form-label-custom " htmlFor={name}>
               <span className="form-label-custom fw-semibold">
+                {icon && <span className="me-1">{icon}</span>}
                 {label} {isRequired && <span className="text-danger">*</span>}
               </span>
             </label>
@@ -81,6 +83,7 @@ export const CustomTextArea: React.FC<customInputProp> = ({
   showLabel = false,
   showError = true,
   handleChange,
+  icon,
   ...props
 }) => {
   const touch = getIn(touched, field?.name);
@@ -93,6 +96,7 @@ export const CustomTextArea: React.FC<customInputProp> = ({
           <div className="col-4">
             <label className="form-label-custom " htmlFor={name}>
               <span className="form-label-custom fw-semibold">
+                {icon && <span className="me-1">{icon}</span>}
                 {label} <span className="text-danger">*</span>
               </span>
             </label>
@@ -123,6 +127,7 @@ export const CustomDropdown: React.FC<any> = ({
   showSelect = true,
   showInputBelow = false,
   handleChange,
+  icon,
   ...props
 }) => {
   const touch = getIn(touched, field?.name);
@@ -134,6 +139,7 @@ export const CustomDropdown: React.FC<any> = ({
         <div className={showInputBelow ? 'col-12 mb-1' : 'col-4'}>
           <label className="form-label-custom " htmlFor={name}>
             <span className="form-label-custom fw-semibold">
+              {icon && <span className="me-1">{icon}</span>}
               {label} {isRequired && <span className="text-danger">*</span>}
             </span>
           </label>
@@ -180,6 +186,7 @@ export const CustomFileInput: React.FC<CustomFileInputProps> = ({
   setFieldValue,
   handleChange,
   handleUploadCSV,
+  icon,
   ...props
 }) => {
   const touch = getIn(touched, field?.name);
@@ -191,6 +198,7 @@ export const CustomFileInput: React.FC<CustomFileInputProps> = ({
         <div className="col-4">
           <label className="form-label-custom " htmlFor={name}>
             <span className="form-label-custom fw-semibold">
+              {icon && <span className="me-1">{icon}</span>}
               {label} <span className="text-danger">*</span>
             </span>
           </label>
@@ -250,6 +258,7 @@ export const CustomFileUploader: React.FC<CustomFileUploaderProps> = ({
   text = '',
   btnName = '',
   customLogoClass = 'bi-upload',
+  icon
 }) => {
   const { name, value } = field;
 
@@ -321,6 +330,7 @@ export const CustomFileUploader: React.FC<CustomFileUploaderProps> = ({
     <div className="mb-3">
       {label && (
         <label className="form-label-custom fw-semibold" htmlFor={name}>
+          {icon && <span className="me-1">{icon}</span>}
           {label} {isRequired && <span className="form-label-required">*</span>}
         </label>
       )}

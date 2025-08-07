@@ -120,7 +120,7 @@ const EditProfileControl = () => {
         toast.error(data?.ppdSignup?.message);
         setLoading(false);
       } else {
-        toast.success('Otp sent succesfully!');
+        toast.success('OTP sent succesfully!');
         setLoading(false);
         setShowVerification(true);
         setInitialValues(values);

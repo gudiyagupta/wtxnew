@@ -12,7 +12,7 @@ const menuItems: string[] = [
   'Annual reports, proxies and shareholder letters',
   'Quarterly results',
   'SEC filings',
-  'Officers and directors',
+  'Board and Officers',
   'Corporate governance',
   'Contact us and request documents',
 ];

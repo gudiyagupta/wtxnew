@@ -34,6 +34,7 @@ const OrderList = () => {
   });
   const [SelectOrderFilter, setSelectOrderFilter] = useState<any>({
     asc: false,
+    orderStatus: []
   });
   const [OrderCustomSelected, selectorderCustomSelected] = useState(false);
 

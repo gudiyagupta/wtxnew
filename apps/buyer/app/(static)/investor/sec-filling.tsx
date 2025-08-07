@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Spinner } from '@wtx/shared/ui';
 import { useCMSData } from 'apps/buyer/hooks/useCmsData';
+import { formatDate } from 'apps/buyer/utils/functions';
 
 // --- Types ---
 interface FileInfo {
@@ -24,7 +25,7 @@ interface Document {
 }
 
 interface Filing {
-  filingDate?: string;
+  updatedAt?: string;
   formName?: string;
   description?: string;
   document?: Document;
@@ -170,8 +171,8 @@ const Section16Filings: React.FC = () => {
               filings.map((filing, idx) => (
                 <tr key={idx}>
                   <td>
-                    {filing?.filingDate
-                      ? moment(filing.filingDate).format('lll')
+                    {filing?.updatedAt
+                      ? formatDate(filing?.updatedAt)
                       : '-'}
                   </td>
                   <td>

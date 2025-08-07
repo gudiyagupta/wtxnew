@@ -3,6 +3,7 @@ import { ChevronUp, ChevronDown } from 'lucide-react';
 import { Image } from 'react-bootstrap';
 import { useCMSData } from 'apps/buyer/hooks/useCmsData';
 import { Spinner } from '@wtx/shared/ui';
+import { NO_PROFILE_IMAGE } from 'apps/buyer/assets';
 
 interface CMSFile {
   url?: string;
@@ -36,7 +37,7 @@ const Officers: React.FC = () => {
   return (
     <Spinner show={loading}>
       <div className="container py-4">
-        <h3 className="fw-bold mb-3">Officers and directors</h3>
+        <h3 className="fw-bold mb-3">Board and Officers</h3>
         <h5 className="mb-4">Officers</h5>
         {boardList?.length === 0 ? (
           <tr>
@@ -48,7 +49,7 @@ const Officers: React.FC = () => {
           <>
             {boardList?.map((officer, index) => {
               const isActive = index === activeIndex;
-              const imageUrl = officer?.document?.file?.url;
+              // const imageUrl = officer?.document?.file?.url;
 
               return (
                 <div
@@ -78,15 +79,15 @@ const Officers: React.FC = () => {
 
                   {isActive && (
                     <div className="px-3 pb-4 d-flex flex-column flex-md-row bg-light">
-                      {imageUrl && (
+                      (
                         <Image
-                          src={imageUrl}
+                          src={officer?.document?.file?.url || NO_PROFILE_IMAGE.src}
                           alt={officer?.name}
                           rounded
                           className="me-4 mb-3 mb-md-0 mt-4"
                           style={{ width: 150, height: 150 }}
                         />
-                      )}
+                      )
                       <div className="text-dark mt-4" style={{ maxWidth: 700 }}>
                         <p style={{ marginBottom: 0 }}>
                           {officer?.bio ?? 'No biography available.'}

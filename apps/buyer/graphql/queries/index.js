@@ -1333,102 +1333,107 @@ export const GET_PROFILE_INFO = gql`
 `;
 
 export const GET_ORDERS = gql`
-  query SearchOrders($input: OrdersListInput!) {
-    searchOrders(input: $input) {
-      success
-      message
-      items {
+query SearchOrders($input: OrdersListInput!) {
+  searchOrders(input: $input) {
+    success
+    message
+    items {
+      id
+      item {
         id
-        item {
-          id
-          farmId
-          image
-          name
-          price
-          quantity
-          unit
-          weight
-          categoryName
-          subcategoryName
-        }
-        seller {
-          businessName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        transx {
-          businessName
-          email
-          phone
-        }
-        productName
-        transxPo {
-          rfqId
-          quoteId
-          date
-          poId
-          transxOrderId
-        }
-        transXOrderType
-        sellerPo {
-          rfqId
-          quoteId
-          date
-          poId
-          transxOrderId
-        }
-        transportedBy
-        total
-        createdAt
-        orderStatus
-        ppd {
-          businessName
-          email
-          phone
-        }
-        poType
-        deliveryAddress {
-          usda
-          addressLine1
-          addressLine2
-          city
-          state
-          country
-          zipCode
-          longitude
-          latitude
-        }
-        serviceType
-        masterTrackingNumber
-        thirdPartyServiceType
-        thirdPartyOrderType
-        logisticsBy
-        pickupAddress {
-          usda
-          addressLine1
-          addressLine2
-          city
-          state
-          country
-          zipCode
-          longitude
-          latitude
-        }
-        labelData
+        farmId
+        image
+        name
+        price
+        quantity
+        unit
+        weight
+        categoryName
+        subcategoryName
       }
+      seller {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
+      transx {
+        businessName
+        email
+        phone
+      }
+      productName
+      transxPo {
+        rfqId
+        quoteId
+        date
+        poId
+        transxOrderId
+      }
+      transXOrderType
+      sellerPo {
+        rfqId
+        quoteId
+        date
+        poId
+        transxOrderId
+      }
+      transportedBy
+      total
+      createdAt
+      orderStatus
+      ppd {
+        businessName
+        email
+        phone
+      }
+      poType
+      deliveryAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+      }
+      serviceType
+      masterTrackingNumber
+      thirdPartyServiceType
+      thirdPartyOrderType
+      logisticsBy
+      pickupAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+      }
+      labelData
+    }
+    pagination {
+      lastEvaluatedKey
+      totalCount
+      hasMore
     }
   }
+}
 `;
 
 export const GET_ORDER_DETAILS = gql`

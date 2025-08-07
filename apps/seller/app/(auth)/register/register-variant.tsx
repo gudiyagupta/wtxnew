@@ -230,7 +230,7 @@ export default function RegisterControl() {
     } else {
       // toast.success(data?.sellerSignup?.message);
       // showOtpModal(values)
-      toast.success('Otp sent successfully!');
+      toast.success('OTP sent successfully!');
       setShowVerification(true);
       setInitialValues(values);
       setLoading(false);
