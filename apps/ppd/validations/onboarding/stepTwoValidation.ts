@@ -6,6 +6,7 @@ import {
   BUSINESS_TYPE_REQUIRED,
   INDUSTRY_TYPE_REQUIRED,
   INVALID_BUSINESS_REG_NUM_LENGTH,
+  PHONE_VALID,
 } from 'apps/ppd/constants';
 
 const stepTwoValidationSchema = yup.object({
@@ -16,7 +17,8 @@ const stepTwoValidationSchema = yup.object({
   typeOfBusiness: yup.string().required(BUSINESS_TYPE_REQUIRED),
   typeOfIndustry: yup.string().required(INDUSTRY_TYPE_REQUIRED),
   businessEmailId: yup.string(),
-  businessPhoneNumber: yup.string(),
+  businessPhoneNumber: yup.string().min(8, PHONE_VALID)
+    .max(13, PHONE_VALID),
   companyWebsite: yup.string(),
   aboutCompany: yup.string(),
 });

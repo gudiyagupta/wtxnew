@@ -1590,6 +1590,9 @@ body {
   max-height: 500px;
   overflow: auto;
 }
+.connect-po-modal-body{
+  max-height: 500px;
+}
 .modal-body::-webkit-scrollbar {
   width: 6px;
 }

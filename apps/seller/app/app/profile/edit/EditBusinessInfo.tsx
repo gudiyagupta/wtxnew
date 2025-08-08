@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useMutation } from '@apollo/client';
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
+import { Hash, Building2 } from 'lucide-react';
 // custom
 import {
   ButtonSpinner,
@@ -152,6 +153,7 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
                   placeHolder="Enter USDA farm number"
                   className="form-control"
                   type="number"
+                  icon={<Hash size={16} />}
                   showLabel
                   showInputBelow
                   onKeyDown={(e: any) => {
@@ -170,6 +172,7 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
                   placeHolder="Enter your registered business name"
                   className="form-control"
                   type="string"
+                  icon={<Building2 size={16} />}
                   showLabel
                   showInputBelow
                 />

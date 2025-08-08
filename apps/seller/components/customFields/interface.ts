@@ -14,6 +14,7 @@ export interface customInputProp {
   field: FieldInputProps<any>;
   form: FormikProps<any>;
   innerRef?: React.Ref<HTMLInputElement>;
+  icon?: React.ReactNode;
 }
 
 export interface CustomDropdownProps {
@@ -29,6 +30,7 @@ export interface CustomDropdownProps {
   isRequired?: boolean;
   showSelect?: boolean;
   showInputBelow?: boolean;
+  icon?: React.ReactNode;
   handleChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
 }
 
@@ -42,6 +44,7 @@ export interface CustomFileInputProps {
   form: FormikProps<any>;
   handleChange?: () => void;
   handleUploadCSV?: (e: any) => void;
+  icon?: React.ReactNode;
   setFieldValue: (field: string, value: any) => void;
 }
 
@@ -55,5 +58,6 @@ export interface CustomFileUploaderProps extends FieldProps {
   maxSizeMB?: number;
   text?: string;
   btnName?: string;
+  icon?: React.ReactNode;
   customLogoClass?: string;
 }

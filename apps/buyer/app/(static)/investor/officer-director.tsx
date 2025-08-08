@@ -88,7 +88,7 @@ const Officers: React.FC = () => {
                           style={{ width: 150, height: 150 }}
                         />
                       )
-                      <div className="text-dark mt-4" style={{ maxWidth: 700 }}>
+                      <div className="text-dark mt-4" style={{ maxWidth: 700, overflowWrap: 'anywhere' }}>
                         <p style={{ marginBottom: 0 }}>
                           {officer?.bio ?? 'No biography available.'}
                         </p>

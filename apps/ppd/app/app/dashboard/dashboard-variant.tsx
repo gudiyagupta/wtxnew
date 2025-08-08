@@ -23,7 +23,7 @@ import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
 const Dashboard = () => {
   const router = useRouter();
   const [userId, setUserId] = useState('');
-  const [showOnboardingAlert, setShowOnboardingAlert] = useState(true);
+  const [showOnboardingAlert, setShowOnboardingAlert] = useState(false);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
 
   const validateAuth = () => {
@@ -262,7 +262,7 @@ const Dashboard = () => {
         )}
         {showOnboardingAlert && (
           <AlertWarningModal
-            textLine1="Please complete your onboarding before sending quote."
+            textLine1="Please complete your onboarding."
             textLine2="To complete onboarding, please click yes."
             handleAlert={handleAlert}
             handleClose={handleClose}

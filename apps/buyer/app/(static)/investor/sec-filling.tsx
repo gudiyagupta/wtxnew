@@ -33,23 +33,23 @@ interface Filing {
 
 // --- Constants ---
 const formOptions = [
-  'Form 10-K',
-  'Form 10-Q',
-  'Form 8-K',
-  'Form DEF 14A',
-  'Form S-1',
-  'Form S-3',
-  'Form 20-F',
-  'Form 6-K',
-  'Form 4',
-  'Form 13D',
-  'Form 13G',
-  'Form SD',
-  'Form 11-K',
-  'Form S-8',
-  'Form 424B5',
-  'Form 3',
-].map((f) => ({ value: f, label: f }));
+  { name: 'Form 10-K', value: '10-K' },
+  { name: 'Form 10-Q', value: '10-Q' },
+  { name: 'Form 8-K',  value: '8-K'  },
+  { name: 'Form DEF 14A', value: 'DEF 14A' },
+  { name: 'Form S-1',   value: 'S-1'   },
+  { name: 'Form S-3',   value: 'S-3'   },
+  { name: 'Form 20-F',  value: '20-F'  },
+  { name: 'Form 6-K',   value: '6-K'   },
+  { name: 'Form 4',     value: '4'     },
+  { name: 'Form 13D',   value: '13D'   },
+  { name: 'Form 13G',   value: '13G'   },
+  { name: 'Form SD',    value: 'SD'    },
+  { name: 'Form 11-K',  value: '11-K'  },
+  { name: 'Form S-8',   value: 'S-8'   },
+  { name: 'Form 424B5', value: '424B5' },
+  { name: 'Form 3',     value: '3'     },
+].map((f) => ({ value: f.value, label: f.name }));
 
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: currentYear - 1999 }, (_, i) => {
