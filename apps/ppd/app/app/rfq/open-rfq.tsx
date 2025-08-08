@@ -100,6 +100,7 @@ const OpenRFQ = (props: any) => {
       labels: [
         {
           name:
+          
             item?.expiryDate !== null &&
             currentDate > new Date(item?.expiryDate)
               ? 'Expired'

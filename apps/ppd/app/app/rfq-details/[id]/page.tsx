@@ -350,13 +350,14 @@ const RFQDetails = (props: any) => {
         toast.success('Quote Sent Successfully');
         window.location.href = '/app/rfq';
       } else {
-        if (!successRfq?.sendQuotation?.success) {
-          if (!successRfq?.sendQuotation?.isBankAdded) {
-            setShoBankConfimation(true);
-          } else {
-            toast.error(successRfq?.sendQuotation?.message);
-          }
-        }
+        toast.error(successRfq?.sendQuotation?.message)
+        // if (!successRfq?.sendQuotation?.success) {
+        //   if (!successRfq?.sendQuotation?.isBankAdded) {
+        //     setShoBankConfimation(true);
+        //   } else {
+        //     toast.error(successRfq?.sendQuotation?.message);
+        //   }
+        // }
       }
       setisLoading(false);
     } catch (err: any) {
