@@ -36,3 +36,4 @@ export const CSV_TEMPLATE = process.env.NEXT_PUBLIC_CSV_TEMPLATE;
 // mixpanel
 export const MIX_PANEL_TOKEN = process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN;
 export const ELASTIC_SEARCH_URL = `${process.env.NEXT_PUBLIC_ELASTIC_SEARCH_BASE_URL}`;
+export const PUBLIC_INVESTOR_CMS_URL=`${process.env.NEXT_PUBLIC_SOCKET_URL}/api/cms/`;
