@@ -2,6 +2,9 @@
 // third party
 import toast from 'react-hot-toast';
 import { Field, Formik } from 'formik';
+import { GrGallery } from "react-icons/gr";
+import { FaFileAlt } from "react-icons/fa";
+import { BiAward } from "react-icons/bi";
 // custom
 import { EditProfileProps } from '../interface';
 import useProfile from '../useProfile';
@@ -96,6 +99,7 @@ const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
                   label="Business Registration Certificate"
                   name="businessRegistrationCertificate"
                   component={CustomFileUploader}
+                  icon={<FaFileAlt size={16}/>}
                   text="Please upload up to three scanned documents or high resolution as .png, .jpeg or .pdf smaller than 5MB"
                   placeholder="Drop your files here or click to browse"
                   btnName="Upload File"
@@ -136,6 +140,7 @@ const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
                   label="Company Logo"
                   name="companyLogo"
                   component={CustomFileUploader}
+                  icon={<GrGallery size={16} />}
                   placeholder="Upload your company logo"
                   btnName="Choose Logo"
                   customLogoClass="bi-image"
@@ -159,6 +164,7 @@ const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
                   name="awardsRecognition"
                   component={CustomFileUploader}
                   placeholder="Upload certificates of awards & recognition"
+                  icon={<BiAward  size={16}/>}
                   btnName="Upload Awards"
                   multiple
                   isRequired={false}

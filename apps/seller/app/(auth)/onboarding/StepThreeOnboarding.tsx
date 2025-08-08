@@ -5,6 +5,9 @@ import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import { useMutation } from '@apollo/client';
+import { GrGallery } from "react-icons/gr";
+import { FaFileAlt } from "react-icons/fa";
+import { BiAward } from "react-icons/bi";
 // custom
 import useOnboarding from './useOnboarding';
 import CustomFileUploader, {
@@ -170,6 +173,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                   label="Business Registration Certificate"
                   name="businessRegistrationCertificate"
                   component={CustomFileUploader}
+                  icon={<FaFileAlt size={16}/>}
                   text="Please upload up to three scanned documents or high resolution as .png, .jpeg or .pdf smaller than 5MB"
                   placeholder="Drop your files here or click to browse"
                   btnName="Upload File"
@@ -210,6 +214,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                   label="Company Logo"
                   name="companyLogo"
                   component={CustomFileUploader}
+                  icon={<GrGallery size={16} />}
                   placeholder="Upload your company logo"
                   btnName="Choose Logo"
                   customLogoClass="bi-image"
@@ -232,6 +237,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                   label="Awards & Recognition"
                   name="awardsRecognition"
                   component={CustomFileUploader}
+                  icon={<BiAward  size={16}/>}
                   placeholder="Upload certificates of awards & recognition"
                   btnName="Upload Awards"
                   multiple

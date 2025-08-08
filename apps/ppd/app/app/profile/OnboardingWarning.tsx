@@ -1,7 +1,7 @@
 const OnboardingWarning = () => {
   return (
     <>
-      <div className="align-items-center bg-light-danger border-0 d-flex justify-content-between mt-10 p-4 rounded">
+      <div className="align-items-center bg-light-danger border-0 d-flex justify-content-between mb-2 mt-10 p-4 rounded">
         <div>
           <h5 className="fw-bold mb-1">Onboarding Incomplete</h5>
           <p className="mb-0 small text-muted">

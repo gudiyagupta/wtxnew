@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@apollo/client';
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
+import { Building2 } from 'lucide-react';
+import Select from 'react-select';
 // custom
 import { EditProfileProps } from '../interface';
 import {
@@ -33,6 +35,8 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
     provinceState: details?.provinceState || '',
     city: details?.city || '',
     zipPostalCode: details?.zipPostalCode || '',
+    serviceProvidedIn: details?.serviceProvidedIn || [],
+    businessAssociationNumber: details?.businessAssociationNumber || '',
   };
 
   const addressRef = useRef<HTMLInputElement>(null);
@@ -68,6 +72,8 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
               provinceState: values?.provinceState,
               city: values?.city,
               zipPostalCode: values?.zipPostalCode,
+              serviceProvidedIn: values?.serviceProvidedIn,
+              businessAssociationNumber: values?.businessAssociationNumber,
             },
           },
         },
@@ -136,14 +142,19 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
           handleSubmitStepOne(values);
         }}
       >
-        {({ values, errors, touched, handleChange, handleSubmit }) => (
+        {({ values, errors, touched, handleChange, handleSubmit, setFieldValue }) => (
           <>
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
                 {/* Registered Business Name - Required */}
                 <Field
                   component={CustomInput}
-                  label="Registered Business Name"
+                  label={
+                    <span>
+                      <Building2 size={16} className="me-1" />
+                      Registered Business Name
+                    </span>
+                  }
                   name="registeredBusinessName"
                   placeHolder="Enter your registered business name"
                   className="form-control"
@@ -151,6 +162,55 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
                   showLabel
                   showInputBelow
                 />
+
+                <Field
+                  component={CustomInput}
+                  label='Business Association Number'
+                  name="businessAssociationNumber"
+                  placeHolder="Enter your business association number"
+                  className="form-control"
+                  type="string"
+                  showLabel
+                  showInputBelow
+                />
+
+                <div className="d-flex flex-column mt-3">
+                  <div className="col-4">
+                    <label className="form-label-custom fw-semibold text-nowrap">
+                      Service Provided In <span className="form-label-required">*</span>
+                    </label>
+                  </div>
+                  <div className="col-12">
+                    <Select
+                      isMulti
+                      name="serviceProvidedIn"
+                      options={countryOptions}
+                      value={countryOptions.filter(option =>
+                        values.serviceProvidedIn.includes(option.value)
+                      )}
+                      onChange={(selectedOptions) => {
+                        setFieldValue(
+                          'serviceProvidedIn',
+                          selectedOptions ? selectedOptions.map((opt: any) => opt.value) : []
+                        );
+                      }}
+                      className="basic-multi-select"
+                      classNamePrefix="select"
+                      placeholder="Select countries"
+                      onBlur={() => setFieldValue('serviceProvidedIn', values.serviceProvidedIn)}
+                    />
+                    {/* Show validation error */}
+                    {touched.serviceProvidedIn && errors.serviceProvidedIn && (
+                      <div className="text-danger mt-1">
+                        {typeof errors.serviceProvidedIn === 'string'
+                          ? errors.serviceProvidedIn
+                          : Array.isArray(errors.serviceProvidedIn)
+                            ? errors.serviceProvidedIn.join(', ')
+                            : null}
+                      </div>
+                    )}
+                  </div>
+                </div>
 
                 {/* Registered Business Address - Required */}
                 {/* title */}

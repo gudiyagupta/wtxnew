@@ -796,7 +796,7 @@ const RequestForQuotation = (props: any) => {
                 )}
                 {showOnboardingAlert && (
                   <AlertWarningModal
-                    textLine1="Please complete your onboarding before sending quote."
+                    textLine1="Please complete your onboarding."
                     textLine2="To complete onboarding, please click yes."
                     handleAlert={handleAlert}
                     handleClose={handleClose}

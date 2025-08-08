@@ -2,15 +2,17 @@ interface PageStepWrapperProps {
   currentStep: number;
   totalSteps: number;
   children: React.ReactNode;
+  completedCount?: number | undefined; 
 }
 
 const PageStepWrapper: React.FC<PageStepWrapperProps> = ({
   currentStep,
   totalSteps,
   children,
+  completedCount
 }) => {
   // progressbar percent
-  const percentage = Math.round((currentStep / totalSteps) * 100);
+  const percentage = Math.round(((completedCount ?? 0) / totalSteps) * 100);
 
   return (
     <>
