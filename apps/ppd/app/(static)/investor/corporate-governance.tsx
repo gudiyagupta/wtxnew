@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './investor.css';
-import { useCMSData } from 'apps/buyer/hooks/useCmsData';
+import { useCMSData } from 'apps/ppd/hooks/useCmsData';
 import { Spinner } from '@wtx/shared/ui';
 import { getFileIcon } from './sec-filling';
 

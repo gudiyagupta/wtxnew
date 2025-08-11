@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { Spinner } from '@wtx/shared/ui';
-import { useCMSData } from 'apps/buyer/hooks/useCmsData';
+import { useCMSData } from 'apps/ppd/hooks/useCmsData';
+
 import { getFileIcon } from './sec-filling';
 
 // ---------------- Types ----------------

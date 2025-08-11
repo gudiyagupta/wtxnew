@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Table, Form } from 'react-bootstrap';
 import Select from 'react-select';
-import moment from 'moment';
 import {
   FileText,
   BarChart2,
@@ -10,8 +9,8 @@ import {
   File,
 } from 'lucide-react';
 import { Spinner } from '@wtx/shared/ui';
-import { useCMSData } from 'apps/buyer/hooks/useCmsData';
-import { formatDate } from 'apps/buyer/utils/functions';
+import { useCMSData } from 'apps/seller/hooks/useCmsData';
+import { formatDate } from 'apps/seller/utils';
 
 // --- Types ---
 interface FileInfo {

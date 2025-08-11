@@ -10,8 +10,9 @@ import {
   File,
 } from 'lucide-react';
 import { Spinner } from '@wtx/shared/ui';
-import { useCMSData } from 'apps/buyer/hooks/useCmsData';
-import { formatDate } from 'apps/buyer/utils/functions';
+import { useCMSData } from 'apps/ppd/hooks/useCmsData';
+import { formatDate } from 'apps/ppd/utils';
+
 
 // --- Types ---
 interface FileInfo {

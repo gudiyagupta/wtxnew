@@ -1,11 +1,11 @@
 import React from 'react';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
-import { useCMSData } from 'apps/buyer/hooks/useCmsData';
+import { useCMSData } from 'apps/seller/hooks/useCmsData';
 import { Spinner } from '@wtx/shared/ui';
 import parse from 'html-react-parser';
 import axios from 'axios';
-import { PUBLIC_INVESTOR_CMS_URL } from 'apps/buyer/constants/env';
+import { PUBLIC_INVESTOR_CMS_URL } from 'apps/seller/constants';
 import toast from 'react-hot-toast';
 
 interface ContactFormValues {

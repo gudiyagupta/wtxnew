@@ -1,7 +1,6 @@
 // utils/axiosClient.ts
 import axios from 'axios';
 import { PUBLIC_INVESTOR_CMS_URL } from '../constants/env';
-
 const CMS_BASE_URL = PUBLIC_INVESTOR_CMS_URL;
 
 const axiosClient = axios.create({

@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import { Image } from 'react-bootstrap';
-import { useCMSData } from 'apps/buyer/hooks/useCmsData';
+import { useCMSData } from 'apps/ppd/hooks/useCmsData';
 import { Spinner } from '@wtx/shared/ui';
-import { NO_PROFILE_IMAGE } from 'apps/buyer/assets';
 
 interface CMSFile {
   url?: string;
@@ -81,7 +80,7 @@ const Officers: React.FC = () => {
                     <div className="px-3 pb-4 d-flex flex-column flex-md-row bg-light">
                       (
                         <Image
-                          src={officer?.document?.file?.url || NO_PROFILE_IMAGE.src}
+                          src={officer?.document?.file?.url || ''}
                           alt={officer?.name}
                           rounded
                           className="me-4 mb-3 mb-md-0 mt-4"
