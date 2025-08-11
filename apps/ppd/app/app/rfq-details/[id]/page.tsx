@@ -55,7 +55,7 @@ const RFQDetails = (props: any) => {
   const ref: any = useRef(null);
   const [isloading, setisLoading] = useState<boolean>(false);
   const [open, setOpen] = useState<boolean>(false);
-  const [sendQuotation] = useMutation(SEND_QUOTE_BY_PPD);
+  const [sendQuotation, {loading: sendQuoteLoading}] = useMutation(SEND_QUOTE_BY_PPD);
   const [updateQuotaion] = useMutation(UPDATE_QUOTE_BY_PPD);
   const [hasShownPopup, setHasShownPopup] = useState(false);
   const [open1, setOpen1] = useState<boolean>(false);
@@ -93,15 +93,7 @@ const RFQDetails = (props: any) => {
     const updatedPackages = packages.filter((_, i) => i !== index);
     setPackages(updatedPackages);
   };
-  // const handleDimensionChange = (
-  //   index: number,
-  //   key: keyof Dimension,
-  //   value: string
-  // ) => {
-  //   const updatedPackages = [...packages];
-  //   updatedPackages[index].dimension[key] = value;
-  //   setPackages(updatedPackages);
-  // };
+
   const handleDimensionChange = (
     index: number,
     field: string,
@@ -212,13 +204,7 @@ const RFQDetails = (props: any) => {
       toast.error('Estimated Delivery Time (Days) cannot be 0 or negative');
       return;
     }
-    // if (bankList?.length === 0) {
-    //   toast.error('please add bank account before sending any quote !');
-    //   setTimeout(() => {
-    //     window.location.href = '/app/profile';
-    //   }, 1000);
-    //   return;
-    // }
+ 
     const newPackageDimensions = packages.map((obj) => ({
       name: obj.dimension.name,
       unit: obj.weight.unit,
@@ -257,25 +243,6 @@ const RFQDetails = (props: any) => {
       setisLoading(false);
     }
   };
-  // Showing the status of kyc/kyb to user
-  // useEffect(() => {
-  //   if (userData?.getUser?.data && getKycStatus(userData?.getUser?.data?.kyc)) {
-  //     setShowKybPopup(true);
-  //   }
-  // }, [userData?.getUser?.data]);
-  const PpdUserDetail = userData?.getUser?.data;
-
-  useEffect(() => {
-    // Show popup if isAccountAdded is NOT true (false, null, undefined)
-    if (
-      PpdUserDetail &&
-      PpdUserDetail?.isAccountAdded !== true &&
-      !hasShownPopup
-    ) {
-      setShoBankConfimation(true);
-      setHasShownPopup(true);
-    }
-  }, [PpdUserDetail, hasShownPopup]);
   const acceptRFQHandler = async () => {
     // check for user Kyb is done or not
     if (+overAllPriceOpenRFQ <= 0) {
@@ -1140,6 +1107,7 @@ const RFQDetails = (props: any) => {
                       <button
                         className="btn-internal-5 w-100 mt-5 fs-6"
                         onClick={acceptRFQHandler}
+                        disabled={sendQuoteLoading}
                       >
                         Submit Quote
                       </button>
@@ -1907,76 +1875,6 @@ const RFQDetails = (props: any) => {
                     </div>
                   </div>
                 </div>
-                {/* <div className="row">
-                  <div className="col-12 col-md-12 col-lg-12 ">
-                    <div className="row">
-                      <div className="">
-                        <h5 className="mt-5">Raw Material Requirements</h5>
-                          {acceptedData?.viewOrderHistory?.data?.additionalRequiredProduct?.map((packageItem:any, index:number) => (
-                          <>
-                            <div className="row align-items-center mb-3  position-relative">
-                              <div className="col-md-10 ">
-                                <div className="d-flex gap-5 mt-3">
-                                  <div className="d-flex align-items-center input-group me-1">
-                                    <label htmlFor="name " className="me-4">
-                                      Raw Material {index + 1}
-                                    </label>
-                                    <input
-                                      type="text"
-                                      id="name"
-                                      className="form-control "
-                                      placeholder="Raw material"
-                                      disabled={!edit}
-                                      value={packageItem.name}
-                                     
-                                    />
-                                  </div>
-                                  <div className="d-flex align-items-center input-group me-1">
-                                    <label htmlFor="quantity" className="me-2">
-                                      Quantity
-                                    </label>
-                                    <input
-                                      type="text"
-                                      id="quantity"
-                                      className="form-control"
-                                      disabled={!edit}
-                                      value={packageItem.quantity}
-                                      placeholder="Quantity"
-                                      
-                                    />
-                                  </div>
-
-                                  <select
-                                    className="input-group-text dropdown_small_screen"
-                                    id="unit"
-                                    disabled={!edit}
-                                    value={packageItem.unit}
-                                   
-                                  >
-                                    <option value="">Select</option>
-                                    <option value="tons">tons</option>
-                                    <option value="kilograms">kilograms</option>
-                                    <option value="meters">meters</option>
-                                    <option value="units">units</option>
-                                    <option value="litres">Litres</option>
-                                  </select>
-                                </div>
-                              </div>
-
-                            
-
-                              <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                              
-                            
-                              </div>
-                            </div>
-                          </>
-                        ))}
-                       
-                      </div>
-                    </div>
-                  </div>
-                </div> */}
                 <h4 className="mt-4">Raw Material Required & Linked Po</h4>
                 {acceptedData?.viewOrderHistory?.data?.additionalRequiredProduct
                   ?.length > 0 &&
@@ -2127,78 +2025,6 @@ const RFQDetails = (props: any) => {
                         </div>
                       </div>
                     </div>
-                    {/* <div className="col-lg-4 mt-5">
-                      <div className="mt-n-15">
-                        <h2 className="table-title1 p-0">Pickup Details</h2>
-                      </div>
-                      {acceptedData?.viewOrderHistory?.data?.pickupAddress ===
-                      null ? (
-                        ''
-                      ) : (
-                        <>
-                          <div className="w-100">
-                            <div className="d-flex align-items-center info-item1">
-                              <div className="row w-100">
-                                <div className="col-4">
-                                  <p className="tit-8">Seller Name</p>
-                                </div>
-                                <div className="col-8">
-                                  <p className="tit-7">
-                                    {
-                                      acceptedData?.viewOrderHistory?.data
-                                        ?.seller?.businessName
-                                    }
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                            <p className="tit-7 mt-n-15 mt-1">
-                              {acceptedData?.viewOrderHistory?.data
-                                ?.pickupAddress?.addressLine1 || 'N/A'}
-                              ,
-                              {acceptedData?.viewOrderHistory?.data
-                                ?.pickupAddress?.addressLine2 || 'N/A'}
-                              ,
-                              {acceptedData?.viewOrderHistory?.data
-                                ?.pickupAddress?.city || 'N/A'}
-                              ,
-                              {acceptedData?.viewOrderHistory?.data
-                                ?.pickupAddress?.state || 'N/A'}
-                              ,
-                              {acceptedData?.viewOrderHistory?.data
-                                ?.pickupAddress?.country || 'N/A'}
-                              ,
-                              {acceptedData?.viewOrderHistory?.data
-                                ?.pickupAddress?.pincode || 'N/A'}
-                            </p>
-                            <div className="d-flex align-items-center info-item1">
-                              <div className="row w-100">
-                                <div className="col-4">
-                                  <p className="tit-8">Phone Number</p>
-                                </div>
-                                <div className="col-8">
-                                  <p className="tit-7">
-                                    {' '}
-                                    {acceptedData?.viewOrderHistory?.data
-                                      ?.seller?.phone || 'N/A'}
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="d-flex align-items-center info-item1">
-                              <div className="row w-100">
-                                <div className="col-4">
-                                  <p className="tit-8">Ready for Pickup Date</p>
-                                </div>
-                                <div className="col-8">
-                                  <p className="tit-7">04/04/2024</p>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </>
-                      )}
-                    </div> */}
                   </div>
                 </div>
                 <div className="container max-width-none">
@@ -2624,14 +2450,6 @@ const RFQDetails = (props: any) => {
                               {data?.getRfqViewDetail?.data?.businessType}
                             </p>
                           </div>
-
-                          {/* <div className="d-flex align-items-center justify-content-between">
-                            <p>Avg orders/year</p>
-                            <p className="fw-bold text-dark">
-                              {data?.getRfqViewDetail?.data?.ordersPerYear ??
-                                'N/A'}
-                            </p>
-                          </div> */}
                         </div>
                       </div>
                     </div>
@@ -2668,11 +2486,6 @@ const RFQDetails = (props: any) => {
           content={data?.getRfqViewDetail?.data?.quoteAdditionalNotes}
         />
       )}
-      {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
-      {showBankConfirmation && (
-        <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
-      )}
-      {/* VIEW FULL SCREEN MODDAL */}
     </div>
   );
 };

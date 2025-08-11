@@ -20,7 +20,7 @@ const useOpenRfqQuote = () => {
   const [productId, setProductId] = useState('');
 
   // send quote - open RFQ
-  const [sendForm] = useMutation(OPEN_RFQ_SEND_QUOTE_FORM);
+  const [sendForm, {loading: sendFormLoading}] = useMutation(OPEN_RFQ_SEND_QUOTE_FORM);
 
   // get total cost
   const [getTotalCost] = useMutation(GET_TOTAL_COST);
@@ -98,6 +98,7 @@ const useOpenRfqQuote = () => {
     subCategoryData,
     _farmData,
     bankListData,
+    sendFormLoading
   };
 };
 

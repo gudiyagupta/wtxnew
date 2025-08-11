@@ -145,7 +145,7 @@ const Dashboard = () => {
                         )
                         : 0}
                     </h2>
-                    <p className="mb-0 text-dark">Earning</p>
+                    <p className="mb-0 text-dark">Earnings</p>
                   </div>
                 </div>
                 {/* <div className="col-12 col-md-4 col-lg-3 mb-4">
