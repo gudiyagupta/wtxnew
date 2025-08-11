@@ -321,7 +321,7 @@ const AddFarm = (props: any) => {
         aria-hidden="true"
       >
         <div className="modal-dialog modal-dialog-centered" role="document">
-          <div className="modal-content position-relative">
+          <div className="modal-content position-relative pac-container">
             <div
               className="position-absolute close_icon"
               style={{ left: '93%' }}

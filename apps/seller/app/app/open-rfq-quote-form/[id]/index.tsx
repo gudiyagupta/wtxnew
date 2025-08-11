@@ -25,7 +25,6 @@ import useOpenRfqQuote from '../useOpenRfqQuote';
 import RFQDetails from '../RFQDetails';
 import AddressComponent from '../AddressComponent';
 import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants';
-import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import Filters from '../../../../components/modal/view-full-screen';
 import { TRACK_OPEN_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
@@ -51,6 +50,7 @@ const RfqOpenSendQuote = (props: any) => {
     _farmData,
     getTotalCost,
     bankListData,
+    sendFormLoading
   } = useOpenRfqQuote();
 
   const [productList, setProductList] = useState<Product[]>();
@@ -87,30 +87,7 @@ const RfqOpenSendQuote = (props: any) => {
     }
   );
   const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData;
-  const {
-    loading: sellerloading,
-    data: sellerdata,
-    refetch: refetchSellerDetails,
-  } = useQuery(GET_USER_DETAILS, {
-    variables: {
-      sellerId: currentSeller,
-    },
-    skip: !currentSeller,
-  });
 
-  const SellerDetail = sellerdata?.getSellerDetailsById?.data;
-
-  useEffect(() => {
-    // Show popup if isAccountAdded is NOT true (false, null, undefined)
-    if (
-      SellerDetail &&
-      SellerDetail?.isAccountAdded !== true &&
-      !hasShownPopup
-    ) {
-      setShoBankConfimation(true);
-      setHasShownPopup(true);
-    }
-  }, [SellerDetail, hasShownPopup]);
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
@@ -1627,10 +1604,10 @@ const RfqOpenSendQuote = (props: any) => {
                                 <div className="col-12 col-12 p-0">
                                   <button
                                     className="btn btn-submit"
-                                    disabled={loading}
+                                    disabled={loading || sendFormLoading}
                                     type="submit"
                                   >
-                                    {!loading ? (
+                                    {!loading || !sendFormLoading ? (
                                       'Submit Quote'
                                     ) : (
                                       <>
@@ -1652,11 +1629,6 @@ const RfqOpenSendQuote = (props: any) => {
                         )}
                       </Formik>
                     </div>
-                    {showBankConfirmation && (
-                      <BankConfirmationModal
-                        onClose={() => setShoBankConfimation(false)}
-                      />
-                    )}
                     {open && (
                       <Filters
                         onClose={() => setOpen(false)}

@@ -6,33 +6,64 @@ import moment from 'moment';
 import toast from 'react-hot-toast';
 import { PPD_RFQ_OPEN_VIEW_SEND_QUOTE } from 'apps/ppd/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
-import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
 import { useQuery } from '@apollo/client';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
+import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
+import { getKycStatus } from 'apps/ppd/utils';
 
 const OpenRFQ = (props: any) => {
   const router = useRouter();
   const apiData = props?.data?.hits?.hits || [];
   const currentDate = new Date();
+  const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
+  const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
+    line1: '',
+    line2: ''
+  })
+  const userId =
+    typeof window !== 'undefined'
+      ? localStorage.getItem('userId') || ''
+      : ''
 
-  const [showOnboardingAlert, SetShowOnboardingAlert] =
-    useState<boolean>(false);
+  const { data: userData } = useQuery(GET_USER_DATA, {
+    variables: { getUserId: userId },
+    skip: !userId,
+    errorPolicy: 'all'
+  })
+  const ppdUserDetail = userData?.getUser?.data
 
-  // api - get onboarding progress
-  const { data: onboardingProgressData } = useQuery(GET_ONBOARDING_PROGRESS);
-
-  // function to check onboarding status
   const handleCheckOnboarding = () => {
-    if (
-      onboardingProgressData?.getOnboardingProgress?.step1Completed &&
-      onboardingProgressData?.getOnboardingProgress?.step2Completed &&
-      onboardingProgressData?.getOnboardingProgress?.step3Completed
-    ) {
-      return true;
-    } else {
-      return false;
+    const isOnboardingComplete = ppdUserDetail && ppdUserDetail?.onboardedStatus;
+    if (!isOnboardingComplete) {
+      SetShowOnboardingAlert(true)
+      setAlertText({
+        line1: 'Please complete your onboarding before sending a quoute.',
+        line2: 'To complete onboarding, please click Yes.'
+      })
+      return false
     }
-  };
+    const rawKycFlag = getKycStatus(ppdUserDetail?.kyc ?? null)
+    const isKycDone = !rawKycFlag
+
+    if (!isKycDone) {
+      SetShowOnboardingAlert(true)
+      setAlertText({
+        line1: 'Please complete your KYC before sending a quoute.',
+        line2: 'To complete KYC, please click Yes.'
+      })
+      return false
+    }
+    const isBankAccountAdded = ppdUserDetail && ppdUserDetail?.isAccountAdded
+    if (!isBankAccountAdded) {
+      SetShowOnboardingAlert(true)
+      setAlertText({
+        line1: 'Please add your bank account before sending a quote.',
+        line2: 'To add bank account, please click Yes.'
+      })
+      return false
+    }
+    return true
+  }
 
   const newArray: {
     title: string;
@@ -48,11 +79,10 @@ const OpenRFQ = (props: any) => {
   apiData?.forEach((item: any, index: number) => {
     const newItem = {
       title: 'RFQ ID:',
-      image: `${
-        item?._source?.attachments?.[0]?.type === 'image'
-          ? item?._source?.attachments?.[0]?.url
-          : ''
-      }`,
+      image: `${item?._source?.attachments?.[0]?.type === 'image'
+        ? item?._source?.attachments?.[0]?.url
+        : ''
+        }`,
       title_value: item?._source?.id,
       id: item?._source?.id,
       subtitle1: `${item?._source?.productName}`,
@@ -76,18 +106,6 @@ const OpenRFQ = (props: any) => {
           key: 'Current Bids',
           value: item?._source?.currentBids?.toString(),
         },
-        // {
-        //   key: 'Pickup',
-        //   value: `${item.pickUpAddress?.city ?? 'City Name'}, ${
-        //     item.pickUpAddress?.state ?? 'State'
-        //   }`,
-        // },
-        // {
-        //   key: 'Delivery',
-        //   value: `${item?.deliveryAddress?.[0].city ?? 'City Name'}, ${
-        //     item?.deliveryAddress?.[0].state ?? 'State'
-        //   }`,
-        // },
         {
           key: 'Expected Delivery (Days)',
           value: item._source?.estimateTime,
@@ -100,14 +118,14 @@ const OpenRFQ = (props: any) => {
       labels: [
         {
           name:
-          
+
             item?.expiryDate !== null &&
-            currentDate > new Date(item?.expiryDate)
+              currentDate > new Date(item?.expiryDate)
               ? 'Expired'
               : 'Active',
           type:
             item?.expiryDate !== null &&
-            currentDate > new Date(item?.expiryDate)
+              currentDate > new Date(item?.expiryDate)
               ? 'error'
               : 'success',
         },
@@ -128,11 +146,8 @@ const OpenRFQ = (props: any) => {
                 index={index}
                 id={item.title_value}
                 onView={() => {
-                  const isOnboarded: boolean = handleCheckOnboarding();
-                  if (!isOnboarded) {
-                    SetShowOnboardingAlert(true);
-                    return;
-                  } else {
+                  const isAllowed: boolean = handleCheckOnboarding()
+                  if (isAllowed) {
                     window.location.href = `/app/rfq-details/open-rfq-${item?.id}/`;
                     trackMixpanelEvent(PPD_RFQ_OPEN_VIEW_SEND_QUOTE, {
                       id: item?.id,

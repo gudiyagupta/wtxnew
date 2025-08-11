@@ -12,14 +12,17 @@ import { GET_SELLER_DASHBOARD } from '../../../graphql/queries/review';
 import { formatDate, getKycStatus } from 'apps/seller/utils/functions';
 import { useSocketHook } from 'apps/seller/utils/useSocketHook';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
-import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
+import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 
 const DashboardControl = () => {
   // storing sellerId
   const [currentSeller, setCurrentSeller] = useState<any>();
   const currentYear = new Date().getFullYear();
-  const [showAddressPopUp, setShowAddressPopup] = useState(false);
-
+  const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
+  const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
+    line1: '',
+    line2: ''
+  })
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
     if (getToken) {
@@ -68,11 +71,36 @@ const DashboardControl = () => {
     ];
     return months?.indexOf(a[0]) - months?.indexOf(b[0]);
   });
-  useEffect(() => {
-    if (SellerDetail && getKycStatus(SellerDetail?.kyc) && SellerDetail?.onboardedStatus) {
-      setShowAddressPopup(true);
+
+  const handleCheckOnboarding = () => {
+    const isOnboardingComplete = SellerDetail && SellerDetail?.onboardedStatus;
+    if (!isOnboardingComplete) {
+      SetShowOnboardingAlert(true)
+      setAlertText({
+        line1: 'Please complete your onboarding.',
+        line2: 'To complete onboarding, please click Yes.'
+      })
+      return false
     }
-  }, [SellerDetail]);
+    const rawKycFlag = getKycStatus(SellerDetail?.kyc ?? null)
+    const isKycDone = !rawKycFlag
+
+    if (!isKycDone) {
+      SetShowOnboardingAlert(true)
+      setAlertText({
+        line1: 'Please complete your KYC.',
+        line2: 'To complete KYC, please click Yes.'
+      })
+      return false
+    }
+    return true
+  }
+
+  useEffect(() => {
+    if (!SellerDetail) return
+    handleCheckOnboarding()
+  }, [SellerDetail])
+
   // Extract only the values into a new array
   const valuesArray = dataArray?.map((entry: any) => entry[1]);
   // Given object
@@ -127,9 +155,15 @@ const DashboardControl = () => {
           <div className="card-body p-lg-12">
             <h1>Welcome back!</h1>
             <p>The Leading E-commerce Platform for Trade</p>
-            <Link href="/app/product/create" className="btn btn-primary mb-2">
+            <button className="btn btn-primary mb-2" onClick={(e) => {
+              e.preventDefault();
+              const isAllowed: boolean = handleCheckOnboarding();
+              if (isAllowed) {
+                window.location.href = '/app/product/create';
+              }
+            }}>
               Create Product
-            </Link>
+            </button>
           </div>
         </div>
 
@@ -222,11 +256,10 @@ const DashboardControl = () => {
                 {/* title */}
                 <div className="card-header">
                   <h4 className="card-header-title py-2 m-0">
-                    {`Total Orders (${
-                      DashboardDetail?.totalOrders
-                        ? DashboardDetail?.totalOrders
-                        : '0'
-                    })`}
+                    {`Total Orders (${DashboardDetail?.totalOrders
+                      ? DashboardDetail?.totalOrders
+                      : '0'
+                      })`}
                   </h4>
                 </div>
                 {/* chart */}
@@ -245,11 +278,10 @@ const DashboardControl = () => {
                 {/* title */}
                 <div className="card-header">
                   <h4 className="card-header-title py-2 m-0">
-                    {`Total Orders (${
-                      DashboardDetail?.totalOrders
-                        ? DashboardDetail?.totalOrders
-                        : '0'
-                    })`}
+                    {`Total Orders (${DashboardDetail?.totalOrders
+                      ? DashboardDetail?.totalOrders
+                      : '0'
+                      })`}
                   </h4>
                 </div>
                 {/* chart */}
@@ -346,11 +378,24 @@ const DashboardControl = () => {
             </div>
           </div>
           {/* </Spinner> */}
-          {showAddressPopUp && (
+          {/* {showAddressPopUp && (
             <AddressModal
               onClose={() => setShowAddressPopup(false)}
               buyerData={SellerDetail}
               title={true}
+            />
+          )} */}
+          {showOnboardingAlert && (
+            <AlertWarningModal
+              handleAlert={() => {
+                SetShowOnboardingAlert(false)
+                window.location.href = '/app/profile'
+              }}
+              handleClose={() => {
+                SetShowOnboardingAlert(false)
+              }}
+              textLine1={alertText.line1}
+              textLine2={alertText.line2}
             />
           )}
         </div>
