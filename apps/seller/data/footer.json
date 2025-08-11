@@ -14,6 +14,7 @@
         "name": "RFQ",
         "href": "/rfq"
       }
+
     ]
   },
   {
@@ -30,6 +31,10 @@
       {
         "name": "Global buy, global sell",
         "href": "/global-buy-global-sell"
+      },
+        {
+        "name": "Investor",
+        "href": "/investor"
       }
     ]
   }
