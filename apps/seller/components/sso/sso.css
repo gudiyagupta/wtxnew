@@ -1,0 +1,15 @@
+.data-sharing-bg {
+  background-color: #f0f6ff; /* Light blue background */
+}
+
+.fs-5 {
+  font-size: 1.3rem!important; /* Larger title */
+}
+
+.fs-6 {
+  font-size: 1rem!important; /* Larger description & checkbox */
+}
+
+.fs-7 {
+  font-size: 0.90rem; /* Small note text */
+}

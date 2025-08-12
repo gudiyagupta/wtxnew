@@ -13,6 +13,7 @@ import { formatDate, getKycStatus } from 'apps/seller/utils/functions';
 import { useSocketHook } from 'apps/seller/utils/useSocketHook';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import SsoProfileModal from 'apps/seller/components/integrityTracker/ssoProfileModal';
 
 const DashboardControl = () => {
   // storing sellerId
@@ -385,6 +386,7 @@ const DashboardControl = () => {
               title={true}
             />
           )} */}
+          {/* <SsoProfileModal/> */}
           {showOnboardingAlert && (
             <AlertWarningModal
               handleAlert={() => {

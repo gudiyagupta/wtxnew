@@ -1416,3 +1416,36 @@
 .pac-container {
     z-index: 9999 !important;
 }
+/* Icon color */
+.icon-warning {
+  color: #fca311;
+}
+
+/* Warning box */
+.warning-box {
+  background-color: #fff5e6;
+  border-radius: 4px;
+  padding: 12px;
+}
+
+.warning-title {
+  font-weight: bold;
+  color: #d17a00;
+}
+
+/* Custom button style */
+.btn-wide {
+  min-width: 160px;
+}
+
+.btn-warning-custom {
+  background-color: #fca311!important;
+  border-color: #fca311!important;
+  color: #fff;
+  font-weight: 500;
+}
+
+.btn-warning-custom:hover {
+  background-color: #e59500;
+  border-color: #e59500;
+}
