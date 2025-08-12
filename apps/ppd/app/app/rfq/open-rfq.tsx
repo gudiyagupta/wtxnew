@@ -178,8 +178,8 @@ const OpenRFQ = (props: any) => {
           handleClose={() => {
             SetShowOnboardingAlert(false);
           }}
-          textLine1="Please complete your onboarding before sending quote."
-          textLine2="To complete onboarding, please click yes."
+          textLine1={alertText.line1}
+          textLine2={alertText.line2}
         />
       )}
     </div>
