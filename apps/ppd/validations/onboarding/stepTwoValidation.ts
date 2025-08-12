@@ -12,8 +12,10 @@ import {
 const stepTwoValidationSchema = yup.object({
   businessRegistrationNumber: yup
     .string()
+    .trim()
     .max(20, INVALID_BUSINESS_REG_NUM_LENGTH)
-    .required(BUSINESS_REG_NUM_REQUIRED),
+    .required(BUSINESS_REG_NUM_REQUIRED)
+    .matches(/^[A-Za-z0-9 .&'-]+$/, "Registered Business Name contains invalid characters"),
   typeOfBusiness: yup.string().required(BUSINESS_TYPE_REQUIRED),
   typeOfIndustry: yup.string().required(INDUSTRY_TYPE_REQUIRED),
   businessEmailId: yup.string(),

@@ -39,7 +39,7 @@ const Dashboard = () => {
   // api to get dashboard stats
   const { data: dashboardStatsData, loading: dashboardLoader } =
     useQuery(GET_DASHBOARD_STATS);
-  const { data: userData, loading: userLoading } = useQuery(GET_USER_DATA, {
+  const { data: userData} = useQuery(GET_USER_DATA, {
     variables: {
       getUserId: userId,
     },

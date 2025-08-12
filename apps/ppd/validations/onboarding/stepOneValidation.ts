@@ -15,8 +15,10 @@ const stepOneValidationSchema = yup.object({
   // check with BA for length - registeredBusinessName
   registeredBusinessName: yup
     .string()
+    .trim()
     .max(50, INVALID_BUSINESS_NAME)
-    .required(BUSINESS_NAME_REQUIRED),
+    .required(BUSINESS_NAME_REQUIRED)
+    .matches(/^[A-Za-z0-9 .&'-]+$/, "Registered Business Name contains invalid characters"),
   addressLine: yup.string().required(ADDRESS_LINE_REQUIRED),
   country: yup.string().required(COUNTRY_REQUIRED),
   provinceState: yup.string().required(PROVINCE_STATE_REQUIRED),
@@ -29,7 +31,11 @@ const stepOneValidationSchema = yup.object({
     .required('Service Provided In is required'),
   businessAssociationNumber: yup
     .string()
-    .required('Business Association Number is required'),
+    .trim()
+    .required('Business Association Number is required')
+    .matches(/^[A-Za-z0-9]+$/, 'Business Association Number can only contain letters and numbers')
+    .max(50, 'Business Association Number must be at most 50 characters'),
+
 });
 
 export default stepOneValidationSchema;

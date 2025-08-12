@@ -875,148 +875,151 @@ export const GET_BANK_DETAILS = gql`
 `;
 
 export const GET_USER_DATA = gql`
-  query GetUser($getUserId: String!) {
-    getUser(id: $getUserId) {
-      success
-      message
-      data {
+query GetUser($getUserId: String!) {
+  getUser(id: $getUserId) {
+    success
+    message
+    data {
+      id
+      fullName
+      email
+      businessName
+      phone
+      country
+      companywebsite
+      businessAssociationNumber
+      serviceProvidedIn
+      images {
+        url
+        desc
+        name
+        type
         id
-        createdAt
-        fullName
-        email
+      }
+      documents {
+        url
+        desc
+        name
+        type
+        id
+      }
+      registrationInformation {
         businessName
-        phone
         country
-        companywebsite
+        state
+        city
+        street
+        zipcode
+        businessRegistrationNo
+      }
+      taxInformation {
+        vatGstApplicable
+        vatGstRegistrationNo
+      }
+      additionalBusinessInformation {
+        typeOfBusiness
+        typeOfIndustry
+        businessEmailId
+        businessPhone
+        companyWebsite
+        aboutCompany
+        additionalCertificate
+        certificateNo
+      }
+      legalRepresentation
+      representativeInformation {
+        fullName
+        position
+        email
+        identityDocumentNo
+      }
+      aboutYouInformation {
+        fullName
+        position
+        email
+        identityDocumentNo
+      }
+      zendeskUserId
+      kyc {
+        verification_url
+        reference
+        status
+        retries
+        event
+        timestamp
+      }
+      payxAccountId
+      totalRatingCount
+      averageRating
+      isAccountAdded
+      onboardedStatus
+      isSocialSignedUp
+      currentOnboardingStep
+      step1Completed
+      step2Completed
+      step3Completed
+      step1Data {
+        registeredBusinessName
+        addressLine
+        country
+        provinceState
+        city
+        zipPostalCode
         businessAssociationNumber
         serviceProvidedIn
-        images {
+      }
+      step2Data {
+        businessRegistrationNumber
+        typeOfBusiness
+        typeOfIndustry
+        businessEmailId
+        businessPhoneNumber
+        companyWebsite
+        aboutCompany
+      }
+      step3Data {
+        businessRegistrationCertificate {
           url
           desc
           name
           type
           id
         }
-        documents {
+        additionalCertificateName
+        additionalCertifications {
           url
           desc
           name
           type
           id
         }
-        registrationInformation {
-          businessName
-          country
-          state
-          city
-          street
-          zipcode
-          businessRegistrationNo
+        companyLogo {
+          url
+          desc
+          name
+          type
+          id
         }
-        taxInformation {
-          vatGstApplicable
-          vatGstRegistrationNo
+        companyImagesVideos {
+          url
+          desc
+          name
+          type
+          id
         }
-        additionalBusinessInformation {
-          typeOfBusiness
-          typeOfIndustry
-          businessEmailId
-          businessPhone
-          companyWebsite
-          aboutCompany
-          additionalCertificate
-          certificateNo
-        }
-        legalRepresentation
-        representativeInformation {
-          fullName
-          position
-          email
-          identityDocumentNo
-        }
-        aboutYouInformation {
-          fullName
-          position
-          email
-          identityDocumentNo
-        }
-        zendeskUserId
-        kyc {
-          verification_url
-          reference
-          status
-          retries
-          event
-          timestamp
-        }
-        payxAccountId
-        totalRatingCount
-        averageRating
-        isAccountAdded
-        onboardedStatus
-        isSocialSignedUp
-        currentOnboardingStep
-        step1Completed
-        step2Completed
-        step3Completed
-        step1Data {
-          registeredBusinessName
-          addressLine
-          country
-          provinceState
-          city
-          zipPostalCode
-        }
-        step2Data {
-          businessRegistrationNumber
-          typeOfBusiness
-          typeOfIndustry
-          businessEmailId
-          businessPhoneNumber
-          companyWebsite
-          aboutCompany
-        }
-        step3Data {
-          additionalCertificateName
-          businessRegistrationCertificate {
-            url
-            desc
-            name
-            type
-            id
-          }
-          additionalCertifications {
-            url
-            desc
-            name
-            type
-            id
-          }
-          companyLogo {
-            url
-            desc
-            name
-            type
-            id
-          }
-          companyImagesVideos {
-            url
-            desc
-            name
-            type
-            id
-          }
-          awardsRecognition {
-            url
-            desc
-            name
-            type
-            id
-          }
+        awardsRecognition {
+          url
+          desc
+          name
+          type
+          id
         }
       }
+      createdAt
+      image
     }
   }
+}
 `;
 
 export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
