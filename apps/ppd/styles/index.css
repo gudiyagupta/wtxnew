@@ -3594,3 +3594,13 @@ body {
 .dispute-background {
   background-color: #fff !important;
 }
+
+.edit-profile-button-style {
+  width: 28px;
+  height: 28px;
+  right: 6px;
+  bottom: 6px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+  color: #1f4ed8;
+  cursor: pointer;
+}

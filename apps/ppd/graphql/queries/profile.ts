@@ -17,6 +17,8 @@ export const GET_ONBOARDING_PROGRESS = gql`
         provinceState
         city
         zipPostalCode
+        serviceProvidedIn
+        businessAssociationNumber
       }
       step2Data {
         businessRegistrationNumber

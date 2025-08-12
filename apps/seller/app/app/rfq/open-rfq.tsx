@@ -230,8 +230,8 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
     if (!isKycDone) {
       SetShowOnboardingAlert(true)
       setAlertText({
-        line1: 'Please complete your KYC before sending a quote.',
-        line2: 'To complete KYC, please click Yes.'
+        line1: 'Please complete your KYB before sending a quote.',
+        line2: 'To complete KYB, please click Yes.'
       })
       return false
     }

@@ -1,3 +1,5 @@
+import { formattedAddress } from "apps/seller/utils";
+
 interface DetailsProps {
   details: any;
   handleAddFarm: () => void;
@@ -33,10 +35,7 @@ const FarmDetails: React.FC<DetailsProps> = ({ details, handleAddFarm }) => {
                           {item?.farmNumber}
                         </p>
                         <p className=" tit-1 mb-0">
-                          {item?.location?.addressLine1} ,
-                          {item?.location?.addressLine2},
-                          {item?.location?.country},{item?.location?.state},
-                          {item?.location?.city},{item?.location?.zipCode}
+                          {formattedAddress(item?.location)}
                         </p>
                       </div>
                     </div>
