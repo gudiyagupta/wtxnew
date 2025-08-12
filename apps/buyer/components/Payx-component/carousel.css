@@ -1,0 +1,43 @@
+/* Hide dots (in case someone forgets indicators={false}) */
+.carousel-indicators {
+  display: none !important;
+}
+
+/* Style prev/next arrows */
+.carousel-control-prev,
+.carousel-control-next {
+  width: auto !important; /* shrink clickable area to content */
+  padding: 10px; /* spacing around icon */
+}
+
+.carousel-control-prev {
+  left: -60px !important; /* distance from left */
+}
+
+.carousel-control-next {
+  right: -60px !important; /* distance from right */
+}
+
+/* Arrow background style */
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+  background-color: rgba(0, 0, 0, 0.4); /* semi-transparent background */
+  background-size: 70%, 70%;
+  border-radius: 50%; /* round */
+  padding: 10px;
+}
+.motion-animated {
+  will-change: transform, opacity;
+}
+
+.iphone-device {
+  width: 250px;
+  height: 500px;
+}
+
+.iphone-screen {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 32px;
+}
