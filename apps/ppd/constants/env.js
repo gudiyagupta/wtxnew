@@ -22,3 +22,4 @@ export const FIREBASR_VAPID_KEY = process.env.NEXT_PUBLIC_FIREBASR_VAPID_KEY;
 export const ELASTIC_SEARCH_URL = `${process.env.NEXT_PUBLIC_ELASTIC_SEARCH_BASE_URL}`;
 export const ELASTIC_USER_NAME = process.env.NEXT_PUBLIC_USER_NAME;
 export const ELASTIC_USER_PASSWORD = process.env.NEXT_PUBLIC_USER_PASSWORD;
+export const PUBLIC_INVESTOR_CMS_URL=`${process.env.NEXT_PUBLIC_SOCKET_URL}/api/cms/`;

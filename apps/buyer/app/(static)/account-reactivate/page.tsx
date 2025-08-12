@@ -42,6 +42,7 @@ const FinalDate = moment(Number(GdprDetail?.createdAt)).isValid()
         variables: {
           input: {
             userId: buyerId,
+             userType: 'Buyer',
           },
         },
       });
