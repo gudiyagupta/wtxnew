@@ -88,8 +88,8 @@ const DashboardControl = () => {
     if (!isKycDone) {
       SetShowOnboardingAlert(true)
       setAlertText({
-        line1: 'Please complete your KYC.',
-        line2: 'To complete KYC, please click Yes.'
+        line1: 'Please complete your KYB.',
+        line2: 'To complete KYB, please click Yes.'
       })
       return false
     }

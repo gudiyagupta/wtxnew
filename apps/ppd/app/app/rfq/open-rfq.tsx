@@ -25,11 +25,13 @@ const OpenRFQ = (props: any) => {
       ? localStorage.getItem('userId') || ''
       : ''
 
-  const { data: userData } = useQuery(GET_USER_DATA, {
-    variables: { getUserId: userId },
-    skip: !userId,
-    errorPolicy: 'all'
-  })
+  const { data: userData} = useQuery(GET_USER_DATA, {
+      variables: {
+        getUserId: userId,
+      },
+      skip: !userId,
+    });
+    
   const ppdUserDetail = userData?.getUser?.data
 
   const handleCheckOnboarding = () => {

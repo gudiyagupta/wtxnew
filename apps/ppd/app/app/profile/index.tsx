@@ -266,9 +266,6 @@ const ProfileControl = () => {
                           data?.getUser?.data?.createdAt
                         )}
                         kycStatus={KycStatus(data?.getUser?.data?.kyc?.status)}
-                        handleEditDetails={() => {
-                          window.location.href = `/app/profile/edit?details=personal`;
-                        }}
                         handleVerifyProfile={() => {
                           handleRequestKyc(RequestKYC);
                         }}
