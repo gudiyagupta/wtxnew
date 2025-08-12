@@ -28,6 +28,7 @@ import {
   SOCIAL_SIGNUP_USER,
   FIND_USDA_ACTION,
 } from '../../../graphql/mutation/auth';
+import DataSharingConsent from 'apps/seller/components/sso/sso-input';
 // css
 // import 'react-slider-verify/dist/index.css';
 
@@ -60,6 +61,7 @@ export default function RegisterControl() {
     login_option: '',
     entityName: '',
     entityAddress: '',
+    dataSharingConsent:false
   });
 
   const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */
@@ -609,9 +611,7 @@ export default function RegisterControl() {
                     </div>
                   </div>
                   {values.email && !values.isMobileVerified && (
-                    <div className="w-100 mb-4">
-              
-                    </div>
+                    <div className="w-100 mb-4"></div>
                   )}
                   <div className="form-check custom-check w-auto mb-4">
                     <input
@@ -653,6 +653,14 @@ export default function RegisterControl() {
                       Please agree to the above terms and conditions
                     </p>
                   )}
+                   {/* Data Sharing Consent Component */}
+          <DataSharingConsent
+            values={values}
+            handleChange={handleChange}
+            errors={errors}
+            touched={touched}
+          />
+
                   <div className="d-grid gap-2">
                     <button
                       type="submit"

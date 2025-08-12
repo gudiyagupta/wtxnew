@@ -44,6 +44,7 @@ import OnboardingWarning from './OnboardingWarning';
 import BusinessDocuments from './BusinessDocuments';
 import AdditionalInfo from './AdditionalInfo';
 import FarmDetails from './FarmDetails';
+import RevokeConsentModal from 'apps/seller/components/integrityTracker/revokeModal';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -64,6 +65,7 @@ const UserProfile = () => {
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
   const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
+  const [openConsentModal, setOpenConsenrModal] = useState<boolean>(false);
 
   // api
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
@@ -86,7 +88,7 @@ const UserProfile = () => {
     if (
       onboardingProgressData &&
       onboardingProgressData?.getOnboardingProgress?.completedSteps !==
-      onboardingProgressData?.getOnboardingProgress?.totalSteps
+        onboardingProgressData?.getOnboardingProgress?.totalSteps
     ) {
       setOnboardingPending(true);
     }
@@ -234,11 +236,11 @@ const UserProfile = () => {
     (item: any) => item?.desc === 'applicant_id_document'
   ).length
     ? data?.getSellerDetailsById?.data?.images?.filter(
-      (item: any) => item?.desc === 'applicant_id_document'
-    )
+        (item: any) => item?.desc === 'applicant_id_document'
+      )
     : data?.getSellerDetailsById?.data?.images?.filter(
-      (item: any) => item?.desc === 'id_document'
-    );
+        (item: any) => item?.desc === 'id_document'
+      );
 
   // set bank details on get seller details api
   useEffect(() => {
@@ -437,6 +439,14 @@ const UserProfile = () => {
                       {/* profile buttons */}
                       <div className="btn-group gap-2">
                         {/* Verify Profile */}
+                        <button
+                          className="btn_dark_blue"
+                          onClick={() => {
+                            setOpenConsenrModal(true);
+                          }}
+                        >
+                          Manage Consents
+                        </button>
                         {getKycStatus(SellerDetail?.kyc) &&
                           SellerDetail?.onboardedStatus && (
                             <button
@@ -522,37 +532,45 @@ const UserProfile = () => {
                     {/* business details */}
                     {/* {!onboardingPending && ( */}
                     <>
-                      {SellerDetail?.step1Data && (<BusinessDetails
-                        details={SellerDetail?.step1Data}
-                        handleEditDetails={() => {
-                          window.location.href = `/app/profile/edit?details=business-info`;
-                        }}
-                      />)}
-                      {SellerDetail?.step2Data && (<AdditionalInfo
-                        details={SellerDetail?.step2Data}
-                        handleEditDetails={() => {
-                          window.location.href = `/app/profile/edit?details=business-profile`;
-                        }}
-                      />)}
-                      {SellerDetail?.step3Data && (<BusinessDocuments
-                        details={SellerDetail?.step3Data}
-                        handleEditDetails={() => {
-                          window.location.href = `/app/profile/edit?details=business-documents`;
-                        }}
-                      />)}
-                      {FarmDetail && (<FarmDetails
-                        details={FarmDetail}
-                        handleAddFarm={() => {
-                          if (
-                            SellerDetail?.kyc?.status ===
-                            'verification.accepted'
-                          ) {
-                            setShowFarmModal(true);
-                          } else {
-                            toast.error('Please verify your KYB first');
-                          }
-                        }}
-                      />)}
+                      {SellerDetail?.step1Data && (
+                        <BusinessDetails
+                          details={SellerDetail?.step1Data}
+                          handleEditDetails={() => {
+                            window.location.href = `/app/profile/edit?details=business-info`;
+                          }}
+                        />
+                      )}
+                      {SellerDetail?.step2Data && (
+                        <AdditionalInfo
+                          details={SellerDetail?.step2Data}
+                          handleEditDetails={() => {
+                            window.location.href = `/app/profile/edit?details=business-profile`;
+                          }}
+                        />
+                      )}
+                      {SellerDetail?.step3Data && (
+                        <BusinessDocuments
+                          details={SellerDetail?.step3Data}
+                          handleEditDetails={() => {
+                            window.location.href = `/app/profile/edit?details=business-documents`;
+                          }}
+                        />
+                      )}
+                      {FarmDetail && (
+                        <FarmDetails
+                          details={FarmDetail}
+                          handleAddFarm={() => {
+                            if (
+                              SellerDetail?.kyc?.status ===
+                              'verification.accepted'
+                            ) {
+                              setShowFarmModal(true);
+                            } else {
+                              toast.error('Please verify your KYB first');
+                            }
+                          }}
+                        />
+                      )}
                     </>
                     {/* )} */}
                   </div>
@@ -1039,6 +1057,13 @@ const UserProfile = () => {
           handleSuccessLinkPayx={handleSuccessLinkPayx}
         />
       )}
+
+      <RevokeConsentModal
+        show={openConsentModal}
+        onClose={() => {
+          setOpenConsenrModal(false);
+        }}
+      />
 
       {/* payX bank-list */}
       {openPayXBankList && (
