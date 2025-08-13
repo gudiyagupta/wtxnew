@@ -1,35 +1,29 @@
-/* Hide dots (in case someone forgets indicators={false}) */
-.carousel-indicators {
-  display: none !important;
+.hero-section {
+  padding: 6rem 0;
 }
 
-/* Style prev/next arrows */
-.carousel-control-prev,
-.carousel-control-next {
-  width: auto !important; /* shrink clickable area to content */
-  padding: 10px; /* spacing around icon */
+.hero-slide {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 500px;
 }
 
-.carousel-control-prev {
-  left: -60px !important; /* distance from left */
+@media (min-width: 768px) {
+  .hero-slide {
+    flex-direction: row;
+    min-height: 600px;
+  }
 }
 
-.carousel-control-next {
-  right: -60px !important; /* distance from right */
-}
+/* Smooth transition */
 
-/* Arrow background style */
-.carousel-control-prev-icon,
-.carousel-control-next-icon {
-  background-color: rgba(0, 0, 0, 0.4); /* semi-transparent background */
-  background-size: 70%, 70%;
-  border-radius: 50%; /* round */
-  padding: 10px;
-}
-.motion-animated {
-  will-change: transform, opacity;
-}
 
+
+
+/* iPhone mockup size */
 .iphone-device {
   width: 250px;
   height: 500px;
