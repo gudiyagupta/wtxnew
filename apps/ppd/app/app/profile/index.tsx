@@ -34,6 +34,7 @@ import { LOGOUTFCMTOEKN } from 'apps/ppd/graphql/mutation/auth';
 import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
 import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
 import ForgotPassword from 'apps/ppd/components/modal/forgot-password';
+import RevokeConsentModal from 'apps/ppd/components/IntegrityTracker/revokeModal';
 
 const ProfileControl = () => {
   // states
@@ -41,6 +42,7 @@ const ProfileControl = () => {
 
   const [userId, setUserId] = useState<string | null>(null);
   const [addbankModal, setAddBankModal] = useState(false);
+   const [openConsentModal, setOpenConsenrModal] = useState<boolean>(false);
 
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
@@ -205,6 +207,17 @@ const ProfileControl = () => {
                         {/* profile buttons */}
                         <div className="btn-group gap-2">
                           {/* switch to seller button */}
+                           {
+                          data?.getUser?.data?.ssoConsent &&
+                        <button
+                          className="btn_dark_blue"
+                          onClick={() => {
+                            setOpenConsenrModal(true);
+                          }}
+                        >
+                          Manage Consents
+                        </button>
+                        }
                           <button
                             id="profile_btn"
                             className="btn_dark_blue"
@@ -907,6 +920,13 @@ const ProfileControl = () => {
           refetchUserDetails={refetchUserDetails}
         />
       )}
+        <RevokeConsentModal
+        show={openConsentModal}
+        onClose={() => {
+          setOpenConsenrModal(false);
+        }}
+      />
+
       {forgotPasswordOpen && (
         <ForgotPassword
           email={data?.getUser?.data?.email}

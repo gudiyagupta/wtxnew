@@ -881,6 +881,7 @@ query GetUser($getUserId: String!) {
     message
     data {
       id
+      ssoConsent
       fullName
       email
       businessName

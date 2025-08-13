@@ -19,10 +19,12 @@ import { getKycStatus } from 'apps/ppd/utils';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
+import { GET_CONSENT } from 'apps/ppd/graphql/mutation/auth';
 
 const Dashboard = () => {
   const router = useRouter();
   const [userId, setUserId] = useState('');
+  const [ssoProfileOpen, setSSoProfileOpen] = useState(false);
   const [showOnboardingAlert, setShowOnboardingAlert] = useState(false);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
 
@@ -35,11 +37,16 @@ const Dashboard = () => {
     const userid = window.localStorage.getItem('userId') || '';
     setUserId(userid);
   }, []);
+  const { data: UserConsnet } = useQuery(GET_CONSENT, {
+    variables: {},
+  });
+  const ConsentData = UserConsnet?.getConsent?.data;
+  console.log('ConsentData', ConsentData);
 
   // api to get dashboard stats
   const { data: dashboardStatsData, loading: dashboardLoader } =
     useQuery(GET_DASHBOARD_STATS);
-  const { data: userData} = useQuery(GET_USER_DATA, {
+  const { data: userData } = useQuery(GET_USER_DATA, {
     variables: {
       getUserId: userId,
     },
@@ -75,12 +82,21 @@ const Dashboard = () => {
   useEffect(() => {
     if (!PpdUserDetail) return;
 
+    if (ConsentData !== null && !PpdUserDetail?.onboardedStatus) {
+      setSSoProfileOpen(true);
+      return;
+    }
+
     if (!PpdUserDetail?.onboardedStatus) {
       setShowOnboardingAlert(true);
       setShowAddressPopup(false);
       return;
     }
-    if (PpdUserDetail && getKycStatus(PpdUserDetail?.kyc) && PpdUserDetail?.onboardedStatus) {
+    if (
+      PpdUserDetail &&
+      getKycStatus(PpdUserDetail?.kyc) &&
+      PpdUserDetail?.onboardedStatus
+    ) {
       setShowOnboardingAlert(false);
       setShowAddressPopup(true);
     }
@@ -141,8 +157,8 @@ const Dashboard = () => {
                       $
                       {dashboardStatsData?.getDashboardData?.data?.totalEarnings
                         ? dashboardStatsData?.getDashboardData?.data?.totalEarnings.toFixed(
-                          2
-                        )
+                            2
+                          )
                         : 0}
                     </h2>
                     <p className="mb-0 text-dark">Earnings</p>
@@ -227,14 +243,14 @@ const Dashboard = () => {
                                   {order?.orderStatus === 'READY_FOR_PICKUP'
                                     ? 'Ready for Pickup (PPD)'
                                     : order?.orderStatus === 'PROCESSING'
-                                      ? 'Processing'
-                                      : order?.orderStatus === 'IN_TRANSIT'
-                                        ? 'In Transit (PPD)'
-                                        : order?.orderStatus === 'PROCESS'
-                                          ? 'Process'
-                                          : order?.orderStatus === 'DELIVERED'
-                                            ? 'Delivered (PPD)'
-                                            : order?.orderStatus}
+                                    ? 'Processing'
+                                    : order?.orderStatus === 'IN_TRANSIT'
+                                    ? 'In Transit (PPD)'
+                                    : order?.orderStatus === 'PROCESS'
+                                    ? 'Process'
+                                    : order?.orderStatus === 'DELIVERED'
+                                    ? 'Delivered (PPD)'
+                                    : order?.orderStatus}
                                 </td>
                               </tr>
                             </>
