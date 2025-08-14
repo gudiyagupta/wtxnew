@@ -35,7 +35,7 @@ const PayXCardBenefitsSection = () => {
   ];
 
   return (
-    <section className="py-20 bg-gray-900">
+    <section className="py-20 bg-black">
       <div className="container mx-auto px-4">
         <motion.div
           className="text-center mb-16"
