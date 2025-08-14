@@ -196,6 +196,29 @@ export default function RootLayout({
     // cookie_expiration: 90
   });
 
+    useEffect(() => {
+    if (typeof window !== 'undefined') {
+      // Dynamic Tailwind CSS injection
+      const tailwindId = 'tailwind-css';
+      const existing = document.getElementById(tailwindId);
+
+      if (pathname.includes('/seller-storefront') && !existing) {
+        const link = document.createElement('link');
+        link.id = tailwindId;
+        link.rel = 'stylesheet';
+        link.href =
+          'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css';
+        document.head.appendChild(link);
+      } else if (!pathname.includes('/seller-storefront') && existing) {
+        existing.remove();
+      }
+
+      // return () => {
+      //   window.removeEventListener('resize', handleResize);
+      // };
+    }
+  }, [pathname]);
+
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
     if (typeof window !== 'undefined') {
