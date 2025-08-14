@@ -5,16 +5,13 @@ import { useEffect, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
 import Linechart from 'libs/shared/ui/src/lib/line-chart/chart';
-// import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
-import Link from 'next/link';
+
 
 import { GET_SELLER_DASHBOARD } from '../../../graphql/queries/review';
 import { formatDate, getKycStatus } from 'apps/seller/utils/functions';
-import { useSocketHook } from 'apps/seller/utils/useSocketHook';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
-import SsoProfileModal from 'apps/seller/components/integrityTracker/ssoProfileModal';
-import { GET_CONSENT } from 'apps/seller/graphql/mutation/auth';
+
 
 const DashboardControl = () => {
   // storing sellerId
@@ -33,11 +30,7 @@ const DashboardControl = () => {
       setCurrentSeller(getToken);
     }
   }, []);
-  const { data: UserConsnet } = useQuery(GET_CONSENT, {
-    variables: {},
-  });
-  const ConsentData = UserConsnet?.getConsent?.data;
-  console.log('ConsentData', ConsentData);
+
 
   // api call - dashboard data
   const { loading, data: DashboardData } = useQuery(GET_SELLER_DASHBOARD, {
@@ -83,10 +76,7 @@ const DashboardControl = () => {
 
   const handleCheckOnboarding = () => {
     const isOnboardingComplete = SellerDetail && SellerDetail?.onboardedStatus;
-    if (ConsentData !== null && !isOnboardingComplete) {
-      setSSoProfileOpen(true);
-      return false;
-    }
+
     if (!isOnboardingComplete) {
       SetShowOnboardingAlert(true);
       setAlertText({
@@ -112,7 +102,7 @@ const DashboardControl = () => {
   useEffect(() => {
     if (!SellerDetail) return;
     handleCheckOnboarding();
-  }, [SellerDetail, ConsentData]);
+  }, [SellerDetail]);
 
   // Extract only the values into a new array
   const valuesArray = dataArray?.map((entry: any) => entry[1]);
@@ -403,7 +393,7 @@ const DashboardControl = () => {
               title={true}
             />
           )} */}
-          {ssoProfileOpen && <SsoProfileModal />}
+       
           {showOnboardingAlert && (
             <AlertWarningModal
               handleAlert={() => {

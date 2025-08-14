@@ -19,12 +19,10 @@ import { getKycStatus } from 'apps/ppd/utils';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
-import { GET_CONSENT } from 'apps/ppd/graphql/mutation/auth';
 
 const Dashboard = () => {
   const router = useRouter();
   const [userId, setUserId] = useState('');
-  const [ssoProfileOpen, setSSoProfileOpen] = useState(false);
   const [showOnboardingAlert, setShowOnboardingAlert] = useState(false);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
 
@@ -37,11 +35,6 @@ const Dashboard = () => {
     const userid = window.localStorage.getItem('userId') || '';
     setUserId(userid);
   }, []);
-  const { data: UserConsnet } = useQuery(GET_CONSENT, {
-    variables: {},
-  });
-  const ConsentData = UserConsnet?.getConsent?.data;
-  console.log('ConsentData', ConsentData);
 
   // api to get dashboard stats
   const { data: dashboardStatsData, loading: dashboardLoader } =
@@ -81,12 +74,6 @@ const Dashboard = () => {
 
   useEffect(() => {
     if (!PpdUserDetail) return;
-
-    if (ConsentData !== null && !PpdUserDetail?.onboardedStatus) {
-      setSSoProfileOpen(true);
-      return;
-    }
-
     if (!PpdUserDetail?.onboardedStatus) {
       setShowOnboardingAlert(true);
       setShowAddressPopup(false);
