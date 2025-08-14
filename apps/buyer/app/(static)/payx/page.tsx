@@ -12,6 +12,7 @@ import UniqueFeatureSection from 'apps/buyer/components/Payx-component/UniqueFea
 import WorldTradeXSection from 'apps/buyer/components/Payx-component/WorldTradexSection';
 import React, { useEffect } from 'react';
 import '../../../styles/tailwind.css';
+import PayXCardBenefitsSection from 'apps/buyer/components/Payx-component/payxCardBenefitSection';
 
 const Payx = () => {
   useEffect(() => {
@@ -30,6 +31,7 @@ const Payx = () => {
   return (
     <div className="overflow-x-hidden bg-black text-white">
       <HeroSection targetId="features" />
+      <PayXCardBenefitsSection/>
       <FeaturesSection />
       <HighlightedFeatures />
       <UniqueFeatureSection />
