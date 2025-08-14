@@ -179,3 +179,22 @@ export const STEP_WISE_ONBOARDING_ACTION = gql`
     }
   }
 `;
+
+export const REVOKE_USER=gql`
+mutation RevokeSSOConsent {
+  revokeSSOConsent {
+    success
+    message
+    data
+  }
+}
+`
+export const GET_CONSENT=gql`
+query GetConsent {
+  getConsent {
+    success
+    message
+    data
+  }
+}
+`

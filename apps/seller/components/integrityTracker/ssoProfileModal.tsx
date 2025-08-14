@@ -1,6 +1,6 @@
 import React from 'react';
 const SsoProfileModal = (props: any) => {
-  const { onClose } = props;
+  const { onClose, handleAutofill} = props;
   return (
     <div>
       <div
@@ -22,17 +22,7 @@ const SsoProfileModal = (props: any) => {
               width: '550px',
             }}
           >
-            {/* <div
-              className="position-absolute"
-              style={{ right: '10px', top: '10px' }}
-            >
-              <img
-                src={CloseIcon?.src}
-                alt="close"
-                className="cursor-pointer"
-                onClick={props.onClose}
-              />
-            </div> */}
+          
 
             <>
               <p className="text-center mt-5">
@@ -56,8 +46,8 @@ const SsoProfileModal = (props: any) => {
                 <button
                   className="btn-internal-4 mb-2 w-25"
                   onClick={() => {
-                    props.onClose;
-                    window.location.href = '/onboarding';
+                  onClose();
+                   
                   }}
                 >
                   No
@@ -65,8 +55,8 @@ const SsoProfileModal = (props: any) => {
                 <button
                   className="btn-internal-5 mb-2 w-25"
                   onClick={() => {
-                    onClose();
-                    window.location.href = '/onboarding';
+                  handleAutofill()
+                   
                   }}
                 >
                   Yes

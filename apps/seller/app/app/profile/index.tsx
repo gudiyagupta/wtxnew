@@ -439,6 +439,8 @@ const UserProfile = () => {
                       {/* profile buttons */}
                       <div className="btn-group gap-2">
                         {/* Verify Profile */}
+                        {
+                          SellerDetail?.ssoConsent &&
                         <button
                           className="btn_dark_blue"
                           onClick={() => {
@@ -447,6 +449,7 @@ const UserProfile = () => {
                         >
                           Manage Consents
                         </button>
+                        }
                         {getKycStatus(SellerDetail?.kyc) &&
                           SellerDetail?.onboardedStatus && (
                             <button
