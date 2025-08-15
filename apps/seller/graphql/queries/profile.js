@@ -5,6 +5,7 @@ export const GET_USER_DETAILS = gql`
     getSellerDetailsById(sellerId: $sellerId) {
       data {
         id
+        ssoConsent
         aboutYouInformation {
           email
           fullName

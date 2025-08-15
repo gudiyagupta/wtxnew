@@ -82,7 +82,6 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
           'onboardedStatus',
           data?.stepWiseOnboarding?.isCompleted
         );
-        handleRequestKyc(RequestKYC);
         // redirect to dashboard
         window.location.href = '/app/dashboard';
       } else {

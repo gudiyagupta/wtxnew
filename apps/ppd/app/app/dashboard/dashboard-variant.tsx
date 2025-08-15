@@ -39,7 +39,7 @@ const Dashboard = () => {
   // api to get dashboard stats
   const { data: dashboardStatsData, loading: dashboardLoader } =
     useQuery(GET_DASHBOARD_STATS);
-  const { data: userData} = useQuery(GET_USER_DATA, {
+  const { data: userData } = useQuery(GET_USER_DATA, {
     variables: {
       getUserId: userId,
     },
@@ -74,13 +74,16 @@ const Dashboard = () => {
 
   useEffect(() => {
     if (!PpdUserDetail) return;
-
     if (!PpdUserDetail?.onboardedStatus) {
       setShowOnboardingAlert(true);
       setShowAddressPopup(false);
       return;
     }
-    if (PpdUserDetail && getKycStatus(PpdUserDetail?.kyc) && PpdUserDetail?.onboardedStatus) {
+    if (
+      PpdUserDetail &&
+      getKycStatus(PpdUserDetail?.kyc) &&
+      PpdUserDetail?.onboardedStatus
+    ) {
       setShowOnboardingAlert(false);
       setShowAddressPopup(true);
     }
@@ -141,8 +144,8 @@ const Dashboard = () => {
                       $
                       {dashboardStatsData?.getDashboardData?.data?.totalEarnings
                         ? dashboardStatsData?.getDashboardData?.data?.totalEarnings.toFixed(
-                          2
-                        )
+                            2
+                          )
                         : 0}
                     </h2>
                     <p className="mb-0 text-dark">Earnings</p>
@@ -227,14 +230,14 @@ const Dashboard = () => {
                                   {order?.orderStatus === 'READY_FOR_PICKUP'
                                     ? 'Ready for Pickup (PPD)'
                                     : order?.orderStatus === 'PROCESSING'
-                                      ? 'Processing'
-                                      : order?.orderStatus === 'IN_TRANSIT'
-                                        ? 'In Transit (PPD)'
-                                        : order?.orderStatus === 'PROCESS'
-                                          ? 'Process'
-                                          : order?.orderStatus === 'DELIVERED'
-                                            ? 'Delivered (PPD)'
-                                            : order?.orderStatus}
+                                    ? 'Processing'
+                                    : order?.orderStatus === 'IN_TRANSIT'
+                                    ? 'In Transit (PPD)'
+                                    : order?.orderStatus === 'PROCESS'
+                                    ? 'Process'
+                                    : order?.orderStatus === 'DELIVERED'
+                                    ? 'Delivered (PPD)'
+                                    : order?.orderStatus}
                                 </td>
                               </tr>
                             </>

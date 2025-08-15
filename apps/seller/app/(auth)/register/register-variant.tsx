@@ -61,7 +61,7 @@ export default function RegisterControl() {
     login_option: '',
     entityName: '',
     entityAddress: '',
-    dataSharingConsent:false
+    ssoConsent:false
   });
 
   const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */
@@ -199,7 +199,9 @@ export default function RegisterControl() {
       // businessName: loginViaUSDA ? values?.entityName : values?.business_name,
       phoneNo: values?.mobileNumber,
       country: values?.country,
+      ssoConsent:values?.ssoConsent,
       usdaSignUp: loginViaUSDA,
+
       ...(loginViaUSDA && {
         registrationInformation: {
           businessName: values?.entityName,
@@ -613,6 +615,13 @@ export default function RegisterControl() {
                   {values.email && !values.isMobileVerified && (
                     <div className="w-100 mb-4"></div>
                   )}
+                           {/* Data Sharing Consent Component */}
+          <DataSharingConsent
+            values={values}
+            handleChange={handleChange}
+            errors={errors}
+            touched={touched}
+          />
                   <div className="form-check custom-check w-auto mb-4">
                     <input
                       className="form-check-input"
@@ -653,13 +662,7 @@ export default function RegisterControl() {
                       Please agree to the above terms and conditions
                     </p>
                   )}
-                   {/* Data Sharing Consent Component */}
-          <DataSharingConsent
-            values={values}
-            handleChange={handleChange}
-            errors={errors}
-            touched={touched}
-          />
+          
 
                   <div className="d-grid gap-2">
                     <button

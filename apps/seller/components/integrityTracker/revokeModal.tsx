@@ -1,18 +1,38 @@
 import React from 'react';
-import { Modal, Button } from 'react-bootstrap';
+import { Modal, Button, Spinner } from 'react-bootstrap';
 import { AlertTriangle } from 'lucide-react';
+import { useMutation } from '@apollo/client';
+import toast from 'react-hot-toast';
+import { REVOKE_USER } from 'apps/seller/graphql/mutation/auth';
 
 interface RevokeConsentModalProps {
   show: boolean;
   onClose: () => void;
-  onRevoke?: () => void;
 }
 
 const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
   show,
   onClose,
-  onRevoke,
 }) => {
+  const [RevokeSSOConsent, { loading }] = useMutation(REVOKE_USER, {
+    onCompleted: (data) => {
+      if (data?.revokeSSOConsent?.success) {
+        toast.success(data?.revokeSSOConsent?.message);
+        onClose();
+      } else {
+        toast.error(data?.revokeSSOConsent?.message);
+        onClose();
+      }
+    },
+    onError: (error) => {
+      toast.error(error.message || 'Failed to revoke consent.');
+    },
+  });
+
+  const handleRevoke = () => {
+    RevokeSSOConsent(); // pass variables if your mutation needs them
+  };
+
   return (
     <Modal
       show={show}
@@ -58,11 +78,20 @@ const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
             variant="outline-secondary"
             className="btn-wide"
             onClick={onClose}
+            disabled={loading}
           >
             Keep Current Settings
           </Button>
-          <Button className="btn-warning-custom btn-wide" onClick={onClose}>
-            Revoke Consent
+          <Button
+            className="btn-warning-custom btn-wide"
+            onClick={handleRevoke}
+            disabled={loading}
+          >
+            {loading ? (
+              <Spinner size="sm" animation="border" />
+            ) : (
+              'Revoke Consent'
+            )}
           </Button>
         </div>
       </Modal.Body>
