@@ -35,13 +35,12 @@ const RequestForQuotation = (props: any) => {
   const [files, setFiles] = useState<any>([]);
   const totalItems = window.localStorage.getItem('itemUnit') || 1;
   const [buyerId, setBuyerId] = useState('');
-  const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [count, setCount] = useState(totalItems);
   const [createInvitedRFQ] = useMutation(CREATE_INVITED_RFQ);
   const [loading, setLoading] = useState(false);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [openTracker, setOpenTracker] = useState(false);
-  const [showOnboardingAlert, setShowOnboardingAlert] = useState(true);
+  const [showOnboardingAlert, setShowOnboardingAlert] = useState(false);
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
     setBuyerId(userID);

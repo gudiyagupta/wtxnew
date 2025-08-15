@@ -11,7 +11,7 @@ const dataOptions = [
     key: 'ORDERS',
     title: 'Your Orders',
     description:
-      'This file contains detailed information about your purchases on World TradeX. It includes order history; item names, categories, delivery addresses, tracking information, delivery dates, prices paid, billing information, invoices generated, and disputes filed.',
+      'This file contains detailed information about your purchases on World TradeX. It includes order history, item names, categories, delivery addresses, tracking information, delivery dates, prices paid, billing information, invoices generated, and disputes filed.',
   },
   {
     key: 'TRANSACTION',

@@ -169,13 +169,13 @@ const Dashboard = () => {
                 A complete profile open up new business opportunities.
               </p>
             </div>
-            <button
+            {!buyerData?.onboardedStatus && (<button
               type="submit"
               onClick={() => router.push('/app/profile/edit/company-info')}
               className="btn-filled mt-5 mt-md-0"
             >
               Verify Business Information
-            </button>
+            </button>)}
           </div>
           <div className="container mt-4 mb-4 bg-white p-0 w-100 max-width-none">
             <div className="w-100">

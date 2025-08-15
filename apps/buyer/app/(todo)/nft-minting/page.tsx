@@ -1,12 +1,9 @@
 'use client';
-
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import Logo from '../../../assets/wtx-logo.png';
 import QR from '../../../assets/qr.png';
-import { useRef } from 'react';
 import { useAnimationFrame } from 'framer-motion';
-import { useRouter } from 'next/navigation';
 
 const MovingCard = (props: any) => {
   const {
@@ -15,134 +12,132 @@ const MovingCard = (props: any) => {
     OngoingInviteDetail,
     isCardMove,
     countdown,
-    showRedirectButton,
-    redirectToRFQ,
-    setCountdown,
+    setCountdown,         // We will use countdown for redirection timer
+    apiSuccess,
+    setShowNFTCard,
   } = props;
+
   const ref = useRef<any>(null);
-  const router = useRouter();
-  // const [res, setRes] = useState(true);
-  useAnimationFrame((t: any, d: any) => {
-    // const rotate = Math.sin(t / 800) * 200;
-    const y = (1 + Math.sin(t / 900)) * -50;
-    const x = (1 + Math.sin(t / 800)) * -50;
 
-    if (ref && ref?.current?.style) {
-      ref.current.style.transform = `translateY(${y}px) translateX(${x}px)`;
+  const [isFlipping, setIsFlipping] = useState(false);
+  const [flipCount, setFlipCount] = useState(0);
+
+  // Floating/horizontal animation
+  useAnimationFrame((t: any) => {
+    if (!showNFTCard) {
+      const y = Math.sin(t / 900) * 50;
+      const x = Math.sin(t / 800) * 50;
+      if (ref?.current?.style) {
+        ref.current.style.transform = `translateY(${y}px) translateX(${x}px)`;
+      }
+    } else {
+      // Reset transform when animation stops to center card exactly
+      if (ref?.current?.style) {
+        ref.current.style.transform = 'translateY(0px) translateX(0px)';
+      }
     }
-    // if (isCardMove) {
-
-    // } else {
-    //   // ref.current.style.transform = `rotatey(${rotate}deg) rotatey(${rotate}deg)  `;
-    //   ref.current.style.transform = `rotateY(${rotate}deg)`;
-    // }
   });
-  useEffect(() => {
-    if (showNFTCard) {
-      // @ts-ignore
-      if (window.google && window.google.translate) {
-        // Remove the google.translate object
-        // @ts-ignore
-        delete window.google.translate;
 
-      }
-      const element = document?.getElementById('google-translate-script');
-      const selectElement = document?.getElementById(
-        'google_translate_element'
-      );
-      if (element && selectElement) {
-        element.remove();
-        selectElement?.remove();
-      }
+  // On showNFTCard change, reset transform immediately
+  useEffect(() => {
+    if (showNFTCard && ref?.current?.style) {
+      ref.current.style.transform = 'translateY(0px) translateX(0px)';
     }
   }, [showNFTCard]);
 
+  // Countdown redirect functionality (redirect after countdown reaches zero)
   useEffect(() => {
-    if (countdown > 0) {
+    if (showNFTCard && countdown > 0) {
       const timer = setInterval(() => {
-        setCountdown((prevCountdown: number) => {
-          const newCountdown = prevCountdown - 1;
-          if (newCountdown <= 0) {
+        setCountdown((prev: any) => {
+          const next = prev - 1;
+          if (next <= 0) {
             clearInterval(timer);
-            window.location.href = '/app/rfq/raise-rfq';
+            window.location.href = '/app/rfq';
           }
-          return Math?.max(newCountdown, 0);
+          return Math.max(next, 0);
         });
       }, 1000);
-      return () => clearInterval(timer); // Cleanup the interval on component unmount
+      return () => clearInterval(timer);
     }
-  }, [countdown, setCountdown]);
+  }, [countdown, setCountdown, showNFTCard]);
+
+  // Animation sequence after API success
+  useEffect(() => {
+    if (apiSuccess) {
+      setTimeout(() => {
+        setIsFlipping(true);
+        // setFlipCount(0);
+      }, 3000);
+    }
+  }, [apiSuccess]);
+
+  // Flip animation control: flip 8 times then show details and start countdown
+  useEffect(() => {
+    if (isFlipping) {
+      let count = 0;
+      const interval = setInterval(() => {
+        count++;
+        // setFlipCount(count);
+        if (count >= 8) {
+          clearInterval(interval);
+          setIsFlipping(false);
+          setTimeout(() => {
+            setShowNFTCard(true);
+            // Start countdown for redirect (e.g. 5 seconds)
+            setCountdown(3);
+          }, 200);
+        }
+      }, 200);
+      return () => clearInterval(interval);
+    }
+  }, [isFlipping, setShowNFTCard, setCountdown]);
+
+  // Remove the redirect button rendering completely, so no JSX for redirect button
+
+  const cardClass = `
+    nft-card nft_card_center cursor-pointer
+    ${isFlipping ? 'flip-card-animation' : ''}
+    ${!showNFTCard ? 'nft-card-blur shine' : ''}
+  `;
 
   return (
     <div className="modal-wrapper">
       <div
         className="modal show d-block"
         style={{
-          background: ' #00000080',
+          background: '#00000080',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
         }}
-        id="exampleModalCenter"
-        role="dialog"
-        aria-labelledby="exampleModalCenterTitle"
-        aria-hidden="true"
-        // onClick={() => onClose()}
       >
-        <div
-          className="modal-dialog-centered modal-sm justify-content-center mt-6"
-          role="document"
-        >
+        <div className="modal-dialog-centered modal-sm justify-content-center mt-6">
           <div className="nft-card-container">
-            <div className="nft-card-redirect h-full mb-6">
-              {countdown && countdown > 0 && (
-                <p className="m-2 text-white">
-                  Redirecting in {countdown} seconds...
+            <div className="nft-card-redirect">
+              {/* Show countdown only after details reveal */}
+              {/* {showNFTCard && countdown > 0 && (
+                <p className="ms-5 text-white text-center">
+                  Redirecting in {countdown} seconds.....
                 </p>
-              )}
-              {showRedirectButton && (
-                <button className="btn-relative m-2" onClick={redirectToRFQ}>
-                  Redirect Now
-                </button>
-              )}
+              )} */}
             </div>
             <div
-              className={`nft-card nft_card_center cursor-pointer ${
-                !isCardMove && !showNFTCard ? 'flip-card-animation' : ''
-              } ${!showNFTCard ? 'nft-card-blur shine' : ''}`}
+              className={cardClass}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
               }}
               ref={isCardMove ? ref : null}
             >
-              {/* <div
-          className="flex flex-col items-center justify-center w-full h-full position-absolute top-5 left-50"
-          style={{ zIndex: 1000 }}
-        >
-          {countdown && countdown > 0 && (
-            <p className="m-2">Redirecting in {countdown} seconds...</p>
-          )}
-          {showRedirectButton && (
-            <button className="btn-relative m-2" onClick={redirectToRFQ}>
-              Redirect Now
-            </button>
-          )}
-        </div> */}
               <div className="inner-nft-card">
                 <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
-                  <Image
-                    src={Logo}
-                    height={150}
-                    width={150}
-                    alt="logo"
-                    style={{ background: '' }}
-                  />
+                  <Image src={Logo} height={150} width={150} alt="logo" />
                   <p className="nft-title">
                     {OngoingInviteDetail?.quote?.productName}
                   </p>
                   <p className="nft-subtitle">
-                    RFQ ID: {PoIDData ? PoIDData : OngoingInviteDetail?.id}
+                    RFQ ID: {PoIDData || OngoingInviteDetail?.id}
                   </p>
                   <div className="container mt-2">
                     <div className="row">
@@ -156,33 +151,24 @@ const MovingCard = (props: any) => {
                         </p>
                       </div>
                       <div className="col-4">
-                        <Image
-                          src={QR}
-                          height={58}
-                          width={58}
-                          alt="qr"
-                          style={{ background: '' }}
-                        />
+                        <Image src={QR} height={58} width={58} alt="qr" />
                       </div>
                     </div>
                   </div>
                 </div>
-                <div className="sub-inner-nft-card-2">
-                  {/* product image */}
-
-                  {OngoingInviteDetail?.productImage && (
-                    <div className="nft-product-card">
-                      <img
-                        src={OngoingInviteDetail?.productImage}
-                        alt="product-img"
-                        className="nft-product-image"
-                      />
-                    </div>
-                  )}
-                  {/* other product images if any */}
-                  {OngoingInviteDetail?.productExtraImage &&
-                    OngoingInviteDetail?.productExtraImage
-                      .slice(0, 2)
+                {showNFTCard && (
+                  <div className="sub-inner-nft-card-2">
+                    {OngoingInviteDetail?.productImage && (
+                      <div className="nft-product-card">
+                        <img
+                          src={OngoingInviteDetail?.productImage}
+                          alt="product-img"
+                          className="nft-product-image"
+                        />
+                      </div>
+                    )}
+                    {OngoingInviteDetail?.productExtraImage
+                      ?.slice(0, 2)
                       .map((i: any, index: number) => (
                         <div className="nft-product-card" key={index}>
                           <img
@@ -192,7 +178,8 @@ const MovingCard = (props: any) => {
                           />
                         </div>
                       ))}
-                </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -201,4 +188,7 @@ const MovingCard = (props: any) => {
     </div>
   );
 };
+
 export default MovingCard;
+
+

@@ -28,7 +28,6 @@ const Filters = (props: any) => {
   } = props;
 
   const statusOptions = [
-    { label: 'Payment Initialed', value: 'PAYMENT_INITIALED' },
     { label: 'Payment Initiated', value: 'PAYMENT_INITIATED' },
     { label: 'On Hold', value: 'ON_HOLD' },
     { label: 'Payment Failed', value: 'PAYMENT_FAILED' },
