@@ -14,7 +14,10 @@ const registerValidationSchema = yup.object({
   mobileNumber: yup.string().min(8, PHONE_VALID).max(13, PHONE_VALID),
   business_type: yup.string().required(BUSINESS_TYPE_REQUIRED),
   description: yup.string(),
-  markets: yup.array().min(1, 'Please select at least 1').required('required'),
+  markets: yup
+  .array()
+  .of(yup.string().required('Markets are required'))
+  .min(1, 'Please select at least 1'), 
   categories: yup.array(),
   address: yup.object({
     addressLine1: yup.string().required('Address Line 1 is required'),
