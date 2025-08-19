@@ -186,6 +186,7 @@ export default function RootLayout({
   return (
     <html lang="en"> 
       <head>
+        
              <meta
           name="description"
           content="WorldTradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
