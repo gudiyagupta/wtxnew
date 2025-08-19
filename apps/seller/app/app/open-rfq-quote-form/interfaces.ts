@@ -83,6 +83,9 @@ export interface InvitedRfqProps {
   isSampleOrder?: boolean;
   sampleDescription?: string;
   customizationDetails?: any;
+   futureHarvestDateRange:any
+        futureHarvestStatus?:any
+        isFutureHarvest?:any
 }
 
 export interface Location {

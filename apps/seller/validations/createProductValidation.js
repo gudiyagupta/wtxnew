@@ -81,6 +81,21 @@ const createProductValidation = yup.object({
         .required('Description is required'),
     otherwise: (schema) => schema.notRequired(),
   }),
+   harvestStatus: yup.string().when('listingType', {
+    is: 'future',
+    then: schema => schema.required('Harvest status is required'),
+    otherwise: schema => schema.notRequired(),
+  }),
+
+  futureStartDate: yup.date().nullable().when('listingType', {
+    is: 'future',
+    then: schema => schema.required('Start date is required'),
+  }),
+
+  futureEndDate: yup.date().nullable().when('listingType', {
+    is: 'future',
+    then: schema => schema.required('End date is required'),
+  }),
 });
 
 export default createProductValidation;

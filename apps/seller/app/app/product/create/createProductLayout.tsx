@@ -8,6 +8,10 @@ import Select from 'react-select';
 import { Formik } from 'formik';
 import CreatableSelect from 'react-select/creatable';
 import { useMutation, useQuery, useLazyQuery } from '@apollo/client';
+import DatePicker from 'react-datepicker';
+import { DATEPICKER_ICON } from 'apps/seller/assets';
+import 'react-datepicker/dist/react-datepicker.css';
+import moment from 'moment';
 // custom
 import AddFarm from '../../../../components/modal/add-farm';
 import { Spinner } from '@wtx/shared/ui';
@@ -70,6 +74,22 @@ const CreateProductLayout = () => {
   const [adminProductNamesList, setAdminProductNamesList] = useState<any>([
     { id: '', label: 'Other', value: 'Other' },
   ]);
+  const [dateRange, setDateRange] = useState<{
+    fromDate: Date | null;
+    toDate: Date | null;
+  }>({
+    fromDate: null,
+    toDate: null,
+  });
+
+  // formatted date range for payload
+  const [formattedDateRange, setFormattedDateRange] = useState<{
+    fromDate: string | null;
+    toDate: string | null;
+  }>({
+    fromDate: null,
+    toDate: null,
+  });
 
   const [currentSellerId, setCurrentSellerId] = useState<any>(null);
   const [showFarmModal, setShowFarmModal] = useState(false);
@@ -124,6 +144,10 @@ const CreateProductLayout = () => {
     sampleUnit: '', // unit type
     sampleQuantityMax: '', // int
     sampleDescription: '', // string
+    listingType: 'current',
+    harvestStatus: '',
+    futureStartDate: null, // required for future
+    futureEndDate: null,
   });
 
   const [medias, setMedias] = useState([]);
@@ -319,7 +343,8 @@ const CreateProductLayout = () => {
         toastId = toast.loading('Uploading...');
         const file = e.target.files[0];
         const stored = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${
+            file.name.split('.')[1]
           }`,
           file,
           { contentType: file.type }
@@ -615,8 +640,19 @@ const CreateProductLayout = () => {
             sampleDescription: formData?.sampleDescription,
           }),
         },
+        ...(formData?.listingType === 'future'
+          ? {
+              isFutureHarvest: true,
+              futureHarvestStatus: formData?.harvestStatus,
+              futureHarvestDateRange: {
+                startDate: formattedDateRange.fromDate,
+                endDate: formattedDateRange.toDate,
+              },
+            }
+          : {
+              isFutureHarvest: formData?.listingType === 'future',
+            }),
       };
-
       // product request
       if (requestApproval) {
         const { data } = await productRequestAction({
@@ -810,9 +846,9 @@ const CreateProductLayout = () => {
         setRequestApproval(true);
         const temp = adminProductNamesList?.length
           ? adminProductNamesList?.filter(
-            (item: any) =>
-              item?.productName === productDetails?.productDetails
-          )
+              (item: any) =>
+                item?.productName === productDetails?.productDetails
+            )
           : [];
         setSelectedAdminProduct(temp);
       }
@@ -827,12 +863,16 @@ const CreateProductLayout = () => {
       setShowKybPopup(false);
       return;
     }
-    if (sellerData && getKycStatus(sellerData?.kyc) && sellerData?.onboardedStatus) {
+    if (
+      sellerData &&
+      getKycStatus(sellerData?.kyc) &&
+      sellerData?.onboardedStatus
+    ) {
       SetShowOnboardingAlert(false);
       setShowKybPopup(true);
     }
   }, [sellerData]);
-  
+
   const getProductData = () => {
     showSpinner(true);
     try {
@@ -1002,7 +1042,14 @@ const CreateProductLayout = () => {
                 validationSchema={createProductValidation}
                 onSubmit={onSubmit}
               >
-                {({ values, errors, touched, handleChange, handleSubmit }) => {
+                {({
+                  values,
+                  errors,
+                  touched,
+                  handleChange,
+                  handleSubmit,
+                  setFieldValue,
+                }) => {
                   return (
                     <form onSubmit={handleSubmit}>
                       <div className="row">
@@ -1010,12 +1057,214 @@ const CreateProductLayout = () => {
                           <div className="card p-5">
                             <div className="row">
                               <h4 className="mb-4">Product Information</h4>
+                              <div className="col-lg-12">
+                                <div className="form-group pb-3">
+                                  <label className="form-label">
+                                    Select Listing{' '}
+                                    <span className="text-danger">*</span>
+                                  </label>
+                                  <select
+                                    className="form-select"
+                                    aria-label="Default select example"
+                                    value={formData.listingType}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        listingType: e.target.value,
+                                      }));
+                                    }}
+                                  >
+                                    <option value="current">
+                                      Current Listing
+                                    </option>
+                                    <option value="future">
+                                      Future Listing
+                                    </option>
+                                  </select>
+                                  {errors.listingType &&
+                                    touched.listingType && (
+                                      <p className="text-danger">
+                                        {errors.listingType}
+                                      </p>
+                                    )}
+                                </div>
+                              </div>
+
+                              {/* Show checkbox only if Future Listing */}
+                              {formData.listingType === 'future' && (
+                                <>
+                                  <div>
+                                    <label className="form-label">
+                                      Select Status Type{' '}
+                                      <span className="text-danger">*</span>
+                                    </label>
+                                  </div>
+
+                                  <div className="col-lg-6">
+                                    <div className="form-check mb-3">
+                                      <input
+                                        type="radio"
+                                        className="form-check-input"
+                                        id="harvested"
+                                        name="harvestStatus"
+                                        value="harvested"
+                                        checked={
+                                          formData.harvestStatus === 'harvested'
+                                        }
+                                        onChange={(e) =>
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            harvestStatus: e.target.value,
+                                          }))
+                                        }
+                                      />
+                                      <label
+                                        className="form-check-label"
+                                        htmlFor="harvested"
+                                      >
+                                        Harvested
+                                      </label>
+                                    </div>
+                                  </div>
+
+                                  <div className="col-lg-6">
+                                    <div className="form-check mb-3">
+                                      <input
+                                        type="radio"
+                                        className="form-check-input"
+                                        id="pending"
+                                        name="harvestStatus"
+                                        value="pending"
+                                        checked={
+                                          formData.harvestStatus === 'pending'
+                                        }
+                                        onChange={(e) =>
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            harvestStatus: e.target.value,
+                                          }))
+                                        }
+                                      />
+                                      <label
+                                        className="form-check-label"
+                                        htmlFor="notHarvested"
+                                      >
+                                        Not Harvested
+                                      </label>
+                                    </div>
+                                  </div>
+                                  {errors.harvestStatus &&
+                                    touched.harvestStatus && (
+                                      <p className="text-danger">
+                                        {errors.harvestStatus}
+                                      </p>
+                                    )}
+                                </>
+                              )}
+
+                              {/* Show future date only if harvested checkbox is checked */}
+                              {formData.listingType === 'future' && (
+                                <>
+                                  <label className="form-label">
+                                    Select Ready Date Range{' '}
+                                    <span className="text-danger">*</span>
+                                  </label>
+                                  <div className="row mb-2">
+                                    <div className="col-lg-6">
+                                      <DatePicker
+                                        selected={dateRange.fromDate}
+                                        onChange={(date: Date) => {
+                                          const formatted = moment(date)
+                                            .startOf('day')
+                                            .toISOString();
+                                          setDateRange((prev) => ({
+                                            ...prev,
+                                            fromDate: date,
+                                          }));
+                                          setFormattedDateRange((prev) => ({
+                                            ...prev,
+                                            fromDate: formatted,
+                                          }));
+                                          setFieldValue(
+                                            'futureStartDate',
+                                            date
+                                          ); // for yup validation
+                                        }}
+                                        placeholderText="From"
+                                        className="form-control"
+                                        dateFormat="yyyy-MM-dd"
+                                        maxDate={moment()?.toDate()}
+                                        icon={
+                                          <img
+                                            src={DATEPICKER_ICON?.src}
+                                            alt="datePicker"
+                                            className="cursor-pointer"
+                                          />
+                                        }
+                                        toggleCalendarOnIconClick
+                                        showIcon
+                                      />
+                                      {errors.futureStartDate &&
+                                        touched.futureStartDate && (
+                                          <p className="text-danger">
+                                            {errors.futureStartDate}
+                                          </p>
+                                        )}
+                                    </div>
+                                    <div className="col-lg-6">
+                                      <DatePicker
+                                        selected={dateRange.toDate}
+                                        onChange={(date: Date) => {
+                                          const formatted = moment(date)
+                                            .endOf('day')
+                                            .toISOString();
+                                          setDateRange((prev) => ({
+                                            ...prev,
+                                            toDate: date,
+                                          }));
+                                          setFormattedDateRange((prev) => ({
+                                            ...prev,
+                                            toDate: formatted,
+                                          }));
+                                          setFieldValue('futureEndDate', date);
+                                        }}
+                                        placeholderText="To"
+                                        className="form-control"
+                                        dateFormat="yyyy-MM-dd"
+                                        minDate={
+                                          dateRange?.fromDate || undefined
+                                        }
+                                    
+                                        icon={
+                                          <img
+                                            src={DATEPICKER_ICON.src}
+                                            alt="datePicker"
+                                            className="cursor-pointer"
+                                          />
+                                        }
+                                        toggleCalendarOnIconClick
+                                        showIcon
+                                      />
+                                      {errors.futureEndDate &&
+                                        touched.futureEndDate && (
+                                          <p className="text-danger">
+                                            {errors.futureEndDate}
+                                          </p>
+                                        )}
+                                    </div>
+                                  </div>
+                                </>
+                              )}
+                            </div>
+
+                            <div className="row mt-1">
                               {/* product name dropdown */}
                               {/* productStatus !== 'accepted' && */}
                               {productStatus !== 'pending' && (
                                 <div
-                                  className={`${requestApproval ? 'col-lg-6' : 'col-lg-12'
-                                    } form-group pb-3`}
+                                  className={`${
+                                    requestApproval ? 'col-lg-6' : 'col-lg-12'
+                                  } form-group pb-3`}
                                 >
                                   <label className="form-label">
                                     Product Name{' '}
@@ -1041,36 +1290,36 @@ const CreateProductLayout = () => {
                               {/* enter product name */}
                               {(requestApproval ||
                                 productStatus === 'pending') && (
-                                  <div className="col-lg-6 form-group pb-3">
-                                    <label className="form-label">
-                                      Enter Product Name{' '}
-                                      <span className="text-danger">*</span>
-                                    </label>
-                                    <input
-                                      className="form-control "
-                                      type="text"
-                                      name="productName"
-                                      value={formData?.productName}
-                                      disabled={disableForm}
-                                      onChange={(e) => {
-                                        const inputValue = e.target.value;
-                                        // prevent to enter char > 50
-                                        if (inputValue.length <= 50) {
-                                          setFormData((prev: any) => ({
-                                            ...prev,
-                                            productName: inputValue,
-                                          }));
-                                        }
-                                      }}
-                                    />
-                                    {errors.productName &&
-                                      touched.productName && (
-                                        <p className="text-danger">
-                                          {errors.productName}
-                                        </p>
-                                      )}
-                                  </div>
-                                )}
+                                <div className="col-lg-6 form-group pb-3">
+                                  <label className="form-label">
+                                    Enter Product Name{' '}
+                                    <span className="text-danger">*</span>
+                                  </label>
+                                  <input
+                                    className="form-control "
+                                    type="text"
+                                    name="productName"
+                                    value={formData?.productName}
+                                    disabled={disableForm}
+                                    onChange={(e) => {
+                                      const inputValue = e.target.value;
+                                      // prevent to enter char > 50
+                                      if (inputValue.length <= 50) {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          productName: inputValue,
+                                        }));
+                                      }
+                                    }}
+                                  />
+                                  {errors.productName &&
+                                    touched.productName && (
+                                      <p className="text-danger">
+                                        {errors.productName}
+                                      </p>
+                                    )}
+                                </div>
+                              )}
                             </div>
 
                             {/* category */}
@@ -1781,8 +2030,8 @@ const CreateProductLayout = () => {
                                   </div>
                                   {(errors.minDuration &&
                                     touched.minDuration) ||
-                                    (errors.maxDuration &&
-                                      touched.maxDuration) ? (
+                                  (errors.maxDuration &&
+                                    touched.maxDuration) ? (
                                     <p className="text-danger">
                                       {errors.minDuration || errors.maxDuration}
                                     </p>
@@ -1814,13 +2063,13 @@ const CreateProductLayout = () => {
                                           item?.name === 'Storage Type' ||
                                           item?.name === 'Manufacture Date' ||
                                           item?.name === 'Expiry Date') && (
-                                            <span className="text-danger">*</span>
-                                          )}
+                                          <span className="text-danger">*</span>
+                                        )}
                                       </label>
                                       {item?.type === 'date' ? (
                                         <>
                                           {item?.name ===
-                                            'Manufactured Date' ? (
+                                          'Manufactured Date' ? (
                                             <>
                                               <input
                                                 className="form-control cursor-pointer"
@@ -1927,19 +2176,19 @@ const CreateProductLayout = () => {
                                             }
                                           }}
 
-                                        // onChange={(e) => {
-                                        //   const inputValue = e.target.value;
-                                        //   // Check if the input is not negative
-                                        //   if (
-                                        //     parseFloat(inputValue) >= 0 ||
-                                        //     inputValue === '' ||
-                                        //     inputValue === '-'
-                                        //   ) {
-                                        //     let temp = [...attributes];
-                                        //     temp[index].value = inputValue;
-                                        //     setAttributes(temp);
-                                        //   }
-                                        // }}
+                                          // onChange={(e) => {
+                                          //   const inputValue = e.target.value;
+                                          //   // Check if the input is not negative
+                                          //   if (
+                                          //     parseFloat(inputValue) >= 0 ||
+                                          //     inputValue === '' ||
+                                          //     inputValue === '-'
+                                          //   ) {
+                                          //     let temp = [...attributes];
+                                          //     temp[index].value = inputValue;
+                                          //     setAttributes(temp);
+                                          //   }
+                                          // }}
                                         />
                                       ) : item?.label === 'customAttributes' ? (
                                         <>

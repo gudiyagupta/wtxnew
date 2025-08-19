@@ -472,6 +472,12 @@ export const GET_SELLER_RFQ_DETAIL = gql`
       message
       data {
         rfqData {
+         futureHarvestDateRange {
+          startDate
+          endDate
+        }
+        futureHarvestStatus
+        isFutureHarvest
           additionalNotes
           categoryName
           currentBids
