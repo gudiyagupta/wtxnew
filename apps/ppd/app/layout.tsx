@@ -184,7 +184,7 @@ export default function RootLayout({
   }, []); 
 
   return (
-    <html lang="en">
+    <html lang="en"> 
       <head>
              <meta
           name="description"
