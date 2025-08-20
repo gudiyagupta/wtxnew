@@ -75,6 +75,7 @@ export default function RegisterControl() {
       fullName: values?.name,
       email: values?.email,
       country: values?.country,
+      phone: values?.mobileNumber,
       accessToken: values?.socialToken,
     };
     const { data } = await socialSignupUser({

@@ -85,7 +85,7 @@ export default function Id({ params }: Props) {
                   index: 1,
                 },
                 {
-                  key: 'Product Rating: ',
+                  key: 'Order Rating: ',
                   value: Math.floor(item?.averageRating) || 0,
                   index: 2,
                 },
@@ -287,6 +287,7 @@ export default function Id({ params }: Props) {
               showPriceRange
               isQuoteList
               showUpdateType
+              type="Ppd"
             />
           </div>
           <div

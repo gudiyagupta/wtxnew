@@ -2440,6 +2440,7 @@ export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`
         productName
         productImage
         productRating
+        averageRating
         overallPrice
         createdAt
         sellerVerified

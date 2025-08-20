@@ -345,6 +345,9 @@ const handleUseCurrentLocation = (setFieldValue: any) => {
       });
       toast.success('Farm Added Successfully');
       props.onClose();
+      setTimeout(() => {
+        window.location.reload()
+      }, 1000);
       setLoading(false);
     } catch (err: any) {
       toast.error(err?.networkError?.result?.errors?.[0]?.message);
