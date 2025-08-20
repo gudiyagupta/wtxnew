@@ -150,12 +150,9 @@ const BuyerProfile = () => {
         setManageAccount(false);
         localStorage.clear();
         sessionStorage.clear();
-
         clearAllCookies();
-
         MixpanelUserReset();
-
-        MixpanelUserReset();
+        window.location.href="/login"
         setIsLoading(false)
       } else {
         toast.error(data?.createGDPRDeleteRequest?.message);

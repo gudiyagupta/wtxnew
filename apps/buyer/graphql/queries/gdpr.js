@@ -83,3 +83,21 @@ query GetAvailableDownloadList($requestDownloadVerificationToken: String!) {
 }
  
 `
+export const GET_REQUEST_BY_TOKEN=gql`
+query GetRequestByToken($requestToken: String!) {
+  getRequestByToken(requestToken: $requestToken) {
+    success
+    message
+    data {
+      _id
+      email
+      fullName
+      requestDate
+      isConfirmed
+      requestStatus
+      userType
+      userId
+    }
+  }
+}
+`

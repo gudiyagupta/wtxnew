@@ -35,6 +35,7 @@ interface RFQFilterComponentProps {
   filterProps: RFQFilterProps;
   setFilterProps: React.Dispatch<React.SetStateAction<RFQFilterProps>>;
   setCurrentPage?: React.Dispatch<React.SetStateAction<number>>;
+  type?: string;
 }
 
 const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
@@ -47,6 +48,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
   dateLabel = 'Posted On',
   status = '',
   TabType = '',
+  type,
   filterProps,
   setFilterProps,
   setCurrentPage,
@@ -411,7 +413,13 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
       {/* rating */}
       {showRating && (
         <div className="mt-3">
-          <h2 className="sort-title">Product Rating</h2>
+          <h2 className="sort-title">
+            {type === 'Transx'
+              ? 'Delivery Rating'
+              : type === 'Ppd'
+              ? 'Order Rating'
+              : 'Product Rating'}
+          </h2>
           <div className="d-flex flex-column">
             {/* All Ratings option */}
             <div className="d-flex">

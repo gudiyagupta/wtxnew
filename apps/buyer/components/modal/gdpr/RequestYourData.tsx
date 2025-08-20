@@ -37,37 +37,27 @@ const dataOptions = [
     description:
       'Request a complete downloadable archive of all data associated with your World TradeX account. This includes your orders, transactions, payment history, addresses, account activity logs, saved searches, preferences, and any account-related interactions with customer support.',
   },
-  {
-    key: 'MESSAGE',
-    title: 'Messages',
-    description:
-      'Includes all your messages sent and received with sellers or buyers.',
-  },
-  {
-    key: 'RFQS_POS',
-    title: 'RFQs and POs',
-    description: 'Export of your RFQs and purchase orders.',
-  },
-  {
-    key: 'PRODUCTS',
-    title: 'Saved or Uploaded Products',
-    description: 'Details of all saved, posted, or favorited products.',
-  },
-  {
-    key: 'REVIEWS',
-    title: 'Your Reviews',
-    description: 'List of reviews you’ve left and received.',
-  },
-  {
-    key: 'PROFILE',
-    title: 'Profile Information',
-    description: 'Your personal and account profile information.',
-  },
-  {
-    key: 'DISPUTE',
-    title: 'Dispute Records',
-    description: 'Includes dispute case history.',
-  },
+  // {
+  //   key: 'MESSAGE',
+  //   title: 'Messages',
+  //   description:
+  //     'Includes all your messages sent and received with sellers or buyers.',
+  // },
+  // {
+  //   key: 'RFQS_POS',
+  //   title: 'RFQs and POs',
+  //   description: 'Export of your RFQs and purchase orders.',
+  // },
+  // {
+  //   key: 'PROFILE',
+  //   title: 'Profile Information',
+  //   description: 'Your personal and account profile information.',
+  // },
+  // {
+  //   key: 'DISPUTE',
+  //   title: 'Dispute Records',
+  //   description: 'Includes dispute case history.',
+  // },
 ];
 
 const RequestData: React.FC = () => {
@@ -102,7 +92,7 @@ const RequestData: React.FC = () => {
         setShowModal(true);
         setTimeout(() => {
           setShowModal(false);
-        }, 1000);
+        }, 2500);
       } else {
         toast.error(data?.createGdprRequest?.message || 'Request failed');
       }

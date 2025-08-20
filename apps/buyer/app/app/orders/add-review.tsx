@@ -231,7 +231,12 @@ const AddReview: React.FC<AddReviewProps> = ({
                         htmlFor="validationTextarea"
                         className="form-label"
                       >
-                        Rate Product
+                        {PoType === 'Seller'
+                          ? 'Rate Product'
+                          : PoType === 'Transx'
+                          ? 'Rate Delivery'
+                          : 'Rate Order'}
+
                         <span className="form-label-required"> *</span>
                       </label>
                       <div>{renderStars()}</div>
