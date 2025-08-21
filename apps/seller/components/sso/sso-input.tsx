@@ -3,10 +3,10 @@ import { Info } from 'lucide-react';
 import './sso.css';
 
 interface DataSharingConsentProps {
-  values: { dataSharingConsent: boolean };
+  values: { ssoConsent: boolean };
   handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  errors?: { dataSharingConsent?: string };
-  touched?: { dataSharingConsent?: boolean };
+  errors?: { ssoConsent?: string };
+  touched?: { ssoConsent?: boolean };
 }
 
 const DataSharingConsent: React.FC<DataSharingConsentProps> = ({
@@ -41,9 +41,9 @@ const DataSharingConsent: React.FC<DataSharingConsentProps> = ({
         <input
           className="form-check-input"
           type="checkbox"
-          id="dataSharingConsent"
-          name="dataSharingConsent"
-          checked={values.dataSharingConsent}
+          id="ssoConsent"
+          name="ssoConsent"
+          checked={values.ssoConsent}
           onChange={handleChange}
         />
         <label
@@ -51,7 +51,7 @@ const DataSharingConsent: React.FC<DataSharingConsentProps> = ({
           htmlFor="dataSharingConsent"
         >
           I agree to data sharing across WorldTradeX platforms{' '}
-          <span className="text-danger">*</span>
+          {/* <span className="text-danger">*</span> */}
         </label>
       </div>
 
@@ -62,9 +62,9 @@ const DataSharingConsent: React.FC<DataSharingConsentProps> = ({
       </div>
 
       {/* Error */}
-      {errors?.dataSharingConsent && touched?.dataSharingConsent && (
-        <div className="text-danger mt-1 fs-7">{errors.dataSharingConsent}</div>
-      )}
+      {/* {errors?.ssoConsent && touched?.ssoConsent && (
+        <div className="text-danger mt-1 fs-7">{errors.ssoConsent}</div>
+      )} */}
     </div>
   );
 };

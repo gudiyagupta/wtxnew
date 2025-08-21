@@ -150,13 +150,10 @@ const BuyerProfile = () => {
         setManageAccount(false);
         localStorage.clear();
         sessionStorage.clear();
-
         clearAllCookies();
-
         MixpanelUserReset();
-
-        MixpanelUserReset();
-          setIsLoading(false)
+        window.location.href="/login"
+        setIsLoading(false)
       } else {
         toast.error(data?.createGDPRDeleteRequest?.message);
         setdeleteAccount(false);
@@ -377,15 +374,16 @@ const BuyerProfile = () => {
               {/* <h2>Buyer Profile</h2> */}
               <div className="mb-4 d-flex position-relative profile-card card pb-5">
                 <div className="d-flex justify-content-end gap-2 position-absolute m-0 me-4 end-0">
-                  <button
-                    type="submit"
-                    onClick={() => {
-                      setManageAccount(true);
-                    }}
-                    className="btn-filled"
-                  >
-                    Manage Profile
-                  </button>
+                  {getKycStatus(buyerData?.kyc) === false && (
+                    <button
+                      type="submit"
+                      onClick={() => {
+                        setManageAccount(true);
+                      }}
+                      className="btn-filled"
+                    >
+                      Manage Profile
+                    </button>)}
                   {getKycStatus(buyerData?.kyc) === false && (
                     <button
                       type="submit"
@@ -395,14 +393,14 @@ const BuyerProfile = () => {
                       {buyerData?.isAccountAdded ? 'Edit Bank' : 'Add bank'}
                     </button>
                   )}
-
-                  <button
-                    type="submit"
-                    onClick={handlePayXModal}
-                    className="btn-filled"
-                  >
-                    {payXButtonText}
-                  </button>
+                  {getKycStatus(buyerData?.kyc) === false && (
+                    <button
+                      type="submit"
+                      onClick={handlePayXModal}
+                      className="btn-filled"
+                    >
+                      {payXButtonText}
+                    </button>)}
 
                   {/* buyer can't edit profile till onboarding isn't done */}
                   {buyerData?.onboardedStatus && (
@@ -684,19 +682,18 @@ const BuyerProfile = () => {
                     <div>
                       <h5 className="fw-bold mb-1">Onboarding Incomplete</h5>
                       <p className="mb-0 small text-muted">
-                        You must complete your Seller Onboarding and KYB to access product
-                        listing and other WTX platform features.
+                        You must complete your buyer Onboarding and KYC/KYB to access RFQ/PO and other WTX platform features.
                       </p>
                     </div>
-                     <button
-                        type="submit"
-                        onClick={() => {
-                          window.location.href = '/onboarding';
-                        }}
-                        className="bg-danger border-0 btn-danger p-2 rounded text-light"
-                      >
-                        Complete Onboarding
-                      </button>
+                    <button
+                      type="submit"
+                      onClick={() => {
+                        window.location.href = '/onboarding';
+                      }}
+                      className="bg-danger border-0 btn-danger p-2 rounded text-light"
+                    >
+                      Complete Onboarding
+                    </button>
                   </div>
                 )}
               </div>

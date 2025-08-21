@@ -27,6 +27,7 @@ import {
   PPD_AUTH_REGISTER,
   PPD_AUTH_SOCIAL_REGISTER,
 } from 'apps/ppd/constants/mix_panel_constant';
+import DataSharingConsent from 'apps/ppd/components/sso/sso-input';
 
 export default function RegisterControl() {
   const [signupUser] = useMutation(SIGNUP_USER, {
@@ -63,6 +64,7 @@ export default function RegisterControl() {
     tc: false,
     isMobileVerified: true,
     mobileNumber: socialData?.phoneNumber || undefined,
+    ssoConsent:false
     // website_url: '',
   });
 
@@ -124,6 +126,7 @@ export default function RegisterControl() {
       const body = {
         fullName: name,
         phone: mobileNumber,
+        ssoConsent:values?.ssoConsent,
         // businessName: business_name,
         email,
         password,
@@ -488,7 +491,13 @@ export default function RegisterControl() {
                 
                     </div>
                   )}
-
+                                    {/* Data Sharing Consent Component */}
+          <DataSharingConsent
+            values={values}
+            handleChange={handleChange}
+            errors={errors}
+            touched={touched}
+          />
                   <div className="form-check custom-check mb-4 w-auto">
                     <input
                       className="form-check-input"

@@ -102,15 +102,6 @@ const RfqTabData = (props: any) => {
       })
       return false
     }
-    const isBankAccountAdded = buyerData && buyerData?.isAccountAdded
-    if (!isBankAccountAdded) {
-      SetShowOnboardingAlert(true)
-      setAlertText({
-        line1: 'Please add your bank account before sending a quote.',
-        line2: 'To add bank account, please click Yes.'
-      })
-      return false
-    }
     return true
   }
 

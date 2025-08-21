@@ -267,6 +267,31 @@ export default function RootLayout({
               rel="stylesheet"
               href="https://cdn.worldtradex.com/css/feather-icons.css"
             />
+          <meta
+          name="description"
+          content="WorldTradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
+        />
+         <meta name="robots" content="noindex, nofollow" />
+        <link
+          href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
+          rel="stylesheet"
+        />
+        <link
+          rel="stylesheet"
+          href="https://cdn.worldtradex.com/css/theme.min.css"
+        />
+        <link
+          rel="stylesheet"
+          href="https://cdn.worldtradex.com/css/custom.css"
+        />
+        <link
+          rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+        />
+        <link
+          rel="stylesheet"
+          href="https://cdn.worldtradex.com/css/feather-icons.css"
+        />
 
             <Script
               src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"

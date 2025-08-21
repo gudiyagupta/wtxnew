@@ -1,3 +1,4 @@
+// export default AddFarm;
 /* eslint-disable */
 'use client';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
@@ -5,7 +6,6 @@ import toast from 'react-hot-toast';
 
 // Static imports
 import CloseIcon from '../../assets/Close.png';
-// import searchIcon from '../../assets/searchIcon.png';
 import {
   GoogleMap,
   Marker,
@@ -14,7 +14,7 @@ import {
 } from '@react-google-maps/api';
 import { ADD_NEW_FARM } from '../../graphql/mutation/product';
 import { useMutation } from '@apollo/client';
-import { Formik, Form } from 'formik';
+import { Formik } from 'formik';
 import addFarmValidation from '../../validations/addFarmValidation';
 
 const mapContainerStyle = {
@@ -22,12 +22,12 @@ const mapContainerStyle = {
   height: '300px',
 };
 const center = {
-  lat: 7.2905715, // default latitude
-  lng: 80.6337262, // default longitude
+  lat: 7.2905715,
+  lng: 80.6337262,
 };
 
 const AddFarm = (props: any) => {
-  const [addFarm, { error }] = useMutation(ADD_NEW_FARM);
+  const [addFarm] = useMutation(ADD_NEW_FARM);
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const { cities, countriesAndStates, setCities } = props;
@@ -57,48 +57,91 @@ const AddFarm = (props: any) => {
     }
   }, []);
 
-  // map -----------------
+  // Map related state
   const libraries: Libraries = ['places'];
   const [coordinates, setCoordinates] = useState(center);
   const [placeDetails, setPlaceDetails] = useState(null);
   const searchBoxRef: any = useRef(null);
+    const fetchCity = (country: string, state: string) => {
+    const mappingOfCountryCode = countriesAndStates.find(
+      (item: any) => item?.name === country
+    );
+    const mappingOfStateCode = mappingOfCountryCode?.states?.find(
+      (item1: any) => item1?.name === state
+    );
+    const raw = {
+      country: mappingOfCountryCode?.name,
+      state: mappingOfStateCode?.name,
+    };
 
-  const updateAddressFields = (addressValues: any, setFieldValue: any) => {
-    if (addressValues) {
-      addressValues.forEach((component: any) => {
-        // addressLine1
-        if (component.types.includes('premise')) {
-          setFieldValue('location.addressLine1', component.long_name);
-        }
-        // addressLine2
-        else if (
-          component.types.includes('sublocality') &&
-          component.types.includes('sublocality_level_1')
-        ) {
-          setFieldValue('location.addressLine2', component.long_name);
-        }
-        // city
-        else if (component.types.includes('administrative_area_level_3')) {
-          setFieldValue('location.city', component.long_name);
-        }
-        // state
-        else if (component.types.includes('administrative_area_level_1')) {
-          setFieldValue('location.state', component.long_name);
-        }
-        // country
-        else if (
-          component.types.includes('country') &&
-          component.types.includes('political')
-        ) {
-          setFieldValue('location.country', component.long_name);
-        }
-        // zipCode
-        else if (component.types.includes('postal_code')) {
-          setFieldValue('location.zipCode', component.long_name);
-        }
-      });
-    }
+    fetch('https://countriesnow.space/api/v0.1/countries/state/cities', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(raw),
+    })
+      .then((res) => res.json())
+      .then((result) => setCities(result?.data))
+      .catch((error) => console.log('error', error));
   };
+
+const updateAddressFields = (
+  addressValues: any,
+  setFieldValue: any,
+  // fetchCity: (country: string, state: string) => void
+) => {
+  if (addressValues) {
+    let detectedCountry = "";
+    let detectedState = "";
+    let streetNumber = "";
+    let route = "";
+    let fallbackAddress = "";
+
+    addressValues.forEach((component: any) => {
+      if (component.types.includes("street_number")) {
+        streetNumber = component.long_name;
+      } else if (component.types.includes("route")) {
+        route = component.long_name;
+      } else if (component.types.includes("premise")) {
+        setFieldValue("location.addressLine1", component.long_name);
+      } else if (
+        component.types.includes("sublocality") &&
+        component.types.includes("sublocality_level_1")
+      ) {
+        setFieldValue("location.addressLine2", component.long_name);
+      } else if (component.types.includes("administrative_area_level_3")) {
+        setFieldValue("location.city", component.long_name);
+      } else if (component.types.includes("administrative_area_level_1")) {
+        detectedState = component.long_name;
+        setFieldValue("location.state", detectedState);
+      } else if (
+        component.types.includes("country") &&
+        component.types.includes("political")
+      ) {
+        detectedCountry = component.long_name;
+        setFieldValue("location.country", detectedCountry);
+      } else if (component.types.includes("postal_code")) {
+        setFieldValue("location.zipCode", component.long_name);
+      }
+    });
+
+  
+    if (streetNumber || route) {
+      setFieldValue("location.addressLine1", `${streetNumber} ${route}`.trim());
+    } else if (!streetNumber && !route) {
+      // fallback to formatted_address if nothing else
+      setFieldValue(
+        "location.addressLine1",
+        fallbackAddress || "Address not available"
+      );
+    }
+
+    //  Trigger fetchCity only when both are available
+    if (detectedCountry && detectedState) {
+      fetchCity(detectedCountry, detectedState);
+    }
+  }
+};
+
 
   const onSearchBoxLoad = (ref: any) => {
     searchBoxRef.current = ref;
@@ -119,100 +162,147 @@ const AddFarm = (props: any) => {
       updateAddressFields(place.address_components, setFieldValue);
     }
   };
+const handleMapClick = useCallback(
+  (event: any, setFieldValue: any) => {
+    const clickedLat = event.latLng.lat();
+    const clickedLng = event.latLng.lng();
+    setCoordinates({
+      lat: clickedLat,
+      lng: clickedLng,
+    });
 
-  const handleMapClick = useCallback(
-    (event: any, setFieldValue: any) => {
-      const clickedLat = event.latLng.lat();
-      const clickedLng = event.latLng.lng();
-      setCoordinates({
-        lat: clickedLat,
-        lng: clickedLng,
-      });
+    const geocoder = new window.google.maps.Geocoder();
+    geocoder.geocode(
+      { location: { lat: clickedLat, lng: clickedLng } },
+      (results: any, status) => {
+        if (status === 'OK' && results[0]) {
+          const addressComponents = results[0].address_components;
+
+          let addressLine1 = "";
+          let addressLine2 = "";
+          let city = "";
+          let state = "";
+          let country = "";
+          let zipCode = "";
+
+          addressComponents.forEach((component: any) => {
+            if (component.types.includes("premise")) {
+              addressLine1 = component.long_name;
+            } else if (component.types.includes("street_number")) {
+              addressLine1 = component.long_name + " " + addressLine1;
+            } else if (component.types.includes("route")) {
+              addressLine1 = addressLine1
+                ? `${addressLine1}, ${component.long_name}`
+                : component.long_name;
+            } else if (component.types.includes("sublocality_level_1")) {
+              addressLine2 = component.long_name;
+            } else if (component.types.includes("locality")) {
+              city = component.long_name;
+            } else if (component.types.includes("administrative_area_level_2")) {
+              if (!city) city = component.long_name; // fallback if locality missing
+            } else if (component.types.includes("administrative_area_level_1")) {
+              state = component.long_name;
+            } else if (component.types.includes("country")) {
+              country = component.long_name;
+            } else if (component.types.includes("postal_code")) {
+              zipCode = component.long_name;
+            }
+          });
+
+          // Set fallback if line1 is still empty
+          if (!addressLine1 && results[0].formatted_address) {
+            addressLine1 = results[0].formatted_address.split(",")[0];
+          }
+
+          setFieldValue("location.addressLine1", addressLine1);
+          setFieldValue("location.addressLine2", addressLine2);
+          setFieldValue("location.city", city);
+          setFieldValue("location.state", state);
+          setFieldValue("location.country", country);
+          setFieldValue("location.zipCode", zipCode);
+
+          setPlaceDetails(results[0]);
+        } else {
+          console.error("Geocoder failed due to: " + status);
+        }
+      }
+    );
+  },
+  []
+);
+
+
+
+const handleUseCurrentLocation = (setFieldValue: any) => {
+  if (!navigator.geolocation) {
+    toast.error('Geolocation is not supported by your browser.');
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+
+      setCoordinates({ lat, lng });
 
       const geocoder = new window.google.maps.Geocoder();
-      geocoder.geocode(
-        { location: { lat: clickedLat, lng: clickedLng } },
-        (results: any, status) => {
-          if (status === 'OK' && results[0]) {
-            const addressComponents = results[0].address_components;
+      geocoder.geocode({ location: { lat, lng } }, (results: any, status) => {
+        if (status === 'OK' && results[0]) {
+          const addressComponents = results[0].address_components;
+          let detectedCountry = '';
+          let detectedState = '';
 
-            const newInitialValues = { ...initialValues };
+          addressComponents.forEach((component: any) => {
+            if (component.types.includes('premise')) {
+              setFieldValue('location.addressLine1', component.long_name);
+            } else if (
+              component.types.includes('sublocality') &&
+              component.types.includes('sublocality_level_1')
+            ) {
+              setFieldValue('location.addressLine2', component.long_name);
+            } else if (
+              component.types.includes('administrative_area_level_3')
+            ) {
+              setFieldValue('location.city', component.long_name);
+            } else if (
+              component.types.includes('administrative_area_level_1')
+            ) {
+              detectedState = component.long_name;
+              setFieldValue('location.state', detectedState);
+            } else if (
+              component.types.includes('country') &&
+              component.types.includes('political')
+            ) {
+              detectedCountry = component.long_name;
+              setFieldValue('location.country', detectedCountry);
+            } else if (component.types.includes('postal_code')) {
+              setFieldValue('location.zipCode', component.long_name);
+            }
+          });
 
-            addressComponents.forEach((component: any) => {
-              // addressLine1
-              if (component.types.includes('premise')) {
-                setFieldValue('location.addressLine1', component.long_name);
-              } else if (
-                (component.types.includes('political') &&
-                  component.types.includes('sublocality') &&
-                  component.types.includes('sublocality_level_3')) ||
-                (component.types.includes('political') &&
-                  component.types.includes('sublocality') &&
-                  component.types.includes('sublocality_level_2'))
-              ) {
-                if (newInitialValues.location.addressLine1) {
-                  setFieldValue('location.addressLine1', (prev: any) =>
-                    prev
-                      ? `${prev}, ${component.long_name}`
-                      : component.long_name
-                  );
-                } else {
-                  setFieldValue('location.addressLine1', component.long_name);
-                }
-              }
-              // addressLine2 - sublocality_level_1
-              else if (
-                component.types.includes('sublocality') &&
-                component.types.includes('sublocality_level_1')
-              ) {
-                setFieldValue('location.addressLine2', component.long_name);
-              }
-              // city - administrative_area_level_3
-              else if (
-                component.types.includes('administrative_area_level_3')
-              ) {
-                setFieldValue('location.city', component.long_name);
-              }
-              // state - administrative_area_level_1
-              else if (
-                component.types.includes('administrative_area_level_1')
-              ) {
-                setFieldValue('location.state', component.long_name);
-              }
-
-              // country
-              else if (
-                component.types.includes('country') &&
-                component.types.includes('political')
-              ) {
-                setFieldValue('location.country', component.long_name);
-              }
-              // zipCode
-              else if (component.types.includes('postal_code')) {
-                setFieldValue('location.zipCode', component.long_name);
-              }
-            });
-
-            setPlaceDetails(results[0]);
-          } else {
-            console.error('Geocoder failed due to: ' + status);
+          //  Fetch cities based on detected state and country
+          if (detectedCountry && detectedState) {
+            fetchCity(detectedCountry, detectedState);
           }
+
+          setPlaceDetails(results[0]);
+        } else {
+          toast.error('Unable to retrieve your location details.');
         }
-      );
+      });
     },
-    [initialValues]
-  );
-
-  useEffect(() => {
-    if (initialValues?.location?.country && initialValues?.location?.state) {
-      fetchCity(
-        initialValues?.location?.country,
-        initialValues?.location?.state
-      );
+    (error) => {
+      if (error.code === error.PERMISSION_DENIED) {
+        toast.error('Location permission denied.');
+      } else {
+        toast.error('Unable to fetch your current location.');
+      }
     }
-  }, [initialValues]);
+  );
+};
 
-  // map -----------------
+
 
   const handleAddNewFarm = async (values: any) => {
     let countryError = '';
@@ -229,37 +319,24 @@ const AddFarm = (props: any) => {
       cityError = 'City name cant contain numbers';
     }
     if (countryError || stateError || cityError) {
-      setNewErrors({
-        ...newErrors,
-        country: countryError,
-        state: stateError,
-        city: cityError,
-      });
+      setNewErrors({ country: countryError, state: stateError, city: cityError });
       return;
     }
     const toastId = toast.loading('Loading...');
     try {
       setLoading(true);
-
       const FarmInput = {
         ...values,
         farmNumber: values.farmNumber.toString(),
         location: {
           ...values.location,
           zipCode: values.location.zipCode.toString(),
-          longitude: coordinates.lat || '',
-          latitude: coordinates.lng || '',
+          longitude: coordinates.lng || '',
+          latitude: coordinates.lat || '',
         },
       };
-      // if (
-      //   FarmInput.location.latitude === 80.6337262 &&
-      //   FarmInput.location.longitude === 7.2905715
-      // ) {
-      //   toast.error('Please choose a location on the map!');
-      //   return;
-      // }
 
-      const { data } = await addFarm({
+      await addFarm({
         variables: {
           input: FarmInput,
           sellerId: currentSeller,
@@ -267,67 +344,25 @@ const AddFarm = (props: any) => {
       });
       toast.success('Farm Added Successfully');
       props.onClose();
-      setLoading(false);
+            setTimeout(() => {
+        window.location.reload()
+      }, 1000);
     } catch (err: any) {
       toast.error(err?.networkError?.result?.errors?.[0]?.message);
+    } finally {
       toast.dismiss(toastId);
       setLoading(false);
-    } finally {
-      {
-        toast.dismiss(toastId);
-        setLoading(false);
-      }
     }
   };
 
-  // fetch city
-  const fetchCity = (country: string, state: string) => {
-    const mappingOfCountryCode = countriesAndStates.find(
-      (item: any) => item?.name === country
-    );
-    const mappingOfStateCode = mappingOfCountryCode?.states?.find(
-      (item1: any) => item1?.name === state
-    );
-    const raw = {
-      country: mappingOfCountryCode?.name,
-      state: mappingOfStateCode?.name,
-    };
 
-    const requestOptions: any = {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(raw),
-    };
-
-    fetch(
-      'https://countriesnow.space/api/v0.1/countries/state/cities',
-      requestOptions
-    )
-      .then((response) => response.json())
-      .then((result) => {
-        setCities(result?.data);
-      })
-      .catch((error) => console.log('error', error));
-  };
 
   return (
     <div>
-      <div
-        className="modal show d-block"
-        style={{ background: ' #00000080' }}
-        id="exampleModalCenter"
-        role="dialog"
-        aria-labelledby="exampleModalCenterTitle"
-        aria-hidden="true"
-      >
-        <div className="modal-dialog modal-dialog-centered" role="document">
+      <div className="modal show d-block" style={{ background: '#00000080' }}>
+        <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content position-relative">
-            <div
-              className="position-absolute close_icon"
-              style={{ left: '93%' }}
-            >
+            <div className="position-absolute close_icon" style={{ left: '93%' }}>
               <img
                 src={CloseIcon.src}
                 alt="close"
@@ -342,86 +377,67 @@ const AddFarm = (props: any) => {
               initialValues={initialValues}
               enableReinitialize
               validationSchema={addFarmValidation}
-              onSubmit={(values) => {
-                handleAddNewFarm(values);
-              }}
+              onSubmit={handleAddNewFarm}
             >
-              {({
-                values,
-                errors,
-                touched,
-                handleChange,
-                handleSubmit,
-                setFieldValue,
-              }) => (
+              {({ values, errors, touched, handleChange, handleSubmit, setFieldValue }) => (
                 <form onSubmit={handleSubmit}>
                   <div className="modal-header p-6 pb-2 justify-content-center border-0">
-                    <h5 className="" id="exampleModalLongTitle ">
-                      Add New Farm
-                    </h5>
+                    <h5>Add New Farm</h5>
                   </div>
-
                   <div className="modal-body">
-                    {/* farm name */}
-                    <div className="row mt-3 ">
+                    {/* Farm Name */}
+                    <div className="row mt-3">
                       <div className="col-6">
-                        <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom">
-                            Farm Name <span className="text-danger">*</span>
-                          </span>
-                        </label>
+                        <label>Farm Name <span className="text-danger">*</span></label>
                       </div>
                       <div className="col-6">
                         <input
                           type="text"
                           className="form-control"
-                          onChange={handleChange}
                           name="farmName"
-                          id="farmName"
                           value={values.farmName}
+                          onChange={handleChange}
                         />
                         {errors.farmName && touched.farmName && (
-                          <p className="text-danger">{errors?.farmName}</p>
+                          <p className="text-danger">{errors.farmName}</p>
                         )}
                       </div>
                     </div>
+                    <hr />
 
-                    {/* divider */}
-                    <hr className=""></hr>
-
-                    {/* map */}
-                    <div className="container">
-                      <div className="row mb-3">
-                        <div className="col-lg-12 p-0">
-                          <div>
-                            {/* search bar of map */}
-                            <StandaloneSearchBox
-                              onLoad={onSearchBoxLoad}
-                              onPlacesChanged={() =>
-                                onPlacesChanged(setFieldValue)
-                              }
-                            >
-                              <input
-                                type="text"
-                                placeholder="Map Search"
-                                className="mb-3 form-control"
-                              />
-                            </StandaloneSearchBox>
-                            <GoogleMap
-                              mapContainerStyle={mapContainerStyle}
-                              zoom={10}
-                              center={coordinates || center}
-                              onClick={(e) => handleMapClick(e, setFieldValue)}
-                            >
-                              <Marker position={coordinates} />
-                            </GoogleMap>
-                          </div>
-                        </div>
-                      </div>
+                    {/* Map Section */}
+                    <div className="mb-2 text-end">
+                      <button
+                        type="button"
+                        className="btn btn-dark "
+                        onClick={() => handleUseCurrentLocation(setFieldValue)}
+                      >
+                         Use Current Location
+                      </button>
                     </div>
+                    <StandaloneSearchBox
+                      onLoad={onSearchBoxLoad}
+                      onPlacesChanged={() => onPlacesChanged(setFieldValue)}
+                    >
+                      <input type="text" placeholder="Map Search" className="mb-3 form-control" />
+                    </StandaloneSearchBox>
+                    <GoogleMap
+                      mapContainerStyle={mapContainerStyle}
+                      zoom={10}
+                      center={coordinates || center}
+                      onClick={(e) => handleMapClick(e, setFieldValue)}
+                    >
+                      <Marker
+                        position={coordinates}
+                        icon={{
+                          url: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png',
+                        }}
+                      />
+                    </GoogleMap>
 
-                    {/* other details */}
-                    <div className="col-lg-3 col-md-4 col-12 mb-2 mb-lg-0 w-100 mb-3">
+                    {/* Remaining form fields remain unchanged */}
+                    {/* ... KEEP YOUR EXISTING ADDRESS, COUNTRY, STATE, CITY, ZIP, BUTTON ... */}
+                        <div className="col-lg-3 col-md-4 col-12 mb-2 mb-lg-0 w-100 mb-3 mt-3">
                       {/* USDA (FSA) Farm Number */}
                       <div className="row pb-3">
                         <div className="col-6">
@@ -674,6 +690,7 @@ const AddFarm = (props: any) => {
                         </button>
                       </div>
                     </div>
+
                   </div>
                 </form>
               )}
@@ -686,3 +703,5 @@ const AddFarm = (props: any) => {
 };
 
 export default AddFarm;
+
+

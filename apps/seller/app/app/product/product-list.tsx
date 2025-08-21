@@ -215,8 +215,8 @@ const ProductList = () => {
     if (!isKycDone) {
       SetShowOnboardingAlert(true)
       setAlertText({
-        line1: 'Please complete your KYC before creating a product.',
-        line2: 'To complete KYC, please click Yes.'
+        line1: 'Please complete your KYB before creating a product.',
+        line2: 'To complete KYB, please click Yes.'
       })
       return false
     }

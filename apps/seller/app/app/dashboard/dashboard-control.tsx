@@ -5,31 +5,32 @@ import { useEffect, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
 import Linechart from 'libs/shared/ui/src/lib/line-chart/chart';
-// import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
-import Link from 'next/link';
+
 
 import { GET_SELLER_DASHBOARD } from '../../../graphql/queries/review';
 import { formatDate, getKycStatus } from 'apps/seller/utils/functions';
-import { useSocketHook } from 'apps/seller/utils/useSocketHook';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
-import SsoProfileModal from 'apps/seller/components/integrityTracker/ssoProfileModal';
+
 
 const DashboardControl = () => {
   // storing sellerId
   const [currentSeller, setCurrentSeller] = useState<any>();
+  const [ssoProfileOpen, setSSoProfileOpen] = useState(false);
   const currentYear = new Date().getFullYear();
-  const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
+  const [showOnboardingAlert, SetShowOnboardingAlert] =
+    useState<boolean>(false);
   const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
     line1: '',
-    line2: ''
-  })
+    line2: '',
+  });
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
     if (getToken) {
       setCurrentSeller(getToken);
     }
   }, []);
+
 
   // api call - dashboard data
   const { loading, data: DashboardData } = useQuery(GET_SELLER_DASHBOARD, {
@@ -75,32 +76,33 @@ const DashboardControl = () => {
 
   const handleCheckOnboarding = () => {
     const isOnboardingComplete = SellerDetail && SellerDetail?.onboardedStatus;
+
     if (!isOnboardingComplete) {
-      SetShowOnboardingAlert(true)
+      SetShowOnboardingAlert(true);
       setAlertText({
         line1: 'Please complete your onboarding.',
-        line2: 'To complete onboarding, please click Yes.'
-      })
-      return false
+        line2: 'To complete onboarding, please click Yes.',
+      });
+      return false;
     }
-    const rawKycFlag = getKycStatus(SellerDetail?.kyc ?? null)
-    const isKycDone = !rawKycFlag
+    const rawKycFlag = getKycStatus(SellerDetail?.kyc ?? null);
+    const isKycDone = !rawKycFlag;
 
     if (!isKycDone) {
-      SetShowOnboardingAlert(true)
+      SetShowOnboardingAlert(true);
       setAlertText({
         line1: 'Please complete your KYB.',
-        line2: 'To complete KYB, please click Yes.'
-      })
-      return false
+        line2: 'To complete KYB, please click Yes.',
+      });
+      return false;
     }
-    return true
-  }
+    return true;
+  };
 
   useEffect(() => {
-    if (!SellerDetail) return
-    handleCheckOnboarding()
-  }, [SellerDetail])
+    if (!SellerDetail) return;
+    handleCheckOnboarding();
+  }, [SellerDetail]);
 
   // Extract only the values into a new array
   const valuesArray = dataArray?.map((entry: any) => entry[1]);
@@ -156,13 +158,16 @@ const DashboardControl = () => {
           <div className="card-body p-lg-12">
             <h1>Welcome back!</h1>
             <p>The Leading E-commerce Platform for Trade</p>
-            <button className="btn btn-primary mb-2" onClick={(e) => {
-              e.preventDefault();
-              const isAllowed: boolean = handleCheckOnboarding();
-              if (isAllowed) {
-                window.location.href = '/app/product/create';
-              }
-            }}>
+            <button
+              className="btn btn-primary mb-2"
+              onClick={(e) => {
+                e.preventDefault();
+                const isAllowed: boolean = handleCheckOnboarding();
+                if (isAllowed) {
+                  window.location.href = '/app/product/create';
+                }
+              }}
+            >
               Create Product
             </button>
           </div>
@@ -257,10 +262,11 @@ const DashboardControl = () => {
                 {/* title */}
                 <div className="card-header">
                   <h4 className="card-header-title py-2 m-0">
-                    {`Total Orders (${DashboardDetail?.totalOrders
-                      ? DashboardDetail?.totalOrders
-                      : '0'
-                      })`}
+                    {`Total Orders (${
+                      DashboardDetail?.totalOrders
+                        ? DashboardDetail?.totalOrders
+                        : '0'
+                    })`}
                   </h4>
                 </div>
                 {/* chart */}
@@ -279,10 +285,11 @@ const DashboardControl = () => {
                 {/* title */}
                 <div className="card-header">
                   <h4 className="card-header-title py-2 m-0">
-                    {`Total Orders (${DashboardDetail?.totalOrders
-                      ? DashboardDetail?.totalOrders
-                      : '0'
-                      })`}
+                    {`Total Orders (${
+                      DashboardDetail?.totalOrders
+                        ? DashboardDetail?.totalOrders
+                        : '0'
+                    })`}
                   </h4>
                 </div>
                 {/* chart */}
@@ -386,15 +393,15 @@ const DashboardControl = () => {
               title={true}
             />
           )} */}
-          {/* <SsoProfileModal/> */}
+       
           {showOnboardingAlert && (
             <AlertWarningModal
               handleAlert={() => {
-                SetShowOnboardingAlert(false)
-                window.location.href = '/app/profile'
+                SetShowOnboardingAlert(false);
+                window.location.href = '/app/profile';
               }}
               handleClose={() => {
-                SetShowOnboardingAlert(false)
+                SetShowOnboardingAlert(false);
               }}
               textLine1={alertText.line1}
               textLine2={alertText.line2}

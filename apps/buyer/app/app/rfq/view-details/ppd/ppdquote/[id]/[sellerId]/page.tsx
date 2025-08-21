@@ -1017,7 +1017,7 @@ export default function Id({ params }: Props) {
                     htmlFor="textarea-input"
                     className="form-big-label mt-5 mb-2"
                   >
-                    Delivery Time
+                   Estimated Delivery Time
                   </label>
                   <div className="container max-width-none">
                     {QuoteDetail?.estimateTime?.map((item: any, index: any) => {
@@ -1030,7 +1030,7 @@ export default function Id({ params }: Props) {
                                   <div className="row w-100 mt-1">
                                     <div className="col-4">
                                       <p className="tit-8">
-                                        Expected Delivery Time (Days){' '}
+                                        Estimated Delivery Time (Days){' '}
                                       </p>
                                     </div>
                                     <div className="col-8">
