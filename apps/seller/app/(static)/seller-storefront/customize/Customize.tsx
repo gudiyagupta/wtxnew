@@ -1,111 +1,113 @@
-import { useState } from 'react';
-// import { useTheme } from '@/contexts/theme-context';
-// import { sellerData, productsData, certificatesData } from '@/data/seller-data';
-// import { SellerHeader } from '@/components/seller/seller-header';
-// import { KYCSection } from '@/components/seller/kyc-section';
-// import { ProductCarousel } from '@/components/seller/product-carousel';
-// import { Button } from '@/components/ui/button';
-// import { Switch } from '@/components/ui/switch';
-// import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-// import { Label } from '@/components/ui/label';
-// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-// import { Checkbox } from '@/components/ui/checkbox';
-// import { Link } from 'wouter';
-import { Upload, Save, ArrowLeft, ExternalLink, Image, Palette, Type, Download, Grid, Layout, Layers, LayoutGrid, Video } from 'lucide-react';
+'use client'
+// third-party imports
+import React from 'react';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { Save, ExternalLink, Grid, Layout, Layers, LayoutGrid, Video, ImageIcon } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { Storage } from 'aws-amplify';
+import { useRouter } from 'next/navigation';
+import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
+// custom imports
 import { useTheme } from '../theme-context';
-import { certificatesData, productsData, sellerData } from 'apps/seller/data/seller-data';
 import { SellerHeader } from 'apps/seller/components/seller-storefront/SellerHeader';
 import { KYCSection } from 'apps/seller/components/seller-storefront/KYCSection';
 import { ProductCarousel } from 'apps/seller/components/seller-storefront/ProductCarousel';
 import { Button } from 'apps/seller/components/seller-storefront/ui/button';
 import { Switch } from 'apps/seller/components/seller-storefront/ui/switch';
-import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from 'apps/seller/components/seller-storefront/ui/tabs';
 import { Label } from 'apps/seller/components/seller-storefront/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from 'apps/seller/components/seller-storefront/ui/select';
 import { Checkbox } from 'apps/seller/components/seller-storefront/ui/checkbox';
+// graphql imports
+import { GET_PRODUCT_LIST_STOREFRONT, GET_STOREFRONT_THEME_BY_SELLER_ID } from 'apps/seller/graphql/queries';
+import { PUBLISH_PRODUCTS, PUBLISH_THEME, TOGGLE_STOREFRONT, UNPUBLISH_PRODUCTS } from 'apps/seller/graphql/mutation';
+import { GET_ONBOARDING_PROGRESS } from 'apps/seller/graphql/queries/profile';
 
 // Theme presets matching the UI
 const THEME_PRESETS = [
   { id: 'classic', name: 'Classic', colors: ['bg-blue-500', 'bg-green-500'] },
   { id: 'modern', name: 'Modern', colors: ['bg-cyan-500', 'bg-teal-500'] },
   { id: 'minimal', name: 'Minimal', colors: ['bg-red-400', 'bg-orange-400'] },
-  { id: 'bold', name: 'Bold', colors: ['bg-purple-600', 'bg-orange-500'] },
-];
-
-// Font options
-const FONT_OPTIONS = [
-  { value: 'montserrat', label: 'Montserrat' },
-  { value: 'inter', label: 'Inter' },
-  { value: 'roboto', label: 'Roboto' },
-  { value: 'opensans', label: 'Open Sans' },
+  { id: 'bold', name: 'Bold', colors: ['bg-purple-600', 'bg-orange-400'] },
 ];
 
 // Layout options
 const LAYOUT_OPTIONS = [
-  { 
-    id: 'header-about-products-certs-contact', 
-    name: 'Standard Layout', 
-    description: 'Header + About + Products + Certifications + Contact',
-    icon: Layout 
+  {
+    id: 'layout-1',
+    name: 'Standard Layout',
+    icon: Layout
   },
-  { 
-    id: 'header-certs-about-products-contact', 
-    name: 'Certification Focus', 
-    description: 'Header + Certifications + About + Products + Contact',
-    icon: Layers 
+  {
+    id: 'layout-2',
+    name: 'Certification Focus',
+    icon: Layers
   },
-  { 
-    id: 'hero-products-contact', 
-    name: 'Hero Banner', 
-    description: 'Hero Banner (Logo + About) + Products Grid + Contact',
-    icon: Grid 
+  {
+    id: 'layout-3',
+    name: 'Hero Banner',
+    icon: Grid
   },
-  { 
-    id: 'products-about-certs-contact', 
-    name: 'Product First', 
-    description: 'Products first, then About + Certifications + Contact',
-    icon: LayoutGrid 
+  {
+    id: 'layout-4',
+    name: 'Product First',
+    icon: LayoutGrid
   },
 ];
+export interface Product {
+  id: string;
+  image: string;
+  productName: string;
+  stock: number;
+  name: string;
+  unitPrice: number;
+  averageRating: number;
+  unitType: string;
+}
+
+export interface FeaturedProduct {
+  _id: string;
+  productId: string;
+  productName: string;
+  price: number;
+  rating: number;
+  isPublished: boolean;
+  sellerId: string;
+}
+
+export interface StoreAsset { url: string; type: string; id: string; name: string; desc?: string; }
 
 // Layout Components for preview
 const LayoutComponents = {
-  'header-about-products-certs-contact': ({ sellerData, productsData, certificatesData }: any) => (
+  'layout-1': ({ sellerData, productsData, certificatesAndAwards, aboutUs, media, businessInfo }: any) => (
     <>
-      <SellerHeader seller={sellerData} />
+      {sellerData && <SellerHeader seller={sellerData} />}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-1 space-y-6">
-            <AboutSection seller={sellerData} />
-            <KYCSection seller={sellerData} certificates={certificatesData} />
-          </div>
-          <div className="lg:col-span-2 space-y-6">
-            <ProductCarousel products={productsData} />
-            <ContactSection />
-          </div>
+        <div>
+          <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
+        </div>
+        <div className="space-y-8 mt-4">
+          <ProductCarousel products={productsData} />
+          <AboutSection aboutUs={aboutUs} media={media} />
         </div>
       </main>
     </>
   ),
-  'header-certs-about-products-contact': ({ sellerData, productsData, certificatesData }: any) => (
+  'layout-2': ({ sellerData, productsData, aboutUs, media, certificatesAndAwards, businessInfo }: any) => (
     <>
       <SellerHeader seller={sellerData} />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-1 space-y-6">
-            <KYCSection seller={sellerData} certificates={certificatesData} />
-            <AboutSection seller={sellerData} />
-          </div>
-          <div className="lg:col-span-2 space-y-6">
-            <ProductCarousel products={productsData} />
-            <ContactSection />
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
+          <AboutSection aboutUs={aboutUs} media={media} />
+        </div>
+        <div className='mt-4'>
+          <ProductCarousel products={productsData} />
         </div>
       </main>
     </>
   ),
-  'hero-products-contact': ({ sellerData, productsData, certificatesData }: any) => (
+  'layout-3': ({ sellerData, productsData, media, aboutUs, certificatesAndAwards, businessInfo }: any) => (
     <>
       <header className="bg-gradient-to-r from-primary/10 to-accent/10 dark:from-primary/20 dark:to-accent/20">
         <div className="max-w-7xl mx-auto px-4 py-16 text-center">
@@ -118,7 +120,7 @@ const LayoutComponents = {
             {sellerData.businessName}
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-300 mb-6">
-            {sellerData.category}
+            {sellerData.address}
           </p>
           <p className="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
             {sellerData.description}
@@ -127,97 +129,362 @@ const LayoutComponents = {
       </header>
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <ProductCarousel products={productsData} />
-        <ContactSection />
+        <AboutSection aboutUs={aboutUs} media={media} />
+        <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
       </main>
     </>
   ),
-  'products-about-certs-contact': ({ sellerData, productsData, certificatesData }: any) => (
+  'layout-4': ({ sellerData, productsData, certificatesData, aboutUs, media, certificatesAndAwards, businessInfo }: any) => (
     <>
       <SellerHeader seller={sellerData} />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <ProductCarousel products={productsData} />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div className="space-y-6">
-            <AboutSection seller={sellerData} />
-            <KYCSection seller={sellerData} certificates={certificatesData} />
-          </div>
-          <div>
-            <ContactSection />
-          </div>
+          <AboutSection aboutUs={aboutUs} media={media} />
+          <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
         </div>
       </main>
     </>
   ),
 };
 
-const AboutSection = ({ seller }: any) => (
+const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: StoreAsset[] }) => (
   <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-    <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
-      About the Company
-    </h2>
-    <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-      {seller.businessName} is a family-run farm producing premium organic nuts and fruits. We follow sustainable farming practices and ship globally.
-    </p>
+    <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">About</h2>
+    <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line">{aboutUs}</p>
+    {media && media.length > 0 && (
+      <div className="mt-4">
+        {media[0].type === 'image' ? (
+          <img src={media[0].url} alt="Media" className="rounded shadow border max-h-48 w-full object-contain" />
+        ) : (
+          <video src={media[0].url} controls className="rounded shadow border max-h-48 w-full" />
+        )}
+      </div>
+    )}
     <div className="mt-4 space-y-2">
-      <p className="text-sm text-gray-600 dark:text-gray-300">
-        <strong>Email:</strong> contact@example.com
-      </p>
-      <p className="text-sm text-gray-600 dark:text-gray-300">
-        <strong>Phone:</strong> +91 9876543210
-      </p>
-      <p className="text-sm text-gray-600 dark:text-gray-300">
-        <strong>Location:</strong> Jaipur, India
-      </p>
+      {/* Contact info */}
     </div>
   </div>
 );
 
-const ContactSection = () => (
-  <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-    <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
-      Contact
-    </h2>
-    <div className="space-y-4">
-      <p className="text-gray-600 dark:text-gray-300">Email: contact@example.com</p>
-      <p className="text-gray-600 dark:text-gray-300">Phone: +91 9876543210</p>
-      <p className="text-gray-600 dark:text-gray-300">Location: Jaipur, India</p>
-    </div>
-  </div>
-);
+
 
 export default function StorefrontCustomizer() {
-  const { theme, layout, colorTheme, setTheme, setLayout, setColorTheme } = useTheme();
+  const { layout, colorTheme, setLayout, setColorTheme } = useTheme();
   const [storefrontEnabled, setStorefrontEnabled] = useState(true);
-  const [selectedProducts, setSelectedProducts] = useState(['1', '2', '3']);
-  const [selectedFont, setSelectedFont] = useState('montserrat');
-  const [primaryColor, setPrimaryColor] = useState('#7c3aed');
-  const [accentColor, setAccentColor] = useState('#f97316');
+  const [currentSeller, setCurrentSeller] = useState<string | null>(null);
+  const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
+  const [aboutText, setAboutText] = useState('');
+  const [assets, setAssets] = useState<StoreAsset[]>([]);
+  const [mediaType, setMediaType] = useState<'image' | 'video' | null>(null);
+  const LayoutComponent = LayoutComponents[layout as keyof typeof LayoutComponents] || LayoutComponents['layout-1'];
+  const [selectedProductObjects, setSelectedProductObjects] = useState<Product[]>([]);
+  const [unselectedFeaturedProductIds, setUnselectedFeaturedProductIds] = useState<string[]>([]);
+  const [activeMainTab, setActiveMainTab] = useState<'general' | 'branding' | 'products'>('general');
+  const [activeProductTab, setActiveProductTab] = useState<'featured' | 'all'>('featured');
+  const [publishedFeaturedProducts, setPublishedFeaturedProducts] = useState<Product[]>([]);
+  const [aboutError, setAboutError] = useState('');
+  const [search, setSearch] = useState<string>('');
+  const router = useRouter();
+  // Asset upload input refs
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    const userId = localStorage.getItem('userId');
+    if (userId) {
+      setCurrentSeller(userId);
+    } else {
+      router.replace('/login');
+    }
+  }, [])
+  const [loadProducts, { data: productsData, loading: productsLoading, error: productsError }] = useLazyQuery(
+    GET_PRODUCT_LIST_STOREFRONT,
+    { fetchPolicy: 'network-only' }
+  );
+  const { data: onboardingData, loading, error } = useQuery(GET_ONBOARDING_PROGRESS)
+  const onboarding = onboardingData?.getOnboardingProgress;
+  const registeredBusinessName = onboardingData?.getOnboardingProgress?.step1Data?.registeredBusinessName || '';
 
-  const LayoutComponent = LayoutComponents[layout as keyof typeof LayoutComponents] || LayoutComponents['header-about-products-certs-contact'];
+  const kycData = React.useMemo(() => {
+    if (!onboarding?.success) return null;
+    return {
+      businessInfo: onboarding.step2Data,
+      certificatesAndAwards: onboarding.step3Data,
+    };
+  }, [onboardingData]);
 
-  const handleSave = () => {
-    console.log('Saving settings:', { 
-      storefrontEnabled, 
-      theme, 
-      layout, 
-      colorTheme,
-      selectedProducts, 
-      selectedFont,
-      primaryColor,
-      accentColor
-    });
-    alert('Settings saved successfully!');
+  const sellerInfo = React.useMemo(() => {
+    if (!onboardingData?.getOnboardingProgress?.success) return null;
+
+    const step1 = onboardingData.getOnboardingProgress.step1Data;
+    const step3 = onboardingData.getOnboardingProgress.step3Data;
+
+    return {
+      avatar: step3?.companyLogo?.url || '', // company logo url
+      businessName: step1?.registeredBusinessName || '',
+      address: step1?.addressLine
+        ? `${step1.addressLine}, ${step1.city}, ${step1.provinceState}, ${step1.country}`
+        : '',
+    };
+  }, [onboardingData]);
+
+  const { data: themeData, refetch: refetchTheme } = useQuery(GET_STOREFRONT_THEME_BY_SELLER_ID, {
+    variables: { sellerId: currentSeller },
+    skip: !currentSeller,
+  });
+
+  useEffect(() => {
+    if (themeData?.getStoreFrontThemeBySellerId?.success) {
+      const savedTheme = themeData.getStoreFrontThemeBySellerId.data;
+      setAboutText(savedTheme.aboutUs || '');
+      setStorefrontEnabled(savedTheme.isStoreFrontEnabled ?? true)
+      setAssets(savedTheme.media ? [savedTheme.media] : []);
+      setColorTheme(savedTheme.colorTheme || 'classic');
+      setLayout(savedTheme.layout || 'layout-1');
+    }
+  }, [themeData]);
+
+  // Mutations
+  const [toggleStorefront, { loading: toggleLoading }] = useMutation(TOGGLE_STOREFRONT, {
+    onCompleted: (data) => {
+      if (data?.toggleStoreFront?.success) {
+        toast.success(`Storefront ${storefrontEnabled ? 'disabled' : 'enabled'} successfully!`);
+        refetchTheme();
+      } else {
+        toast.error(data?.toggleStoreFront?.message || 'Failed to toggle storefront');
+      }
+    },
+    onError: () => toast.error('Error toggling storefront'),
+  });
+  const [publishThemeMutation] = useMutation(PUBLISH_THEME);
+  const [publishProductsMutation] = useMutation(PUBLISH_PRODUCTS);
+  const [unpublishProductsMutation] = useMutation(UNPUBLISH_PRODUCTS);
+
+
+  const handleToggleStorefront = () => {
+    toggleStorefront({ variables: { enabled: !storefrontEnabled } });
+  };
+  // Toast error handling
+  useEffect(() => {
+    if (productsError) toast.error('Error loading products');
+  }, [productsError]);
+
+  useEffect(() => {
+    if (activeMainTab === 'products') {
+      // For Featured products
+      if (activeProductTab === 'featured') {
+        loadProducts({ variables: { input: { isPublished: true, skip: 0, limit: 100, search: search.trim() || null } } });
+      }
+      // For All products
+      else if (activeProductTab === 'all') {
+        loadProducts({ variables: { input: { skip: 0, limit: 100, search: search.trim() || null, } } });
+      }
+    }
+  }, [activeMainTab, activeProductTab, loadProducts, search]);
+
+  useEffect(() => {
+    if (
+      activeMainTab === 'products' &&
+      activeProductTab === 'featured' &&
+      productsData
+    ) {
+      const featuredProducts = productsData.getProductListStoreFront.data || [];
+      const publishedIds = featuredProducts
+        .filter((p: any) => p.isFeatureProductInStoreFront)
+        .map((p: any) => p.id);
+      setSelectedProducts(publishedIds);
+    }
+  }, [activeMainTab, activeProductTab, productsData]);
+
+
+  useEffect(() => {
+    if (!productsData) return;
+    const allProducts = productsData.getProductListStoreFront.data || [];
+    const selectedObjs = allProducts.filter((p: any) => selectedProducts.includes(p.id));
+    setSelectedProductObjects(selectedObjs);
+  }, [selectedProducts, productsData]);
+
+  const mergedPreviewProducts = React.useMemo(() => {
+    // Create a map by ID for quick lookup
+    const map = new Map<string, Product>();
+    publishedFeaturedProducts.forEach(p => map.set(p.id, p));
+    selectedProductObjects.forEach(p => map.set(p.id, p)); 
+    return Array.from(map.values());
+  }, [publishedFeaturedProducts, selectedProductObjects]);
+
+  useEffect(() => {
+    if (productsData && activeProductTab === 'featured') {
+      const featured = productsData.getProductListStoreFront.data.filter(p => p.isFeatureProductInStoreFront);
+      setPublishedFeaturedProducts(featured);
+    }
+  }, [productsData, activeProductTab]);
+
+  const onProductCheckChange = (productId: string, checked: boolean) => {
+    if (checked) {
+      setSelectedProducts(prev => [...prev, productId]);
+      setUnselectedFeaturedProductIds(prev => prev.filter(id => id !== productId)); // remove if reselected
+    } else {
+      setSelectedProducts(prev => prev.filter(id => id !== productId));
+      if (activeProductTab === 'featured') {
+        setUnselectedFeaturedProductIds(prev => [...prev, productId]); // track unselected in featured tab
+      }
+    }
   };
 
-  const clearPreview = () => {
-    // Reset to defaults
-    setTheme('light');
-    setColorTheme('classic');
-    setLayout('header-about-products-certs-contact');
-    setSelectedProducts(['1', '2', '3']);
-    setSelectedFont('montserrat');
-    setPrimaryColor('#7c3aed');
-    setAccentColor('#f97316');
+  const handleAboutTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value;
+    setAboutText(value);
+    if (value.length < 800) {
+      setAboutError('About Us must be at least 800 characters');
+    } else if (value.length > 2000) {
+      setAboutError('About Us cannot exceed 2000 characters');
+    } else {
+      setAboutError('');
+    }
+  };
+
+  const handleBulkUnpublish = async () => {
+    if (unselectedFeaturedProductIds.length === 0) {
+      toast('No products to unpublish.');
+      return;
+    }
+
+    try {
+      const { data } = await unpublishProductsMutation({
+        variables: { productIds: unselectedFeaturedProductIds }
+      });
+
+      if (data?.unpublishProducts?.success) {
+        toast.success('Selected products unpublished successfully!');
+        // Clear the unselected IDs array
+        setUnselectedFeaturedProductIds([]);
+
+        // Reload your featured products list to reflect changes
+        loadProducts({ variables: { input: { isPublished: true, skip: 0, limit: 100 } } });
+
+        // Optionally, remove unpublished products from selectedProducts as well
+        setSelectedProducts(prev =>
+          prev.filter(id => !unselectedFeaturedProductIds.includes(id))
+        );
+      } else {
+        toast.error(data?.unpublishProducts?.message || 'Failed to unpublish products');
+      }
+    } catch (err) {
+      toast.error('Error unpublishing products');
+    }
+  };
+
+  // Asset upload handler
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const toastId = toast.loading('Uploading...');
+    try {
+      if (e.target.files && e.target.files[0]) {
+        const file = e.target.files[0];
+
+        // Validate file type inside handler
+        const isImage = file.type.startsWith('image/');
+        const isVideo = ['video/mp4', 'video/quicktime', 'video/avi'].includes(file.type);
+
+        if (!isImage && !isVideo) {
+          toast.dismiss(toastId);
+          toast.error('Only image or video files are allowed.');
+          e.target.value = '';
+          return;
+        }
+
+        const mediaType = isImage ? 'image' : 'video';
+
+        const ext = file.name.split('.').pop();
+        const key = `WTX-${Math.random().toString(36).substring(2, 15)}.${ext}`;
+        const stored = await Storage.put(key, file, { contentType: file.type });
+
+        const url = await Storage.get(stored.key, { level: 'public' });
+        if (typeof url === 'string') {
+          const imageUrl = url.split('?')[0];
+          const parts = imageUrl.split('/');
+          const filename = parts[parts.length - 1];
+          const id = filename.split('.')[0];
+          const name = filename;
+          setAssets([{ url: imageUrl, type: mediaType, id, name }]);
+        }
+        toast.success('Asset uploaded!');
+      }
+    } catch (err) {
+      console.error('Upload failed:', err);
+      toast.error('Upload failed!');
+    } finally {
+      toast.dismiss(toastId);
+    }
+  };
+
+  // Remove uploaded asset
+  const handleRemoveAsset = () => {
+    setAssets([]);
+    setMediaType(null);
+  };
+
+  // Prepare payload for publishTheme/publishProducts
+  const prepareThemeInput = () => ({
+    userId: currentSeller,
+    media: assets.length > 0 ? { url: assets[0].url, type: assets[0].type, name: assets[0].name, id: assets[0].id ?? '' } : null,
+    layout,
+    colorTheme,
+    aboutUs: aboutText,
+  });
+
+  const prepareProductInput = () => {
+    return selectedProductObjects.map(p => p.id).filter((id): id is string => !!id);
+  };
+
+  const handleSave = async () => {
+    if (!currentSeller) {
+      toast.error('Seller not found');
+      return;
+    }
+
+    if (!aboutText.trim()) {
+      toast.error('Please fill About Us section before saving.');
+      return;
+    }
+    const aboutLength = aboutText.trim().length;
+    if (aboutLength < 800) {
+      toast.error('About Us must be at least 800 characters.');
+      return;
+    }
+
+    if (aboutLength > 2000) {
+      toast.error('About Us cannot exceed 2000 characters.');
+      return;
+    }
+
+    if (assets.length === 0) {
+      toast.error('Please upload an image or video before saving.');
+      return;
+    }
+    // Publish Theme first
+    const themeInput = { input: prepareThemeInput() };
+    const productIds = prepareProductInput()
+
+    if (productIds.length === 0) {
+      toast.error('Please select at least one product to publish.');
+      return;
+    }
+
+    const toastId = toast.loading('Saving...');
+    try {
+      const themeRes = await publishThemeMutation({ variables: themeInput });
+      if (!themeRes.data?.publishTheme?.success) {
+        toast.error(themeRes.data?.publishTheme?.message);
+      }
+      const prodRes = await publishProductsMutation({ variables: { productIds } });
+      if (!prodRes.data?.publishProducts?.success) {
+        toast.error(prodRes.data?.publishProducts?.message);
+      }
+      toast.success('Storefront settings saved');
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to save!');
+    } finally {
+      toast.dismiss(toastId);
+    }
   };
 
   return (
@@ -236,13 +503,14 @@ export default function StorefrontCustomizer() {
               </span>
               <Switch
                 checked={storefrontEnabled}
-                onCheckedChange={setStorefrontEnabled}
+                onCheckedChange={handleToggleStorefront}
+                disabled={toggleLoading}
                 className="data-[state=checked]:bg-green-500"
               />
             </div>
           </div>
 
-          <Tabs defaultValue="general" className="space-y-6">
+          <Tabs defaultValue="general" className="space-y-6" onValueChange={(v) => setActiveMainTab(v as any)}>
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="general">General</TabsTrigger>
               <TabsTrigger value="branding">Branding & Theme</TabsTrigger>
@@ -255,23 +523,56 @@ export default function StorefrontCustomizer() {
                 <Label className="text-base font-medium mb-4 block">About Us</Label>
                 <textarea
                   className="w-full h-32 p-3 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white resize-none"
-                  placeholder="Tell visitors about your business, mission, and what makes you unique..."
-                  defaultValue={sellerData.description}
+                  placeholder="Tell visitors about your business, mission, and what makes you unique....."
+                  value={aboutText}
+                  onChange={handleAboutTextChange}
                 />
+                {aboutError && (
+                  <p className="text-sm mt-1" role="alert" style={{ color: 'red' }}>
+                    {aboutError}
+                  </p>
+                )}
               </div>
 
               <div>
-                <Label className="text-base font-medium mb-4 block">About Video</Label>
-                <div className="flex items-center gap-4">
-                  <Button variant="outline" className="flex items-center gap-2">
-                    <Video className="h-4 w-4" />
-                    Upload Video
+                <Label className="text-base font-medium mb-4 block">About Media (Image/Video)</Label>
+                <div className="flex gap-4">
+                   <Button
+                    variant="outline"
+                    className="flex items-center gap-2"
+                    onClick={() => {
+                      if (fileInputRef.current) fileInputRef.current.click();
+                    }}
+                    disabled={assets.length > 0} // disable if already uploaded
+                  >
+                    <ImageIcon className="h-4 w-4" /> Upload Media
                   </Button>
-                  <span className="text-sm text-gray-500">No video uploaded</span>
+
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    style={{ display: 'none' }}
+                    accept="image/*,video/mp4,video/mov,video/avi"
+                    onChange={e => handleFileChange(e)}
+                  />
+                  {assets.length > 0 &&
+                    <Button variant="ghost" onClick={handleRemoveAsset} className="text-xs">
+                      Remove
+                    </Button>
+                  }
                 </div>
                 <p className="text-sm text-gray-500 mt-2">
-                  Upload a video to introduce your business (MP4, MOV, or AVI format, max 50MB)
+                  You can upload <b>one</b> image or video
                 </p>
+                {assets.length > 0 && (
+                  <div className="mt-4">
+                    {assets[0].type === 'image' ? (
+                      <img src={assets[0].url} alt="Uploaded Image" className="h-24 rounded shadow border" />
+                    ) : (
+                      <video src={assets[0].url} controls className="h-24 w-full" />
+                    )}
+                  </div>
+                )}
               </div>
             </TabsContent>
 
@@ -287,19 +588,15 @@ export default function StorefrontCustomizer() {
                       <button
                         key={layoutOption.id}
                         onClick={() => setLayout(layoutOption.id as any)}
-                        className={`p-4 rounded-lg border-2 transition-all text-left ${
-                          layout === layoutOption.id 
-                            ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
-                            : 'border-gray-200 dark:border-gray-700 hover:border-gray-300'
-                        }`}
+                        className={`p-4 rounded-lg border-2 transition-all text-left ${layout === layoutOption.id
+                          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                          : 'border-gray-200 dark:border-gray-700 hover:border-gray-300'
+                          }`}
                       >
                         <div className="flex items-center gap-3 mb-2">
                           <IconComponent className="h-5 w-5 text-gray-600 dark:text-gray-400" />
                           <span className="font-medium text-sm">{layoutOption.name}</span>
                         </div>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                          {layoutOption.description}
-                        </p>
                       </button>
                     );
                   })}
@@ -313,11 +610,10 @@ export default function StorefrontCustomizer() {
                     <button
                       key={preset.id}
                       onClick={() => setColorTheme(preset.id as any)}
-                      className={`p-3 rounded-lg border-2 transition-all ${
-                        colorTheme === preset.id 
-                          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
-                          : 'border-gray-200 dark:border-gray-700 hover:border-gray-300'
-                      }`}
+                      className={`p-3 rounded-lg border-2 transition-all ${colorTheme === preset.id
+                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                        : 'border-gray-200 dark:border-gray-700 hover:border-gray-300'
+                        }`}
                     >
                       <div className="flex items-center gap-2 mb-2">
                         {preset.colors.map((color, i) => (
@@ -329,112 +625,79 @@ export default function StorefrontCustomizer() {
                   ))}
                 </div>
               </div>
-
-              {/* <div>
-                <Label className="text-base font-medium mb-4 block">Primary Color</Label>
-                <div className="flex items-center gap-3">
-                  <div 
-                    className="w-10 h-10 rounded-lg border border-gray-200"
-                    style={{ backgroundColor: primaryColor }}
-                  />
-                  <input
-                    type="color"
-                    value={primaryColor}
-                    onChange={(e) => setPrimaryColor(e.target.value)}
-                    className="sr-only"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <Label className="text-base font-medium mb-4 block">Accent Color</Label>
-                <div className="flex items-center gap-3">
-                  <div 
-                    className="w-10 h-10 rounded-lg border border-gray-200"
-                    style={{ backgroundColor: accentColor }}
-                  />
-                  <input
-                    type="color"
-                    value={accentColor}
-                    onChange={(e) => setAccentColor(e.target.value)}
-                    className="sr-only"
-                  />
-                </div>
-              </div> */}
-
-              <div>
-                <Label className="text-base font-medium mb-4 block">Font</Label>
-                <Select value={selectedFont} onValueChange={setSelectedFont}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {FONT_OPTIONS.map((font) => (
-                      <SelectItem key={font.value} value={font.value}>
-                        {font.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* <div className="flex items-center justify-between">
-                <Label className="text-base font-medium">Dark mode</Label>
-                <Switch
-                  checked={theme === 'dark'}
-                  onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')}
-                />
-              </div> */}
             </TabsContent>
+            <TabsContent value="products">
+              <div className="grid grid-cols-2 gap-2 mb-4">
+                <Button
+                  className={activeProductTab === 'featured' ? 'bg-green-500 text-black' : 'bg-transparent text-black'}
+                  onClick={() => setActiveProductTab('featured')}
+                >
+                  Featured Products
+                </Button>
+                <Button
+                  className={activeProductTab === 'all' ? 'bg-green-500 text-black' : 'bg-transparent text-black'}
+                  onClick={() => setActiveProductTab('all')}
+                >
+                  All Products
+                </Button>
+              </div>
+              {activeProductTab === 'all' && (<div className="flex items-center gap-2 mb-2">
+                <input
+                  type="search"
+                  id='product'
+                  placeholder="Search products..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  style={{
+                    width: '100%',
+                    borderRadius: '8px',
+                    border: '1px solid black',
+                    padding: '8px',
+                    backgroundColor: 'white',
+                    color: 'black',
+                    outline: 'none',
+                  }}
+                />
+              </div>)}
+              {productsLoading && <p className='text-center mt-2'>Loading products...</p>}
+              {productsError && <p className='text-center mt-2'>Error loading products</p>}
 
-            {/* Products Tab */}
-            <TabsContent value="products" className="space-y-6">
-              <div>
-                <Label className="text-base font-medium mb-4 block">Select Products for Storefront</Label>
+              {!productsLoading && productsData && (
                 <div className="space-y-3 max-h-96 overflow-y-auto">
-                  {productsData.map((product) => (
-                    <div
-                      key={product.id}
-                      className="flex items-center gap-3 p-3 border border-gray-200 dark:border-gray-700 rounded-lg"
-                    >
-                      <Checkbox
-                        checked={selectedProducts.includes(product.id)}
-                        onCheckedChange={(checked) => {
-                          if (checked) {
-                            setSelectedProducts([...selectedProducts, product.id]);
-                          } else {
-                            setSelectedProducts(selectedProducts.filter(id => id !== product.id));
-                          }
-                        }}
-                      />
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="w-12 h-12 rounded-lg object-cover"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="font-medium text-sm text-gray-900 dark:text-white truncate">
-                          {product.name}
-                        </div>
-                        <div className="text-sm text-gray-500 dark:text-gray-400">
-                          ${product.price} • ⭐ {product.rating}
+                  {productsData.getProductListStoreFront.data.length === 0 ? (
+                    <p className='text-center mt-2'>No products found.</p>
+                  ) : (
+                    productsData.getProductListStoreFront.data.map((product: Product) => (
+                      <div key={product.id} className="flex items-center gap-3 p-3 border rounded-lg">
+                        <Checkbox
+                          checked={selectedProducts.includes(product.id)}
+                          onCheckedChange={checked => onProductCheckChange(product.id, checked)}
+                        />
+                        <img src={product.image} alt={product.name} className="w-12 h-12 rounded object-cover" />
+                        <div>
+                          <div>{product.name}</div>
+                          <div>${product.unitPrice}</div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
-              </div>
-
-              {/* Save button in the last tab */}
-              <div className="flex gap-3 pt-6 border-t border-gray-200 dark:border-gray-700">
-                <Button onClick={handleSave} className="flex-1">
-                  <Save className="h-4 w-4 mr-2" />
-                  Save Changes
-                </Button>
-                <Button onClick={clearPreview} variant="outline">
-                  Clear Preview
-                </Button>
-              </div>
+              )}
+              {activeProductTab === 'featured' && unselectedFeaturedProductIds.length > 0 && (
+                <div className="mt-4">
+                  <Button onClick={handleBulkUnpublish}>
+                    Unpublish
+                  </Button>
+                </div>
+              )}
+              {activeMainTab === 'products' && activeProductTab === 'all' && (
+                <div className="flex gap-3 pt-6 border-t border-gray-200">
+                  <Button onClick={handleSave} className="flex-1">
+                    <Save className="h-4 w-4 mr-2" />
+                    Save Changes
+                  </Button>
+                </div>
+              )}
             </TabsContent>
           </Tabs>
         </div>
@@ -444,28 +707,25 @@ export default function StorefrontCustomizer() {
           <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0">
             <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">Live Preview</h2>
             <div className="flex items-center gap-2 sm:gap-3">
-              <Link href="/seller-storefront/anand">
-                <Button variant="outline" size="sm" className="text-xs sm:text-sm">
-                  <ArrowLeft className="h-3 w-3 sm:h-4 sm:w-4 sm:mr-2" />
-                  <span className="hidden sm:inline">Back</span>
-                </Button>
-              </Link>
-              <Link href="/seller-storefront/anand">
+              <Link href={`/seller-storefront/${registeredBusinessName}`}>
                 <Button variant="outline" size="sm" className="text-xs sm:text-sm">
                   <ExternalLink className="h-3 w-3 sm:h-4 sm:w-4 sm:mr-2" />
-                  <span className="hidden sm:inline">Visit Live</span>
+                  <span className="hidden sm:inline">Visit storefront</span>
                 </Button>
               </Link>
             </div>
           </div>
-          
+
           <div className="h-[calc(100vh-80px)] overflow-y-auto">
             {storefrontEnabled ? (
               <div className="min-h-full bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
-                <LayoutComponent 
-                  sellerData={sellerData} 
-                  productsData={productsData.filter(p => selectedProducts.includes(p.id))} 
-                  certificatesData={certificatesData} 
+                <LayoutComponent
+                  sellerData={sellerInfo}
+                  businessInfo={kycData?.businessInfo}
+                  certificatesAndAwards={kycData?.certificatesAndAwards}
+                  aboutUs={aboutText}
+                  media={assets}
+                  productsData={mergedPreviewProducts}
                 />
               </div>
             ) : (

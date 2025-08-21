@@ -1,222 +1,341 @@
 'use client'
-
+// third-party imports
+import { useEffect, useMemo, useState } from 'react';
+import { Settings } from 'lucide-react';
+import { useQuery } from '@apollo/client';
+import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-// import { sellerData, productsData, certificatesData } from '@/data/seller-data';
-// import { SellerHeader } from '@/components/seller/seller-header';
-// import { KYCSection } from '@/components/seller/kyc-section';
-// import { ProductCarousel } from '@/components/seller/product-carousel';
-// import { useTheme } from '@/contexts/theme-context';
-// import { Button } from '@/components/ui/button';
-import { Truck, RotateCcw, Shield, Headphones, Settings } from 'lucide-react';
-import '../../../../styles/tailwind.css'
+// custom imports
 import { SellerHeader } from 'apps/seller/components/seller-storefront/SellerHeader';
 import { KYCSection } from 'apps/seller/components/seller-storefront/KYCSection';
 import { ProductCarousel } from 'apps/seller/components/seller-storefront/ProductCarousel';
-// import { useTheme } from 'apps/seller/utils/theme-context';
-import { certificatesData, productsData, sellerData } from 'apps/seller/data/seller-data';
 import { Button } from 'apps/seller/components/seller-storefront/ui/button';
-import { useTheme } from '../theme-context';
+// graphql imports
+import { GET_PRODUCT_LIST_STOREFRONT, GET_SELLER_PRODUCT_OF_STOREFRONT, GET_STORE_FRONT_THEME, GET_STOREFRONT_THEME_BY_SELLER_ID } from 'apps/seller/graphql/queries';
+import { GET_ONBOARDING_PROGRESS } from 'apps/seller/graphql/queries/profile';
 
 
+export interface StoreAsset { url: string; type: string; id: string; name: string; }
 
-
-
-// Layout component factory
-const LayoutComponents = {
-  // Layout 1: Header + About + Products + Certifications + Contact
-  'header-about-products-certs-contact': ({ sellerData, productsData, certificatesData }: any) => (
+const LayoutComponents:any = {
+  'layout-1': ({ sellerData, productsData, certificatesAndAwards, aboutUs, media, businessInfo }: any) => (
     <>
-      <SellerHeader seller={sellerData} />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
-          <div className="md:col-span-1 lg:col-span-1 space-y-4 sm:space-y-6">
-            <AboutSection seller={sellerData} />
-            <KYCSection seller={sellerData} certificates={certificatesData} />
-          </div>
-          <div className="md:col-span-1 lg:col-span-2 space-y-4 sm:space-y-6">
-            <ProductCarousel products={productsData} />
-            {/* <ContactSection /> */}
-          </div>
+      {sellerData && <SellerHeader seller={sellerData} />}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div>
+          <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
+        </div>
+        <div className="space-y-8 mt-4">
+          <ProductCarousel products={productsData} />
+          <AboutSection aboutUs={aboutUs} media={media} />
         </div>
       </main>
     </>
   ),
-
-  // Layout 2: Header + Certifications + About + Products + Contact
-  'header-certs-about-products-contact': ({ sellerData, productsData, certificatesData }: any) => (
+  'layout-2': ({ sellerData, productsData, aboutUs, media, certificatesAndAwards, businessInfo }: any) => (
     <>
       <SellerHeader seller={sellerData} />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
-          <div className="md:col-span-1 lg:col-span-1 space-y-4 sm:space-y-6">
-            <KYCSection seller={sellerData} certificates={certificatesData} />
-            <AboutSection seller={sellerData} />
-          </div>
-          <div className="md:col-span-1 lg:col-span-2 space-y-4 sm:space-y-6">
-            <ProductCarousel products={productsData} />
-            <ContactSection />
-          </div>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
+          <AboutSection aboutUs={aboutUs} media={media} />
+        </div>
+        <div className='mt-4'>
+          <ProductCarousel products={productsData} />
         </div>
       </main>
     </>
   ),
-
-  // Layout 3: Hero Banner (Logo + About) + Products Grid + Contact
-  'hero-products-contact': ({ sellerData, productsData, certificatesData }: any) => (
+  'layout-3': ({ sellerData, productsData, certificatesData, media, aboutUs, certificatesAndAwards, businessInfo }: any) => (
     <>
       <header className="bg-gradient-to-r from-primary/10 to-accent/10 dark:from-primary/20 dark:to-accent/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16 text-center">
+        <div className="max-w-7xl mx-auto px-4 py-16 text-center">
           <img
             src={sellerData.avatar}
             alt={sellerData.businessName}
-            className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 rounded-full mx-auto mb-4 sm:mb-6 shadow-lg border-4 border-white dark:border-gray-700"
-            data-testid="img-seller-avatar"
+            className="w-24 h-24 rounded-full mx-auto mb-6 shadow-lg border-4 border-white dark:border-gray-700"
           />
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-3 sm:mb-4" data-testid="text-seller-name">
+          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
             {sellerData.businessName}
           </h1>
-          <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-300 mb-4 sm:mb-6" data-testid="text-seller-category">
+          <p className="text-xl text-gray-600 dark:text-gray-300 mb-6">
             {sellerData.category}
           </p>
-          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-300 max-w-2xl mx-auto px-4" data-testid="text-store-description">
+          <p className="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
             {sellerData.description}
           </p>
         </div>
       </header>
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <ProductCarousel products={productsData} />
-        <ContactSection />
+        <AboutSection aboutUs={aboutUs} media={media} />
+        <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
       </main>
     </>
   ),
-
-  // Layout 4: Products first, then About + Certifications + Contact
-  'products-about-certs-contact': ({ sellerData, productsData, certificatesData }: any) => (
+  'layout-4': ({ sellerData, productsData, certificatesData, aboutUs, media, certificatesAndAwards, businessInfo }: any) => (
     <>
       <SellerHeader seller={sellerData} />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <ProductCarousel products={productsData} />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
-          <div className="space-y-4 sm:space-y-6">
-            <AboutSection seller={sellerData} />
-            <KYCSection seller={sellerData} certificates={certificatesData} />
-          </div>
-          <div>
-            <ContactSection />
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <AboutSection aboutUs={aboutUs} media={media} />
+          <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
         </div>
       </main>
     </>
   ),
 };
 
-// About section component
-const AboutSection = ({ seller }: any) => (
-  <div className="bg-white dark:bg-gray-800 rounded-xl sm:rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
-    <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-3 sm:mb-4" data-testid="text-about-title">
-      About Our Store
-    </h2>
-    <p className="text-sm sm:text-base text-gray-600 dark:text-gray-300 leading-relaxed" data-testid="text-store-description-1">
-      {seller.description}
-    </p>
-  </div>
-);
-
-// Contact section component
-const ContactSection = () => (
-  <div className="bg-white dark:bg-gray-800 rounded-xl sm:rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-6">
-    <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-4 sm:mb-6" data-testid="text-policies-title">
-      Contact & Policies
-    </h2>
-    
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-      <div className="flex items-start gap-4">
-        <div className="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center flex-shrink-0">
-          <Truck className="h-6 w-6 text-accent" />
-        </div>
-        <div>
-          <h3 className="font-semibold text-gray-900 dark:text-white mb-2" data-testid="text-policy-shipping-title">
-            Free Shipping
-          </h3>
-          <p className="text-sm text-gray-600 dark:text-gray-300" data-testid="text-policy-shipping-desc">
-            Free shipping on all orders over $75. Express delivery available.
-          </p>
-        </div>
+const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: StoreAsset }) => (
+  <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+    <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">About</h2>
+    <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line">{aboutUs}</p>
+    {media && (
+      <div className="mt-4">
+        {media?.type === 'image' ? (
+          <img src={media?.url} alt="Media" className="rounded shadow border max-h-48 w-full object-contain" />
+        ) : (
+          <video src={media?.url} controls className="rounded shadow border max-h-48 w-full" />
+        )}
       </div>
-
-      <div className="flex items-start gap-4">
-        <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center flex-shrink-0">
-          <RotateCcw className="h-6 w-6 text-primary" />
-        </div>
-        <div>
-          <h3 className="font-semibold text-gray-900 dark:text-white mb-2" data-testid="text-policy-returns-title">
-            30-Day Returns
-          </h3>
-          <p className="text-sm text-gray-600 dark:text-gray-300" data-testid="text-policy-returns-desc">
-            Easy returns within 30 days. No questions asked policy.
-          </p>
-        </div>
-      </div>
-
-      <div className="flex items-start gap-4">
-        <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center flex-shrink-0">
-          <Shield className="h-6 w-6 text-purple-600" />
-        </div>
-        <div>
-          <h3 className="font-semibold text-gray-900 dark:text-white mb-2" data-testid="text-policy-quality-title">
-            Quality Guarantee
-          </h3>
-          <p className="text-sm text-gray-600 dark:text-gray-300" data-testid="text-policy-quality-desc">
-            All products backed by our lifetime quality guarantee.
-          </p>
-        </div>
-      </div>
-
-      <div className="flex items-start gap-4">
-        <div className="w-12 h-12 bg-yellow-100 dark:bg-yellow-900/30 rounded-xl flex items-center justify-center flex-shrink-0">
-          <Headphones className="h-6 w-6 text-yellow-600" />
-        </div>
-        <div>
-          <h3 className="font-semibold text-gray-900 dark:text-white mb-2" data-testid="text-policy-support-title">
-            24/7 Support
-          </h3>
-          <p className="text-sm text-gray-600 dark:text-gray-300" data-testid="text-policy-support-desc">
-            Round-the-clock customer support via chat, email, or phone.
-          </p>
-        </div>
-      </div>
+    )}
+    <div className="mt-4 space-y-2">
     </div>
   </div>
 );
 
-
-
 export default function SellerProfile() {
-  const { layout } = useTheme();
-  
-  // Get the layout component based on the current layout
-  const LayoutComponent = LayoutComponents[layout as keyof typeof LayoutComponents] || LayoutComponents['header-about-products-certs-contact'];
+  const params = useParams();
+  let rawBusinessName = params.businessName || '';
+  const businessName = decodeURIComponent(rawBusinessName)
+  // Get the query parameter 'userType'
+  const searchParams = useSearchParams();
+  const userType = searchParams.get('userType') || '';
 
-  // Check if storefront is enabled - this would come from the backend/context in a real app
-  const isStorefrontEnabled = sellerData.storefrontSettings?.isEnabled ?? true;
+  const loggedInUserId = typeof window !== 'undefined' ? localStorage.getItem('userId') : null;
 
-  if (!isStorefrontEnabled) {
+  const isOwner = !!loggedInUserId;
+
+  // Queries for visitor/common mode
+  const { data: productsDataRes, loading: productsLoading } = useQuery(GET_SELLER_PRODUCT_OF_STOREFRONT, {
+    variables: { input: { businessName, userType } },
+    skip: isOwner || !businessName,
+    fetchPolicy: 'network-only',
+  });
+
+  const { data: themeDataRes, loading: themeLoading } = useQuery(GET_STORE_FRONT_THEME, {
+    variables: { input: { businessName, userType } },
+    skip: isOwner || !businessName,
+    fetchPolicy: 'network-only',
+  });
+
+  // Queries for owner mode
+  const { data: onboardingRes, loading: onboardingLoading } = useQuery(GET_ONBOARDING_PROGRESS, {
+    skip: !isOwner,
+    fetchPolicy: 'network-only',
+  });
+
+  const { data: themeOwnerData, loading: themeOwnerLoading } = useQuery(GET_STOREFRONT_THEME_BY_SELLER_ID, {
+    variables: { sellerId: loggedInUserId },
+    skip: !isOwner,
+    fetchPolicy: 'network-only',
+  });
+
+  const { data: ownerProductsRes, loading: ownerProductsLoading } = useQuery(GET_PRODUCT_LIST_STOREFRONT, {
+    variables: { input: { skip: 0, limit: 100, isPublished: true } },
+    skip: !isOwner,
+    fetchPolicy: 'network-only',
+  });
+
+  // Combine loading state
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    if (isOwner) {
+      if (!themeOwnerLoading && !onboardingLoading && !ownerProductsLoading) {
+        setLoading(false);
+      }
+    } else {
+      if (!themeLoading && !productsLoading) {
+        setLoading(false);
+      }
+    }
+  }, [isOwner, themeLoading, productsLoading, onboardingLoading, themeOwnerLoading, ownerProductsLoading]);
+
+  // ---- PRODUCT & THEME MAPPING HELPERS ----
+
+  function mapSellerData_visitor(themeData: any) {
+    const user = themeData?.user || {};
+    const theme = themeData?.theme || {};
+
+    let avatar = '';
+    if (user?.step3Data?.companyLogo?.url) avatar = user.step3Data.companyLogo.url;
+    else if (user.image) avatar = user.image;
+    else if (theme.media?.url) avatar = theme.media.url;
+
+    // Combine address using registrationInformation or fallback
+    const reg = user.registrationInformation || {};
+    const address =
+      [reg.street, reg.city, reg.state, reg.country].filter(Boolean).join(', ') ||
+      user.country ||
+      '';
+
+    return {
+      avatar,
+      businessName: user.businessName || user.step1Data?.registeredBusinessName || '',
+      address,
+    };
+  }
+
+  function mapBusinessInfo_visitor(themeData: any) {
+    const user = themeData?.user || {};
+    const reg = user.registrationInformation || {};
+    const additional = user.additionalBusinessInformation || {};
+    const s2 = user.step2Data || {};
+    return {
+      businessRegistrationNumber: reg.businessRegistrationNo || s2.businessRegistrationNumber || '',
+      typeOfBusiness: additional.typeOfBusiness || s2.typeOfBusiness || '',
+      typeOfIndustry: additional.typeOfIndustry || s2.typeOfIndustry || '',
+      businessEmailId: additional.businessEmailId || s2.businessEmailId || user.email || user.registeredEmail || '',
+      businessPhoneNumber: additional.businessPhone || s2.businessPhoneNumber || user.phoneNo || '',
+      companyWebsite: additional.companyWebsite || s2.companyWebsite || '',
+      aboutCompany: additional.aboutCompany || s2.aboutCompany || '',
+    };
+  }
+
+  function mapCertificates_visitor(themeData: any) {
+    const user = themeData?.user || {};
+    return user.step3Data || {
+      businessRegistrationCertificate: [],
+      additionalCertificatesName: '',
+      additionalCertifications: [],
+      companyLogo: {},
+      companyImagesVideos: [],
+      awardsRecognition: [],
+    };
+  }
+
+  // ---- OWNER MAPPING ----
+
+  const sellerData = useMemo(() => {
+    if (isOwner) {
+      const step1 = onboardingRes?.getOnboardingProgress?.step1Data || {};
+      const step3 = onboardingRes?.getOnboardingProgress?.step3Data || {};
+      const storefront = themeOwnerData?.getStoreFrontThemeBySellerId?.data || {};
+
+      return {
+        avatar: step3.companyLogo?.url || storefront.media?.[0]?.url || '',
+        businessName: step1.registeredBusinessName || '',
+        address: step1?.addressLine
+          ? `${step1.addressLine}, ${step1.city}, ${step1.provinceState}, ${step1.country}`
+          : '',
+      };
+    } else {
+      const themeData = themeDataRes?.getStoreFrontTheme?.data || {};
+      return mapSellerData_visitor(themeData);
+    }
+  }, [isOwner, onboardingRes, themeOwnerData, themeDataRes]);
+
+  const businessInfo = useMemo(() => {
+    if (isOwner) {
+      return onboardingRes?.getOnboardingProgress?.step2Data || {};
+    } else {
+      const themeData = themeDataRes?.getStoreFrontTheme?.data || {};
+      return mapBusinessInfo_visitor(themeData);
+    }
+  }, [isOwner, onboardingRes, themeDataRes]);
+
+  const certificatesAndAwards = useMemo(() => {
+    if (isOwner) {
+      return onboardingRes?.getOnboardingProgress?.step3Data || {};
+    } else {
+      const themeData = themeDataRes?.getStoreFrontTheme?.data || {};
+      return mapCertificates_visitor(themeData);
+    }
+  }, [isOwner, onboardingRes, themeDataRes]);
+
+  const aboutUs = useMemo(() => {
+    if (isOwner) {
+      return themeOwnerData?.getStoreFrontThemeBySellerId?.data?.aboutUs || '';
+    } else {
+      const theme = themeDataRes?.getStoreFrontTheme?.data?.theme;
+      return theme?.aboutUs || '';
+    }
+  }, [isOwner, themeOwnerData, themeDataRes]);
+
+  const media = useMemo(() => {
+    if (isOwner) {
+      return themeOwnerData?.getStoreFrontThemeBySellerId?.data?.media || [];
+    } else {
+      const mediaEntry = themeDataRes?.getStoreFrontTheme?.data?.theme?.media;
+      return mediaEntry ? [mediaEntry] : [];
+    }
+  }, [isOwner, themeOwnerData, themeDataRes]);
+
+  const products = useMemo(() => {
+    if (isOwner) {
+      return ownerProductsRes?.getProductListStoreFront?.data || [];
+    } else {
+      return productsDataRes?.getSellerProductOfStoreFront?.data || [];
+    }
+  }, [isOwner, ownerProductsRes, productsDataRes]);
+
+  const layout = useMemo(() => {
+    if (isOwner) {
+      return themeOwnerData?.getStoreFrontThemeBySellerId?.data?.layout || 'layout-1';
+    }
+    return themeDataRes?.getStoreFrontTheme?.data?.theme?.layout || 'layout-1';
+  }, [isOwner, themeOwnerData, themeDataRes]);
+
+  const isStoreFrontEnabled = useMemo(() => {
+    if (isOwner) {
+      return themeOwnerData?.getStoreFrontThemeBySellerId?.data?.isStoreFrontEnabled ?? true;
+    }
+    // For visitors, use isStoreFrontEnabled; if undefined, show "not found"
+    return themeDataRes?.getStoreFrontTheme?.data?.user?.isStoreFrontEnabled ?? undefined;
+  }, [isOwner, themeOwnerData, themeDataRes]);
+
+  const LayoutComponent = LayoutComponents[layout] || LayoutComponents['layout-1'];
+
+  if (loading) {
+    return <div className="text-center p-8">Loading storefront...</div>;
+  }
+
+  // If data is not enabled, show disabled message.
+  if (isStoreFrontEnabled === false) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="text-center p-8">
+      <div className="min-h-screen flex items-center justify-center p-8 text-center">
+        <div>
           <div className="text-6xl mb-4">🚫</div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-            Storefront Disabled
-          </h1>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Storefront Disabled</h1>
           <p className="text-gray-600 dark:text-gray-300 mb-6">
             This storefront is currently disabled and not accessible to visitors.
           </p>
-          <Link href="/customize">
-            <Button>
-              <Settings className="h-4 w-4 mr-2" />
-              Go to Settings
-            </Button>
-          </Link>
+          {isOwner && (
+            <Link href="/seller-storefront/customize">
+              <Button>
+                <Settings className="h-4 w-4 mr-2" />
+                Go to Settings
+              </Button>
+            </Link>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // If common API returns no storefront, show "not found"
+  if (!isOwner && !sellerData.businessName) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-8 text-center">
+        <div>
+          <div className="text-6xl mb-4">❌</div>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+            Storefront Not Found
+          </h1>
+          <p className="text-gray-600 dark:text-gray-300 mb-6">
+            There is currently no storefront available for this user.
+          </p>
         </div>
       </div>
     );
@@ -224,21 +343,30 @@ export default function SellerProfile() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
-      {/* Admin/Customize Button - Only visible to admin */}
-      <div className="fixed top-3 sm:top-4 right-3 sm:right-4 z-50">
-        <Link href="/seller-storefront/customize">
-          <Button size="sm" className="sm:size-lg shadow-lg text-xs sm:text-sm">
-            <Settings className="h-4 w-4 sm:h-5 sm:w-5 sm:mr-2" />
-            <span className="hidden sm:inline">Customize Storefront</span>
-            <span className="sm:hidden">Customize</span>
-          </Button>
-        </Link>
-      </div>
-      
-      <LayoutComponent 
-        sellerData={sellerData} 
-        productsData={productsData} 
-        certificatesData={certificatesData} 
+      {isOwner && (
+        <div className="fixed top-3 sm:top-4 right-3 sm:right-4 z-50 flex gap-2">
+          <Link href="/app/profile">
+            <Button size="sm" variant="outline" className="sm:size-lg text-xs sm:text-sm">
+              ← Back to Profile
+            </Button>
+          </Link>
+          <Link href="/seller-storefront/customize">
+            <Button size="sm" className="sm:size-lg shadow-lg text-xs sm:text-sm">
+              <Settings className="h-4 w-4 sm:h-5 sm:w-5 sm:mr-2" />
+              <span className="hidden sm:inline">Customize Storefront</span>
+              {/* <span className="sm:hidden">Customize</span> */}
+            </Button>
+          </Link>
+        </div>
+      )}
+
+      <LayoutComponent
+        sellerData={sellerData}
+        businessInfo={businessInfo}
+        certificatesAndAwards={certificatesAndAwards}
+        aboutUs={aboutUs}
+        media={media}
+        productsData={products}
       />
     </div>
   );

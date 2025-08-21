@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 type Theme = 'light' | 'dark';
-type Layout = 'header-about-products-certs-contact' | 'header-certs-about-products-contact' | 'hero-products-contact' | 'products-about-certs-contact';
+type Layout = 'layout-1' | 'layout-2' | 'layout-3' | 'layout-4';
 type ColorTheme = 'classic' | 'modern' | 'minimal' | 'bold';
 
 interface ThemeContextType {
@@ -18,7 +18,7 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const layouts: Layout[] = ['header-about-products-certs-contact', 'header-certs-about-products-contact', 'hero-products-contact', 'products-about-certs-contact'];
+const layouts: Layout[] = ['layout-1', 'layout-2', 'layout-3', 'layout-4'];
 const colorThemes: ColorTheme[] = ['classic', 'modern', 'minimal', 'bold'];
 
 const colorThemeVariables = {
@@ -46,7 +46,7 @@ const colorThemeVariables = {
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('light');
-  const [layout, setLayout] = useState<Layout>('header-about-products-certs-contact');
+  const [layout, setLayout] = useState<Layout>('layout-1');
   const [colorTheme, setColorTheme] = useState<ColorTheme>('classic');
 
   useEffect(() => {

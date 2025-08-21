@@ -1,20 +1,46 @@
-import { Certificate, Seller } from 'apps/seller/utils/schema';
-import { Shield, Check, Tag, FileText, Award, Mail, Phone, Clock } from 'lucide-react';
+import { Shield, Check, Tag, FileText, Award, Mail, Phone } from 'lucide-react';
 
-interface KYCSectionProps {
-  seller: Seller;
-  certificates: Certificate[];
+interface Certificate {
+  id: string;
+  url: string;
+  desc?: string;
+  name: string;
+  type?: string;
 }
 
-export function KYCSection({ seller, certificates }: KYCSectionProps) {
+interface SellerInfo {
+  businessRegistrationNumber: string;
+  typeOfBusiness: string;
+  typeOfIndustry: string;
+  businessEmailId: string;
+  businessPhoneNumber: string;
+  companyWebsite: string;
+  aboutCompany: string;
+}
+
+interface Step3Data {
+  businessRegistrationCertificate?: Certificate[];
+  additionalCertificateName?: string;
+  additionalCertifications?: Certificate[] | null;
+  companyLogo?: Certificate;
+  companyImagesVideos?: Certificate[] | null;
+  awardsRecognition?: Certificate[] | null;
+}
+
+interface KYCSectionProps {
+  seller: SellerInfo;
+  certificatesData: Step3Data;
+}
+
+export function KYCSection({ seller, certificatesData }: KYCSectionProps) {
   return (
     <div className="space-y-6">
+      
       {/* KYC Verification Status */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
         <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6" data-testid="text-kyc-title">
           Verification Status
         </h2>
-        
         <div className="space-y-4">
           <div className="flex items-center justify-between p-4 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-200 dark:border-green-800">
             <div className="flex items-center gap-3">
@@ -30,38 +56,8 @@ export function KYCSection({ seller, certificates }: KYCSectionProps) {
             </div>
             <Shield className="h-5 w-5 text-accent" />
           </div>
-
-          <div className="flex items-center justify-between p-4 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-200 dark:border-green-800">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-accent rounded-full flex items-center justify-center">
-                <Check className="h-5 w-5 text-white" />
-              </div>
-              <div>
-                <div className="font-semibold text-gray-900 dark:text-white" data-testid="text-business-license">
-                  Business License
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-300">Valid until Dec 2024</div>
-              </div>
-            </div>
-            <Tag className="h-5 w-5 text-accent" />
-          </div>
-
-          <div className="flex items-center justify-between p-4 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-200 dark:border-green-800">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-accent rounded-full flex items-center justify-center">
-                <Check className="h-5 w-5 text-white" />
-              </div>
-              <div>
-                <div className="font-semibold text-gray-900 dark:text-white" data-testid="text-tax-info">
-                  Tax Information
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-300">EIN verified</div>
-              </div>
-            </div>
-            <FileText className="h-5 w-5 text-accent" />
-          </div>
+          {/* Add other verification statuses here if available */}
         </div>
-
         <div className="mt-6 p-4 bg-primary/10 dark:bg-primary/20 rounded-xl border border-primary/20">
           <div className="flex items-center gap-3">
             <Award className="h-5 w-5 text-primary" />
@@ -80,33 +76,62 @@ export function KYCSection({ seller, certificates }: KYCSectionProps) {
         <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6" data-testid="text-business-info-title">
           Business Information
         </h2>
-        
         <div className="space-y-6">
           <div>
-            <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Business Address</label>
-            <div className="mt-2 text-gray-900 dark:text-white whitespace-pre-line" data-testid="text-business-address">
-              {seller.address}
+            <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Business Registration Number</label>
+            <div className="mt-2 text-gray-900 dark:text-white" data-testid="text-business-registration-number">
+              {seller?.businessRegistrationNumber}
             </div>
           </div>
 
           <div>
-            <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Contact Information</label>
-            <div className="mt-2 space-y-2">
-              <div className="flex items-center gap-2 text-gray-900 dark:text-white">
-                <Mail className="h-4 w-4 text-gray-400" />
-                <span data-testid="text-business-email">{seller.email}</span>
-              </div>
-              <div className="flex items-center gap-2 text-gray-900 dark:text-white">
-                <Phone className="h-4 w-4 text-gray-400" />
-                <span data-testid="text-business-phone">{seller.phone}</span>
-              </div>
+            <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Type of Business</label>
+            <div className="mt-2 text-gray-900 dark:text-white" data-testid="text-type-of-business">
+              {seller?.typeOfBusiness}
             </div>
           </div>
 
           <div>
-            <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Business Hours</label>
-            <div className="mt-2 text-gray-900 dark:text-white whitespace-pre-line" data-testid="text-business-hours">
-              {seller.businessHours}
+            <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Industry</label>
+            <div className="mt-2 text-gray-900 dark:text-white" data-testid="text-type-of-industry">
+              {seller?.typeOfIndustry}
+            </div>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Business Email</label>
+            <div className="mt-2 flex items-center gap-2 text-gray-900 dark:text-white" data-testid="text-business-email">
+              <Mail className="h-4 w-4 text-gray-400" />
+              <span>{seller?.businessEmailId}</span>
+            </div>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Business Phone</label>
+            <div className="mt-2 flex items-center gap-2 text-gray-900 dark:text-white" data-testid="text-business-phone">
+              <Phone className="h-4 w-4 text-gray-400" />
+              <span>{seller?.businessPhoneNumber}</span>
+            </div>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Company Website</label>
+            <div className="mt-2 text-gray-900 dark:text-white" data-testid="text-company-website">
+              <a
+                href={seller?.companyWebsite?.startsWith('http') ? seller?.companyWebsite : `http://${seller?.companyWebsite}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline"
+              >
+                {seller?.companyWebsite}
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium text-gray-600 dark:text-gray-400">About Company</label>
+            <div className="mt-2 text-gray-900 dark:text-white whitespace-pre-line" data-testid="text-about-company">
+              {seller?.aboutCompany}
             </div>
           </div>
         </div>
@@ -117,19 +142,96 @@ export function KYCSection({ seller, certificates }: KYCSectionProps) {
         <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6" data-testid="text-certificates-title">
           Certificates & Awards
         </h2>
-        
-        <div className="grid grid-cols-2 gap-4">
-          {certificates.map((certificate) => (
+
+        {/* Business Registration Certificates */}
+        {certificatesData?.businessRegistrationCertificate && certificatesData?.businessRegistrationCertificate.length > 0 && (
+          <div className="mb-4">
+            <strong>Business Registration Certificates:</strong>
+            <div className="grid grid-cols-2 gap-2 mt-2">
+              {certificatesData?.businessRegistrationCertificate?.map((cert, idx) => (
+                <a
+                  key={idx}
+                  href={cert?.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-blue-600 truncate"
+                  title={cert.name}
+                >
+                  <img src={cert?.url} alt={cert?.desc} className='h-32'/>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Additional Certifications */}
+        {certificatesData?.additionalCertifications && certificatesData?.additionalCertifications.length > 0 && (
+          <div className="mb-4">
+            <strong>Additional Certifications:</strong>
+            <div className="grid grid-cols-2 gap-2 mt-2">
+              {certificatesData?.additionalCertifications?.map((cert, idx) => (
+                <a
+                  key={idx}
+                  href={cert.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-blue-600 truncate"
+                  title={cert.name}
+                >
+                 <img src={cert?.url} alt={cert?.desc} className='h-32'/>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Company Logo */}
+        {certificatesData?.companyLogo && certificatesData?.companyLogo.url && (
+          <div className="mb-4">
+            <strong>Company Logo:</strong>
             <img
-              key={certificate.id}
-              src={certificate.image}
-              alt={certificate.name}
-              className="w-full h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-600"
-              data-testid={`img-certificate-${certificate.id}`}
+              src={certificatesData.companyLogo.url}
+              alt={certificatesData.companyLogo.desc || 'Company Logo'}
+              className="h-32 mt-2 rounded-lg object-contain border border-gray-200"
             />
-          ))}
-        </div>
+          </div>
+        )}
+
+        {/* Company Images & Videos */}
+        {certificatesData?.companyImagesVideos && certificatesData?.companyImagesVideos.length > 0 && (
+          <div className="mb-4">
+            <strong>Company Images & Videos:</strong>
+            <div className="grid grid-cols-3 gap-2 mt-2">
+              {certificatesData.companyImagesVideos.map((media, idx) => (
+                <img
+                  key={idx}
+                  src={media.url}
+                  alt={media.desc}
+                  className="rounded-lg object-contain h-32"
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Awards & Recognition */}
+        {certificatesData?.awardsRecognition && certificatesData.awardsRecognition?.length > 0 && (
+          <div className="mb-4">
+            <strong>Awards & Recognition:</strong>
+            <div className="grid grid-cols-3 gap-2 mt-2">
+              {certificatesData.awardsRecognition.map((award, idx) => (
+                <img
+                  key={idx}
+                  src={award.url}
+                  alt={award.desc}
+                  className="rounded-lg object-cover h-32"
+                />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
+
     </div>
   );
 }
