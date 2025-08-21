@@ -901,7 +901,14 @@ const CreateProductLayout = () => {
         sampleUnit: res?.sampleUnit || '',
         sampleQuantityMax: res?.sampleQuantityMax || '',
         sampleDescription: res?.sampleDescription || '',
+         listingType:res?.isFutureHarvest?'future':"current",
+         harvestStatus:res?.futureHarvestStatus|| '',
+           
       });
+      setDateRange({
+        fromDate:res?.futureHarvestDateRange?.startDate,
+        toDate:res?.futureHarvestDateRange?.endDate,
+      })
 
       const updatedAttributes = attributes.map((attribute) => {
         const { label } = attribute;
@@ -1111,6 +1118,8 @@ const CreateProductLayout = () => {
                                         checked={
                                           formData.harvestStatus === 'harvested'
                                         }
+                                        disabled={id!==undefined}
+                                     
                                         onChange={(e) =>
                                           setFormData((prev: any) => ({
                                             ...prev,
@@ -1138,6 +1147,8 @@ const CreateProductLayout = () => {
                                         checked={
                                           formData.harvestStatus === 'pending'
                                         }
+                                          disabled={id!==undefined}
+                                       
                                         onChange={(e) =>
                                           setFormData((prev: any) => ({
                                             ...prev,

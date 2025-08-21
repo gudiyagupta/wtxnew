@@ -915,12 +915,11 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               </div>
                               <div className="col-md-6 col-6">
                                 <p className="tit-1">
-                                  {rfqDetails?.futureHarvestDateRange
-                                    ? rfqDetails?.futureHarvestDateRange
-                                        ?.startDate -
-                                      rfqDetails?.futureHarvestDateRange
-                                        ?.endDate
-                                    : 'N/A'}
+                                 {
+  rfqDetails?.futureHarvestDateRange
+    ? `${moment(rfqDetails?.futureHarvestDateRange?.startDate).format("DD/MM/YYYY")} - ${moment(rfqDetails?.futureHarvestDateRange?.endDate).format("DD/MM/YYYY")}`
+    : ""
+}
                                 </p>
                               </div>
                             </div>

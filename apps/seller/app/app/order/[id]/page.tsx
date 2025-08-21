@@ -14,6 +14,7 @@ import {
   GENERATE_RQ_CODE_SELLER,
   UPDATE_ORDER_STATUS,
   CheckOrderStatus,
+  UPDATE_PRODUCT_HARVEST_STATUS,
 } from '../../../../graphql/queries/order';
 import { useMutation, useQuery } from '@apollo/client';
 import { formatDate } from 'apps/seller/utils/functions';
@@ -33,6 +34,8 @@ import {
   TRACK_ORDER_READY_FOR_PICKUP_CLICKED,
 } from 'apps/seller/constants';
 import AssignedTrackerModal from '../AssignedTrackerModal';
+import moment from 'moment';
+import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
 // import { GENERATE_LABEL } from 'apps/seller/graphql/queries';
 
 interface buyerProps {
@@ -103,6 +106,8 @@ export default function OrderDetails({ params }: any) {
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
   const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
   const [isflyDown, setFlyDown] = useState(true);
+  const [isLoadingharvest, setIsLoadingharvest] = useState<boolean>(false);
+  const [openharvested, setopenharvested] = useState(false);
   const [isflyUp, setFlyUp] = useState(true);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false);
@@ -111,7 +116,9 @@ export default function OrderDetails({ params }: any) {
     useState<boolean>(false);
   // const [GenerateLabel, { data: labelData, error }] =
   // useLazyQuery(GENERATE_LABEL);
-
+  const [updateProductHarvestStatus] = useMutation(
+    UPDATE_PRODUCT_HARVEST_STATUS
+  );
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
     if (getToken) {
@@ -171,6 +178,33 @@ export default function OrderDetails({ params }: any) {
       setIsLoading(false);
     } catch (error) {
       console.log('Error Get Order', error);
+    }
+  };
+  const updateHarvestStatusHandler = async () => {
+    setIsLoadingharvest(true);
+    try {
+      const { data } = await updateProductHarvestStatus({
+        variables: {
+          productId: orderDetails?.item?.id,
+          futureHarvestStatus: 'harvested',
+        },
+      });
+      // track mixpanel event
+
+      if (data?.updateProductHarvestStatus?.success) {
+        toast.success(data?.updateProductHarvestStatus?.message);
+        setTimeout(() => {
+          window.location.reload();
+        }, 100);
+        router.back();
+      } else {
+        toast.error(data?.updateProductHarvestStatus?.message);
+      }
+      setIsLoadingharvest(false);
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setIsLoadingharvest(false);
     }
   };
 
@@ -416,7 +450,18 @@ export default function OrderDetails({ params }: any) {
                     </div>
 
                     {/* order option buttons */}
-                    <div className="d-flex flex-column align-items-end gap-2">
+                    <div className="d-flex flex-row align-items-end gap-3">
+                      {orderDetails?.isFutureHarvest &&
+                        orderDetails?.futureHarvestStatus !== 'harvested' && (
+                          <button
+                            className="btn btn-outline-dark sub_button pb-2 mb-2"
+                            onClick={() => {
+                              setopenharvested(true);
+                            }}
+                          >
+                            <>Mark As Harvested</>
+                          </button>
+                        )}
                       {/* Change Status Button */}
                       {orderDetails?.orderStatus === 'OPEN' && (
                         <>
@@ -738,14 +783,21 @@ export default function OrderDetails({ params }: any) {
                       <thead className="bg-light">
                         <tr>
                           <th>Products</th>
+                          <th>Listing Type</th>
+                          {orderDetails?.isFutureHarvest && <th>Status</th>}
+                          {orderDetails?.isFutureHarvest && (
+                            <th>Ready Date Range</th>
+                          )}
                           <th>Price</th>
                           <th>Quantity</th>
                           <th>Total</th>
                         </tr>
                       </thead>
+
                       {/* tbody */}
                       <tbody>
                         <tr key={orderItems?.name}>
+                          {/* Product */}
                           <td>
                             <a href="#" className="text-inherit">
                               <div className="d-flex align-items-center">
@@ -764,15 +816,51 @@ export default function OrderDetails({ params }: any) {
                               </div>
                             </a>
                           </td>
+
+                          {/* Listing type */}
+                          <td>
+                            <span className="text-body">
+                              {orderDetails?.isFutureHarvest
+                                ? 'Future Listing'
+                                : 'Current Listing'}
+                            </span>
+                          </td>
+
+                          {/* Show only if future harvest */}
+                          {orderDetails?.isFutureHarvest && (
+                            <td>
+                              <span className="text-body">
+                                {orderDetails?.futureHarvestStatus}
+                              </span>
+                            </td>
+                          )}
+                          {orderDetails?.isFutureHarvest && (
+                            <td>
+                              <span className="text-body">
+                                {`${moment(
+                                  orderDetails?.futureHarvestDateRange
+                                    ?.startDate
+                                ).format('DD/MM/YYYY')} - ${moment(
+                                  orderDetails?.futureHarvestDateRange?.endDate
+                                ).format('DD/MM/YYYY')}`}
+                              </span>
+                            </td>
+                          )}
+
+                          {/* Price */}
                           <td>
                             <span className="text-body">
                               ${orderItems?.price?.toFixed(2)}
                             </span>
                           </td>
+
+                          {/* Quantity */}
                           <td>
                             {orderItems?.quantity}
                             <span> {orderItems?.unit}</span>
                           </td>
+
+                          {/* Total */}
                           <td>
                             $
                             {(
@@ -781,85 +869,6 @@ export default function OrderDetails({ params }: any) {
                             )?.toFixed(2)}
                           </td>
                         </tr>
-                        <tr>
-                          <td className="border-bottom-0 pb-2">
-                            {orderDetails?.orderStatus ===
-                              'READY_FOR_PICKUP_SELLER' && (
-                              <>
-                                <button
-                                  className="btn btn-secondary pb-2"
-                                  disabled={loading}
-                                  onClick={() => generateQrCodeHandler()}
-                                >
-                                  {!loading ? (
-                                    'show QR for pickup'
-                                  ) : (
-                                    <>
-                                      <span
-                                        className="spinner-border spinner-border-sm loader-btn"
-                                        role="status"
-                                        aria-hidden="true"
-                                      ></span>
-                                      <span className="sr-only">
-                                        {' '}
-                                        Loading...
-                                      </span>
-                                    </>
-                                  )}
-                                </button>
-                                {/* <button className="btn btn-secondary pb-2 mx-2">
-                                  Use NFT to pickup
-                                </button> */}
-                              </>
-                            )}
-                          </td>
-                          <td className="border-bottom-0 pb-2" />
-                          {/* <td colSpan={1} className="fw-medium text-dark ">
-                            Overall Estimated Invoice Amount
-                          </td>
-                          <td className="fw-medium text-dark pb-2">
-                            {orderDetails?.total
-                              ? `$${orderDetails.total.toFixed(2)}`
-                              : 'N/A'}
-                          </td> */}
-                        </tr>
-                        {/* <tr>
-                          <td className="border-bottom-0 pb-2" />
-                          <td className="border-bottom-0 pb-2" />
-                          <td colSpan={1} className="fw-medium text-dark ">
-                            Tax Total :
-                          </td>
-                          <td className="fw-medium text-dark pb-2">
-                            ${orderDetails?.taxTotal ?? 0}
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="border-bottom-0 pb-2" />
-                          <td className="border-bottom-0 pb-2" />
-                          <td colSpan={1} className="fw-medium text-dark ">
-                            Shipping Cost
-                          </td>
-                          <td className="fw-medium text-dark  pb-2">
-                            ${orderCharges.deliveryTotal ?? 0}
-                          </td>
-                        </tr> */}
-                        {/* <tr>
-                          <td />
-                          <td />
-                          <td
-                            colSpan={1}
-                            className="fw-semi-bold text-dark pb-2"
-                          >
-                            <strong>Total Amount Paid </strong>
-                          </td>
-                          <td className="fw-semi-bold text-dark pb-2">
-                            <strong>
-                              {orderDetails?.total
-                                ? `$${orderDetails.total.toFixed(2)}`
-                                : 'N/A'}
-                            </strong>
-                          </td>
-                        </tr> */}
                       </tbody>
                     </table>
                   </div>
@@ -924,6 +933,20 @@ export default function OrderDetails({ params }: any) {
             isfly={isflyDown}
             isflyUp={isflyUp}
             handleUpdate={handleUpdate}
+          />
+        )}
+        {openharvested && (
+          <ConfirmationModal
+            title="Update Harvest Status"
+            subtitle="Are you sure you want to update the harvest status"
+            btnName1="Yes"
+            btnName2="No"
+            onClose={() => setopenharvested(false)}
+            loading={loading}
+            successHandler={() => {
+              // addBankHandler();
+              updateHarvestStatusHandler();
+            }}
           />
         )}
 

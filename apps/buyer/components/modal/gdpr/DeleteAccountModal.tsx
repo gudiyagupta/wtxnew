@@ -38,7 +38,7 @@ const DeleteAccountModal: React.FC<Props> = ({
           {/* Header */}
           <div className="text-center">
             <AlertTriangle size={36} className="text-danger mb-2" />
-            <h5 className="fw-bold">Delete My Account</h5>
+            <h5 className="fw-bold">Close Your WorldtradeX Account</h5>
             <p className="text-muted mb-3">This action cannot be undone</p>
           </div>
 
