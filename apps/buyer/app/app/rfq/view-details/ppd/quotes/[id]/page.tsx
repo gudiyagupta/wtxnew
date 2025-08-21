@@ -84,11 +84,15 @@ export default function Id({ params }: Props) {
                     .toString(),
                   index: 1,
                 },
-                {
-                  key: 'Order Rating: ',
-                  value: Math.floor(item?.averageRating) || 0,
-                  index: 2,
-                },
+                ...(item?.averageRating > 0
+                  ? [
+                      {
+                        key: 'Order Rating: ',
+                        value: Math.floor(item?.averageRating),
+                        index: 2,
+                      },
+                    ]
+                  : ''),
                 {
                   key: 'Overall Estimated Amount: ',
                   value: formatDecimalPrice(item?.overallPrice) || 'N/A',
