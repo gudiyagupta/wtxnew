@@ -192,3 +192,100 @@ export const GENERATE_SELLER_DATA_CSV = gql`
     }
   }
 `;
+
+// storefront
+export const GET_PRODUCT_LIST_STOREFRONT = gql`
+query GetProductListStoreFront($input: StoreFrontListInput) {
+  getProductListStoreFront(input: $input) {
+    success
+    message
+    data {
+      id
+      sellerId
+      name
+      image
+      description
+      unitPrice
+      createdAt
+      updatedAt
+      averageRating
+      isFeatureProductInStoreFront
+    }
+  }
+}`;
+
+export const GET_STOREFRONT_THEME_BY_SELLER_ID = gql`
+  query GetStoreFrontThemeBySellerId($sellerId: String) {
+  getStoreFrontThemeBySellerId(sellerId: $sellerId) {
+    success
+    message
+    data {
+      aboutUs
+      media {
+        id
+        name
+        type
+        url
+      }
+      colorTheme
+      layout
+      userId
+      isStoreFrontEnabled
+    }
+  }
+}
+`
+
+// public api -- 
+
+export const GET_STORE_FRONT_THEME = gql`
+  query GetStoreFrontTheme($input: GetStoreFrontThemeInput!) {
+  getStoreFrontTheme(input: $input) {
+    success
+    message
+    data {
+      user
+      theme {
+        _id
+        userId
+        colorTheme
+        layout
+        aboutUs
+        media {
+          id
+          url
+          name
+          type
+        }
+      }
+    }
+  }
+}
+`
+
+export const GET_SELLER_PRODUCT_OF_STOREFRONT = gql`
+   query GetSellerProductOfStoreFront($input: GetStoreFrontThemeInput!) {
+  getSellerProductOfStoreFront(input: $input) {
+    success
+    message
+    data {
+      id
+      sellerId
+      active
+      name
+      image
+      description
+      unitType
+      stock
+      unitPrice
+      createdAt
+      updatedAt
+      discountedPrice
+      rating
+      averageRating
+      totalRatingCount
+      isFeatureProductInStoreFront
+    }
+  }
+}
+`

@@ -348,3 +348,35 @@ export const SET_TEMPERATURE_ALERT = gql`
     }
   }
 `;
+
+// storefront
+
+export const PUBLISH_THEME = gql`
+  mutation PublishTheme($input: StoreFrontThemeInput!) {
+    publishTheme(input: $input) {
+      success
+      message
+      data {
+        aboutUs
+        media {
+          id
+          url
+          name
+          type
+        }
+        colorTheme
+        layout
+        userId
+      }
+    }
+  }
+`;
+
+export const TOGGLE_STOREFRONT = gql`
+  mutation ToggleStoreFront($enabled: Boolean!) {
+    toggleStoreFront(enabled: $enabled) {
+      success
+      message
+    }
+  }
+`;

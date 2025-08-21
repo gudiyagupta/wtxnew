@@ -1,6 +1,6 @@
 'use client';
 // third-party
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 // custom
 import PublicFooter from 'apps/seller/components/public-footer/public-footer';
@@ -12,6 +12,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const searchParams = useSearchParams();
+  const pathname = usePathname();
   const platform = searchParams.get('platform');
   const [hide, setHide] = useState(false);
 
@@ -20,9 +21,9 @@ export default function RootLayout({
   }, [platform]);
   return (
     <main>
-      {!hide && <PublicHeader />}
+      {!pathname.includes('/seller-storefront') && !hide  && <PublicHeader />}
       {children}
-      <PublicFooter />
+      {!pathname.includes('/seller-storefront') && <PublicFooter />}
     </main>
   );
 }

@@ -196,3 +196,77 @@ export const CLOSE_SESSION = gql`
     }
   }
 `;
+
+
+// storefront
+
+export const PUBLISH_THEME = gql`
+  mutation PublishTheme($input: StoreFrontThemeInput!) {
+  publishTheme(input: $input) {
+    success
+    message
+    data {
+      aboutUs
+      media {
+        id
+        name
+        type
+        url
+      }
+      colorTheme
+      layout
+      userId
+    }
+  }
+}
+`
+
+export const PUBLISH_PRODUCTS = gql`
+mutation PublishProducts($productIds: [ID!]!) {
+  publishProducts(productIds: $productIds) {
+    success
+    message
+    data {
+      id
+      sellerId
+      name
+      image
+      description
+      unitPrice
+      createdAt
+      updatedAt
+      averageRating
+      isFeatureProductInStoreFront
+    }
+  }
+}
+`
+
+export const UNPUBLISH_PRODUCTS = gql`
+  mutation UnpublishProducts($productIds: [ID!]!) {
+  unpublishProducts(productIds: $productIds) {
+    success
+    message
+    data {
+      id
+      sellerId
+      name
+      image
+      description
+      unitPrice
+      createdAt
+      updatedAt
+      averageRating
+      isFeatureProductInStoreFront
+    }
+  }
+}
+`
+export const TOGGLE_STOREFRONT = gql`
+  mutation ToggleStoreFront($enabled: Boolean!) {
+  toggleStoreFront(enabled: $enabled) {
+    success
+    message
+  }
+}
+`

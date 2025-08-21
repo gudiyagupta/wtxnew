@@ -462,6 +462,18 @@ const UserProfile = () => {
                             </button>
                           )}
 
+                          {getKycStatus(SellerDetail?.kyc) === false &&
+                          SellerDetail?.onboardedStatus && (
+                            <button
+                              className="btn_dark_blue"
+                              onClick={() => {
+                                window.location.href = `/seller-storefront/${SellerDetail?.step1Data?.registeredBusinessName}`
+                              }}
+                            >
+                              Storefront
+                            </button>
+                          )}
+
                         {/* Switch To PPD */}
                         {SellerDetail?.generatedFromPPD === true && (
                           <button
