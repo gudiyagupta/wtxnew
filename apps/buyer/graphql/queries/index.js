@@ -2307,6 +2307,12 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
     getRFQDetails(input: $input) {
       data {
         isBankAdded
+          futureHarvestDateRange {
+        startDate
+        endDate
+      }
+      futureHarvestStatus
+      isFutureHarvest
         productExtraImage {
           name
           type
@@ -2466,6 +2472,12 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
       success
       message
       data {
+       isFutureHarvest
+      futureHarvestStatus
+      futureHarvestDateRange {
+        startDate
+        endDate
+      }
         id
         poType
         rfqType
