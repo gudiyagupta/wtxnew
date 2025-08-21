@@ -20,6 +20,9 @@ const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
       if (data?.revokeSSOConsent?.success) {
         toast.success(data?.revokeSSOConsent?.message);
         onClose();
+         setTimeout(() => {
+          window.location.reload()
+        }, 1000);
       } else {
         toast.error(data?.revokeSSOConsent?.message);
         onClose();
