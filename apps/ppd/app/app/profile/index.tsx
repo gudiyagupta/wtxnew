@@ -118,9 +118,7 @@ const ProfileControl = () => {
     if (response?.switchToSellerProfile?.success === true) {
       // if generateAuthToken available
       if (response?.switchToSellerProfile?.generateAuthToken) {
-        const generateAuthToken =
-          response?.switchToSellerProfile?.generateAuthToken;
-
+        const generateAuthToken = response?.switchToSellerProfile?.generateAuthToken;
         // delete fcm token
         const id = localStorage.getItem('FcmTokenId');
 
@@ -243,6 +241,18 @@ const ProfileControl = () => {
                               {data?.getUser?.data?.isAccountAdded
                                 ? 'Edit Bank'
                                 : 'Add bank'}
+                            </button>
+                          )}
+
+                           {getKycStatus(data?.getUser?.data?.kyc) === false && data?.getUser?.data?.onboardedStatus && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                window.location.href = `/storefront/${data?.getUser?.data?.step1Data?.registeredBusinessName}`
+                              }}
+                              className="btn_dark_blue"
+                            >
+                              Storefront
                             </button>
                           )}
 

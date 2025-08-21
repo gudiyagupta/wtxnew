@@ -77,22 +77,47 @@ const uploadLink = createUploadLink({
 });
 
 const authLink = setContext((_, { headers }) => {
-  const accessToken = window.localStorage.getItem('accessToken');
-  const idToken = window.localStorage.getItem('idToken');
+  const accessToken = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
+  const idToken = typeof window !== 'undefined' ? localStorage.getItem('idToken') : null;
   return {
     headers: {
       ...headers,
       Authorization: accessToken ? accessToken : '',
       IdToken: idToken ? idToken : '',
-    },
-  };
+    }
+  }
 });
 
+function getGraphQLEndpoint() {
+  if (typeof window !== 'undefined') {
+    const hasToken = !!localStorage.getItem('accessToken');
+    if (hasToken) {
+      // Always use main endpoint for logged in
+      return process.env.NODE_ENV === 'development'
+        ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+        : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
+    } else {
+      // Not logged in, check route
+      const path = window.location.pathname;
+      if (path.startsWith('/storefront/')) {
+        return process.env.NODE_ENV === 'development'
+          ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
+          : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_PROD;
+      }
+      // No token, not seller-storefront, still use main endpoint as fallback
+      return process.env.NODE_ENV === 'development'
+        ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+        : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
+    }
+  }
+  // SSR fallback (main endpoint)
+  return process.env.NODE_ENV === 'development'
+    ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+    : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
+}
+
 const httpLink = new HttpLink({
-  uri:
-    process.env.NODE_ENV === 'development'
-      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
-      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
+  uri: getGraphQLEndpoint()
 });
 
 const plaidLink = new HttpLink({
@@ -141,15 +166,16 @@ const client = new ApolloClient({
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';
 import 'react-toastify/dist/ReactToastify.css';
-import '../styles/index.css';
-import '../styles/index1.css';
-
+// import '../styles/index.css';
+// import '../styles/index1.css';
 import '../assets/custom.css';
+
 import Cookies from 'js-cookie';
 import { clearUserData } from '../utils';
 import mixpanel from 'mixpanel-browser';
 import { MixpanelUserReset, trackMixpanelEvent } from '../utils/mixPanel';
 import { PPD_AUTH_LOGOUT } from '../constants/mix_panel_constant';
+import Script from 'next/script';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -158,6 +184,36 @@ awsExports.oauth.redirectSignOut =
   process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200/logout';
 Amplify.configure(awsExports);
 
+function addLinkTag(id: string, href: string) {
+  if (!document.getElementById(id)) {
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.appendChild(link);
+  }
+}
+
+function removeTag(id: string) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function addScriptTag(id: string, src: string) {
+  if (!document.getElementById(id)) {
+    const script = document.createElement('script');
+    script.id = id;
+    script.src = src;
+    script.async = true;
+    document.body.appendChild(script);
+  }
+}
+
+function removeScript(id: string) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
 export default function RootLayout({
   children,
 }: {
@@ -165,6 +221,8 @@ export default function RootLayout({
 }) {
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
   const pathname = usePathname();
+  const isStorefront = pathname?.startsWith('/storefront')
+
   const pathNameArray = [
     '/',
     '/login',
@@ -199,10 +257,87 @@ export default function RootLayout({
     }
   }, []);
 
+  useEffect(() => {
+    if (!isStorefront) {
+      addLinkTag("index-css", "/styles/index.css");
+      addLinkTag("index1-css", "/styles/index1.css");
+    } else {
+      removeTag("index-css");
+      removeTag("index1-css");
+    }
+    // Cleanup: always remove on component unmount/route change
+    return () => {
+      removeTag("index-css");
+      removeTag("index1-css");
+    };
+  }, [isStorefront]);
+
+    useEffect(() => {
+    if (!isStorefront) {
+      // Inject Bootstrap CSS and scripts
+      addLinkTag(
+        'bootstrap-css',
+        'https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css'
+      );
+      addScriptTag(
+        'bootstrap-js',
+        'https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js'
+      );
+      // Add other styles and scripts you want globally here
+      addLinkTag(
+        'fontawesome-css',
+        'https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css'
+      );
+      addLinkTag(
+        'bootstrap-icons-css',
+        'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css'
+      );
+      addLinkTag(
+        'theme-css',
+        'https://cdn.worldtradex.com/css/theme.min.css'
+      );
+      addLinkTag(
+        'custom-css',
+        'https://cdn.worldtradex.com/css/custom.css'
+      );
+      addLinkTag(
+        'feather-icons-css',
+        'https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css'
+      );
+    } else {
+      // Inject Tailwind CSS only on storefront
+      addLinkTag(
+        'tailwind-css',
+        '/seller-storefront/seller-storefront.tailwind.min.css'
+      );
+      // Remove Bootstrap CSS and scripts
+      removeTag('bootstrap-css');
+      removeScript('bootstrap-js');
+      removeTag('fontawesome-css');
+      removeTag('bootstrap-icons-css');
+      removeTag('theme-css');
+      removeTag('custom-css');
+      removeTag('feather-icons-css');
+    }
+
+    // Cleanup on unmount: remove all injected tags to avoid duplicates
+    return () => {
+      removeTag('tailwind-css');
+      removeTag('bootstrap-css');
+      removeScript('bootstrap-js');
+      removeTag('fontawesome-css');
+      removeTag('bootstrap-icons-css');
+      removeTag('theme-css');
+      removeTag('custom-css');
+      removeTag('feather-icons-css');
+    };
+  }, [isStorefront]);
+
   return (
     <html lang="en">
-      <head>
-        <link
+     <head>
+          <>
+          {/* <link
           href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
           rel="stylesheet"
         />
@@ -218,7 +353,6 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
         />
-        {/* <link rel='stylesheet' href='https://cdn.worldtradex.com/css/feather-icons.css' /> */}
         <link
           rel="stylesheet"
           href="https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css"
@@ -226,15 +360,15 @@ export default function RootLayout({
         <link
           rel="stylesheet"
           href="https://wtx-cdn.s3.amazonaws.com/css/custom.css"
-        />
-
-        <script
+        /> */}
+        {/* <Script
           src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
           integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
           crossOrigin="anonymous"
-        ></script>
+          strategy="afterInteractive"
+        ></Script> */}
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
-        <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places"></script>
+        <Script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places" strategy="afterInteractive"></Script>
         <script
           src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
           integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
@@ -245,7 +379,8 @@ export default function RootLayout({
           integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh"
           crossOrigin="anonymous"
         ></script>
-      </head>
+        </>
+      </head> 
       <body>
         <Provider store={store}>
           <PersistGate

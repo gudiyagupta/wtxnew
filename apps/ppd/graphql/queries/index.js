@@ -1707,3 +1707,54 @@ export const GET_TUTORIAL_BY_ID = gql`
     }
   }
 `;
+
+
+// storefront
+
+export const GET_THEME_BY_PPDID = gql`
+  query GetStoreFrontThemeByPPDId($transxId: String) {
+    getStoreFrontThemeByPPDId(transxId: $transxId) {
+      success
+      message
+      data {
+        aboutUs
+        media {
+          id
+          url
+          name
+          type
+        }
+        colorTheme
+        layout
+        userId
+        isStoreFrontEnabled
+      }
+    }
+  }
+`;
+
+//public api
+
+export const GET_STORE_FRONT_THEME = gql`
+  query GetStoreFrontTheme($input: GetStoreFrontThemeInput!) {
+  getStoreFrontTheme(input: $input) {
+    success
+    message
+    data {
+      user
+      theme {
+        _id
+        userId
+        colorTheme
+        layout
+        aboutUs
+        media {
+          id
+          url
+          name
+          type
+        }
+      }
+    }
+  }
+}`
