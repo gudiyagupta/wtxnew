@@ -1,11 +1,9 @@
 'use client'
 
 import Link from 'next/link';
-import { Truck, RotateCcw, Shield, Headphones, Settings } from 'lucide-react';
-import { useTheme } from '../theme-context';
+import { Settings } from 'lucide-react';
 import { SellerHeader } from 'apps/ppd/components/storefront/SellerHeader';
 import { KYCSection } from 'apps/ppd/components/storefront/KYCSection';
-import { ProductCarousel } from 'apps/ppd/components/storefront/ProductCarousel';
 import { Button } from 'apps/ppd/components/storefront/ui/button';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';

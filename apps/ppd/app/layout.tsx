@@ -26,7 +26,7 @@ import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
 let hasLoggedOut = false;
 
 // Logout function that only runs once
-export const logout = () => {
+function logout() {
   if (hasLoggedOut) return;
   hasLoggedOut = true;
 
@@ -47,6 +47,7 @@ export const logout = () => {
     window.location.href = '/login';
   }, 1000);
 };
+
 const errorLink = onError(({ graphQLErrors, networkError }) => {
   if (graphQLErrors) {
     for (const { message, extensions, locations, path } of graphQLErrors) {

@@ -1,6 +1,6 @@
 //@ts-check
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+
 const { composePlugins, withNx } = require('@nx/next');
 
 /**
@@ -12,11 +12,21 @@ const nextConfig = {
     // See: https://github.com/gregberge/svgr
     svgr: false,
   },
-  fastRefresh: true,
-  concurrentFeatures: true,
-  productionBrowserSourceMaps: false, // Disable source maps in development
-  optimizeFonts: false, // Disable font optimization
-  minify: false, // Disable minification
+  reactStrictMode: true,
+  swcMinify: true, // replaces "minify"
+  productionBrowserSourceMaps: false, // keeps your config
+  optimizeFonts: false, // keeps your config
+  webpack: (config, { isServer }) => {
+    // Prevent ws optional native deps from breaking the build
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        bufferutil: false,
+        'utf-8-validate': false,
+      };
+    }
+    return config;
+  },
 };
 
 const plugins = [
@@ -25,3 +35,4 @@ const plugins = [
 ];
 
 module.exports = composePlugins(...plugins)(nextConfig);
+
