@@ -671,7 +671,7 @@ export default function StorefrontCustomizer() {
                       <div key={product.id} className="flex items-center gap-3 p-3 border rounded-lg">
                         <Checkbox
                           checked={selectedProducts.includes(product.id)}
-                          onCheckedChange={checked => onProductCheckChange(product.id, checked)}
+                          onCheckedChange={checked => onProductCheckChange(product.id, checked === true)}
                         />
                         <img src={product.image} alt={product.name} className="w-12 h-12 rounded object-cover" />
                         <div>
