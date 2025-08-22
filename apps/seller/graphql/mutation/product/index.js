@@ -25,7 +25,14 @@ export const CREATE_PRODUCT = gql`
     }
   }
 `;
-
+export const CHECK_PRODUCT_DUPLICATION=gql`
+mutation CheckProductDuplication($sellerId: ID!, $input: ProductInput) {
+  checkProductDuplication(sellerId: $sellerId, input: $input) {
+    success
+    message
+  }
+}
+`
 export const UPDATE_PRODCUT = gql`
   mutation UpdateProduct($productId: ID!, $input: ProductInput) {
     updateProduct(productId: $productId, input: $input) {

@@ -215,14 +215,7 @@ export default function Id({ params }: Props) {
                   <p className="tit-8 m-0">01</p>
                 </div>
               </div>
-              {/* <div className="col-xl-2-3 p-0 m-0 ">
-                <div className="">
-                  <h2 className="table-title1 p-0">Product ID</h2>
-                  <p className="tit-8 m-0 ">
-                    {Accepted_Seller_Deytail?.item?.id || 'N/A'}
-                  </p>
-                </div>
-              </div> */}
+
               <div className="col-xl-2-3 p-0 m-0">
                 <div className="">
                   <h2 className="table-title1 p-0">Product Name</h2>
@@ -231,6 +224,46 @@ export default function Id({ params }: Props) {
                   </p>
                 </div>
               </div>
+
+              {Accepted_Seller_Deytail?.isFutureHarvest && (
+                <>
+                  <div className="col-xl-2-3 p-0 m-0">
+                    <div className="">
+                      <h2 className="table-title1 p-0">Listing Type</h2>
+                      <p className="tit-8 m-0">
+                        {Accepted_Seller_Deytail?.isFutureHarvest
+                          ? 'Future Listing'
+                          : 'Current Listing'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="col-xl-2-3 p-0 m-0">
+                    <div className="">
+                      <h2 className="table-title1 p-0">Status</h2>
+                      <p className="tit-8 m-0">
+                           {Accepted_Seller_Deytail?.futureHarvestStatus==="harvested"?
+                              "Harvested":"Not Harvested"}
+                     
+                      </p>
+                    </div>
+                  </div>
+                  <div className="col-xl-2-3 p-0 m-0">
+                    <div className="">
+                      <h2 className="table-title1 p-0">Ready date Range</h2>
+                      <p className="tit-8 m-0">
+                        {`${moment(
+                          Accepted_Seller_Deytail?.futureHarvestDateRange
+                            ?.startDate
+                        ).format('DD/MM/YYYY')} - ${moment(
+                          Accepted_Seller_Deytail?.futureHarvestDateRange
+                            ?.endDate
+                        ).format('DD/MM/YYYY')}`}
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
+
               {Accepted_Seller_Deytail?.item?.HSNCode && (
                 <div className="col-xl-2-3 p-0 m-0">
                   <div className="">

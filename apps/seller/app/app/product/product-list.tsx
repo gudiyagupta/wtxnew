@@ -56,11 +56,12 @@ const ProductList = () => {
   const [selectFilter, setSelectFilter] = useState<any>('all');
   const [statusToggle, setStatusToggle] = useState<boolean>(false);
   const [itemOffset, setItemOffset] = useState<number>(0);
-  const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false);
+  const [showOnboardingAlert, SetShowOnboardingAlert] =
+    useState<boolean>(false);
   const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
     line1: '',
-    line2: ''
-  })
+    line2: '',
+  });
   const [itemsPerPage] = useState(10); // Set the number of items per page
   let productInput: any = {
     sellerId: currentSeller,
@@ -82,8 +83,6 @@ const ProductList = () => {
     }
   }, []);
 
-
-
   const sortTable = (keyName: string) => {
     const params = {
       order:
@@ -96,14 +95,21 @@ const ProductList = () => {
     setSortingParam(params);
   };
 
-  if (selectFilter !== 'all') {
-    productInput = {
-      ...productInput,
-      filter: {
-        status: selectFilter,
-      },
-    };
+if (selectFilter !== 'all') {
+  let filter: any = {};
+
+  if (selectFilter === 'not harvested' || selectFilter === 'harvested') {
+    filter.futureHarvestStatus = selectFilter==="not harvested"?"pending":"harvested";
+  } else {
+    filter.status = selectFilter;
   }
+
+  productInput = {
+    ...productInput,
+    filter,
+  };
+}
+
 
   if (keyName !== '') {
     productInput = {
@@ -202,26 +208,26 @@ const ProductList = () => {
   const handleCheckOnboarding = () => {
     const isOnboardingComplete = sellerData && sellerData?.onboardedStatus;
     if (!isOnboardingComplete) {
-      SetShowOnboardingAlert(true)
+      SetShowOnboardingAlert(true);
       setAlertText({
         line1: 'Please complete your onboarding before creating a product.',
-        line2: 'To complete onboarding, please click Yes.'
-      })
-      return false
+        line2: 'To complete onboarding, please click Yes.',
+      });
+      return false;
     }
-    const rawKycFlag = getKycStatus(sellerData?.kyc ?? null)
-    const isKycDone = !rawKycFlag
+    const rawKycFlag = getKycStatus(sellerData?.kyc ?? null);
+    const isKycDone = !rawKycFlag;
 
     if (!isKycDone) {
-      SetShowOnboardingAlert(true)
+      SetShowOnboardingAlert(true);
       setAlertText({
         line1: 'Please complete your KYB before creating a product.',
-        line2: 'To complete KYB, please click Yes.'
-      })
-      return false
+        line2: 'To complete KYB, please click Yes.',
+      });
+      return false;
     }
-    return true
-  }
+    return true;
+  };
 
   // handle create product
   const handleCreateProductClick = () => {
@@ -259,7 +265,7 @@ const ProductList = () => {
       await closeSession({
         variables: { sessionId },
       });
-    } catch (error: any) { }
+    } catch (error: any) {}
     // clear state and close modals
     setParsedProducts({ valid: [], invalid: [] });
     setSessionId(null);
@@ -337,8 +343,9 @@ const ProductList = () => {
                           <th key={column?.name}>
                             <span>{column?.name}</span>
                             <span
-                              className={`${!column?.status && 'd-none'
-                                } cursor-pointer`}
+                              className={`${
+                                !column?.status && 'd-none'
+                              } cursor-pointer`}
                               style={{ marginLeft: '5px' }}
                               onClick={() => {
                                 setKeyName(column?.key);
@@ -409,6 +416,16 @@ const ProductList = () => {
                                     ? `${product?.productName.slice(0, 30)}...`
                                     : product?.productName
                                   : 'N/A'}
+                              </td>
+                              <td>
+                                {product?.isFutureHarvest
+                                  ? 'Future Listing'
+                                  : 'Current Listing'}
+                              </td>
+                              <td>
+                                {product?.futureHarvestStatus === 'harvested'
+                                  ? 'Harvested'
+                                  : 'Not Harvested'}
                               </td>
                               {/* farm name */}
                               <td>
@@ -549,11 +566,11 @@ const ProductList = () => {
       {showOnboardingAlert && (
         <AlertWarningModal
           handleAlert={() => {
-            SetShowOnboardingAlert(false)
-            window.location.href = '/app/profile'
+            SetShowOnboardingAlert(false);
+            window.location.href = '/app/profile';
           }}
           handleClose={() => {
-            SetShowOnboardingAlert(false)
+            SetShowOnboardingAlert(false);
           }}
           textLine1={alertText.line1}
           textLine2={alertText.line2}

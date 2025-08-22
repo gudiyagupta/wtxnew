@@ -600,6 +600,18 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   </p>
                                 </div>
                               </div>
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Listing Type</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-1">
+                                    {rfqDetails?.isFutureHarvest
+                                      ? 'Future Listing'
+                                      : 'Current Listing'}
+                                  </p>
+                                </div>
+                              </div>
                             </div>
 
                             <div className="col-12 col-md-6 col-lg-5">
@@ -698,6 +710,21 @@ const AcceptedRfqViewQuote = (props: any) => {
                                       : 'No'}
                                   </p>
                                 </div>
+                                {rfqDetails?.isFutureHarvest && (
+                                  <div className="row">
+                                    <div className="col-md-6 col-6">
+                                      <p className="tit-8">Status Type</p>
+                                    </div>
+                                    <div className="col-md-6 col-6">
+                                      <p className="tit-1">
+                                        {rfqDetails?.futureHarvestStatus ===
+                                        'harvested'
+                                          ? 'Harvested'
+                                          : 'Not Harvested'}
+                                      </p>
+                                    </div>
+                                  </div>
+                                )}
                               </div>
                             </div>
                           </div>

@@ -57,6 +57,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     }
   );
   const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData;
+  console.log('matchedItem', matchedItem);
   const [sendForm] = useMutation(INVITED_RFQ_SEND_QUOTE_FORM);
   // get total cost
   const [getTotalCost] = useMutation(GET_TOTAL_COST);
@@ -385,38 +386,38 @@ const InvitedRfqSumbitQuote = (props: any) => {
     try {
       setShowSpinner(true);
 
-      if (matchedItem?.farmLocation?.country) {
-        // get states
-        handleCountryChange(matchedItem?.farmLocation?.country);
-        // get cities
-        if (matchedItem?.farmLocation?.state) {
-          getCities(
-            matchedItem?.farmLocation?.state,
-            matchedItem?.farmLocation?.country
-          );
-        }
-
-        setRfqDetails(matchedItem);
-        setBusinessDetails(matchedItem?.buyerData);
-        setRfqStatus(matchedItem?.status);
-        setProductId(matchedItem?.productId);
-        setFormData({
-          ...formData,
-          product: matchedItem?.productId,
-          hsnCode: matchedItem?.HSNCode,
-          addressLine1: matchedItem?.farmLocation?.addressLine1,
-          addressLine2: matchedItem?.farmLocation?.addressLine2,
-          country: matchedItem?.farmLocation?.country,
-          city: matchedItem?.farmLocation?.city,
-          state: matchedItem?.farmLocation?.state,
-          zipCode: matchedItem?.farmLocation?.zipCode,
-          // noOfPallets: '',
-          // BoxesPerPallet: '',
-          // TrackerPerPallet: '',
-          // TrackersRequired: '',
-        });
-        setShowSpinner(false);
+      // if (matchedItem?.farmLocation?.country) {
+      // get states
+      handleCountryChange(matchedItem?.farmLocation?.country);
+      // get cities
+      if (matchedItem?.farmLocation?.state) {
+        getCities(
+          matchedItem?.farmLocation?.state,
+          matchedItem?.farmLocation?.country
+        );
       }
+
+      setRfqDetails(matchedItem);
+      setBusinessDetails(matchedItem?.buyerData);
+      setRfqStatus(matchedItem?.status);
+      setProductId(matchedItem?.productId);
+      setFormData({
+        ...formData,
+        product: matchedItem?.productId,
+        hsnCode: matchedItem?.HSNCode,
+        addressLine1: matchedItem?.farmLocation?.addressLine1,
+        addressLine2: matchedItem?.farmLocation?.addressLine2,
+        country: matchedItem?.farmLocation?.country,
+        city: matchedItem?.farmLocation?.city,
+        state: matchedItem?.farmLocation?.state,
+        zipCode: matchedItem?.farmLocation?.zipCode,
+        // noOfPallets: '',
+        // BoxesPerPallet: '',
+        // TrackerPerPallet: '',
+        // TrackersRequired: '',
+      });
+      setShowSpinner(false);
+      // }
     } catch (error) {
       setShowSpinner(false);
     } finally {
@@ -700,7 +701,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
       }));
     }
   }, [formData?.noOfPallets, formData?.TrackerPerPallet]);
-
+  console.log('rfqDetails', rfqDetails);
   return (
     <section className="">
       <div className="container">
@@ -812,9 +813,35 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               </p>
                             </div>
                           </div>
+                          {rfqDetails?.isFutureHarvest && (
+                            <div className="row">
+                              <div className="col-md-6 col-6">
+                                <p className="tit-8">Status Type</p>
+                              </div>
+                              <div className="col-md-6 col-6">
+                                <p className="tit-1">
+                                  {rfqDetails?.futureHarvestStatus
+                                    ? rfqDetails?.futureHarvestStatus
+                                    : 'N/A'}
+                                </p>
+                              </div>
+                            </div>
+                          )}
                         </div>
 
                         <div className="col-12 col-md-6 col-lg-5">
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Listing Type</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-1">
+                                {rfqDetails?.isFutureHarvest
+                                  ? 'Future Listing'
+                                  : 'Current Listing'}
+                              </p>
+                            </div>
+                          </div>
                           <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8">RFQ Raised Date</p>
@@ -881,6 +908,22 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               </p>
                             </div>
                           </div>
+                          {rfqDetails?.isFutureHarvest && (
+                            <div className="row">
+                              <div className="col-md-6 col-6">
+                                <p className="tit-8">Ready Date Range</p>
+                              </div>
+                              <div className="col-md-6 col-6">
+                                <p className="tit-1">
+                                 {
+  rfqDetails?.futureHarvestDateRange
+    ? `${moment(rfqDetails?.futureHarvestDateRange?.startDate).format("DD/MM/YYYY")} - ${moment(rfqDetails?.futureHarvestDateRange?.endDate).format("DD/MM/YYYY")}`
+    : ""
+}
+                                </p>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                       {rfqDetails?.sampleDescription ||

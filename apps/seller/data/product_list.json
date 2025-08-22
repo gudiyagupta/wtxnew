@@ -10,8 +10,18 @@
       "search_value": "inactive",
       "value": false
     },
+     {
+      "label": "Harvested",
+      "search_value": "harvested",
+      "value": true
+    },
+       {
+      "label": "pending",
+      "search_value": "pending",
+      "value": true
+    },
     {
-      "options": ["All", "Active", "Inactive"]
+      "options": ["All", "Active", "Inactive","Harvested","Not Harvested"]
     },
     {
       "tableColumn": [
@@ -23,6 +33,16 @@
         {
           "name": "Name",
           "key": "name",
+          "status": true
+        },
+            {
+          "name": "Product Type",
+          "key": "isFutureHarvest",
+          "status": true
+        },
+         {
+          "name": "Product Status",
+          "key": "futureHarvestStatus",
           "status": true
         },
         {
