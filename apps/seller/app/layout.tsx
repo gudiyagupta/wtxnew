@@ -34,7 +34,7 @@ import {
 let hasLoggedOut = false;
 
 // Logout function that only runs once
-export const logout = () => {
+function logout() {
   if (hasLoggedOut) return;
   hasLoggedOut = true;
   localStorage.clear();
