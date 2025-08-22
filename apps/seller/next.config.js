@@ -13,6 +13,19 @@ const nextConfig = {
     svgr: false,
   },
   reactStrictMode: false,
+  
+    webpack: (config, { isServer }) => {
+    // Only run this for client-side bundles.
+    if (!isServer) {
+      config.resolve = config.resolve || {};
+      config.resolve.fallback = {
+        ...(config.resolve.fallback || {}),
+        bufferutil: false,
+        'utf-8-validate': false,
+      };
+    }
+    return config;
+  },
 };
 
 const plugins = [
