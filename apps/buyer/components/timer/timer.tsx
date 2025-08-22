@@ -1,12 +1,12 @@
 import { useCountdownTimer } from 'apps/buyer/hooks/useCountdownTimer';
 
 const CountTimer = (props: any) => {
-  const { item, endTime, startTime } = props;
+  const { item, endTime, startTime, productype } = props;
 
   const { days, hours, minutes, seconds } = useCountdownTimer(
     endTime,
     startTime,
-    item?.orderType
+    productype==="main"?"AUCTION":item?.orderType
   );
 
   return (
@@ -17,7 +17,10 @@ const CountTimer = (props: any) => {
           <span className="text-danger">Order Expired</span>
         ) : (
           <>
-            Ending in {days}d:{hours}h:{minutes}m:{seconds}s
+           { productype==="main"?
+           "Ready Date Ending in ":"Ending in "}
+             {days}d:{hours}h:{minutes}m:{seconds}s
+        
           </>
         )}
       </span>

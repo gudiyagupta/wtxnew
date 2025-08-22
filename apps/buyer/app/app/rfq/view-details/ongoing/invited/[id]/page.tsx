@@ -629,7 +629,9 @@ export default function Id({ params }: Props) {
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-                                {OngoingInviteDetail?.futureHarvestStatus}
+                                   {OngoingInviteDetail?.futureHarvestStatus==="harvested"?
+                              "Harvested":"Not Harvested"}
+                           
                               </p>
                             </div>
                           </div>

@@ -1071,6 +1071,12 @@ export const GET_PRODUCT = gql`
       message
       data {
         id
+         isFutureHarvest
+      futureHarvestStatus
+      futureHarvestDateRange {
+        startDate
+        endDate
+      }
         name
         storageTypeName
         description
@@ -1442,6 +1448,12 @@ export const GET_ORDER_DETAILS = gql`
       success
       message
       data {
+       isFutureHarvest
+      futureHarvestStatus
+      futureHarvestDateRange {
+        startDate
+        endDate
+      }
         id
         createdAt
         notes

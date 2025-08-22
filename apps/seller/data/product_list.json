@@ -25,6 +25,16 @@
           "key": "name",
           "status": true
         },
+            {
+          "name": "Product Type",
+          "key": "name",
+          "status": true
+        },
+         {
+          "name": "Product Status",
+          "key": "name",
+          "status": true
+        },
         {
           "name": "Farm Name",
           "key": "farmName",

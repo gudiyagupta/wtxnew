@@ -29,6 +29,9 @@ const SearchPage = (props: any) => {
   const [maxPrice, setMaxPrice] = useState('');
   const [minOrder, setMinOrder] = useState('');
   const [resetClick, setResetClick] = useState<boolean>(true);
+  const [listingType, setListingType] = useState<string>(''); // "future" or "current"
+  const [productType, setProductType] = useState<string>(''); // "harvested" or "not-harvested"
+
   const [unitType, setUnitType] = useState('');
   const [selectedCountries, setSelectedCountries] = useState<any>([]);
   const [currentPage, setCurrentPage] = useState(0);
@@ -98,6 +101,8 @@ const SearchPage = (props: any) => {
       minOrder,
       unitType,
       countries: selectedCountries,
+      listingType,
+      productType,
     };
 
     fetchProducts(filters);
@@ -118,11 +123,6 @@ const SearchPage = (props: any) => {
             query: {
               bool: {
                 must: [
-                  // searchValue?.length > 0 && {
-                  //   wildcard: {
-                  //     name: `*${searchValue.toLowerCase()}*`, // Wildcard search for "contains"
-                  //   },
-                  // },
                   searchValue.includes(' ')
                     ? {
                         match_phrase: {
@@ -155,6 +155,19 @@ const SearchPage = (props: any) => {
                   filters.unitType && {
                     term: { unitType: filters.unitType },
                   },
+                  filters.listingType && {
+                    term: { isFutureHarvest: filters.listingType === 'future' },
+                  },
+
+                  filters.productType && {
+                    term: {
+                      "futureHarvestStatus.status":
+                        filters.productType === 'harvested'
+                          ? 'harvested'
+                          : 'pending',
+                    },
+                  },
+
                   filters.countries.length > 0 && {
                     terms: { country: filters.countries },
                   },
@@ -192,6 +205,18 @@ const SearchPage = (props: any) => {
                   filters.countries.length > 0 && {
                     terms: { country: filters.countries },
                   },
+                  filters.listingType && {
+                    term: { isFutureHarvest: filters.listingType === 'future' },
+                  },
+
+                  filters.productType && {
+                    term: {
+                      'futureHarvestStatus.status':
+                        filters.productType === 'harvested'
+                          ? 'harvested'
+                          : 'pending',
+                    },
+                  },
                 ].filter(Boolean),
               },
             },
@@ -222,6 +247,12 @@ const SearchPage = (props: any) => {
           Id: item?.id,
           thumbnailImageSrc: item?.image,
           itemImageSrc: item?.images,
+          isHarvest: item?.isFutureHarvest,
+          type: item?.isFutureHarvest ? 'Future Listing' : 'Current Listing',
+          status:
+            item?.futureHarvestStatus?.status === 'harvested'
+              ? 'Harvested'
+              : 'Not Harvested',
         };
       });
 
@@ -287,6 +318,76 @@ const SearchPage = (props: any) => {
               );
             }
           )}
+
+          {/* Listing Type */}
+          <div className="mb-5">
+            <h5 className="mt-4 filter-sub-title">Listing Type</h5>
+            <div className="row">
+              <div className="form-check form-check-inline">
+                <input
+                  className="form-check-input"
+                  type="radio"
+                  name="listingType"
+                  id="currentListing"
+                  value="current"
+                  checked={listingType === 'current'}
+                  onChange={(e) => setListingType(e.target.value)}
+                />
+                <label className="form-check-label" htmlFor="currentListing">
+                  Current Listing
+                </label>
+              </div>
+              <div className="form-check form-check-inline">
+                <input
+                  className="form-check-input"
+                  type="radio"
+                  name="listingType"
+                  id="futureListing"
+                  value="future"
+                  checked={listingType === 'future'}
+                  onChange={(e) => setListingType(e.target.value)}
+                />
+                <label className="form-check-label" htmlFor="futureListing">
+                  Future Listing
+                </label>
+              </div>
+            </div>
+          </div>
+
+          {/* Product Type */}
+          <div className="mb-5">
+            <h5 className="mt-4 filter-sub-title">Product Type</h5>
+            <div className="row">
+              <div className="form-check form-check-inline">
+                <input
+                  className="form-check-input"
+                  type="radio"
+                  name="productType"
+                  id="harvested"
+                  value="harvested"
+                  checked={productType === 'harvested'}
+                  onChange={(e) => setProductType(e.target.value)}
+                />
+                <label className="form-check-label" htmlFor="harvested">
+                  Harvested
+                </label>
+              </div>
+              <div className="form-check form-check-inline">
+                <input
+                  className="form-check-input"
+                  type="radio"
+                  name="productType"
+                  id="notHarvested"
+                  value="not-harvested"
+                  checked={productType === 'not-harvested'}
+                  onChange={(e) => setProductType(e.target.value)}
+                />
+                <label className="form-check-label" htmlFor="notHarvested">
+                  Not Harvested
+                </label>
+              </div>
+            </div>
+          </div>
 
           <h5 className="mt-4 filter-sub-title">Price</h5>
           <div className="container">
@@ -455,6 +556,8 @@ const SearchPage = (props: any) => {
                 setMinOrder('');
                 setUnitType('');
                 setSelectedCountries([]);
+                setProductType('');
+                setListingType('');
                 setResetClick(!resetClick);
               }}
             >

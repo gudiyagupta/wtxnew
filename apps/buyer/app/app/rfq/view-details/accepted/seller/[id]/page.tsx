@@ -241,7 +241,9 @@ export default function Id({ params }: Props) {
                     <div className="">
                       <h2 className="table-title1 p-0">Status</h2>
                       <p className="tit-8 m-0">
-                        {Accepted_Seller_Deytail?.futureHarvestStatus || 'N/A'}
+                           {Accepted_Seller_Deytail?.futureHarvestStatus==="harvested"?
+                              "Harvested":"Not Harvested"}
+                     
                       </p>
                     </div>
                   </div>
