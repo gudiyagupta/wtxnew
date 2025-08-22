@@ -33,7 +33,11 @@ const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
   });
 
   const handleRevoke = () => {
-    RevokeSSOConsent(); // pass variables if your mutation needs them
+    RevokeSSOConsent({
+    variables: {
+      consent: true,
+    },
+  });
   };
 
   return (

@@ -204,8 +204,8 @@ export const STEP_WISE_ONBOARDING_ACTION = gql`
 `;
 
 export const REVOKE_USER=gql`
-mutation RevokeSSOConsent {
-  revokeSSOConsent {
+mutation RevokeSSOConsent($consent: Boolean!) {
+  revokeSSOConsent(consent: $consent) {
     success
     message
     data
