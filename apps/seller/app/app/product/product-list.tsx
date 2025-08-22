@@ -99,7 +99,7 @@ if (selectFilter !== 'all') {
   let filter: any = {};
 
   if (selectFilter === 'not harvested' || selectFilter === 'harvested') {
-    filter.productStatus = selectFilter==="not harvested"?"pending":"harvested";
+    filter.futureHarvestStatus = selectFilter==="not harvested"?"pending":"harvested";
   } else {
     filter.status = selectFilter;
   }
