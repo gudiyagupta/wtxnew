@@ -1,4 +1,5 @@
 /* eslint-disable no-useless-escape */
+import moment from 'moment';
 import * as yup from 'yup';
 
 const createProductValidation = yup.object({
@@ -87,15 +88,20 @@ const createProductValidation = yup.object({
     otherwise: schema => schema.notRequired(),
   }),
 
-  futureStartDate: yup.date().nullable().when('listingType', {
-    is: 'future',
-    then: schema => schema.required('Start date is required'),
-  }),
-
-  futureEndDate: yup.date().nullable().when('listingType', {
-    is: 'future',
-    then: schema => schema.required('End date is required'),
-  }),
+ futureStartDate: yup.string().required("Start date is required"),
+  futureEndDate: yup.string()
+    .required("End date is required")
+    .test(
+      "max-30-days",
+      "Date range cannot exceed 30 days",
+      function (value) {
+        const { futureStartDate } = this.parent;
+        if (!futureStartDate || !value) return true;
+        const start = moment(futureStartDate);
+        const end = moment(value);
+        return end.diff(start, "days") <= 30;
+      }
+    ),
 });
 
 export default createProductValidation;

@@ -26,6 +26,7 @@ import {
   LIST_ADMIN_PRODUCT_NAMES,
 } from '../../../../graphql/queries/product';
 import {
+  CHECK_PRODUCT_DUPLICATION,
   CREATE_PRODUCT,
   PRODUCT_REQUEST_ACTION,
   UPDATE_PRODCUT,
@@ -61,6 +62,7 @@ const CreateProductLayout = () => {
   // api
   const [createProduct, { loading: createProductLoading }] =
     useMutation(CREATE_PRODUCT);
+  const [checkProductDuplication] = useMutation(CHECK_PRODUCT_DUPLICATION);
   const [updateProduct, { loading: updateProductLoading }] =
     useMutation(UPDATE_PRODCUT);
   const [productRequestAction, { loading: productRequestLoading }] =
@@ -653,66 +655,80 @@ const CreateProductLayout = () => {
               isFutureHarvest: formData?.listingType === 'future',
             }),
       };
-      // product request
-      if (requestApproval) {
-        const { data } = await productRequestAction({
-          variables: {
-            input: input,
-          },
-        });
 
-        // track mixpanel event
-        trackMixpanelEvent(TRACK_PRODUCT_REQUEST_CUSTOM_PRODUCT, {
-          success: data?.createProductRequest?.success,
-        });
-        // handle response
-        if (data?.createProductRequest?.success) {
-          toast.success(data?.createProductRequest?.message);
-          handleRedirectToProductList();
-        } else {
-          toast.error(data?.createProductRequest?.message);
-        }
-      } else if (id) {
-        // update product
-        const { data } = await updateProduct({
-          variables: {
-            input: input,
-            productId: id,
-          },
-        });
+      const { data } = await checkProductDuplication({
+        variables: {
+          input: input,
+          sellerId: currentSellerId,
+        },
+      });
 
-        // track mixpanel event
-        trackMixpanelEvent(TRACK_PRODUCT_UPDATED, {
-          success: data?.updateProduct?.success,
-        });
-        // handle response
-        if (data?.updateProduct?.success) {
-          toast.success(data?.updateProduct?.message);
-          handleRedirectToProductList();
+      // handle response
+      if (data?.checkProductDuplication?.success) {
+        if (requestApproval) {
+          const { data } = await productRequestAction({
+            variables: {
+              input: input,
+            },
+          });
+
+          // track mixpanel event
+          trackMixpanelEvent(TRACK_PRODUCT_REQUEST_CUSTOM_PRODUCT, {
+            success: data?.createProductRequest?.success,
+          });
+          // handle response
+          if (data?.createProductRequest?.success) {
+            toast.success(data?.createProductRequest?.message);
+            handleRedirectToProductList();
+          } else {
+            toast.error(data?.createProductRequest?.message);
+          }
+        } else if (id) {
+          // update product
+          const { data } = await updateProduct({
+            variables: {
+              input: input,
+              productId: id,
+            },
+          });
+
+          // track mixpanel event
+          trackMixpanelEvent(TRACK_PRODUCT_UPDATED, {
+            success: data?.updateProduct?.success,
+          });
+          // handle response
+          if (data?.updateProduct?.success) {
+            toast.success(data?.updateProduct?.message);
+            handleRedirectToProductList();
+          } else {
+            toast.error(data?.updateProduct?.message);
+          }
         } else {
-          toast.error(data?.updateProduct?.message);
+          // create product
+          const { data } = await createProduct({
+            variables: {
+              input: input,
+              sellerId: currentSellerId,
+            },
+          });
+          // track mixpanel event
+          trackMixpanelEvent(TRACK_PRODUCT_CREATED, {
+            success: data?.createProduct?.success,
+          });
+          // handle response
+          if (data?.createProduct?.success) {
+            toast.success(data?.createProduct?.message);
+            handleRedirectToProductList();
+          } else {
+            toast.error(data?.createProduct?.message);
+          }
         }
       } else {
-        // create product
-        const { data } = await createProduct({
-          variables: {
-            input: input,
-            sellerId: currentSellerId,
-          },
-        });
-        // track mixpanel event
-        trackMixpanelEvent(TRACK_PRODUCT_CREATED, {
-          success: data?.createProduct?.success,
-        });
-        // handle response
-        if (data?.createProduct?.success) {
-          toast.success(data?.createProduct?.message);
-          handleRedirectToProductList();
-        } else {
-          toast.error(data?.createProduct?.message);
-        }
+        toast.error(data?.checkProductDuplication?.message);
       }
     } catch (err: any) {
+      // product request
+
       toast.dismiss(toastId);
       toast.error(err?.networkError?.result?.errors?.[0]?.message);
       console.log(err);
@@ -901,14 +917,13 @@ const CreateProductLayout = () => {
         sampleUnit: res?.sampleUnit || '',
         sampleQuantityMax: res?.sampleQuantityMax || '',
         sampleDescription: res?.sampleDescription || '',
-         listingType:res?.isFutureHarvest?'future':"current",
-         harvestStatus:res?.futureHarvestStatus|| '',
-           
+        listingType: res?.isFutureHarvest ? 'future' : 'current',
+        harvestStatus: res?.futureHarvestStatus || '',
       });
       setDateRange({
-        fromDate:res?.futureHarvestDateRange?.startDate,
-        toDate:res?.futureHarvestDateRange?.endDate,
-      })
+        fromDate: res?.futureHarvestDateRange?.startDate,
+        toDate: res?.futureHarvestDateRange?.endDate,
+      });
 
       const updatedAttributes = attributes.map((attribute) => {
         const { label } = attribute;
@@ -1118,8 +1133,7 @@ const CreateProductLayout = () => {
                                         checked={
                                           formData.harvestStatus === 'harvested'
                                         }
-                                        disabled={id!==undefined}
-                                     
+                                        disabled={id !== undefined}
                                         onChange={(e) =>
                                           setFormData((prev: any) => ({
                                             ...prev,
@@ -1147,8 +1161,7 @@ const CreateProductLayout = () => {
                                         checked={
                                           formData.harvestStatus === 'pending'
                                         }
-                                          disabled={id!==undefined}
-                                       
+                                        disabled={id !== undefined}
                                         onChange={(e) =>
                                           setFormData((prev: any) => ({
                                             ...prev,
@@ -1181,30 +1194,33 @@ const CreateProductLayout = () => {
                                     <span className="text-danger">*</span>
                                   </label>
                                   <div className="row mb-2">
+                                    {/* Start Date */}
                                     <div className="col-lg-6">
                                       <DatePicker
                                         selected={dateRange.fromDate}
                                         onChange={(date: Date) => {
+                                          if (!date) return;
                                           const formatted = moment(date)
                                             .startOf('day')
                                             .toISOString();
+
                                           setDateRange((prev) => ({
                                             ...prev,
                                             fromDate: date,
                                           }));
-                                          setFormattedDateRange((prev) => ({
+                                          setFormData((prev: any) => ({
                                             ...prev,
-                                            fromDate: formatted,
+                                            futureStartDate: formatted,
                                           }));
-                                          setFieldValue(
-                                            'futureStartDate',
-                                            date
-                                          ); // for yup validation
+
+                                          // ✅ set Formik ISO string
+
+                                          // Reset end date if invalid
                                         }}
                                         placeholderText="From"
                                         className="form-control"
                                         dateFormat="yyyy-MM-dd"
-                                        maxDate={moment()?.toDate()}
+                                        maxDate={moment().toDate()}
                                         icon={
                                           <img
                                             src={DATEPICKER_ICON?.src}
@@ -1222,22 +1238,36 @@ const CreateProductLayout = () => {
                                           </p>
                                         )}
                                     </div>
+
+                                    {/* End Date */}
                                     <div className="col-lg-6">
                                       <DatePicker
                                         selected={dateRange.toDate}
                                         onChange={(date: Date) => {
+                                          if (!date) return;
+                                          const diffDays = moment(date).diff(
+                                            moment(dateRange.fromDate),
+                                            'days'
+                                          );
+                                          if (diffDays > 30) {
+                                            alert(
+                                              'You can only select up to 30 days from start date'
+                                            );
+                                            return;
+                                          }
+
                                           const formatted = moment(date)
                                             .endOf('day')
                                             .toISOString();
+
                                           setDateRange((prev) => ({
                                             ...prev,
                                             toDate: date,
                                           }));
-                                          setFormattedDateRange((prev) => ({
+                                          setFormData((prev: any) => ({
                                             ...prev,
-                                            toDate: formatted,
+                                            futureEndDate: formatted,
                                           }));
-                                          setFieldValue('futureEndDate', date);
                                         }}
                                         placeholderText="To"
                                         className="form-control"
@@ -1245,7 +1275,13 @@ const CreateProductLayout = () => {
                                         minDate={
                                           dateRange?.fromDate || undefined
                                         }
-                                    
+                                        maxDate={
+                                          dateRange?.fromDate
+                                            ? moment(dateRange.fromDate)
+                                                .add(30, 'days')
+                                                .toDate()
+                                            : undefined
+                                        }
                                         icon={
                                           <img
                                             src={DATEPICKER_ICON.src}

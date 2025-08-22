@@ -37,6 +37,12 @@ export const GET_PRODUCTS = gql`
         image
         productName
         stock
+         isFutureHarvest
+      futureHarvestStatus
+      futureHarvestDateRange {
+        startDate
+        endDate
+      }
         unitPrice
         unitType
         createdAt

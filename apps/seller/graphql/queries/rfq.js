@@ -677,6 +677,12 @@ export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
   query Data($rfqId: ID!, $status: Status) {
     getProductByQuoteID(rfqID: $rfqId, status: $status) {
       data {
+       isFutureHarvest
+      futureHarvestStatus
+      futureHarvestDateRange {
+        startDate
+        endDate
+      }
         additionalNotes
         categoryId
         estimateTime
