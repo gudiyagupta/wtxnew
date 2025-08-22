@@ -313,7 +313,7 @@ export default function StorefrontCustomizer() {
 
   useEffect(() => {
     if (productsData && activeProductTab === 'featured') {
-      const featured = productsData.getProductListStoreFront.data.filter(p => p.isFeatureProductInStoreFront);
+      const featured = productsData.getProductListStoreFront.data.filter((p:any) => p.isFeatureProductInStoreFront);
       setPublishedFeaturedProducts(featured);
     }
   }, [productsData, activeProductTab]);
@@ -321,9 +321,9 @@ export default function StorefrontCustomizer() {
   const onProductCheckChange = (productId: string, checked: boolean) => {
     if (checked) {
       setSelectedProducts(prev => [...prev, productId]);
-      setUnselectedFeaturedProductIds(prev => prev.filter(id => id !== productId)); // remove if reselected
+      setUnselectedFeaturedProductIds(prev => prev.filter((id:any) => id !== productId)); // remove if reselected
     } else {
-      setSelectedProducts(prev => prev.filter(id => id !== productId));
+      setSelectedProducts(prev => prev.filter((id:any) => id !== productId));
       if (activeProductTab === 'featured') {
         setUnselectedFeaturedProductIds(prev => [...prev, productId]); // track unselected in featured tab
       }
