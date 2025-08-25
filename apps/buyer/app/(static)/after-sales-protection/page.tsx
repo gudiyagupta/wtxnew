@@ -89,7 +89,7 @@ function AfterSalesProtection() {
                 <h6 className="text-gray">
                   Seller provides a solution, or you are eligible for
                   compensation. To view your after-sales requests, go to My
-                  WorldTradeX &gt; Orders &gt; Refund Requests &gt; After-sales
+                  World TradeX &gt; Orders &gt; Refund Requests &gt; After-sales
                   services.
                 </h6>
               </div>

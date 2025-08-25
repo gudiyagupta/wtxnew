@@ -24,8 +24,8 @@ function Shipping() {
       <div className="mt-16">
         <Banner
           imageUrl={TRADE_SHIPPING_COVER}
-          text="Shipping & Logistics Solutions with WorldTradeX"
-          description="Reduce supply chain uncertainties with WorldTradeX’s On-Time Delivery Guarantee and track your shipments with WorldTradeX Logistics."
+          text="Shipping & Logistics Solutions with World TradeX"
+          description="Reduce supply chain uncertainties with World TradeX’s On-Time Delivery Guarantee and track your shipments with World TradeX Logistics."
         />
 
         {/* on time delivery */}
@@ -42,10 +42,10 @@ function Shipping() {
           steps={howShippingWorks.steps}
         />
 
-        {/* WorldTradeX Logistics */}
+        {/* World TradeX Logistics */}
         <CoverageSection
-          title="WorldTradeX Logistics"
-          subTitle="WorldTradeX Logistics connects you with trusted logistics partners for smooth, real-time shipment tracking."
+          title="World TradeX Logistics"
+          subTitle="World TradeX Logistics connects you with trusted logistics partners for smooth, real-time shipment tracking."
           coverageData={logisticsData}
           titleClassName="text-left"
         />

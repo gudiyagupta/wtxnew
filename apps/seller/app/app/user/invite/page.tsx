@@ -6,7 +6,7 @@ import { Metadata } from 'next';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `WorldTradeX - Invite User`,
+    title: `World TradeX - Invite User`,
   };
 }
 

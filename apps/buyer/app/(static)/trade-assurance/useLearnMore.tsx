@@ -22,7 +22,7 @@ const useLearnMore = () => {
       iconSrc: SHIPPING_ICON,
       title: 'Reliable Shipping & Logistics',
       description:
-        "With WorldTradeX Logistics, track your shipments in real-time and enjoy our On-Time Delivery Guarantee—get compensated if delivery deadlines aren't met.",
+        "With World TradeX Logistics, track your shipments in real-time and enjoy our On-Time Delivery Guarantee—get compensated if delivery deadlines aren't met.",
     },
   ];
 
@@ -38,11 +38,11 @@ const useLearnMore = () => {
       iconSrc: CLAIM_ICON,
       title: 'Claiming Process',
       description:
-        'WorldTradeX directly reviews your claim, saving you time and effort in resolving disputes.',
+        'World TradeX directly reviews your claim, saving you time and effort in resolving disputes.',
     },
   ];
 
-  // data - WorldTradeX Logistics
+  // data - World TradeX Logistics
   const logisticsData = [
     {
       iconSrc: TAILORED_SOLUTION,
@@ -77,7 +77,7 @@ const useLearnMore = () => {
       {
         // iconSrc: PRICING,
         number: '02',
-        title: 'Pay Securely on WorldTradeX',
+        title: 'Pay Securely on World TradeX',
         description:
           'Either select "Buy Now" for ready-to-ship items or negotiate custom orders.',
       },

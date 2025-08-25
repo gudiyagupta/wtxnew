@@ -3,7 +3,7 @@ import RfqBuyer from './rfq-buyer';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `RFQ - WorldTradeX`,
+    title: `RFQ - World TradeX`,
   };
 }
 

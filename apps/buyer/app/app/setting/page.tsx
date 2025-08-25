@@ -3,7 +3,7 @@ import ResetPassword from './reset-password';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `Reset Password - WorldTradeX`,
+    title: `Reset Password - World TradeX`,
   };
 }
 

@@ -16,9 +16,9 @@ const Why = () => {
     <section>
       <div className="why-header text-white">
         <div className="pt-18 w-50 ps-18">
-          <h2 className="text-white"> Why sell on WorldTradeX</h2>
+          <h2 className="text-white"> Why sell on World TradeX</h2>
           <p className="fw fs">
-            WorldTradeX makes ecommerce possible for sellers around the world,
+            World TradeX makes ecommerce possible for sellers around the world,
             connecting you with new customers and the tools necessary to do
             business on a global scale.
           </p>
@@ -29,7 +29,7 @@ const Why = () => {
         <div className="container py-16">
           <div className="d-flex justify-content-between align-items-center">
             <div className="pe-18">
-              <h1 className="text-dark pb-2 display-5">About WorldTradeX</h1>
+              <h1 className="text-dark pb-2 display-5">About World TradeX</h1>
               <p
                 className="text-dark"
                 style={{ fontSize: '16px', lineHeight: '24px' }}
@@ -59,9 +59,9 @@ const Why = () => {
         <div className="container">
           <div className="py-16">
             <div className="text-center d-flex flex-column gap-2 pb-10">
-              <h1 style={{ fontWeight: '500' }}>Grow with WorldTradeX</h1>
+              <h1 style={{ fontWeight: '500' }}>Grow with World TradeX</h1>
               <p className="fs-4 fw">
-                Why sellers around the world use WorldTradeX for wholesale
+                Why sellers around the world use World TradeX for wholesale
                 trade?
               </p>
             </div>
@@ -147,7 +147,7 @@ const Why = () => {
           <hr />
           {/* <div className="py-10">
             <h1 className="text-center py-5">
-              Success stories from WorldTradeX sellers
+              Success stories from World TradeX sellers
             </h1>
             <ImageSlider slides={SliderData} />
             <div className="text-center pt-8 pb-10">

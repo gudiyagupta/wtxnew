@@ -26,7 +26,7 @@ export default function RegisterControl() {
     Header() {
       return (
         <div className="text-center">
-          <h1 className="text-dark mb-2">Start Buying on WorldTradeX.com</h1>
+          <h1 className="text-dark mb-2">Start Buying on World TradeX.com</h1>
         </div>
       );
     },

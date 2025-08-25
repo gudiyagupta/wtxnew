@@ -18,20 +18,20 @@ const page = () => {
     <div className="mt-16">
       <Banner
         imageUrl={GET_STARTED_COVER}
-        text="Source, Purchase, and Deliver Your Agricultural Products with Ease on WorldTradeX"
+        text="Source, Purchase, and Deliver Your Agricultural Products with Ease on World TradeX"
       />
 
-      {/* What is WorldTradeX? */}
+      {/* What is World TradeX? */}
       <IntroSection />
 
-      {/* New to Sourcing on WorldTradeX? */}
+      {/* New to Sourcing on World TradeX? */}
       <SourcingGuide />
 
       {/* footer banner */}
       {/* <JoinBanner
         imageUrl={GET_STARTED_COVER2}
         title="Order with Confidence"
-        subTitle="Ensure product quality and on-time delivery with Trade Protection, the WorldTradeX order assurance service."
+        subTitle="Ensure product quality and on-time delivery with Trade Protection, the World TradeX order assurance service."
         btnText="Learn more"
       /> */}
     </div>

@@ -3,7 +3,7 @@ import BuyerProfile from './my-profile';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `Buyer Profile - WorldTradeX`,
+    title: `Buyer Profile - World TradeX`,
   };
 }
 

@@ -42,7 +42,7 @@ const ProductShowcase = () => {
             <p className="fs fw">
               Apply to try out poducts posting feature for 30 days. Get started
               to see what your products exhibition could look like on
-              WorldTradeX.
+              World TradeX.
             </p>
           </div>
           <div>
@@ -62,7 +62,7 @@ const ProductShowcase = () => {
               style={{ fontSize: '20px', color: '#2f4480' }}
             >
               There are several benefits of using Product Showcase on
-              WorldTradeX. The top <br /> advantages include higher ranking,
+              World TradeX. The top <br /> advantages include higher ranking,
               more exposure, and flexible listing management.
             </p>
           </div>
@@ -144,7 +144,7 @@ const ProductShowcase = () => {
               style={{ fontSize: '20px' }}
             >
               Eligible sellers can set up and manage their Product Showcase in
-              the “My WorldTradeX” dashboards with just a few clicks. Setting up
+              the “My World TradeX” dashboards with just a few clicks. Setting up
               your product showcases is quite easy, which makes it even more
               valuable as a selling tool.
             </p>
@@ -160,7 +160,7 @@ const ProductShowcase = () => {
                 />
                 <p className="mb-0 fs-8 fw">
                   Open the “Products'' tab. You can find this in the menu on the
-                  right hand side of your “My WorldTradeX” dashboard.
+                  right hand side of your “My World TradeX” dashboard.
                 </p>
               </div>
             </div>
@@ -205,7 +205,7 @@ const ProductShowcase = () => {
               </h1>
               <p className="fs fw pt-2">
                 Managing your Product Showcases is quick and easy, and it can
-                also be done in your “My WorldTradeX” dashboard. It only takes a
+                also be done in your “My World TradeX” dashboard. It only takes a
                 couple of clicks to replace or remove your current showcases to
                 make room for new ones.
               </p>

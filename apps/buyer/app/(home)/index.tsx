@@ -165,7 +165,7 @@ export default function Home() {
             className="fs-1 text-white fw-bold mb-6"
             // style={{ fontSize: 'calc(1.5rem + 2vw)' }}
           >
-            WorldTradeX AI Assistant
+            World TradeX AI Assistant
           </h1>
 
           {/* Subheading */}

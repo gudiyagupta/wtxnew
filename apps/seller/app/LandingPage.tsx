@@ -59,7 +59,7 @@ const LandingPage = () => {
             <section className="container text-light">
               <div className="d-lg-flex justify-content-between gsp-3 py-12">
                 <div>
-                  <p className="fs-3 m-0 mb-3">Sell on WorldTradeX</p>
+                  <p className="fs-3 m-0 mb-3">Sell on World TradeX</p>
                   <h1 className="display-6 text-light">
                     Reach millions of B2B buyers globally
                   </h1>
@@ -101,7 +101,7 @@ const LandingPage = () => {
                   <span>The Future of Global B2B Commerce</span>
                 </div>
                 <h1 className="fs-1 text-white fw-bold mb-6">
-                  WorldTradeX AI Assistant
+                  World TradeX AI Assistant
                 </h1>
                 <p className="fs-4 text-white mb-6">
                   Your intelligent guide to global trade, procurement,
@@ -122,7 +122,7 @@ const LandingPage = () => {
                 <div className="py-3">
                   <div className="text-center pt-lg-7 px-lg-15 pb-lg-7">
                     <h1>
-                      WorldTradeX is a leading ecommerce platform that helps
+                      World TradeX is a leading ecommerce platform that helps
                       SMEs go global
                     </h1>
                   </div>
@@ -213,7 +213,7 @@ const LandingPage = () => {
       {/* <div className="px-lg-16 pb-6  bg-light">
         <div className="pt-10 container">
           <h1 className="text-center py-10">
-            Success stories from WorldTradeX sellers
+            Success stories from World TradeX sellers
           </h1>
           <ImageSlider slides={SliderData} />
         </div>

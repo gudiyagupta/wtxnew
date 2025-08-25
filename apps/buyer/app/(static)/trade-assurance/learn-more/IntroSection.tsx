@@ -12,10 +12,10 @@ const IntroSection: React.FC = () => {
     <section className="flex flex-col items-center w-full px-[142px] py-20 max-md:px-[60px] max-sm:px-5 max-sm:py-10 bg-white">
       <div className="flex flex-col items-center gap-4 w-full max-w-[1156px]">
         <h1 className="text-[#011E2B] text-4xl font-bold leading-[48px] max-md:text-[32px] max-sm:text-[28px]">
-          What is WorldTradeX?
+          What is World TradeX?
         </h1>
         <p className="text-[#8A8A8A] text-base font-semibold leading-[26px] text-center max-w-[1177px] max-md:text-sm max-sm:text-sm">
-          WorldTradeX is a leading global marketplace for agricultural products,
+          World TradeX is a leading global marketplace for agricultural products,
           connecting buyers and suppliers across the world. With years of
           experience in B2B agricultural trade, we make sourcing, purchasing,
           and shipping for businesses of all sizes.

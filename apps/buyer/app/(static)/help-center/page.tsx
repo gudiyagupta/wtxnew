@@ -66,7 +66,7 @@ function HelpCenter() {
                       width={100}
                       alt=""
                     />
-                    <h4> Sourcing on WorldTradeX</h4>
+                    <h4> Sourcing on World TradeX</h4>
                     <p className="m-0 p-0">Your guide to</p>
                     <p>Sourcing, Ordering, and Shipping</p>
                   </div>
@@ -88,7 +88,7 @@ function HelpCenter() {
                       alt=""
                     />
                     <h4>Trade Assurance</h4>
-                    <p className="m-0 p-0"> Protect Your WorldTradeX Orders</p>
+                    <p className="m-0 p-0"> Protect Your World TradeX Orders</p>
                     <p> See How It Works</p>
                   </div>
                 </a>
@@ -112,7 +112,7 @@ function HelpCenter() {
                       alt=""
                     />
                     <h4>Get the APP</h4>
-                    <p className="m-0 p-0">WorldTradeX APP</p>
+                    <p className="m-0 p-0">World TradeX APP</p>
                     <p>Get Download Link</p>
                   </div>
                 </a>
@@ -135,7 +135,7 @@ function HelpCenter() {
                       width={100}
                       alt=""
                     />
-                    <h4>WorldTradeX Logistics</h4>
+                    <h4>World TradeX Logistics</h4>
                     <p className="m-0 p-0">Smart logistics services</p>
                     <p>for global B2B buyers</p>
                   </div>

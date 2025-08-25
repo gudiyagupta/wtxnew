@@ -41,9 +41,9 @@ const BusinessDocuments: React.FC<DetailsProps> = ({
             {renderSection(details?.additionalCertifications)}
           </>
         )}
-        {renderSection(details?.companyLogo, 'Company Logo')}
-        {renderSection(details?.companyImagesVideos, 'Company Images/Videos')}
-        {renderSection(details?.awardsRecognition, 'Awards & Recognition')}
+        {details?.companyLogo && renderSection(details?.companyLogo, 'Company Logo')}
+        {details?.companyImagesVideos?.length > 0 && renderSection(details?.companyImagesVideos, 'Company Images/Videos')}
+        {details?.awardsRecognition?.length > 0 && renderSection(details?.awardsRecognition, 'Awards & Recognition')}
       </div>
     </div>
   );

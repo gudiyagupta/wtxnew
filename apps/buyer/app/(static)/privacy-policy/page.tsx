@@ -10,10 +10,10 @@ const PrivacyPolicy = () => {
   return (
     <>
       <div className="mt-14">
-        <title>Privacy Policy | WorldTradeX</title>
+        <title>Privacy Policy | World TradeX</title>
         <meta
           name="description"
-          content="Review WorldTradeX's Privacy Policy covering data collection, usage, disclosures, and protection policies."
+          content="Review World TradeX's Privacy Policy covering data collection, usage, disclosures, and protection policies."
         />
       </div>
 

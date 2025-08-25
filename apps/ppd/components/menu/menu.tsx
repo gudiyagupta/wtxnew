@@ -294,7 +294,7 @@ export function Menu() {
                       <div className="col-lg-2 col-6 mb-4 mb-lg-0">
                         <h6 className="text-primary ps-3">Get Started</h6>
                         <Link className="dropdown-item" href="/about-us">
-                          What is WorldTradeX
+                          What is World TradeX
                         </Link>
                       </div>
                       <div className="col-lg-2 col-6 mb-4 mb-lg-0">
@@ -524,10 +524,10 @@ export function Menu() {
                     <div className="row p-2 p-lg-4">
                       <div className="col-lg-1 col-md-1"></div>
                       <div className="col-lg-4">
-                        <h3>Get the WorldTradeX app</h3>
+                        <h3>Get the World TradeX app</h3>
                         <p>
                           Find products, communicate with suppliers, and manage
-                          and pay for your orders with the WorldTradeX app
+                          and pay for your orders with the World TradeX app
                           anytime, anywhere.
                         </p>
                         <Link className="text-primary" href="#">

@@ -18,11 +18,11 @@ const Rfq = () => {
           <div className="d-flex justify-content-center align-items-center gap-16">
             <div>
               <h1 style={{ color: '#183071' }} className="display-5">
-                Streamline lead generation and start sales with WorldTradeX RFQ
+                Streamline lead generation and start sales with World TradeX RFQ
               </h1>
               <p className="fs-5 pt-2 fw">
                 Connect with buyers with a demand for your products in the
-                WorldTradeX.com Request for Quotation (RFQ) market. Browse order
+                World TradeX.com Request for Quotation (RFQ) market. Browse order
                 requests and provide quotes to warm leads to streamline your
                 sales process.
               </p>
@@ -38,8 +38,8 @@ const Rfq = () => {
                 <div className='container '>
                     <div className='d-flex justify-content-around align-items-center text-dark fs py-5 feature'>
                         <span>Business opportunites</span>
-                        <span>About WorldTradeX RFQ</span>
-                        <span>WorldTradeX RFQ</span>
+                        <span>About World TradeX RFQ</span>
+                        <span>World TradeX RFQ</span>
                         <span>How it works</span>
                         <span>How to use</span>
                     </div>
@@ -58,8 +58,8 @@ const Rfq = () => {
               />
             </div>
             <div className="w-50">
-              {/* <p className="text-blue fs">About WorldTradeX RFQ</p> */}
-              <h1 className="display-5">What is WorldTradeX RFQ?</h1>
+              {/* <p className="text-blue fs">About World TradeX RFQ</p> */}
+              <h1 className="display-5">What is World TradeX RFQ?</h1>
               <p>
                 RFQ flow in WorldtradeX allows sellers to take the initiative to
                 connect with buyers. Prospective buyers post descriptions of
@@ -118,7 +118,7 @@ const Rfq = () => {
                     data-bs-parent="#accordionFlushExample"
                   >
                     <div className="accordion-body">
-                      The WorldTradeX RFQ market has inquiries from more than
+                      The World TradeX RFQ market has inquiries from more than
                       5000 industries, supporting sellers get opportunities in
                       different businesses.
                     </div>
@@ -145,7 +145,7 @@ const Rfq = () => {
                     data-bs-parent="#accordionFlushExample"
                   >
                     <div className="accordion-body">
-                      WorldTradeX RFQ connects buyers and sellers from over 200
+                      World TradeX RFQ connects buyers and sellers from over 200
                       countries. This creates many opportunities for growth via
                       cross-border trade.
                     </div>
@@ -161,9 +161,9 @@ const Rfq = () => {
         <div className="container py-13">
           <div className="d-flex justify-content-between align-items-center">
             <div className="w-40">
-              <p className="text-blue fs">WorldTradeX RFQ</p>
+              <p className="text-blue fs">World TradeX RFQ</p>
               <h1 className="display-5">
-                Why do sellers need WorldTradeX RFQ?
+                Why do sellers need World TradeX RFQ?
               </h1>
               <p className="fs fw pt-2">
                 The RFQ market is valuable to sellers for a variety of reasons.
@@ -180,7 +180,7 @@ const Rfq = () => {
                     <div>
                       <h3 className="font-weight-lighter fs-4">Innovative</h3>
                       <p>
-                        WorldTradeX.com provides for a sizable global B2B
+                        World TradeX.com provides for a sizable global B2B
                         bidding market, making it the go-to solution for buyers.
                       </p>
                     </div>
@@ -196,7 +196,7 @@ const Rfq = () => {
                         Suitable for new brands
                       </h3>
                       <p>
-                        With WorldTradeX RFQ, you don’t need to attract buyers
+                        With World TradeX RFQ, you don’t need to attract buyers
                         with established branding. You must simply be capable of
                         meeting buyers’ needs.
                       </p>
@@ -237,7 +237,7 @@ const Rfq = () => {
             <div className="w-40">
               {/* <p className="text-blue fs">How it works</p> */}
               <h1 className="display-5">
-                How WorldTradeX RFQ boosts your business
+                How World TradeX RFQ boosts your business
               </h1>
               <p className="fs fw pt-2">
                 The RFQ helps B2B sellers take their businesses to the next
@@ -297,7 +297,7 @@ const Rfq = () => {
                     data-bs-parent="#accordionFlushExample"
                   >
                     <div className="accordion-body">
-                      WorldTradeX RFQ is about more than making one-time sales.
+                      World TradeX RFQ is about more than making one-time sales.
                       It helps buyers and sellers start long-lasting business
                       relationships.
                     </div>
@@ -324,7 +324,7 @@ const Rfq = () => {
                     data-bs-parent="#accordionFlushExample"
                   >
                     <div className="accordion-body">
-                      WorldTradeX RFQ provides access to information on buyers’
+                      World TradeX RFQ provides access to information on buyers’
                       wants and needs. This information is valuable for sales,
                       marketing, and more.
                     </div>

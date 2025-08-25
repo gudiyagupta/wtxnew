@@ -10,26 +10,26 @@ const WholesaleBusiness = () => {
     // {
     //   title: 'Analytics and harvest forecasting tools',
     //   description:
-    //     'Making decisions about crop selection and market timing can be challenging. WorldTradeX provides tools that offer market insights and help you optimize production based on seasonal trends and global demand patterns.',
+    //     'Making decisions about crop selection and market timing can be challenging. World TradeX provides tools that offer market insights and help you optimize production based on seasonal trends and global demand patterns.',
     //   subtext: 'Learn more about features and tools',
     //   imageUrl: '/data/w1.png',
     // },
     {
       title: 'Request for Quotation (RFQ) marketplace',
       description:
-        'WorldTradeX Request for Quotation (RFQ) marketplace allows buyers to post specific requests for agricultural products they need. Producers can browse these requests and connect directly with buyers when they can fulfill these orders.',
+        'World TradeX Request for Quotation (RFQ) marketplace allows buyers to post specific requests for agricultural products they need. Producers can browse these requests and connect directly with buyers when they can fulfill these orders.',
       imageUrl: '/data/w2.png',
     },
     {
       title: 'Order and payment protection',
       description:
-        'WorldTradeX Trade Assurance provides escrow services ensuring secure payments for both agricultural buyers and sellers, builds buyer confidence by guaranteeing products arrive fresh and as specified, and offers impartial mediation for any disputes.',
+        'World TradeX Trade Assurance provides escrow services ensuring secure payments for both agricultural buyers and sellers, builds buyer confidence by guaranteeing products arrive fresh and as specified, and offers impartial mediation for any disputes.',
       imageUrl: '/data/w3.png',
     },
     {
       title: 'Logistics solutions for perishable goods',
       description:
-        'We offer specialized shipping solutions that enable you to use WorldTradeX Freight or your preferred logistics provider for temperature-controlled shipping quotes and fulfillment.',
+        'We offer specialized shipping solutions that enable you to use World TradeX Freight or your preferred logistics provider for temperature-controlled shipping quotes and fulfillment.',
       imageUrl: '/data/w4.png',
     },
   ];
@@ -38,12 +38,12 @@ const WholesaleBusiness = () => {
     {
       title: 'Largest agricultural buyer networks online',
       description:
-        'Why spend valuable time and resources searching for clients when they could be discovering you? On WorldTradeX, your agricultural business operates 24/7, accessible to a global buyer base of millions of retailers, processors, and distributors.',
+        'Why spend valuable time and resources searching for clients when they could be discovering you? On World TradeX, your agricultural business operates 24/7, accessible to a global buyer base of millions of retailers, processors, and distributors.',
     },
     {
       title: 'Global agricultural trade',
       description:
-        'As an agricultural wholesaler, there are virtually no boundaries between you and buyers across every continent. WorldTradeX facilitates communication and transactions between agricultural producers and buyers worldwide, making international agricultural trade more accessible at any scale.',
+        'As an agricultural wholesaler, there are virtually no boundaries between you and buyers across every continent. World TradeX facilitates communication and transactions between agricultural producers and buyers worldwide, making international agricultural trade more accessible at any scale.',
     },
     {
       title: 'Get specialized B2B tools for agricultural operations',
@@ -57,7 +57,7 @@ const WholesaleBusiness = () => {
     {
       title: 'Own your agricultural sales and relationships',
       bulletPoints: [
-        'WorldTradeX takes as low as 0% commission from most countries. Keep more of your earnings compared to other agricultural marketplaces.',
+        'World TradeX takes as low as 0% commission from most countries. Keep more of your earnings compared to other agricultural marketplaces.',
         "We understand the critical nature of farmer-buyer relationships. That's why you maintain complete ownership. Access detailed data on potential buyers, including contact information to negotiate order specifications and delivery terms.",
         // 'Become a premium agricultural supplier and get your farm business verified, building greater trust with potential buyers.',
       ],
@@ -72,22 +72,22 @@ const WholesaleBusiness = () => {
         description="The agricultural industry is rapidly changing digital transformation. Retailers and food processors have recognized the value of sourcing produce and farm supplies online. These businesses now turn to the internet to find agricultural wholesalers and distributors. Agricultural suppliers face a clear choice: adopt a digital approach to wholesaling or miss significant opportunities to expand their business."
       />
       {/* <ExplorerSection
-        title="Boost your agribusiness: enabling B2B agricultural sales on WorldTradeX is simple"
-        description="Explore digital pathways to connect with one of the largest networks of agricultural buyers and accelerate your sales on WorldTradeX."
+        title="Boost your agribusiness: enabling B2B agricultural sales on World TradeX is simple"
+        description="Explore digital pathways to connect with one of the largest networks of agricultural buyers and accelerate your sales on World TradeX."
       /> */}
       <section className="py-5 mt-8 bg-white">
         <div className="container">
           <div className="row justify-content-center text-center mb-5">
             <div className="col-lg-10">
               <h2 className="fw-bold text-dark mb-3">
-                Why choose WorldTradeX for agricultural wholesale distribution
+                Why choose World TradeX for agricultural wholesale distribution
               </h2>
               <p
                 className="text-secondary mx-auto"
                 style={{ maxWidth: '800px' }}
               >
                 Whether you're a farmer looking to distribute your harvest or an
-                agricultural wholesaler expanding your market reach, WorldTradeX
+                agricultural wholesaler expanding your market reach, World TradeX
                 has the solutions you need.
               </p>
             </div>
@@ -114,7 +114,7 @@ const WholesaleBusiness = () => {
       <TradeSection
         sections={sectionsData}
         title="Innovative digital tools that transform the agricultural wholesale experience"
-        description="WorldTradeX is equipped with all the digital tools necessary for success as an online agricultural wholesaler."
+        description="World TradeX is equipped with all the digital tools necessary for success as an online agricultural wholesaler."
       />
       {/* <TestimonialSection title="Hear from successful worldtradex.com sellers" /> */}
 

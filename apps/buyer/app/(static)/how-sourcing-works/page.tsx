@@ -24,7 +24,7 @@ function HowSourcingWorks() {
           }}
         >
           <h1 className="text-white w-50">
-            How end-to-end sourcing on WorldTradeX works
+            How end-to-end sourcing on World TradeX works
           </h1>
           <p className="text-white w-50">
             Your business can find or create exactly what you’re looking for
@@ -51,7 +51,7 @@ function HowSourcingWorks() {
               <li className='text-white cursor-pointer' onClick={() => scrollToSection('step3')} >3. Place and protect your orders</li>
             </ul>
             <ul className='navbar-nav align-items-center p-3'>
-              <li className='text-white cursor-pointer' onClick={() => scrollToSection('step4')}>4. Pay on WorldTradeX</li>
+              <li className='text-white cursor-pointer' onClick={() => scrollToSection('step4')}>4. Pay on World TradeX</li>
             </ul>
             <ul className='navbar-nav align-items-center p-3'>
               <li className='text-white cursor-pointer' onClick={() => scrollToSection('step5')}>5. Ship and receive your goods</li>
@@ -114,7 +114,7 @@ function HowSourcingWorks() {
                   know what steps they took to prove they are a trusted partner.
                 </li>
                 <li className="text-primary mt-5">
-                  Gold supplier:WorldTradeX.com members that have been verified
+                  Gold supplier:World TradeX.com members that have been verified
                   as businesses with commercial or industrial capabilities.
                 </li>
                 <li className="text-primary mt-5">
@@ -125,7 +125,7 @@ function HowSourcingWorks() {
                 </li>
                 <li className="text-primary mt-5">
                   Trade Assurance Supplier:Gold suppliers who accept payment
-                  through WorldTradeX.com, enabling WorldTradeX.com payment and
+                  through World TradeX.com, enabling World TradeX.com payment and
                   order protection.
                 </li>
               </ul>
@@ -141,7 +141,7 @@ function HowSourcingWorks() {
       </div>
       <div className="container-fluid py-8 bg-warning">
         <div className="container">
-          <h4 className="text-dark">WorldTradeX Trade Assurance tip</h4>
+          <h4 className="text-dark">World TradeX Trade Assurance tip</h4>
           <p className="text-dark">
             When you’re searching for products or sellers, you can filter for
             Trade Assurance. This way you’ll know your order is protected.
@@ -156,7 +156,7 @@ function HowSourcingWorks() {
               <h1 className="text-primary">Step 2:Connect with sellers</h1>
               <p className="text-primary">
                 Unlike other platforms, you can speak one-on-one with sellers on
-                WorldTradeX.com to customize your order, negotiate prices or
+                World TradeX.com to customize your order, negotiate prices or
                 learn more about their business. Once you’ve created a short
                 list of sellers, it’s time to reach out.
               </p>
@@ -179,7 +179,7 @@ function HowSourcingWorks() {
                 </li>
                 <li className="text-primary mt-5">
                   Keep track of conversations.Find all your messages within “My
-                  WorldTradeX” in the Message Center.
+                  World TradeX” in the Message Center.
                 </li>
                 <li className="text-primary mt-5">
                   Use the mobile app.Simplify communication with real-time
@@ -197,7 +197,7 @@ function HowSourcingWorks() {
       </div>
       <div className="container-fluid py-8 bg-warning">
         <div className="container">
-          <h4 className="text-dark">WorldTradeX Trade Assurance tip</h4>
+          <h4 className="text-dark">World TradeX Trade Assurance tip</h4>
           <p className="text-dark">
             Keep 100% of your communication within the Message Center -
             otherwise your Trade Assurance protection may not be upheld.
@@ -213,7 +213,7 @@ function HowSourcingWorks() {
                 Step 3:Place and protect your order
               </h1>
               <p className="text-primary">
-                When possible, place orders using WorldTradeX Trade Assurance
+                When possible, place orders using World TradeX Trade Assurance
                 for order protection. Look for the Trade Assurance iconon
                 product listing pages, or ask your seller if it’s offered.
                 Adhere to all Trade Assurance rules , including messaging within
@@ -231,7 +231,7 @@ function HowSourcingWorks() {
             </div>
             <div className="col-6">
               <h2 className="text-primary">
-                WorldTradeX Trade Assurance protections
+                World TradeX Trade Assurance protections
               </h2>
               <ul>
                 <li className="text-primary mt-5">
@@ -247,7 +247,7 @@ function HowSourcingWorks() {
                 </li>
                 <li className="text-primary mt-5">
                   Dispute resolution.If you’re not satisfied with your order,
-                  file a dispute and WorldTradeX.com will mediate.
+                  file a dispute and World TradeX.com will mediate.
                 </li>
               </ul>
             </div>
@@ -274,7 +274,7 @@ function HowSourcingWorks() {
                 <li className="text-primary mt-5">
                   Intellectual Property (IP) protection.The security and privacy
                   of our customers and our merchants is a top priority for
-                  WorldTradeX.com, and we pride ourselves as the global leader
+                  World TradeX.com, and we pride ourselves as the global leader
                   when it comes to IP protection.
                 </li>
               </ul>
@@ -290,7 +290,7 @@ function HowSourcingWorks() {
       </div>
       <div className="container-fluid py-8 bg-warning">
         <div className="container">
-          <h4 className="text-dark">WorldTradeX Trade Assurance tip</h4>
+          <h4 className="text-dark">World TradeX Trade Assurance tip</h4>
           <p className="text-dark">
             Always ask if your seller offers Trade Assurance to ensure your
             order is protected and payment will be secure.
@@ -302,20 +302,20 @@ function HowSourcingWorks() {
           <hr />
           <div className="row mt-8">
             <div className="col-6">
-              <h1 className="text-primary">Step 4:Pay on WorldTradeX</h1>
+              <h1 className="text-primary">Step 4:Pay on World TradeX</h1>
               <p className="text-primary">
-                Paying suppliers on WorldTradeX is easy and secure. Once you and
+                Paying suppliers on World TradeX is easy and secure. Once you and
                 the seller agree on payment terms, you’ll typically pay an
                 initial balance. The remainder is due when the items are
-                shipped. Buyers can make secure WorldTradeX.com Trade Assurance
+                shipped. Buyers can make secure World TradeX.com Trade Assurance
                 payments through the options shown on the right.
               </p>
               <div className="bg-warning py-6 px-5 mt-8">
                 <h4 className="text-primary">
-                  WorldTradeX Trade Assurance tip
+                  World TradeX Trade Assurance tip
                 </h4>
                 <p className="text-primary">
-                  You must pay for your order on WorldTradeX, not through third
+                  You must pay for your order on World TradeX, not through third
                   parties (exception: wire transfer) for your order to qualify
                   for Trade Assurance protection.
                 </p>
@@ -339,13 +339,13 @@ function HowSourcingWorks() {
                 Step 5: Ship and receive your goods
               </h1>
               <p className="text-primary">
-                WorldTradeX Logistics has partnered with major players in the
+                World TradeX Logistics has partnered with major players in the
                 industry to provide our customers with reliable and transparent
                 multi-modal shipping solutions.
               </p>
               <div className="bg-warning py-6 px-5 mt-8">
                 <h4 className="text-primary">
-                  WorldTradeX Trade Assurance tip
+                  World TradeX Trade Assurance tip
                 </h4>
                 <p className="text-primary">
                   Trade Assurance protects your order for 30 days after you
@@ -366,7 +366,7 @@ function HowSourcingWorks() {
         <div className="row">
           <div className="col-9 d-flex align-items-center">
             <h2 className="text-primary">
-              Did you know you can source your items on WorldTradeX.com and sell
+              Did you know you can source your items on World TradeX.com and sell
               them wholesale on the platform as well?
             </h2>
           </div>

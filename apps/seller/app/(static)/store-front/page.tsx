@@ -14,10 +14,10 @@ const StoreFront = () => {
           <div className="d-flex justify-content-center align-items-center gap-16">
             <div>
               <h1 style={{ color: '#183071' }} className="display-5">
-                Showcase your brand in WorldTradeX.com Storefront
+                Showcase your brand in World TradeX.com Storefront
               </h1>
               <p className="fs-5 pt-2 fw">
-                Use an WorldTradeX.com Storefront to enhance your business by
+                Use an World TradeX.com Storefront to enhance your business by
                 making your products discoverable to prospective buyers.
                 Customize to reflect your branding and make the digital
                 storefront while reaping the benefits of the B2B e-commerce
@@ -89,10 +89,10 @@ const StoreFront = () => {
                   What is it
                 </h1>
                 <p className="fs-5 pt-2 fw">
-                  WorldTradeX.com Storefronts, which are also called
+                  World TradeX.com Storefronts, which are also called
                   “Minisites,” are interactive plots of digital real estate
                   where Gold suppliers can showcase their products.
-                  WorldTradeX.com Minisite technology provides an alternative to
+                  World TradeX.com Minisite technology provides an alternative to
                   brick-and-mortar storefronts, so sellers can expand beyond
                   their physical confines.
                 </p>
@@ -113,10 +113,10 @@ const StoreFront = () => {
                           className="text-dark fs"
                           style={{ lineHeight: '24px' }}
                         >
-                          Minisites on WorldTradeX.com are customizable, so you
+                          Minisites on World TradeX.com are customizable, so you
                           can add a variety of media to reflect your brand. We
                           encourage sellers to add photos, videos, text, and
-                          more to truly make the WorldTradeX.com Storefronts
+                          more to truly make the World TradeX.com Storefronts
                           their own.
                         </p>
                       </div>
@@ -133,9 +133,9 @@ const StoreFront = () => {
                         <span className="text-blue fs-3">02</span>
                         <h1 className="text-dark pb-2">Searchable</h1>
                         <p className="text-dark fs mb-1">
-                          WorldTradeX.com acts as a search engine that serves
+                          World TradeX.com acts as a search engine that serves
                           prospective buyers product and seller results based on
-                          their unique queries. WorldTradeX.com Storefronts are
+                          their unique queries. World TradeX.com Storefronts are
                           searchable, so your products can rank in the search
                           results to reach more buyers in the store.
                         </p>
@@ -189,7 +189,7 @@ const StoreFront = () => {
                 </h1>
                 <p className="fs-5 pt-2">
                   Online Storefronts are great for adding a digital layer to
-                  your sales strategy. WorldTradeX.com Minisites provide a happy
+                  your sales strategy. World TradeX.com Minisites provide a happy
                   medium between the independence of private online Storefronts
                   and the tremendous value of the B2B e-commerce marketplace.
                 </p>
@@ -212,10 +212,10 @@ const StoreFront = () => {
                           className="text-dark fs"
                           style={{ lineHeight: '24px' }}
                         >
-                          Creating a Minisite on WorldTradeX.com makes your
+                          Creating a Minisite on World TradeX.com makes your
                           brand discoverable to buyers from around the globe.
                           When properly optimized, the products listed on your
-                          WorldTradeX.com Storefront will be presented to
+                          World TradeX.com Storefront will be presented to
                           prospective buyers that are searching for related
                           keywords.
                         </p>
@@ -236,8 +236,8 @@ const StoreFront = () => {
                         <span className="text-blue fs-3">02</span>
                         <h1 className="text-dark pb-2">Reach more buyers</h1>
                         <p className="text-dark fs mb-1">
-                          Using an WorldTradeX.com Minisite helps suppliers
-                          reach more buyers. In fact , WorldTradeX.com currently
+                          Using an World TradeX.com Minisite helps suppliers
+                          reach more buyers. In fact , World TradeX.com currently
                           has more than 26,000,000 active buyers from over 200
                           countries.
                         </p>
@@ -272,8 +272,8 @@ const StoreFront = () => {
                           className="text-dark"
                           style={{ fontSize: '16px', lineHeight: '24px' }}
                         >
-                          WorldTradeX.com Minisites are mobile-friendly. The
-                          traffic to WorldTradeX.com Minisites on mobile devices
+                          World TradeX.com Minisites are mobile-friendly. The
+                          traffic to World TradeX.com Minisites on mobile devices
                           is actually 4.6x greater than traffic on desktops. Our
                           digital storefronts can also be edited from mobile
                           devices, which adds convenience for sellers, as well.
@@ -293,7 +293,7 @@ const StoreFront = () => {
                   How to set up
                 </h1>
                 <p className="fs-5 pt-2 fw">
-                  Setting up a Storefront on WorldTradeX.com is fairly simple.
+                  Setting up a Storefront on World TradeX.com is fairly simple.
                   There are four main pages of your Minisite that you should
                   customize to showcase your brand. These include your Minisite
                   home page, company profile, contact page, and shop page.
@@ -369,7 +369,7 @@ const StoreFront = () => {
                     Fill out all of the fields on your contact page so
                     prospective buyers know how to reach you for more
                     information. Include your full company name, operating
-                    address, websites, WorldTradeX.com Minisite address, and the
+                    address, websites, World TradeX.com Minisite address, and the
                     point of contact’s name and title.
                   </p>
                 </div>
@@ -454,7 +454,7 @@ const StoreFront = () => {
                   </h5>
                   <p className="pt-2 fs fw text-dark">
                     Media, such as photos and digital graphics, can truly
-                    enhance your WorldTradeX.com Storefront. However, it is
+                    enhance your World TradeX.com Storefront. However, it is
                     important to use high-resolution images. Not only are
                     high-quality images more attractive and eye-catching, but
                     they look more professional, as well.
@@ -499,7 +499,7 @@ const StoreFront = () => {
                 </h1>
                 <p className="fs-5 pt-2 fw">
                   Still have questions about how to use and optimise
-                  WorldTradeX.com Storefront? Contact one of our professionals
+                  World TradeX.com Storefront? Contact one of our professionals
                   to answer your questions.
                 </p>
                 <div className="py-10">

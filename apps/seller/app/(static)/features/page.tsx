@@ -53,7 +53,7 @@ const Features = () => {
               </h1>
               <p>
                 A robust online product offering is fundamental to drive
-                ecommerce sales. Set up one storefront within the WorldTradeX
+                ecommerce sales. Set up one storefront within the World TradeX
                 marketplace to reach global buyers, and optimize product
                 listings for maximum exposure.
               </p>
@@ -114,7 +114,7 @@ const Features = () => {
                     <div className="accordion-body">
                       Apply to try out poducts posting feature for 30 days. Get
                       started to see what your products exhibition could look
-                      like on WorldTradeX.
+                      like on World TradeX.
                       <span className="text-blue cursor-pointer">
                         {' '}
                         Apply Now
@@ -398,7 +398,7 @@ const Features = () => {
                       <i className="ps-1 bi bi-box-arrow-up-right" />
                     </p>
                     <p>
-                      Participate in WorldTradeX-sponsored campaigns to enjoy
+                      Participate in World TradeX-sponsored campaigns to enjoy
                       increased traffic periods and interest.
                     </p>
                   </div>
@@ -427,7 +427,7 @@ const Features = () => {
               <p className="fs fw pt-2">
                 Get optimization suggestions from site-based algorithms, and
                 playbooks from industry experts and the professionals at
-                WorldTradeX.
+                World TradeX.
               </p>
               <div className="d-flex flex-column align-items-center gap-6 pt-6">
                 <div className="d-flex justify-content-center align-items-center gap-5">
@@ -542,8 +542,8 @@ const Features = () => {
                 style={{ borderBottom: '5px solid #245ECF', width: '50px' }}
               />
               <p className="mb-0 fs-8 fw">
-                Accept customer payments through WorldTradeX and protect your
-                shipments and customers through WorldTradeX’s Trade Assurance.
+                Accept customer payments through World TradeX and protect your
+                shipments and customers through World TradeX’s Trade Assurance.
               </p>
             </div>
           </div>
@@ -577,7 +577,7 @@ const Features = () => {
               />
               <p className="mb-0 fs-8 fw">
                 Leverage flexible shipping templates that enable you to use
-                WorldTradeX Shipping or your own logistics provider for quotes
+                World TradeX Shipping or your own logistics provider for quotes
                 and fulfillment.
               </p>
             </div>

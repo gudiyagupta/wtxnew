@@ -32,7 +32,7 @@ const Tools = () => {
     {
       title: 'Suitable Pricing',
       content:
-        'WorldTradeX pricing is designed to support businesses of all sizes. From emerging farmers to global exporters, we offer value-driven packages tailored for your success.',
+        'World TradeX pricing is designed to support businesses of all sizes. From emerging farmers to global exporters, we offer value-driven packages tailored for your success.',
       isOpen: false,
     },
     // {
@@ -62,7 +62,7 @@ const Tools = () => {
     //   isOpen: false,
     // },
     // {
-    //   title: 'WorldTradeX Supplier app',
+    //   title: 'World TradeX Supplier app',
     //   content: null,
     //   isOpen: false,
     // },
@@ -88,7 +88,7 @@ const Tools = () => {
     {
       title: 'Sitewide promotions',
       description:
-        'Participate in WorldTradeX-sponsored campaigns to enjoy increased traffic and buyer interest.',
+        'Participate in World TradeX-sponsored campaigns to enjoy increased traffic and buyer interest.',
     },
   ];
 
@@ -128,7 +128,7 @@ const Tools = () => {
         <ToolsCard
           title="Create Products"
           heading="Bring your agricultural catalog online to attract more customers"
-          description="A robust online product offering is essential for driving ecommerce sales. Set up a product list within the WorldTradeX marketplace to reach global buyers and optimize product listings for maximum exposure."
+          description="A robust online product offering is essential for driving ecommerce sales. Set up a product list within the World TradeX marketplace to reach global buyers and optimize product listings for maximum exposure."
           items={storefrontItems}
           imageSrc="https://cdn.builder.io/api/v1/image/assets/TEMP/94f2588dc7ccbd25c434788690c726a84789f179"
           imageAlt="Laptop"
@@ -186,7 +186,7 @@ const Tools = () => {
           <div className="col-12 col-md-4">
             <FeatureCard
               title="Protection"
-              description="Accept customer payments through WorldTradeX "
+              description="Accept customer payments through World TradeX "
             />
           </div>
           <div className="col-12 col-md-4">
@@ -198,7 +198,7 @@ const Tools = () => {
           {/* <div className="col-12 col-md-4">
             <FeatureCard
               title="Payments"
-              description="Utilize adaptable shipping templates that allow for the usage of WorldTradeX Shipping or your preferred logistics provider for quotations and fulfillment."
+              description="Utilize adaptable shipping templates that allow for the usage of World TradeX Shipping or your preferred logistics provider for quotations and fulfillment."
             />
           </div> */}
         </div>

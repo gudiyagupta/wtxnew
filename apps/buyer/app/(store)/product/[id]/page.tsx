@@ -229,14 +229,14 @@ export default function Id(props: Props) {
                 />
 
                 <p className="text-decoration-underline mb-0 ms-2 fs-6">
-                  {product?.seller?.registrationInformation?.businessName ||
+                  {product?.seller?.step1Data?.registeredBusinessName ||
                     'N/A'}
                 </p>
-                {product?.seller?.verified && (
+                {/* {product?.seller?.kyc?.status === 'verification.accepted' && (
                   <span className="verified-Circle d-inline-block ms-2">
                     <p className="mb-0 fw-bold">Verified</p>
                   </span>
-                )}
+                )} */}
               </div>
               <ReactImageGallery
                 thumbnailPosition={isMediumScreen ? 'left' : 'bottom'}
@@ -683,11 +683,11 @@ export default function Id(props: Props) {
                     <td colSpan={3}>Farm Name</td>
                     <td>
                       {product?.farm?.farmName || 'N/A'}
-                      {product?.seller?.verified && (
+                      {/* {product?.seller.kyc?.status === 'verification.accepted' && (
                         <span className="verified-Circle d-inline-block ms-2">
                           <p className="mb-0 fw-bold">Verified</p>
                         </span>
-                      )}
+                      )} */}
                     </td>
                     <td>
                       <div>
@@ -710,15 +710,13 @@ export default function Id(props: Props) {
                   <tr className="w-100">
                     <td colSpan={2}>Phone Number</td>
                     <td colSpan={10}>
-                      {product?.seller?.additionalBusinessInformation
-                        ?.businessPhone || 'N/A'}
+                      {product?.seller?.step2Data?.businessPhoneNumber || 'N/A'}
                     </td>
                   </tr>
                   <tr>
                     <td colSpan={2}>Email</td>
                     <td colSpan={10}>
-                      {product?.seller?.additionalBusinessInformation
-                        ?.businessEmailId || 'N/A'}
+                      {product?.seller?.step2Data?.businessEmailId || 'N/A'}
                     </td>
                   </tr>
                 </tbody>
@@ -726,7 +724,7 @@ export default function Id(props: Props) {
 
               <h4>About Business</h4>
               <p>
-                {product?.seller?.additionalBusinessInformation?.aboutCompany ||
+                {product?.seller?.step2Data?.aboutCompany ||
                   'N/A'}
               </p>
             </div>

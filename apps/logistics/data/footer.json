@@ -19,17 +19,17 @@
     ]
   },
   {
-    "title": "Source on WorldTradeX",
+    "title": "Source on World TradeX",
     "links": [
       { "text": "Request for quotation", "url": "/request-for-quotation" },
       { "text": "Membership program", "url": "https://seller.worldtradex.com" },
-      { "text": "WorldTradeX Logistics", "url": "/logistics" },
+      { "text": "World TradeX Logistics", "url": "/logistics" },
       { "text": "Sales tax and VAT", "url": "/sales-tax" },
-      { "text": "WorldTradeX Reads", "url": "/reads" }
+      { "text": "World TradeX Reads", "url": "/reads" }
     ]
   },
   {
-    "title": "Sell on WorldTradeX",
+    "title": "Sell on World TradeX",
     "links": [
       { "text": "Start Selling", "url": "https://seller.worldtradex.com/signup" },
       { "text": "Seller Central", "url": "https://seller.worldtradex.com/signup" },
@@ -41,7 +41,7 @@
   {
     "title": "Get to know us",
     "links": [
-      { "text": "About WorldTradeX", "url": "/about-us" },
+      { "text": "About World TradeX", "url": "/about-us" },
       { "text": "Corporate responsibility", "url": "https://worldtradex.com/" },
       { "text": "News center", "url": "/news-center" },
       { "text": "Careers", "url": "/career" }

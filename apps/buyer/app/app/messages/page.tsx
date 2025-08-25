@@ -3,7 +3,7 @@ import Chat from './chat';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `Chat - Messages - WorldTradeX`,
+    title: `Chat - Messages - World TradeX`,
   };
 }
 

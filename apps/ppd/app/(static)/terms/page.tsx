@@ -85,7 +85,7 @@ function Terms() {
                 that the amended and restated Terms will apply to you.
               </div>
               <div className="mb-5">
-                1.4 If WorldTradeX.com has posted or provided a translation of
+                1.4 If World TradeX.com has posted or provided a translation of
                 the English language version of the Terms, you agree that the
                 translation is provided for convenience only and that the
                 English language version will govern your access to and use of

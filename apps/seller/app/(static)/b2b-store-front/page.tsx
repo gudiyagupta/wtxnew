@@ -70,7 +70,7 @@ const StoreFront = () => {
         title1="Grow Your Agricultural Business with a Digital Storefront"
         title2=""
         imageUrl={STORE_FRONT_COVER.src}
-        description="Use a WorldTradeX Storefront to make your agricultural products discoverable to potential buyers. Customize your digital storefront to reflect your branding and benefit from the power of the B2B e-commerce marketplace."
+        description="Use a World TradeX Storefront to make your agricultural products discoverable to potential buyers. Customize your digital storefront to reflect your branding and benefit from the power of the B2B e-commerce marketplace."
       />
       <div className="container py-14">
         <div className="row">
@@ -93,13 +93,13 @@ const StoreFront = () => {
                 >
                   <ContentSection
                     title="What is it?"
-                    description="WorldTradeX is a digital space where suppliers can show their agricultural products. With WorldTradeX, you can move beyond physical limitations and expand your reach in the global B2B marketplace."
+                    description="World TradeX is a digital space where suppliers can show their agricultural products. With World TradeX, you can move beyond physical limitations and expand your reach in the global B2B marketplace."
                   >
                     <div ref={(el) => (itemRefs.current['what-is-it-0'] = el)}>
                       <StoreFrontSection
                         number="01"
                         title="Customizable"
-                        description="WorldTradeX is fully customizable. Add high-resolution photos, videos, and product descriptions to highlight your brand's strengths. You can easily personalize the layout to create a unique and professional online presence."
+                        description="World TradeX is fully customizable. Add high-resolution photos, videos, and product descriptions to highlight your brand's strengths. You can easily personalize the layout to create a unique and professional online presence."
                         imageUrl="https://cdn.builder.io/api/v1/image/assets/TEMP/b22bb9bb7dea29160a148b983b454e2e851a1485?placeholderIfAbsent=true"
                       />
                     </div>
@@ -108,7 +108,7 @@ const StoreFront = () => {
                       <StoreFrontSection
                         number="02"
                         title="Searchable"
-                        description="WorldTradeX functions like a search engine, helping buyers discover your products through keyword-based searches. By optimizing your Storefront, you increase the chances of appearing in relevant search results."
+                        description="World TradeX functions like a search engine, helping buyers discover your products through keyword-based searches. By optimizing your Storefront, you increase the chances of appearing in relevant search results."
                         imageUrl="https://cdn.builder.io/api/v1/image/assets/TEMP/a79cd50192802852f357f1d5e571bbf28573f843?placeholderIfAbsent=true"
                         imagePosition="right"
                       />
@@ -118,7 +118,7 @@ const StoreFront = () => {
                       <StoreFrontSection
                         number="03"
                         title="Scalable"
-                        description="Growing your business no longer requires major physical investments. With WorldTradeX, you can scale easily by uploading more product listings, and reaching new buyers without expanding your physical operations."
+                        description="Growing your business no longer requires major physical investments. With World TradeX, you can scale easily by uploading more product listings, and reaching new buyers without expanding your physical operations."
                         imageUrl="https://cdn.builder.io/api/v1/image/assets/TEMP/17b6814c1f34e16ce84587f23ba77bc1b5b5c5ea?placeholderIfAbsent=true"
                       />
                     </div>
@@ -132,13 +132,13 @@ const StoreFront = () => {
                 >
                   <ContentSection
                     title="Why Use It?"
-                    description="WorldTradeX Storefronts empower agricultural businesses by combining the independence of a private online store with the massive reach of a B2B e-commerce platform."
+                    description="World TradeX Storefronts empower agricultural businesses by combining the independence of a private online store with the massive reach of a B2B e-commerce platform."
                   >
                     <div ref={(el) => (itemRefs.current['why-use-it-0'] = el)}>
                       <StoreFrontSection
                         number="01"
                         title="Boost Visibility"
-                        description="A Storefront on WorldTradeX makes your agricultural products visible to buyers worldwide. With proper optimization, your listings will appear in relevant search results, attracting potential customers."
+                        description="A Storefront on World TradeX makes your agricultural products visible to buyers worldwide. With proper optimization, your listings will appear in relevant search results, attracting potential customers."
                         imageUrl="https://cdn.builder.io/api/v1/image/assets/TEMP/628e53e03bca04b9aead0062b3151090b2c51e55?placeholderIfAbsent=true"
                       >
                         <div className="feature-link">Chat with Consultant</div>
@@ -149,7 +149,7 @@ const StoreFront = () => {
                       <StoreFrontSection
                         number="02"
                         title="Expand Your Reach"
-                        description="WorldTradeX gives you access to a growing base of active buyers from various countries. The platform connects you with serious business buyers looking for reliable agricultural suppliers."
+                        description="World TradeX gives you access to a growing base of active buyers from various countries. The platform connects you with serious business buyers looking for reliable agricultural suppliers."
                         imageUrl="https://cdn.builder.io/api/v1/image/assets/TEMP/4fdc4110753f341e6ec499768b777563bbb78c52?placeholderIfAbsent=true"
                         imagePosition="right"
                       />
@@ -159,7 +159,7 @@ const StoreFront = () => {
                       <StoreFrontSection
                         number="03"
                         title="Mobile-Friendly"
-                        description="WorldTradeX Storefronts are fully responsive, ensuring seamless browsing on mobile devices. You can also manage and edit your digital store from your smartphone, adding flexibility and convenience."
+                        description="World TradeX Storefronts are fully responsive, ensuring seamless browsing on mobile devices. You can also manage and edit your digital store from your smartphone, adding flexibility and convenience."
                         imageUrl="https://cdn.builder.io/api/v1/image/assets/TEMP/fa834a30dd9c22c400dcd2dfd507edc19a10bc39?placeholderIfAbsent=true"
                       />
                     </div>
@@ -173,7 +173,7 @@ const StoreFront = () => {
                 >
                   <ContentSection
                     title="How to Set Up"
-                    description="Creating a Storefront on WorldTradeX is simple. Here's how to get started:"
+                    description="Creating a Storefront on World TradeX is simple. Here's how to get started:"
                   >
                     <div
                       ref={(el) => (itemRefs.current['how-to-set-up-0'] = el)}
@@ -246,7 +246,7 @@ const StoreFront = () => {
                             descriptions.
                           </div>
                           <div className="feature-bullet">
-                            Follow smart posting suggestions from WorldTradeX to
+                            Follow smart posting suggestions from World TradeX to
                             optimize visibility.
                           </div>
                         </div>
@@ -262,7 +262,7 @@ const StoreFront = () => {
                 >
                   <ContentSection
                     title="Optimizing Your Storefront"
-                    description="Creating a Storefront on WorldTradeX is simple. Here's how to get started:"
+                    description="Creating a Storefront on World TradeX is simple. Here's how to get started:"
                   >
                     <div ref={(el) => (itemRefs.current['optimizing-0'] = el)}>
                       <div className="d-flex flex-column gap-9">

@@ -1065,133 +1065,222 @@ export const LIST_PRODUCTS = gql`
 `;
 
 export const GET_PRODUCT = gql`
-  query GetProduct($getProductId: String!) {
-    getProduct(id: $getProductId) {
-      success
-      message
-      data {
-        id
+query GetProduct($getProductId: String!) {
+  getProduct(id: $getProductId) {
+    data {
+      id
+      name
+      description
+      image
+      images {
+        url
         name
-        storageTypeName
-        description
-        image
-        images {
-          url
-          name
-          type
+        desc
+        type
+      }
+      documents {
+        url
+        name
+        desc
+        type
+      }
+      unitPrice
+      discountedPrice
+      minQuantity
+      unitType
+      attributes
+      active
+      deleted
+      taxExempt
+      keywords
+      rating
+      stock
+      sellerId
+      farmId
+      productSubCategoryId
+      productCategoryId
+      createdAt
+      updatedAt
+      productCategory {
+        name
+      }
+      productSubCategory {
+        name
+      }
+      seller {
+        id
+        address {
+          addressLine1
+          addressLine2
+          city
+          country
+          countryCode
+          label
+          latitude
+          longitude
+          postalCode
+          state
+          stateCode
         }
-        documents {
-          url
-          name
-          type
-        }
-        unitPrice
-        discountedPrice
-        minQuantity
-        unitType
-        attributes
-        active
-        deleted
-        taxExempt
-        keywords
-        rating
-        stock
-        sellerId
-        farmId
-        productSubCategoryId
-        productCategoryId
+        businessName
+        country
         createdAt
-        updatedAt
-        productCategory {
+        documents {
+          id
+          desc
           name
+          type
+          url
         }
-        productSubCategory {
+        email
+        fullName
+        images {
+          id
+          desc
           name
+          type
+          url
         }
-        seller {
-          id
-          image
-          verified
-          registrationInformation {
-            businessName
-            street
-            city
-            state
-            country
-            zipcode
-          }
-          additionalBusinessInformation {
-            businessPhone
-            aboutCompany
-            businessEmailId
-            companyWebsite
-          }
+        legalRepresentation
+        onboardedStatus
+        phoneNo
+        registeredEmail
+        registrationInformation {
+          businessName
+          businessRegistrationNo
+          city
+          country
+          state
+          street
+          zipcode
         }
-        farm {
-          id
-          description
-          farmName
-          sellerId
-          location {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-          contactInfo {
-            phone
-            email
-          }
+        representativeInformation {
+          email
+          fullName
+          identityDocumentNo
+          position
         }
-        moreProducts {
-          id
-          name
-          image
-          unitPrice
-          discountedPrice
-          minQuantity
-          unitType
-          createdAt
-          rating
+        taxInformation {
+          vatGstApplicable
+          vatGstRegistrationNo
         }
-        feedbacks {
-          id
-          comment
-          buyer {
-            fullName
-            image
-            address {
-              country
-            }
-          }
-          media {
+        usdaNumber
+        userStatus
+        image
+        kyc {
+          verification_url
+          reference
+          status
+          retries
+          event
+          timestamp
+        }
+        step1Data {
+          usdaNumber
+          registeredBusinessName
+          addressLine
+          country
+          provinceState
+          city
+          zipPostalCode
+        }
+        step2Data {
+          businessRegistrationNumber
+          typeOfBusiness
+          typeOfIndustry
+          businessEmailId
+          businessPhoneNumber
+          companyWebsite
+          aboutCompany
+        }
+        step3Data {
+          businessRegistrationCertificate {
             url
             name
+            desc
             type
           }
-          createdAt
-          buyerId
-          rating
+          additionalCertificateName
+          additionalCertifications {
+            url
+            name
+            desc
+            type
+          }
+          companyLogo {
+            url
+            name
+            desc
+            type
+          }
+          companyImagesVideos {
+            url
+            name
+            desc
+            type
+          }
+          awardsRecognition {
+            url
+            name
+            desc
+            type
+          }
         }
-        sampleUnit
-        sampleAvailability
-        sampleQuantityMax
-        samplePricePerPiece
-        sampleDescription
+        isStoreFrontEnabled
+        aboutYouInformation {
+          email
+          fullName
+          identityDocumentNo
+          position
+        }
+        additionalBusinessInformation {
+          aboutCompany
+          additionalCertificate
+          businessEmailId
+          businessPhone
+          certificateNo
+          companyWebsite
+          typeOfBusiness
+          typeOfIndustry
+        }
+        updatedAt
+        website
+        bankName
+        accountHolderName
+        accountNumber
+        routingNumber
+        generatedFromPPD
+        zendeskUserId
+        payxAccountId
+        refreshAccessToken
+        usdaSignUp
+        isAccountAdded
+        currentOnboardingStep
+        step1Completed
+        step2Completed
+        step3Completed
       }
-    }
-  }
-`;
-
-export const GET_SELLER_DETAILS = gql`
-  query Data($farmId: String!) {
-    getFarmSeller(farmId: $farmId) {
-      data {
+      feedbacks {
+        id
+        comment
+        createdAt
+        media {
+          url
+          name
+          desc
+          type
+        }
+        rating
+        buyer {
+          fullName
+          image
+          address {
+            country
+          }
+        }
+        buyerId
+      }
+      farm {
         id
         description
         farmName
@@ -1211,72 +1300,219 @@ export const GET_SELLER_DETAILS = gql`
           phone
           email
         }
-        seller {
+      }
+      moreProducts {
+        id
+        name
+        image
+        unitPrice
+        discountedPrice
+        minQuantity
+        unitType
+        createdAt
+        rating
+        averageRating
+      }
+      sampleUnit
+      sampleAvailability
+      sampleQuantityMax
+      samplePricePerPiece
+      sampleDescription
+      storageTypeName
+    }
+    success
+    message
+  }
+}
+`;
+
+export const GET_SELLER_DETAILS = gql`
+query GetFarmSeller($farmId: String!) {
+  getFarmSeller(farmId: $farmId) {
+    data {
+      id
+      description
+      farmName
+      sellerId
+      location {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+      }
+      contactInfo {
+        phone
+        email
+      }
+      seller {
+        id
+        address {
+          addressLine1
+          addressLine2
+          city
+          country
+          countryCode
+          label
+          latitude
+          longitude
+          postalCode
+          state
+          stateCode
+        }
+        businessName
+        country
+        createdAt
+        documents {
           id
-          active
-          verified
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-          bank {
-            bankName
-            accountNumber
-            routingNumber
-            accountName
-          }
-          image
-          images {
+          desc
+          name
+          type
+          url
+        }
+        email
+        fullName
+        images {
+          id
+          desc
+          name
+          type
+          url
+        }
+        onboardedStatus
+        phoneNo
+        registeredEmail
+        registrationInformation {
+          businessName
+          businessRegistrationNo
+          city
+          country
+          state
+          street
+          zipcode
+        }
+        representativeInformation {
+          email
+          fullName
+          identityDocumentNo
+          position
+        }
+        taxInformation {
+          vatGstApplicable
+          vatGstRegistrationNo
+        }
+        usdaNumber
+        userStatus
+        image
+        kyc {
+          verification_url
+          reference
+          status
+          retries
+          event
+          timestamp
+        }
+        step1Data {
+          usdaNumber
+          registeredBusinessName
+          addressLine
+          country
+          provinceState
+          city
+          zipPostalCode
+        }
+        step2Data {
+          businessRegistrationNumber
+          typeOfBusiness
+          typeOfIndustry
+          businessEmailId
+          businessPhoneNumber
+          companyWebsite
+          aboutCompany
+        }
+        step3Data {
+          businessRegistrationCertificate {
             url
             name
+            desc
             type
           }
-          farms {
-            id
-            description
-            farmName
-            sellerId
-            location {
-              usda
-              addressLine1
-              addressLine2
-              city
-              state
-              country
-              zipCode
-              longitude
-              latitude
-            }
-            contactInfo {
-              phone
-              email
-            }
+          additionalCertificateName
+          additionalCertifications {
+            url
+            name
+            desc
+            type
           }
-          registrationInformation {
-            businessName
-            street
-            city
-            state
-            country
-            zipcode
+          companyLogo {
+            url
+            name
+            desc
+            type
           }
-          additionalBusinessInformation {
-            businessPhone
-            aboutCompany
-            businessEmailId
-            companyWebsite
+          companyImagesVideos {
+            url
+            name
+            desc
+            type
           }
+          awardsRecognition {
+            url
+            name
+            desc
+            type
+          }
+        }
+        isStoreFrontEnabled
+        aboutYouInformation {
+          email
+          fullName
+          identityDocumentNo
+          position
+        }
+        additionalBusinessInformation {
+          aboutCompany
+          additionalCertificate
+          businessEmailId
+          businessPhone
+          certificateNo
+          companyWebsite
+          typeOfBusiness
+          typeOfIndustry
+        }
+        legalRepresentation
+        updatedAt
+        website
+        bankName
+        accountHolderName
+        accountNumber
+        routingNumber
+        generatedFromPPD
+        zendeskUserId
+        payxAccountId
+        refreshAccessToken
+        usdaSignUp
+        isAccountAdded
+        currentOnboardingStep
+        step1Completed
+        step2Completed
+        step3Completed
+        farms {
+          id
+          description
+          farmName
+          sellerId
         }
       }
     }
+    success
+    message
   }
+}
 `;
 
 export const GET_PROFILE_INFO = gql`

@@ -237,7 +237,7 @@ const Advertising = () => {
       <div className="px-16 pb-6  bg-light">
         <div className="pt-10 container">
           <h1 className="text-center py-10">
-            Success stories from WorldTradeX sellers
+            Success stories from World TradeX sellers
           </h1>
           <ImageSlider slides={SliderData} />
         </div>

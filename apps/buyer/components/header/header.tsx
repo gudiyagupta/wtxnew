@@ -105,7 +105,7 @@ function Header() {
                 {loggedIn ? <SellerController /> : <AuthControl />}
                 {/* <div className="btn-hover-box me-4">
                   <div className="btn-hover-box-dropdown p-5">
-                    <span className='text-center'><h5>Welcome to WorldTradeX</h5></span>
+                    <span className='text-center'><h5>Welcome to World TradeX</h5></span>
                     <div style={{ display: "grid", placeContent: "center" }}>
                     </div>
                   </div>

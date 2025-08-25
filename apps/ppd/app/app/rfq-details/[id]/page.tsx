@@ -775,7 +775,7 @@ const RFQDetails = (props: any) => {
                             </p>
                           </div>
                           <div className="d-flex align-items-center justify-content-between">
-                            <p>Joined WorldTradeX</p>
+                            <p>Joined World TradeX</p>
                             <p className="fw-bold text-dark">
                               {moment(
                                 data?.getRfqViewDetail?.data?.since
@@ -1357,7 +1357,7 @@ const RFQDetails = (props: any) => {
                             </p>
                           </div>
                           <div className="d-flex align-items-center justify-content-between">
-                            <p>Joined WorldTradeX</p>
+                            <p>Joined World TradeX</p>
                             <p className="fw-bold text-dark">
                               {moment(
                                 data?.getRfqViewDetail?.data?.since
@@ -2427,7 +2427,7 @@ const RFQDetails = (props: any) => {
                             </p>
                           </div>
                           <div className="d-flex align-items-center justify-content-between">
-                            <p>Joined WorldTradeX</p>
+                            <p>Joined World TradeX</p>
                             <p className="fw-bold text-dark">
                               {moment(
                                 data?.getRfqViewDetail?.data?.since

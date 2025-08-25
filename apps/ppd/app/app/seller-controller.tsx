@@ -19,6 +19,7 @@ import { UnReadCountListener } from 'apps/ppd/utils/messageSocket';
 import {
   GET_MSG_UNREAD_COUNT,
   GET_NOTIFICATIONS,
+  GET_USER_DATA,
 } from 'apps/ppd/graphql/queries';
 import { MARK_AS_READ_MUTATION } from 'apps/ppd/graphql/mutation/query';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
@@ -28,17 +29,23 @@ const SellerController = () => {
   const pathname = usePathname();
   const router = useRouter();
   const client = useApolloClient();
-
-  const [seller, setSeller] = useState<any>({});
-  const [sellers, setSellers] = useState<any>({});
   const [user, setUser] = useState<any>({});
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true);
   const [unreadCount, setUnreadCount] = useState(0);
   const [socketUnreadActive, setSocketUnreadActive] = useState(false);
+  const userId = localStorage.getItem('userId')
 
   const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
   });
+
+  const { data: userProfile } = useQuery(GET_USER_DATA, {
+    variables: {
+      getUserId: userId
+    },
+    fetchPolicy: 'network-only',
+  });
+  const image = userProfile?.getUser?.data?.image
 
   const [markAsReadNotification] = useMutation(MARK_AS_READ_MUTATION);
   const {
@@ -71,24 +78,7 @@ const SellerController = () => {
     return cleanup;
   }, [Messagesocket, pathname]);
 
-  const handleGetPresentSeller = async (data: any) => {
-    try {
-      const presentSellerData: any = await API.graphql<GraphQLQuery<any>>({
-        query: sellerUsersByUserId,
-        variables: {
-          filter: { sellerId: { eq: data?.sellerId } },
-          userId: seller?.userId,
-        },
-      });
-      localStorage.setItem(
-        'seller',
-        JSON.stringify(presentSellerData?.data?.sellerUsersByUserId?.items[0])
-      );
-      window.location.reload();
-    } catch (err) {
-      console.log(err);
-    }
-  };
+  
 
   const handleNavigate = () => {
     window.location.href = '/app/notifications';
@@ -284,9 +274,9 @@ const SellerController = () => {
             data-bs-toggle="dropdown"
             aria-expanded="false"
           >
-            {seller?.seller?.image ? (
+            {image ? (
               <img
-                src={seller?.seller?.image}
+                src={image}
                 width={200}
                 alt=""
                 className="avatar avatar-md rounded-circle"
@@ -303,7 +293,7 @@ const SellerController = () => {
           <div className="dropdown-menu dropdown-menu-end p-0">
             <div className="border-top px-1 py-1">
               <div>
-                {sellers?.length > 0 && (
+                {/* {sellers?.length > 0 && (
                   <>
                     <ul className="list-unstyled px-2 py-3">
                       {sellers?.map((item: any, index: number) => (
@@ -328,7 +318,7 @@ const SellerController = () => {
                     </ul>
                     <hr className="p-0 m-0" />
                   </>
-                )}
+                )} */}
                 <ul className="list-unstyled py-3">
                   <li>
                     <button className="dropdown-item" onClick={handleProfile}>
@@ -359,63 +349,3 @@ const SellerController = () => {
 
 export default SellerController;
 
-const sellerUsersByUserId = /* GraphQL */ `
-  query SellerUsersByUserId(
-    $userId: ID!
-    $sortDirection: ModelSortDirection
-    $filter: ModelSellerUserFilterInput
-    $limit: Int
-    $nextToken: String
-  ) {
-    sellerUsersByUserId(
-      userId: $userId
-      sortDirection: $sortDirection
-      filter: $filter
-      limit: $limit
-      nextToken: $nextToken
-    ) {
-      items {
-        id
-        sellerId
-        userId
-        role
-        seller {
-          age
-          address
-          email
-          image
-          documents
-          name
-          phone
-          profile
-          rating
-          verified
-          active
-        }
-        user {
-          email
-          id
-          deleted
-          phone
-          photo
-          role
-          name
-        }
-        createdAt
-        updatedAt
-        __typename
-      }
-      nextToken
-      __typename
-    }
-  }
-`;
-
-const customGetUser = /* GraphQL */ `
-  query GetUser($id: ID!) {
-    getUser(id: $id) {
-      id
-      name
-    }
-  }
-`;

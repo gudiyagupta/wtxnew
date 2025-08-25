@@ -11,7 +11,7 @@ export function PublicFooter() {
             <div className="d-lg-flex justify-content-around">
               <div className="col-4">
                 <div className="d-flex align-items-center gap-2">
-                  {/* <h1 className="text-white">WorldTradeX</h1> */}
+                  {/* <h1 className="text-white">World TradeX</h1> */}
                   <Link className="navbar-brand" href="/">
                     <img
                       src={WTX_LOGO}
@@ -36,7 +36,7 @@ export function PublicFooter() {
                   <i className="bi bi-linkedin"></i>
                   <i className="bi bi-buildings"></i>
                 </div> */}
-                <div className="fs-7">WorldTradeX Seller App</div>
+                <div className="fs-7">World TradeX Seller App</div>
               </div>
 
               {items.map((menu: any, index: number) => (
@@ -67,7 +67,7 @@ export function PublicFooter() {
             <div className="flex-column align-items-center text-secondary">
               © {new Date().getFullYear()}{' '}
               <Link href="/" className="text-primary">
-                WorldTradeX
+                World TradeX
               </Link>
               . All rights reserved.
             </div>

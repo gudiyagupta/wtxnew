@@ -3,7 +3,7 @@ import AddressDetails from './address-details';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `Address Details - WorldTradeX`,
+    title: `Address Details - World TradeX`,
   };
 }
 

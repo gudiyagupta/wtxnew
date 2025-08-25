@@ -393,7 +393,7 @@ const BuyerProfile = () => {
                       {buyerData?.isAccountAdded ? 'Edit Bank' : 'Add bank'}
                     </button>
                   )}
-                  {getKycStatus(buyerData?.kyc) === false && (
+                  {getKycStatus(buyerData?.kyc) === false && buyerData?.onboardedStatus && (
                     <button
                       type="submit"
                       onClick={handlePayXModal}
@@ -505,7 +505,7 @@ const BuyerProfile = () => {
                       </span>
                     </h4>
                     <h4 className="h5 ms-2 font-size-12 text-grey mb-1 mt-5">
-                      Joined WorldTradeX in{' '}
+                      Joined World TradeX in{' '}
                       {formatDate(buyerData?.createdAt, 'YYYY')}
                     </h4>
                     {buyerData?.categories?.length > 0 && (

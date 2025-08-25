@@ -27,11 +27,11 @@ const HowToSell = () => {
           <div className="d-flex justify-content-center align-items-center gap-16">
             <div>
               <h1 style={{ color: '#183071' }} className="display-5">
-                How to start selling on WorldTradeX
+                How to start selling on World TradeX
               </h1>
               <p className="fs-5 pt-2 fw">
                 Ready to go global? Your business can penetrate new markets and
-                reach customers around the world with an WorldTradeX seller
+                reach customers around the world with an World TradeX seller
                 account. Here's how to get started!
               </p>
             </div>
@@ -89,7 +89,7 @@ const HowToSell = () => {
                   Start selling
                 </h1>
                 <p className="fs-5 pt-2 fw">
-                  As an WorldTradeX seller, you're getting more than a
+                  As an World TradeX seller, you're getting more than a
                   storefront in a global marketplace . You're getting an
                   end-to-end wholesale service platform calibrated to help you
                   grow your business, and help you provide services to your
@@ -112,7 +112,7 @@ const HowToSell = () => {
                           As a new seller, you may have multiple types of
                           selling packages/plans to choose from, depending on
                           the country your business is in. Follow a few easy
-                          steps to register for an WorldTradeX seller account
+                          steps to register for an World TradeX seller account
                           and get your Business Verification process done to
                           build trust between you and your potential buyers. You
                           can also choose to have a dedicated account manager
@@ -136,7 +136,7 @@ const HowToSell = () => {
                     What is Business Verification(KYB)?
                   </h5>
                   <p className="pt-2 fs fw text-dark">
-                    Business Verification is a critical component of WorldTradeX
+                    Business Verification is a critical component of World TradeX
                     seller membership as it establishes the validity of your
                     company's status and authorized contact person. Business
                     Verficaition helps buyers trust you and want to do business
@@ -165,7 +165,7 @@ const HowToSell = () => {
                           process with the bulk upload tool. As you post
                           products, the Intelligent Posting system uses AI to
                           suggest ways to optimize each listing based on how the
-                          WorldTradeX algorithm works, and what buyers are
+                          World TradeX algorithm works, and what buyers are
                           searching for on the site.
                         </p>
                         <p className="pt-7 fs-5 text-blue">
@@ -191,11 +191,11 @@ const HowToSell = () => {
                                                 <span className='text-blue fs-3'>03</span>
                                                 <h1 className='text-dark pb-2'>Create a storefront</h1>
                                                 <p className='text-dark fs'>
-                                                    On WorldTradeX, you get a multi-page store dedicated entirely to your business, where you can create a unique
+                                                    On World TradeX, you get a multi-page store dedicated entirely to your business, where you can create a unique
                                                     digital identity to help your brand stand out and showcase your goods. Your storefront is easy to set up, with
                                                     no coding or design skills necessary. This one storefront is a powerful asset because customers from anywhere
                                                     in the world can find it and see your brand and products in 18 different languages auto-translated by
-                                                    WorldTradeX.
+                                                    World TradeX.
                                                 </p>
                                             </div>
                                         </div>
@@ -213,11 +213,11 @@ const HowToSell = () => {
                         <p className="text-dark fs ">
                           After listing your products, you will begin receiving
                           inquiries from potential buyers. As a true B2B
-                          platform, WorldTradeX lets you own the relationship
+                          platform, World TradeX lets you own the relationship
                           with your customers - messaging back and forth and
                           negotiating prices. Inquiries that are responded to
                           within four hours have 30% more follow-up responses
-                          from potential buyers, so the My WorldTradeX seller
+                          from potential buyers, so the My World TradeX seller
                           workbench and the AliSupplier mobile app are available
                           to ensure you get notified when inquiries come in.
                         </p>
@@ -254,7 +254,7 @@ const HowToSell = () => {
                           style={{ fontSize: '16px', lineHeight: '24px' }}
                         >
                           Ensure a positive end-to-end experience for your
-                          buyers with Trade Assurance, WorldTradeX's order
+                          buyers with Trade Assurance, World TradeX's order
                           protection and secure payments service. This service
                           makes it easier for buyers to trust working with
                           sellers around the world who they may never meet in
@@ -339,7 +339,7 @@ const HowToSell = () => {
                           Nurture your relationships
                         </h1>
                         <p className="text-dark fs mb-1">
-                          Unlike many other B2B platforms, WorldTradeX wants you
+                          Unlike many other B2B platforms, World TradeX wants you
                           to interact with your customers and own your
                           relationships. That means you have access to your
                           potential buyers' data, as well as their contact
@@ -435,7 +435,7 @@ const HowToSell = () => {
                           Get up to 43% more exposure with product showcases –
                           the online equivalent to a window display. Select
                           which products you want featured more prominently in
-                          your store and in search, or take WorldTradeX's
+                          your store and in search, or take World TradeX's
                           AI-based suggestions.
                         </p>
                       </div>
@@ -486,7 +486,7 @@ const HowToSell = () => {
                   </h5>
                   <p className="pt-2 fs fw text-dark">
                     A Request for Quotation (also referred to as an RFQ) is a
-                    sourcing request that a buyer submits to the WorldTradeX
+                    sourcing request that a buyer submits to the World TradeX
                     platform rather than to an individual seller. The buyer
                     details what they're looking for and submits the RFQ, which
                     is then open for all sellers to view and send quotes on. The
@@ -510,7 +510,7 @@ const HowToSell = () => {
                           Trade shows are now digital, and an ideal place to
                           showcase your products to interested and motivated
                           buyers. Join a trade show as a keynote speaker or
-                          exhibitor to reach a huge audience on WorldTradeX's
+                          exhibitor to reach a huge audience on World TradeX's
                           social media - plus an intimate audience during
                           closed-door sessions.
                         </p>
@@ -551,7 +551,7 @@ const HowToSell = () => {
                           style={{ fontSize: '16px', lineHeight: '24px' }}
                         >
                           Participate in your choice of multiple annual
-                          WorldTradeX-sponsored campaigns and promotions to
+                          World TradeX-sponsored campaigns and promotions to
                           enjoy increased traffic periods and interest.
                         </p>
                       </div>

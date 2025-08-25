@@ -3,7 +3,7 @@ import TransactionList from './transaction-list';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `Transaction List - WorldTradeX`,
+    title: `Transaction List - World TradeX`,
   };
 }
 

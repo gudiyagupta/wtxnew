@@ -44,16 +44,16 @@ const WorldTradeXSection = () => {
             variants={itemVariants}
             className="text-3xl md:text-4xl font-bold mb-6 text-white"
           >
-            Powering Farmers, Manufacturers & Suppliers with PayX & WorldTradeX
+            Powering Farmers, Manufacturers & Suppliers with PayX & World TradeX
           </motion.h2>
           <motion.p
             variants={itemVariants}
             className="text-gray-300 max-w-3xl mx-auto text-white"
           >
             At PayX, we are transforming payment processing for farmers,
-            manufacturers, and suppliers within the WorldTradeX ecosystem,
+            manufacturers, and suppliers within the World TradeX ecosystem,
             ensuring seamless transactions that drive efficiency and growth. By
-            integrating with WorldTradeX, we enable a smooth, secure, and
+            integrating with World TradeX, we enable a smooth, secure, and
             automated financial flow across the entire supply chain.
           </motion.p>
         </motion.div>
@@ -67,7 +67,7 @@ const WorldTradeXSection = () => {
           <motion.div variants={itemVariants} className="flex flex-col">
             <img
               src="/data/payx/farmer.png"
-              alt="PayX and WorldTradeX ecosystem"
+              alt="PayX and World TradeX ecosystem"
               className="rounded-lg shadow-xl w-full mb-8"
             />
 
@@ -80,7 +80,7 @@ const WorldTradeXSection = () => {
                       <span className="font-semibold text-xl">
                         Instant Payments for Farmers:
                       </span>{' '}
-                      Farmers selling raw materials on WorldTradeX receive
+                      Farmers selling raw materials on World TradeX receive
                       payments directly, reducing waiting times and improving
                       cash flow.
                     </p>
@@ -103,7 +103,7 @@ const WorldTradeXSection = () => {
                       <span className="font-semibold text-xl">
                         Seamless Supplier Payments:
                       </span>{' '}
-                      Suppliers connected to WorldTradeX can process large
+                      Suppliers connected to World TradeX can process large
                       transactions effortlessly, with transparent tracking and
                       multi-currency support.
                     </p>
@@ -135,7 +135,7 @@ const WorldTradeXSection = () => {
                         Real-Time Tracking & Reconciliation:
                       </span>{' '}
                       Every transaction is logged and tracked within
-                      WorldTradeX, giving users complete financial transparency.
+                      World TradeX, giving users complete financial transparency.
                     </p>
                   </div>
                 </div>
@@ -144,7 +144,7 @@ const WorldTradeXSection = () => {
 
             <div className="bg-gray-800 rounded-lg p-8 text-center flex-1 flex flex-col justify-center items-center">
               <h3 className="text-2xl font-bold mb-4 text-white">
-                By combining the power of WorldTradeX and PayX
+                By combining the power of World TradeX and PayX
               </h3>
               <p className="text-gray-300 mb-6">
                 We are eliminating financial bottlenecks and boosting global

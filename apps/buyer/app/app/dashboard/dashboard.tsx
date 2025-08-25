@@ -162,7 +162,7 @@ const Dashboard = () => {
               </div>
             </div>
           </div>
-          <div className="stat-card-container-1 mt-5 justify-content-between ps-3 pe-3 w-100">
+          {/* <div className="stat-card-container-1 mt-5 justify-content-between ps-3 pe-3 w-100">
             <div className="d-flex flex-column">
               <h4>Stay connected and competitive!</h4>
               <p className="m-0">
@@ -176,7 +176,7 @@ const Dashboard = () => {
             >
               Verify Business Information
             </button>)}
-          </div>
+          </div> */}
           <div className="container mt-4 mb-4 bg-white p-0 w-100 max-width-none">
             <div className="w-100">
               <div className="d-flex justify-content-between align-items-center w-100">

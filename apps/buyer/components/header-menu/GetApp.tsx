@@ -32,10 +32,10 @@ export function GetApp({ isOpen, onToggle }: GetAppProps) {
         <div className="container-fluid p-3">
           <div className="row">
             <div className="col-12 col-md-6 mb-3 mb-md-0">
-              <h5 className="mb-3">Get the WorldTradeX app</h5>
+              <h5 className="mb-3">Get the World TradeX app</h5>
               <p className="small mb-3">
                 Find products, communicate with suppliers, and manage and pay
-                for your orders with the WorldTradeX app anytime, anywhere.
+                for your orders with the World TradeX app anytime, anywhere.
               </p>
               <a href="/register" className="text-primary small">
                 See more

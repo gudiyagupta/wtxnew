@@ -29,7 +29,7 @@ const GetToKnowUs = () => {
     {
       title: 'Success Stories',
       description:
-        'Learn how Verified Suppliers on WorldTradeX achieve business growth.',
+        'Learn how Verified Suppliers on World TradeX achieve business growth.',
     },
     {
       title: 'Comprehensive Support',
@@ -93,10 +93,10 @@ const GetToKnowUs = () => {
               <div className="py-2">
                 <h1 className="display-4 fw-bold text-white">
                   Build Confidence, Grow Trust by Verified Supplier on
-                  WorldTradeX
+                  World TradeX
                 </h1>
                 <p className="lead fw-semibold" style={{ color: '#D2D2D2' }}>
-                  Verified Supplier is WorldTradeX's exclusive membership tier
+                  Verified Supplier is World TradeX's exclusive membership tier
                   for top-quality agricultural suppliers. We offer on-site
                   verification services through a trusted third-party inspection
                   company, ensuring that your customers have complete confidence
@@ -223,7 +223,7 @@ const GetToKnowUs = () => {
                 <p className="fw-semibold" style={{ color: '#828282' }}>
                   No prior experience? No problem! Our dedicated B2B specialists
                   customize service programs to maximize your success on
-                  WorldTradeX.
+                  World TradeX.
                 </p>
               </header>
 
@@ -253,7 +253,7 @@ const GetToKnowUs = () => {
                 <p className="fw-semibold" style={{ color: '#828282' }}>
                   Watch and learn how to maximize the benefits of the Verified
                   Supplier program and grow your agricultural business on
-                  WorldTradeX.
+                  World TradeX.
                 </p>
               </header>
             </div>
@@ -286,8 +286,8 @@ const GetToKnowUs = () => {
                     Ready to Expand Your Business?
                   </h2>
                   <p className="text-white fw-semibold">
-                    Join WorldTradeX today and unlock new growth opportunities
-                    on WorldTradeX!
+                    Join World TradeX today and unlock new growth opportunities
+                    on World TradeX!
                   </p>
                 </div>
                 <a href={SELLER_URL}>

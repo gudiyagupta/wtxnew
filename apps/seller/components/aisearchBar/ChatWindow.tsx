@@ -256,7 +256,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       onMouseDown={handleMouseDown}
     >
       <div className="chat-header-2">
-        <h5 className="m-0 text-white">WorldTradeX AI Assistant</h5>
+        <h5 className="m-0 text-white">World TradeX AI Assistant</h5>
         <button className="close-btn" onClick={onClose}>
           <X size={20} />
         </button>

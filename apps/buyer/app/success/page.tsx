@@ -3,7 +3,7 @@ import SuccessClient from './success-client';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `Order Success - WorldTradeX`,
+    title: `Order Success - World TradeX`,
   };
 }
 

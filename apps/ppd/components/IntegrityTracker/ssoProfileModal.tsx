@@ -29,7 +29,7 @@ const SsoProfileModal = (props: any) => {
                 {' '}
                 We found an existing account with the same credentials on
                 <br />
-                WorldTradeX. Would you like us to use your existing
+                World TradeX. Would you like us to use your existing
                 <br />
                 information to help you set up your profile on this platform?.
               </p>
