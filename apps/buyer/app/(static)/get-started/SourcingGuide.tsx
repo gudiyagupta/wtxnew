@@ -6,7 +6,7 @@ const SourcingGuide: React.FC = () => {
     'Find agricultural products & suppliers',
     'Connect with verified sellers',
     'Place your order securely',
-    'Pay with WorldTradeX secure payment system',
+    'Pay with World TradeX secure payment system',
     'Ship & receive your goods hassle-free',
   ];
 
@@ -17,12 +17,12 @@ const SourcingGuide: React.FC = () => {
           <div className="col-md-6">
             <div className="mb-4">
               <h2 className="fw-bold fs-2 text-dark">
-                New to Sourcing on WorldTradeX?
+                New to Sourcing on World TradeX?
               </h2>
               <p className="text-secondary fw-semibold">
                 Find everything you need in one place! Whether you're looking
                 for ready-to-ship produce, bulk grains, organic farming
-                supplies, or customized solutions, WorldTradeX helps you source
+                supplies, or customized solutions, World TradeX helps you source
                 with confidence.
               </p>
               {/* <button

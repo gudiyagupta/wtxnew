@@ -126,7 +126,7 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -179,114 +179,7 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
-                                PMI italiane
-                              </h1>
-                              <div className="pt-10">
-                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
-                                  Play
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="col-lg-6 mt-3">
-                          <div className="card h-100">
-                            <img
-                              src="https://cdn.worldtradex.com/img/webinar-1.jpg"
-                              width={313}
-                              height={250}
-                              className="rounded-top"
-                            />
-                            <div className="card-body">
-                              <p className="text-muted fs-6">Live Webinars</p>
-                              <h1
-                                className="h2 pt-3 pb-1 mb-2"
-                                style={{ fontWeight: '500', fontSize: '24px' }}
-                              >
-                                White Label Produkte im B2B-E-Commerce: eine
-                                große Chance für...
-                              </h1>
-                              <div className="pt-10">
-                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
-                                  Play
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="row">
-                        <div className="col-lg-6 mt-3">
-                          <div className="card h-100">
-                            <img
-                              src="https://cdn.worldtradex.com/img/webinar-1.jpg"
-                              width={313}
-                              height={250}
-                              className="rounded-top"
-                            />
-                            <div className="card-body">
-                              <p className="text-muted fs-6">Live Webinars</p>
-                              <h1
-                                className="h2 pt-3 pb-1 mb-2"
-                                style={{ fontWeight: '500', fontSize: '24px' }}
-                              >
-                                WorldTradeX: l’acceleratore per l’export delle
-                                PMI italiane
-                              </h1>
-                              <div className="pt-10">
-                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
-                                  Play
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="col-lg-6 mt-3">
-                          <div className="card h-100">
-                            <img
-                              src="https://cdn.worldtradex.com/img/webinar-1.jpg"
-                              width={313}
-                              height={250}
-                              className="rounded-top"
-                            />
-                            <div className="card-body">
-                              <p className="text-muted fs-6">Live Webinars</p>
-                              <h1
-                                className="h2 pt-3 pb-1 mb-2"
-                                style={{ fontWeight: '500', fontSize: '24px' }}
-                              >
-                                White Label Produkte im B2B-E-Commerce: eine
-                                große Chance für...
-                              </h1>
-                              <div className="pt-10">
-                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
-                                  Play
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-lg-6 mt-3">
-                          <div className="card h-100">
-                            <img
-                              src="https://cdn.worldtradex.com/img/webinar-1.jpg"
-                              width={313}
-                              height={250}
-                              className="rounded-top"
-                            />
-                            <div className="card-body">
-                              <p className="text-muted fs-6">Live Webinars</p>
-                              <h1
-                                className="h2 pt-3 pb-1 mb-2"
-                                style={{ fontWeight: '500', fontSize: '24px' }}
-                              >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -340,7 +233,7 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -393,7 +286,114 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
+                                PMI italiane
+                              </h1>
+                              <div className="pt-10">
+                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
+                                  Play
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="col-lg-6 mt-3">
+                          <div className="card h-100">
+                            <img
+                              src="https://cdn.worldtradex.com/img/webinar-1.jpg"
+                              width={313}
+                              height={250}
+                              className="rounded-top"
+                            />
+                            <div className="card-body">
+                              <p className="text-muted fs-6">Live Webinars</p>
+                              <h1
+                                className="h2 pt-3 pb-1 mb-2"
+                                style={{ fontWeight: '500', fontSize: '24px' }}
+                              >
+                                White Label Produkte im B2B-E-Commerce: eine
+                                große Chance für...
+                              </h1>
+                              <div className="pt-10">
+                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
+                                  Play
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="row">
+                        <div className="col-lg-6 mt-3">
+                          <div className="card h-100">
+                            <img
+                              src="https://cdn.worldtradex.com/img/webinar-1.jpg"
+                              width={313}
+                              height={250}
+                              className="rounded-top"
+                            />
+                            <div className="card-body">
+                              <p className="text-muted fs-6">Live Webinars</p>
+                              <h1
+                                className="h2 pt-3 pb-1 mb-2"
+                                style={{ fontWeight: '500', fontSize: '24px' }}
+                              >
+                                World TradeX: l’acceleratore per l’export delle
+                                PMI italiane
+                              </h1>
+                              <div className="pt-10">
+                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
+                                  Play
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="col-lg-6 mt-3">
+                          <div className="card h-100">
+                            <img
+                              src="https://cdn.worldtradex.com/img/webinar-1.jpg"
+                              width={313}
+                              height={250}
+                              className="rounded-top"
+                            />
+                            <div className="card-body">
+                              <p className="text-muted fs-6">Live Webinars</p>
+                              <h1
+                                className="h2 pt-3 pb-1 mb-2"
+                                style={{ fontWeight: '500', fontSize: '24px' }}
+                              >
+                                White Label Produkte im B2B-E-Commerce: eine
+                                große Chance für...
+                              </h1>
+                              <div className="pt-10">
+                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
+                                  Play
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="row">
+                        <div className="col-lg-6 mt-3">
+                          <div className="card h-100">
+                            <img
+                              src="https://cdn.worldtradex.com/img/webinar-1.jpg"
+                              width={313}
+                              height={250}
+                              className="rounded-top"
+                            />
+                            <div className="card-body">
+                              <p className="text-muted fs-6">Live Webinars</p>
+                              <h1
+                                className="h2 pt-3 pb-1 mb-2"
+                                style={{ fontWeight: '500', fontSize: '24px' }}
+                              >
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -444,7 +444,7 @@ const Webinars = () => {
                           </div>
                           <div className="text-muted">
                             <h4 className="fw">
-                              WorldTradeX x ITC: How B2B eCommerce benefit small
+                              World TradeX x ITC: How B2B eCommerce benefit small
                               businesses
                             </h4>
                             <p>Live Webinars</p>
@@ -453,7 +453,7 @@ const Webinars = () => {
                         <div className="text-muted">
                           <h4 className="fw">
                             Understanding Global Gold Supplier - What are
-                            WorldTradeX and GGS?
+                            World TradeX and GGS?
                           </h4>
                           <p>Pre-recorded Courses</p>
                         </div>
@@ -465,14 +465,14 @@ const Webinars = () => {
                         </div>
                         <div className="text-muted">
                           <h4 className="fw">
-                            WorldTradeX: l’acceleratore per l’export delle PMI
+                            World TradeX: l’acceleratore per l’export delle PMI
                             italiane
                           </h4>
                           <p>Live Webinars</p>
                         </div>
                         <div className="text-muted">
                           <h4 className="fw">
-                            WorldTradeX: la chiave per l'espansione globale
+                            World TradeX: la chiave per l'espansione globale
                             delle PMI italiane
                           </h4>
                           <p>Live Webinars</p>
@@ -480,7 +480,7 @@ const Webinars = () => {
                         <div className="text-muted">
                           <h4 className="fw">
                             Understanding Global Gold Supplier - How to post
-                            attractive products on WorldTradeX?
+                            attractive products on World TradeX?
                           </h4>
                           <p>Pre-recorded Courses</p>
                         </div>
@@ -514,14 +514,14 @@ const Webinars = () => {
                           <div className="text-muted">
                             <h4 className="fw">
                               Understanding Global Gold Supplier - How to post
-                              attractive products on WorldTradeX?
+                              attractive products on World TradeX?
                             </h4>
                             <p>Pre-recorded Courses</p>
                           </div>
                           <div className="text-muted">
                             <h4 className="fw">
                               Understanding Global Gold Supplier - What are
-                              WorldTradeX and GGS?
+                              World TradeX and GGS?
                             </h4>
                             <p>Pre-recorded Courses</p>
                           </div>
@@ -585,7 +585,7 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -638,114 +638,7 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
-                                PMI italiane
-                              </h1>
-                              <div className="pt-10">
-                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
-                                  Play
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="col-lg-6 mt-3">
-                          <div className="card h-100">
-                            <img
-                              src="https://cdn.worldtradex.com/img/webinar-1.jpg"
-                              width={313}
-                              height={250}
-                              className="rounded-top"
-                            />
-                            <div className="card-body">
-                              <p className="text-muted fs-6">Live Webinars</p>
-                              <h1
-                                className="h2 pt-3 pb-1 mb-2"
-                                style={{ fontWeight: '500', fontSize: '24px' }}
-                              >
-                                White Label Produkte im B2B-E-Commerce: eine
-                                große Chance für...
-                              </h1>
-                              <div className="pt-10">
-                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
-                                  Play
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="row">
-                        <div className="col-lg-6 mt-3">
-                          <div className="card h-100">
-                            <img
-                              src="https://cdn.worldtradex.com/img/webinar-1.jpg"
-                              width={313}
-                              height={250}
-                              className="rounded-top"
-                            />
-                            <div className="card-body">
-                              <p className="text-muted fs-6">Live Webinars</p>
-                              <h1
-                                className="h2 pt-3 pb-1 mb-2"
-                                style={{ fontWeight: '500', fontSize: '24px' }}
-                              >
-                                WorldTradeX: l’acceleratore per l’export delle
-                                PMI italiane
-                              </h1>
-                              <div className="pt-10">
-                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
-                                  Play
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="col-lg-6 mt-3">
-                          <div className="card h-100">
-                            <img
-                              src="https://cdn.worldtradex.com/img/webinar-1.jpg"
-                              width={313}
-                              height={250}
-                              className="rounded-top"
-                            />
-                            <div className="card-body">
-                              <p className="text-muted fs-6">Live Webinars</p>
-                              <h1
-                                className="h2 pt-3 pb-1 mb-2"
-                                style={{ fontWeight: '500', fontSize: '24px' }}
-                              >
-                                White Label Produkte im B2B-E-Commerce: eine
-                                große Chance für...
-                              </h1>
-                              <div className="pt-10">
-                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
-                                  Play
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-lg-6 mt-3">
-                          <div className="card h-100">
-                            <img
-                              src="https://cdn.worldtradex.com/img/webinar-1.jpg"
-                              width={313}
-                              height={250}
-                              className="rounded-top"
-                            />
-                            <div className="card-body">
-                              <p className="text-muted fs-6">Live Webinars</p>
-                              <h1
-                                className="h2 pt-3 pb-1 mb-2"
-                                style={{ fontWeight: '500', fontSize: '24px' }}
-                              >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -799,7 +692,7 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -852,7 +745,114 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
+                                PMI italiane
+                              </h1>
+                              <div className="pt-10">
+                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
+                                  Play
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="col-lg-6 mt-3">
+                          <div className="card h-100">
+                            <img
+                              src="https://cdn.worldtradex.com/img/webinar-1.jpg"
+                              width={313}
+                              height={250}
+                              className="rounded-top"
+                            />
+                            <div className="card-body">
+                              <p className="text-muted fs-6">Live Webinars</p>
+                              <h1
+                                className="h2 pt-3 pb-1 mb-2"
+                                style={{ fontWeight: '500', fontSize: '24px' }}
+                              >
+                                White Label Produkte im B2B-E-Commerce: eine
+                                große Chance für...
+                              </h1>
+                              <div className="pt-10">
+                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
+                                  Play
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="row">
+                        <div className="col-lg-6 mt-3">
+                          <div className="card h-100">
+                            <img
+                              src="https://cdn.worldtradex.com/img/webinar-1.jpg"
+                              width={313}
+                              height={250}
+                              className="rounded-top"
+                            />
+                            <div className="card-body">
+                              <p className="text-muted fs-6">Live Webinars</p>
+                              <h1
+                                className="h2 pt-3 pb-1 mb-2"
+                                style={{ fontWeight: '500', fontSize: '24px' }}
+                              >
+                                World TradeX: l’acceleratore per l’export delle
+                                PMI italiane
+                              </h1>
+                              <div className="pt-10">
+                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
+                                  Play
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="col-lg-6 mt-3">
+                          <div className="card h-100">
+                            <img
+                              src="https://cdn.worldtradex.com/img/webinar-1.jpg"
+                              width={313}
+                              height={250}
+                              className="rounded-top"
+                            />
+                            <div className="card-body">
+                              <p className="text-muted fs-6">Live Webinars</p>
+                              <h1
+                                className="h2 pt-3 pb-1 mb-2"
+                                style={{ fontWeight: '500', fontSize: '24px' }}
+                              >
+                                White Label Produkte im B2B-E-Commerce: eine
+                                große Chance für...
+                              </h1>
+                              <div className="pt-10">
+                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
+                                  Play
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="row">
+                        <div className="col-lg-6 mt-3">
+                          <div className="card h-100">
+                            <img
+                              src="https://cdn.worldtradex.com/img/webinar-1.jpg"
+                              width={313}
+                              height={250}
+                              className="rounded-top"
+                            />
+                            <div className="card-body">
+                              <p className="text-muted fs-6">Live Webinars</p>
+                              <h1
+                                className="h2 pt-3 pb-1 mb-2"
+                                style={{ fontWeight: '500', fontSize: '24px' }}
+                              >
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -903,7 +903,7 @@ const Webinars = () => {
                           </div>
                           <div className="text-muted">
                             <h4 className="fw">
-                              WorldTradeX x ITC: How B2B eCommerce benefit small
+                              World TradeX x ITC: How B2B eCommerce benefit small
                               businesses
                             </h4>
                             <p>Live Webinars</p>
@@ -912,7 +912,7 @@ const Webinars = () => {
                         <div className="text-muted">
                           <h4 className="fw">
                             Understanding Global Gold Supplier - What are
-                            WorldTradeX and GGS?
+                            World TradeX and GGS?
                           </h4>
                           <p>Pre-recorded Courses</p>
                         </div>
@@ -924,14 +924,14 @@ const Webinars = () => {
                         </div>
                         <div className="text-muted">
                           <h4 className="fw">
-                            WorldTradeX: l’acceleratore per l’export delle PMI
+                            World TradeX: l’acceleratore per l’export delle PMI
                             italiane
                           </h4>
                           <p>Live Webinars</p>
                         </div>
                         <div className="text-muted">
                           <h4 className="fw">
-                            WorldTradeX: la chiave per l'espansione globale
+                            World TradeX: la chiave per l'espansione globale
                             delle PMI italiane
                           </h4>
                           <p>Live Webinars</p>
@@ -939,7 +939,7 @@ const Webinars = () => {
                         <div className="text-muted">
                           <h4 className="fw">
                             Understanding Global Gold Supplier - How to post
-                            attractive products on WorldTradeX?
+                            attractive products on World TradeX?
                           </h4>
                           <p>Pre-recorded Courses</p>
                         </div>
@@ -973,14 +973,14 @@ const Webinars = () => {
                           <div className="text-muted">
                             <h4 className="fw">
                               Understanding Global Gold Supplier - How to post
-                              attractive products on WorldTradeX?
+                              attractive products on World TradeX?
                             </h4>
                             <p>Pre-recorded Courses</p>
                           </div>
                           <div className="text-muted">
                             <h4 className="fw">
                               Understanding Global Gold Supplier - What are
-                              WorldTradeX and GGS?
+                              World TradeX and GGS?
                             </h4>
                             <p>Pre-recorded Courses</p>
                           </div>
@@ -1044,7 +1044,7 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -1102,7 +1102,7 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -1166,7 +1166,7 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -1229,7 +1229,7 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -1293,7 +1293,7 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -1356,7 +1356,7 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -1412,7 +1412,7 @@ const Webinars = () => {
                           </div>
                           <div className="text-muted">
                             <h4 className="fw">
-                              WorldTradeX x ITC: How B2B eCommerce benefit small
+                              World TradeX x ITC: How B2B eCommerce benefit small
                               businesses
                             </h4>
                             <p>Live Webinars</p>
@@ -1421,7 +1421,7 @@ const Webinars = () => {
                         <div className="text-muted">
                           <h4 className="fw">
                             Understanding Global Gold Supplier - What are
-                            WorldTradeX and GGS?
+                            World TradeX and GGS?
                           </h4>
                           <p>Pre-recorded Courses</p>
                         </div>
@@ -1433,14 +1433,14 @@ const Webinars = () => {
                         </div>
                         <div className="text-muted">
                           <h4 className="fw">
-                            WorldTradeX: l’acceleratore per l’export delle PMI
+                            World TradeX: l’acceleratore per l’export delle PMI
                             italiane
                           </h4>
                           <p>Live Webinars</p>
                         </div>
                         <div className="text-muted">
                           <h4 className="fw">
-                            WorldTradeX: la chiave per l'espansione globale
+                            World TradeX: la chiave per l'espansione globale
                             delle PMI italiane
                           </h4>
                           <p>Live Webinars</p>
@@ -1448,7 +1448,7 @@ const Webinars = () => {
                         <div className="text-muted">
                           <h4 className="fw">
                             Understanding Global Gold Supplier - How to post
-                            attractive products on WorldTradeX?
+                            attractive products on World TradeX?
                           </h4>
                           <p>Pre-recorded Courses</p>
                         </div>
@@ -1482,14 +1482,14 @@ const Webinars = () => {
                           <div className="text-muted">
                             <h4 className="fw">
                               Understanding Global Gold Supplier - How to post
-                              attractive products on WorldTradeX?
+                              attractive products on World TradeX?
                             </h4>
                             <p>Pre-recorded Courses</p>
                           </div>
                           <div className="text-muted">
                             <h4 className="fw">
                               Understanding Global Gold Supplier - What are
-                              WorldTradeX and GGS?
+                              World TradeX and GGS?
                             </h4>
                             <p>Pre-recorded Courses</p>
                           </div>
@@ -1557,7 +1557,7 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -1620,134 +1620,7 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
-                                PMI italiane
-                              </h1>
-                              <div className="pt-10">
-                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
-                                  Play
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="col-lg-6 mt-3">
-                          <div className="card h-100">
-                            <div className="webinar-image video-img">
-                              <img
-                                src="https://cdn.worldtradex.com/img/webinar-video.png"
-                                alt=""
-                                width={313}
-                                className="rounded-top"
-                              />
-                              <h1 className="rounded-circle">
-                                <i className="bi bi-play-btn-fill webinor-play-icon"></i>
-                              </h1>
-                            </div>
-                            <div className="card-body">
-                              <p className="text-muted fs-6">Live Webinars</p>
-                              <h1
-                                className="h2 pt-3 pb-1 mb-2"
-                                style={{ fontWeight: '500', fontSize: '24px' }}
-                              >
-                                White Label Produkte im B2B-E-Commerce: eine
-                                große Chance für...
-                              </h1>
-                              <div className="pt-10">
-                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
-                                  Play
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="row">
-                        <div className="col-lg-6 mt-3">
-                          <div className="card h-100">
-                            <div className="webinar-image video-img">
-                              <img
-                                src="https://cdn.worldtradex.com/img/webinar-video.png"
-                                alt=""
-                                width={313}
-                                className="rounded-top"
-                              />
-                              <h1 className="rounded-circle">
-                                <i className="bi bi-play-btn-fill webinor-play-icon"></i>
-                              </h1>
-                            </div>
-                            <div className="card-body">
-                              <p className="text-muted fs-6">Live Webinars</p>
-                              <h1
-                                className="h2 pt-3 pb-1 mb-2"
-                                style={{ fontWeight: '500', fontSize: '24px' }}
-                              >
-                                WorldTradeX: l’acceleratore per l’export delle
-                                PMI italiane
-                              </h1>
-                              <div className="pt-10">
-                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
-                                  Play
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="col-lg-6 mt-3">
-                          <div className="card h-100">
-                            <div className="webinar-image video-img">
-                              <img
-                                src="https://cdn.worldtradex.com/img/webinar-video.png"
-                                alt=""
-                                width={313}
-                                className="rounded-top"
-                              />
-                              <h1 className="rounded-circle">
-                                <i className="bi bi-play-btn-fill webinor-play-icon"></i>
-                              </h1>
-                            </div>
-                            <div className="card-body">
-                              <p className="text-muted fs-6">Live Webinars</p>
-                              <h1
-                                className="h2 pt-3 pb-1 mb-2"
-                                style={{ fontWeight: '500', fontSize: '24px' }}
-                              >
-                                White Label Produkte im B2B-E-Commerce: eine
-                                große Chance für...
-                              </h1>
-                              <div className="pt-10">
-                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
-                                  Play
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-lg-6 mt-3">
-                          <div className="card h-100">
-                            <div className="webinar-image video-img">
-                              <img
-                                src="https://cdn.worldtradex.com/img/webinar-video.png"
-                                alt=""
-                                width={313}
-                                className="rounded-top"
-                              />
-                              <h1 className="rounded-circle">
-                                <i className="bi bi-play-btn-fill webinor-play-icon"></i>
-                              </h1>
-                            </div>
-                            <div className="card-body">
-                              <p className="text-muted fs-6">Live Webinars</p>
-                              <h1
-                                className="h2 pt-3 pb-1 mb-2"
-                                style={{ fontWeight: '500', fontSize: '24px' }}
-                              >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -1811,7 +1684,7 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -1874,7 +1747,134 @@ const Webinars = () => {
                                 className="h2 pt-3 pb-1 mb-2"
                                 style={{ fontWeight: '500', fontSize: '24px' }}
                               >
-                                WorldTradeX: l’acceleratore per l’export delle
+                                World TradeX: l’acceleratore per l’export delle
+                                PMI italiane
+                              </h1>
+                              <div className="pt-10">
+                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
+                                  Play
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="col-lg-6 mt-3">
+                          <div className="card h-100">
+                            <div className="webinar-image video-img">
+                              <img
+                                src="https://cdn.worldtradex.com/img/webinar-video.png"
+                                alt=""
+                                width={313}
+                                className="rounded-top"
+                              />
+                              <h1 className="rounded-circle">
+                                <i className="bi bi-play-btn-fill webinor-play-icon"></i>
+                              </h1>
+                            </div>
+                            <div className="card-body">
+                              <p className="text-muted fs-6">Live Webinars</p>
+                              <h1
+                                className="h2 pt-3 pb-1 mb-2"
+                                style={{ fontWeight: '500', fontSize: '24px' }}
+                              >
+                                White Label Produkte im B2B-E-Commerce: eine
+                                große Chance für...
+                              </h1>
+                              <div className="pt-10">
+                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
+                                  Play
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="row">
+                        <div className="col-lg-6 mt-3">
+                          <div className="card h-100">
+                            <div className="webinar-image video-img">
+                              <img
+                                src="https://cdn.worldtradex.com/img/webinar-video.png"
+                                alt=""
+                                width={313}
+                                className="rounded-top"
+                              />
+                              <h1 className="rounded-circle">
+                                <i className="bi bi-play-btn-fill webinor-play-icon"></i>
+                              </h1>
+                            </div>
+                            <div className="card-body">
+                              <p className="text-muted fs-6">Live Webinars</p>
+                              <h1
+                                className="h2 pt-3 pb-1 mb-2"
+                                style={{ fontWeight: '500', fontSize: '24px' }}
+                              >
+                                World TradeX: l’acceleratore per l’export delle
+                                PMI italiane
+                              </h1>
+                              <div className="pt-10">
+                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
+                                  Play
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="col-lg-6 mt-3">
+                          <div className="card h-100">
+                            <div className="webinar-image video-img">
+                              <img
+                                src="https://cdn.worldtradex.com/img/webinar-video.png"
+                                alt=""
+                                width={313}
+                                className="rounded-top"
+                              />
+                              <h1 className="rounded-circle">
+                                <i className="bi bi-play-btn-fill webinor-play-icon"></i>
+                              </h1>
+                            </div>
+                            <div className="card-body">
+                              <p className="text-muted fs-6">Live Webinars</p>
+                              <h1
+                                className="h2 pt-3 pb-1 mb-2"
+                                style={{ fontWeight: '500', fontSize: '24px' }}
+                              >
+                                White Label Produkte im B2B-E-Commerce: eine
+                                große Chance für...
+                              </h1>
+                              <div className="pt-10">
+                                <button className="btn btn-outline-dark px-12 py-2 fs fw">
+                                  Play
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="row">
+                        <div className="col-lg-6 mt-3">
+                          <div className="card h-100">
+                            <div className="webinar-image video-img">
+                              <img
+                                src="https://cdn.worldtradex.com/img/webinar-video.png"
+                                alt=""
+                                width={313}
+                                className="rounded-top"
+                              />
+                              <h1 className="rounded-circle">
+                                <i className="bi bi-play-btn-fill webinor-play-icon"></i>
+                              </h1>
+                            </div>
+                            <div className="card-body">
+                              <p className="text-muted fs-6">Live Webinars</p>
+                              <h1
+                                className="h2 pt-3 pb-1 mb-2"
+                                style={{ fontWeight: '500', fontSize: '24px' }}
+                              >
+                                World TradeX: l’acceleratore per l’export delle
                                 PMI italiane
                               </h1>
                               <div className="pt-10">
@@ -1930,7 +1930,7 @@ const Webinars = () => {
                           </div>
                           <div className="text-muted">
                             <h4 className="fw">
-                              WorldTradeX x ITC: How B2B eCommerce benefit small
+                              World TradeX x ITC: How B2B eCommerce benefit small
                               businesses
                             </h4>
                             <p>Live Webinars</p>
@@ -1939,7 +1939,7 @@ const Webinars = () => {
                         <div className="text-muted">
                           <h4 className="fw">
                             Understanding Global Gold Supplier - What are
-                            WorldTradeX and GGS?
+                            World TradeX and GGS?
                           </h4>
                           <p>Pre-recorded Courses</p>
                         </div>
@@ -1951,14 +1951,14 @@ const Webinars = () => {
                         </div>
                         <div className="text-muted">
                           <h4 className="fw">
-                            WorldTradeX: l’acceleratore per l’export delle PMI
+                            World TradeX: l’acceleratore per l’export delle PMI
                             italiane
                           </h4>
                           <p>Live Webinars</p>
                         </div>
                         <div className="text-muted">
                           <h4 className="fw">
-                            WorldTradeX: la chiave per l'espansione globale
+                            World TradeX: la chiave per l'espansione globale
                             delle PMI italiane
                           </h4>
                           <p>Live Webinars</p>
@@ -1966,7 +1966,7 @@ const Webinars = () => {
                         <div className="text-muted">
                           <h4 className="fw">
                             Understanding Global Gold Supplier - How to post
-                            attractive products on WorldTradeX?
+                            attractive products on World TradeX?
                           </h4>
                           <p>Pre-recorded Courses</p>
                         </div>
@@ -2000,14 +2000,14 @@ const Webinars = () => {
                           <div className="text-muted">
                             <h4 className="fw">
                               Understanding Global Gold Supplier - How to post
-                              attractive products on WorldTradeX?
+                              attractive products on World TradeX?
                             </h4>
                             <p>Pre-recorded Courses</p>
                           </div>
                           <div className="text-muted">
                             <h4 className="fw">
                               Understanding Global Gold Supplier - What are
-                              WorldTradeX and GGS?
+                              World TradeX and GGS?
                             </h4>
                             <p>Pre-recorded Courses</p>
                           </div>

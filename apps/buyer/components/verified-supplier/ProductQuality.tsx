@@ -19,7 +19,7 @@ const ProductQuality: React.FC = () => {
             </h1>
             <p>
               Ensure product quality and on-time delivery with Trade Protection,
-              the WorldTradeX order assurance service.
+              the World TradeX order assurance service.
             </p>
           </div>
           <div className="feature-cards">
@@ -38,7 +38,7 @@ const ProductQuality: React.FC = () => {
       </section>
       <section className="membership-section">
         <div className="container">
-          <h2>Grow with WorldTradeX Membership</h2>
+          <h2>Grow with World TradeX Membership</h2>
           <p>
             Access exclusive tools, services, and discounts designed to help
             agricultural businesses at every stage, from startups to large-scale

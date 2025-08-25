@@ -22,7 +22,7 @@ function Terms() {
 
           <div className="mb-5">
             Welcome to{' '}
-            <a href="https://worldtradex.com/"> www.WorldTradeX.com</a>{' '}
+            <a href="https://worldtradex.com/"> www.World TradeX.com</a>{' '}
             and These Terms of Use describe the terms and conditions applicable
             to your access and use of the websites, mobile sites, mobile
             applications and other portals owned, operated, branded or made
@@ -80,7 +80,7 @@ function Terms() {
               that the amended and restated Terms will apply to you.
             </div>
             <div className="mb-5">
-              1.4 If WorldTradeX.com has posted or provided a translation of the
+              1.4 If World TradeX.com has posted or provided a translation of the
               English language version of the Terms, you agree that the
               translation is provided for convenience only and that the English
               language version will govern your access to and use of the

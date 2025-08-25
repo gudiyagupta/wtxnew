@@ -3,7 +3,7 @@ import Training from './Training';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `Training Resources - WorldTradeX`,
+    title: `Training Resources - World TradeX`,
   };
 }
 

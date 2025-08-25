@@ -17,7 +17,7 @@ const CTASection = () => {
           className="lead text-white-50 mb-5 mx-auto"
           style={{ maxWidth: '800px' }}
         >
-          Join WorldTradeX PPD network and access our global manufacturing
+          Join World TradeX PPD network and access our global manufacturing
           capabilities for your food and agriculture needs.
         </p>
 

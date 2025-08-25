@@ -321,7 +321,7 @@ const SellerController = () => {
                       style={{ cursor: 'pointer' }}
                       href="#"
                     >
-                      Explore WorldTradeX
+                      Explore World TradeX
                     </Link>
                   </li>
                   <li>

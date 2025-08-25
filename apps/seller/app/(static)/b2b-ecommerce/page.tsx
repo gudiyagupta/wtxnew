@@ -15,7 +15,7 @@ const Ecommerce = () => {
         <div className="container py-15 pb-18 text-white">
           <div className="d-flex justify-content-between align-items-center">
             <div className="w-50">
-              <p className="fs">WorldTradeX for B2B ecommcere</p>
+              <p className="fs">World TradeX for B2B ecommcere</p>
               <h1
                 className="text-white display-5"
                 style={{ fontWeight: '400' }}
@@ -26,7 +26,7 @@ const Ecommerce = () => {
                 The B2B landscape and B2B buyers' sourcing behavior have changed
                 drastically over the past decade, especially since the
                 cancellation of trade shows and in-person events due to the
-                global pandemic. WorldTradeX provides wholesale distributors and
+                global pandemic. World TradeX provides wholesale distributors and
                 manufacturers an easy and economic way to scale your business
                 online and sell to today's global B2B buyers at any time, from
                 any location.
@@ -54,12 +54,12 @@ const Ecommerce = () => {
         <div className="container d-flex justify-content-between align-items-center pt-7">
           <div>
             <h2>
-              Digitize your business: generating B2B sales on WorldTradeX is
+              Digitize your business: generating B2B sales on World TradeX is
               easy
             </h2>
             <p className="fs fw">
               Explore digital ways to tap into one of the largest bases of
-              business buyers and jumpstart sales on WorldTradeX.
+              business buyers and jumpstart sales on World TradeX.
             </p>
           </div>
           <div>
@@ -119,7 +119,7 @@ const Ecommerce = () => {
                 <p className="fs fw pt-4 text-dark">
                   Use your budget that was reserved for expensive traditional
                   trade shows and invest it into an ecommerce marketplace like
-                  WorldTradeX.
+                  World TradeX.
                 </p>
               </div>
               <div className="mt-8">
@@ -146,7 +146,7 @@ const Ecommerce = () => {
               className="display-7"
               style={{ color: '#183071', fontWeight: '400' }}
             >
-              Why WorldTradeX for B2B ecommerce
+              Why World TradeX for B2B ecommerce
             </h1>
           </div>
           <div className="d-flex justify-content-between align-items-center">
@@ -180,7 +180,7 @@ const Ecommerce = () => {
                 Low upfront costs, high return on investment
               </h1>
               <p className="fs fw pt-2">
-                The investment in an WorldTradeX membership is less than the
+                The investment in an World TradeX membership is less than the
                 cost of a flight ticket from New York to Shanghai for a trade
                 show.
               </p>
@@ -231,7 +231,7 @@ const Ecommerce = () => {
         <div className="px-16 pb-6">
           <div className="pt-10 container">
             <h1 className="text-center py-10">
-              Success stories from WorldTradeX sellers
+              Success stories from World TradeX sellers
             </h1>
             <ImageSlider slides={SliderData} />
           </div>

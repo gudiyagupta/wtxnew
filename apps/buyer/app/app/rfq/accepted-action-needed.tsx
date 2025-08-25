@@ -227,7 +227,7 @@ const AcceptedActionNeeded = (props: any) => {
                 TabType === 'TransX'
                   ? 'Gox'
                   : TabType === 'PPD'
-                  ? 'Ppd'
+                  ? 'PPD'
                   : TabType === 'Seller'
                   ? 'Seller'
                   : '',
@@ -238,7 +238,7 @@ const AcceptedActionNeeded = (props: any) => {
                 TabType === 'TransX'
                   ? 'Gox PO Received'
                   : TabType === 'PPD'
-                  ? 'Ppd PO Received'
+                  ? 'PPD PO Received'
                   : TabType === 'Seller'
                   ? 'Seller PO Received'
                   : '',

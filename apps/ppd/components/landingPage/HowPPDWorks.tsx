@@ -30,7 +30,7 @@ const HowPPDWorks = () => {
               </h3>
               <p className="text-secondary">
                 Buyers place orders with detailed specifications through the
-                WorldTradeX platform, indicating product requirements, quantity,
+                World TradeX platform, indicating product requirements, quantity,
                 and delivery timeline.
               </p>
             </div>
@@ -144,7 +144,7 @@ const HowPPDWorks = () => {
               />
               <p className="text-secondary">
                 Buyers place orders with detailed specifications through the
-                WorldTradeX platform, indicating product requirements, quantity,
+                World TradeX platform, indicating product requirements, quantity,
                 and delivery timeline.
               </p>
             </div>

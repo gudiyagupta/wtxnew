@@ -43,7 +43,7 @@ const ProtectionOverview: React.FC = () => {
                 lineHeight: '1.2',
               }}
             >
-              WorldTradeX Protection ensures a smooth and safe buying experience
+              World TradeX Protection ensures a smooth and safe buying experience
             </h2>
             <p
               style={{ color: '#6c757d', fontSize: '1rem', lineHeight: '1.6' }}
@@ -51,7 +51,7 @@ const ProtectionOverview: React.FC = () => {
               We provide farmers, agribusinesses, and distributors with a secure
               way to purchase agricultural products, ensuring protection against
               unexpected issues like product quality concerns or shipping
-              delays. With WorldTradeX Protection, we mediate between buyers and
+              delays. With World TradeX Protection, we mediate between buyers and
               suppliers to guarantee a hassle-free purchasing journey.
             </p>
             {/* <a

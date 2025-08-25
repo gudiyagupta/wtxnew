@@ -28,7 +28,7 @@ const TermsAndConditions = () => {
                             1.3 World TradeX.com may amend any Terms at any time by posting the relevant amended and restated Terms on the Sites.  By continuing to access or use the Services or the Sites, you agree that the amended and restated Terms will apply to you.
                         </div>
                         <div className='mb-5'>
-                            1.4 If  WorldTradeX.com has posted or provided a translation of the English language version of the Terms, you agree that the translation is provided for convenience only and that the English language version will govern your access to and use of the Services or the Sites.
+                            1.4 If  World TradeX.com has posted or provided a translation of the English language version of the Terms, you agree that the translation is provided for convenience only and that the English language version will govern your access to and use of the Services or the Sites.
                         </div>
                         <div className='mb-5'>
                             1.5 You may be required to enter into separate agreement(s), whether online or offline, with World TradeX.com or our affiliate for any Service (or features within the Services) (each an <b> “Additional Agreement”</b>).  If there is any conflict or inconsistency between the Terms and an Additional Agreement, the Additional Agreement shall take precedence over the Terms only in relation to that Service (or feature within the Service) concerned.

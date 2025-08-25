@@ -30,7 +30,7 @@ export const TestimonialSection: React.FC<TestimonialSectionProps> = ({
     {
       id: 2,
       quote:
-        "We've seen a 300% increase in our sales after joining WorldTradeX. The platform made it easy to connect with international buyers.",
+        "We've seen a 300% increase in our sales after joining World TradeX. The platform made it easy to connect with international buyers.",
       authorName: 'Michael Chen',
       authorRole: 'CEO',
       authorImage:
@@ -45,7 +45,7 @@ export const TestimonialSection: React.FC<TestimonialSectionProps> = ({
     {
       id: 3,
       quote:
-        'The dedicated support team at WorldTradeX helped us navigate international trade regulations with ease.',
+        'The dedicated support team at World TradeX helped us navigate international trade regulations with ease.',
       authorName: 'Sophia Wang',
       authorRole: 'Operations Director',
       authorImage:
@@ -60,7 +60,7 @@ export const TestimonialSection: React.FC<TestimonialSectionProps> = ({
     {
       id: 4,
       quote:
-        'WorldTradeX simplified our international purchasing process and saved us time and money.',
+        'World TradeX simplified our international purchasing process and saved us time and money.',
       authorName: 'James Wilson',
       authorRole: 'Procurement Manager',
       authorImage:

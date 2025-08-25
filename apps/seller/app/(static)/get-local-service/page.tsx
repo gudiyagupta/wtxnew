@@ -31,7 +31,7 @@ const GetLocalService = () => {
               </div>
               <div className="w-50">
                 <p className="fs fw">
-                  WorldTradeX Account Manager Service (AM Service) for Gold
+                  World TradeX Account Manager Service (AM Service) for Gold
                   Suppliers is a deluxe consulting service on the platform. AM
                   Service is designed to offer exclusive technical and
                   operational support to new and existing suppliers who need
@@ -52,7 +52,7 @@ const GetLocalService = () => {
               <p className="fs fw pt-2">
                 Sellers participating in the AM Service program have their pick
                 of consultancy, management, and training competence delivered by
-                experienced professionals from WorldTradeX.
+                experienced professionals from World TradeX.
               </p>
               <div className="d-flex flex-column align-items-center gap-6 pt-6">
                 <div className="d-flex justify-content-center align-items-center gap-5">
@@ -168,7 +168,7 @@ const GetLocalService = () => {
                     </h3>
                     <p>
                       AM Service professionals can help you understand and
-                      maximize WorldTradeX tools. You’ll learn what tools to
+                      maximize World TradeX tools. You’ll learn what tools to
                       use, how to unlock their full potential, and what areas of
                       your store to target for optimal results.
                     </p>
@@ -212,7 +212,7 @@ const GetLocalService = () => {
                       Ease the workload
                     </h3>
                     <p>
-                      Setting up your WorldTradeX account, posting products, and
+                      Setting up your World TradeX account, posting products, and
                       marketing your store are tasks that an AM Service expert
                       can do for you, freeing you up to spend more time meeting
                       buyers and fulfilling their needs.
@@ -238,10 +238,10 @@ const GetLocalService = () => {
               <h1 className="display-5">Frequently Asked Questions</h1>
               <p>
                 Get answers to the frequently asked questions about using
-                WorldTradeX Official AM Service.
+                World TradeX Official AM Service.
               </p>
             </div>
-            <p>WorldTradeX Official AM Service</p>
+            <p>World TradeX Official AM Service</p>
             <div
               className="accordion accordion-flush"
               id="accordionFlushExample"
@@ -257,7 +257,7 @@ const GetLocalService = () => {
                     aria-controls="flush-collapseOne"
                   >
                     <i className="bi bi-compass pe-2" /> Who will provide
-                    WorldTradeX AM Service?
+                    World TradeX AM Service?
                   </button>
                 </h2>
                 <div
@@ -267,12 +267,12 @@ const GetLocalService = () => {
                   data-bs-parent="#accordionFlushExample"
                 >
                   <div className="accordion-body">
-                    <h1>Who will provide WorldTradeX AM Service?</h1>
+                    <h1>Who will provide World TradeX AM Service?</h1>
                     <p>
-                      Official WorldTradeX professionals provide AM Service to
+                      Official World TradeX professionals provide AM Service to
                       new and existing sellers on the platform. These
                       professionals are experienced industry and operations
-                      consultants directly from WorldTradeX. Suppliers can look
+                      consultants directly from World TradeX. Suppliers can look
                       forward to receiving high-quality support and training
                       from a skilled AM Service team.
                     </p>
@@ -303,10 +303,10 @@ const GetLocalService = () => {
                     <ul>
                       <li>
                         Require expert help to navigate the tools and resources
-                        on WorldTradeX
+                        on World TradeX
                       </li>
                       <li>
-                        Recently joined WorldTradeX and need assistance with
+                        Recently joined World TradeX and need assistance with
                         learning the platform
                       </li>
                       <li>
@@ -319,7 +319,7 @@ const GetLocalService = () => {
                       </li>
                       <li>
                         Want sophisticated day-to-day assistance with operating
-                        their WorldTradeX storefront while they focus their
+                        their World TradeX storefront while they focus their
                         energies elsewhere
                       </li>
                     </ul>
@@ -337,7 +337,7 @@ const GetLocalService = () => {
                     aria-controls="flush-collapseThree"
                   >
                     <i className="bi bi-coin pe-2" />
-                    How is AM Service different from WorldTradeX channel
+                    How is AM Service different from World TradeX channel
                     service?
                   </button>
                 </h2>
@@ -349,13 +349,13 @@ const GetLocalService = () => {
                 >
                   <div className="accordion-body">
                     <p>
-                      AM Service differs from WorldTradeX channel service in
+                      AM Service differs from World TradeX channel service in
                       terms of personnel, skills, and services.
                     </p>
                     <ul>
                       <li>
                         Only trained professionals and official staff from
-                        WorldTradeX can provide AM Service. Meanwhile, channel
+                        World TradeX can provide AM Service. Meanwhile, channel
                         services are supplied by channel partner service staff.
                       </li>
                       <li>
@@ -393,7 +393,7 @@ const GetLocalService = () => {
                 >
                   <div className="accordion-body fs">
                     <p>
-                      Contact an AM consultant or WorldTradeX sales and service
+                      Contact an AM consultant or World TradeX sales and service
                       rep to receive information about AM Service packages and
                       their pricing.
                     </p>

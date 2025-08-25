@@ -25,7 +25,7 @@ function Blogs() {
             transform: 'translate(-50%, -50%)',
           }}
         >
-          <h1 className="text-white">WorldTradeX Blog</h1>
+          <h1 className="text-white">World TradeX Blog</h1>
         </div>
       </div>
       <section className="mt-6 mb-lg-14 mb-8">

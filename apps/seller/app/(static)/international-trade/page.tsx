@@ -15,7 +15,7 @@ const InternationalTrade = () => {
         <div className="container py-15 pb-18 text-white">
           <div className="d-flex justify-content-between align-items-center">
             <div className="w-50">
-              <p className="fs">WorldTradeX for international ecommerce</p>
+              <p className="fs">World TradeX for international ecommerce</p>
               <h1
                 className="text-white display-5"
                 style={{ fontWeight: '500' }}
@@ -27,7 +27,7 @@ const InternationalTrade = () => {
                 business is established domestically and looking to expand, or
                 just starting out and wants to be open to the most customers
                 possible, selling your goods internationally is a must.
-                WorldTradeX has everything you need to reach your global sales
+                World TradeX has everything you need to reach your global sales
                 potential.
               </p>
               <div className="mt-10">
@@ -49,12 +49,12 @@ const InternationalTrade = () => {
           <div className="container d-flex justify-content-between align-items-center pt-7">
             <div>
               <h2>
-                Digitize your business: generating B2B sales on WorldTradeX is
+                Digitize your business: generating B2B sales on World TradeX is
                 easy
               </h2>
               <p className="fs fw">
                 Explore digital ways to tap into one of the largest bases of
-                business buyers and jumpstart sales on WorldTradeX.
+                business buyers and jumpstart sales on World TradeX.
               </p>
             </div>
             <div>
@@ -70,10 +70,10 @@ const InternationalTrade = () => {
             <div className="d-flex justify-content-between align-items-center">
               <div className="w-50">
                 <h1 className="display-5" style={{ color: '#183071' }}>
-                  Find global buyers on WorldTradeX
+                  Find global buyers on World TradeX
                 </h1>
                 <p className="fs fw" style={{ color: '#183071' }}>
-                  Every day, WorldTradeX facilitates international trade on a
+                  Every day, World TradeX facilitates international trade on a
                   massive scale. Our B2B ecommerce platform is a dynamic
                   marketplace where businesses of any size can succeed, thanks
                   to the steady demand from active buyers that your business can
@@ -95,7 +95,7 @@ const InternationalTrade = () => {
             <div className="container pb-15">
               <div className="text-center pb-10">
                 <h1 style={{ color: '#2F4480', fontWeight: '400' }}>
-                  Why WorldTradeX is key for global expansion
+                  Why World TradeX is key for global expansion
                 </h1>
                 <p
                   className="pt-7 px-18"
@@ -107,7 +107,7 @@ const InternationalTrade = () => {
                   }}
                 >
                   Opening your business to international trade requires specific
-                  tools and resources. Learn how WorldTradeX can help you
+                  tools and resources. Learn how World TradeX can help you
                   transition from selling in your local market to reaching
                   buyers around the world.
                 </p>
@@ -119,7 +119,7 @@ const InternationalTrade = () => {
                   </h1>
                   <p className="fs fw">
                     We strive to make global expansion attainable for all
-                    businesses, not just the big players. That's why WorldTradeX
+                    businesses, not just the big players. That's why World TradeX
                     is accessible to businesses of any size. It doesn't matter
                     if your business has made 5 sales, 1000 sales, or no sales
                     at all. All of our sellers have access to the same powerful
@@ -152,7 +152,7 @@ const InternationalTrade = () => {
                   <p className="fs fw">
                     Have a brilliant product idea and want to see how
                     international markets respond? Test it out by entering the
-                    growing marketplace of WorldTradeX. Then use the industry
+                    growing marketplace of World TradeX. Then use the industry
                     analytics and market opportunity analysis tools to make
                     informed, strategic decisions to expand your business in a
                     cost-effective, risk-free way.
@@ -170,7 +170,7 @@ const InternationalTrade = () => {
                   <p className="fs fw">
                     You no longer need to invest time and money to build a store
                     equipped for global expansion. When you launch a digital
-                    storefront on WorldTradeX, localization capabilities,
+                    storefront on World TradeX, localization capabilities,
                     language, payments, and currency conversions are all
                     automatically taken care of.
                   </p>
@@ -217,7 +217,7 @@ const InternationalTrade = () => {
                     Transact and take payments in a trusted environment
                   </h1>
                   <p className="fs fw">
-                    WorldTradeX Trade Assurance provides escrow services that
+                    World TradeX Trade Assurance provides escrow services that
                     ensure a secure payment for both the buyer and seller. It
                     builds buyer trust by ensuring products arrive at the final
                     destination on time and as expected, and provides impartial
@@ -244,7 +244,7 @@ const InternationalTrade = () => {
                   className="px-10 pt-3 fs fw text-dark px-18"
                   style={{ fontSize: '20px' }}
                 >
-                  For the past two decades, WorldTradeX has been perfecting the
+                  For the past two decades, World TradeX has been perfecting the
                   global trade experience for buyers and sellers. It's more than
                   a B2B eCommerce marketplace - it's an end-to-end solution for
                   all of your global sales needs.
@@ -267,7 +267,7 @@ const InternationalTrade = () => {
                     />
                     <p className="mb-0 fs-8 fw">
                       Leverage flexible shipping templates that enable you to
-                      use WorldTradeX Shipping or your own logistics provider
+                      use World TradeX Shipping or your own logistics provider
                       for quotes and fulfillment.
                     </p>
                   </div>
@@ -275,7 +275,7 @@ const InternationalTrade = () => {
                 <div className="col-lg-4 col-md-6 mt-3">
                   <div className="card h-100 card-body card-hover mx-2 text-dark">
                     <h3 className="h5 pt-3 pb-1 mb-2">
-                      WorldTradeX Trade Assurance{' '}
+                      World TradeX Trade Assurance{' '}
                       <i className="bi bi-box-arrow-up-right ps-2" />
                     </h3>
                     <p
@@ -307,7 +307,7 @@ const InternationalTrade = () => {
                     />
                     <p className="mb-0 fs-8 fw">
                       Going global may seem overwhelming, but it doesn't have to
-                      be. WorldTradeX offers a wide range of Seller Services, so
+                      be. World TradeX offers a wide range of Seller Services, so
                       you have access to the specialized support you need -
                       including onboarding, dedicated account management,
                       training, and more.
@@ -320,7 +320,7 @@ const InternationalTrade = () => {
             <div>
               <div className="pt-10 container">
                 <h1 className="text-center py-10">
-                  Success stories from WorldTradeX sellers
+                  Success stories from World TradeX sellers
                 </h1>
                 <ImageSlider slides={SliderData} />
               </div>

@@ -3,11 +3,11 @@
     "label": "Platform",
     "subMenu": [
       {
-        "label": "Why WorldTradeX",
+        "label": "Why World TradeX",
         "link": "/why"
       },
       {
-        "label": "How to sell on WorldTradeX",
+        "label": "How to sell on World TradeX",
         "link": "/how-to-sell"
       }
     ]

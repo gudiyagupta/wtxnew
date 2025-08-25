@@ -227,10 +227,10 @@ const RFQDetails: React.FC<RFQDetailsProps> = ({
               </div>
             </div>
 
-            {/* Joined WorldTradeX */}
+            {/* Joined World TradeX */}
             <div className="row">
               <div className="col-md-6 col-6">
-                <p className="tit-8">Joined WorldTradeX</p>
+                <p className="tit-8">Joined World TradeX</p>
               </div>
               <div className="col-md-6 col-6">
                 <p className="tit-2-a">

@@ -277,8 +277,15 @@ export default function SellerProfile() {
 
   const LayoutComponent = LayoutComponents[layout] || LayoutComponents['layout-1']
 
-  if (loading) return <div className="text-center p-8">Loading storefront...</div>
-
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <span className="text-lg font-medium text-gray-600">
+          Loading Storefront...
+        </span>
+      </div>
+    );
+  }
   if (isStoreFrontEnabled === false)
     return (
       <div className="min-h-screen flex items-center justify-center p-8 text-center">
@@ -300,7 +307,7 @@ export default function SellerProfile() {
       </div>
     )
 
-  if (!isOwner && !sellerData.businessName)
+  if (isStoreFrontEnabled === null)
     return (
       <div className="min-h-screen flex items-center justify-center p-8 text-center">
         <div>
@@ -309,6 +316,13 @@ export default function SellerProfile() {
           <p className="text-gray-600 dark:text-gray-300 mb-6">
             There is currently no storefront available for this user.
           </p>
+          {isOwner && (
+            <Link href="/storefront/customize">
+              <Button>
+                Create
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
     )

@@ -77,7 +77,7 @@ function ShippingAndLogisitcs() {
                   width={50}
                 />
                 <h3 className="mt-5">Simplified process</h3>
-                WorldTradeX reviews your claim directly, saving you time spent
+                World TradeX reviews your claim directly, saving you time spent
                 negotiating with suppliers*.
               </div>
             </div>
@@ -103,7 +103,7 @@ function ShippingAndLogisitcs() {
             </div>
             <div>
               <div className="title">
-                <h3>Pay on WorldTradeX</h3>
+                <h3>Pay on World TradeX</h3>
               </div>
               <div className="caption">
                 <h6 className="text-gray">
@@ -142,7 +142,7 @@ function ShippingAndLogisitcs() {
               <div className="caption">
                 <h6 className="text-gray">
                   Collect platform coupons that can be used on future
-                  WorldTradeX.com purchases.
+                  World TradeX.com purchases.
                 </h6>
               </div>
               <img

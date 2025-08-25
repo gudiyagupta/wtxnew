@@ -41,7 +41,7 @@ const VerifiedSupplier = () => {
               </div>
               <div className="w-50">
                 <p className="fs fw pt-2 text-dark">
-                  Verified Supplier is WorldTradeX's membership tier for
+                  Verified Supplier is World TradeX's membership tier for
                   high-quality suppliers. We provide suppliers with on-site
                   verification services from the third-party inspection company
                   so that your customers can put their trust on your brand.
@@ -226,7 +226,7 @@ const VerifiedSupplier = () => {
                   <p className="fs fw pt-2">
                     No experience? No worries. Backed by a team of professional
                     B2B selling experts, we customize our service programs to
-                    maximize every step of your seller journey on WorldTradeX.
+                    maximize every step of your seller journey on World TradeX.
                   </p>
                   <div className="d-flex flex-column align-items-center gap-6 pt-6">
                     <div className="d-flex justify-content-center align-items-center gap-5">

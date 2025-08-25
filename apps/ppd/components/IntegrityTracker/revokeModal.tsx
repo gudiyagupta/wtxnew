@@ -62,7 +62,7 @@ const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
         {/* Message */}
         <p className="mb-3">
           Are you sure you want to revoke your consent for data sharing across
-          <strong> WorldTradeX</strong> platforms?
+          <strong> World TradeX</strong> platforms?
         </p>
 
         {/* Warning Box */}

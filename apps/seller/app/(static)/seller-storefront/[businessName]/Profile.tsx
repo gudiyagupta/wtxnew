@@ -17,7 +17,7 @@ import { GET_ONBOARDING_PROGRESS } from 'apps/seller/graphql/queries/profile';
 
 export interface StoreAsset { url: string; type: string; id: string; name: string; }
 
-const LayoutComponents:any = {
+const LayoutComponents: any = {
   'layout-1': ({ sellerData, productsData, certificatesAndAwards, aboutUs, media, businessInfo }: any) => (
     <>
       {sellerData && <SellerHeader seller={sellerData} />}
@@ -298,7 +298,13 @@ export default function SellerProfile() {
   const LayoutComponent = LayoutComponents[layout] || LayoutComponents['layout-1'];
 
   if (loading) {
-    return <div className="text-center p-8">Loading storefront...</div>;
+    return (
+      <div className="flex items-center justify-center p-8">
+        <span className="text-lg font-medium text-gray-600">
+          Loading Storefront...
+        </span>
+      </div>
+    );
   }
 
   // If data is not enabled, show disabled message.
@@ -325,7 +331,7 @@ export default function SellerProfile() {
   }
 
   // If common API returns no storefront, show "not found"
-  if (!isOwner && !sellerData.businessName) {
+  if (isStoreFrontEnabled === null) {
     return (
       <div className="min-h-screen flex items-center justify-center p-8 text-center">
         <div>
@@ -336,6 +342,13 @@ export default function SellerProfile() {
           <p className="text-gray-600 dark:text-gray-300 mb-6">
             There is currently no storefront available for this user.
           </p>
+           {isOwner && (
+            <Link href="/seller-storefront/customize">
+              <Button>
+                Create
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
     );

@@ -28,7 +28,7 @@ const AiSource = () => {
           </div>
 
           <h1 className="display-4 text-white fw-bold mb-3">
-            WorldTradeX AI Assistant
+            World TradeX AI Assistant
           </h1>
           <p className="lead text-white mb-5">
             Your intelligent guide to global trade, procurement, manufacturing,
@@ -42,7 +42,7 @@ const AiSource = () => {
           </div>
           <div className="search-examples mt-4 text-white">
             <p>
-              Examples: &quot;How do I register as a buyer on WorldTradeX
+              Examples: &quot;How do I register as a buyer on World TradeX
               ?&quot; • &quot;How do I bulk upload multiple products?&quot; •
               &quot;How do I list a new product?&quot;
             </p>

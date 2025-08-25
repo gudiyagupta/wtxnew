@@ -23,7 +23,7 @@ function AboutUs() {
           }}
         >
           <h1 className="text-white w-50">
-            Source, pay for, and ship your goods on WorldTradeX
+            Source, pay for, and ship your goods on World TradeX
           </h1>
         </div>
       </div>
@@ -31,16 +31,16 @@ function AboutUs() {
         <div className="container">
           <nav className="nav d-flex gap-10">
             <ul className="navbar-nav align-items-center bg-danger p-3">
-              <li className="text-white cursor-pointer">What is WorldTradeX</li>
+              <li className="text-white cursor-pointer">What is World TradeX</li>
             </ul>
             {/* <ul className='navbar-nav align-items-center p-3'>
-              <li className='text-white cursor-pointer' onClick={() => scrollToSection('stepper')}>New sourcing on WorldTradeX</li>
+              <li className='text-white cursor-pointer' onClick={() => scrollToSection('stepper')}>New sourcing on World TradeX</li>
             </ul>
             <ul className='navbar-nav align-items-center p-3'>
               <li className='text-white cursor-pointer' onClick={() => scrollToSection('hear')}>Hear from out buyers</li>
             </ul>
             <ul className='navbar-nav align-items-center p-3'>
-              <li className='text-white cursor-pointer' onClick={() => scrollToSection('latest')}>Latest from WorldTradeX</li>
+              <li className='text-white cursor-pointer' onClick={() => scrollToSection('latest')}>Latest from World TradeX</li>
             </ul> */}
           </nav>
         </div>
@@ -49,9 +49,9 @@ function AboutUs() {
         <div className="container">
           <div className="row">
             <div className="col-6">
-              <h1>What is WorldTradeX</h1>
+              <h1>What is World TradeX</h1>
               <p>
-                WorldTradeX is one of the world’s largest wholesale
+                World TradeX is one of the world’s largest wholesale
                 marketplaces, with 20 years of experience helping
                 business-to-business (B2B) companies buy and sell their goods
                 around the world.
@@ -107,7 +107,7 @@ function AboutUs() {
                     <h6>Step 4</h6>
                   </div>
                   <div className="caption">
-                    <h6 className="text-gray">Pay on WorldTradeX</h6>
+                    <h6 className="text-gray">Pay on World TradeX</h6>
                   </div>
                 </div>
               </div>
@@ -135,7 +135,7 @@ function AboutUs() {
               <h1 className="text-white">Order with confidence</h1>
               <h6 className="text-white">
                 Ensure product quality and on-time delivery with Trade
-                Assurance, the WorldTradeX.com order protection service.
+                Assurance, the World TradeX.com order protection service.
               </h6>
             </div>
             <div className="col-4 d-flex align-items-center">
@@ -159,7 +159,7 @@ function AboutUs() {
               </div>
               <div>
                 <h3 className="text-primary">
-                  How WorldTradeX Enhanced Supplier Relations and Product
+                  How World TradeX Enhanced Supplier Relations and Product
                   Discovery
                 </h3>
                 <div className="d-flex justify-content-between text-muted mt-4">
@@ -186,7 +186,7 @@ function AboutUs() {
               </div>
               <div>
                 <h3 className="text-primary">
-                  Investing in WorldTradeX Helped NWCA Find Trusted Suppliers
+                  Investing in World TradeX Helped NWCA Find Trusted Suppliers
                 </h3>
                 <div className="d-flex justify-content-between text-muted mt-4">
                   <span>
@@ -212,7 +212,7 @@ function AboutUs() {
               </div>
               <div>
                 <h3 className="text-primary">
-                  WorldTradeX Offers a Growing Start-Up the Resources to
+                  World TradeX Offers a Growing Start-Up the Resources to
                   Flourish
                 </h3>
                 <div className="d-flex justify-content-between text-muted mt-4">
@@ -236,7 +236,7 @@ function AboutUs() {
       </div>
       <div className="container-fluid py-12" id="latest">
         <div className="container">
-          <h1 className="text-center mb-8">Latest from WorldTradeX</h1>
+          <h1 className="text-center mb-8">Latest from World TradeX</h1>
           <div className="row">
             <div className="col-4">
               <div className="mb-4">

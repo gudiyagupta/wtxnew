@@ -13,16 +13,16 @@ export const footer = [
     ]
   },
   {
-    "title": "Source on WorldTradeX",
+    "title": "Source on World TradeX",
     "links": [
       {
-        "text": "WorldTradeX Logistics",
+        "text": "World TradeX Logistics",
         "url": TRANSX_URL
       }
     ]
   },
   {
-    "title": "Sell on WorldTradeX",
+    "title": "Sell on World TradeX",
     "links": [
       { "text": "Become a Verified Supplier", "url": "/verified-supplier" },
       { "text": "Partnerships", "url": "/contact-us" }
@@ -31,7 +31,7 @@ export const footer = [
   
   {
     "title": "Get to know us",
-    "links": [{ "text": "About WorldTradeX", "url": "/get-to-know-us" },
+    "links": [{ "text": "About World TradeX", "url": "/get-to-know-us" },
     { "text": "Investor", "url": "/investor" }
   ]
     

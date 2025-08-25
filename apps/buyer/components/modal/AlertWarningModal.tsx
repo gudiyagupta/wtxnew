@@ -30,7 +30,7 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
           <div
             className="modal-content position-relative"
             style={{
-              height: '210px',
+              height: '170px',
               width: '550px',
             }}
           >
@@ -47,7 +47,7 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
             </div>
 
             <>
-              <p className="text-center mt-5">
+              <p className="text-center mt-4">
                 {textLine1}
                 <br />
                 {textLine2}
@@ -55,12 +55,10 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
             </>
 
             <div
-              className="modal-body mb-9 mt-3"
-              style={{ marginTop: '', padding: '0px 30px' }}
+              className="modal-body m-0 p-0"
             >
               <div
-                className="w-100 d-flex gap-4 mt-3"
-                style={{ justifyContent: 'center' }}
+                className="w-100 d-flex gap-4 mt-3 justify-content-center"
               >
                 <button
                   className="btn-internal-4 mb-2 w-25"

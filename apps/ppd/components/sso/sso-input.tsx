@@ -25,7 +25,7 @@ const DataSharingConsent: React.FC<DataSharingConsentProps> = ({
 
       {/* Description */}
       <p className="mb-3 fs-6 text-secondary">
-        I consent to allow <strong>WorldTradeX</strong> to securely share my
+        I consent to allow <strong>World TradeX</strong> to securely share my
         account information across its partner platforms (Buyer, Seller, GoX,
         PPD, PayX) to simplify onboarding and reduce data duplication. My data
         will be handled in accordance with the{' '}
@@ -50,7 +50,7 @@ const DataSharingConsent: React.FC<DataSharingConsentProps> = ({
           className="form-check-label fw-semibold fs-6"
           htmlFor="dataSharingConsent"
         >
-          I agree to data sharing across WorldTradeX platforms{' '}
+          I agree to data sharing across World TradeX platforms{' '}
           {/* <span className="text-danger">*</span> */}
         </label>
       </div>

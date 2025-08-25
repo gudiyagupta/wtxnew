@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const id = params.id;
 
   return {
-    title: `WorldTradeX - /user/${id?.split('-'[0])}`,
+    title: `World TradeX - /user/${id?.split('-'[0])}`,
   };
 }
 

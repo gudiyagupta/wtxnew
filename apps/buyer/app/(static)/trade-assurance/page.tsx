@@ -30,7 +30,7 @@ function TradeAssurance() {
             Trade Assurance
           </h3>
           <h1 className="text-white w-50">
-            Enjoy protection from payment to delivery on WorldTradeX
+            Enjoy protection from payment to delivery on World TradeX
           </h1>
           <button className="btn btn-dark mt-2 w-25">
             <span className="me-2">
@@ -41,7 +41,7 @@ function TradeAssurance() {
         </div>
       </div>
       {/* <Counter heading='Trade Assurance covers every stage of your purchasing journey'
-        text='We provide buyers on WorldTradeX.com with secure ways to pay, protect against unforeseen circumstances such as product or shipping issues, and mediate between buyers and suppliers to resolve any issues related to the purchase.'
+        text='We provide buyers on World TradeX.com with secure ways to pay, protect against unforeseen circumstances such as product or shipping issues, and mediate between buyers and suppliers to resolve any issues related to the purchase.'
         linkText='Watch to learn more'
         counter1='160M+'
         counter2='35M+'
@@ -57,7 +57,7 @@ function TradeAssurance() {
       <div className="container-fluid py-5">
         <div className="container">
           <div className="text-center">
-            <h1>How we protect your purchases on WorldTradeX</h1>
+            <h1>How we protect your purchases on World TradeX</h1>
             <p>
               Trade Assurance makes it easier and safer for both buyers and
               suppliers to do business globally. Here is how it works.
@@ -70,17 +70,17 @@ function TradeAssurance() {
                 <h3>Start trade assurance order</h3>
                 <p>
                   You reach an order agreement with a supplier on
-                  WorldTradeX.com.
+                  World TradeX.com.
                 </p>
               </div>
             </div>
             <div className="col-6 d-flex gap-5">
               <div className="circle-md">2</div>
               <div>
-                <h3>Pay through WorldTradeX</h3>
+                <h3>Pay through World TradeX</h3>
                 <p>
                   Check out with an online payment method or make a wire
-                  transfer via WorldTradeX
+                  transfer via World TradeX
                 </p>
               </div>
             </div>
@@ -175,7 +175,7 @@ function TradeAssurance() {
             <div className="col-lg-6">
               <h1 className="mb-5">Safe and easy payments</h1>
               <p className="w-90">
-                Every payment you make through WorldTradeX is encrypted, secure,
+                Every payment you make through World TradeX is encrypted, secure,
                 and processed in as quickly as 2 hours.
               </p>
               <p className="w-90">

@@ -822,8 +822,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 {rfqDetails?.integrityTracker === true
                                   ? 'Yes'
                                   : rfqDetails?.integrityTracker === false
-                                  ? 'No'
-                                  : 'N/A'}
+                                    ? 'No'
+                                    : 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -862,17 +862,17 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               {/* price */}
                               <div className="row">
                                 <div className="col-md-6 col-6">
-                                  <p className="tit-8">Estimated Price</p>
+                                  <p className="tit-8">Expected Price</p>
                                 </div>
 
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
                                     {rfqDetails?.productUnitPrice &&
-                                    rfqDetails?.quantity
+                                      rfqDetails?.quantity
                                       ? `$${(
-                                          rfqDetails?.productUnitPrice *
-                                          rfqDetails?.quantity
-                                        ).toFixed(2)}`
+                                        rfqDetails?.productUnitPrice *
+                                        rfqDetails?.quantity
+                                      ).toFixed(2)}`
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -912,7 +912,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       </div>
 
                       {rfqDetails?.sampleDescription ||
-                      rfqDetails?.additionalNotes ? (
+                        rfqDetails?.additionalNotes ? (
                         <div className="row">
                           <h5 className="mb-2 mt-4">
                             {rfqDetails?.isSampleOrder
@@ -942,7 +942,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         disabled={
                                           !rfqDetails?.additionalNotes ||
                                           rfqDetails?.additionalNotes?.length <
-                                            300
+                                          300
                                         }
                                       >
                                         View on Full Screen
@@ -1117,8 +1117,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                       {businessDetails?.name
                                         ? businessDetails?.name
                                         : businessDetails?.fullName
-                                        ? businessDetails?.fullName
-                                        : 'N/A'}
+                                          ? businessDetails?.fullName
+                                          : 'N/A'}
                                     </p>
                                   </div>
                                 </div>
@@ -1136,16 +1136,16 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 </div>
                                 <div className="row">
                                   <div className="col-md-6 col-6">
-                                    <p className="tit-8">Joined WorldTradeX</p>
+                                    <p className="tit-8">Joined World TradeX</p>
                                   </div>
                                   <div className="col-md-6 col-6">
                                     <p className="tit-2-a">
                                       {' '}
                                       {businessDetails?.createdAt
                                         ? formatDate(
-                                            businessDetails?.createdAt,
-                                            'YYYY'
-                                          )
+                                          businessDetails?.createdAt,
+                                          'YYYY'
+                                        )
                                         : 'N/A'}
                                     </p>
                                   </div>
@@ -1724,7 +1724,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                       'KG' ===
                                                       packageItem.weight.unit
                                                     }
-                                                    // selected={"KG" === packageItem?.weight?.unit}
+                                                  // selected={"KG" === packageItem?.weight?.unit}
                                                   >
                                                     KG
                                                   </option>
@@ -1776,7 +1776,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                               onClick={
                                                 isUpdating
                                                   ? () => removePackage(index)
-                                                  : () => {}
+                                                  : () => { }
                                               }
                                               className={
                                                 isUpdating
@@ -1793,7 +1793,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                               onClick={
                                                 isUpdating
                                                   ? () => removePackage(index)
-                                                  : () => {}
+                                                  : () => { }
                                               }
                                               className={
                                                 isUpdating
@@ -1806,13 +1806,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                       </>
                                     ))}
                                     <div
-                                      className={`col-3 d-flex my-4 tit-11 package_container ${
-                                        !isUpdating ? 'd-none' : 'd-block'
-                                      }`}
+                                      className={`col-3 d-flex my-4 tit-11 package_container ${!isUpdating ? 'd-none' : 'd-block'
+                                        }`}
                                       onClick={
                                         isUpdating
                                           ? () => addPackage()
-                                          : () => {}
+                                          : () => { }
                                       }
                                     >
                                       <i className="bi bi-plus mx-2 add_package_icon"></i>
@@ -1831,10 +1830,14 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
                             {/* Tracker Requirements */}
                             <div className="d-flex flex-column">
-                              <div>
-                                <h5 className="mt-5">Tracker Requirement</h5>
+                              <div className='d-flex align-items-center gap-1'>
+                                <h5 className="mt-1">Tracker Requirement</h5>
+                                <Tooltip>
+                                  One tracker is required for each individual pallet.
+                                </Tooltip>
+                                {rfqDetails?.integrityTracker === false && <div className='bg-secondary py-1 px-2 rounded text-white'>Buyer has set <strong>Integrity Tracker</strong> as 'No'. If you add trackers, you will be responsible for the charges.</div>}
                               </div>
-                              <div className="d-flex justify-content-between">
+                              <div className="d-flex justify-content-between mt-2">
                                 {/* No of Pallets */}
                                 <div className="d-flex align-items-center overflow_break_word me-1">
                                   <label htmlFor="noOfPallets" className="me-1">
@@ -1947,7 +1950,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     min={1}
                                     step={1}
                                     value={formData?.TrackersRequired}
-                                    onKeyDown={(event) => {
+                                    onKeyDown={(event:any) => {
                                       if (
                                         event.key == '.' ||
                                         event.key === '-'
@@ -1962,7 +1965,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
-                                    disabled={!isUpdating}
+                                    disabled={true}
                                   />
                                 </div>
 
@@ -1972,8 +1975,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     Total Cost $ ={' '}
                                     {formData?.trackerCost
                                       ? parseFloat(
-                                          formData?.trackerCost
-                                        ).toFixed(2)
+                                        formData?.trackerCost
+                                      ).toFixed(2)
                                       : '0.00'}
                                   </div>
                                 </div>
@@ -2059,9 +2062,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               </div>
                             </div>
                             <div
-                              className={`row mt-8 mb-15 submit_quote_btn ${
-                                isUpdating ? 'd-block' : 'd-none'
-                              }`}
+                              className={`row mt-8 mb-15 submit_quote_btn ${isUpdating ? 'd-block' : 'd-none'
+                                }`}
                             >
                               <div className="col-12 col-12 p-0">
                                 <button

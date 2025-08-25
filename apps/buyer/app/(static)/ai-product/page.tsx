@@ -3,7 +3,7 @@ import AiProduct from './AiProduct';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `AI Product - WorldTradeX`,
+    title: `AI Product - World TradeX`,
   };
 }
 

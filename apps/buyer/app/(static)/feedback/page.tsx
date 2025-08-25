@@ -11,7 +11,7 @@ const Feedback = () => {
     <>
       <div className="container my-10 px-18 mb-16">
         <div className="text-center">
-          <h2 className="mb-5">WorldTradeX Help Center Satisfaction Survey</h2>
+          <h2 className="mb-5">World TradeX Help Center Satisfaction Survey</h2>
         </div>
         <div className="card" style={{ background: '#F8F8F8' }}>
           <div
@@ -24,7 +24,7 @@ const Feedback = () => {
             <form>
               <div className="mb-7">
                 <label htmlFor="" className="mb-3">
-                  1. How do you feel about WorldTradeX Help Center? (Choose only
+                  1. How do you feel about World TradeX Help Center? (Choose only
                   one answer)
                 </label>
                 <div className="form-control mb-2">

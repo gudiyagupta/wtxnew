@@ -16,7 +16,7 @@ export function TipCard({ icon, tip }: TipCardProps) {
             className="col-sm-12 col-md-auto mb-3 mb-md-0 fw-bold fs-5"
             style={{ color: '#6CC358' }}
           >
-            WorldTradeX Tip:
+            World TradeX Tip:
           </div>
           <div className="col fw-bold" style={{ color: '#828282' }}>
             {tip}

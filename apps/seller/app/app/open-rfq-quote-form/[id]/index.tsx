@@ -1364,10 +1364,14 @@ const RfqOpenSendQuote = (props: any) => {
 
                               {/* Tracker Requirements */}
                               <div className="d-flex flex-column">
-                                <div>
-                                  <h5 className="mt-5">Tracker Requirement</h5>
+                                <div className='d-flex align-items-center gap-1'>
+                                  <h5 className="mt-1">Tracker Requirement</h5> 
+                                  <Tooltip>
+                                      One tracker is required for each individual pallet.
+                                  </Tooltip>
+                                  {rfqDetails?.integrityTracker === false && <div className='bg-secondary py-1 px-2 rounded text-white'>Buyer has set <strong>Integrity Tracker</strong> as 'No'. If you add trackers, you will be responsible for the charges.</div>}
                                 </div>
-                                <div className="d-flex justify-content-between">
+                                <div className="d-flex justify-content-between mt-2">
                                   {/* No of Pallets */}
                                   <div className="d-flex align-items-center overflow_break_word me-1">
                                     <label
@@ -1471,6 +1475,7 @@ const RfqOpenSendQuote = (props: any) => {
                                       className="me-1"
                                     >
                                       Trackers Required
+                                     
                                     </label>
                                     <input
                                       type="number"
@@ -1478,6 +1483,7 @@ const RfqOpenSendQuote = (props: any) => {
                                       className="form-control rounded-2 mw_120px"
                                       min={1}
                                       step={1}
+                                      disabled={true}
                                       value={formData.TrackersRequired}
                                       onKeyDown={(event) => {
                                         if (

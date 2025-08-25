@@ -43,7 +43,7 @@ function LearnMore() {
         {/* footer banner */}
         <JoinBanner
           imageUrl={TRADE_COVER2}
-          title="Join Thousands of Buyers Benefiting from WorldTradeX Protection!"
+          title="Join Thousands of Buyers Benefiting from World TradeX Protection!"
           subTitle="Grow your agribusiness with confidence"
           btnText="Explore Secure Purchasing Today!"
         />

@@ -3,7 +3,7 @@ import CheckoutPage from './checkoutPage';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `Checkout Page - WorldTradeX`,
+    title: `Checkout Page - World TradeX`,
   };
 }
 
