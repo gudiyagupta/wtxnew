@@ -25,14 +25,13 @@ const DataSharingConsent: React.FC<DataSharingConsentProps> = ({
 
       {/* Description */}
       <p className="mb-3 fs-6 text-secondary">
-        I consent to allow <strong>World TradeX</strong> to securely share my
-        account information across its partner platforms (Buyer, Seller, GoX,
-        PPD, PayX) to simplify onboarding and reduce data duplication. My data
-        will be handled in accordance with the{' '}
+        I authorize <strong>WorldTradeX</strong> to securely use this account across all its
+        services to streamline login and onboarding, in accordance with the{' '}
         <span className="checkbox-label">
-          <a href="/privacy-policy" target="_blank" className="checkbox-label ">
-            Privacy Policy .
-          </a>{' '}
+          <a href="/privacy-policy" target="_blank" className="checkbox-label">
+            Privacy Policy
+          </a>
+          .
         </span>
       </p>
 

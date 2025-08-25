@@ -80,21 +80,21 @@ export function KYCSection({ seller, certificatesData }: KYCSectionProps) {
           <div>
             <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Business Registration Number</label>
             <div className="mt-2 text-gray-900 dark:text-white" data-testid="text-business-registration-number">
-              {seller?.businessRegistrationNumber}
+              {seller?.businessRegistrationNumber || 'N/A'}
             </div>
           </div>
 
           <div>
             <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Type of Business</label>
             <div className="mt-2 text-gray-900 dark:text-white" data-testid="text-type-of-business">
-              {seller?.typeOfBusiness}
+              {seller?.typeOfBusiness || 'N/A'}
             </div>
           </div>
 
           <div>
             <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Industry</label>
             <div className="mt-2 text-gray-900 dark:text-white" data-testid="text-type-of-industry">
-              {seller?.typeOfIndustry}
+              {seller?.typeOfIndustry || 'N/A'}
             </div>
           </div>
 
@@ -102,7 +102,7 @@ export function KYCSection({ seller, certificatesData }: KYCSectionProps) {
             <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Business Email</label>
             <div className="mt-2 flex items-center gap-2 text-gray-900 dark:text-white" data-testid="text-business-email">
               <Mail className="h-4 w-4 text-gray-400" />
-              <span>{seller?.businessEmailId}</span>
+              <span>{seller?.businessEmailId || 'N/A'}</span>
             </div>
           </div>
 
@@ -110,7 +110,7 @@ export function KYCSection({ seller, certificatesData }: KYCSectionProps) {
             <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Business Phone</label>
             <div className="mt-2 flex items-center gap-2 text-gray-900 dark:text-white" data-testid="text-business-phone">
               <Phone className="h-4 w-4 text-gray-400" />
-              <span>{seller?.businessPhoneNumber}</span>
+              <span>{seller?.businessPhoneNumber || 'N/A'}</span>
             </div>
           </div>
 
@@ -123,7 +123,7 @@ export function KYCSection({ seller, certificatesData }: KYCSectionProps) {
                 rel="noopener noreferrer"
                 className="text-blue-600 hover:underline"
               >
-                {seller?.companyWebsite}
+                {seller?.companyWebsite || 'N/A'}
               </a>
             </div>
           </div>
@@ -131,7 +131,7 @@ export function KYCSection({ seller, certificatesData }: KYCSectionProps) {
           <div>
             <label className="text-sm font-medium text-gray-600 dark:text-gray-400">About Company</label>
             <div className="mt-2 text-gray-900 dark:text-white whitespace-pre-line" data-testid="text-about-company">
-              {seller?.aboutCompany}
+              {seller?.aboutCompany || 'N/A'}
             </div>
           </div>
         </div>

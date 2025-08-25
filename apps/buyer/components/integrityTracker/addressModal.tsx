@@ -27,7 +27,7 @@ const AddressModal = (props: any) => {
           <div
             className="modal-content position-relative"
             style={{
-              height: '210px',
+              height: '170px',
               width: '550px',
             }}
           >
@@ -37,7 +37,7 @@ const AddressModal = (props: any) => {
             ></div>
             {props?.title ? (
               <>
-                <p className="text-center mt-8">
+                <p className="text-center mt-4">
                   Please complete your{' '}
                   {GetVerificationStatus(buyerData?.businessType)} verification
                   to access all features.
@@ -48,7 +48,7 @@ const AddressModal = (props: any) => {
               </>
             ) : (
               <>
-                <p className="text-center mt-5">
+                <p className="text-center mt-4">
                   {' '}
                   Please complete your{' '}
                   {GetVerificationStatus(buyerData?.businessType)} before
@@ -61,22 +61,19 @@ const AddressModal = (props: any) => {
               </>
             )}
 
-            <div
-              className="modal-body mb-9 mt-3"
-              style={{ marginTop: '', padding: '0px 30px' }}
-            >
+            <div className="modal-body">
               <div
-                className="w-100 d-flex gap-4 mt-3"
+                className="w-100 d-flex gap-4"
                 style={{ justifyContent: 'center' }}
               >
                 <button
-                  className="btn-internal-4 mb-2 w-25"
+                  className="btn-internal-4 w-25"
                   onClick={props.onClose}
                 >
                   No
                 </button>
                 <button
-                  className="btn-internal-5 mb-2 w-25"
+                  className="btn-internal-5 w-25"
                   onClick={() => {
                     handleRequestKyc(RequestKYC);
                     onClose();

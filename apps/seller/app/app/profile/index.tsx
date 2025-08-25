@@ -88,7 +88,7 @@ const UserProfile = () => {
     if (
       onboardingProgressData &&
       onboardingProgressData?.getOnboardingProgress?.completedSteps !==
-        onboardingProgressData?.getOnboardingProgress?.totalSteps
+      onboardingProgressData?.getOnboardingProgress?.totalSteps
     ) {
       setOnboardingPending(true);
     }
@@ -236,11 +236,11 @@ const UserProfile = () => {
     (item: any) => item?.desc === 'applicant_id_document'
   ).length
     ? data?.getSellerDetailsById?.data?.images?.filter(
-        (item: any) => item?.desc === 'applicant_id_document'
-      )
+      (item: any) => item?.desc === 'applicant_id_document'
+    )
     : data?.getSellerDetailsById?.data?.images?.filter(
-        (item: any) => item?.desc === 'id_document'
-      );
+      (item: any) => item?.desc === 'id_document'
+    );
 
   // set bank details on get seller details api
   useEffect(() => {
@@ -441,14 +441,14 @@ const UserProfile = () => {
                         {/* Verify Profile */}
                         {
                           SellerDetail?.ssoConsent &&
-                        <button
-                          className="btn_dark_blue"
-                          onClick={() => {
-                            setOpenConsenrModal(true);
-                          }}
-                        >
-                          Manage Consents
-                        </button>
+                          <button
+                            className="btn_dark_blue"
+                            onClick={() => {
+                              setOpenConsenrModal(true);
+                            }}
+                          >
+                            Manage Consents
+                          </button>
                         }
                         {getKycStatus(SellerDetail?.kyc) &&
                           SellerDetail?.onboardedStatus && (
@@ -462,7 +462,7 @@ const UserProfile = () => {
                             </button>
                           )}
 
-                          {getKycStatus(SellerDetail?.kyc) === false &&
+                        {getKycStatus(SellerDetail?.kyc) === false &&
                           SellerDetail?.onboardedStatus && (
                             <button
                               className="btn_dark_blue"
@@ -488,12 +488,12 @@ const UserProfile = () => {
                         )}
 
                         {/* PayX */}
-                        <button
+                        {getKycStatus(SellerDetail?.kyc) === false && SellerDetail?.onboardedStatus && (<button
                           className="btn_dark_blue"
                           onClick={handlePayXModal}
                         >
                           {payxAccountId ? 'Update PayX' : 'Link PayX'}
-                        </button>
+                        </button>)}
 
                         {/* Update Password */}
                         <button

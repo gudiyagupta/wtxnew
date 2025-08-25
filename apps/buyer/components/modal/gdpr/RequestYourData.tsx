@@ -90,9 +90,6 @@ const RequestData: React.FC = () => {
       if (data?.createGdprRequest?.success) {
         toast.success(data.createGdprRequest.message);
         setShowModal(true);
-        setTimeout(() => {
-          setShowModal(false);
-        }, 2500);
       } else {
         toast.error(data?.createGdprRequest?.message || 'Request failed');
       }

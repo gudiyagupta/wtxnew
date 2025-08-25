@@ -190,7 +190,7 @@ const ConfirmRequest: React.FC = () => {
           <div className="mt-3">
             <p className="text-center text-muted mb-0 small">
               Questions about your data request?{' '}
-              <Link href="/privacy-policy"> Contact our Privacy Team</Link>
+              <Link href="/contact-us"> Contact our Privacy Team</Link>
             </p>
             <p className="text-center text-muted small mb-0">
               © 2025 World Trade X. All rights reserved.

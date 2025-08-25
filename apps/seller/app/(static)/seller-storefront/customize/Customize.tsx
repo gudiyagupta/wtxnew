@@ -151,7 +151,7 @@ const LayoutComponents = {
 const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: StoreAsset[] }) => (
   <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
     <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">About</h2>
-    <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line">{aboutUs}</p>
+    <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line" style={{overflowWrap:'anywhere'}}>{aboutUs}</p>
     {media && media.length > 0 && (
       <div className="mt-4">
         {media[0].type === 'image' ? (
