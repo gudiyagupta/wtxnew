@@ -1072,6 +1072,12 @@ query GetProduct($getProductId: String!) {
       name
       description
       image
+      isFutureHarvest
+      futureHarvestStatus
+      futureHarvestDateRange {
+        startDate
+        endDate
+      }
       images {
         url
         name
@@ -1678,6 +1684,12 @@ export const GET_ORDER_DETAILS = gql`
       success
       message
       data {
+       isFutureHarvest
+      futureHarvestStatus
+      futureHarvestDateRange {
+        startDate
+        endDate
+      }
         id
         createdAt
         notes
@@ -2543,6 +2555,12 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
     getRFQDetails(input: $input) {
       data {
         isBankAdded
+          futureHarvestDateRange {
+        startDate
+        endDate
+      }
+      futureHarvestStatus
+      isFutureHarvest
         productExtraImage {
           name
           type
@@ -2702,6 +2720,12 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
       success
       message
       data {
+       isFutureHarvest
+      futureHarvestStatus
+      futureHarvestDateRange {
+        startDate
+        endDate
+      }
         id
         poType
         rfqType

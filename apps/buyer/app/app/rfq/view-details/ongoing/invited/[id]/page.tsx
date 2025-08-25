@@ -606,6 +606,56 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     </div>
+                    {OngoingInviteDetail?.isFutureHarvest && (
+                      <>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Listing Type</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {OngoingInviteDetail?.isFutureHarvest
+                                  ? 'Future Listing'
+                                  : 'Current Listing'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Status</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                   {OngoingInviteDetail?.futureHarvestStatus==="harvested"?
+                              "Harvested":"Not Harvested"}
+                           
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Readt date Range</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {`${moment(
+                                  OngoingInviteDetail?.futureHarvestDateRange
+                                    ?.startDate
+                                ).format('DD/MM/YYYY')} - ${moment(
+                                  OngoingInviteDetail?.futureHarvestDateRange
+                                    ?.endDate
+                                ).format('DD/MM/YYYY')}`}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    )}
                     <div className="d-flex align-items-center info-item1">
                       <div className="row w-100">
                         <div className="col-4">

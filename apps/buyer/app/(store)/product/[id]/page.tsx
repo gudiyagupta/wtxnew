@@ -31,6 +31,7 @@ import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_REQUEST_FOR_QUATATION } from 'apps/buyer/constants/mix_panel_constant';
+import CountTimer from 'apps/buyer/components/timer/timer';
 
 interface Props {
   params: { id: string };
@@ -248,11 +249,24 @@ export default function Id(props: Props) {
             </div>
             <div className="col-lg-4 col-md-6 col-sm-12">
               <div className="d-flex flex-column gap-5 mt-6 mt-md-0 ps-lg-10">
+                 
                 <div className="card shadow-sm p-4">
+
                   <small>
                     Minimum order quantity: {product?.minQuantity || '0'}{' '}
                     {product?.unitType}
                   </small>
+                   <small>
+                    Product Type: {product?.isFutureHarvest?"Future Listing":"Current Listing" }{' '}
+                 
+                  </small>
+                  {
+                    product?.isFutureHarvest &&
+                   <small>
+                    Product Status: {product?.futureHarvestStatus==="harvested"?"Harvested":"Not Harvested" }{' '}
+                 
+                  </small>
+                  }
                   {product?.discountedPrice ? (
                     <h3 className="d-flex align-items-center">
                       <span className="text-strike-through font-size-16">
@@ -348,6 +362,13 @@ export default function Id(props: Props) {
                     </div> */}
                   </div>
                 </div>
+                 <CountTimer
+                    productype="main"
+                    endTime={product?.futureHarvestDateRange?.endDate}
+                    startTime={
+                     product?.futureHarvestDateRange?.startDate
+                    }
+                  />
                 {/* sample product detail */}
                 {product?.sampleAvailability && (
                   <SampleProduct productData={product} />

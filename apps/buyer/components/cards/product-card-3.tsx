@@ -44,7 +44,7 @@ const ProductCard3 = (props: any) => {
   // }, [images]);
   return (
     <div className="col cursor-pointer" key={props?.unique}>
-      <div className="card" style={{ height: '330px' }}>
+      <div className="card" style={{ height: '380px' }}>
         <Galleria
           value={images}
           className="card-product-img p-0"
@@ -77,6 +77,24 @@ const ProductCard3 = (props: any) => {
           >
             {props?.items?.title ? props?.items?.title : ''}
           </p>
+          <p
+            className="card-1-label"
+            onClick={() => router.push(`/product/${props?.items?.Id}`)}
+          >
+            Type:{' '}
+            <span>{props?.items?.type}</span>
+          </p>
+          {props?.items?.isHarvest && (
+            <p
+              className="card-1-label"
+              onClick={() => router.push(`/product/${props?.items?.Id}`)}
+            >
+              Product Status:{' '}
+              <span >
+                {props?.items?.status}
+              </span>
+            </p>
+          )}
           {props?.items?.discount !== 'null' ? (
             <p
               className="card-1-label"

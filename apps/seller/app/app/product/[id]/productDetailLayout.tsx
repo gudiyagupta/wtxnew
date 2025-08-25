@@ -29,6 +29,9 @@ import {
 } from 'apps/seller/constants';
 // css
 import '../product.css';
+import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
+import { UPDATE_PRODUCT_HARVEST_STATUS } from 'apps/seller/graphql/queries/order';
+import moment from 'moment';
 interface Product {
   id?: string | null;
   active?: boolean | null;
@@ -108,11 +111,16 @@ const ProductDetailLayout = () => {
   const [attributes, setAttributes] = useState<Attribute[] | Attribute>();
   const [seller, setSeller] = useState<Seller>();
   const [updateProductStatus] = useMutation(UPDATE_SELLER_PRODUCT_STATUS);
+  const [updateProductHarvestStatus] = useMutation(
+    UPDATE_PRODUCT_HARVEST_STATUS
+  );
   const [sellerAddress, setSellerAddress] = useState<Seller>();
   const [sellerRating, setSellerRating] = useState<Rating[]>();
   const [avgRatingValue, setAvgRatingValue] = useState<number>();
+  const [openharvested, setopenharvested] = useState(false);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoadingharvest, setIsLoadingharvest] = useState<boolean>(false);
   const params = useParams();
   const Id = params.id;
 
@@ -206,6 +214,33 @@ const ProductDetailLayout = () => {
       setIsLoading(false);
     }
   };
+  const updateHarvestStatusHandler = async () => {
+    setIsLoadingharvest(true);
+    try {
+      const { data } = await updateProductHarvestStatus({
+        variables: {
+          productId: Id,
+          futureHarvestStatus: 'harvested',
+        },
+      });
+      // track mixpanel event
+
+      if (data?.updateProductHarvestStatus?.success) {
+        toast.success(data?.updateProductHarvestStatus?.message);
+        setTimeout(() => {
+          window.location.reload();
+        }, 100);
+        router.back();
+      } else {
+        toast.error(data?.updateProductHarvestStatus?.message);
+      }
+      setIsLoadingharvest(false);
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setIsLoadingharvest(false);
+    }
+  };
 
   // count average product rating
   useEffect(() => {
@@ -239,6 +274,21 @@ const ProductDetailLayout = () => {
                 <h2>Product Details</h2>
               </div>
               <div className="d-flex">
+                <div>
+                  {productDetailData?.getProductDetailsById?.data
+                    ?.isFutureHarvest &&
+                    productDetailData?.getProductDetailsById?.data
+                      ?.futureHarvestStatus !== 'harvested' && (
+                      <button
+                        className="btn btn-outline-secondary sub_button"
+                        onClick={() => {
+                          setopenharvested(true);
+                        }}
+                      >
+                        <>Mark As Harvested</>
+                      </button>
+                    )}
+                </div>
                 <div className="mx-5">
                   <button
                     className="btn btn-outline-secondary sub_button"
@@ -367,7 +417,38 @@ const ProductDetailLayout = () => {
           {tab == 'details' ? (
             <div className="ms-1 mt-5 px-4">
               <h5>Product Specification</h5>
+              <div className=" col-12 flex-grow-1">
+                <h6 className="mt-3">
+                  Listing Type:{' '}
+                  {productDetailData?.getProductDetailsById?.data
+                    ?.isFutureHarvest
+                    ? 'Future Listing'
+                    : 'Current Listing'}
+                </h6>
+                {productDetailData?.getProductDetailsById?.data
+                  ?.isFutureHarvest && (
+                  <>
+                    <h6 className="mt-3">
+                      Status:{' '}
+                      {
+                        productDetailData?.getProductDetailsById?.data
+                          ?.futureHarvestStatus
+                      }
+                    </h6>
 
+                    <h6 className="mt-3">
+                      Ready Data Range:{' '}
+                      {`${moment(
+                        productDetailData?.getProductDetailsById?.data
+                          ?.futureHarvestDateRange?.startDate
+                      ).format('DD/MM/YYYY')} - ${moment(
+                        productDetailData?.getProductDetailsById?.data
+                          ?.futureHarvestDateRange?.endDate
+                      ).format('DD/MM/YYYY')}` || 'N/A'}
+                    </h6>
+                  </>
+                )}
+              </div>
               <p>{product?.description}</p>
               <>
                 <div className="row">
@@ -599,6 +680,20 @@ const ProductDetailLayout = () => {
                 </div> */}
               </div>
             </div>
+          )}
+          {openharvested && (
+            <ConfirmationModal
+              title="Update Harvest Status"
+              subtitle="Are you sure you want to update the harvest status"
+              btnName1="Yes"
+              btnName2="No"
+              onClose={() => setopenharvested(false)}
+              loading={loading}
+              successHandler={() => {
+                // addBankHandler();
+                updateHarvestStatusHandler();
+              }}
+            />
           )}
         </div>
       </Spinner>

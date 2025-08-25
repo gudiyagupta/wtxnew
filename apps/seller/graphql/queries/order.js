@@ -224,6 +224,12 @@ export const GET_ORDER_DETAIL = gql`
     getOrderDetailsById(orderId: $orderId) {
       data {
         id
+        futureHarvestDateRange {
+        startDate
+        endDate
+      }
+      futureHarvestStatus
+      isFutureHarvest
         logisticsBy
         transportedBy
         assignedDriverId
@@ -641,3 +647,12 @@ export const GET_TRACK_ORDER_DETAILS = gql`
     }
   }
 `;
+export const UPDATE_PRODUCT_HARVEST_STATUS=gql`
+mutation UpdateProductHarvestStatus($productId: ID!, $futureHarvestStatus: String) {
+  updateProductHarvestStatus(productId: $productId, futureHarvestStatus: $futureHarvestStatus) {
+    success
+    message
+    data
+  }
+}
+`

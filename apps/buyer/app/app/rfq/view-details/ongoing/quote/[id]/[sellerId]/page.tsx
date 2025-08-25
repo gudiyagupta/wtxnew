@@ -184,9 +184,9 @@ export default function Id({ params }: Props) {
         RfqId,
         QuoteDetail?.trackerData?.trackerCost
           ? (
-            parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-            parseFloat(QuoteDetail?.overallPrice)
-          ).toFixed(2)
+              parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+              parseFloat(QuoteDetail?.overallPrice)
+            ).toFixed(2)
           : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
         moment(Rfq_Quote_Detail?.createdAt)
           .local()
@@ -214,9 +214,9 @@ export default function Id({ params }: Props) {
             accountId: selectedBank?.account_id,
             amount: QuoteDetail?.trackerData?.trackerCost
               ? (
-                parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-                parseFloat(QuoteDetail?.overallPrice)
-              ).toFixed(2)
+                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                  parseFloat(QuoteDetail?.overallPrice)
+                ).toFixed(2)
               : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
 
             receipientEmail: 'vani@yopmail.com',
@@ -265,9 +265,9 @@ export default function Id({ params }: Props) {
             accountId: UserId,
             amount: QuoteDetail?.trackerData?.trackerCost
               ? (
-                parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-                parseFloat(QuoteDetail?.overallPrice)
-              ).toFixed(2)
+                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                  parseFloat(QuoteDetail?.overallPrice)
+                ).toFixed(2)
               : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
             quoteId: QuoteDetail?.id,
             receipientEmail: 'vani@yopmail.com',
@@ -398,14 +398,14 @@ export default function Id({ params }: Props) {
         // @ts-ignore
         delete window.google.translate;
       }
-      const element = document?.getElementById("google-translate-script");
+      const element = document?.getElementById('google-translate-script');
       if (element) element.remove();
 
       // Track event
       trackMixpanelEvent(BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED, {
         quoteId: QuoteDetail?.id,
         status: data?.acceptRFQ?.success,
-        type: "open",
+        type: 'open',
       });
 
       if (data?.acceptRFQ?.success) {
@@ -419,7 +419,7 @@ export default function Id({ params }: Props) {
         setApiSuccess(true); // <-- NEW STATE to trigger animation in child
         // setShowNFTCard(true); // ❌ REMOVE this direct call
 
-        window.localStorage.setItem("rfqTabIndex", "2");
+        window.localStorage.setItem('rfqTabIndex', '2');
 
         toast.success(data?.acceptRFQ?.message);
 
@@ -429,7 +429,6 @@ export default function Id({ params }: Props) {
         // setTimeout(() => {
         //   window.location.href = "/app/rfq";
         // }, 6000);
-
       } else {
         toast.error(data?.acceptRFQ?.message);
         setIsComponentVisible(false);
@@ -626,6 +625,54 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     </div>
+                    {Rfq_Quote_Detail?.isFutureHarvest && (
+                      <>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Listing Type</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {Rfq_Quote_Detail?.isFutureHarvest
+                                  ? 'Future Listing'
+                                  : 'Current Listing'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Status</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {Rfq_Quote_Detail?.futureHarvestStatus}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Readt date Range</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {`${moment(
+                                  Rfq_Quote_Detail?.futureHarvestDateRange
+                                    ?.startDate
+                                ).format('DD/MM/YYYY')} - ${moment(
+                                  Rfq_Quote_Detail?.futureHarvestDateRange
+                                    ?.endDate
+                                ).format('DD/MM/YYYY')}`}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    )}
                     <div className="d-flex align-items-center info-item1">
                       <div className="row w-100 mt-1">
                         <div className="col-4">
@@ -1343,9 +1390,9 @@ export default function Id({ params }: Props) {
               orderAmount={
                 QuoteDetail?.trackerData?.trackerCost
                   ? (
-                    parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-                    parseFloat(QuoteDetail?.overallPrice)
-                  ).toFixed(2)
+                      parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                      parseFloat(QuoteDetail?.overallPrice)
+                    ).toFixed(2)
                   : parseFloat(QuoteDetail?.overallPrice).toFixed(2)
               }
               integrityTracker={Rfq_Quote_Detail?.integrityTracker}
@@ -1413,7 +1460,7 @@ export default function Id({ params }: Props) {
           )}
         </div>
       </Spinner>
-      {isComponentVisible && ( 
+      {isComponentVisible && (
         <MovingCard
           PoIDData={PoIDData}
           showNFTCard={showNFTCard}
@@ -1423,10 +1470,10 @@ export default function Id({ params }: Props) {
           showRedirectButton={showRedirectButton}
           redirectToRFQ={redirectToRFQ}
           setCountdown={setCountdown}
-          apiSuccess={apiSuccess}         
-          setShowNFTCard={setShowNFTCard} 
+          apiSuccess={apiSuccess}
+          setShowNFTCard={setShowNFTCard}
         />
-       )}
+      )}
     </>
   );
 }

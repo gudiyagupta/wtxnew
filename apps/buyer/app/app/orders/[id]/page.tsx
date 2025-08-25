@@ -707,6 +707,11 @@ export default function Id({ params }: Props) {
                           <span>Product</span>
                         </th>
                         <th>
+                          <span>Listing Type</span>
+                        </th>
+                        {order?.isFutureHarvest && <th>Status</th>}
+                        {order?.isFutureHarvest && <th>Ready Date Range</th>}
+                        <th>
                           <span>Price</span>
                         </th>
                         <th>
@@ -717,6 +722,34 @@ export default function Id({ params }: Props) {
                     <tbody>
                       <tr className="cursor-pointer">
                         <td>{order?.item?.name || 'N/A'}</td>
+                        <td>
+                          <span className="text-body">
+                            {order?.isFutureHarvest
+                              ? 'Future Listing'
+                              : 'Current Listing'}
+                          </span>
+                        </td>
+
+                        {/* Show only if future harvest */}
+                        {order?.isFutureHarvest && (
+                          <td>
+                            <span className="text-body">
+                              {order?.futureHarvestStatus==="harvested"?
+                              "Harvested":"Not Harvested"}
+                            </span>
+                          </td>
+                        )}
+                        {order?.isFutureHarvest && (
+                          <td>
+                            <span className="text-body">
+                              {`${moment(
+                                order?.futureHarvestDateRange?.startDate
+                              ).format('DD/MM/YYYY')} - ${moment(
+                                order?.futureHarvestDateRange?.endDate
+                              ).format('DD/MM/YYYY')}`}
+                            </span>
+                          </td>
+                        )}
                         <td>${order?.item?.price || order?.total || 'N/A'}</td>
                         <td>
                           {order?.item?.quantity} {order?.item?.unit}
