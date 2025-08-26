@@ -470,7 +470,7 @@ const UserProfile = () => {
                                 window.location.href = `/seller-storefront/${SellerDetail?.step1Data?.registeredBusinessName}`
                               }}
                             >
-                              Storefront
+                              View Storefront
                             </button>
                           )}
 

@@ -112,18 +112,18 @@ const LayoutComponents = {
       <header className="bg-gradient-to-r from-primary/10 to-accent/10 dark:from-primary/20 dark:to-accent/20">
         <div className="max-w-7xl mx-auto px-4 py-16 text-center">
           <img
-            src={sellerData.avatar}
-            alt={sellerData.businessName}
+            src={sellerData?.avatar}
+            alt={sellerData?.businessName}
             className="w-24 h-24 rounded-full mx-auto mb-6 shadow-lg border-4 border-white dark:border-gray-700"
           />
           <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
-            {sellerData.businessName}
+            {sellerData?.businessName}
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-300 mb-6">
-            {sellerData.address}
+            {sellerData?.address}
           </p>
           <p className="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-            {sellerData.description}
+            {sellerData?.description}
           </p>
         </div>
       </header>
@@ -151,7 +151,7 @@ const LayoutComponents = {
 const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: StoreAsset[] }) => (
   <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
     <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">About</h2>
-    <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line" style={{overflowWrap:'anywhere'}}>{aboutUs}</p>
+    <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line" style={{ overflowWrap: 'anywhere' }}>{aboutUs}</p>
     {media && media.length > 0 && (
       <div className="mt-4">
         {media[0].type === 'image' ? (
@@ -205,12 +205,15 @@ export default function StorefrontCustomizer() {
   const registeredBusinessName = onboardingData?.getOnboardingProgress?.step1Data?.registeredBusinessName || '';
 
   const kycData = React.useMemo(() => {
-    if (!onboarding?.success) return null;
-    return {
-      businessInfo: onboarding.step2Data,
-      certificatesAndAwards: onboarding.step3Data,
-    };
-  }, [onboardingData]);
+  if (!onboarding?.success) return null;
+  return {
+    businessInfo: {
+      ...onboarding.step2Data,
+      usdaNumber: onboarding.step1Data?.usdaNumber || '', // Add usdaNumber from step-1
+    },
+    certificatesAndAwards: onboarding.step3Data,
+  };
+}, [onboarding]);
 
   const sellerInfo = React.useMemo(() => {
     if (!onboardingData?.getOnboardingProgress?.success) return null;
@@ -307,13 +310,13 @@ export default function StorefrontCustomizer() {
     // Create a map by ID for quick lookup
     const map = new Map<string, Product>();
     publishedFeaturedProducts.forEach(p => map.set(p.id, p));
-    selectedProductObjects.forEach(p => map.set(p.id, p)); 
+    selectedProductObjects.forEach(p => map.set(p.id, p));
     return Array.from(map.values());
   }, [publishedFeaturedProducts, selectedProductObjects]);
 
   useEffect(() => {
     if (productsData && activeProductTab === 'featured') {
-      const featured = productsData.getProductListStoreFront.data.filter((p:any) => p.isFeatureProductInStoreFront);
+      const featured = productsData.getProductListStoreFront.data.filter((p: any) => p.isFeatureProductInStoreFront);
       setPublishedFeaturedProducts(featured);
     }
   }, [productsData, activeProductTab]);
@@ -321,9 +324,9 @@ export default function StorefrontCustomizer() {
   const onProductCheckChange = (productId: string, checked: boolean) => {
     if (checked) {
       setSelectedProducts(prev => [...prev, productId]);
-      setUnselectedFeaturedProductIds(prev => prev.filter((id:any) => id !== productId)); // remove if reselected
+      setUnselectedFeaturedProductIds(prev => prev.filter((id: any) => id !== productId)); // remove if reselected
     } else {
-      setSelectedProducts(prev => prev.filter((id:any) => id !== productId));
+      setSelectedProducts(prev => prev.filter((id: any) => id !== productId));
       if (activeProductTab === 'featured') {
         setUnselectedFeaturedProductIds(prev => [...prev, productId]); // track unselected in featured tab
       }
@@ -494,6 +497,11 @@ export default function StorefrontCustomizer() {
         <div className="w-full lg:w-1/2 bg-white dark:bg-gray-800 p-4 sm:p-6 overflow-y-auto h-screen lg:h-screen">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-3 sm:gap-0">
+            <Link href="/app/profile">
+              <Button size="sm" variant="outline" className="sm:size-lg text-xs sm:text-sm">
+                ← Back
+              </Button>
+            </Link>
             <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
               Storefront Settings
             </h1>
@@ -537,7 +545,7 @@ export default function StorefrontCustomizer() {
               <div>
                 <Label className="text-base font-medium mb-4 block">About Media (Image/Video)</Label>
                 <div className="flex gap-4">
-                   <Button
+                  <Button
                     variant="outline"
                     className="flex items-center gap-2"
                     onClick={() => {
