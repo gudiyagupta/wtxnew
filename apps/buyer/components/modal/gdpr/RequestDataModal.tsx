@@ -22,7 +22,7 @@ const DataRequestModal: React.FC<Props> = ({ show, handleClose }) => {
             style={{
               width: 48,
               height: 48,
-              backgroundColor: '#EAF8F0',
+              backgroundColor: '#c5ccc8ff',
               borderRadius: '50%',
               margin: '0 auto',
             }}
@@ -54,6 +54,11 @@ const DataRequestModal: React.FC<Props> = ({ show, handleClose }) => {
             World Trade X account, where you can also manage and update your
             personal information.
           </p>
+          <div>
+            <button className='btn btn-dark btn-sm px-4' onClick={handleClose}>
+              Got it
+            </button>
+          </div>
         </div>
       </div>
     </div>

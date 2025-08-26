@@ -32,7 +32,7 @@ const PageStepWrapper: React.FC<PageStepWrapperProps> = ({
                 Step {currentStep} of {totalSteps}
               </p>
               <p>
-                {percentage}% Complete ({currentStep} of {totalSteps} steps
+                {percentage}% Complete ({completedCount ?? 0} of {totalSteps} steps
                 completed)
               </p>
             </div>

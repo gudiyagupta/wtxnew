@@ -1,6 +1,6 @@
 import React from 'react';
 const SsoProfileModal = (props: any) => {
-  const { onClose, handleAutofill} = props;
+  const { onClose, handleAutofill } = props;
   return (
     <div>
       <div
@@ -18,25 +18,21 @@ const SsoProfileModal = (props: any) => {
           <div
             className="modal-content position-relative"
             style={{
-              height: '210px',
+              height: '170px',
               width: '550px',
             }}
           >
-          
+
 
             <>
               <p className="text-center mt-5">
-                {' '}
-                We found an existing account with the same credentials on
-                <br />
-                World TradeX. Would you like us to use your existing
-                <br />
-                information to help you set up your profile on this platform?.
+                You already have a WorldTradeX account. Would you like to use your existing details to
+                speed up your onboarding on this platform?
               </p>
             </>
 
             <div
-              className="modal-body mb-9 mt-3"
+              className="modal-body "
               style={{ marginTop: '', padding: '0px 30px' }}
             >
               <div
@@ -46,8 +42,8 @@ const SsoProfileModal = (props: any) => {
                 <button
                   className="btn-internal-4 mb-2 w-25"
                   onClick={() => {
-                  onClose();
-                   
+                    onClose();
+
                   }}
                 >
                   No
@@ -55,8 +51,8 @@ const SsoProfileModal = (props: any) => {
                 <button
                   className="btn-internal-5 mb-2 w-25"
                   onClick={() => {
-                  handleAutofill()
-                   
+                    handleAutofill()
+
                   }}
                 >
                   Yes

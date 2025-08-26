@@ -14,9 +14,6 @@ import { Button } from 'apps/seller/components/seller-storefront/ui/button';
 import { GET_PRODUCT_LIST_STOREFRONT, GET_SELLER_PRODUCT_OF_STOREFRONT, GET_STORE_FRONT_THEME, GET_STOREFRONT_THEME_BY_SELLER_ID } from 'apps/seller/graphql/queries';
 import { GET_ONBOARDING_PROGRESS } from 'apps/seller/graphql/queries/profile';
 
-
-export interface StoreAsset { url: string; type: string; id: string; name: string; }
-
 const LayoutComponents: any = {
   'layout-1': ({ sellerData, productsData, certificatesAndAwards, aboutUs, media, businessInfo }: any) => (
     <>
@@ -87,24 +84,41 @@ const LayoutComponents: any = {
   ),
 };
 
-const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: StoreAsset }) => (
-  <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-    <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">About</h2>
-    <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line">{aboutUs}</p>
-    {media && (
-      <div className="mt-4">
-        {media?.type === 'image' ? (
-          <img src={media?.url} alt="Media" className="rounded shadow border max-h-48 w-full object-contain" />
-        ) : (
-          <video src={media?.url} controls className="rounded shadow border max-h-48 w-full" />
-        )}
-      </div>
-    )}
-    <div className="mt-4 space-y-2">
-    </div>
-  </div>
-);
+const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: any }) => {
+  console.log(media, aboutUs);
 
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+      <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">About</h2>
+
+      {aboutUs && (
+        <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line" style={{overflowWrap:'anywhere'}}>
+          {aboutUs}
+        </p>
+      )}
+
+      {Array.isArray(media) && media.length > 0 && (
+        <div className="mt-4">
+          {media[0]?.type === 'image' ? (
+            <img
+              src={media[0]?.url}
+              alt="Media"
+              className="rounded shadow border max-h-48 w-full object-contain"
+            />
+          ) : (
+            <video
+              src={media[0]?.url}
+              controls
+              className="rounded shadow border max-h-48 w-full"
+            />
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+  
 export default function SellerProfile() {
   const params = useParams();
   let rawBusinessName = params.businessName || '';
@@ -295,6 +309,14 @@ export default function SellerProfile() {
     return themeDataRes?.getStoreFrontTheme?.data?.user?.isStoreFrontEnabled ?? undefined;
   }, [isOwner, themeOwnerData, themeDataRes]);
 
+  const hasStorefront = useMemo(() => {
+    if (isOwner) {
+      return themeOwnerData?.getStoreFrontThemeBySellerId?.data != null;
+    } else {
+      return themeDataRes?.getStoreFrontTheme?.data?.user != null;
+    }
+  }, [isOwner, themeOwnerData, themeDataRes]);
+
   const LayoutComponent = LayoutComponents[layout] || LayoutComponents['layout-1'];
 
   if (loading) {
@@ -330,8 +352,7 @@ export default function SellerProfile() {
     );
   }
 
-  // If common API returns no storefront, show "not found"
-  if (isStoreFrontEnabled === null) {
+  if (!hasStorefront) {
     return (
       <div className="min-h-screen flex items-center justify-center p-8 text-center">
         <div>
@@ -342,7 +363,7 @@ export default function SellerProfile() {
           <p className="text-gray-600 dark:text-gray-300 mb-6">
             There is currently no storefront available for this user.
           </p>
-           {isOwner && (
+          {isOwner && (
             <Link href="/seller-storefront/customize">
               <Button>
                 Create

@@ -11,7 +11,6 @@ import { useQuery } from '@apollo/client';
 import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
 import { GET_STORE_FRONT_THEME, GET_THEME_BY_PPDID } from 'apps/ppd/graphql/queries';
 
-export interface StoreAsset { url: string; type: string; id: string; name: string; desc?: string; }
 
 const LayoutComponents: any = {
   'layout-1': ({ sellerData, certificatesAndAwards, aboutUs, media, businessInfo }: any) => (
@@ -77,24 +76,39 @@ const LayoutComponents: any = {
   ),
 };
 
-const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: StoreAsset }) => (
-  <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-    <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">About</h2>
-    <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line">{aboutUs}</p>
-    {media && (
-      <div className="mt-4">
-        {media.type === 'image' ? (
-          <img src={media.url} alt="Media" className="rounded shadow border max-h-48 w-full object-contain" />
-        ) : (
-          <video src={media.url} controls className="rounded shadow border max-h-48 w-full" />
-        )}
-      </div>
-    )}
-    <div className="mt-4 space-y-2">
-      {/* Contact info */}
+const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: any }) => {
+  console.log(media, aboutUs);
+
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+      <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">About</h2>
+
+      {aboutUs && (
+        <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line" style={{overflowWrap:'anywhere'}}>
+          {aboutUs}
+        </p>
+      )}
+
+      {Array.isArray(media) && media.length > 0 && (
+        <div className="mt-4">
+          {media[0]?.type === 'image' ? (
+            <img
+              src={media[0]?.url}
+              alt="Media"
+              className="rounded shadow border max-h-48 w-full object-contain"
+            />
+          ) : (
+            <video
+              src={media[0]?.url}
+              controls
+              className="rounded shadow border max-h-48 w-full"
+            />
+          )}
+        </div>
+      )}
     </div>
-  </div>
-);
+  );
+};
 
 
 export default function SellerProfile() {
@@ -275,6 +289,14 @@ export default function SellerProfile() {
     return themeDataRes?.getStoreFrontTheme?.data?.user?.isStoreFrontEnabled ?? undefined
   }, [isOwner, themeOwnerData, themeDataRes])
 
+  const hasStorefront = useMemo(() => {
+    if (isOwner) {
+      return themeOwnerData?.getStoreFrontThemeByPPDId?.data != null;
+    } else {
+      return themeDataRes?.getStoreFrontTheme?.data?.user != null;
+    }
+  }, [isOwner, themeOwnerData, themeDataRes]);
+
   const LayoutComponent = LayoutComponents[layout] || LayoutComponents['layout-1']
 
   if (loading) {
@@ -307,7 +329,7 @@ export default function SellerProfile() {
       </div>
     )
 
-  if (isStoreFrontEnabled === null)
+  if (!hasStorefront)
     return (
       <div className="min-h-screen flex items-center justify-center p-8 text-center">
         <div>
