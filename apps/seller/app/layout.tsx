@@ -14,6 +14,7 @@ import {
   ApolloProvider,
   HttpLink,
   ApolloLink,
+  Operation
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
@@ -72,48 +73,74 @@ const wsLink = new GraphQLWsLink(
   })
 );
 
-const authLink = setContext((_, { headers }) => {
-  const accessToken = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
-  const idToken = typeof window !== 'undefined' ? localStorage.getItem('idToken') : null;
-  return {
-    headers: {
-      ...headers,
-      Authorization: accessToken ? accessToken : '',
-      IdToken: idToken ? idToken : '',
-    }
-  }
+const storefrontLink = new HttpLink({
+  uri:
+    process.env.NODE_ENV === 'development'
+      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
+      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_PROD,
 });
 
-function getGraphQLEndpoint() {
-  if (typeof window !== 'undefined') {
-    const hasToken = !!localStorage.getItem('accessToken');
-    if (hasToken) {
-      // Always use main endpoint for logged in
-      return process.env.NODE_ENV === 'development'
-        ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
-        : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
-    } else {
-      // Not logged in, check route
-      const path = window.location.pathname;
-      if (path.startsWith('/seller-storefront/')) {
-        return process.env.NODE_ENV === 'development'
-          ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
-          : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_PROD;
-      }
-      // No token, not seller-storefront, still use main endpoint as fallback
-      return process.env.NODE_ENV === 'development'
-        ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
-        : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
-    }
+function getGraphQLEndpoint(pathname?: string, hasToken?: boolean) {
+  const isDev = process.env.NODE_ENV === 'development';
+
+  if (hasToken) {
+    // logged in → always main endpoint
+    return isDev
+      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
   }
-  // SSR fallback (main endpoint)
-  return process.env.NODE_ENV === 'development'
+
+  if (pathname?.startsWith('/seller-storefront/')) {
+    // not logged in but storefront route
+    return isDev
+      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
+      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_PROD;
+  }
+
+  // fallback → main endpoint
+  return isDev
     ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
     : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
 }
 
-const httpLink = new HttpLink({
-  uri: getGraphQLEndpoint()
+const authLink = setContext((operation, { headers }) => {
+  const accessToken =
+    typeof window !== 'undefined' ? localStorage.getItem('accessToken') : '';
+  const idToken =
+    typeof window !== 'undefined' ? localStorage.getItem('idToken') : '';
+
+  const hasToken = !!accessToken;
+
+  const pathname =
+    typeof window !== 'undefined'
+      ? window.location.pathname
+      : (operation as any).getContext().pathname || '';
+
+  return {
+    headers: {
+      ...headers,
+      Authorization: accessToken || '',
+      IdToken: idToken || '',
+    },
+    pathname,
+    hasToken,
+  };
+});
+
+// const httpLink = new HttpLink({
+//   uri: getGraphQLEndpoint()
+// });
+
+const dynamicHttpLink = new ApolloLink((operation: Operation, forward) => {
+  const { pathname, hasToken } = operation.getContext() as {
+    pathname?: string;
+    hasToken?: boolean;
+  };
+
+  const uri = getGraphQLEndpoint(pathname, hasToken);
+
+  const http = new HttpLink({ uri });
+  return http.request(operation, forward) as any;
 });
 
 // Create Upload Link (Supports File Uploads)
@@ -150,23 +177,26 @@ const link = ApolloLink.split(
       (operation) => operation.getContext().clientName === 'plaid',
       plaidLink,
       ApolloLink.split(
-        ({ query }) => {
-          const definition = getMainDefinition(query);
-          return (
-            definition.kind === 'OperationDefinition' &&
-            definition.operation === 'mutation' &&
-            query.definitions.some(
-              (def: any) =>
-                'name' in def &&
-                (def.name?.value.toLowerCase().includes('upload') ||
-                  def.name?.value.toLowerCase().includes('validate'))
-            )
-          );
-        },
-        uploadLink, // Use uploadLink for file uploads
-        httpLink // Default to normal HTTP link
-      )
-    )
+        (operation) => operation.getContext().clientName === 'sellerStorefront',
+        storefrontLink,
+        ApolloLink.split(
+          ({ query }) => {
+            const definition = getMainDefinition(query);
+            return (
+              definition.kind === 'OperationDefinition' &&
+              definition.operation === 'mutation' &&
+              query.definitions.some(
+                (def: any) =>
+                  'name' in def &&
+                  (def.name?.value.toLowerCase().includes('upload') ||
+                    def.name?.value.toLowerCase().includes('validate'))
+              )
+            );
+          },
+          uploadLink, // Use uploadLink for file uploads
+          dynamicHttpLink // Default to normal HTTP link
+        )
+      ))
   )
 );
 
@@ -267,31 +297,31 @@ export default function RootLayout({
               rel="stylesheet"
               href="https://cdn.worldtradex.com/css/feather-icons.css"
             />
-          <meta
-          name="description"
-          content="World TradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
-        />
-         <meta name="robots" content="noindex, nofollow" />
-        <link
-          href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
-          rel="stylesheet"
-        />
-        <link
-          rel="stylesheet"
-          href="https://cdn.worldtradex.com/css/theme.min.css"
-        />
-        <link
-          rel="stylesheet"
-          href="https://cdn.worldtradex.com/css/custom.css"
-        />
-        <link
-          rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
-        />
-        <link
-          rel="stylesheet"
-          href="https://cdn.worldtradex.com/css/feather-icons.css"
-        />
+            <meta
+              name="description"
+              content="World TradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
+            />
+            <meta name="robots" content="noindex, nofollow" />
+            <link
+              href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
+              rel="stylesheet"
+            />
+            <link
+              rel="stylesheet"
+              href="https://cdn.worldtradex.com/css/theme.min.css"
+            />
+            <link
+              rel="stylesheet"
+              href="https://cdn.worldtradex.com/css/custom.css"
+            />
+            <link
+              rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+            />
+            <link
+              rel="stylesheet"
+              href="https://cdn.worldtradex.com/css/feather-icons.css"
+            />
 
             <Script
               src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"

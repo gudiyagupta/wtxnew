@@ -135,12 +135,14 @@ export default function SellerProfile() {
   const { data: productsDataRes, loading: productsLoading } = useQuery(GET_SELLER_PRODUCT_OF_STOREFRONT, {
     variables: { input: { businessName, userType } },
     skip: isOwner || !businessName,
+    context: { clientName: 'sellerStorefront' },
     fetchPolicy: 'network-only',
   });
 
   const { data: themeDataRes, loading: themeLoading } = useQuery(GET_STORE_FRONT_THEME, {
     variables: { input: { businessName, userType } },
     skip: isOwner || !businessName,
+    context: { clientName: 'sellerStorefront' },
     fetchPolicy: 'network-only',
   });
 
@@ -251,13 +253,21 @@ export default function SellerProfile() {
   }, [isOwner, onboardingRes, themeOwnerData, themeDataRes]);
 
   const businessInfo = useMemo(() => {
-    if (isOwner) {
-      return onboardingRes?.getOnboardingProgress?.step2Data || {};
-    } else {
-      const themeData = themeDataRes?.getStoreFrontTheme?.data || {};
-      return mapBusinessInfo_visitor(themeData);
-    }
-  }, [isOwner, onboardingRes, themeDataRes]);
+  if (isOwner) {
+    const step2 = onboardingRes?.getOnboardingProgress?.step2Data || {};
+    const step1 = onboardingRes?.getOnboardingProgress?.step1Data || {};
+    return {
+      ...step2,
+      usdaNumber: step1.usdaNumber || '',
+    };
+  } else {
+    const themeData = themeDataRes?.getStoreFrontTheme?.data || {};
+    return {
+      ...mapBusinessInfo_visitor(themeData),
+      usdaNumber: themeData?.user?.step1Data?.usdaNumber || '', 
+    };
+  }
+}, [isOwner, onboardingRes, themeDataRes]);
 
   const certificatesAndAwards = useMemo(() => {
     if (isOwner) {
@@ -356,16 +366,17 @@ export default function SellerProfile() {
     return (
       <div className="min-h-screen flex items-center justify-center p-8 text-center">
         <div>
-          <div className="text-6xl mb-4">❌</div>
+          {/* <div className="text-6xl mb-4">❌</div> */}
+          <img src="/data/shop (1).png" alt="" width={60} height={60} className='mx-auto'/>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
             Storefront Not Found
           </h1>
-          <p className="text-gray-600 dark:text-gray-300 mb-6">
-            There is currently no storefront available for this user.
+          <p className="text-gray-600 dark:text-gray-300 mb-4">
+            There is currently no storefront created for this user.
           </p>
           {isOwner && (
             <Link href="/seller-storefront/customize">
-              <Button>
+              <Button className=''>
                 Create
               </Button>
             </Link>

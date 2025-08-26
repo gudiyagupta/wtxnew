@@ -16,6 +16,7 @@ interface SellerInfo {
   businessPhoneNumber: string;
   companyWebsite: string;
   aboutCompany: string;
+  usdaNumber: string;
 }
 
 interface Step3Data {
@@ -58,7 +59,7 @@ export function KYCSection({ seller, certificatesData }: KYCSectionProps) {
           </div>
           {/* Add other verification statuses here if available */}
         </div>
-        <div className="mt-6 p-4 bg-primary/10 dark:bg-primary/20 rounded-xl border border-primary/20">
+        {/* <div className="mt-6 p-4 bg-primary/10 dark:bg-primary/20 rounded-xl border border-primary/20">
           <div className="flex items-center gap-3">
             <Award className="h-5 w-5 text-primary" />
             <div>
@@ -68,7 +69,7 @@ export function KYCSection({ seller, certificatesData }: KYCSectionProps) {
               <div className="text-sm text-gray-600 dark:text-gray-300">Premium verified business</div>
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
 
       {/* Business Information */}
@@ -81,6 +82,13 @@ export function KYCSection({ seller, certificatesData }: KYCSectionProps) {
             <label className="text-sm font-medium text-gray-600 dark:text-gray-400">Business Registration Number</label>
             <div className="mt-2 text-gray-900 dark:text-white" data-testid="text-business-registration-number">
               {seller?.businessRegistrationNumber || 'N/A'}
+            </div>
+          </div>
+
+           <div>
+            <label className="text-sm font-medium text-gray-600 dark:text-gray-400">USDA Farm Number</label>
+            <div className="mt-2 text-gray-900 dark:text-white" data-testid="text-business-registration-number">
+              {seller?.usdaNumber || 'N/A'}
             </div>
           </div>
 
@@ -202,11 +210,11 @@ export function KYCSection({ seller, certificatesData }: KYCSectionProps) {
           <div className="mb-4">
             <strong>Company Images & Videos:</strong>
             <div className="grid grid-cols-3 gap-2 mt-2">
-              {certificatesData.companyImagesVideos.map((media, idx) => (
+              {certificatesData?.companyImagesVideos?.map((media, idx) => (
                 <img
                   key={idx}
-                  src={media.url}
-                  alt={media.desc}
+                  src={media?.url}
+                  alt={media?.desc}
                   className="rounded-lg object-contain h-32"
                 />
               ))}

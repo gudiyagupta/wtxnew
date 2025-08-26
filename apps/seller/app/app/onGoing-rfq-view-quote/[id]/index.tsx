@@ -1833,7 +1833,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               <div className='d-flex align-items-center gap-1'>
                                 <h5 className="mt-1">Tracker Requirement</h5>
                                 <Tooltip>
-                                  One tracker is required for each individual pallet.
+                                  At least one tracker is required for each individual pallet.
                                 </Tooltip>
                                 {rfqDetails?.integrityTracker === false && <div className='bg-secondary py-1 px-2 rounded text-white'>Buyer has set <strong>Integrity Tracker</strong> as 'No'. If you add trackers, you will be responsible for the charges.</div>}
                               </div>
