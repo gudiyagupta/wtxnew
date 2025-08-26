@@ -73,57 +73,40 @@ const wsLink = new GraphQLWsLink(
   })
 );
 
-const storefrontLink = new HttpLink({
-  uri:
-    process.env.NODE_ENV === 'development'
-      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
-      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_PROD,
-});
 
-function getGraphQLEndpoint(pathname?: string, hasToken?: boolean) {
-  const isDev = process.env.NODE_ENV === 'development';
 
-  if (hasToken) {
-    // logged in → always main endpoint
-    return isDev
-      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
-      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
-  }
+// function getGraphQLEndpoint(pathname?: string, hasToken?: boolean) {
+//   const isDev = process.env.NODE_ENV === 'development';
 
-  if (pathname?.startsWith('/seller-storefront/')) {
-    // not logged in but storefront route
-    return isDev
-      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
-      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_PROD;
-  }
+//   if (hasToken) {
+//     // logged in → always main endpoint
+//     return isDev
+//       ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+//       : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
+//   }
 
-  // fallback → main endpoint
-  return isDev
-    ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
-    : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
-}
+//   if (pathname?.startsWith('/seller-storefront/')) {
+//     // not logged in but storefront route
+//     return isDev
+//       ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
+//       : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_PROD;
+//   }
 
-const authLink = setContext((operation, { headers }) => {
-  const accessToken =
-    typeof window !== 'undefined' ? localStorage.getItem('accessToken') : '';
-  const idToken =
-    typeof window !== 'undefined' ? localStorage.getItem('idToken') : '';
+//   // fallback → main endpoint
+//   return isDev
+//     ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+//     : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
+// }
 
-  const hasToken = !!accessToken;
-
-  const pathname =
-    typeof window !== 'undefined'
-      ? window.location.pathname
-      : (operation as any).getContext().pathname || '';
-
+const authLink = setContext((_, { headers }) => {
+  const accessToken = window.localStorage.getItem('accessToken');
+  const idToken = window.localStorage.getItem('idToken');
   return {
     headers: {
       ...headers,
-      Authorization: accessToken || '',
-      IdToken: idToken || '',
+      Authorization: accessToken ? accessToken : '',
+      IdToken: idToken ? idToken : '',
     },
-    pathname,
-    hasToken,
   };
 });
 
@@ -131,18 +114,12 @@ const authLink = setContext((operation, { headers }) => {
 //   uri: getGraphQLEndpoint()
 // });
 
-const dynamicHttpLink = new ApolloLink((operation: Operation, forward) => {
-  const { pathname, hasToken } = operation.getContext() as {
-    pathname?: string;
-    hasToken?: boolean;
-  };
-
-  const uri = getGraphQLEndpoint(pathname, hasToken);
-
-  const http = new HttpLink({ uri });
-  return http.request(operation, forward) as any;
+const httpLink = new HttpLink({
+  uri:
+    process.env.NODE_ENV === 'development'
+      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
 });
-
 // Create Upload Link (Supports File Uploads)
 const uploadLink = createUploadLink({
   uri:
@@ -158,6 +135,13 @@ const plaidLink = new HttpLink({
 
 const payxLink = new HttpLink({
   uri: process.env.NEXT_PUBLIC_PAYX_URL,
+});
+
+const storefrontLink = new HttpLink({
+  uri:
+    process.env.NODE_ENV === 'development'
+      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
+      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_PROD,
 });
 
 // Determine which link to use
@@ -194,7 +178,7 @@ const link = ApolloLink.split(
             );
           },
           uploadLink, // Use uploadLink for file uploads
-          dynamicHttpLink // Default to normal HTTP link
+          httpLink // Default to normal HTTP link
         )
       ))
   )
