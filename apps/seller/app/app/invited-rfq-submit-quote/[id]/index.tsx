@@ -808,8 +808,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 {rfqDetails?.integrityTracker === false
                                   ? 'No'
                                   : rfqDetails?.integrityTracker === true
-                                  ? 'Yes'
-                                  : 'N/A'}
+                                    ? 'Yes'
+                                    : 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -875,9 +875,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <p className="tit-2-a">
                                 {rfqDetails?.productUnitPrice
                                   ? `$${(
-                                      parseFloat(rfqDetails?.productUnitPrice) *
-                                      parseInt(rfqDetails?.quantity)
-                                    ).toFixed(2)}`
+                                    parseFloat(rfqDetails?.productUnitPrice) *
+                                    parseInt(rfqDetails?.quantity)
+                                  ).toFixed(2)}`
                                   : 'N/A'}
                               </p>
                             </div>
@@ -915,11 +915,11 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               </div>
                               <div className="col-md-6 col-6">
                                 <p className="tit-1">
-                                 {
-  rfqDetails?.futureHarvestDateRange
-    ? `${moment(rfqDetails?.futureHarvestDateRange?.startDate).format("DD/MM/YYYY")} - ${moment(rfqDetails?.futureHarvestDateRange?.endDate).format("DD/MM/YYYY")}`
-    : ""
-}
+                                  {
+                                    rfqDetails?.futureHarvestDateRange
+                                      ? `${moment(rfqDetails?.futureHarvestDateRange?.startDate).format("DD/MM/YYYY")} - ${moment(rfqDetails?.futureHarvestDateRange?.endDate).format("DD/MM/YYYY")}`
+                                      : ""
+                                  }
                                 </p>
                               </div>
                             </div>
@@ -927,7 +927,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                         </div>
                       </div>
                       {rfqDetails?.sampleDescription ||
-                      rfqDetails?.additionalNotes ? (
+                        rfqDetails?.additionalNotes ? (
                         <div className="row">
                           <h5 className="mb-2 mt-4">
                             {rfqDetails?.isSampleOrder
@@ -957,7 +957,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                         disabled={
                                           !rfqDetails?.additionalNotes ||
                                           rfqDetails?.additionalNotes?.length <
-                                            300
+                                          300
                                         }
                                       >
                                         View on Full Screen
@@ -1041,8 +1041,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 {businessDetails?.fullName
                                   ? businessDetails?.fullName
                                   : businessDetails?.name
-                                  ? businessDetails?.name
-                                  : 'N/A'}
+                                    ? businessDetails?.name
+                                    : 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -1067,8 +1067,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 {' '}
                                 {businessDetails?.createdAt
                                   ? moment(businessDetails?.createdAt).format(
-                                      'YYYY'
-                                    )
+                                    'YYYY'
+                                  )
                                   : 'N/A'}
                               </p>
                             </div>
@@ -1576,15 +1576,19 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
                             {/* Tracker Requirements */}
                             <div className="d-flex flex-column">
-                              <div>
-                                <h5 className="mt-5">
+                              <div className='d-flex align-items-center gap-1'>
+                                <h5 className="mt-1">
                                   Tracker Requirement
                                   {rfqDetails?.integrityTracker && (
                                     <span className="text-danger"> *</span>
                                   )}
                                 </h5>
+                                <Tooltip>
+                                  One tracker is required for each individual pallet.
+                                </Tooltip>
+                                {rfqDetails?.integrityTracker === false && <div className='bg-secondary py-1 px-2 rounded text-white'>Buyer has set <strong>Integrity Tracker</strong> as 'No'. If you add trackers, you will be responsible for the charges.</div>}
                               </div>
-                              <div className="d-flex justify-content-between">
+                              <div className="d-flex justify-content-between mt-2">
                                 {/* No of Pallets */}
                                 <div className="d-flex align-items-center overflow_break_word me-1">
                                   <label htmlFor="noOfPallets" className="me-1">
@@ -1718,8 +1722,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     Total Cost $ ={' '}
                                     {formData?.trackerCost
                                       ? parseFloat(
-                                          formData?.trackerCost
-                                        ).toFixed(2)
+                                        formData?.trackerCost
+                                      ).toFixed(2)
                                       : '0.00'}
                                   </div>
                                 </div>
