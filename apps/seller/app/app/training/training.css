@@ -91,14 +91,17 @@
   transform: translateY(-5px);
   box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.15);
 }
-.training-image-container{
-  object-fit: "cover"
+.training-image-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .training-image {
   width: 250px;
   height: 180px;
   object-fit: cover;
   flex-shrink: 0;
+  border-radius: 8px;
 }
 
 .training-content {

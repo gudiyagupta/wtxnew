@@ -414,7 +414,7 @@ const UserProfile = () => {
                             <h6 className="header-title mb-0">Seller Details</h6>
                           </div>
                           <div className="mb-2">
-                            <div className="d-flex align-items-center gap-3">
+                            <div className="d-flex align-items-center gap-3 flex-wrap">
                               {getKycStatus(SellerDetail?.kyc) && (
                                 <button
                                   className="btn-internal-1"
