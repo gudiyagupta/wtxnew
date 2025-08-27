@@ -148,7 +148,8 @@ export default function RegisterControl() {
     const body = {
       fullName: values?.name,
       email: values?.email,
-      businessName: values?.business_name,
+      ...(values?.business_name ? { businessName: values.business_name } : {}),
+      // businessName: values?.business_name,
       phone: values?.mobileNumber,
       country: values?.country,
       accessToken: values?.socialToken,
