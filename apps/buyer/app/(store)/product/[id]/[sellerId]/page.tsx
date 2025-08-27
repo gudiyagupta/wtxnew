@@ -23,6 +23,11 @@ export default function Id(props: Props) {
   });
 
   const product = data?.getFarmSeller?.data;
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL_SELLER || '';
+  const storefrontUrl =
+    data?.step1Data?.registeredBusinessName
+      ? `${baseUrl}/seller-storefront/${product?.step1Data?.registeredBusinessName}?userType=SELLER`
+      : '';
 
   useEffect(() => {
     if (loading) {
@@ -86,6 +91,19 @@ export default function Id(props: Props) {
                       style={{ height: '28px' }}
                     />
                   )}
+                  <div>
+                    <button
+                      className="btn btn-dark"
+                      onClick={() => {
+                        if (storefrontUrl) {
+                          window.location.href = storefrontUrl;
+                        }
+                      }}
+                      disabled={!storefrontUrl}
+                    >
+                      View Storefront
+                    </button>
+                  </div>
                 </h3>
                 <p className="text-muted mb-3">
                   {product?.seller?.step2Data?.aboutCompany || 'N/A'}

@@ -84,7 +84,7 @@ const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: any }) => {
       <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">About</h2>
 
       {aboutUs && (
-        <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line" style={{overflowWrap:'anywhere'}}>
+        <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line" style={{ overflowWrap: 'anywhere' }}>
           {aboutUs}
         </p>
       )}
@@ -238,12 +238,21 @@ export default function SellerProfile() {
 
   const businessInfo = useMemo(() => {
     if (isOwner) {
-      return onboardingRes?.getOnboardingProgress?.step2Data || {}
+      const step2Data = onboardingRes?.getOnboardingProgress?.step2Data || {};
+      const usdaNumber = onboardingRes?.getOnboardingProgress?.step1Data?.usdaNumber || '';
+      return {
+        ...step2Data,
+        usdaNumber,
+      };
     } else {
-      const themeData = themeDataRes?.getStoreFrontTheme?.data || {}
-      return mapBusinessInfo_visitor(themeData)
+      const themeData = themeDataRes?.getStoreFrontTheme?.data || {};
+      const usdaNumber = themeData?.user?.step1Data?.usdaNumber || '';
+      return {
+        ...mapBusinessInfo_visitor(themeData),
+        usdaNumber,
+      };
     }
-  }, [isOwner, onboardingRes, themeDataRes])
+  }, [isOwner, onboardingRes, themeDataRes]);
 
   const certificatesAndAwards = useMemo(() => {
     if (isOwner) {
@@ -333,7 +342,7 @@ export default function SellerProfile() {
     return (
       <div className="min-h-screen flex items-center justify-center p-8 text-center">
         <div>
-          <div className="text-6xl mb-4">❌</div>
+          <img src="/data/shop (1).png" alt="" width={60} height={60} className='mx-auto'/>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Storefront Not Found</h1>
           <p className="text-gray-600 dark:text-gray-300 mb-6">
             There is currently no storefront available for this user.

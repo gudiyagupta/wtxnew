@@ -266,7 +266,7 @@ const ProfileControl = () => {
                               }}
                               className="btn_dark_blue"
                             >
-                              Storefront
+                              View Storefront
                             </button>
                           )}
 

@@ -366,7 +366,6 @@ export default function SellerProfile() {
     return (
       <div className="min-h-screen flex items-center justify-center p-8 text-center">
         <div>
-          {/* <div className="text-6xl mb-4">❌</div> */}
           <img src="/data/shop (1).png" alt="" width={60} height={60} className='mx-auto'/>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
             Storefront Not Found
