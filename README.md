@@ -1,4 +1,4 @@
-## WorldTradeX (WTX) – Monorepo
+# WorldTradeX (WTX) – Monorepo
 
 **WorldTradeX** (WTX) is a unified B2B trade platform streamlining global commerce between buyers, sellers, payment processors (PPD), and logistics providers (GoX). This monorepo houses all frontend applications (panels) and shared utilities using a scalable modular architecture.
 
