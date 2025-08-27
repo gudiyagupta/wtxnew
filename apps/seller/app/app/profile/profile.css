@@ -1,0 +1,272 @@
+
+/* Profile Page Responsive Styles */
+.profile-page-container {
+  width: 100%;
+  min-height: 100vh;
+}
+
+.profile-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  background-color: #fff;
+}
+
+.profile-wrapper {
+  width: 100%;
+}
+
+.profile-header {
+  display: flex;
+  justify-content: between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.profile-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.profile-divider {
+  border: none;
+  border-top: 1px solid #e0e0e0;
+  margin: 20px 0;
+}
+
+.profile-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+.profile-section {
+  width: 100%;
+}
+
+.profile-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+  overflow: hidden;
+}
+
+.profile-card-header {
+  background-color: #f8f9fa;
+  padding: 15px 20px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.profile-card-header h5 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.profile-card-body {
+  padding: 20px;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 15px;
+  gap: 5px;
+}
+
+.profile-field:last-child {
+  margin-bottom: 0;
+}
+
+.profile-field strong {
+  font-weight: 600;
+  color: #555;
+  font-size: 14px;
+}
+
+.profile-field span {
+  color: #333;
+  font-size: 14px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Tablet responsive styles */
+@media (max-width: 768px) {
+  .profile-container {
+    padding: 15px;
+  }
+
+  .profile-content {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .profile-title {
+    font-size: 20px;
+  }
+
+  .profile-card-header {
+    padding: 12px 15px;
+  }
+
+  .profile-card-body {
+    padding: 15px;
+  }
+
+  .profile-field {
+    margin-bottom: 12px;
+  }
+
+  .profile-field strong {
+    font-size: 13px;
+  }
+
+  .profile-field span {
+    font-size: 13px;
+  }
+}
+
+/* Mobile responsive styles */
+@media (max-width: 480px) {
+  .profile-container {
+    padding: 10px;
+  }
+
+  .profile-title {
+    font-size: 18px;
+  }
+
+  .profile-card-header {
+    padding: 10px 12px;
+  }
+
+  .profile-card-header h5 {
+    font-size: 15px;
+  }
+
+  .profile-card-body {
+    padding: 12px;
+  }
+
+  .profile-field {
+    margin-bottom: 10px;
+  }
+
+  .profile-field strong {
+    font-size: 12px;
+  }
+
+  .profile-field span {
+    font-size: 12px;
+  }
+
+  .profile-divider {
+    margin: 15px 0;
+  }
+}
+
+/* Extra small devices */
+@media (max-width: 360px) {
+  .profile-container {
+    padding: 8px;
+  }
+
+  .profile-card-body {
+    padding: 10px;
+  }
+
+  .profile-field strong,
+  .profile-field span {
+    font-size: 11px;
+  }
+}
+
+/* Ensure proper text wrapping for long content */
+.profile-field span {
+  hyphens: auto;
+  word-break: break-word;
+}
+
+/* Full width section for company description */
+.profile-section-full {
+  grid-column: 1 / -1;
+}
+
+.company-description {
+  line-height: 1.6;
+  text-align: justify;
+}
+
+/* Status badge styling */
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-badge.active {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.status-badge.pending {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.status-badge.inactive {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.status-badge.verified {
+  background-color: #cce5ff;
+  color: #004085;
+}
+
+/* Loading spinner adjustments */
+.profile-container .spinner-container {
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Improved mobile layout */
+@media (max-width: 480px) {
+  .profile-content {
+    display: block;
+  }
+  
+  .profile-section {
+    margin-bottom: 15px;
+  }
+  
+  .profile-section:last-child {
+    margin-bottom: 0;
+  }
+}
+
+/* Ensure content doesn't overflow */
+.profile-card {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Better touch targets for mobile */
+@media (max-width: 768px) {
+  .profile-field {
+    min-height: 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
