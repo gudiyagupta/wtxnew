@@ -84,12 +84,14 @@ const Training = () => {
                               <img
                                 src={tutorial?.thumbnail?.url}
                                 alt="Thumbnail"
+                                style={{objectFit:"contain"}}
                                 className="training-image"
                               />
                             ) : (
                               <img
                                 src={WTX_LOGO}
                                 alt="Default"
+                                style={{objectFit:"contain"}}
                                 className="training-image"
                               />
                             )}
