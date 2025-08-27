@@ -20,11 +20,11 @@ import {
 const EMAIL_REGX = ``;
 
 const socialValidationSchema = yup.object({
-  business_name: yup
-    .string()
-    .max(256, 'Must be of maximum 256 letters')
-    .trim()
-    .required('Business Name is required'),
+  // business_name: yup
+  //   .string()
+  //   .max(256, 'Must be of maximum 256 letters')
+  //   .trim()
+  //   .required('Business Name is required'),
   name: yup
     .string()
     .max(256, 'Must be of maximum 256 letters')
