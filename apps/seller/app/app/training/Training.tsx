@@ -45,64 +45,69 @@ const Training = () => {
             </div>
 
             <div className="w-100 w-sm-75 mt-3">
+              <div className="w-100">
               <TableHeader
-                dropdown={true}
-                statusOptions={['Latest to Oldest', 'Oldest to Latest']}
-                searchPlaceholder="Search By Title"
-                onChange={(e: any) => {
-                  setSearchParam(e?.target?.value);
-                  // track mixpanel event
-                  trackMixpanelEvent(TRACK_TRAINING_SEARCH);
+                searchParam={searchParam}
+                setSearchParam={setSearchParam}
+                searchPlaceholder="Search Training by Title"
+                selectFilter={selectFilter}
+                setSelectFilter={setSelectFilter}
+                filterPlaceholder="latest to oldest"
+                filterOptions={['latest to oldest', 'oldest to latest']}
+                onSearchAction={(data: any) => {
+                  trackMixpanelEvent(TRACK_TRAINING_SEARCH, {
+                    keyword: data,
+                  });
                 }}
-                handleChange={(e: any) => {
-                  setSelectFilter(e?.target?.value);
-                  // track mixpanel event
-                  trackMixpanelEvent(TRACK_TRAINING_FILTER);
+                onFilterAction={(data: any) => {
+                  trackMixpanelEvent(TRACK_TRAINING_FILTER, {
+                    filter: data,
+                  });
                 }}
               />
+            </div>
             </div>
           </div>
 
           <hr />
 
           <Spinner show={loading}>
-            <div className="tutorial-list">
+            <div className="tutorial-list row">
               {tutorials?.length > 0 ? (
                 <>
-                  {tutorials?.map((tutorial: any, index: any) => {
-                    const imageAtatchment = tutorial?.thumbnail;
+                  {tutorials?.map((tutorial: any, index: number) => {
                     return (
-                      <div
-                        className={`tutorial-card ${'card-left'}`}
-                        key={index}
-                      >
-                        <div className="attachment-container">
-                          <div>
-                            <img
-                              alt="product_image"
-                              src={
-                                imageAtatchment?.url
-                                  ? imageAtatchment?.url
-                                  : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
-                              }
-                              height={200}
-                              width={300}
-                              className="rounded border border-secondary object-fit-contain"
-                            />
+                      <div key={index} className="col-12 mb-4">
+                        <div className="training-card">
+                          <div className="training-image-container">
+                            {tutorial?.thumbnail ? (
+                              <img
+                                src={tutorial?.thumbnail?.url}
+                                alt="Thumbnail"
+                                className="training-image"
+                              />
+                            ) : (
+                              <img
+                                src={WTX_LOGO}
+                                alt="Default"
+                                className="training-image"
+                              />
+                            )}
                           </div>
-                        </div>
-
-                        <div className="text-container">
-                          <h3>{tutorial?.title}</h3>
-                          <p>{tutorial?.excerpt && tutorial?.excerpt}</p>
-                          <p
-                            onClick={() => {
-                              window.location.href = `/app/training/detail?id=${tutorial?.id}`;
-                            }}
-                            className="btn btn-dark text-white w-20"
-                          >
-                            Read More
-                          </p>
+                          <div className="training-content">
+                            <div>
+                              <h3 className="training-title">{tutorial?.title}</h3>
+                              <p className="training-excerpt">{tutorial?.excerpt || 'No description available'}</p>
+                            </div>
+                            <button
+                              onClick={() => {
+                                window.location.href = `/app/training/detail?id=${tutorial?.id}`;
+                              }}
+                              className="training-button"
+                            >
+                              Read More
+                            </button>
+                          </div>
                         </div>
                       </div>
                     );
@@ -110,7 +115,12 @@ const Training = () => {
                 </>
               ) : (
                 <>
-                  <h3 className="text-center mt-5">Data Not Found!</h3>
+                  <div className="col-12">
+                    <div className="text-center mt-5">
+                      <h3>No Training Resources Found</h3>
+                      <p className="text-muted">Check back later for new training content.</p>
+                    </div>
+                  </div>
                 </>
               )}
             </div>
