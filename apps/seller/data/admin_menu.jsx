@@ -49,7 +49,7 @@ const data = [
     href: '/app/rfq',
   },
   {
-    name: 'Training Management',
+    name: 'Training Resources',
     iconBlack: rfqBlack,
     iconWhite: rfqWhite,
     href: '/app/training',
