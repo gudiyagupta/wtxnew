@@ -24,7 +24,7 @@ import { createClient } from 'graphql-ws';
 import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
 import mixpanel from 'mixpanel-browser';
 
-import { MixpanelUserReset, trackMixpanelEvent } from '../utils';
+import { isTokenValid, MixpanelUserReset, trackMixpanelEvent } from '../utils';
 import {
   GRAPHQL_DEV_URL,
   GRAPHQL_PROD_URL,
@@ -45,6 +45,7 @@ function logout() {
   MixpanelUserReset();
   // Remove session/token
   Cookies.remove('accessToken');
+  Cookies.remove('onboardedStatus');
   toast.error('Session Timeout! Please Login.');
   localStorage.clear();
 
@@ -236,6 +237,16 @@ export default function RootLayout({
     // 'secure_cookie': true,
     // cookie_expiration: 90
   });
+
+ useEffect(() => {
+  if (typeof window !== 'undefined') {
+    const token = window.localStorage.getItem('accessToken');
+    if (token && isTokenValid(token)) {
+    } else {
+      logout();
+    }
+  }
+}, [pathname]);
 
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
