@@ -1,13 +1,14 @@
 'use client';
 // third party
-import { useState } from 'react';
-import { Field, Formik } from 'formik';
+import { useRef, useState } from 'react';
+import { Field, FieldArray, Formik, getIn } from 'formik';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import { useMutation } from '@apollo/client';
-import { GrGallery } from "react-icons/gr";
-import { FaFileAlt } from "react-icons/fa";
-import { BiAward } from "react-icons/bi";
+import { GrGallery } from 'react-icons/gr';
+import { FaFileAlt } from 'react-icons/fa';
+import { BiAward } from 'react-icons/bi';
+import { FaTrashAlt } from 'react-icons/fa';
 // custom
 import useOnboarding from './useOnboarding';
 import CustomFileUploader, {
@@ -40,12 +41,57 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
   const [fcmCalled, setFCMCalled] = useState(false);
   const [RequestKYC] = useMutation(REQUEST_KYC);
 
+  const initialAdditionalCertificates = (() => {
+    if (Array.isArray(stepData?.additionalCertificates) && stepData.additionalCertificates.length) {
+      return stepData.additionalCertificates.map((g: any) => ({
+        additionalCertificateName: g?.additionalCertificateName ?? '',
+        additionalCertifications: g?.additionalCertifications ?? [],
+      }));
+    }
+
+    if (Array.isArray(stepData?.additionalCertifications) && stepData.additionalCertifications.length) {
+      const grouped: Record<string, any[]> = {};
+      stepData.additionalCertifications.forEach((file: any) => {
+        const key = file?.desc || 'Other';
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(file);
+      });
+      return Object.entries(grouped).map(([desc, files]) => ({
+        additionalCertificateName: desc,
+        additionalCertifications: files,
+      }));
+    }
+
+    if (stepData?.additionalCertificateName || stepData?.additionalCertifications) {
+      return [
+        {
+          additionalCertificateName: stepData?.additionalCertificateName || '',
+          additionalCertifications: stepData?.additionalCertifications || [],
+        },
+      ];
+    }
+
+    // default: one empty group
+    return [
+      {
+        additionalCertificateName: '',
+        additionalCertifications: [],
+      },
+    ];
+  })();
+
+
+  const isFieldPathDesc = (desc: any) => {
+    if (!desc || typeof desc !== 'string') return false;
+    return /^additionalCertificates\[\d+\]\./.test(desc);
+  };
+
   // form values - step 3
   const stepThreeInitialValues = {
-    businessRegistrationCertificate:
-      stepData?.businessRegistrationCertificate || [],
+    businessRegistrationCertificate: stepData?.businessRegistrationCertificate || [],
     additionalCertificateName: stepData?.additionalCertificateName || '',
     additionalCertifications: stepData?.additionalCertifications || null,
+    additionalCertificates: initialAdditionalCertificates,
     companyLogo: stepData?.companyLogo || null,
     companyImagesVideos: stepData?.companyImagesVideos || [],
     awardsRecognition: stepData?.awardsRecognition || [],
@@ -53,18 +99,30 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
 
   // handle submit step 3
   const handleSubmitStepThree = async (values: any) => {
-    // call onboarding api to submit step 3
     try {
+      const grouped = values?.additionalCertificates;
+      const flattenedAdditionalCertifications = Array.isArray(grouped)
+        ? grouped.flatMap((g: any) => {
+          const arr = g?.additionalCertifications || [];
+          return arr.map((f: any) => {
+            const descFromFile = f?.desc;
+            const finalDesc =
+              isFieldPathDesc(descFromFile) || !descFromFile
+                ? (g?.additionalCertificateName ?? '') 
+                : descFromFile;
+            return { ...f, desc: finalDesc };
+          });
+        })
+        : values?.additionalCertifications || [];
+
       const { data } = await stepWiseOnboardingAction({
         variables: {
           input: {
             step: 'STEP_3',
             skipStep: false,
             step3Data: {
-              businessRegistrationCertificate:
-                values?.businessRegistrationCertificate,
-              additionalCertificateName: values?.additionalCertificateName,
-              additionalCertifications: values?.additionalCertifications,
+              businessRegistrationCertificate: values?.businessRegistrationCertificate,
+              additionalCertifications: flattenedAdditionalCertifications,
               companyLogo: values?.companyLogo,
               companyImagesVideos: values?.companyImagesVideos,
               awardsRecognition: values?.awardsRecognition,
@@ -73,16 +131,11 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
         },
       });
 
-      // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
         setFCMCalled(true);
         Cookies.set('onboardedStatus', data?.stepWiseOnboarding?.isCompleted);
-        window.localStorage.setItem(
-          'onboardedStatus',
-          data?.stepWiseOnboarding?.isCompleted
-        );
-        // redirect to dashboard
+        window.localStorage.setItem('onboardedStatus', data?.stepWiseOnboarding?.isCompleted);
         window.location.href = '/app/dashboard';
       } else {
         toast.error(data?.stepWiseOnboarding?.message);
@@ -93,14 +146,13 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
     }
   };
 
-  // function to handle skip
+  // function to handle skip (unchanged)
   const handleSkipStep = async () => {
     if (isStepCompleted) {
       window.location.href = '/app/dashboard';
       return;
     }
 
-    // call onboarding api to skip step 3
     try {
       setSkipStep(true);
       const { data } = await stepWiseOnboardingAction({
@@ -112,18 +164,11 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
         },
       });
 
-      // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
         setFCMCalled(true);
         Cookies.set('onboardedStatus', data?.stepWiseOnboarding?.isCompleted);
-        window.localStorage.setItem(
-          'onboardedStatus',
-          data?.stepWiseOnboarding?.isCompleted
-        );
-        // toast.success(data?.sellerOnboarding?.message);
-        // handleRequestKyc(RequestKYC);
-        // redirect to dashboard
+        window.localStorage.setItem('onboardedStatus', data?.stepWiseOnboarding?.isCompleted);
         window.location.href = '/app/dashboard';
       } else {
         toast.error(data?.stepWiseOnboarding?.message);
@@ -140,9 +185,8 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
     <>
       {fcmCalled && <FcmTokenComp />}
       {/* title */}
-      <h4 className="fw-bold info-title text-center">
-        Upload Business Documents
-      </h4>
+      <h4 className="fw-bold info-title text-center">Upload Business Documents</h4>
+
       <Formik
         initialValues={stepThreeInitialValues}
         validationSchema={stepThreeValidationSchema}
@@ -150,11 +194,6 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
         onSubmit={(values) => {
           handleSubmitStepThree(values);
         }}
-        // onKeyDown={(e: any) => {
-        //   if (e?.key === 'Enter') {
-        //     e?.preventDefault()
-        //   }
-        // }}
       >
         {({
           values,
@@ -172,7 +211,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                   label="Business Registration Certificate"
                   name="businessRegistrationCertificate"
                   component={CustomFileUploader}
-                  icon={<FaFileAlt size={16}/>}
+                  icon={<FaFileAlt size={16} />}
                   text="Please upload up to three scanned documents or high resolution as .png, .jpeg or .pdf smaller than 5MB"
                   placeholder="Drop your files here or click to browse"
                   btnName="Upload File"
@@ -181,32 +220,85 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                   customLogoClass="bi-images"
                 />
 
-                {/* Additional Certifications (dropdown) + Upload - Not Required */}
-                <>
-                  {/* select certificate type dropdown */}
-                  <Field
-                    component={CustomDropdown}
-                    label="Additional Certifications"
-                    name="additionalCertificateName"
-                    placeHolder="Select Certification Type"
-                    className="form-control"
-                    type="string"
-                    showLabel
-                    showInputBelow
-                    options={certificatesDropdown}
-                    handleChange={handleChange}
-                    isRequired={false}
-                  />
-                  {/* input */}
-                  <Field
-                    name="additionalCertifications"
-                    component={CustomFileUploader}
-                    btnName="Upload Certificate"
-                    placeholder="Upload your certificate"
-                    isRequired={false}
-                    customLogoClass="bi-image"
-                  />
-                </>
+                <div className="mt-3">
+                  <FieldArray name="additionalCertificates">
+                    {({ push, remove }) => (
+                      <>
+                        {values?.additionalCertificates?.map((group: any, index: number) => {
+                          const namePath = `additionalCertificates[${index}].additionalCertificateName`;
+                          const filesPath = `additionalCertificates[${index}].additionalCertifications`;
+                          const filesForGroup = getIn(values, filesPath) || [];
+
+                          return (
+                            <div key={index} className="mb-3">
+                              {/* Use your CustomDropdown (no changes) */}
+                              <Field
+                                component={CustomDropdown}
+                                label="Additional Certifications"
+                                name={namePath}
+                                placeHolder="Select Certification Type"
+                                className="form-control"
+                                type="string"
+                                showLabel
+                                showInputBelow
+                                options={certificatesDropdown}
+                                handleChange={(e: any) => {
+                                  // first let Formik update the dropdown value
+                                  handleChange(e);
+                                  // then sync desc for already-uploaded files in this group
+                                  const selectedName = e?.target?.value;
+                                  const existingFiles = getIn(values, filesPath) || [];
+                                  if (Array.isArray(existingFiles) && existingFiles.length) {
+                                    const updatedFiles = existingFiles.map((f: any) => ({
+                                      ...f,
+                                      desc: selectedName,
+                                    }));
+                                    setFieldValue(filesPath, updatedFiles);
+                                  }
+                                }}
+                                isRequired={false}
+                              />
+
+                              {/* Use your CustomFileUploader (no changes) - will render same UI */}
+                              <Field
+                                name={filesPath}
+                                component={CustomFileUploader}
+                                btnName="Upload Certificate"
+                                placeholder="Upload your certificate"
+                                isRequired={false}
+                                customLogoClass="bi-image"
+                                multiple
+                              />
+
+                              {/* small remove group button */}
+                              {index !== 0 && (
+                                <div className="mt-2">
+                                  <button
+                                    type="button"
+                                    className="btn btn-sm"
+                                    onClick={() => remove(index)}
+                                  >
+                                    <FaTrashAlt size={16} />
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+
+                        <div className="mb-3">
+                          <button
+                            type="button"
+                            className="btn btn-link p-0  text-decoration-none"
+                            onClick={() => push({ additionalCertificateName: '', additionalCertifications: [] })}
+                          >
+                            + Add another certificate
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </FieldArray>
+                </div>
 
                 {/* Company Logo Upload - Required */}
                 <Field
@@ -236,7 +328,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                   label="Awards & Recognition"
                   name="awardsRecognition"
                   component={CustomFileUploader}
-                  icon={<BiAward  size={16}/>}
+                  icon={<BiAward size={16} />}
                   placeholder="Upload certificates of awards & recognition"
                   btnName="Upload Awards"
                   multiple
@@ -250,11 +342,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                     onClick={() => handleStepChange(currentStep - 1)}
                     disabled={stepWiseOnboardingLoading}
                   >
-                    <img
-                      src={BACK_ARROW_ICON?.src}
-                      alt="Back"
-                      className="me-2 h25px"
-                    />
+                    <img src={BACK_ARROW_ICON?.src} alt="Back" className="me-2 h25px" />
                     Back
                   </button>
 
@@ -297,3 +385,4 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
 };
 
 export default StepThreeOnboarding;
+

@@ -137,7 +137,7 @@ const LayoutComponents = {
 const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: StoreAsset[] }) => (
   <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
     <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">About</h2>
-    <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line" style={{overflowWrap:'anywhere'}}>{aboutUs}</p>
+    <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line" style={{ overflowWrap: 'anywhere' }}>{aboutUs}</p>
     {media && media.length > 0 && (
       <div className="mt-4">
         {media[0].type === 'image' ? (
@@ -204,6 +204,7 @@ export default function StorefrontCustomizer() {
 
   // props for KYCSection
   const kycSellerInfo = {
+    usdaNumber: onboarding?.step1Data?.usdaNumber || '',
     businessRegistrationNumber: onboarding?.step2Data?.businessRegistrationNumber || '',
     typeOfBusiness: onboarding?.step2Data?.typeOfBusiness || '',
     typeOfIndustry: onboarding?.step2Data?.typeOfIndustry || '',
@@ -369,6 +370,11 @@ export default function StorefrontCustomizer() {
         <div className="w-full lg:w-1/2 bg-white dark:bg-gray-800 p-4 sm:p-6 overflow-y-auto h-screen lg:h-screen">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-3 sm:gap-0">
+            <Link href="/app/profile">
+              <Button size="sm" variant="outline" className="sm:size-lg text-xs sm:text-sm">
+                ← Back
+              </Button>
+            </Link>
             <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
               Storefront Settings
             </h1>

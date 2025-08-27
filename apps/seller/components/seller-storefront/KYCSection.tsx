@@ -36,7 +36,7 @@ interface KYCSectionProps {
 export function KYCSection({ seller, certificatesData }: KYCSectionProps) {
   return (
     <div className="space-y-6">
-      
+
       {/* KYC Verification Status */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
         <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6" data-testid="text-kyc-title">
@@ -52,7 +52,7 @@ export function KYCSection({ seller, certificatesData }: KYCSectionProps) {
                 <div className="font-semibold text-gray-900 dark:text-white" data-testid="text-identity-verified">
                   Identity Verified
                 </div>
-                <div className="text-sm text-gray-600 dark:text-gray-300">Government ID confirmed</div>
+                {/* <div className="text-sm text-gray-600 dark:text-gray-300">Government ID confirmed</div> */}
               </div>
             </div>
             <Shield className="h-5 w-5 text-accent" />
@@ -85,7 +85,7 @@ export function KYCSection({ seller, certificatesData }: KYCSectionProps) {
             </div>
           </div>
 
-           <div>
+          <div>
             <label className="text-sm font-medium text-gray-600 dark:text-gray-400">USDA Farm Number</label>
             <div className="mt-2 text-gray-900 dark:text-white" data-testid="text-business-registration-number">
               {seller?.usdaNumber || 'N/A'}
@@ -165,7 +165,7 @@ export function KYCSection({ seller, certificatesData }: KYCSectionProps) {
                   className="block text-blue-600 truncate"
                   title={cert.name}
                 >
-                  <img src={cert?.url} alt={cert?.desc} className='h-32'/>
+                  <img src={cert?.url} alt={cert?.desc} className='h-32' />
                 </a>
               ))}
             </div>
@@ -173,25 +173,47 @@ export function KYCSection({ seller, certificatesData }: KYCSectionProps) {
         )}
 
         {/* Additional Certifications */}
-        {certificatesData?.additionalCertifications && certificatesData?.additionalCertifications.length > 0 && (
-          <div className="mb-4">
-            <strong>Additional Certifications:</strong>
-            <div className="grid grid-cols-2 gap-2 mt-2">
-              {certificatesData?.additionalCertifications?.map((cert, idx) => (
-                <a
-                  key={idx}
-                  href={cert.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block text-blue-600 truncate"
-                  title={cert.name}
-                >
-                 <img src={cert?.url} alt={cert?.desc} className='h-32'/>
-                </a>
-              ))}
+        {Array.isArray(certificatesData?.additionalCertifications) &&
+          certificatesData.additionalCertifications.length > 0 && (
+            <div className="mb-4">
+              <strong>Additional Certifications:</strong>
+
+              {(() => {
+                // group by desc (normalize invalid/empty desc to 'Other')
+                const map = new Map<string, any[]>();
+                certificatesData.additionalCertifications.forEach((cert: any) => {
+                  let desc = cert?.desc;
+                  if (!desc || typeof desc !== 'string' || /^additionalCertificates\[\d+\]\./.test(desc)) {
+                    desc = 'Other';
+                  } else {
+                    desc = desc.trim();
+                  }
+                  if (!map.has(desc)) map.set(desc, []);
+                  map.get(desc)!.push(cert);
+                });
+
+                return Array.from(map.entries()).map(([desc, groupFiles], idx) => (
+                  <div key={`group-${idx}`} className="mt-3">
+                    <div className="font-semibold">{desc}</div>
+                    <div className="grid grid-cols-2 gap-2 mt-2">
+                      {groupFiles.map((cert: any, i: number) => (
+                        <a
+                          key={i}
+                          href={cert?.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block text-blue-600 truncate"
+                          title={cert?.name || cert?.desc}
+                        >
+                          <img src={cert?.url} alt={cert?.desc || cert?.name} className="h-32 object-contain" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ));
+              })()}
             </div>
-          </div>
-        )}
+          )}
 
         {/* Company Logo */}
         {certificatesData?.companyLogo && certificatesData?.companyLogo.url && (
