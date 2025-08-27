@@ -37,6 +37,7 @@ import {
   TRACK_PRODUCT_SEARCH,
 } from 'apps/seller/constants';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import ProductCreationModal from 'apps/seller/components/ProductModal/productCreationModal';
 
 const ProductList = () => {
   // states
@@ -53,6 +54,7 @@ const ProductList = () => {
   const [productList, setProductList] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchParam, setSearchParam] = useState<string>('');
+  const [showCreationModal,setShoeCreationModal]=useState<boolean>(false)
   const [selectFilter, setSelectFilter] = useState<any>('all');
   const [statusToggle, setStatusToggle] = useState<boolean>(false);
   const [itemOffset, setItemOffset] = useState<number>(0);
@@ -231,11 +233,12 @@ if (selectFilter !== 'all') {
 
   // handle create product
   const handleCreateProductClick = () => {
-    const isAllowed: boolean = handleCheckOnboarding();
-    if (isAllowed) {
-      window.location.href = '/app/product/create';
+    // const isAllowed: boolean = handleCheckOnboarding();
+    // if (isAllowed) {
+    setShoeCreationModal(true)
+      // window.location.href = '/app/product/create';
       trackMixpanelEvent(TRACK_PRODUCT_CREATE_CLICK);
-    }
+    // }
   };
 
   // handle upload bulk product
@@ -561,6 +564,11 @@ if (selectFilter !== 'all') {
           loadingtext={'Uploading...'}
         />
       )}
+
+ 
+  <ProductCreationModal show={showCreationModal} onHide ={()=>{
+    setShoeCreationModal(false)
+  }}/>
 
       {/* onboarding alert modal */}
       {showOnboardingAlert && (
