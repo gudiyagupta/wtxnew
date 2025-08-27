@@ -1,0 +1,16 @@
+modules = ["nodejs-20", "web"]
+run = "npx nx serve seller"
+
+[nix]
+channel = "stable-25_05"
+
+[deployment]
+run = ["sh", "-c", "npx nx serve seller"]
+
+[[ports]]
+localPort = 4200
+externalPort = 80
+
+[[ports]]
+localPort = 39503
+externalPort = 3000
