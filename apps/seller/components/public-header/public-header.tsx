@@ -7,7 +7,6 @@ import Link from 'next/link';
 import {
   handleDeleteFCM,
   handleGlobalLogout,
-  isTokenValid,
 } from 'apps/seller/utils/functions';
 import { WTX_LOGO } from 'apps/seller/assets';
 import { usePathname } from 'next/navigation';
@@ -21,10 +20,7 @@ async function checkAuth() {
   try {
     const token = Cookies.get('accessToken');
     const onboardedStatus = Cookies.get('onboardedStatus');
-
-    console.log(token);
-
-    if (token && isTokenValid(token) && onboardedStatus === 'true') {
+    if (token && onboardedStatus === 'true') {
       setLoggedIn(true);
     } else {
       setLoggedIn(false);

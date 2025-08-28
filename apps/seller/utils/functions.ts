@@ -382,15 +382,3 @@ export const parseHtmlString = (content: string) => {
   const sanitized = DOMPurify.sanitize(content);
   return parse(sanitized);
 };
-
-export function isTokenValid(token: string | null) {
-  if (!token) return false;
-  try {
-    const decoded: any = jwtDecode(token);
-    if (!decoded.exp) return false;
-    return Date.now() < decoded.exp * 1000; 
-    // true if still valid, false if expired
-  } catch {
-    return false;
-  }
-}
