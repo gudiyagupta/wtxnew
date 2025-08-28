@@ -18,6 +18,7 @@ import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import { useDispatch } from 'react-redux';
 import { handleRequestKyc } from 'apps/buyer/utils/functions';
 import Cookies from 'js-cookie';
+import Tooltip from 'apps/buyer/components/tooltip/DynamicTooltip';
 interface CountryState {
   name: string;
   states: { name: string }[];
@@ -449,14 +450,15 @@ export default function RegisterControl() {
 
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">
+                        <span className="form-label-custom me-1 mt-1">
                           Business Description
                         </span>
-                        <span> (Optional)</span>
+                        <Tooltip>
+                          Describe your buying needs and role (e.g., retailer sourcing foods, distributor of beverages, manufacturer buying raw materials).
+                        </Tooltip>
                         {/* <span className="form-label-required">*</span> */}
                       </label>
-                      <input
-                        type="text"
+                      <textarea
                         id="description"
                         className="form-control custom-input"
                         // placeholder="email@example.com"
@@ -488,7 +490,7 @@ export default function RegisterControl() {
                           name={`address.addressLine1`}
                           value={values?.address?.addressLine1}
                           onChange={(e) => {
-                            handleChange(e);
+                            // handleChange(e);
                             setInitialValues((prevValues) => ({
                               ...prevValues,
                               address: {
@@ -514,7 +516,7 @@ export default function RegisterControl() {
                           placeholder="Nevada Store"
                           name={`address.addressLine2`}
                           onChange={(e) => {
-                            handleChange(e);
+                            // handleChange(e);
                             setInitialValues((prevValues) => ({
                               ...prevValues,
                               address: {
@@ -532,7 +534,7 @@ export default function RegisterControl() {
                           className="form-control"
                           name={`address.country`}
                           onChange={(e) => {
-                            handleChange(e);
+                            // handleChange(e);
                             handleCountryChange(e);
                             setInitialValues((prevValues) => ({
                               ...prevValues,
@@ -567,7 +569,7 @@ export default function RegisterControl() {
                           name={`address.state`}
                           value={values?.address?.state}
                           onChange={(e) => {
-                            handleChange(e);
+                            // handleChange(e);
                             getCities(
                               e.target.value,
                               initialValues?.address?.country
@@ -607,7 +609,7 @@ export default function RegisterControl() {
                           name={`address.city`}
                           value={values?.address?.city}
                           onChange={(e) => {
-                            handleChange(e);
+                            // handleChange(e);
 
                             setInitialValues((prevValues) => ({
                               ...prevValues,
@@ -640,7 +642,7 @@ export default function RegisterControl() {
                           value={values?.address?.zipCode}
                           onBlur={handleBlur}
                           onChange={(e) => {
-                            handleChange(e);
+                            // handleChange(e);
 
                             setInitialValues((prevValues) => ({
                               ...prevValues,
