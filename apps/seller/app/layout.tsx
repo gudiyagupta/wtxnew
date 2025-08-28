@@ -24,7 +24,7 @@ import { createClient } from 'graphql-ws';
 import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
 import mixpanel from 'mixpanel-browser';
 
-import { isTokenValid, MixpanelUserReset, trackMixpanelEvent } from '../utils';
+import { MixpanelUserReset, trackMixpanelEvent } from '../utils';
 import {
   GRAPHQL_DEV_URL,
   GRAPHQL_PROD_URL,
@@ -235,15 +235,15 @@ export default function RootLayout({
     // cookie_expiration: 90
   });
 
- useEffect(() => {
-  if (typeof window !== 'undefined') {
-    const token = window.localStorage.getItem('accessToken');
-    if (token && isTokenValid(token)) {
-    } else {
-      logout();
-    }
-  }
-}, [pathname]);
+//  useEffect(() => {
+//   if (typeof window !== 'undefined') {
+//     const token = window.localStorage.getItem('accessToken');
+//     if (token && isTokenValid(token)) {
+//     } else {
+//       logout();
+//     }
+//   }
+// }, [pathname]);
 
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
