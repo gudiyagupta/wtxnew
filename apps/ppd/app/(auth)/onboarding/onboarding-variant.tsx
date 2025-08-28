@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 
 // Static imports
 import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
-import validationSchema from '../../../validations/onboardingValidation';
+import validationSchema, { step1validation, step2validation, step3validation } from '../../../validations/onboardingValidation';
 // import validationSchema1 from '../../../validations/onboardingWithoutPersonalProfileValidation';
 // import step1validation from '../../../validations/step1validation';
 // import step2validation from '../../../validations/step2validation';
@@ -139,6 +139,17 @@ export default function RegisterControl() {
       window.removeEventListener('resize', handleResize);
     };
   }, []);
+
+  useEffect(() => {
+    if (userData?.getUser?.data?.businessName && !initialValues.business_name) {
+      setInitialValues((prev) => ({
+        ...prev,
+        business_name: userData.getUser.data.businessName,
+      }));
+    }
+    // ...other logic
+  }, [userData]);
+
   // Onboarding form submission
   const submitForm = async (values: any) => {
     try {
@@ -180,59 +191,59 @@ export default function RegisterControl() {
 
       const regCertificates = reg_certificate
         ? await reg_certificate?.map((cert: any) => {
-            return {
-              desc: 'reg_certificate',
-              url: cert.url,
-            };
-          })
+          return {
+            desc: 'reg_certificate',
+            url: cert.url,
+          };
+        })
         : [];
       const copmanyImageDocuments = company_images_videos
         ? await company_images_videos.map((item: any) => {
-            return {
-              desc: 'company_images_videos',
-              url: item.url,
-            };
-          })
+          return {
+            desc: 'company_images_videos',
+            url: item.url,
+          };
+        })
         : [];
       const copmanyAwardsDocuments = awards_recognition
         ? await awards_recognition.map((item: any) => {
-            return {
-              desc: 'awards_recognition',
-              url: item.url,
-            };
-          })
+          return {
+            desc: 'awards_recognition',
+            url: item.url,
+          };
+        })
         : [];
       const companyLogos = company_logo
         ? [
-            {
-              desc: 'company_logo',
-              url: company_logo,
-            },
-          ]
+          {
+            desc: 'company_logo',
+            url: company_logo,
+          },
+        ]
         : [];
       const gstCerificates = gst_certificate
         ? await gst_certificate?.map((cert: any) => {
-            return {
-              desc: 'gst_certificate',
-              url: cert.url,
-            };
-          })
+          return {
+            desc: 'gst_certificate',
+            url: cert.url,
+          };
+        })
         : [];
       const idDocuments = id_document
         ? await id_document?.map((ids: any) => {
-            return {
-              desc: 'id_document',
-              url: ids,
-            };
-          })
+          return {
+            desc: 'id_document',
+            url: ids,
+          };
+        })
         : [];
       const appilicationIdDocuments = applicant_id_document
         ? await applicant_id_document?.map((ids: any) => {
-            return {
-              desc: 'applicant_id_document',
-              url: ids,
-            };
-          })
+          return {
+            desc: 'applicant_id_document',
+            url: ids,
+          };
+        })
         : [];
       // const additionalCertificates = additionalDetails?.map(
       //   (cert: any) => cert.additional_certificate
@@ -248,12 +259,12 @@ export default function RegisterControl() {
 
       const taxInformation = gst_number
         ? {
-            vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
-            vatGstRegistrationNo: gst_number,
-          }
+          vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
+          vatGstRegistrationNo: gst_number,
+        }
         : {
-            vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
-          };
+          vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
+        };
 
       console.log(additionalCertificates.length);
 
@@ -324,7 +335,7 @@ export default function RegisterControl() {
         toast.error(data?.ppdOnboarding?.message);
       else {
         toast.success(data?.ppdOnboarding?.message);
-        Cookies.set('onboardedStatus',"true");
+        Cookies.set('onboardedStatus', "true");
         window.localStorage.setItem('onboardedStatus', 'true');
         // handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
@@ -348,8 +359,6 @@ export default function RegisterControl() {
     //     return true;
     //   else return false;
     // });
-    console.log('VALUES', values);
-
     if (values?.representative_yes === 'False') {
       delete values.aboutYouInformation;
     }
@@ -357,6 +366,15 @@ export default function RegisterControl() {
     submitForm(values);
     // }
   };
+
+    const getValidationSchema = () => {
+    if (!isMobile) return validationSchema // full schema for desktop
+    if (step === 1) return step1validation
+    if (step === 2) return step2validation
+    if (step === 3) return step3validation
+    return validationSchema
+  }
+
 
   return (
     <>
@@ -406,9 +424,15 @@ export default function RegisterControl() {
               <Formik
                 initialValues={initialValues}
                 enableReinitialize
-                validationSchema={validationSchema}
-                onSubmit={(values, { setSubmitting }) => {
-                  validateAdditionalCertificates(values);
+                validationSchema={getValidationSchema()}
+                onSubmit={(values, { setSubmitting, resetForm }) => {
+                  if (isMobile && step < 3) {
+                    setStep(step + 1)
+                    setSubmitting(false)
+                    return
+                  }
+                  validateAdditionalCertificates(values)
+                  setSubmitting(false)
                 }}
               >
                 {({
@@ -425,6 +449,7 @@ export default function RegisterControl() {
                 }) => (
                   <form onSubmit={handleSubmit}>
                     {/* Desktop View */}
+                    {!isMobile && (
                     <div className="display-lg-screen">
                       <BusinessInfo
                         setFieldValue={setFieldValue}
@@ -456,11 +481,11 @@ export default function RegisterControl() {
                         touched={touched}
                         errors={errors}
                       />
-                    </div>
+                    </div>)}
 
                     {/* Mobile View */}
                     {isMobile && (
-                      <div className="d-sm-none">
+                      <div className="d-sm-block">
                         {step === 1 && (
                           <BusinessInfo
                             setFieldValue={setFieldValue}
@@ -502,11 +527,11 @@ export default function RegisterControl() {
                       <button
                         type="submit"
                         disabled={loading}
-                        onClick={() =>
-                          validateForm().then(() => {
-                            setValidate(true);
-                          })
-                        }
+                        // onClick={() =>
+                        //   validateForm().then(() => {
+                        //     setValidate(true);
+                        //   })
+                        // }
                         className="btn-custom mb-10 mt-6 w-100"
                       >
                         {step !== 3 ? (

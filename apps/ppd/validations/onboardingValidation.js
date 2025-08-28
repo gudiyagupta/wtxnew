@@ -122,3 +122,107 @@ const registerValidationSchema = yup.object({
 });
 
 export default registerValidationSchema;
+
+
+export const step1validation = yup.object({
+  businessAssociationNumber: yup
+    .string()
+    .required('Business association number is required')
+    .matches(/^\S.*$/, 'Business association number cannot start with a space')
+    .min(4, 'Business association number must be at least 4 characters')
+    .max(25, 'Business association number cannot exceed 25 characters'),
+  business_name: yup.string().required('Business name is required'),
+  serviceProvidedIn: yup
+    .array()
+    .min(1, 'Please select at least 1')
+    .required('Service provided area is required'),
+  country: yup.string().required('Country is required'),
+  address_line: yup.string().required('Address is required'),
+  state: yup.string().required('State is required'),
+  city: yup.string().required('City is required'),
+  zipcode: yup.string().required('Pincode is required'),
+  reg_certificate: yup
+    .array()
+    .min(1, 'Please select at least 1')
+    .required('Business registration certificate is required'),
+  reg_number: yup.string(),
+  gst_yes: yup.string(),
+  gst_no: yup.string(),
+  gst_number: yup.string(),
+  gst_certificate: yup.array(),
+})
+
+export const step2validation = yup.object({
+  business_type: yup
+    .string()
+    .required('Business type is required')
+    .matches(/^\S.*$/, 'Business type cannot start with a space')
+    .max(1000, 'Business type cannot exceed 1000 characters'),
+  industry_type: yup
+    .string()
+    .required('Industry type is required')
+    .matches(/^\S.*$/, 'Industry type cannot start with a space')
+    .max(150, 'Industry type cannot exceed 150 characters'),
+  business_email: yup
+    .string()
+    .matches(
+      /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
+      'Enter a valid email'
+    )
+    .required('Business email is required'),
+  business_phone: yup
+    .string()
+    .min(8, 'Enter a valid phone number')
+    .max(13, 'Enter a valid phone number')
+    .required('Business phone is required'),
+  company_website: yup
+    .string()
+    .matches(
+      /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
+      'Enter correct url'
+    )
+    .nullable(),
+  company_description: yup
+    .string()
+    .required('Company description is required')
+    .max(2000, 'Company description cannot exceed 2000 characters'),
+  company_logo: yup.string(),
+  company_images_videos: yup.array(),
+  awards_recognition: yup.array(),
+  // Add additional_certificate, additional_certificate_document, certificate_number if needed
+})
+
+export const step3validation = yup.object({
+  representative_yes: yup.string(),
+  representative_no: yup.string(),
+  full_name: yup
+    .string()
+    .required('Full name is required')
+    .max(150, 'Full name cannot exceed 150 characters'),
+  position: yup.string().required('Position is required'),
+  email_address: yup
+    .string()
+    .matches(
+      /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
+      'Enter a valid email'
+    )
+    .required('Email is required'),
+  id_document: yup
+    .array()
+    .min(1, 'Please upload at least 1 ID Document')
+    .required('ID Document is required'),
+  id_document_number: yup
+    .string()
+    .required('ID document number is required')
+    .matches(/^\S.*$/, 'ID document number cannot start with a space'),
+  applicant_full_name: yup.string(),
+  applicant_position: yup.string(),
+  applicant_email_address: yup
+    .string()
+    .matches(
+      /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
+      'Enter a valid email'
+    ),
+  applicant_id_document: yup.array(),
+  applicant_id_document_number: yup.string(),
+})
