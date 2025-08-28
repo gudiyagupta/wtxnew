@@ -656,8 +656,8 @@ const BusinessInfo = (props: any) => {
           services by the local tax authorities. If you are a VAT/GST registered
           company/person in your jurisdiction, please select "Yes" and provide
           your VAT/GST registration number and VAT/GST certificate for your
-          record. If you are only an income taxpayer and haven't registered
-          VAT/GST in yourjurisdiction, or no VAT/GST is levied in your
+          record. If you are only an income tax payer and haven't registered
+          VAT/GST in your jurisdiction, or no VAT/GST is levied in your
           jurisdiction, please select "No".
         </h5>
       </div>

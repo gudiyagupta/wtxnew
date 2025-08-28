@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 // custom
 import items from '../../data/admin_menu';
+import "./admin.css"
 
 export function AdminMenu() {
   const pathname = usePathname();

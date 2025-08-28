@@ -283,14 +283,14 @@ export default function RootLayout({
             <ApolloProvider client={client}>
               <>
                 {!hide && <Header />}
-                {width < 800 &&
+                {/* {width < 800 &&
                   !['/', '/register', '/onboarding', '/terms', '/privacy-policy', '/why-us', '/safe-and-easy-payments'].includes(pathname) && (
                     <div className="mobile-warning">
                       For the best experience with [World Trade X], download our
                       mobile app and enjoy seamless browsing and enhanced
                       features!
                     </div>
-                  )}
+                  )} */}
                 <main className={`${pathname.includes('/app') ? 'mt-15' : ''}`}>
                   {children}
                 </main>

@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import LogoutBtn from './Logout';
 import items from '../../data/admin_menu';
-
+import "./admin.css"
 export function AdminMenu() {
   const pathname = usePathname();
   
@@ -75,6 +75,7 @@ export function AdminMenu() {
                     </Link>
                   )}
                 </li>
+   
               );
             })}
           <LogoutBtn />

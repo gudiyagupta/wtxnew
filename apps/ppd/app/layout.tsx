@@ -250,14 +250,14 @@ export default function RootLayout({
           >
         <ApolloProvider client={client}>
           <main>
-          {width < 800 && !pathNameArray?.includes(pathname)  ? (
+          {/* {width < 800 && !pathNameArray?.includes(pathname)  ? (
             <div className="mobile-warning">
               For the best experience with World Trade X, we recommend using the
               web view.
-            </div>
-          ) : (
-            children
-          )}
+            </div> */}
+          {/* ) : ( */}
+            {children}
+          {/* )} */}
           </main>
           <Toaster />
         </ApolloProvider>

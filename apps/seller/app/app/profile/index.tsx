@@ -54,8 +54,8 @@ const UserProfile = () => {
   });
   const [showKybPopup, setShowKybPopup] = useState(false);
   const [payxAccountId, setPayxAccountId] = useState<any>(null);
-  const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
-  const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
+  const [openPayXLoginModal, setOpenPayXLoginModal] = useState(false);
+  const [openPayXBankList, setOpenPayXBankList] = useState(false);
 
   // api
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
@@ -103,7 +103,7 @@ const UserProfile = () => {
   const [show, setShow] = useState(false);
   const [reviewImage, setReviewImage] = useState('');
   const [countriesList, setCountrieesList] = useState<any>([]);
-  
+
   const handleClose = () => setShow(false);
 
   const handleShow = (image: string) => {
@@ -386,7 +386,7 @@ const UserProfile = () => {
     }
     setAddBankModal(true); // Open the modal
   };
-  
+
   useEffect(() => {
     const sellerData = data?.getSellerDetailsById?.data;
     if (sellerData?.payxAccountId) {
@@ -400,677 +400,665 @@ const UserProfile = () => {
 
   return (
     <Spinner show={loading || farmLoading}>
-      <section className="">
-        <div className="container">
-          <div className="row">
-            <div className="col-12 col-md-12 col-lg-12">
-              <div className="card mt-3">
-                <div className="card-body ">
-                  <div className="row py-5 px-5">
-                    <div className="header-body profile_header">
-                      <div className="d-flex align-items-center justify-content-between">
-                        <div className="col">
-                          <h6 className="header-title mb-0">Seller Details</h6>
-                        </div>
-                        <div className="mb-2">
-                          <div className="d-flex align-items-center gap-3">
-                            {getKycStatus(SellerDetail?.kyc) && (
+      <div className="profile-page-container">
+        <section className="">
+          <div className="container">
+            <div className="row">
+              <div className="col-12 col-md-12 col-lg-12">
+                <div className="card mt-3">
+                  <div className="card-body ">
+                    <div className="row py-5 px-5">
+                      <div className="header-body profile_header">
+                        <div className="d-flex align-items-center justify-content-between">
+                          <div className="col">
+                            <h6 className="header-title mb-0">Seller Details</h6>
+                          </div>
+                          <div className="mb-2">
+                            <div className="d-flex align-items-center gap-3 flex-wrap">
+                              {getKycStatus(SellerDetail?.kyc) && (
+                                <button
+                                  className="btn-internal-1"
+                                  onClick={() => {
+                                    handleRequestKyc(RequestKYC);
+                                  }}
+                                >
+                                  Verify Profile
+                                </button>
+                              )}
+                              {SellerDetail?.generatedFromPPD === true && (
+                                <button
+                                  id="profile_btn"
+                                  className="btn-internal-1 pb-1"
+                                  onClick={handleSwitchToPPD}
+                                  disabled={switchToPpdLoading}
+                                >
+                                  {switchToPpdLoading ? (
+                                    <>
+                                      <span
+                                        className="spinner-border spinner-border-sm loader-btn"
+                                        role="status"
+                                        aria-hidden="true"
+                                      >
+                                        {' '}
+                                      </span>
+                                    </>
+                                  ) : (
+                                    ''
+                                  )}{' '}
+                                  Switch To PPD
+                                </button>
+                              )}
                               <button
-                                className="btn-internal-1"
+                                className="btn-internal-1 pb-1"
+                                onClick={handlePayXModal}
+                              >
+                                {payxAccountId ? 'Update PayX' : 'Link PayX'}
+                              </button>
+                              <button
+                                className="btn-internal-1 pb-1"
+                                onClick={() => setOpenChangePassword(true)}
+                              >
+                                Update Password
+                              </button>
+
+                              {getKycStatus(SellerDetail?.kyc) === false && (
+                                <button
+                                  type="submit"
+                                  onClick={handleAddBankClick}
+                                  className="btn-add cursor-pointer ms-0"
+                                >
+                                  {SellerDetail?.isAccountAdded
+                                    ? 'Edit Bank'
+                                    : 'Add bank'}
+                                </button>
+                              )}
+                              <button
+                                className="btn-add cursor-pointer ms-0"
+                                type="button"
                                 onClick={() => {
-                                  handleRequestKyc(RequestKYC);
+                                  router.push('/app/edit-profile');
                                 }}
                               >
-                                Verify Profile
+                                Edit
                               </button>
-                            )}
-                            {SellerDetail?.generatedFromPPD === true && (
-                              <button
-                                id="profile_btn"
-                                className="btn-internal-1 pb-1"
-                                onClick={handleSwitchToPPD}
-                                disabled={switchToPpdLoading}
-                              >
-                                {switchToPpdLoading ? (
-                                  <>
-                                    <span
-                                      className="spinner-border spinner-border-sm loader-btn"
-                                      role="status"
-                                      aria-hidden="true"
-                                    >
-                                      {' '}
-                                    </span>
-                                  </>
-                                ) : (
-                                  ''
-                                )}{' '}
-                                Switch To PPD
-                              </button>
-                            )}
-                            <button
-                              className="btn-internal-1 pb-1"
-                              onClick={handlePayXModal}
-                            >
-                              {payxAccountId ? 'Update PayX' : 'Link PayX'}
-                            </button>
-                            <button
-                              className="btn-internal-1 pb-1"
-                              onClick={() => setOpenChangePassword(true)}
-                            >
-                              Update Password
-                            </button>
-
-                            {getKycStatus(SellerDetail?.kyc) === false && (
-                              <button
-                                type="submit"
-                                onClick={handleAddBankClick}
-                                className="btn-add cursor-pointer ms-0"
-                              >
-                                {SellerDetail?.isAccountAdded
-                                  ? 'Edit Bank'
-                                  : 'Add bank'}
-                              </button>
-                            )}
-                            <button
-                              className="btn-add cursor-pointer ms-0"
-                              type="button"
-                              onClick={() => {
-                                router.push('/app/edit-profile');
-                              }}
-                            >
-                              Edit
-                            </button>
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="row py-0 px-5">
-                    <div className="col-lg-2 col-md-3 d-none d-md-block">
-                      <img
-                        src={
-                          SellerDetail?.image
-                            ? SellerDetail?.image
-                            : 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
-                        }
-                        className="user_profile_img"
-                        alt="..."
-                        data-aos="fade-up"
-                        data-aos-delay="100"
-                      />
-                    </div>
-                    <div className="col-12 col-md-6 col-lg-5">
-                      <h5>Personal Details</h5>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-4">
-                          <p className="tit-8">Full Name</p>
+                    <div className="row py-0 px-5">
+                      <div className="col-12 col-md-6 col-lg-5">
+                        <h5>Personal Details</h5>
+                        <div className="row">
+                          <div className="col-md-6 col-6 col-lg-4">
+                            <p className="tit-8">Full Name</p>
+                          </div>
+                          <div className="col-md-6 col-6 col-lg-6">
+                            <p className="tit-2-a">
+                              {SellerDetail?.fullName || 'N/A'}
+                              {SellerDetail?.userStatus === 'VERIFIED' && (
+                                <img
+                                  src={verifiedTag.src}
+                                  className="img-fluid ms-2"
+                                  alt="..."
+                                  data-aos="fade-up"
+                                  data-aos-delay="100"
+                                />
+                              )}
+                            </p>
+                          </div>
                         </div>
-                        <div className="col-md-6 col-6 col-lg-6">
-                          <p className="tit-2-a">
-                            {SellerDetail?.fullName || 'N/A'}
-                            {SellerDetail?.userStatus === 'VERIFIED' && (
-                              <img
-                                src={verifiedTag.src}
-                                className="img-fluid ms-2"
-                                alt="..."
-                                data-aos="fade-up"
-                                data-aos-delay="100"
-                              />
-                            )}
-                          </p>
+                        <div className="row">
+                          <div className="col-md-6 col-6 col-lg-4">
+                            <p className="tit-8">Email ID</p>
+                          </div>
+                          <div className="col-md-6 col-6 col-lg-6">
+                            <p className="tit-2-a">
+                              {SellerDetail?.email || 'N/A'}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-4">
-                          <p className="tit-8">Email ID</p>
+                        <div className="row">
+                          <div className="col-md-6 col-6 col-lg-4">
+                            <p className="tit-8">Position</p>
+                          </div>
+                          <div className="col-md-6 col-6 col-lg-6">
+                            <p className="tit-2-a">
+                              {SellerDetail?.aboutYouInformation?.position
+                                ? SellerDetail?.aboutYouInformation?.position
+                                : SellerDetail?.representativeInformation
+                                    ?.position || 'N/A'}
+                            </p>
+                          </div>
                         </div>
-                        <div className="col-md-6 col-6 col-lg-6">
-                          <p className="tit-2-a">
-                            {SellerDetail?.email || 'N/A'}
-                          </p>
+                        <div className="row">
+                          <div className="col-md-6 col-6 col-lg-4">
+                            <p className="tit-8">Registered On</p>
+                          </div>
+                          <div className="col-md-6 col-6 col-lg-6">
+                            <p className="tit-2-a">
+                              {formatDate(SellerDetail?.createdAt)}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-4">
-                          <p className="tit-8">Position</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-6">
-                          <p className="tit-2-a">
-                            {SellerDetail?.aboutYouInformation?.position
-                              ? SellerDetail?.aboutYouInformation?.position
+                        <div className="row">
+                          <div className="col-md-6 col-6 col-lg-4">
+                            <p className="tit-8">Identity Number</p>
+                          </div>
+                          <div className="col-md-6 col-6 col-lg-6">
+                            {SellerDetail?.aboutYouInformation?.identityDocumentNo
+                              ? SellerDetail?.aboutYouInformation
+                                  ?.identityDocumentNo
                               : SellerDetail?.representativeInformation
-                                  ?.position || 'N/A'}
-                          </p>
+                                  ?.identityDocumentNo || 'N/A'}
+                          </div>
                         </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-4">
-                          <p className="tit-8">Registered On</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-6">
-                          <p className="tit-2-a">
-                            {formatDate(SellerDetail?.createdAt)}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-4">
-                          <p className="tit-8">Identity Number</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-6">
-                          {SellerDetail?.aboutYouInformation?.identityDocumentNo
-                            ? SellerDetail?.aboutYouInformation
-                                ?.identityDocumentNo
-                            : SellerDetail?.representativeInformation
-                                ?.identityDocumentNo || 'N/A'}
-                        </div>
-                      </div>
-                      <div className="row">
-                        {IdDocument?.length > 0 && (
-                          <>
-                            <div className="col-md-6 col-6 col-lg-4 mt-3">
-                              <p className="tit-8">Identity Document</p>
-                            </div>
-                            <div className="col-md-6 col-6 col-lg-6">
-                              <div className="d-flex gap-3">
-                                {IdDocument?.map((item: any, index: any) => {
-                                  return (
-                                    <>
-                                      {item?.type === 'image' ? (
-                                        <div
-                                          className="h-100  image-container1 d-flex rfq-details2 cursor-pointer"
-                                          key={index}
-                                          onClick={() => handleShow(item?.url)}
-                                        >
-                                          <div className="d-block">
-                                            <img
-                                              src={item.url}
-                                              alt={item?.desc}
-                                              style={{
-                                                height: '80px',
-                                                width: 'auto',
-                                              }}
-                                            />
-                                          </div>
-                                        </div>
-                                      ) : item?.type === 'application' ? (
-                                        <div className="h-100  image-container1 d-flex rfq-details2">
-                                          <div className="d-block">
-                                            <a href={item?.url} target="_blank">
+                        <div className="row">
+                          {IdDocument?.length > 0 && (
+                            <>
+                              <div className="col-md-6 col-6 col-lg-4 mt-3">
+                                <p className="tit-8">Identity Document</p>
+                              </div>
+                              <div className="col-md-6 col-6 col-lg-6">
+                                <div className="d-flex gap-3">
+                                  {IdDocument?.map((item: any, index: any) => {
+                                    return (
+                                      <>
+                                        {item?.type === 'image' ? (
+                                          <div
+                                            className="h-100  image-container1 d-flex rfq-details2 cursor-pointer"
+                                            key={index}
+                                            onClick={() => handleShow(item?.url)}
+                                          >
+                                            <div className="d-block">
                                               <img
-                                                alt="docx"
-                                                src={
-                                                  'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                                }
+                                                src={item.url}
+                                                alt={item?.desc}
                                                 style={{
                                                   height: '80px',
-                                                  width: '80px',
+                                                  width: 'auto',
                                                 }}
                                               />
-                                            </a>
+                                            </div>
                                           </div>
-                                        </div>
-                                      ) : (
-                                        ''
-                                      )}
-                                    </>
-                                  );
-                                })}
+                                        ) : item?.type === 'application' ? (
+                                          <div className="h-100  image-container1 d-flex rfq-details2">
+                                            <div className="d-block">
+                                              <a href={item?.url} target="_blank">
+                                                <img
+                                                  alt="docx"
+                                                  src={
+                                                    'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                                  }
+                                                  style={{
+                                                    height: '80px',
+                                                    width: '80px',
+                                                  }}
+                                                />
+                                              </a>
+                                            </div>
+                                          </div>
+                                        ) : (
+                                          ''
+                                        )}
+                                      </>
+                                    );
+                                  })}
+                                </div>
                               </div>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                      <div className="row mt-3">
-                        <div className="col-md-6 col-6 col-lg-4">
-                          <p className="tit-8">KYB Status</p>
+                            </>
+                          )}
                         </div>
-                        <div className="col-md-6 col-6 col-lg-6">
-                          <p className="tit-2-a mt-1">
-                            {KycStatus(SellerDetail?.kyc?.status)}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-12 col-md-6 col-lg-5 ps-2">
-                      <h5>Business Details</h5>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">
-                            {SellerDetail?.usdaSignUp
-                              ? 'Entity Name'
-                              : 'Business Name'}
-                          </p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-2-a">
-                            {SellerDetail?.businessName || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">USDA (FSA) Farm Number</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-2-a">
-                            {SellerDetail?.usdaNumber || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">
-                            {SellerDetail?.usdaSignUp
-                              ? 'Entity Address'
-                              : 'Registered Address'}
-                          </p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-2-a">
-                            {SellerDetail?.registrationInformation?.street},
-                            {SellerDetail?.registrationInformation?.city},
-                            {SellerDetail?.registrationInformation?.state},
-                            {SellerDetail?.registrationInformation?.country},
-                            {SellerDetail?.registrationInformation?.zipcode}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">Type Of Business</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-2-a">
-                            {SellerDetail?.additionalBusinessInformation
-                              ?.typeOfBusiness || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">Type of Industry</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-1">
-                            {SellerDetail?.additionalBusinessInformation
-                              ?.typeOfIndustry || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">Business Email</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-1">
-                            {SellerDetail?.additionalBusinessInformation
-                              ?.businessEmailId || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">Business Contact Number</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-1">
-                            {SellerDetail?.additionalBusinessInformation
-                              ?.businessPhone || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">Company Website</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-6">
-                          <p className="tit-1">
-                            {SellerDetail?.additionalBusinessInformation
-                              ?.companyWebsite || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  {SellerDetail?.additionalBusinessInformation
-                    ?.aboutCompany && (
-                    <div className="row py-5 px-5">
-                      <div className="col-md-12">
-                        <div className="d-block">
-                          <div className="">
-                            <h4>About Company</h4>
+                        <div className="row mt-3">
+                          <div className="col-md-6 col-6 col-lg-4">
+                            <p className="tit-8">KYB Status</p>
                           </div>
-                          <div className="px-4 profile_descp">
-                            <p>
-                              {' '}
+                          <div className="col-md-6 col-6 col-lg-6">
+                            <p className="tit-2-a mt-1">
+                              {KycStatus(SellerDetail?.kyc?.status)}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="col-12 col-md-6 col-lg-5 ps-2">
+                        <h5>Business Details</h5>
+                        <div className="row">
+                          <div className="col-md-6 col-6 col-lg-5">
+                            <p className="tit-8">
+                              {SellerDetail?.usdaSignUp
+                                ? 'Entity Name'
+                                : 'Business Name'}
+                            </p>
+                          </div>
+                          <div className="col-md-6 col-6 col-lg-5">
+                            <p className="tit-2-a">
+                              {SellerDetail?.businessName || 'N/A'}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="row">
+                          <div className="col-md-6 col-6 col-lg-5">
+                            <p className="tit-8">USDA (FSA) Farm Number</p>
+                          </div>
+                          <div className="col-md-6 col-6 col-lg-5">
+                            <p className="tit-2-a">
+                              {SellerDetail?.usdaNumber || 'N/A'}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="row">
+                          <div className="col-md-6 col-6 col-lg-5">
+                            <p className="tit-8">
+                              {SellerDetail?.usdaSignUp
+                                ? 'Entity Address'
+                                : 'Registered Address'}
+                            </p>
+                          </div>
+                          <div className="col-md-6 col-6 col-lg-5">
+                            <p className="tit-2-a">
+                              {SellerDetail?.registrationInformation?.street},
+                              {SellerDetail?.registrationInformation?.city},
+                              {SellerDetail?.registrationInformation?.state},
+                              {SellerDetail?.registrationInformation?.country},
+                              {SellerDetail?.registrationInformation?.zipcode}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="row">
+                          <div className="col-md-6 col-6 col-lg-5">
+                            <p className="tit-8">Type Of Business</p>
+                          </div>
+                          <div className="col-md-6 col-6 col-lg-5">
+                            <p className="tit-2-a">
                               {SellerDetail?.additionalBusinessInformation
-                                ?.aboutCompany || 'N/A'}
+                                ?.typeOfBusiness || 'N/A'}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="row">
+                          <div className="col-md-6 col-6 col-lg-5">
+                            <p className="tit-8">Type of Industry</p>
+                          </div>
+                          <div className="col-md-6 col-6 col-lg-5">
+                            <p className="tit-1">
+                              {SellerDetail?.additionalBusinessInformation
+                                ?.typeOfIndustry || 'N/A'}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="row">
+                          <div className="col-md-6 col-6 col-lg-5">
+                            <p className="tit-8">Business Email</p>
+                          </div>
+                          <div className="col-md-6 col-6 col-lg-5">
+                            <p className="tit-1">
+                              {SellerDetail?.additionalBusinessInformation
+                                ?.businessEmailId || 'N/A'}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="row">
+                          <div className="col-md-6 col-6 col-lg-5">
+                            <p className="tit-8">Business Contact Number</p>
+                          </div>
+                          <div className="col-md-6 col-6 col-lg-5">
+                            <p className="tit-1">
+                              {SellerDetail?.additionalBusinessInformation
+                                ?.businessPhone || 'N/A'}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="row">
+                          <div className="col-md-6 col-6 col-lg-5">
+                            <p className="tit-8">Company Website</p>
+                          </div>
+                          <div className="col-md-6 col-6 col-lg-6">
+                            <p className="tit-1">
+                              {SellerDetail?.additionalBusinessInformation
+                                ?.companyWebsite || 'N/A'}
                             </p>
                           </div>
                         </div>
                       </div>
                     </div>
-                  )}
-
-                  <div className="row py-5 px-5">
-                    {CompanyLogo?.length > 0 && (
-                      <>
-                        <h4 className="table-title1 mt-4">Company Logo</h4>
-                        <div className="h-100  image-container1 d-flex rfq-details2">
+                    {SellerDetail?.additionalBusinessInformation
+                      ?.aboutCompany && (
+                      <div className="row py-5 px-5">
+                        <div className="col-md-12">
                           <div className="d-block">
-                            <img
-                              className="company_profile_images cursor-pointer"
-                              src={CompanyLogo?.[0]?.url}
-                              alt={CompanyLogo?.[0]?.desc}
-                              onClick={() => handleShow(CompanyLogo?.[0]?.url)}
-                            />
+                            <div className="">
+                              <h4>About Company</h4>
+                            </div>
+                            <div className="px-4 profile_descp">
+                              <p>
+                                {' '}
+                                {SellerDetail?.additionalBusinessInformation
+                                  ?.aboutCompany || 'N/A'}
+                              </p>
+                            </div>
                           </div>
                         </div>
-                      </>
+                      </div>
                     )}
 
-                    {RegCertificate?.length > 0 && (
-                      <>
-                        <h4 className="table-title1 mt-4">
-                          Company Registration Certificate
-                        </h4>
-                        <div>
-                          <div className="d-flex gap-3  w-auto me-5 overflow-auto">
-                            {RegCertificate?.map((item: any, index: any) => {
-                              return (
-                                <>
-                                  {item?.type === 'image' ? (
-                                    <div
-                                      className="h-100  image-container1 d-flex rfq-details2"
-                                      key={index}
-                                    >
-                                      <div className="d-block">
-                                        <img
-                                          className="company_profile_images cursor-pointer"
-                                          src={item.url}
-                                          alt={item?.desc}
-                                          onClick={() => handleShow(item?.url)}
-                                        />
-                                      </div>
-                                    </div>
-                                  ) : item?.type === 'application' ? (
-                                    <div className="h-100  image-container1 d-flex rfq-details2">
-                                      <div className="d-block">
-                                        <a href={item?.url} target="_blank">
-                                          <img
-                                            alt="docx"
-                                            src={
-                                              'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                            }
-                                            className="company_profile_images"
-                                            style={{
-                                              cursor: 'pointer',
-
-                                              borderRadius: 7,
-                                            }}
-                                          />
-                                        </a>
-                                      </div>
-                                    </div>
-                                  ) : (
-                                    ''
-                                  )}
-                                </>
-                              );
-                            })}
+                    <div className="row py-5 px-5">
+                      {CompanyLogo?.length > 0 && (
+                        <>
+                          <h4 className="table-title1 mt-4">Company Logo</h4>
+                          <div className="h-100  image-container1 d-flex rfq-details2">
+                            <div className="d-block">
+                              <img
+                                className="company_profile_images cursor-pointer"
+                                src={CompanyLogo?.[0]?.url}
+                                alt={CompanyLogo?.[0]?.desc}
+                                onClick={() => handleShow(CompanyLogo?.[0]?.url)}
+                              />
+                            </div>
                           </div>
-                        </div>
-                      </>
-                    )}
-                    {CompanyImageVideo?.length > 0 && (
-                      <>
-                        <h4 className="table-title1 mt-4">
-                          Company Images/Videos
-                        </h4>
-                        <div>
-                          <div className="d-flex gap-3 overflow-auto me-5 w-auto cursor-pointer">
-                            {CompanyImageVideo?.map((item: any, index: any) => {
-                              return (
-                                <>
-                                  {item?.type === 'image' ? (
-                                    <div
-                                      className="h-100  image-container1 d-flex rfq-details2 "
-                                      key={index}
-                                    >
-                                      <div className="d-block">
-                                        <img
-                                          className="company_profile_images "
-                                          src={item.url}
-                                          alt={item?.desc}
-                                          onClick={() => handleShow(item?.url)}
-                                        />
-                                      </div>
-                                    </div>
-                                  ) : item?.type === 'video' ? (
-                                    <div className="h-100  image-container1 d-flex rfq-details2">
-                                      <div className="d-block">
-                                        <a
-                                          href={item?.url}
-                                          target="_blank"
-                                          className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto "
-                                          key={index}
-                                        >
-                                          <video
-                                            autoPlay
-                                            muted
-                                            loop
-                                            className="d-block object-fit-contain w-auto company_profile_images"
-                                            height={100}
-                                            style={{
-                                              cursor: 'pointer',
-                                              borderRadius: 7,
-                                            }}
-                                          >
-                                            <source
-                                              src={item?.url}
-                                              type="video/mp4"
-                                            />
-                                          </video>
-                                        </a>
-                                      </div>
-                                    </div>
-                                  ) : (
-                                    ''
-                                  )}
-                                </>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </>
-                    )}
+                        </>
+                      )}
 
-                    {AwardRecognisation?.length > 0 && (
-                      <>
+                      {RegCertificate?.length > 0 && (
                         <>
                           <h4 className="table-title1 mt-4">
-                            Awards & Recognition
+                            Company Registration Certificate
                           </h4>
                           <div>
                             <div className="d-flex gap-3  w-auto me-5 overflow-auto">
-                              {AwardRecognisation?.map(
-                                (item: any, index: any) => {
-                                  return (
-                                    <>
-                                      {item?.type === 'image' ? (
-                                        <div
-                                          className="h-100  image-container1 d-flex rfq-details2"
-                                          key={index}
-                                        >
-                                          <div className="d-block">
+                              {RegCertificate?.map((item: any, index: any) => {
+                                return (
+                                  <>
+                                    {item?.type === 'image' ? (
+                                      <div
+                                        className="h-100  image-container1 d-flex rfq-details2"
+                                        key={index}
+                                      >
+                                        <div className="d-block">
+                                          <img
+                                            className="company_profile_images cursor-pointer"
+                                            src={item.url}
+                                            alt={item?.desc}
+                                            onClick={() => handleShow(item?.url)}
+                                          />
+                                        </div>
+                                      </div>
+                                    ) : item?.type === 'application' ? (
+                                      <div className="h-100  image-container1 d-flex rfq-details2">
+                                        <div className="d-block">
+                                          <a href={item?.url} target="_blank">
                                             <img
-                                              className="company_profile_images cursor-pointer"
-                                              src={item.url}
-                                              alt={item?.desc}
-                                              onClick={() =>
-                                                handleShow(item?.url)
+                                              alt="docx"
+                                              src={
+                                                'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
                                               }
-                                            />
-                                          </div>
-                                        </div>
-                                      ) : item?.type === 'application' ? (
-                                        <div className="h-100  image-container1 d-flex rfq-details2">
-                                          <div className="d-block">
-                                            <a href={item?.url} target="_blank">
-                                              <img
-                                                alt="docx"
-                                                src={
-                                                  'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                                }
-                                                className="company_profile_images"
-                                                style={{
-                                                  cursor: 'pointer',
+                                              className="company_profile_images"
+                                              style={{
+                                                cursor: 'pointer',
 
-                                                  borderRadius: 7,
-                                                }}
-                                              />
-                                            </a>
-                                          </div>
+                                                borderRadius: 7,
+                                              }}
+                                            />
+                                          </a>
                                         </div>
-                                      ) : (
-                                        ''
-                                      )}
-                                    </>
-                                  );
-                                }
-                              )}
+                                      </div>
+                                    ) : (
+                                      ''
+                                    )}
+                                  </>
+                                );
+                              })}
                             </div>
                           </div>
                         </>
-                      </>
-                    )}
-                    {SellerDetail?.documents?.length > 0 && (
-                      <>
+                      )}
+                      {CompanyImageVideo?.length > 0 && (
                         <>
                           <h4 className="table-title1 mt-4">
-                            Additional Certificate
+                            Company Images/Videos
                           </h4>
                           <div>
-                            <div className="d-flex gap-3">
-                              {SellerDetail?.documents?.map(
-                                (item: any, index: any) => {
-                                  return (
-                                    <>
-                                      {item?.type === 'image' ? (
-                                        <div
-                                          className="h-100  image-container1 d-flex rfq-details2"
-                                          key={index}
-                                        >
-                                          <div className="d-block">
-                                            <img
-                                              className="company_profile_images cursor-pointer"
-                                              src={item.url}
-                                              alt={item?.desc}
-                                              onClick={() =>
-                                                handleShow(item?.url)
-                                              }
-                                            />
-                                          </div>
+                            <div className="d-flex gap-3 overflow-auto me-5 w-auto cursor-pointer">
+                              {CompanyImageVideo?.map((item: any, index: any) => {
+                                return (
+                                  <>
+                                    {item?.type === 'image' ? (
+                                      <div
+                                        className="h-100  image-container1 d-flex rfq-details2 "
+                                        key={index}
+                                      >
+                                        <div className="d-block">
+                                          <img
+                                            className="company_profile_images "
+                                            src={item.url}
+                                            alt={item?.desc}
+                                            onClick={() => handleShow(item?.url)}
+                                          />
                                         </div>
-                                      ) : item?.type === 'application' ? (
-                                        <div className="h-100  image-container1 d-flex rfq-details2">
-                                          <div className="d-block">
-                                            <a href={item?.url} target="_blank">
-                                              <img
-                                                alt="docx"
-                                                src={
-                                                  'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                                }
-                                                className="company_profile_images"
-                                                style={{
-                                                  cursor: 'pointer',
-
-                                                  borderRadius: 7,
-                                                }}
+                                      </div>
+                                    ) : item?.type === 'video' ? (
+                                      <div className="h-100  image-container1 d-flex rfq-details2">
+                                        <div className="d-block">
+                                          <a
+                                            href={item?.url}
+                                            target="_blank"
+                                            className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto "
+                                            key={index}
+                                          >
+                                            <video
+                                              autoPlay
+                                              muted
+                                              loop
+                                              className="d-block object-fit-contain w-auto company_profile_images"
+                                              height={100}
+                                              style={{
+                                                cursor: 'pointer',
+                                                borderRadius: 7,
+                                              }}
+                                            >
+                                              <source
+                                                src={item?.url}
+                                                type="video/mp4"
                                               />
-                                            </a>
-                                          </div>
+                                            </video>
+                                          </a>
                                         </div>
-                                      ) : (
-                                        ''
-                                      )}
-                                    </>
-                                  );
-                                }
-                              )}
+                                      </div>
+                                    ) : (
+                                      ''
+                                    )}
+                                  </>
+                                );
+                              })}
                             </div>
                           </div>
                         </>
-                      </>
-                    )}
-                  </div>
-                  <div className="row py-5 px-5 mb-7">
-                    <div className="col-md-12">
-                      <div className="row">
-                        <div className="col-lg-6 col-md-8">
-                          <div className="d-flex justify-content-between">
-                            <h4>Farms Details</h4>
-                            <button
-                              className="btn-internal-1 btn_internal_1a"
-                              onClick={() => {
-                                if (
-                                  SellerDetail?.kyc?.status ===
-                                  'verification.accepted'
-                                ) {
-                                  setShowFarmModal(true);
-                                } else {
-                                  toast.error('Please verify your KYB first');
-                                }
-                              }}
-                            >
-                              Add New Farm
-                            </button>
-                          </div>
-                          {FarmDetail?.length > 0 ? (
-                            FarmDetail?.map((item: any, index: any) => {
-                              return (
-                                <>
-                                  <div
-                                    className="d-flex align-items-center mt-2"
-                                    key={index}
-                                  >
+                      )}
+
+                      {AwardRecognisation?.length > 0 && (
+                        <>
+                          <>
+                            <h4 className="table-title1 mt-4">
+                              Awards & Recognition
+                            </h4>
+                            <div>
+                              <div className="d-flex gap-3  w-auto me-5 overflow-auto">
+                                {AwardRecognisation?.map(
+                                  (item: any, index: any) => {
+                                    return (
+                                      <>
+                                        {item?.type === 'image' ? (
+                                          <div
+                                            className="h-100  image-container1 d-flex rfq-details2"
+                                            key={index}
+                                          >
+                                            <div className="d-block">
+                                              <img
+                                                className="company_profile_images cursor-pointer"
+                                                src={item.url}
+                                                alt={item?.desc}
+                                                onClick={() =>
+                                                  handleShow(item?.url)
+                                                }
+                                              />
+                                            </div>
+                                          </div>
+                                        ) : item?.type === 'application' ? (
+                                          <div className="h-100  image-container1 d-flex rfq-details2">
+                                            <div className="d-block">
+                                              <a href={item?.url} target="_blank">
+                                                <img
+                                                  alt="docx"
+                                                  src={
+                                                    'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                                  }
+                                                  className="company_profile_images"
+                                                  style={{
+                                                    cursor: 'pointer',
+
+                                                    borderRadius: 7,
+                                                  }}
+                                                />
+                                              </a>
+                                            </div>
+                                          </div>
+                                        ) : (
+                                          ''
+                                        )}
+                                      </>
+                                    );
+                                  }
+                                )}
+                              </div>
+                            </div>
+                          </>
+                        </>
+                      )}
+                      {SellerDetail?.documents?.length > 0 && (
+                        <>
+                          <>
+                            <h4 className="table-title1 mt-4">
+                              Additional Certificate
+                            </h4>
+                            <div>
+                              <div className="d-flex gap-3">
+                                {SellerDetail?.documents?.map(
+                                  (item: any, index: any) => {
+                                    return (
+                                      <>
+                                        {item?.type === 'image' ? (
+                                          <div
+                                            className="h-100  image-container1 d-flex rfq-details2"
+                                            key={index}
+                                          >
+                                            <div className="d-block">
+                                              <img
+                                                className="company_profile_images cursor-pointer"
+                                                src={item.url}
+                                                alt={item?.desc}
+                                                onClick={() =>
+                                                  handleShow(item?.url)
+                                                }
+                                              />
+                                            </div>
+                                          </div>
+                                        ) : item?.type === 'application' ? (
+                                          <div className="h-100  image-container1 d-flex rfq-details2">
+                                            <div className="d-block">
+                                              <a href={item?.url} target="_blank">
+                                                <img
+                                                  alt="docx"
+                                                  src={
+                                                    'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                                  }
+                                                  className="company_profile_images"
+                                                  style={{
+                                                    cursor: 'pointer',
+
+                                                    borderRadius: 7,
+                                                  }}
+                                                />
+                                              </a>
+                                            </div>
+                                          </div>
+                                        ) : (
+                                          ''
+                                        )}
+                                      </>
+                                    );
+                                  }
+                                )}
+                              </div>
+                            </div>
+                          </>
+                        </>
+                      )}
+                    </div>
+                    <div className="row py-5 px-5 mb-7">
+                      <div className="col-md-12">
+                        <div className="row">
+                          <div className="col-lg-6 col-md-8">
+                            <div className="d-flex justify-content-between">
+                              <h4>Farms Details</h4>
+                              <button
+                                className="btn-internal-1 btn_internal_1a"
+                                onClick={() => {
+                                  if (
+                                    SellerDetail?.kyc?.status ===
+                                    'verification.accepted'
+                                  ) {
+                                    setShowFarmModal(true);
+                                  } else {
+                                    toast.error('Please verify your KYB first');
+                                  }
+                                }}
+                              >
+                                Add New Farm
+                              </button>
+                            </div>
+                            {FarmDetail?.length > 0 ? (
+                              FarmDetail?.map((item: any, index: any) => {
+                                return (
+                                  <>
                                     <div
-                                      className={
-                                        item?.location?.addressLine?.length >
-                                          30 ||
-                                        item?.location?.addressLine2?.length >
-                                          30 ||
-                                        item?.location?.farmName?.length > 30
-                                          ? 'farm_details farm-overflow'
-                                          : 'farm_details'
-                                      }
+                                      className="d-flex align-items-center mt-2"
+                                      key={index}
                                     >
-                                      <div className="d-block">
-                                        <p className=" tit-1 mb-1">
-                                          {item?.farmName}
-                                        </p>
-                                        <p className="farm_info tit-1 mb-1">
-                                          {item?.farmNumber}
-                                        </p>
-                                        <p className=" tit-1 mb-0">
-                                          {formattedAddress(item?.location)}
-                                        </p>
+                                      <div
+                                        className={
+                                          item?.location?.addressLine?.length >
+                                            30 ||
+                                          item?.location?.addressLine2?.length >
+                                            30 ||
+                                          item?.location?.farmName?.length > 30
+                                            ? 'farm_details farm-overflow'
+                                            : 'farm_details'
+                                        }
+                                      >
+                                        <div className="d-block">
+                                          <p className=" tit-1 mb-1">
+                                            {item?.farmName}
+                                          </p>
+                                          <p className="farm_info tit-1 mb-1">
+                                            {item?.farmNumber}
+                                          </p>
+                                          <p className=" tit-1 mb-0">
+                                            {formattedAddress(item?.location)}
+                                          </p>
+                                        </div>
                                       </div>
                                     </div>
-                                  </div>
-                                </>
-                              );
-                            })
-                          ) : (
-                            <div className="d-flex align-items-center justify-content-center py-10">
-                              <p className="f-16">No Farm To Display</p>
-                            </div>
-                          )}
-                        </div>
+                                  </>
+                                );
+                              })
+                            ) : (
+                              <div className="d-flex align-items-center justify-content-center py-10">
+                                <p className="f-16">No Farm To Display</p>
+                              </div>
+                            )}
+                          </div>
 
-                        {/* <div className="col-lg-5 col-md-8 bank_info">
+                          {/* <div className="col-lg-5 col-md-8 bank_info">
                           <div className="d-flex justify-content-between">
                             <h4>Bank Details</h4>
                             <button
@@ -1118,7 +1106,8 @@ const UserProfile = () => {
                             </div>
                           </div>
                         </div> */}
-                        <div className="col-md-1"></div>
+                          <div className="col-md-1"></div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1126,84 +1115,84 @@ const UserProfile = () => {
               </div>
             </div>
           </div>
-        </div>
-        {showFarmModal && (
-          <AddSellerFarm
-            onClose={handleCloseModal}
-            setShowFarmModal={setShowFarmModal}
-            cities={cities}
-            countriesAndStates={countriesAndStates}
-            setCities={setCities}
-          />
-        )}
-        {openChangePassword && (
-          <ForgotPassword
-            onClose={() => setOpenChangePassword(false)}
-            email={SellerDetail?.email}
+          {showFarmModal && (
+            <AddSellerFarm
+              onClose={handleCloseModal}
+              setShowFarmModal={setShowFarmModal}
+              cities={cities}
+              countriesAndStates={countriesAndStates}
+              setCities={setCities}
+            />
+          )}
+          {openChangePassword && (
+            <ForgotPassword
+              onClose={() => setOpenChangePassword(false)}
+              email={SellerDetail?.email}
+            />
+          )}
+
+          {openBankListModal && (
+            <BankListModal
+              banks={bankList}
+              loading={bankLoader}
+              addBank={() => {
+                setOpenBankListModal(false);
+                setExistingModal(true);
+                ready && fetchToken.length && openPlaid();
+              }}
+              onClose={() => {
+                setOpenBankListModal(false);
+                setExistingModal(false);
+              }}
+              successHandler={() => {
+                // refetchBankList();
+                setOpenBankListModal(false);
+              }}
+              selectedBank={selectedBank}
+              setSelectedBank={setSelectedBank}
+            />
+          )}
+        </section>
+        {reviewImage !== undefined ||
+          (reviewImage !== null && (
+            <Modal size="lg" centered show={show} onHide={handleClose}>
+              <Modal.Header closeButton></Modal.Header>
+              <Modal.Body className="mb-3">
+                <div className="text-center">
+                  <img src={reviewImage} alt="review_img" width={400} />
+                </div>
+              </Modal.Body>
+            </Modal>
+          ))}
+
+        {/* payX login */}
+        {openPayXLoginModal && (
+          <PayXLoginModal
+            handleSuccessPayXLogin={handleSuccessPayXLogin}
+            handleClose={() => setOpenPayXLoginModal(false)}
+            handleSuccessLinkPayx={handleSuccessLinkPayx}
           />
         )}
 
-        {openBankListModal && (
+        {/* payX bank-list */}
+        {openPayXBankList && (
           <BankListModal
-            banks={bankList}
-            loading={bankLoader}
-            addBank={() => {
-              setOpenBankListModal(false);
-              setExistingModal(true);
-              ready && fetchToken.length && openPlaid();
-            }}
-            onClose={() => {
-              setOpenBankListModal(false);
-              setExistingModal(false);
-            }}
-            successHandler={() => {
-              // refetchBankList();
-              setOpenBankListModal(false);
-            }}
-            selectedBank={selectedBank}
-            setSelectedBank={setSelectedBank}
+            banks={[]}
+            btnText="Link Bank Account"
+            handleLinkAccount={handleLinkAccount}
+            onClose={() => setOpenPayXBankList(false)}
           />
         )}
-      </section>
-      {reviewImage !== undefined ||
-        (reviewImage !== null && (
-          <Modal size="lg" centered show={show} onHide={handleClose}>
-            <Modal.Header closeButton></Modal.Header>
-            <Modal.Body className="mb-3">
-              <div className="text-center">
-                <img src={reviewImage} alt="review_img" width={400} />
-              </div>
-            </Modal.Body>
-          </Modal>
-        ))}
-
-      {/* payX login */}
-      {openPayXLoginModal && (
-        <PayXLoginModal
-          handleSuccessPayXLogin={handleSuccessPayXLogin}
-          handleClose={() => setOpenPayXLoginModal(false)}
-          handleSuccessLinkPayx={handleSuccessLinkPayx}
-        />
-      )}
-
-      {/* payX bank-list */}
-      {openPayXBankList && (
-        <BankListModal
-          banks={[]}
-          btnText="Link Bank Account"
-          handleLinkAccount={handleLinkAccount}
-          onClose={() => setOpenPayXBankList(false)}
-        />
-      )}
-      {addbankModal && (
-        <BankDetailsModal
-          onClose={() => setAddBankModal(false)}
-          countriesList={countriesList}
-          isAccountAdded={SellerDetail?.isAccountAdded}
-          refetchUserDetails={refetchSellerDetails}
-        />
-      )}
-      {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
+        {addbankModal && (
+          <BankDetailsModal
+            onClose={() => setAddBankModal(false)}
+            countriesList={countriesList}
+            isAccountAdded={SellerDetail?.isAccountAdded}
+            refetchUserDetails={refetchSellerDetails}
+          />
+        )}
+        {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
+      </div>
     </Spinner>
   );
 };

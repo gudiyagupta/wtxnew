@@ -22,7 +22,10 @@ export function HeaderMenu() {
       prevActive === dropdownName ? null : dropdownName
     );
   };
-
+   const getLoggedUser = () => {
+      return window.localStorage.getItem('accessToken') || '';
+    };
+  const token=getLoggedUser()
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
@@ -89,18 +92,21 @@ export function HeaderMenu() {
             <div className="nav-item mx-1">
               <AskAi isOpen={activeDropdown === 'askai'} />
             </div>
+            {
+              token &&
             <div className="nav-item mx-1">
               <HelpCenter
                 isOpen={activeDropdown === 'help'}
                 onToggle={() => handleDropdownToggle('help')}
               />
             </div>
-            <div className="nav-item mx-1">
+            }
+            {/* <div className="nav-item mx-1">
               <GetApp
                 isOpen={activeDropdown === 'app'}
                 onToggle={() => handleDropdownToggle('app')}
               />
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

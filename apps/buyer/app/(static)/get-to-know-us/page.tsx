@@ -1,5 +1,6 @@
 import { AdvantageFeature } from 'apps/buyer/components/cards/advantage-feature';
 import { TrustCard } from 'apps/buyer/components/cards/trustcard';
+import { SELLER_URL } from 'apps/buyer/constants/env';
 
 const GetToKnowUs = () => {
   const trustCards = [
@@ -289,7 +290,7 @@ const GetToKnowUs = () => {
                     on WorldTradeX!
                   </p>
                 </div>
-                <a href="https://devseller.worldtradex.com">
+                <a href={`${SELLER_URL}`}>
                   <button
                     className="btn btn-light btn-lg fw-semibold px-4 rounded-3 text-capitalize"
                     style={{ color: '#253D4E', transition: 'all 0.3s ease' }}

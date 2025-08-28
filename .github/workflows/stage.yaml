@@ -1,38 +1,13 @@
-name: SonarQube Scanning
-
+name: Deploy to Vercel (staging)
 on:
   push:
-    branches: 
-      - stagging
+    branches: [ "staging" ]
 
 jobs:
-  sonarqube-scan:
-    name: SonarQube Scan and Quality Gate Check
+  trigger:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v3
-
-      - name: Run SonarQube Analysis
-        uses: SonarSource/sonarqube-scan-action@v2.0.2
-        with:
-          args: >
-            -Dsonar.projectKey=stage-wtx-frontend
-            -Dsonar.projectName=stage-wtx-frontend
-            -Dsonar.sources=.
-            -Dsonar.projectVersion=${{ github.run_number }}
-            -Dsonar.sourceEncoding=UTF-8
+      - name: Trigger Vercel Deploy Hook
         env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-
-      - name: Check SonarQube Quality Gate
-        uses: SonarSource/sonarqube-quality-gate-action@v1.1.0
-        with:
-          projectKey: stage-wtx-frontend
-          host: ${{ secrets.SONAR_HOST_URL }}
-          wait: true
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_STAGING }}
+        run: curl -s -X POST "$HOOK"
