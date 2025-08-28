@@ -138,10 +138,7 @@ const payxLink = new HttpLink({
 });
 
 const storefrontLink = new HttpLink({
-  uri:
-    process.env.NODE_ENV === 'development'
-      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
-      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_PROD,
+  uri:process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
 });
 
 // Determine which link to use
