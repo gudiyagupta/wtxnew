@@ -89,40 +89,19 @@ const authLink = setContext((_, { headers }) => {
   }
 });
 
-function getGraphQLEndpoint() {
-  if (typeof window !== 'undefined') {
-    const hasToken = !!localStorage.getItem('accessToken');
-    if (hasToken) {
-      // Always use main endpoint for logged in
-      return process.env.NODE_ENV === 'development'
-        ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
-        : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
-    } else {
-      // Not logged in, check route
-      const path = window.location.pathname;
-      if (path.startsWith('/storefront/')) {
-        return process.env.NODE_ENV === 'development'
-          ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
-          : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_PROD;
-      }
-      // No token, not seller-storefront, still use main endpoint as fallback
-      return process.env.NODE_ENV === 'development'
-        ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
-        : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
-    }
-  }
-  // SSR fallback (main endpoint)
-  return process.env.NODE_ENV === 'development'
-    ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
-    : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
-}
 
 const httpLink = new HttpLink({
-  uri: getGraphQLEndpoint()
+  uri: process.env.NODE_ENV === 'development'
+    ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+    : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
 });
 
 const plaidLink = new HttpLink({
   uri: process.env.NEXT_PUBLIC_PLAID_URL,
+});
+
+const storefrontLink = new HttpLink({
+  uri: process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
 });
 
 const link = ApolloLink.split(
@@ -138,6 +117,9 @@ const link = ApolloLink.split(
     (operation) => operation.getContext().clientName === 'plaid',
     plaidLink,
     ApolloLink.split(
+      (operation) => operation.getContext().clientName === 'storefront',
+      storefrontLink,
+      ApolloLink.split(
         ({ query }) => {
           const definition = getMainDefinition(query);
           return (
@@ -153,7 +135,7 @@ const link = ApolloLink.split(
         },
         uploadLink, // Use uploadLink for file uploads
         httpLink // Default to normal HTTP link
-      )
+      ))
   )
 );
 
@@ -273,7 +255,7 @@ export default function RootLayout({
     };
   }, [isStorefront]);
 
-    useEffect(() => {
+  useEffect(() => {
     if (!isStorefront) {
       // Inject Bootstrap CSS and scripts
       addLinkTag(
@@ -336,13 +318,13 @@ export default function RootLayout({
 
   return (
     <html lang="en">
-     <head>
-          <>
+      <head>
+        <>
           <meta
-          name="description"
-          content="World TradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
-        />
-         <meta name="robots" content="noindex, nofollow" />
+            name="description"
+            content="World TradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
+          />
+          <meta name="robots" content="noindex, nofollow" />
           {/* <link 
         <link
           href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
@@ -368,26 +350,26 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://wtx-cdn.s3.amazonaws.com/css/custom.css"
         /> */}
-        {/* <Script
+          {/* <Script
           src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
           integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
           crossOrigin="anonymous"
           strategy="afterInteractive"
         ></Script> */}
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
-        <Script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places" strategy="afterInteractive"></Script>
-        <script
-          src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
-          integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
-          crossOrigin="anonymous"
-        ></script>
-        <script
-          src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js"
-          integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh"
-          crossOrigin="anonymous"
-        ></script>
+          <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+          <Script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places" strategy="afterInteractive"></Script>
+          <script
+            src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
+            integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
+            crossOrigin="anonymous"
+          ></script>
+          <script
+            src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js"
+            integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh"
+            crossOrigin="anonymous"
+          ></script>
         </>
-      </head> 
+      </head>
       <body>
         <Provider store={store}>
           <PersistGate
@@ -401,20 +383,20 @@ export default function RootLayout({
               </div>
             }
           >
-        <ApolloProvider client={client}>
-          <main>
-          {width < 800 && !pathNameArray?.includes(pathname)  ? (
-            <div className="mobile-warning">
-              For the best experience with World Trade X, we recommend using the
-              web view.
-            </div>
-          ) : (
-            children
-          )}
-          </main>
-          <Toaster containerStyle={{ zIndex: 9999999999 }}/>
-        </ApolloProvider>
-        </PersistGate>
+            <ApolloProvider client={client}>
+              <main>
+                {width < 800 && !pathNameArray?.includes(pathname) ? (
+                  <div className="mobile-warning">
+                    For the best experience with World Trade X, we recommend using the
+                    web view.
+                  </div>
+                ) : (
+                  children
+                )}
+              </main>
+              <Toaster containerStyle={{ zIndex: 9999999999 }} />
+            </ApolloProvider>
+          </PersistGate>
         </Provider>
       </body>
     </html>

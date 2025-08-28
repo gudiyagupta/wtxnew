@@ -126,6 +126,7 @@ export default function SellerProfile() {
   // Visitor queries (only theme)
   const { data: themeDataRes, loading: themeLoading } = useQuery(GET_STORE_FRONT_THEME, {
     variables: { input: { businessName, userType } },
+    context: { clientName: 'storefront' },
     skip: isOwner || !businessName,
     fetchPolicy: 'network-only',
   })
