@@ -112,7 +112,7 @@ function Header() {
               </div>
             </div>
           </div>
-          <div className={`d-block d-md-none px-3 mt-2`}>
+          <div className={`d-block d-md-none px-3 mt-2 mb-2`}>
             <SearchProduct />
           </div>
           {/* {!pathname.includes('/app') && !pathname.includes('/onboarding') && (

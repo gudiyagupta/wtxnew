@@ -80,7 +80,7 @@
 // };
 import { NextRequest, NextResponse } from 'next/server';
 
-const guestRoutes = ['/login', '/register', '/user-selection', '/switch-to-seller'];
+const guestRoutes = ['/login', '/register', '/user-selection', '/switch-to-seller', '/update-password'];
 const hybridRoutes = ['/onboarding', '/'];
 
 export function middleware(request: NextRequest) {

@@ -35,8 +35,8 @@ export default function RegisterControl() {
   const socialData: any = useSocialAuth();
 
   const [accessToken, setAccessToken] = useState('');
-  
-  const [isSocial, setIsSocial] = useState({social:false, provider:''});
+
+  const [isSocial, setIsSocial] = useState({ social: false, provider: '' });
   const [fcmCalled, setFCMCalled] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loginViaUSDA, setLoginViaUSDA] = useState<boolean>(false);
@@ -88,10 +88,10 @@ export default function RegisterControl() {
         // mapping the result of searched entityName
         const mappedOptions = data?.findUSDA?.data?.length
           ? data?.findUSDA?.data?.map((item: any) => ({
-              label: item?.name,
-              value: item?.name,
-              ...item,
-            }))
+            label: item?.name,
+            value: item?.name,
+            ...item,
+          }))
           : [];
         // update entityName options
         setEntityNameOptions(mappedOptions);
@@ -177,7 +177,7 @@ export default function RegisterControl() {
         secure: true,
       });
       localStorage.setItem('idToken', data?.socialSignUp?.idToken);
-      Cookies.set('onboardedStatus',   data?.socialSignUp?.onboardedStatus);
+      Cookies.set('onboardedStatus', data?.socialSignUp?.onboardedStatus);
       localStorage.setItem('refreshToken', data?.socialSignUp?.refreshToken);
       setFCMCalled(true);
       clearUserData();
@@ -268,6 +268,10 @@ export default function RegisterControl() {
     clearUserData();
   }, []);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   return (
     <div className="col-12 col-md-12 col-xl-12 sign_up_container p-4">
       <div
@@ -289,8 +293,8 @@ export default function RegisterControl() {
                 loginViaUSDA
                   ? usdaValidationSchema
                   : isSocial?.social
-                  ? socialValidationSchema
-                  : validationSchema
+                    ? socialValidationSchema
+                    : validationSchema
               }
               onSubmit={(values, { setSubmitting }) => {
                 submitForm(values);
@@ -410,9 +414,8 @@ export default function RegisterControl() {
                             id="addon-wrapping"
                           >
                             <i
-                              className={`feather-icon icon-${
-                                !show?.new ? 'eye-off' : 'eye'
-                              } me-2`}
+                              className={`feather-icon icon-${!show?.new ? 'eye-off' : 'eye'
+                                } me-2`}
                             ></i>
                           </span>
                         </div>
@@ -451,9 +454,8 @@ export default function RegisterControl() {
                             id="addon-wrapping"
                           >
                             <i
-                              className={`feather-icon icon-${
-                                !show?.old ? 'eye-off' : 'eye'
-                              } me-2`}
+                              className={`feather-icon icon-${!show?.old ? 'eye-off' : 'eye'
+                                } me-2`}
                             ></i>
                           </span>
                         </div>
@@ -632,7 +634,7 @@ export default function RegisterControl() {
                       name="tc"
                       checked={values.tc}
                       onChange={handleChange}
-                      // onBlur={handleBlur}
+                    // onBlur={handleBlur}
                     />
                     <label
                       className="form-check-label"
@@ -691,7 +693,7 @@ export default function RegisterControl() {
                             try {
                               signInWithPopup(auth, provider)
                                 .then((data: any) => {
-                                  setIsSocial({social: true, provider: 'Google' });
+                                  setIsSocial({ social: true, provider: 'Google' });
                                   setAccessToken(data.user.accessToken);
                                 })
                                 .catch((err) => console.log('err', err));
@@ -714,7 +716,7 @@ export default function RegisterControl() {
                               e.preventDefault();
                               signInWithPopup(auth, appleProvider)
                                 .then((data: any) => {
-                                  setIsSocial({social: true, provider: 'Apple' });
+                                  setIsSocial({ social: true, provider: 'Apple' });
                                   setAccessToken(data.user.accessToken);
                                 })
                                 .catch((error) => {
@@ -743,9 +745,8 @@ export default function RegisterControl() {
                               setFieldValue('entityAddress', '');
                             }
                           }}
-                          className={`btn-custom1 mb-lg-10 my-4 h-auto min-h-50px ${
-                            loginViaUSDA ? 'text-white menu-background' : ''
-                          }`}
+                          className={`btn-custom1 mb-lg-10 my-4 h-auto min-h-50px ${loginViaUSDA ? 'text-white menu-background' : ''
+                            }`}
                         >
                           <img
                             src={USDA_LOGO?.src}
