@@ -421,8 +421,12 @@ const Rfq = () => {
                 <span className="fs-5">Chat with consultant</span>
               </button> */}
               {!hide && <button
-                className="btn btn-white btn-radius text-black px-7 py-2"
+                className="btn bt
+                n-white btn-radius text-black px-7 py-2"
                 type="submit"
+                onClick={()=>{
+                  window.location.href="/register"
+                }}
               >
                 <span className="fs-5">Start Selling</span>
               </button>}

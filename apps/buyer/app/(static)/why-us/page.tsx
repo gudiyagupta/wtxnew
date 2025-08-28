@@ -17,7 +17,7 @@ const WhyUs = () => {
       />
       <div className="py-5">
         <StepHeader
-          title="Just follow these 5 steps and you're good to go"
+          title="Just follow these 4 steps and you're good to go"
           subtitle="Here's a detailed explanation of all these steps"
         />
 

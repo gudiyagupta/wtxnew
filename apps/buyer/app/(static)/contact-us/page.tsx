@@ -166,7 +166,7 @@ const ContactUs = () => {
                           value={values?.subject}
                           onChange={handleChange}
                           id="subject"
-                          placeholder="subject,...."
+                          placeholder="subject...."
                           rows={3}
                           className={`form-control`}
                         />
@@ -188,7 +188,7 @@ const ContactUs = () => {
                           name="description"
                           value={values?.description}
                           onChange={handleChange}
-                          placeholder="description,...."
+                          placeholder="description...."
                           rows={5}
                           className={`form-control`}
                         />
