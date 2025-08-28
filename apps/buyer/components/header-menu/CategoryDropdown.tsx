@@ -27,6 +27,11 @@ export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
     {
       variables: {
         input: {
+            "filter": {
+      "active": true,
+      
+    }
+             
           // limit: 100,
         },
       },
