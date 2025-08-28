@@ -347,9 +347,8 @@ const BusinessInfo = (props: any) => {
           value={values?.ServiceProvidedIn}
           onChange={(selectedOptions) => {
             setFieldValue('serviceProvidedIn', selectedOptions);
-            setFieldValue('business_name', data?.getUser?.data?.businessName);
           }}
-          onBlur={handleBlur('serviceProvidedIn')}
+          // onBlur={handleBlur('serviceProvidedIn')}
         />
 
         <ErrorMessage
@@ -383,7 +382,7 @@ const BusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="business_name"
           onChange={handleChange}
-          value={data?.getUser?.data?.businessName}
+          value={values?.business_name}
           disabled
         />
         {errors.business_name &&
