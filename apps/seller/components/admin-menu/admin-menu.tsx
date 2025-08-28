@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import items from '../../data/admin_menu';
+import "./admin.css"
 
 export function AdminMenu() {
   const pathname = usePathname();
@@ -32,37 +33,40 @@ export function AdminMenu() {
           {items &&
             items.map((item: any, index: number) => {
               return (
-                <li
-                  className={`nav-item ${
-                    pathname === item?.href && 'menu-background rounded'
-                  }`}
-                  key={index}
-                  onMouseEnter={() => handleMouseEnter(index)}
-                  onMouseLeave={() => handleMouseLeave(index)}
-                >
-                  <Link className="nav-link" href={item.href} target='_self'>
-                    <div className="d-flex align-items-center">
-                      <span className="nav-link-icon">
-                        <img
-                          src={
-                            pathname === item?.href || isHovered === index
-                              ? item.iconBlack.src
-                              : item?.iconBlack.src
-                          }
-                             
-                          
-                        />
-                      </span>
-                      <span
-                        className={`nav-link-text ${
-                          pathname === item?.href && 'menu-active'
-                        }`}
-                      >
-                        {item.name}
-                      </span>
-                    </div>
-                  </Link>
-                </li>
+ <li
+  className={`nav-item ${
+    pathname === item?.href && 'menu-background rounded'
+  }`}
+  key={index}
+  onMouseEnter={() => handleMouseEnter(index)}
+  onMouseLeave={() => handleMouseLeave(index)}
+>
+  <Link className="nav-link" href={item.href} target="_self">
+    <div className="d-flex align-items-start flex-column">
+      <div className="d-flex align-items-center w-100">
+        <span className="nav-link-icon">
+          <img
+            src={
+              pathname === item?.href || isHovered === index
+                ? item.iconBlack.src
+                : item?.iconBlack.src
+            }
+            alt={item.name}
+          />
+        </span>
+        <span
+          className={`nav-link-text ${
+            pathname === item?.href && 'menu-active'
+          }`}
+        >
+          {item.name}
+        </span>
+      </div>
+    </div>
+  </Link>
+</li>
+
+
               );
             })}
         </div>
