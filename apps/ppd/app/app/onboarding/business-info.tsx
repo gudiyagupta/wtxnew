@@ -630,7 +630,7 @@ const BusinessInfo = (props: any) => {
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
           <span className="form-label-custom">
-            Business Registration Number
+            Business Registration Number <span className='text-danger'>*</span>
           </span>
         </label>
         <input

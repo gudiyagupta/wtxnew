@@ -29,3 +29,19 @@
   top: 100%;
   left: 0;
 }
+
+@media (max-width: 600px) {
+  .tooltip {
+    left: 40% !important;
+    transform: translateX(-45%);
+    right: auto;
+  }
+
+  .above {
+    bottom: 100%;
+  }
+
+  .below {
+    top: 100%;
+  }
+}

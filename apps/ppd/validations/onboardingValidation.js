@@ -145,7 +145,7 @@ export const step1validation = yup.object({
     .array()
     .min(1, 'Please select at least 1')
     .required('Business registration certificate is required'),
-  reg_number: yup.string(),
+  reg_number: yup.string().required("Business Registration Number is required"),
   gst_yes: yup.string(),
   gst_no: yup.string(),
   gst_number: yup.string(),
