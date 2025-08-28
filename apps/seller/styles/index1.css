@@ -1661,3 +1661,8 @@ body {
   padding: 5px;
   z-index: 11111111;
 }
+@media (max-width: 800px) {
+  #google_translate_element {
+    width: 125px;
+  }
+}

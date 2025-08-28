@@ -35,7 +35,15 @@ export const removeEmptyKeys = (obj: any) => {
     )
   );
 };
+export const clearAllCookies = () => {
+  const cookies = document.cookie.split(';');
 
+  for (const cookie of cookies) {
+    const eqPos = cookie.indexOf('=');
+    const name = eqPos > -1 ? cookie.slice(0, eqPos) : cookie;
+    document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+  }
+};
 // function to handle download
  export const handleDownload = async (url:string,name?:string) => {
   const imageUrl = url || "https://example.com/image.jpg"; // Replace with your image URL
@@ -166,11 +174,8 @@ export const handleGlobalLogout = () => {
     toast.success('Logout Success!');
     localStorage.clear();
     clearUserData();
-    Cookies.remove('accessToken');
-    Cookies.remove('googtrans');
-    Cookies.remove('payxRefreshToken')
-    Cookies.remove('iv')
-    Cookies.remove('payxAccountId')
+    clearAllCookies()
+   
 
     window.location.href = '/login';
   } catch (err: any) {
