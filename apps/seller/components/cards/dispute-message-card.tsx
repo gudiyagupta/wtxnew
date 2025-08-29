@@ -75,31 +75,42 @@ const DisputeMessageCard: React.FC<MessageCardProps> = ({
   creationTime,
   attachments = [],
 }) => {
-  // get details from local storage
   const userEmail =
-    typeof window !== 'undefined'
-      ? window?.localStorage?.getItem('email')
+    typeof window !== "undefined"
+      ? window?.localStorage?.getItem("email")
       : null;
+
   return (
-    <div className={`message-block ${from === 'api' ? 'admin' : 'user'}`}>
-      <div className="message-header">
-        <div className="d-flex gap-2">
-          <strong>{from === 'api' ? 'To:' : 'From:'}</strong>
-          <p>Support Team</p>
+    <div className={`message-block ${from === "api" ? "admin" : "user"}`}>
+      <div className="message-header row gx-2 gy-1">
+        {/* To / From */}
+        <div className="col-12 col-md-auto d-flex gap-2 align-items-center">
+          <strong>{from === "api" ? "To:" : "From:"}</strong>
+          <p className="mb-0 text-break">Support Team</p>
         </div>
-        {from === 'api' && (
-          <div className="d-flex gap-2">
-            <strong>From: </strong>
-            <p>{userEmail}</p>
+
+        {/* From email (only if api) */}
+        {from === "api" && (
+          <div className="col-12 col-md-auto d-flex gap-2 align-items-center">
+            <strong>From:</strong>
+            <p className="mb-0 text-break">{userEmail}</p>
           </div>
         )}
-        <div className="d-flex gap-2">
-          <p>{formatDate(creationTime)}</p>
+
+        {/* Date */}
+        <div className="col-12 col-md-auto d-flex gap-2 align-items-center">
+          <p className="mb-0 text-muted small">{formatDate(creationTime)}</p>
         </div>
       </div>
-      <div>{parseHtmlString(content)}</div>
+
+      {/* message content */}
+      <div className="message-body mt-1">
+        {parseHtmlString(content)}
+      </div>
+
+      {/* attachments */}
       {attachments.length > 0 && (
-        <div className="attachments">
+        <div className="attachments mt-2 d-flex flex-wrap gap-2">
           {attachments.map((attachment, index) => (
             <div key={index}>{RenderMedia(attachment)}</div>
           ))}
@@ -108,5 +119,6 @@ const DisputeMessageCard: React.FC<MessageCardProps> = ({
     </div>
   );
 };
+
 
 export default DisputeMessageCard;
