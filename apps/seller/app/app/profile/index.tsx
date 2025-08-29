@@ -407,85 +407,86 @@ const UserProfile = () => {
               <div className="col-12 col-md-12 col-lg-12">
                 <div className="card mt-3">
                   <div className="card-body ">
-                    <div className="row py-5 px-5">
-                      <div className="header-body profile_header">
-                        <div className="d-flex align-items-center justify-content-between">
-                          <div className="col">
-                            <h6 className="header-title mb-0">Seller Details</h6>
-                          </div>
-                          <div className="mb-2">
-                            <div className="d-flex align-items-center gap-3 flex-wrap">
-                              {getKycStatus(SellerDetail?.kyc) && (
-                                <button
-                                  className="btn-internal-1"
-                                  onClick={() => {
-                                    handleRequestKyc(RequestKYC);
-                                  }}
-                                >
-                                  Verify Profile
-                                </button>
-                              )}
-                              {SellerDetail?.generatedFromPPD === true && (
-                                <button
-                                  id="profile_btn"
-                                  className="btn-internal-1 pb-1"
-                                  onClick={handleSwitchToPPD}
-                                  disabled={switchToPpdLoading}
-                                >
-                                  {switchToPpdLoading ? (
-                                    <>
-                                      <span
-                                        className="spinner-border spinner-border-sm loader-btn"
-                                        role="status"
-                                        aria-hidden="true"
-                                      >
-                                        {' '}
-                                      </span>
-                                    </>
-                                  ) : (
-                                    ''
-                                  )}{' '}
-                                  Switch To PPD
-                                </button>
-                              )}
-                              <button
-                                className="btn-internal-1 pb-1"
-                                onClick={handlePayXModal}
-                              >
-                                {payxAccountId ? 'Update PayX' : 'Link PayX'}
-                              </button>
-                              <button
-                                className="btn-internal-1 pb-1"
-                                onClick={() => setOpenChangePassword(true)}
-                              >
-                                Update Password
-                              </button>
+                 <div className="row py-5 px-5">
+  <div className="header-body profile_header">
+    <div className="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between">
+      
+      {/* Title */}
+      <div className="col mb-3 mb-md-0">
+        <h6 className="header-title mb-0">Seller Details</h6>
+      </div>
 
-                              {getKycStatus(SellerDetail?.kyc) === false && (
-                                <button
-                                  type="submit"
-                                  onClick={handleAddBankClick}
-                                  className="btn-add cursor-pointer ms-0"
-                                >
-                                  {SellerDetail?.isAccountAdded
-                                    ? 'Edit Bank'
-                                    : 'Add bank'}
-                                </button>
-                              )}
-                              <button
-                                className="btn-add cursor-pointer ms-0"
-                                type="button"
-                                onClick={() => {
-                                  router.push('/app/edit-profile');
-                                }}
-                              >
-                                Edit
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+      {/* Buttons */}
+      <div className="mb-2 w-100 w-md-auto">
+        <div className="d-flex flex-wrap gap-2 gap-md-3 align-items-center justify-content-start justify-content-md-end">
+          {getKycStatus(SellerDetail?.kyc) && (
+            <button
+              className="btn-internal-1 w-100 w-sm-auto"
+              onClick={() => {
+                handleRequestKyc(RequestKYC);
+              }}
+            >
+              Verify Profile
+            </button>
+          )}
+
+          {SellerDetail?.generatedFromPPD === true && (
+            <button
+              id="profile_btn"
+              className="btn-internal-1 pb-1 w-100 w-sm-auto"
+              onClick={handleSwitchToPPD}
+              disabled={switchToPpdLoading}
+            >
+              {switchToPpdLoading ? (
+                <span
+                  className="spinner-border spinner-border-sm loader-btn"
+                  role="status"
+                  aria-hidden="true"
+                ></span>
+              ) : (
+                'Switch To PPD'
+              )}
+            </button>
+          )}
+
+          <button
+            className="btn-internal-1 pb-1 w-100 w-sm-auto"
+            onClick={handlePayXModal}
+          >
+            {payxAccountId ? 'Update PayX' : 'Link PayX'}
+          </button>
+
+          <button
+            className="btn-internal-1 pb-1 w-100 w-sm-auto"
+            onClick={() => setOpenChangePassword(true)}
+          >
+            Update Password
+          </button>
+
+          {getKycStatus(SellerDetail?.kyc) === false && (
+            <button
+              type="submit"
+              onClick={handleAddBankClick}
+              className="btn-add cursor-pointer ms-0 w-100 w-sm-auto"
+            >
+              {SellerDetail?.isAccountAdded ? 'Edit Bank' : 'Add Bank'}
+            </button>
+          )}
+
+          <button
+            className="btn-add cursor-pointer ms-0 w-100 w-sm-auto"
+            type="button"
+            onClick={() => {
+              router.push('/app/edit-profile');
+            }}
+          >
+            Edit
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
                     <div className="row py-0 px-5">
                       <div className="col-12 col-md-6 col-lg-5">

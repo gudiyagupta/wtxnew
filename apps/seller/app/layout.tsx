@@ -23,7 +23,7 @@ import { createClient } from 'graphql-ws';
 import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
 import mixpanel from 'mixpanel-browser';
 
-import { MixpanelUserReset, trackMixpanelEvent } from '../utils';
+import { clearAllCookies, MixpanelUserReset, trackMixpanelEvent } from '../utils';
 import { GRAPHQL_DEV_URL, GRAPHQL_PROD_URL, MIX_PANEL_TOKEN } from '../constants/env';
 
 // Function to handle logout
@@ -34,6 +34,7 @@ export const logout = () => {
   if (hasLoggedOut) return;
   hasLoggedOut = true;
   localStorage.clear();
+  clearAllCookies()
   
   // track mixpanel event
   trackMixpanelEvent(TRACK_LOGOUT);

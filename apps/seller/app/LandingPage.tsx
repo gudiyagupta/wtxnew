@@ -95,26 +95,31 @@ const LandingPage = () => {
           </div>
 
           {/* AI Assistant Section */}
-          {!hide && (
-            <div className="gradient-background d-flex flex-column align-items-center justify-content-center mt-12 px-3 px-md-0 text-center">
-              <div className="container">
-                <div className="pill-badge mb-6 d-inline-flex align-items-center gap-2">
+        
+            {!hide && (
+            <div className="gradient-background d-flex flex-column align-items-center justify-content-center mt-12">
+              {/* Pill Badge */}
+              <div className="container d-flex flex-column align-items-center justify-content-center">
+                <div className="pill-badge mb-6">
                   <Globe size={16} />
                   <span>The Future of Global B2B Commerce</span>
                 </div>
-                <h1 className="fs-2 fs-md-1 text-white fw-bold mb-4">
-                  WorldTradeX AI Assistant
+                <h1 className="fs-1 text-white fw-bold mb-6">
+                  World TradeX AI Assistant
                 </h1>
-                <p className="fs-5 fs-md-4 text-white mb-6 px-2 px-md-5">
+                <p className="fs-4 text-white mb-6">
                   Your intelligent guide to global trade, procurement,
                   manufacturing, and logistics
                 </p>
+
+                {/* Search Bar */}
                 <div className="w-100 mb-5" style={{ maxWidth: '800px' }}>
                   <SearchBar id="search-section" />
                 </div>
               </div>
             </div>
           )}
+
 
           {/* About Section */}
           <div className="pt-12 container">

@@ -45,7 +45,7 @@ export function TableHeader(props: any) {
         <div className="d-flex justify-content-end mobile-filters px-4">
           {/* form */}
           {props?.searchPlaceholder && (
-            <div className="mb-lg-0 col-xs-12 ">
+            <div className="mb-lg-0 col-xs-12  ">
               <form
                 className="d-flex"
                 role="search"
@@ -67,7 +67,7 @@ export function TableHeader(props: any) {
           )}
           {/* select option */}
           {props?.dropdown && (
-            <div className="col-lg-2 col-md-4 mar10 col-xs-12">
+            <div className="col-lg-2 col-md-4 mar10 col-xs-12 me-1">
               <select
                 className="form-select mx-2"
                 onChange={(e: any) => handleFilterChange(e)}
@@ -123,7 +123,7 @@ export function TableHeader(props: any) {
 
           {props.assign && (
             <button
-              className="btn-assign"
+              className="btn-assign me-1"
               style={{ marginLeft: '24px' }}
               onClick={() => setOpen1(true)}
             >

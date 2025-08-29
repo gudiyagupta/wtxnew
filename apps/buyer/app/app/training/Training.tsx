@@ -37,7 +37,7 @@ const Training = () => {
   return (
     <>
       <div className="container-fluid mt-4 mb-4 bg-white">
-        <div className="px-2 px-md-4">
+        <div className="px-2 px-md-4 mt-10 mt-md-0">
           <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
             <div className="mb-3 mb-md-0">
               <div className="tb-title">Training Resources</div>
