@@ -5,6 +5,7 @@ import {
   handleNameBlur,
   positionDropdownValues,
 } from 'apps/seller/utils/functions';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 
 const PersonalInfo = (props: any) => {
   const { handleChange, values, touched, errors, setFieldValue, setPersonal } =
@@ -279,6 +280,7 @@ const PersonalInfo = (props: any) => {
                 Identity Document Number
               </span>
               <span className="form-label-required">*</span>
+              <Tooltip>Enter the number from the ID you uploaded</Tooltip>
             </label>
             <input
               type="text"

@@ -383,7 +383,7 @@ export default function RegisterControl() {
                           {' '}
                           Don't have an account?{' '}
                           <a
-                            onClick={() => router.push('/user-selection')}
+                            onClick={() => window.location.href = '/user-selection'}
                             className="checkbox-label"
                           >
                             Sign Up{' '}

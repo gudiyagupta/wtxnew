@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import PhoneInput from 'react-phone-number-input';
+import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 
 // import dropdown from '../../../assets/dropdown.png';
 
@@ -36,8 +37,7 @@ const AdditionalBusinessInfo = (props: any) => {
         // setIsLoading(true);
         const file = e.target.files[0];
         const result: any = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
           }`,
           file,
           { contentType: file.type }
@@ -105,8 +105,7 @@ const AdditionalBusinessInfo = (props: any) => {
         e.preventDefault();
         const file = e.target.files[0];
         const result: any = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
           }`,
           file,
           { contentType: file.type }
@@ -159,8 +158,7 @@ const AdditionalBusinessInfo = (props: any) => {
         e.preventDefault();
         const file = e.target.files[0];
         const result: any = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
           }`,
           file,
           { contentType: file.type }
@@ -185,14 +183,23 @@ const AdditionalBusinessInfo = (props: any) => {
           <span className="form-label-custom">Type of Business</span>
           <span className="form-label-required">*</span>
         </label>
-        <input
-          type="text"
+        <select
           id="business_type"
           className="form-control custom-input"
           name="business_type"
           onChange={handleChange}
           value={values.business_type}
-        />
+        >
+          <option value="">Select Type</option>
+          <option value="Sole Proprietorship">Sole Proprietorship</option>
+          <option value="Partnership">Partnership</option>
+          <option value="Corporation">Corporation</option>
+          <option value="Limited Liability Company (LLC)">
+            Limited Liability Company (LLC)
+          </option>
+          <option value="Cooperative">Cooperative</option>
+          <option value="Other">Other</option>
+        </select>
         {errors.business_type &&
           touched.business_type &&
           errors.business_type && (
@@ -204,14 +211,30 @@ const AdditionalBusinessInfo = (props: any) => {
           <span className="form-label-custom">Type of Industry</span>
           <span className="form-label-required">*</span>
         </label>
-        <input
-          type="text"
+        <select
           id="industry_type"
           className="form-control custom-input"
           name="industry_type"
           onChange={handleChange}
           value={values.industry_type}
-        />
+        >
+          <option value="">Select Industry</option>
+          <option value="Fruits & Vegetables Processing">Fruits & Vegetables Processing</option>
+          <option value="Grains, Pulses & Cereals Processing">Grains, Pulses & Cereals Processing</option>
+          <option value="Dairy & Milk Products">Dairy & Milk Products</option>
+          <option value="Meat, Poultry & Fisheries">Meat, Poultry & Fisheries</option>
+          <option value="Spices, Herbs & Plantation Crops">Spices, Herbs & Plantation Crops</option>
+          <option value="Oilseeds & Edible Oils">Oilseeds & Edible Oils</option>
+          <option value="Beverages & Juices">Beverages & Juices</option>
+          <option value="Bakery & Confectionery">Bakery & Confectionery</option>
+          <option value="Packaged Foods & Snacks">Packaged Foods & Snacks</option>
+          <option value="Cold Storage & Refrigeration">Cold Storage & Refrigeration</option>
+          <option value="Warehousing & Distribution">Warehousing & Distribution</option>
+          <option value="Export / Import of Agri Products">Export / Import of Agri Products</option>
+          <option value="Food & Agri Processing">Food & Agri Processing</option>
+          <option value="Agri-Input Distribution">Agri-Input Distribution (Seeds, Fertilizers, Chemicals)</option>
+          <option value="Other">Other</option>
+        </select>
         {errors.industry_type &&
           touched.industry_type &&
           errors.industry_type && (
@@ -267,8 +290,7 @@ const AdditionalBusinessInfo = (props: any) => {
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">Company Website </span><span className='text-danger'>*</span>
-          {/* <span className="form-label-required">*</span> */}
+          <span className="form-label-custom">Company Website </span>
         </label>
         <input
           type="text"
@@ -286,14 +308,15 @@ const AdditionalBusinessInfo = (props: any) => {
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">About Company</span>
+          <span className="form-label-custom">About your business</span>
           <span className="form-label-required">*</span>
+          <Tooltip>Describe your core business activities, products/services, and target customers.</Tooltip>
         </label>
-        <input
-          type="text"
+        <textarea
           id="company_description"
           className="form-control custom-input"
           name="company_description"
+          rows={4}
           onChange={handleChange}
           value={values.company_description}
         />

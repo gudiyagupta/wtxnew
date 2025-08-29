@@ -13,12 +13,6 @@ import {
 } from '../constants/error_constants';
 
 const registerValidationSchema = yup.object({
-  businessAssociationNumber: yup
-    .string()
-    .required('Business association number is required')
-    .matches(/^\S.*$/, 'Business association number cannot start with a space')
-    .min(4, 'Business association number must be at least 4 characters')
-    .max(25, 'Business association number cannot exceed 25 characters'),
   business_name: yup.string().required('Buisness name is required'),
   serviceProvidedIn: yup
     .array()
@@ -125,12 +119,6 @@ export default registerValidationSchema;
 
 
 export const step1validation = yup.object({
-  businessAssociationNumber: yup
-    .string()
-    .required('Business association number is required')
-    .matches(/^\S.*$/, 'Business association number cannot start with a space')
-    .min(4, 'Business association number must be at least 4 characters')
-    .max(25, 'Business association number cannot exceed 25 characters'),
   business_name: yup.string().required('Business name is required'),
   serviceProvidedIn: yup
     .array()

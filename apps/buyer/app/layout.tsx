@@ -195,8 +195,6 @@ export default function RootLayout({
     }
   }, [pathname]);
 
-
-  console.log('pathname', pathname);
   return (
     <html lang="en">
       <head>
