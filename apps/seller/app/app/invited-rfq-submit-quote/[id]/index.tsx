@@ -1507,39 +1507,40 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                   )}
                                 </h5>
                               </div>
-                              <div className="d-flex justify-content-between">
+
+                              <div className="d-flex flex-column flex-md-row flex-wrap justify-content-between gap-2">
                                 {/* No of Pallets */}
-                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                <div className="d-flex align-items-center overflow_break_word me-md-1 w-100 w-md-auto">
                                   <label htmlFor="noOfPallets" className="me-1">
                                     No of Pallets
                                   </label>
                                   <input
                                     type="number"
                                     id="noOfPallets"
-                                    className="form-control rounded-2 mw_120px"
-                                    placeholder=""
+                                    className="form-control rounded-2 mw_120px flex-grow-1"
                                     min={1}
                                     step={1}
                                     value={formData?.noOfPallets}
                                     onKeyDown={(event) => {
                                       if (
-                                        event.key == '.' ||
+                                        event.key === '.' ||
                                         event.key === '-'
                                       ) {
                                         event.preventDefault();
                                       }
                                     }}
-                                    onChange={(e) => {
+                                    onChange={(e) =>
                                       setFormData((prev: any) => ({
                                         ...prev,
                                         noOfPallets: e.target.value,
-                                      }));
-                                    }}
+                                      }))
+                                    }
                                     onWheel={(e) => e.currentTarget.blur()}
                                   />
                                 </div>
+
                                 {/* Boxes/Pallet */}
-                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                <div className="d-flex align-items-center overflow_break_word me-md-1 w-100 w-md-auto">
                                   <label
                                     htmlFor="BoxesPerPallet"
                                     className="me-1"
@@ -1549,29 +1550,30 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                   <input
                                     type="number"
                                     id="BoxesPerPallet"
-                                    className="form-control rounded-2 mw_120px"
+                                    className="form-control rounded-2 mw_120px flex-grow-1"
                                     min={1}
                                     step={1}
                                     value={formData.BoxesPerPallet}
                                     onKeyDown={(event) => {
                                       if (
-                                        event.key == '.' ||
+                                        event.key === '.' ||
                                         event.key === '-'
                                       ) {
                                         event.preventDefault();
                                       }
                                     }}
-                                    onChange={(e) => {
+                                    onChange={(e) =>
                                       setFormData((prev: any) => ({
                                         ...prev,
                                         BoxesPerPallet: e.target.value,
-                                      }));
-                                    }}
+                                      }))
+                                    }
                                     onWheel={(e) => e.currentTarget.blur()}
                                   />
                                 </div>
+
                                 {/* Tracker/Pallet */}
-                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                <div className="d-flex align-items-center overflow_break_word me-md-1 w-100 w-md-auto">
                                   <label
                                     htmlFor="TrackerPerPallet"
                                     className="me-1"
@@ -1581,29 +1583,30 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                   <input
                                     type="number"
                                     id="TrackerPerPallet"
-                                    className="form-control rounded-2 mw_120px"
+                                    className="form-control rounded-2 mw_120px flex-grow-1"
                                     min={1}
                                     step={1}
                                     value={formData.TrackerPerPallet}
                                     onKeyDown={(event) => {
                                       if (
-                                        event.key == '.' ||
+                                        event.key === '.' ||
                                         event.key === '-'
                                       ) {
                                         event.preventDefault();
                                       }
                                     }}
-                                    onChange={(e) => {
+                                    onChange={(e) =>
                                       setFormData((prev: any) => ({
                                         ...prev,
                                         TrackerPerPallet: e.target.value,
-                                      }));
-                                    }}
+                                      }))
+                                    }
                                     onWheel={(e) => e.currentTarget.blur()}
                                   />
                                 </div>
+
                                 {/* Trackers Required */}
-                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                <div className="d-flex align-items-center overflow_break_word me-md-1 w-100 w-md-auto">
                                   <label
                                     htmlFor="TrackersRequired"
                                     className="me-1"
@@ -1613,30 +1616,30 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                   <input
                                     type="number"
                                     id="TrackersRequired"
-                                    className="form-control rounded-2 mw_120px"
+                                    className="form-control rounded-2 mw_120px flex-grow-1"
                                     min={1}
                                     step={1}
                                     value={formData.TrackersRequired}
                                     onKeyDown={(event) => {
                                       if (
-                                        event.key == '.' ||
+                                        event.key === '.' ||
                                         event.key === '-'
                                       ) {
                                         event.preventDefault();
                                       }
                                     }}
-                                    onChange={(e) => {
+                                    onChange={(e) =>
                                       setFormData((prev: any) => ({
                                         ...prev,
                                         TrackersRequired: e.target.value,
-                                      }));
-                                    }}
+                                      }))
+                                    }
                                     onWheel={(e) => e.currentTarget.blur()}
                                   />
                                 </div>
 
-                                {/* Total Cost $   */}
-                                <div className="d-flex align-items-center input=group ">
+                                {/* Total Cost */}
+                                <div className="d-flex align-items-center w-100 w-md-auto">
                                   <div>
                                     Total Cost $ ={' '}
                                     {formData?.trackerCost

@@ -1382,155 +1382,136 @@ useEffect(() => {
                             </div>
 
                             {/* Tracker Requirements */}
-                            <div className="d-flex flex-column">
-                              <div>
-                                <h5 className="mt-5">Tracker Requirement</h5>
-                              </div>
-                              <div className="d-flex justify-content-between">
-                                {/* No of Pallets */}
-                                <div className="d-flex align-items-center overflow_break_word me-1">
-                                  <label htmlFor="noOfPallets" className="me-1">
-                                    No of Pallets
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="noOfPallets"
-                                    className="form-control rounded-2 mw_120px"
-                                    min={1}
-                                    step={1}
-                                    value={formData?.noOfPallets}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key == '.' ||
-                                        event.key === '-'
-                                      ) {
-                                        event.preventDefault();
-                                      }
-                                    }}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        noOfPallets: e.target.value,
-                                      }));
-                                    }}
-                                    onWheel={(e) => e.currentTarget.blur()}
-                                  />
-                                </div>
-                                {/* Boxes/Pallet */}
-                                <div className="d-flex align-items-center overflow_break_word me-1">
-                                  <label
-                                    htmlFor="BoxesPerPallet"
-                                    className="me-1"
-                                  >
-                                    Boxes/Pallet
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="BoxesPerPallet"
-                                    className="form-control rounded-2 mw_120px"
-                                    min={1}
-                                    step={1}
-                                    value={formData.BoxesPerPallet}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key == '.' ||
-                                        event.key === '-'
-                                      ) {
-                                        event.preventDefault();
-                                      }
-                                    }}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        BoxesPerPallet: e.target.value,
-                                      }));
-                                    }}
-                                    onWheel={(e) => e.currentTarget.blur()}
-                                  />
-                                </div>
-                                {/* Tracker/Pallet */}
-                                <div className="d-flex align-items-center overflow_break_word me-1">
-                                  <label
-                                    htmlFor="TrackerPerPallet"
-                                    className="me-1"
-                                  >
-                                    Tracker/Pallet
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="TrackerPerPallet"
-                                    className="form-control rounded-2 mw_120px"
-                                    min={1}
-                                    step={1}
-                                    value={formData.TrackerPerPallet}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key == '.' ||
-                                        event.key === '-'
-                                      ) {
-                                        event.preventDefault();
-                                      }
-                                    }}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        TrackerPerPallet: e.target.value,
-                                      }));
-                                    }}
-                                    onWheel={(e) => e.currentTarget.blur()}
-                                  />
-                                </div>
-                                {/* Trackers Required */}
-                                <div className="d-flex align-items-center overflow_break_word me-1">
-                                  <label
-                                    htmlFor="TrackerRequired"
-                                    className="me-1"
-                                  >
-                                    Trackers Required
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="TrackerRequired"
-                                    className="form-control rounded-2 mw_120px"
-                                    min={1}
-                                    step={1}
-                                    value={formData.TrackersRequired}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key == '.' ||
-                                        event.key === '-'
-                                      ) {
-                                        event.preventDefault();
-                                      }
-                                    }}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        TrackersRequired: e.target.value,
-                                      }));
-                                    }}
-                                    onWheel={(e) => e.currentTarget.blur()}
-                                  />
-                                </div>
+                       <div className="d-flex flex-column">
+  <div>
+    <h5 className="mt-5">Tracker Requirement</h5>
+  </div>
 
-                                {/* Total Cost $ */}
-                                <div className="d-flex align-items-center input=group ">
-                                  <div>
-                                    Total Cost $ ={' '}
-                                    {formData?.trackerCost
-                                      ? parseFloat(
-                                          formData?.trackerCost
-                                        ).toFixed(2)
-                                      : '0.00'}
-                                  </div>
-                                </div>
-                              </div>
-                              {trackerDetailsError && (
-                                <p className="text-danger">
-                                  {trackerDetailsError}
-                                </p>
-                              )}
-                            </div>
+  <div className="d-flex flex-wrap justify-content-between">
+    {/* No of Pallets */}
+    <div className="d-flex align-items-center overflow_break_word me-1 mb-2 flex-fill">
+      <label htmlFor="noOfPallets" className="me-1">
+        No of Pallets
+      </label>
+      <input
+        type="number"
+        id="noOfPallets"
+        className="form-control rounded-2 mw_120px"
+        min={1}
+        step={1}
+        value={formData?.noOfPallets}
+        onKeyDown={(event) => {
+          if (event.key == '.' || event.key === '-') {
+            event.preventDefault();
+          }
+        }}
+        onChange={(e) => {
+          setFormData((prev: any) => ({
+            ...prev,
+            noOfPallets: e.target.value,
+          }));
+        }}
+        onWheel={(e) => e.currentTarget.blur()}
+      />
+    </div>
+
+    {/* Boxes/Pallet */}
+    <div className="d-flex align-items-center overflow_break_word me-1 mb-2 flex-fill">
+      <label htmlFor="BoxesPerPallet" className="me-1">
+        Boxes/Pallet
+      </label>
+      <input
+        type="number"
+        id="BoxesPerPallet"
+        className="form-control rounded-2 mw_120px"
+        min={1}
+        step={1}
+        value={formData.BoxesPerPallet}
+        onKeyDown={(event) => {
+          if (event.key == '.' || event.key === '-') {
+            event.preventDefault();
+          }
+        }}
+        onChange={(e) => {
+          setFormData((prev: any) => ({
+            ...prev,
+            BoxesPerPallet: e.target.value,
+          }));
+        }}
+        onWheel={(e) => e.currentTarget.blur()}
+      />
+    </div>
+
+    {/* Tracker/Pallet */}
+    <div className="d-flex align-items-center overflow_break_word me-1 mb-2 flex-fill">
+      <label htmlFor="TrackerPerPallet" className="me-1">
+        Tracker/Pallet
+      </label>
+      <input
+        type="number"
+        id="TrackerPerPallet"
+        className="form-control rounded-2 mw_120px"
+        min={1}
+        step={1}
+        value={formData.TrackerPerPallet}
+        onKeyDown={(event) => {
+          if (event.key == '.' || event.key === '-') {
+            event.preventDefault();
+          }
+        }}
+        onChange={(e) => {
+          setFormData((prev: any) => ({
+            ...prev,
+            TrackerPerPallet: e.target.value,
+          }));
+        }}
+        onWheel={(e) => e.currentTarget.blur()}
+      />
+    </div>
+
+    {/* Trackers Required */}
+    <div className="d-flex align-items-center overflow_break_word me-1 mb-2 flex-fill">
+      <label htmlFor="TrackerRequired" className="me-1">
+        Trackers Required
+      </label>
+      <input
+        type="number"
+        id="TrackerRequired"
+        className="form-control rounded-2 mw_120px"
+        min={1}
+        step={1}
+        value={formData.TrackersRequired}
+        onKeyDown={(event) => {
+          if (event.key == '.' || event.key === '-') {
+            event.preventDefault();
+          }
+        }}
+        onChange={(e) => {
+          setFormData((prev: any) => ({
+            ...prev,
+            TrackersRequired: e.target.value,
+          }));
+        }}
+        onWheel={(e) => e.currentTarget.blur()}
+      />
+    </div>
+
+    {/* Total Cost */}
+    <div className="d-flex align-items-center mb-2 flex-fill">
+      <div>
+        Total Cost $ ={' '}
+        {formData?.trackerCost
+          ? parseFloat(formData?.trackerCost).toFixed(2)
+          : '0.00'}
+      </div>
+    </div>
+  </div>
+
+  {trackerDetailsError && (
+    <p className="text-danger">{trackerDetailsError}</p>
+  )}
+</div>
+
 
                             {/* Additional Notes */}
                             <div className="row">
