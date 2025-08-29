@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const guestRoutes = ['/login', '/register', '/user-selection','/product'];
+const guestRoutes = ['/login', '/register', '/user-selection','/product','/update-password'];
 const hybridRoutes = ['/onboarding', '/'];
 
 export function middleware(request: NextRequest) {

@@ -1587,6 +1587,8 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 
 body {
+  padding: 0 !important;
+  overflow-x: hidden !important;
   top: 0px !important;
 }
 

@@ -19,7 +19,7 @@ const registerValidationSchema = yup.object({
   city: yup.string().required(CITY_REQUIRED),
   zipcode: yup.string().required(PINCODE_REQUIRED),
   reg_certificate: yup.array().min(1, "Please select at least 1").required("Business Registration Certificate is required"),
-  reg_number: yup.string(),
+  reg_number: yup.string().required("Business Registration Number is required"),
   gst_yes: yup.string(),
   gst_no: yup.string(),
   gst_number: yup.string(),
