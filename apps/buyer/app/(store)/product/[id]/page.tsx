@@ -209,7 +209,7 @@ export default function Id(props: Props) {
   return (
     <>
       {!loading ? (
-        <div className="container max-width-none p-sm-10 mt-15">
+        <div className="container max-width-none p-sm-10 mt-16 mt-md-15">
           <div className="row">
             <h5 className="mb-1 mt-3">{product?.name || 'N/A'} </h5>
             <div className="mb-2">
