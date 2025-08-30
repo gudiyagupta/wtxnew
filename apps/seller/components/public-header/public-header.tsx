@@ -40,6 +40,14 @@ export function PublicHeader() {
                     src={WTX_LOGO}
                     alt="wtx-logo-public-header"
                     width={200}
+                    className="d-none d-md-block" // Desktop only
+                  />
+
+                  <img
+                    src={WTX_LOGO}
+                    alt="wtx-logo-public-header-mobile"
+                    width={140}
+                    className="d-block d-md-none" // Mobile only
                   />
                 </Link>
                 {!loggedIn ? (
@@ -51,7 +59,7 @@ export function PublicHeader() {
                       >
                         Sign In
                       </Link>
-                   
+
                       <Link
                         className="btn btn-dark btn-radius display-lg-screen"
                         type="submit"
