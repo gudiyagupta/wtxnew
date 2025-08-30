@@ -481,7 +481,7 @@ const combinedRecords = uniqueRecords.map((tempRecord) => {
       </div>
 
       {/* Order Status */}
-      <div className="track-card mt-4 mb-4 text-center">
+      <div className="track-card mt-4 mb-4 text-center stepper-height">
         <p className="mb-1 purchase-title f-18">
           Order Status: {getOrderStatus()?.name}
         </p>

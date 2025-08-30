@@ -311,7 +311,10 @@ const AddFarm = (props: any) => {
       })
       .catch((error) => console.log('error', error));
   };
-
+const mapContainerStyle = {
+  width: '100%',
+  height: '400px', // default height for desktop
+};
   return (
     <div>
       <div
@@ -412,6 +415,9 @@ const AddFarm = (props: any) => {
                               zoom={10}
                               center={coordinates || center}
                               onClick={(e) => handleMapClick(e, setFieldValue)}
+                              options={{ fullscreenControl: false }}
+                              
+                             
                             >
                               <Marker position={coordinates} />
                             </GoogleMap>

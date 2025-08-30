@@ -16,8 +16,8 @@ import { ADD_NEW_FARM } from '../../graphql/mutation/product';
 import addFarmValidation from '../../validations/addFarmValidation';
 
 const mapContainerStyle = {
-  width: '467px',
-  height: '300px',
+  width: '100%',
+  height: '400px', // default height for desktop
 };
 const center = {
   lat: 7.2905715, // default latitude
