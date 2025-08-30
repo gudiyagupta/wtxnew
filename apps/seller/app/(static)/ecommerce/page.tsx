@@ -114,7 +114,7 @@ const Ecommerce = () => {
         </div>
       </section>
       <section className="bg-white py-8">
-        <div className="container py-4">
+        <div className="container py-4 dashboard-card">
           <div className="row justify-content-center">
             <div className="col-12">
               <div className="text-center mb-5">

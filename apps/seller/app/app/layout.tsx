@@ -8,7 +8,8 @@ import SellerController from './seller-controller';
 import { WTX_LOGO } from 'apps/seller/assets';
 import SearchBar from 'apps/seller/components/aisearchBar/SearchBar';
 import { useEffect, useState } from 'react';
-import { Search, Send, X } from 'lucide-react';
+import { Bot, X } from 'lucide-react';
+import '../../components/chatbotButton/chatbotbutton.css';
 
 export default function RootLayout({
   children,
@@ -16,17 +17,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-   const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
-    useEffect(() => {
+  useEffect(() => {
     // Detect screen size once and on resize
     const checkMobile = () => setIsMobile(window.innerWidth < 768); // bootstrap md breakpoint
     checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  if (pathname === "/") return null;
+  if (pathname === '/') return null;
   return (
     <>
       {/* <PublicHeader /> */}
@@ -190,45 +191,55 @@ export default function RootLayout({
             </div>
           </nav>
           <main className="w-100">
-            <section className="container-fluid back-content "
-            style={{height:"100vh"}}>
+            <section
+              className="container-fluid back-content "
+              style={{ height: '100vh' }}
+            >
               {children}
             </section>
           </main>
         </div>
       </div>
-  <div className="floating-search-container position-fixed bottom-0 end-0 mb-4 me-3">
-      {isMobile ? (
-        <>
-          {showSearch ? (
-            <div className="ai-search-bar-box position-relative rounded">
-              {/* Close (X) icon */}
-              <button
-                className="search-close-btn position-absolute top-0 end-0 m-2 p-1"
-                onClick={() => setShowSearch(false)}
-              >
-                <X size={24} color="#333" />
-              </button>
+      <div className="floating-search-container position-fixed bottom-0 end-0 mb-2 me-1">
+        {isMobile ? (
+          <>
+            {showSearch ? (
+              <div className="ai-search-bar-box position-relative rounded"
+              style={{
+                bottom:"100px"
+              }}>
+                <button
+                  className="search-close-btn position-absolute top-0 end-0 m-2 p-1"
+                  onClick={() => setShowSearch(false)}
+                >
+                  <X size={24} color="#333" />
+                </button>
 
-              {/* Search Bar */}
-              <SearchBar />
-            </div>
-          ) : (
-            <button
-              className="chatbot-toggle-btn btn rounded-circle p-3"
-              onClick={() => setShowSearch(true)}
-            >
-              <Send size={22} color="white" />
-            </button>
-          )}
-        </>
-      ) : (
-        <div className="ai-search-bar">
-          <SearchBar />
-        </div>
-      )}
-    </div>
-      
+                <SearchBar setShowSearch={setShowSearch} />
+              </div>
+            ) : (
+             <>
+             {
+              !showSearch && 
+                <button
+                className="chatbot-btn chatbot-btn-pulse"
+                onClick={() => setShowSearch(true)}
+                aria-label="Chat with AI Assistant"
+              >
+                <Bot size={28} />
+              </button>
+             }
+             </>
+           
+            )}
+
+          </>
+        ) : (
+          <div className="ai-search-bar">
+            <SearchBar />
+          </div>
+        )}
+      </div>
     </>
   );
 }

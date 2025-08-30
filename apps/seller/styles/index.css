@@ -1342,7 +1342,7 @@
 /* Expanded search bar box */
 .ai-search-bar-box {
   background: white !important;
-  width: 90vw !important;
+  /* width: 90vw !important; */
   max-width: 400px !important;
   margin-bottom: 60px !important;
   padding: 1rem !important;
@@ -1358,10 +1358,3 @@
   cursor: pointer !important;
 }
 
-/* Chatbot style toggle button */
-.chatbot-toggle-btn {
-  background-color: #27acc7 !important;
-  border: none !important;
-  cursor: pointer !important;
-  box-shadow: none !important; /* ensure no shadow */
-}
