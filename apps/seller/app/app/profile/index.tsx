@@ -449,12 +449,12 @@ const UserProfile = () => {
             </button>
           )}
 
-          <button
+          {/* <button
             className="btn-internal-1 pb-1 w-100 w-sm-auto"
             onClick={handlePayXModal}
           >
             {payxAccountId ? 'Update PayX' : 'Link PayX'}
-          </button>
+          </button> */}
 
           <button
             className="btn-internal-1 pb-1 w-100 w-sm-auto"

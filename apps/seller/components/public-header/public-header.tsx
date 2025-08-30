@@ -34,7 +34,7 @@ export function PublicHeader() {
         <div className="pb-3">
           <div className="row w-100 align-items-center gx-lg-2 gx-0">
             <div className="col-xxl-2 col-lg-3">
-              <div className="d-flex justify-content-between w-100 d-lg-none align-items-center p-mobile">
+              <div className="d-flex justify-content-between w-100 d-lg-none align-items-center p-mobile px-3 px-md-1">
                 <Link className="navbar-brand" href="/">
                   <img
                     src={WTX_LOGO}
@@ -51,12 +51,7 @@ export function PublicHeader() {
                       >
                         Sign In
                       </Link>
-                      {/* <button
-                        type="button"
-                        className="btn btn-outline-dark btn-radius btn-padding display-lg-screen"
-                      >
-                        Upgrade
-                      </button> */}
+                   
                       <Link
                         className="btn btn-dark btn-radius display-lg-screen"
                         type="submit"
