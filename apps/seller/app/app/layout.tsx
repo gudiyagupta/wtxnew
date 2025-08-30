@@ -204,7 +204,10 @@ export default function RootLayout({
         {isMobile ? (
           <>
             {showSearch ? (
-              <div className="ai-search-bar-box position-relative rounded">
+              <div className="ai-search-bar-box position-relative rounded"
+              style={{
+                bottom:"100px"
+              }}>
                 <button
                   className="search-close-btn position-absolute top-0 end-0 m-2 p-1"
                   onClick={() => setShowSearch(false)}
@@ -212,17 +215,24 @@ export default function RootLayout({
                   <X size={24} color="#333" />
                 </button>
 
-                <SearchBar setShowSearch={setShowSearch}/>
+                <SearchBar setShowSearch={setShowSearch} />
               </div>
             ) : (
-              <button
+             <>
+             {
+              !showSearch && 
+                <button
                 className="chatbot-btn chatbot-btn-pulse"
                 onClick={() => setShowSearch(true)}
                 aria-label="Chat with AI Assistant"
               >
                 <Bot size={28} />
               </button>
+             }
+             </>
+           
             )}
+
           </>
         ) : (
           <div className="ai-search-bar">

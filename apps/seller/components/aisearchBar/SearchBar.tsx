@@ -18,6 +18,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ id,setShowSearch}) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       setIsChatOpen(true);
+  
     }
   };
   const getLoggedUser = () => {
