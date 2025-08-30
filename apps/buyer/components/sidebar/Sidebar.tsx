@@ -155,7 +155,7 @@ const Sidebar = () => {
               <div className="simplebar-height-auto-observer-wrapper">
                 <div className="simplebar-height-auto-observer"></div>
               </div>
-              <div className="simplebar-mask mt-8">
+              <div className="simplebar-mask mt-10 mt-md-8">
                 <div
                   className="simplebar-offset"
                   style={{ right: '0px', bottom: '0px' }}

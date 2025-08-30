@@ -21,7 +21,7 @@ const AuthModal = (props: any) => {
             className="modal-content position-relative"
             style={{
               height: '170px',
-              width: '400px',
+              // maxWidth: '500px',
             }}
           >
             <div

@@ -42,7 +42,7 @@ export function TableHeader(props: any) {
         <div className="d-flex justify-content-end mobile-filters">
           {/* form */}
           {props?.searchPlaceholder && (
-            <div className="col-lg-3 col-md-4 mb-2 mb-lg-0 col-xs-12">
+            <div className="col-md-4 mb-2 mb-lg-0 col-xs-12">
               <form
                 className="d-flex"
                 role="search"
