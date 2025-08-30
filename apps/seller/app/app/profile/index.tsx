@@ -407,86 +407,75 @@ const UserProfile = () => {
               <div className="col-12 col-md-12 col-lg-12">
                 <div className="card mt-3">
                   <div className="card-body ">
-                 <div className="row py-5 px-5">
-  <div className="header-body profile_header">
-    <div className="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between">
-      
-      {/* Title */}
-      <div className="col mb-3 mb-md-0">
-        <h6 className="header-title mb-0">Seller Details</h6>
-      </div>
+                    <div className="row py-5 px-3">
+                      <div className="header-body profile_header">
+                     <div className="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between">
+  {/* Title */}
+  <div className="col mb-3 mb-md-0">
+    <h6 className="header-title mb-0">Seller Details</h6>
+  </div>
 
-      {/* Buttons */}
-      <div className="mb-2 w-100 w-md-auto">
-        <div className="d-flex flex-wrap gap-2 gap-md-3 align-items-center justify-content-start justify-content-md-end">
-          {getKycStatus(SellerDetail?.kyc) && (
-            <button
-              className="btn-internal-1 w-100 w-sm-auto"
-              onClick={() => {
-                handleRequestKyc(RequestKYC);
-              }}
-            >
-              Verify Profile
-            </button>
+  {/* Buttons */}
+  <div className="mb-2 w-100 w-md-auto">
+    <div className="d-flex flex-wrap justify-content-between justify-content-md-end gap-2 gap-md-3">
+      {getKycStatus(SellerDetail?.kyc) && (
+        <button
+          className="btn-internal-1 flex-fill flex-md-grow-0"
+          onClick={() => handleRequestKyc(RequestKYC)}
+        >
+          Verify Profile
+        </button>
+      )}
+
+      {SellerDetail?.generatedFromPPD === true && (
+        <button
+          id="profile_btn"
+          className="btn-internal-1 flex-fill flex-md-grow-0"
+          onClick={handleSwitchToPPD}
+          disabled={switchToPpdLoading}
+        >
+          {switchToPpdLoading ? (
+            <span
+              className="spinner-border spinner-border-sm loader-btn"
+              role="status"
+              aria-hidden="true"
+            ></span>
+          ) : (
+            'Switch To PPD'
           )}
+        </button>
+       )} 
 
-          {SellerDetail?.generatedFromPPD === true && (
-            <button
-              id="profile_btn"
-              className="btn-internal-1 pb-1 w-100 w-sm-auto"
-              onClick={handleSwitchToPPD}
-              disabled={switchToPpdLoading}
-            >
-              {switchToPpdLoading ? (
-                <span
-                  className="spinner-border spinner-border-sm loader-btn"
-                  role="status"
-                  aria-hidden="true"
-                ></span>
-              ) : (
-                'Switch To PPD'
-              )}
-            </button>
-          )}
+      <button
+        className="btn-internal-1 flex-fill flex-md-grow-0"
+        onClick={() => setOpenChangePassword(true)}
+      >
+        Update Password
+      </button>
 
-          {/* <button
-            className="btn-internal-1 pb-1 w-100 w-sm-auto"
-            onClick={handlePayXModal}
-          >
-            {payxAccountId ? 'Update PayX' : 'Link PayX'}
-          </button> */}
+      {getKycStatus(SellerDetail?.kyc) === false && (
+        <button
+          type="submit"
+          onClick={handleAddBankClick}
+          className="btn-add flex-fill flex-md-grow-0"
+        >
+          {SellerDetail?.isAccountAdded ? 'Edit Bank' : 'Add Bank'}
+        </button>
+      )}
 
-          <button
-            className="btn-internal-1 pb-1 w-100 w-sm-auto"
-            onClick={() => setOpenChangePassword(true)}
-          >
-            Update Password
-          </button>
-
-          {getKycStatus(SellerDetail?.kyc) === false && (
-            <button
-              type="submit"
-              onClick={handleAddBankClick}
-              className="btn-add cursor-pointer ms-0 w-100 w-sm-auto"
-            >
-              {SellerDetail?.isAccountAdded ? 'Edit Bank' : 'Add Bank'}
-            </button>
-          )}
-
-          <button
-            className="btn-add cursor-pointer ms-0 w-100 w-sm-auto"
-            type="button"
-            onClick={() => {
-              router.push('/app/edit-profile');
-            }}
-          >
-            Edit
-          </button>
-        </div>
-      </div>
+      <button
+        className="btn-add flex-fill flex-md-grow-0"
+        type="button"
+        onClick={() => router.push('/app/edit-profile')}
+      >
+        Edit
+      </button>
     </div>
   </div>
 </div>
+
+                      </div>
+                    </div>
 
                     <div className="row py-0 px-5">
                       <div className="col-12 col-md-6 col-lg-5">
@@ -548,7 +537,8 @@ const UserProfile = () => {
                             <p className="tit-8">Identity Number</p>
                           </div>
                           <div className="col-md-6 col-6 col-lg-6">
-                            {SellerDetail?.aboutYouInformation?.identityDocumentNo
+                            {SellerDetail?.aboutYouInformation
+                              ?.identityDocumentNo
                               ? SellerDetail?.aboutYouInformation
                                   ?.identityDocumentNo
                               : SellerDetail?.representativeInformation
@@ -570,7 +560,9 @@ const UserProfile = () => {
                                           <div
                                             className="h-100  image-container1 d-flex rfq-details2 cursor-pointer"
                                             key={index}
-                                            onClick={() => handleShow(item?.url)}
+                                            onClick={() =>
+                                              handleShow(item?.url)
+                                            }
                                           >
                                             <div className="d-block">
                                               <img
@@ -586,7 +578,10 @@ const UserProfile = () => {
                                         ) : item?.type === 'application' ? (
                                           <div className="h-100  image-container1 d-flex rfq-details2">
                                             <div className="d-block">
-                                              <a href={item?.url} target="_blank">
+                                              <a
+                                                href={item?.url}
+                                                target="_blank"
+                                              >
                                                 <img
                                                   alt="docx"
                                                   src={
@@ -723,286 +718,189 @@ const UserProfile = () => {
                         </div>
                       </div>
                     </div>
-                    {SellerDetail?.additionalBusinessInformation
-                      ?.aboutCompany && (
-                      <div className="row py-5 px-5">
-                        <div className="col-md-12">
-                          <div className="d-block">
-                            <div className="">
-                              <h4>About Company</h4>
-                            </div>
-                            <div className="px-4 profile_descp">
-                              <p>
-                                {' '}
-                                {SellerDetail?.additionalBusinessInformation
-                                  ?.aboutCompany || 'N/A'}
-                              </p>
-                            </div>
+                    <div className="row p-3 p-md-5">
+                      {/* About Company */}
+                      {SellerDetail?.additionalBusinessInformation
+                        ?.aboutCompany && (
+                        <div className="col-12">
+                          <h4 className="mb-3">About Company</h4>
+                          <p className="mb-0">
+                            {SellerDetail?.additionalBusinessInformation
+                              ?.aboutCompany || 'N/A'}
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Company Logo */}
+                      {CompanyLogo?.length > 0 && (
+                        <div className="col-12 mt-4">
+                          <h4 className="table-title1">Company Logo</h4>
+                          <div className="d-flex flex-wrap flex-md-nowrap gap-3">
+                            <img
+                              className="img-fluid rounded cursor-pointer"
+                              style={{ maxWidth: '120px' }}
+                              src={CompanyLogo?.[0]?.url}
+                              alt={CompanyLogo?.[0]?.desc}
+                              onClick={() => handleShow(CompanyLogo?.[0]?.url)}
+                            />
                           </div>
                         </div>
-                      </div>
-                    )}
-
-                    <div className="row py-5 px-5">
-                      {CompanyLogo?.length > 0 && (
-                        <>
-                          <h4 className="table-title1 mt-4">Company Logo</h4>
-                          <div className="h-100  image-container1 d-flex rfq-details2">
-                            <div className="d-block">
-                              <img
-                                className="company_profile_images cursor-pointer"
-                                src={CompanyLogo?.[0]?.url}
-                                alt={CompanyLogo?.[0]?.desc}
-                                onClick={() => handleShow(CompanyLogo?.[0]?.url)}
-                              />
-                            </div>
-                          </div>
-                        </>
                       )}
 
+                      {/* Registration Certificate */}
                       {RegCertificate?.length > 0 && (
-                        <>
-                          <h4 className="table-title1 mt-4">
+                        <div className="col-12 mt-4">
+                          <h4 className="table-title1">
                             Company Registration Certificate
                           </h4>
-                          <div>
-                            <div className="d-flex gap-3  w-auto me-5 overflow-auto">
-                              {RegCertificate?.map((item: any, index: any) => {
-                                return (
-                                  <>
-                                    {item?.type === 'image' ? (
-                                      <div
-                                        className="h-100  image-container1 d-flex rfq-details2"
-                                        key={index}
-                                      >
-                                        <div className="d-block">
-                                          <img
-                                            className="company_profile_images cursor-pointer"
-                                            src={item.url}
-                                            alt={item?.desc}
-                                            onClick={() => handleShow(item?.url)}
-                                          />
-                                        </div>
-                                      </div>
-                                    ) : item?.type === 'application' ? (
-                                      <div className="h-100  image-container1 d-flex rfq-details2">
-                                        <div className="d-block">
-                                          <a href={item?.url} target="_blank">
-                                            <img
-                                              alt="docx"
-                                              src={
-                                                'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                              }
-                                              className="company_profile_images"
-                                              style={{
-                                                cursor: 'pointer',
-
-                                                borderRadius: 7,
-                                              }}
-                                            />
-                                          </a>
-                                        </div>
-                                      </div>
-                                    ) : (
-                                      ''
-                                    )}
-                                  </>
-                                );
-                              })}
-                            </div>
+                          <div className="d-flex flex-wrap flex-md-nowrap gap-3 overflow-auto">
+                            {RegCertificate.map((item: any, index: number) =>
+                              item?.type === 'image' ? (
+                                <img
+                                  key={index}
+                                  className="img-fluid rounded cursor-pointer"
+                                  style={{ maxWidth: '120px' }}
+                                  src={item.url}
+                                  alt={item?.desc}
+                                  onClick={() => handleShow(item?.url)}
+                                />
+                              ) : item?.type === 'application' ? (
+                                <a key={index} href={item?.url} target="_blank">
+                                  <img
+                                    alt="docx"
+                                    src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
+                                    className="img-fluid rounded"
+                                    style={{ maxWidth: '120px' }}
+                                  />
+                                </a>
+                              ) : null
+                            )}
                           </div>
-                        </>
+                        </div>
                       )}
+
+                      {/* Company Images/Videos */}
                       {CompanyImageVideo?.length > 0 && (
-                        <>
-                          <h4 className="table-title1 mt-4">
+                        <div className="col-12 mt-4">
+                          <h4 className="table-title1">
                             Company Images/Videos
                           </h4>
-                          <div>
-                            <div className="d-flex gap-3 overflow-auto me-5 w-auto cursor-pointer">
-                              {CompanyImageVideo?.map((item: any, index: any) => {
-                                return (
-                                  <>
-                                    {item?.type === 'image' ? (
-                                      <div
-                                        className="h-100  image-container1 d-flex rfq-details2 "
-                                        key={index}
-                                      >
-                                        <div className="d-block">
-                                          <img
-                                            className="company_profile_images "
-                                            src={item.url}
-                                            alt={item?.desc}
-                                            onClick={() => handleShow(item?.url)}
-                                          />
-                                        </div>
-                                      </div>
-                                    ) : item?.type === 'video' ? (
-                                      <div className="h-100  image-container1 d-flex rfq-details2">
-                                        <div className="d-block">
-                                          <a
-                                            href={item?.url}
-                                            target="_blank"
-                                            className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto "
-                                            key={index}
-                                          >
-                                            <video
-                                              autoPlay
-                                              muted
-                                              loop
-                                              className="d-block object-fit-contain w-auto company_profile_images"
-                                              height={100}
-                                              style={{
-                                                cursor: 'pointer',
-                                                borderRadius: 7,
-                                              }}
-                                            >
-                                              <source
-                                                src={item?.url}
-                                                type="video/mp4"
-                                              />
-                                            </video>
-                                          </a>
-                                        </div>
-                                      </div>
-                                    ) : (
-                                      ''
-                                    )}
-                                  </>
-                                );
-                              })}
-                            </div>
+                          <div className="d-flex flex-wrap flex-md-nowrap gap-3 overflow-auto">
+                            {CompanyImageVideo.map((item: any, index: number) =>
+                              item?.type === 'image' ? (
+                                <img
+                                  key={index}
+                                  className="img-fluid rounded cursor-pointer"
+                                  style={{ maxWidth: '120px' }}
+                                  src={item.url}
+                                  alt={item?.desc}
+                                  onClick={() => handleShow(item?.url)}
+                                />
+                              ) : item?.type === 'video' ? (
+                                <a
+                                  key={index}
+                                  href={item?.url}
+                                  target="_blank"
+                                  className="d-block"
+                                >
+                                  <video
+                                    autoPlay
+                                    muted
+                                    loop
+                                    className="img-fluid rounded"
+                                    style={{ maxWidth: '150px' }}
+                                  >
+                                    <source src={item?.url} type="video/mp4" />
+                                  </video>
+                                </a>
+                              ) : null
+                            )}
                           </div>
-                        </>
+                        </div>
                       )}
 
+                      {/* Awards */}
                       {AwardRecognisation?.length > 0 && (
-                        <>
-                          <>
-                            <h4 className="table-title1 mt-4">
-                              Awards & Recognition
-                            </h4>
-                            <div>
-                              <div className="d-flex gap-3  w-auto me-5 overflow-auto">
-                                {AwardRecognisation?.map(
-                                  (item: any, index: any) => {
-                                    return (
-                                      <>
-                                        {item?.type === 'image' ? (
-                                          <div
-                                            className="h-100  image-container1 d-flex rfq-details2"
-                                            key={index}
-                                          >
-                                            <div className="d-block">
-                                              <img
-                                                className="company_profile_images cursor-pointer"
-                                                src={item.url}
-                                                alt={item?.desc}
-                                                onClick={() =>
-                                                  handleShow(item?.url)
-                                                }
-                                              />
-                                            </div>
-                                          </div>
-                                        ) : item?.type === 'application' ? (
-                                          <div className="h-100  image-container1 d-flex rfq-details2">
-                                            <div className="d-block">
-                                              <a href={item?.url} target="_blank">
-                                                <img
-                                                  alt="docx"
-                                                  src={
-                                                    'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                                  }
-                                                  className="company_profile_images"
-                                                  style={{
-                                                    cursor: 'pointer',
-
-                                                    borderRadius: 7,
-                                                  }}
-                                                />
-                                              </a>
-                                            </div>
-                                          </div>
-                                        ) : (
-                                          ''
-                                        )}
-                                      </>
-                                    );
-                                  }
-                                )}
-                              </div>
-                            </div>
-                          </>
-                        </>
+                        <div className="col-12 mt-4">
+                          <h4 className="table-title1">Awards & Recognition</h4>
+                          <div className="d-flex flex-wrap flex-md-nowrap gap-3 overflow-auto">
+                            {AwardRecognisation.map(
+                              (item: any, index: number) =>
+                                item?.type === 'image' ? (
+                                  <img
+                                    key={index}
+                                    className="img-fluid rounded cursor-pointer"
+                                    style={{ maxWidth: '120px' }}
+                                    src={item.url}
+                                    alt={item?.desc}
+                                    onClick={() => handleShow(item?.url)}
+                                  />
+                                ) : item?.type === 'application' ? (
+                                  <a
+                                    key={index}
+                                    href={item?.url}
+                                    target="_blank"
+                                  >
+                                    <img
+                                      alt="docx"
+                                      src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
+                                      className="img-fluid rounded"
+                                      style={{ maxWidth: '120px' }}
+                                    />
+                                  </a>
+                                ) : null
+                            )}
+                          </div>
+                        </div>
                       )}
-                      {SellerDetail?.documents?.length > 0 && (
-                        <>
-                          <>
-                            <h4 className="table-title1 mt-4">
-                              Additional Certificate
-                            </h4>
-                            <div>
-                              <div className="d-flex gap-3">
-                                {SellerDetail?.documents?.map(
-                                  (item: any, index: any) => {
-                                    return (
-                                      <>
-                                        {item?.type === 'image' ? (
-                                          <div
-                                            className="h-100  image-container1 d-flex rfq-details2"
-                                            key={index}
-                                          >
-                                            <div className="d-block">
-                                              <img
-                                                className="company_profile_images cursor-pointer"
-                                                src={item.url}
-                                                alt={item?.desc}
-                                                onClick={() =>
-                                                  handleShow(item?.url)
-                                                }
-                                              />
-                                            </div>
-                                          </div>
-                                        ) : item?.type === 'application' ? (
-                                          <div className="h-100  image-container1 d-flex rfq-details2">
-                                            <div className="d-block">
-                                              <a href={item?.url} target="_blank">
-                                                <img
-                                                  alt="docx"
-                                                  src={
-                                                    'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                                  }
-                                                  className="company_profile_images"
-                                                  style={{
-                                                    cursor: 'pointer',
 
-                                                    borderRadius: 7,
-                                                  }}
-                                                />
-                                              </a>
-                                            </div>
-                                          </div>
-                                        ) : (
-                                          ''
-                                        )}
-                                      </>
-                                    );
-                                  }
-                                )}
-                              </div>
-                            </div>
-                          </>
-                        </>
+                      {/* Additional Certificates */}
+                      {SellerDetail?.documents?.length > 0 && (
+                        <div className="col-12 mt-4">
+                          <h4 className="table-title1">
+                            Additional Certificate
+                          </h4>
+                          <div className="d-flex flex-wrap flex-md-nowrap gap-3 overflow-auto">
+                            {SellerDetail.documents.map(
+                              (item: any, index: number) =>
+                                item?.type === 'image' ? (
+                                  <img
+                                    key={index}
+                                    className="img-fluid rounded cursor-pointer"
+                                    style={{ maxWidth: '120px' }}
+                                    src={item.url}
+                                    alt={item?.desc}
+                                    onClick={() => handleShow(item?.url)}
+                                  />
+                                ) : item?.type === 'application' ? (
+                                  <a
+                                    key={index}
+                                    href={item?.url}
+                                    target="_blank"
+                                  >
+                                    <img
+                                      alt="docx"
+                                      src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
+                                      className="img-fluid rounded"
+                                      style={{ maxWidth: '120px' }}
+                                    />
+                                  </a>
+                                ) : null
+                            )}
+                          </div>
+                        </div>
                       )}
                     </div>
-                    <div className="row py-5 px-5 mb-7">
-                      <div className="col-md-12">
+
+                    {/* Farm Details Section */}
+                    <div className="row p-3 p-md-5 mb-5">
+                      <div className="col-12">
                         <div className="row">
-                          <div className="col-lg-6 col-md-8">
-                            <div className="d-flex justify-content-between">
-                              <h4>Farms Details</h4>
+                          <div className="col-12 col-md-8 col-lg-6">
+                            <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
+                              <h4 className="mb-0">Farms Details</h4>
                               <button
-                                className="btn-internal-1 btn_internal_1a"
+                                className="btn-internal-1 btn_internal_1a w-100 w-md-auto"
                                 onClick={() => {
                                   if (
                                     SellerDetail?.kyc?.status ===
@@ -1017,97 +915,27 @@ const UserProfile = () => {
                                 Add New Farm
                               </button>
                             </div>
+
                             {FarmDetail?.length > 0 ? (
-                              FarmDetail?.map((item: any, index: any) => {
-                                return (
-                                  <>
-                                    <div
-                                      className="d-flex align-items-center mt-2"
-                                      key={index}
-                                    >
-                                      <div
-                                        className={
-                                          item?.location?.addressLine?.length >
-                                            30 ||
-                                          item?.location?.addressLine2?.length >
-                                            30 ||
-                                          item?.location?.farmName?.length > 30
-                                            ? 'farm_details farm-overflow'
-                                            : 'farm_details'
-                                        }
-                                      >
-                                        <div className="d-block">
-                                          <p className=" tit-1 mb-1">
-                                            {item?.farmName}
-                                          </p>
-                                          <p className="farm_info tit-1 mb-1">
-                                            {item?.farmNumber}
-                                          </p>
-                                          <p className=" tit-1 mb-0">
-                                            {formattedAddress(item?.location)}
-                                          </p>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </>
-                                );
-                              })
+                              FarmDetail.map((item: any, index: number) => (
+                                <div className="mt-3" key={index}>
+                                  <div className="border rounded p-2">
+                                    <p className="mb-1 fw-bold">
+                                      {item?.farmName}
+                                    </p>
+                                    <p className="mb-1">{item?.farmNumber}</p>
+                                    <p className="mb-0">
+                                      {formattedAddress(item?.location)}
+                                    </p>
+                                  </div>
+                                </div>
+                              ))
                             ) : (
-                              <div className="d-flex align-items-center justify-content-center py-10">
+                              <div className="d-flex align-items-center justify-content-center py-5">
                                 <p className="f-16">No Farm To Display</p>
                               </div>
                             )}
                           </div>
-
-                          {/* <div className="col-lg-5 col-md-8 bank_info">
-                          <div className="d-flex justify-content-between">
-                            <h4>Bank Details</h4>
-                            <button
-                              className="btn-internal-1"
-                              onClick={() => {
-                                setOpenBankListModal(true);
-                              }}
-                            >
-                              Update
-                            </button>
-                          </div>
-                          <div>
-                            <div className="mt-2">
-                              <label className="tit-1">Bank Name</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={bankDetailsData?.bankName}
-                                disabled
-                              />
-                            </div>
-                            <div className="mt-2">
-                              <label className="tit-1">
-                                Account Holder Name
-                              </label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={bankDetailsData?.accountHolderName}
-                                disabled
-                              />
-                            </div>
-                            <div className="mt-2">
-                              <label className="tit-1">Account Number</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={
-                                  bankDetailsData?.accountNumber
-                                    ? `**** **** ${bankDetailsData?.accountNumber}`
-                                    : ''
-                                }
-                                disabled
-                              />
-                            </div>
-                          </div>
-                        </div> */}
-                          <div className="col-md-1"></div>
                         </div>
                       </div>
                     </div>
@@ -1192,7 +1020,9 @@ const UserProfile = () => {
             refetchUserDetails={refetchSellerDetails}
           />
         )}
-        {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
+        {showKybPopup && (
+          <AddressModal onClose={() => setShowKybPopup(false)} />
+        )}
       </div>
     </Spinner>
   );

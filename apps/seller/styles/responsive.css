@@ -34,4 +34,8 @@
     font-size: 0.9rem !important; 
     line-height: 1.4 !important;
   }
+  .btn-internal-1 {
+  height: 42px!important;
+  padding: 5px 10px !important;
+}
 }
