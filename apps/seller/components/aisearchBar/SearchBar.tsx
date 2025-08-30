@@ -7,9 +7,10 @@ import './searchBar.css';
 const ChatWindow = dynamic(() => import('./ChatWindow'), { ssr: false });
 interface SearchBarProps {
   id?: string;
+  setShowSearch?:any
 }
 
-const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
+const SearchBar: React.FC<SearchBarProps> = ({ id,setShowSearch}) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isChatOpen, setIsChatOpen] = useState(false);
 
@@ -26,6 +27,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
   };
   const handleCloseChatWindow = () => {
     setIsChatOpen(false);
+    setShowSearch(false)
     if (!getLoggedUser()) {
       sessionStorage.clear();
     }
@@ -54,6 +56,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
           initialMessage={searchQuery}
           onClose={handleCloseChatWindow}
           setsearchQuery={setSearchQuery}
+         
         />
       )}
     </>
