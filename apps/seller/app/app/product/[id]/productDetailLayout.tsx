@@ -282,7 +282,7 @@ const ProductDetailLayout = () => {
       </div>
       <Spinner show={isLoading || loading}>
         <div className="d-lg-flex pb-1">
-          <div className="card col">
+          <div className="card col p-5 p-md-0">
             <div className="card-body ">
               <div className="row align-items-center">
                 <div className="col-md-4 col-12">
@@ -376,14 +376,14 @@ const ProductDetailLayout = () => {
                     {Array.isArray(attributes) ? (
                       attributes?.map((data: Attribute, i: number) => (
                         <div className="d-flex w-100" key={i}>
-                          <ul className="list-group rounded-0 w-50">
+                          <ul className="list-group rounded-0 w-100 w-md-50">
                             {data?.name && (
                               <li className="list-group-item list-group-item-secondary border-right-0">
                                 {data.name}
                               </li>
                             )}
                           </ul>
-                          <ul className="list-group rounded-0 w-50">
+                          <ul className="list-group rounded-0 w-100 w-md-50">
                             {data?.value && (
                               <li className="list-group-item border-left-0">
                                 {data.value}
@@ -396,7 +396,7 @@ const ProductDetailLayout = () => {
                       <>
                         <div>
                           <div className="d-flex w-100">
-                            <ul className="list-group rounded-0 w-50">
+                            <ul className="list-group rounded-0 w-100 w-md-50">
                               {Object.keys(attributes || {}).map(
                                 (key, index) => (
                                   <li
@@ -408,7 +408,7 @@ const ProductDetailLayout = () => {
                                 )
                               )}
                             </ul>
-                            <ul className="list-group rounded-0 w-50">
+                            <ul className="list-group rounded-0 w-100 w-md-50">
                               {Object.entries(attributes || {}).map(
                                 ([key, value], index) => {
                                   let displayValue = value;
@@ -478,7 +478,7 @@ const ProductDetailLayout = () => {
                   )}
 
                   {/* reviews */}
-                  <div className="col-5">
+                  <div className="col-7 col-md-5">
                     <h5 className="mt-5">Reviews</h5>
                     {sellerRating && sellerRating?.length > 0 ? (
                       <div

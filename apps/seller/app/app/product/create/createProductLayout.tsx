@@ -996,7 +996,7 @@ const CreateProductLayout = () => {
                     <form onSubmit={handleSubmit}>
                       <div className="row">
                         <div className="col-lg-7">
-                          <div className="card p-5">
+                          <div className="card p-5 product-card">
                             <div className="row">
                               <h4 className="mb-4">Product Information</h4>
                               {/* product name dropdown */}
@@ -2062,7 +2062,7 @@ const CreateProductLayout = () => {
                       </div>
 
                       {/* {productStatus === 'accepted' && ( */}
-                      <div className="d-flex justify-content-center mt-5">
+                      <div className="d-flex justify-content-center mt-5 mb-4">
                         <button
                           className="btn btn-dark"
                           disabled={

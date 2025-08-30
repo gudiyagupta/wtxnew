@@ -281,7 +281,7 @@ const ProductList = () => {
       />
       <div className="row ">
         <div className="col-xl-12 col-12 mb-5">
-          <div className="card h-100 card-lg py-3">
+          <div className="card h-100 disputes-card card-lg py-3">
             <TableHeader
               dropdown={true}
               statusOptions={

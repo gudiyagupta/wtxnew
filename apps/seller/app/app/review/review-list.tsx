@@ -111,10 +111,10 @@ const ReviewList = () => {
       <div className={'container p-0 m-0'}>
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
-            <div className="card h-100 card-lg py-3">
+            <div className="card h-100 card-lg py-3 disputes-card">
               <div className="w-100">
                 <div className="px-6 pe-sm-0">
-                  <div className="d-flex justify-content-end mobile-filters px-4">
+                  <div className="d-flex justify-content-end mobile-filters px-2 px-md-4. ">
                     <div className="mb-lg-0 col-xs-12 position-relative">
                       <input
                         className="form-control cursor-pointer ps-7"

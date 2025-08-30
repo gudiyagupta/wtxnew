@@ -77,41 +77,49 @@ const Training = () => {
                 <>
                   {tutorials?.map((tutorial: any, index: number) => {
                     return (
-                      <div key={index} className="col-12 mb-4">
-                        <div className="training-card">
-                          <div className="training-image-container">
-                            {tutorial?.thumbnail ? (
-                              <img
-                                src={tutorial?.thumbnail?.url}
-                                alt="Thumbnail"
-                                style={{objectFit:"contain"}}
-                                className="training-image"
-                              />
-                            ) : (
-                              <img
-                                src={WTX_LOGO}
-                                alt="Default"
-                                style={{objectFit:"contain"}}
-                                className="training-image"
-                              />
-                            )}
-                          </div>
-                          <div className="training-content">
-                            <div>
-                              <h3 className="training-title">{tutorial?.title}</h3>
-                              <p className="training-excerpt">{tutorial?.excerpt || 'No description available'}</p>
-                            </div>
-                            <button
-                              onClick={() => {
-                                window.location.href = `/app/training/detail?id=${tutorial?.id}`;
-                              }}
-                              className="training-button"
-                            >
-                              Read More
-                            </button>
-                          </div>
-                        </div>
-                      </div>
+                     <div key={index} className="col-12 mb-4">
+  <div className="card border-0 shadow-sm h-100">
+    <div className="row g-0 align-items-center">
+      {/* Image Section */}
+      <div className="col-md-4 col-12 text-center p-3">
+        {tutorial?.thumbnail ? (
+          <img
+            src={tutorial?.thumbnail?.url}
+            alt="Thumbnail"
+            className="img-fluid"
+            style={{ objectFit: "contain", maxHeight: "200px" }}
+          />
+        ) : (
+          <img
+            src={WTX_LOGO}
+            alt="Default"
+            className="img-fluid"
+            style={{ objectFit: "contain", maxHeight: "200px" }}
+          />
+        )}
+      </div>
+
+      {/* Content Section */}
+      <div className="col-md-8 col-12 d-flex flex-column justify-content-between p-3">
+        <div>
+          <h3 className="h5 fw-bold">{tutorial?.title}</h3>
+          <p className="text-muted mb-2">
+            {tutorial?.excerpt || "No description available"}
+          </p>
+        </div>
+        <button
+          onClick={() => {
+            window.location.href = `/app/training/detail?id=${tutorial?.id}`;
+          }}
+          className="training-button mt-2 align-self-start"
+        >
+          Read More
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
                     );
                   })}
                 </>

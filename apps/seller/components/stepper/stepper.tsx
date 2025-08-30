@@ -58,7 +58,8 @@ const Stepper: React.FC<StepperProps> = ({ currentStep, data, Detail }) => {
   const steps = getLabels();
   const isFinalStep = (index: number) => index === steps?.length - 1;
   return (
-    <div className="d-flex align-items-center justify-content-center">
+    
+    <div className="d-flex align-items-center justify-content-center mobile-stepper">
       {steps?.map((step, index) => (
         <React.Fragment key={index}>
           <div className="w-6 h-6 rounded-full stepper-title">

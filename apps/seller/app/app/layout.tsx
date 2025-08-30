@@ -222,7 +222,7 @@ export default function RootLayout({
              {
               !showSearch && 
                 <button
-                className="chatbot-btn chatbot-btn-pulse"
+                className="chatbot-btn chatbot-btn-pulse "
                 onClick={() => setShowSearch(true)}
                 aria-label="Chat with AI Assistant"
               >
