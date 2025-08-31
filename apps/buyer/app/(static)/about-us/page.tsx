@@ -9,10 +9,10 @@ export const metadata: Metadata = {
 function AboutUs() {
   return (
     <>
-      <div className='position-relative'>
+      <div className='position-relative mt-16 mt-md-14'>
         <img src='https://s.alicdn.com/@img/imgextra/i2/O1CN01fJft1c1NhIxG9CPQf_!!6000000001601-0-tps-3840-800.jpg' className='w-100' />
         <div className='position-absolute' style={{ top: '35%', left: '40%', transform: 'translate(-40%, -35%)' }}>
-          <h1 className='text-white w-50'>Source, pay for, and ship your goods on WorldTradeX</h1>
+          <h1 className='text-white w-70 w-md-50 mt-6 about-us-hero-title'>Source, pay for, and ship your goods on WorldTradeX</h1>
         </div>
       </div>
       <div className='container-fluid bg-warning'>

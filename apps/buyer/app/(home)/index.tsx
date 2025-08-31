@@ -168,7 +168,7 @@ export default function Home() {
 
           {/* Subheading */}
           <p
-            className="fs-4 text-white mb-6"
+            className="fs-4 text-white text-center mb-6"
             // style={{ maxWidth: '800px' }}
           >
             Your intelligent guide to global trade, procurement, manufacturing,

@@ -13,13 +13,13 @@ function Search(props: SearchProps) {
           <div className="container">
             <div className="row gx-10">
               {/* col */}
-              <aside className="col-lg-3 col-md-4 mb-6 mb-md-0">
+              <aside className="col-lg-3 col-md-4 mb-6 mb-md-0 mt-15 ">
                 <div className="offcanvas offcanvas-start offcanvas-collapse w-md-50 " tabIndex={-1} id="offcanvasCategory" aria-labelledby="offcanvasCategoryLabel">
                   <div className="offcanvas-header d-lg-none">
                     <h5 className="offcanvas-title" id="offcanvasCategoryLabel">Filter</h5>
                     <button type="button" className="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" />
                   </div>
-                  <div className="offcanvas-body ps-lg-2 pt-lg-0">
+                  <div className="offcanvas-body ps-lg-2 pt-lg-0 mt-14 mt-md-0">
                     <div className="mb-8">
                       {/* title */}
                       <h5 className="mb-3">Categories</h5>
@@ -433,7 +433,7 @@ function Search(props: SearchProps) {
                   </div>
                 </div>
               </aside>
-              <section className="col-lg-9 col-md-12">
+              <section className="col-lg-9 col-md-12 mt-lg-15">
                 {/* card */}
                 <div className="card mb-4 bg-light border-0">
                   {/* card body */}

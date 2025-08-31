@@ -76,7 +76,7 @@ export default function NotificationDropdown({
               {list?.slice(0, 10).map((item: any) => (
                 <div
                   key={item?.typeId}
-                  className="d-flex justify-content-between cursor-pointer nots-container"
+                  className="d-flex flex-column justify-content-between cursor-pointer nots-container"
                 >
                   <div
                     className="d-flex w-100"
@@ -96,7 +96,7 @@ export default function NotificationDropdown({
                     <h2 className="header-main-1-a">{item?.content}</h2>
                   </div>
                   <div className="w-15">
-                    <span>{moment(item?.createdAt).format('lll')}</span>
+                    <span className='text-nowrap ms-4 '>{moment(item?.createdAt).format('lll')}</span>
                   </div>
                 </div>
               ))}

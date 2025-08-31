@@ -127,14 +127,14 @@ const RfqTabData = (props: any) => {
     }
   }, [selctedTabIndex]);
   return (
-    <div className="table-tabs rounded poContainer custom-tab-container">
+    <div className="table-tabs mt-10 mt-md-0 rounded">
       <Tabs
         options={options}
         updateState={updateOptions}
         selectedTab={selctedTabIndex}
       />
       <div className="mt-1">
-        <div className="d-flex flex-column flex-sm-row justify-content-end w-100 align-items-center mb-n5 mt-n2">
+        <div className="d-flex justify-content-end w-100 align-items-center mb-n5 mt-n2">
           <div className="w-100 w-sm-75">
             <TableHeader
               isCalendar={false}
