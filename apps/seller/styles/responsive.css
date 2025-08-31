@@ -5,6 +5,9 @@
   .row {
     max-width: 100% !important;
   }
+  /* .seller_container{
+      max-width: none!important;
+  } */
   .dashboard-mobile {
     padding: 4px 4px !important;
   }
@@ -63,4 +66,18 @@
    .product-card{
     width:330px!important
    }
+   .tab-card{
+    width:360px!important
+   }
+   .btn-track-order{
+    height:45px!important
+   }
+   .accepted-card{
+display:flex!important;
+flex-direction: column!important;
+
+   }
+   .accepted-card .rfq-title {
+    font-size: 1rem !important; /* smaller font only for mobile */
+  }
 }
