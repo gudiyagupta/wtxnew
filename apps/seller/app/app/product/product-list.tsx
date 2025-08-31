@@ -451,7 +451,7 @@ const ProductList = () => {
                         })
                       ) : (
                         <tr className="text-center py-3">
-                          <td colSpan={10}>
+                          <td colSpan={12}>
                             <h3 className="m-0 text-muted py-4">
                               <i className="fa fa-warning me-2" />
                               No Products Available

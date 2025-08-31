@@ -19,6 +19,7 @@ export default function RootLayout({
   const pathname = usePathname();
   const [isMobile, setIsMobile] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
+  const [open, setOpen] = useState(false);
   useEffect(() => {
     // Detect screen size once and on resize
     const checkMobile = () => setIsMobile(window.innerWidth < 768); // bootstrap md breakpoint
@@ -37,11 +38,13 @@ export default function RootLayout({
             <div className="d-flex justify-content-between align-items-center w-100">
               <div className="d-flex align-items-center">
                 <a
-                  className="text-inherit d-block d-xl-none me-4"
-                  data-bs-toggle="offcanvas"
-                  href="#offcanvasExample"
+                  className="text-inherit d-block d-xl-none me-1"
                   role="button"
-                  aria-controls="offcanvasExample"
+                  onClick={() => setOpen(true)}
+                  // data-bs-toggle="offcanvas"
+                  // href="#offcanvasExample"
+                  // role="button"
+                  // aria-controls="offcanvasExample"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -120,9 +123,13 @@ export default function RootLayout({
 
           {/* navbar - mobile */}
           <nav
-            className="navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac"
-            tabIndex={-1}
-            id="offcanvasExample"
+            className={`navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac ${
+              open ? 'show' : ''
+            }`}
+            style={{
+              display: open ? 'block' : 'none', // hide completely
+              zIndex: open ? 1055 : -1,
+            }}
           >
             <div className="navbar-vertical">
               <div className="px-4 py-5 d-flex justify-content-between align-items-center">
@@ -131,9 +138,10 @@ export default function RootLayout({
                 </Link>
                 <button
                   type="button"
+                  onClick={() => setOpen(false)}
                   className="btn-close"
-                  data-bs-dismiss="offcanvas"
-                  aria-label="Close"
+                  // data-bs-dismiss="offcanvas"
+                  // aria-label="Close"
                 ></button>
               </div>
               <div
@@ -190,6 +198,7 @@ export default function RootLayout({
               </div>
             </div>
           </nav>
+
           <main className="w-100">
             <section
               className="container-fluid back-content "
@@ -204,10 +213,12 @@ export default function RootLayout({
         {isMobile ? (
           <>
             {showSearch ? (
-              <div className="ai-search-bar-box position-relative rounded"
-              style={{
-                bottom:"100px"
-              }}>
+              <div
+                className="ai-search-bar-box position-relative rounded"
+                style={{
+                  bottom: '100px',
+                }}
+              >
                 <button
                   className="search-close-btn position-absolute top-0 end-0 m-2 p-1"
                   onClick={() => setShowSearch(false)}
@@ -218,21 +229,18 @@ export default function RootLayout({
                 <SearchBar setShowSearch={setShowSearch} />
               </div>
             ) : (
-             <>
-             {
-              !showSearch && 
-                <button
-                className="chatbot-btn chatbot-btn-pulse "
-                onClick={() => setShowSearch(true)}
-                aria-label="Chat with AI Assistant"
-              >
-                <Bot size={28} />
-              </button>
-             }
-             </>
-           
+              <>
+                {!showSearch && (
+                  <button
+                    className="chatbot-btn chatbot-btn-pulse "
+                    onClick={() => setShowSearch(true)}
+                    aria-label="Chat with AI Assistant"
+                  >
+                    <Bot size={28} />
+                  </button>
+                )}
+              </>
             )}
-
           </>
         ) : (
           <div className="ai-search-bar">
