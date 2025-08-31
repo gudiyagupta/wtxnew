@@ -72,6 +72,9 @@
    .btn-track-order{
     height:45px!important
    }
+   .sticky-column {
+    width:100%!important;
+   }
    .accepted-card{
 display:flex!important;
 flex-direction: column!important;
