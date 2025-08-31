@@ -37,7 +37,7 @@ export default function RootLayout({
             <div className="d-flex justify-content-between align-items-center w-100">
               <div className="d-flex align-items-center">
                 <a
-                  className="text-inherit d-block d-xl-none me-4"
+                  className="text-inherit d-block d-xl-none me-1"
                   data-bs-toggle="offcanvas"
                   href="#offcanvasExample"
                   role="button"
