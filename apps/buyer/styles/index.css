@@ -1582,9 +1582,9 @@ body {
 }
 /* maintain p  */
 
-.custom-input-1 {
+/* .custom-input-1 {
   width: 500px !important 
-}
+} */
 .training-attachment{
   cursor: pointer;
   border-radius: 7px!important;
@@ -2057,6 +2057,17 @@ right: 0!important;
     font-size: 16px;
   }
 }
+.border-left-bottom {
+  border-right: 1px solid rgba(0,0,0,0.15);
+  margin-right: 10px;
+}
+@media (max-width: 768px) {
+  .border-left-bottom {
+    border-bottom: 1px solid rgba(0,0,0,0.15);
+    margin-right: 0px;
+    border-right: none
+  }
+}
 
 
 .offcanvas,
@@ -2068,4 +2079,3 @@ right: 0!important;
     --fc-offcanvas-width: 280px !important;
     max-width: var(--fc-offcanvas-width);
 }
-

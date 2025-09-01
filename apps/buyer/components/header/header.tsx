@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import SellerController from './SellerController';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import AuthControl from '../auth-control/auth-control';
 import { usePathname } from 'next/navigation';
 import Sidebar from '../sidebar/Sidebar';
@@ -12,6 +12,9 @@ import GlobalLaunchBanner from './launchheader';
 function Header() {
   const [loggedIn, setLoggedIn] = useState<string | null>(null);
   const pathname = usePathname();
+  const [showBanner, setShowBanner] = useState(true);
+  const [bannerHeight, setBannerHeight] = useState(0);
+  const bannerRef = useRef<HTMLDivElement | null>(null);
 
   // Function to check if user is logged in
   const checkLoginStatus = () => {
@@ -42,6 +45,33 @@ function Header() {
     };
   }, [pathname]);
 
+  useEffect(() => {
+    if (pathname !== "/") return; // only apply on home
+
+    // set initial banner height
+    if (bannerRef.current) {
+      setBannerHeight(bannerRef.current.offsetHeight);
+    }
+
+    const handleResize = () => {
+      if (bannerRef.current) {
+        setBannerHeight(bannerRef.current.offsetHeight);
+      }
+    };
+
+    const handleScroll = () => {
+      setShowBanner(window.scrollY === 0);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [pathname]);
+
   const ShowHeaderMenu = (path: string) => {
     const allowedPaths = [
       '/',
@@ -62,24 +92,31 @@ function Header() {
       {/* Sidebar */}
       {pathname.includes('/app') && <Sidebar />}
 
-      <div className="border-bottom common_navbar">
-        {pathname === '/' && <GlobalLaunchBanner />}
+      <div
+        className="border-bottom common_navbar transition-banner"
+        style={{
+          transform: showBanner ? 'translateY(0)' : `translateY(-${bannerHeight}px)`,
+          transition: 'transform 0.3s ease-in-out',
+        }}
+      >
+        {pathname === "/" && (
+          <div ref={bannerRef}>
+            <GlobalLaunchBanner />
+          </div>
+        )}
         <header
-          className={`${
-            ShowHeaderMenu(pathname) ? 'pt-lg-4' : 'py-lg-4'
-          } pt-4 border-bottom border-bottom-lg-0`}
+          className={`${ShowHeaderMenu(pathname) ? 'pt-lg-4' : 'py-lg-4'
+            } pt-4 border-bottom border-bottom-lg-0`}
         >
           <div className="container-fluid">
             <div
-              className={`d-flex align-items-center gx-3 ${
-                !pathname.includes('/app') ? ' justify-content-end' : ''
-              }`}
+              className={`d-flex align-items-center gx-3 ${!pathname.includes('/app') ? ' justify-content-end' : ''
+                }`}
             >
               <div>
                 <div
-                  className={`align-items-center ${
-                    pathname.includes('/app') ? 'wtx_logo' : ''
-                  }`}
+                  className={`align-items-center ${pathname.includes('/app') ? 'wtx_logo' : ''
+                    }`}
                 >
                   <Link className="navbar-brand d-none d-md-block" href="/">
                     <img

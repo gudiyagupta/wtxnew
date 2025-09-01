@@ -133,7 +133,7 @@ const RfqTabData = (props: any) => {
         updateState={updateOptions}
         selectedTab={selctedTabIndex}
       />
-      <div className="mt-1">
+      <div className="mt-3 mt-md-1">
         <div className="d-flex justify-content-end w-100 align-items-center mb-n5 mt-n2">
           <div className="w-100 w-sm-75">
             <TableHeader

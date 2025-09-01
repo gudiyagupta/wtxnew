@@ -2037,6 +2037,7 @@ input:disabled {
     right: -80px !important;
     /* height: auto !important; */
   }
+
   .main-banner-title {
     font-size: 30px;
     color: black;
@@ -2051,6 +2052,14 @@ input:disabled {
     width: 100% !important;
   }
 }
+
+@media (min-width: 601px) and (max-width: 1000px) {
+  .nots-menu {
+     width: 350px !important;
+    right: -80px !important;
+   }
+}
+
 @media (max-width: 1150px) {
   .gox-padding {
   height:42px!important;
