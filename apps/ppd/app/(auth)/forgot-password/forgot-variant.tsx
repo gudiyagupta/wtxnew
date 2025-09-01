@@ -78,7 +78,7 @@ export default function RegisterControl() {
             ></i>
             <h5 className="back-button m-0">Back</h5>
         </div>
-          <div className="d-flex justify-content-center mb-4">
+          <div className="d-flex justify-content-center mb-4 mt-2">
             <h2 className="text-center header-main">Forgot Password?</h2>
           </div>
           <Formik

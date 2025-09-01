@@ -8,6 +8,13 @@
     .hero-img {
     max-height: 300px !important;
   }
+  .chat-window {
+    left: 20px !important;
+    top: 167px !important;
+  }
+    #google_translate_element {
+    width: 125px!important;
+  }
   /* .seller_container{
       max-width: none!important;
   } */

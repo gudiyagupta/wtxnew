@@ -197,14 +197,14 @@ const SellerController = () => {
   const NotificationCount = notificationData?.listNotifications?.unreadCount;
   return (
     <div>
-      <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
+      <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0 px-2 px-md-0">
         {/* <p className='mt-3'>Welcome, {user?.name}</p> */}
         {/* google translate */}
         <li>
           <div id="google_translate_element"></div>{' '}
         </li>
 
-        <li className="dropdown ms-4">
+        <li className="dropdown ms-3 d-flex align-items-center gap-2">
           <a
             href=""
             role="button"
@@ -303,7 +303,7 @@ const SellerController = () => {
             </div>
           </div>
         </li>
-        <li className="dropdown ms-4">
+        <li className="dropdown ms-2 ms-md-4 ">
           <a
             href="#"
             role="button"

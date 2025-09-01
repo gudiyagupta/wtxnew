@@ -4,6 +4,9 @@ import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import SellerController from './seller-controller';
 import SearchBar from 'apps/ppd/components/aisearchBar/SearchBar';
 import { usePathname } from 'next/navigation';
+import { Bot, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import '../../components/chatbotButton/chatbotbutton.css';
 
 export default function RootLayout({
   children,
@@ -11,6 +14,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+    const [isMobile, setIsMobile] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+    useEffect(() => {
+    // Detect screen size once and on resize
+    const checkMobile = () => setIsMobile(window.innerWidth < 768); // bootstrap md breakpoint
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   return (
     <>
@@ -177,17 +189,57 @@ export default function RootLayout({
             </div>
           </nav>
           <main className="w-100">
-            <section className="container-fluid back-content">
+            <section className="container-fluid back-content
+            "   style={{ height: '100vh' }}>
               {children}
             </section>
           </main>
         </div>
       </div>
-      {pathname !== '/' && (
+         <div className="floating-search-container position-fixed bottom-0 end-0 mb-2 me-1">
+        {isMobile ? (
+          <>
+            {showSearch ? (
+              <div
+                className="ai-search-bar-box position-relative rounded"
+                style={{
+                  bottom: '20px',
+                }}
+              >
+                <button
+                  className="search-close-btn position-absolute top-0 end-0 m-2 p-1"
+                  onClick={() => setShowSearch(false)}
+                >
+                  <X size={24} color="#333" />
+                </button>
+
+                <SearchBar setShowSearch={setShowSearch} />
+              </div>
+            ) : (
+              <>
+                {!showSearch && (
+                  <button
+                    className="chatbot-btn chatbot-btn-pulse "
+                    onClick={() => setShowSearch(true)}
+                    aria-label="Chat with AI Assistant"
+                  >
+                    <Bot size={28} />
+                  </button>
+                )}
+              </>
+            )}
+          </>
+        ) : (
+          <div className="ai-search-bar">
+            <SearchBar />
+          </div>
+        )}
+      </div>
+      {/* {pathname !== '/' && (
         <div className="ai-search-bar position-fixed bottom-0 end-0 mb-3 me-3">
           <SearchBar />
         </div>
-      )}
+      )} */}
     </>
   );
 }
