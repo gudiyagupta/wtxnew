@@ -1,6 +1,7 @@
 import React from 'react';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
+import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 
 const PersonalInfo = (props: any) => {
   const { handleChange, values, touched, errors, setFieldValue, setPersonal } =
@@ -249,6 +250,7 @@ const PersonalInfo = (props: any) => {
                 Identity Document Number
               </span>
               <span className="form-label-required">*</span>
+              <Tooltip>Enter the number from the ID you uploaded</Tooltip>
             </label>
             <input
               type="text"
@@ -461,6 +463,7 @@ const PersonalInfo = (props: any) => {
         <label className="form-label-custom" htmlFor="name">
           <span className="form-label-custom">Identity Document Number</span>
           <span className="form-label-required">*</span>
+          <Tooltip>Enter the number from the ID you uploaded</Tooltip>
         </label>
         <input
           type="text"

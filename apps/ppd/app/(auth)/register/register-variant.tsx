@@ -128,7 +128,7 @@ export default function RegisterControl() {
         email,
         password,
         country,
-        companywebsite: website_url,
+        ...(website_url && website_url.trim() !== "" && { companywebsite: website_url }),
       };
       if (isSocial) {
         const body = {

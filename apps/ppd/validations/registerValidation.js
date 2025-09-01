@@ -31,11 +31,11 @@ const registerValidationSchema = yup.object({
     .string()
     .oneOf([yup.ref("password"), null], SET_PASSWORDS_NOT_MATCH)
     .required(CONFIRM_PASSWORD_REQUIRED),
-  website_url: yup.string()
-  .matches(
-    /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
-    'Enter correct url'
-),
+//   website_url: yup.string()
+//   .matches(
+//     /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
+//     'Enter correct url'
+// ),
   country: yup.string().required(COUNTRY_REQUIRED),
   isMobileVerified: yup.bool().oneOf([true], PHONE_NOT_VERIFIED),
   tc: yup.bool().oneOf([true], TC_REQUIRED),

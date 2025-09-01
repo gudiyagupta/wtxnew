@@ -477,6 +477,7 @@ const PersonalInfo = (props: any) => {
         <label className="form-label-custom" htmlFor="name">
           <span className="form-label-custom">Identity Document Number</span>
           <span className="form-label-required">*</span>
+          <Tooltip>Enter the number from the ID you uploaded</Tooltip>
         </label>
         <input
           type="text"
