@@ -1789,7 +1789,7 @@ const CreateProductLayout = () => {
                         </div>
 
                         <div className="col-lg-5">
-                          <div className="card p-5">
+                          <div className="card p-5 product-card">
                             <div className="col-lg-12">
                               <div className="row">
                                 {attributes?.map((item: any, index: any) => (

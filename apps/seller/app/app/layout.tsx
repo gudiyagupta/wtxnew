@@ -216,7 +216,7 @@ export default function RootLayout({
               <div
                 className="ai-search-bar-box position-relative rounded"
                 style={{
-                  bottom: '100px',
+                  bottom: '20px',
                 }}
               >
                 <button

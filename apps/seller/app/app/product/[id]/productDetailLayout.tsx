@@ -371,7 +371,7 @@ const ProductDetailLayout = () => {
               <p>{product?.description}</p>
               <>
                 <div className="row">
-                  <div className="col-5">
+                  <div className=" col-md-5">
                     <h5 className="mt-5">Key Specifications</h5>
                     {Array.isArray(attributes) ? (
                       attributes?.map((data: Attribute, i: number) => (

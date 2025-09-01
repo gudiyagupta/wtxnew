@@ -98,3 +98,14 @@
     transform: translateX(0);
   }
 }
+
+@media (max-width: 390px) {
+  .rfq_card{
+    width:330px!important
+  }
+}
+@media (min-width: 400px) {
+  .rfq_card{
+    width:360px!important
+  }
+}

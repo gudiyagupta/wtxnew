@@ -462,6 +462,10 @@ const AcceptedRfq = (props: any) => {
       // on success open continue to pay modal
       setOpenConfirmTracker(true);
     }
+    else
+    {
+      toast.error(data?.addOrderForTracker?.message)
+    }
   };
 
   // function to check if seller has already added data when tracker is false
