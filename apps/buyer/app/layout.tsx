@@ -26,6 +26,7 @@ import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './(store)/store';
+import '../components/chatbot-button/chatbotbutton.css';
 
 // Function to handle logout
 
@@ -94,6 +95,7 @@ import mixpanel from 'mixpanel-browser';
 import { MixpanelUserReset } from '../utils/mixPanel';
 import { clearAllCookies } from '../utils/functions';
 import Script from 'next/script';
+import { Bot, X } from 'lucide-react';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -113,6 +115,7 @@ export default function RootLayout({
   const searchParams = useSearchParams();
   const [initialDelayDone, setInitialDelayDone] = useState(false);
   const platform = searchParams.get('platform');
+  const [showSearch, setShowSearch] = useState(false);
   const [hide, setHide] = useState(false);
 
   useEffect(() => {
@@ -310,9 +313,54 @@ export default function RootLayout({
                   </main>
                   <Toaster containerStyle={{ zIndex: 9999999999 }} />
                   {!pathname.includes('/app') && !hide && <Footer />}
-                  {!pathname.includes('/ai') && pathname !== '/' && (
-                    <div className="ai-search-bar">{!hide && <SearchBar />}</div>
-                  )}
+                     {!pathname.includes('/ai') && pathname !== '/' && (
+                  <>
+                    <div className="floating-search-container position-fixed bottom-0 end-0 mb-2 me-1">
+      {width<786 && !hide  ? (
+          <>
+            {showSearch ? (
+              
+              <div
+                className="ai-search-bar-box position-relative rounded"
+                style={{
+                  bottom: '100px',
+                }}
+              >
+                <button
+                  className="search-close-btn position-absolute top-0 end-0 m-2 p-1"
+                  onClick={() => setShowSearch(false)}
+                >
+                  <X size={24} color="#333" />
+                </button>
+
+                <SearchBar setShowSearch={setShowSearch} />
+              </div>
+            ) : (
+              <>
+                {!showSearch && (
+                  <button
+                    className="chatbot-btn chatbot-btn-pulse "
+                    onClick={() => setShowSearch(true)}
+                    aria-label="Chat with AI Assistant"
+                  >
+                    <Bot size={28} />
+                  </button>
+                )}
+              </>
+            )}
+          </>
+        ) : (
+          <div className="ai-search-bar">
+            {!hide && <SearchBar />}
+            
+          </div>
+        )}
+        </div>
+
+                  {/* // <div className="ai-search-bar">{!hide && <SearchBar />}</div> */}
+                 </>
+                )}
+                
                 </>
               )}
             </ApolloProvider>
