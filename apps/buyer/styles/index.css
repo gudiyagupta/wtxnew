@@ -2011,7 +2011,9 @@ right: 0!important;
     height: 70px !important;
   }
 }
-.ai-search-bar {
+/* 
+ */
+ .ai-search-bar {
   z-index: 1034 !important;
 }
 /* Floating container */
@@ -2022,7 +2024,7 @@ right: 0!important;
 /* Expanded search bar box */
 .ai-search-bar-box {
   background: white !important;
-  width: 90vw !important;
+  /* width: 90vw !important; */
   max-width: 400px !important;
   margin-bottom: 60px !important;
   padding: 1rem !important;
@@ -2036,4 +2038,10 @@ right: 0!important;
   border: none !important;
   z-index: 10 !important;
   cursor: pointer !important;
+}
+@media (max-width: 767px) {
+  .chat-window {
+    left: 20px !important;
+    top: 167px !important;
+  }
 }

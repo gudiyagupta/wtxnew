@@ -8,9 +8,10 @@ import { usePathname } from 'next/navigation';
 const ChatWindow = dynamic(() => import('./ChatWindow'), { ssr: false });
 interface SearchBarProps {
   id?: string;
+  setShowSearch?:any
 }
 
-const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
+const SearchBar: React.FC<SearchBarProps> = ({ id,setShowSearch }) => {
   const pathname=usePathname()
   console.log("pathname",pathname)
   const [searchQuery, setSearchQuery] = useState('');
@@ -28,8 +29,10 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
   const handleCloseChatWindow = () => {
     if (getLoggedUser()) {
       setIsChatOpen(false);
+       setShowSearch(false)
     } else {
       setIsChatOpen(false);
+       setShowSearch(false)
       sessionStorage.clear();
     }
   };
