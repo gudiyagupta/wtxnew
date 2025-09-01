@@ -262,7 +262,7 @@ export default function Id({ params }: Props) {
   return (
     <>
       <div>
-        <div className="d-flex flex-column flex-sm-row justify-content-end w-100 align-items-center mb-n5 mt-n2">
+        <div className="d-flex flex-column flex-sm-row justify-content-end w-100 align-items-center mb-n5 mt-10 mt-md-2">
           <div className="w-100 w-sm-75">
             <TableHeader
               isCalendar={false}
@@ -297,7 +297,7 @@ export default function Id({ params }: Props) {
         
         <div className="row container rfq-container1 p-0 m-0  mt-2">
           {/* RFQ filter */}
-          <div className="col-2 pt-5 border-end">
+          <div className="col-12 col-md-2 pt-5  border-left-bottom">
             <RFQFilterComponent
               filterProps={filterInput}
               setFilterProps={setFilterInput}
@@ -308,7 +308,7 @@ export default function Id({ params }: Props) {
             />
           </div>
           <div
-            className={`col-10 ${
+            className={`col-12 col-md-9 ms-md-8 ${
               openlistData && openlistData?.length > 0
                 ? 'vh-100 overflow-auto'
                 : ''

@@ -356,7 +356,7 @@ const RaisedRFQ = (props: any) => {
       <div>
         <div className="d-flex flex-column flex-md-row p-0 m-0">
           {/* raised RFQ filters */}
-          <div className="col-12 col-md-2 pt-5 border-md-right">
+          <div className="col-12 col-md-2 pt-5 border-left-bottom">
             <RFQFilterComponent
               filterProps={raisedRFQFilter}
               setFilterProps={setRaisedRFQFilter}

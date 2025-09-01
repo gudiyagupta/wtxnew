@@ -9,7 +9,7 @@ const AiSource = () => {
   return (
     <>
       <div className="search-page gradient-background position-relative">
-        <div className="ai-history-button m-3">
+        <div className="ai-history-button m-4">
           <button
             className="btn btn-light"
             onClick={() => {
@@ -20,7 +20,7 @@ const AiSource = () => {
             View History
           </button>
         </div>
-        <div className="container py-5 text-center">
+        <div className="container mt-15 mt-md-0 py-5 text-center">
           <div className="tagline-container mb-3">
             <div className="pill-badge mb-4 mx-auto">
               <Globe size={16} /> The Future of Global B2B Commerce

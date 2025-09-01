@@ -85,17 +85,17 @@ const AiBuisness = () => {
     }
   };
 
-   const handleCopy = (htmlString: string, index: number) => {
-  // Create a temporary DOM element to extract text content
-  const tempElement = document.createElement('div');
-  tempElement.innerHTML = htmlString;
+  const handleCopy = (htmlString: string, index: number) => {
+    // Create a temporary DOM element to extract text content
+    const tempElement = document.createElement('div');
+    tempElement.innerHTML = htmlString;
 
-  const plainText = tempElement.innerText; // This removes HTML tags
+    const plainText = tempElement.innerText; // This removes HTML tags
 
-  navigator.clipboard.writeText(plainText);
-  setCopiedIndex(index);
-  setTimeout(() => setCopiedIndex(null), 1500);
-};
+    navigator.clipboard.writeText(plainText);
+    setCopiedIndex(index);
+    setTimeout(() => setCopiedIndex(null), 1500);
+  };
 
   const goToProduct = () => router.push('/ai-product');
 
@@ -104,7 +104,7 @@ const AiBuisness = () => {
   }
 
   return (
-    <div className="mt-14 container py-4">
+    <div className="mt-16 mt-md-14 container py-4">
       <div className="search-tabs">
         <div className="search-tab" onClick={goToProduct}><Package size={20} /> Product search</div>
         <div className="search-tab active"><Building2 size={20} /> Business research</div>
@@ -178,7 +178,7 @@ const AiBuisness = () => {
                           pkg?.packageDimensions
                             ? `${pkg?.packageDimensions?.length}×${pkg?.packageDimensions?.width}×${pkg?.packageDimensions?.height} ${pkg?.packageDimensions?.dimensionUnit}`
                             : ''
-                        } 
+                        }
                         weightRange={`${pkg?.minWeight}–${pkg?.maxWeight}`}
                         pricePerWeight={pkg?.pricePerWeight}
                         transitTime={pkg?.transitEstimatedDays}

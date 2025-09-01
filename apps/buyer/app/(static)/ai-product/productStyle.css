@@ -90,14 +90,20 @@
     margin-bottom: 40px;
 }
 
-.product-card {
-    width: 23%;
+.product-card-2 {
+    width: 30%;
     background: white;
     border-radius: 8px;
     overflow: hidden;
     position: relative;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
     transition: box-shadow 0.3s;
+}
+
+@media (max-width: 480px) {
+    .product-card-2 {
+        width: 100%;
+    }
 }
 
 .product-card:hover {
