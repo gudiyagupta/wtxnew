@@ -113,6 +113,7 @@ export default function RootLayout({
   const router = useRouter(); // Get router instance
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
   const searchParams = useSearchParams();
+  const [initialDelayDone, setInitialDelayDone] = useState(false);
   const platform = searchParams.get('platform');
   const [showSearch, setShowSearch] = useState(false);
   const [hide, setHide] = useState(false);
@@ -198,14 +199,28 @@ export default function RootLayout({
     }
   }, [pathname]);
 
+  useEffect(() => {
+    if (pathname !== '/') {
+      setInitialDelayDone(true);
+      return;
+    }
+    setInitialDelayDone(false);
+    const timer = window.setTimeout(() => {
+      setInitialDelayDone(true);
+    }, 3000);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [pathname, setInitialDelayDone]);
+
   return (
     <html lang="en">
       <head>
-          <meta
+        <meta
           name="description"
           content="WorldTradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
         />
-         <meta name="robots" content="noindex, nofollow" />
+        <meta name="robots" content="noindex, nofollow" />
         <link
           href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
           rel="stylesheet"
@@ -258,7 +273,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         ></script>
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
-         <Script
+        <Script
           src={`https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&libraries=places`}
           strategy="afterInteractive"
         />
@@ -282,22 +297,23 @@ export default function RootLayout({
             }
           >
             <ApolloProvider client={client}>
-              <>
-                {!hide && <Header />}
-                {/* {width < 800 &&
-                  !['/', '/register', '/onboarding', '/terms', '/privacy-policy', '/why-us', '/safe-and-easy-payments'].includes(pathname) && (
-                    <div className="mobile-warning">
-                      For the best experience with [World Trade X], download our
-                      mobile app and enjoy seamless browsing and enhanced
-                      features!
-                    </div>
-                  )} */}
-                <main className={`${pathname.includes('/app') ? 'mt-15' : ''}`}>
-                  {children}
-                </main>
-                <Toaster containerStyle={{ zIndex: 9999999999 }} />
-                {!pathname.includes('/app') && !hide && <Footer />}
-                {!pathname.includes('/ai') && pathname !== '/' && (
+              {/* Show loader overlay until initialDelayDone is true */}
+              {!initialDelayDone ? (
+                <div
+                  className="d-flex justify-content-center align-items-lg-center"
+                  style={{ height: '30rem' }}
+                >
+                  <div className="spinner-border primary" role="status"></div>
+                </div>
+              ) : (
+                <>
+                  {!hide && <Header />}
+                  <main className={`${pathname.includes('/app') ? 'mt-15' : ''}`}>
+                    {children}
+                  </main>
+                  <Toaster containerStyle={{ zIndex: 9999999999 }} />
+                  {!pathname.includes('/app') && !hide && <Footer />}
+                     {!pathname.includes('/ai') && pathname !== '/' && (
                   <>
                     <div className="floating-search-container position-fixed bottom-0 end-0 mb-2 me-1">
       {width<786 && !hide  ? (
@@ -344,7 +360,9 @@ export default function RootLayout({
                   {/* // <div className="ai-search-bar">{!hide && <SearchBar />}</div> */}
                  </>
                 )}
-              </>
+                
+                </>
+              )}
             </ApolloProvider>
           </PersistGate>
         </Provider>

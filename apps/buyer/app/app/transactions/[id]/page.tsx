@@ -77,7 +77,7 @@ export default function Id({ params }: Props) {
 
   return (
     <Spinner show={transactionLoader}>
-      <div className="container mt-4 mb-4 bg-white">
+      <div className="container mt-10 mt-md-4 mb-4 bg-white">
         <div className="h-100 pb-10">
           <div className="d-flex justify-content-between detail-top-box2 px-3">
             <div

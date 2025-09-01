@@ -89,11 +89,14 @@ export default function RegisterControl() {
       localStorage.setItem('userName', data?.socialSignUp?.userName);
       localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
       Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
-        expires: 1,
+        expires: 0.5,
         secure: true,
       });
 
-      Cookies.set('onboardedStatus', data?.socialSignUp?.onboardedStatus);
+      Cookies.set('onboardedStatus', data?.socialSignUp?.onboardedStatus, {
+        expires: 0.5,
+        secure: true,
+      });
       localStorage.setItem('idToken', data?.socialSignUp?.idToken);
       localStorage.setItem('refreshToken', data?.socialSignUp?.refreshToken);
       setFCMCalled(true);

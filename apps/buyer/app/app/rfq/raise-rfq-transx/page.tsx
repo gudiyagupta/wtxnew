@@ -657,7 +657,7 @@ const RaiseRFQ = () => {
 
   return (
     <Spinner show={detailsLoader}>
-      <div className="table-tabs rounded rf-det-container position-relative mt-2">
+      <div className="table-tabs rounded rf-det-container position-relative mt-10 mt-md-2">
         <div className="d-flex justify-content-between detail-top-box2 ms-2">
           <div
             className="d-flex align-items-center cursor-pointer back-arrow-container"
@@ -954,7 +954,7 @@ const RaiseRFQ = () => {
                     </ToolTip>
                   </div>
 
-                  <div className="mt-0 w-75">
+                  <div className="mt-0">
                     <DynamicBundledEditor
                       defaultContent={TransX_rfq_detail?.additionalNotes}
                       setFieldValue={setFieldValue}

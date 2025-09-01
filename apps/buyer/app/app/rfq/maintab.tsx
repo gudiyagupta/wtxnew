@@ -48,7 +48,7 @@ const MainTabRfq = () => {
     setselectedMainTabIndex(getTabIndex);
   }, [options]);
   return (
-    <div className="table-tabs rounded poContainer custom-tab-container">
+    <div className="table-tabs rounded poContainer custom-tab-container mt-10 mt-md-0">
       <Tabs
         options={options}
         updateState={updateOptions}

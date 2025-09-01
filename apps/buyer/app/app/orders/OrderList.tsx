@@ -145,7 +145,7 @@ const OrderList = () => {
                 <div className="tb-title">Primary Orders</div>
               </div>
 
-              <div className="w-100 w-sm-75">
+              <div className="w-50">
                 <TableHeader
                   isCalendar={false}
                   customFilter

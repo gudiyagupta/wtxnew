@@ -942,15 +942,15 @@ const ShipmentOption = () => {
                   )}
 
                   {/* Delivery Data */}
-                  <div className="row">
-                    <div className="col-12 col-md-12 col-lg-12 mt-3">
+                  <div className="row ">
+                    <div className="col-12 mt-3">
                       <div className="row mb-2">
                         <div className="">
                           <h5 className="mt-5">
                             Delivery Data{' '}
                             <span className="form-label-required">*</span>
                           </h5>
-                          <div>
+                          <div className=''>
                             {deliveryData?.map((data, index) => (
                               <DeliveryDataComponent
                                 key={index}

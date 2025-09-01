@@ -23,8 +23,8 @@ const AiProduct = () => {
   const elasticProducts = chatHistory?.filter(
     (product: any) => product?.source === 'elasticsearch'
   );
-
-  const getLoggedUser = () => typeof window !== 'undefined' ? localStorage.getItem('accessToken')  : '';
+  
+const getLoggedUser = () => typeof window !== 'undefined' ? localStorage.getItem('accessToken')  : '';
 
  useEffect(() => {
   const token = getLoggedUser();
@@ -98,7 +98,7 @@ const handleSearch = async (e: React.FormEvent) => {
   const navigateToBusinessSearch = () => router.push('/ai-business-research');
 
   return (
-    <div className="mt-14">
+    <div className="mt-16 mt-md-14">
       <div className="container py-4">
         {/* Tabs */}
         <div className="search-tabs">
@@ -154,8 +154,8 @@ const handleSearch = async (e: React.FormEvent) => {
                   <h2 className="w-100 my-4">{item?.query}</h2>
                   {item?.response?.map((prod: any, prodIdx: number) => (
                     <div
-                      key={prodIdx}
-                      className="product-card cursor-pointer"
+                      key={prod?._id || prodIdx}
+                      className="product-card-2 cursor-pointer"
                       onClick={() => router.push(`/product/${prod?._id}`)}
                     >
                       <img

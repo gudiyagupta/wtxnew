@@ -220,7 +220,7 @@ const SellerController = () => {
           <>
             <div
               className={`d-flex ${pathname.includes('/app')
-                  ? 'justify_navbar align-items-center'
+                  ? 'justify_navbar align-items-center justify-content-between'
                   : 'justify-content-end align-items-center'
                 }`}
             >
