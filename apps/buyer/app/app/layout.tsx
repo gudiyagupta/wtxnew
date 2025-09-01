@@ -43,7 +43,8 @@ export default function RootLayout({
         </nav> */}
 
         <div className="main-wrapper overflow-x-hidden">
-          <nav className="navbar-vertical-nav d-none d-xl-block ">
+          <nav className="navbar-vertical-nav d-none d-xl-block" id="offcanvasExample"
+            aria-labelledby="offcanvasExampleLabel">
             <div className="navbar-vertical">
               <div className="px-4 py-5">
                 <Link href="/" className="navbar-brand">
@@ -177,9 +178,8 @@ export default function RootLayout({
           <main
             className={
               pathname.includes('/orders') || pathname.includes('/dashboard')
-                ? `w-100 overflow-x-scroll ${
-                    pathname.includes('/orders') ? 'bg-grey' : ''
-                  }`
+                ? `w-100 overflow-x-scroll ${pathname.includes('/orders') ? 'bg-grey' : ''
+                }`
                 : 'w-100 '
             }
           >

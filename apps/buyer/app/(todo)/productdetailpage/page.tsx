@@ -422,7 +422,7 @@ export default function ProductDetailsPage() {
       {loading ? (
         <Loader />
       ) : (
-        <div className="container py-4">
+        <div className="container py-4 mt-16 mt-md-15">
           {/* Back Button */}
           <div className="col-lg-8 col-md-6 col-12 py-4 d-flex align-items-center">
             <img
@@ -437,14 +437,14 @@ export default function ProductDetailsPage() {
           </div>
 
           {/* Content Row */}
-          <div className="d-flex flex-row justify-content-between">
+          <div className="d-flex flex-column flex-md-row justify-content-between">
             {/* Left Side: NFT Card */}
             <div className="col-md-6 border p-4">
               <h3>
                 {SecondaryProductDetail?.productName ||
                   SecondaryProductDetail?.poDetails?.item?.name}
               </h3>
-              <div className="d-flex flex-row justify-content-center">
+              <div className="d-flex flex-row justify-content-center align-items-center">
                 <div>
                   <NFTCard
                     size="large"

@@ -316,7 +316,7 @@ export default function RegisterControl() {
           typeOfIndustry: industry_type,
           businessEmailId: business_email,
           businessPhone: business_phone.toString(),
-          companyWebsite: company_website,
+          ...(company_website && company_website.trim() !== "" && { companyWebsite: company_website }),
           aboutCompany: company_description,
           additionalCertificate: additionalCertificates,
           certificateNo: additionalCertificateNumbers,
