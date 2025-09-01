@@ -656,7 +656,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
       <div className="container">
         <div className="row">
           <div className="col-12 col-md-12 col-lg-12">
-            <div className="card mt-3">
+            <div className="card mt-3  rfq_card">
               <div className="card_header">
                 <Spinner show={showSpinner || getRfqLoading}>
                   <div className="profile_header">

@@ -7,7 +7,7 @@ import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import SellerController from './seller-controller';
 import { WTX_LOGO } from 'apps/seller/assets';
 import SearchBar from 'apps/seller/components/aisearchBar/SearchBar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bot, X } from 'lucide-react';
 import '../../components/chatbotButton/chatbotbutton.css';
 
@@ -20,6 +20,7 @@ export default function RootLayout({
   const [isMobile, setIsMobile] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [open, setOpen] = useState(false);
+  const offcanvasRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     // Detect screen size once and on resize
     const checkMobile = () => setIsMobile(window.innerWidth < 768); // bootstrap md breakpoint
@@ -27,6 +28,23 @@ export default function RootLayout({
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
+  useEffect(() => {
+    if (!open) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        offcanvasRef.current &&
+        !offcanvasRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false); // close menu if clicked outside
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [open]);
 
   if (pathname === '/') return null;
   return (
@@ -123,6 +141,7 @@ export default function RootLayout({
 
           {/* navbar - mobile */}
           <nav
+            ref={offcanvasRef}
             className={`navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac ${
               open ? 'show' : ''
             }`}
@@ -163,6 +182,7 @@ export default function RootLayout({
                         role="region"
                         aria-label="scrollable content"
                         style={{ height: '100%', overflow: 'hidden' }}
+                        onClick={() => setOpen(false)}  
                       >
                         <AdminMenu />
                       </div>
@@ -216,7 +236,7 @@ export default function RootLayout({
               <div
                 className="ai-search-bar-box position-relative rounded"
                 style={{
-                  bottom: '100px',
+                  bottom: '20px',
                 }}
               >
                 <button
