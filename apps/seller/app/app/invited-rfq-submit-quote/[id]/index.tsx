@@ -1392,16 +1392,18 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
                             {/* Tracker Requirements */}
                             <div className="d-flex flex-column">
-                              <div>
-                                <h5 className="mt-5">
-                                  Tracker Requirement
-                                  {rfqDetails?.integrityTracker && (
+                                 <div className='d-flex align-items-center gap-1'>
+                                                                <h5 className="mt-1">Tracker Requirement  {rfqDetails?.integrityTracker && (
                                     <span className="text-danger"> *</span>
-                                  )}
-                                </h5>
-                              </div>
+                                  )}</h5> 
+                                                                <Tooltip>
+                                                                    At least one tracker is required for each individual pallet.
+                                                                </Tooltip>
+                                                                {rfqDetails?.integrityTracker === false && <div className='bg-secondary py-1 px-2 rounded text-white'>Buyer has set <strong>Integrity Tracker</strong> as 'No'. If you add trackers, you will be responsible for the charges.</div>}
+                                                              </div>
+                            
 
-                              <div className="d-flex flex-column flex-md-row flex-wrap justify-content-between gap-2">
+                              <div className="d-flex flex-column flex-md-row flex-wrap justify-content-between gap-2 mt-1">
                                 {/* No of Pallets */}
                                 <div className="d-flex align-items-center overflow_break_word me-md-1 w-100 w-md-auto">
                                   <label htmlFor="noOfPallets" className="me-1">
