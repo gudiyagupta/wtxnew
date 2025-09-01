@@ -25,8 +25,8 @@ export default function Id(props: Props) {
   const product = data?.getFarmSeller?.data;
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL_SELLER || '';
   const storefrontUrl =
-    data?.step1Data?.registeredBusinessName
-      ? `${baseUrl}/seller-storefront/${product?.step1Data?.registeredBusinessName}?userType=SELLER`
+    product?.seller?.step1Data?.registeredBusinessName
+      ? `${baseUrl}/seller-storefront/${product?.seller?.step1Data?.registeredBusinessName}?userType=SELLER`
       : '';
 
   useEffect(() => {
@@ -92,17 +92,16 @@ export default function Id(props: Props) {
                     />
                   )}
                   <div>
-                    <button
-                      className="btn btn-dark"
-                      onClick={() => {
-                        if (storefrontUrl) {
-                          window.location.href = storefrontUrl;
-                        }
-                      }}
-                      disabled={!storefrontUrl}
+                    <a
+                      href={storefrontUrl || "#"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-dark btn-sm ms-2 px-2"
+                      style={{ pointerEvents: storefrontUrl ? "auto" : "none", opacity: storefrontUrl ? 1 : 0.5 }}
+                      tabIndex={storefrontUrl ? 0 : -1}
                     >
                       View Storefront
-                    </button>
+                    </a>
                   </div>
                 </h3>
                 <p className="text-muted mb-3">
@@ -189,13 +188,26 @@ export default function Id(props: Props) {
               product?.seller?.step3Data?.businessRegistrationCertificate,
               'Business Registration Certificate'
             )}
-            {product?.seller?.step3Data?.additionalCertificateName && (
-              <>
-                <h6 className="fw-bold mt-4">Additional Certifications</h6>
-                <p className="mb-1">{product?.seller?.step3Data?.additionalCertificateName}</p>
-                {renderSection(product?.seller?.step3Data?.additionalCertifications)}
-              </>
-            )}
+            {Array.isArray(product?.seller?.step3Data?.additionalCertifications) &&
+              product.seller.step3Data.additionalCertifications.length > 0 && (
+                <>
+                  <h6 className="fw-bold mt-4">Additional Certifications</h6>
+                  {product.seller.step3Data.additionalCertifications.map((cert: any, idx: any) => (
+                    <div key={idx} className="mb-3 d-flex flex-column gap-3">
+                      {cert.type === 'image' && cert.url && (
+                        <>
+                          <div className="text-muted small">{cert.desc}</div>
+                          <img
+                            src={cert.url}
+                            alt={cert.name}
+                            style={{ width: 160, height: 160, objectFit: 'contain', borderRadius: 6 }}
+                          />
+                        </>
+                      )}
+                    </div>
+                  ))}
+                </>
+              )}
             {product?.seller?.step3Data?.companyLogo && renderSection(product?.seller?.step3Data?.companyLogo, 'Company Logo')}
             {product?.seller?.step3Data?.companyImagesVideos?.length > 0 && renderSection(product?.seller?.step3Data?.companyImagesVideos, 'Company Images/Videos')}
             {product?.seller?.step3Data?.awardsRecognition?.length > 0 && renderSection(product?.seller?.step3Data?.awardsRecognition, 'Awards & Recognition')}
