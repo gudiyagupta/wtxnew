@@ -15,6 +15,13 @@
     #google_translate_element {
     width: 125px!important;
   }
+  .res-hright{
+    height:180px!important;
+  }
+   .disputes-card {
+  width: 370px !important;
+  }
+
   /* .seller_container{
       max-width: none!important;
   } */
@@ -105,4 +112,9 @@
   .navbar-offcanvac.show {
     transform: translateX(0);
   } */
+}
+@media (max-width: 376px) {
+  .disputes-card{
+    width:350px!important;
+  }
 }
