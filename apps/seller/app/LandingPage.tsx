@@ -9,7 +9,7 @@ import PublicHeader from '../components/public-header/public-header';
 import SearchBar from '../components/aisearchBar/SearchBar';
 import ChatbotButton from '../components/chatbotButton/ChatbotButton';
 import { BUYER_URL } from '../constants';
-
+import Cookies from 'js-cookie';
 const LandingPage = () => {
   const [token, setToken] = useState<string | null>(null);
   const searchParams = useSearchParams();
@@ -28,8 +28,8 @@ const LandingPage = () => {
 
   // handle redirection based on logged in user
   const handleStartSelling = () => {
-    const accessToken = window.localStorage.getItem('accessToken');
-    const onBoardingStatus = window.localStorage.getItem('onboardedStatus');
+    const accessToken = Cookies.get('accessToken');
+    const onBoardingStatus =  Cookies.get('onboardedStatus');
     if (accessToken) {
       if (onBoardingStatus === 'false') {
         window.location.href = '/onboarding';
@@ -69,7 +69,7 @@ const LandingPage = () => {
                     {!hide && (
                       <button
                         className="btn btn-light btn-radius px-4"
-                        onClick={handleStartSelling}
+                        onClick={()=>handleStartSelling()}
                       >
                         Start Selling
                       </button>

@@ -43,6 +43,10 @@ const SwitchToPPD = () => {
               'accessToken',
               response?.generateAuthToken?.accessToken
             );
+            Cookies.set('onboardedStatus', response?.generateAuthToken?.onboardedStatus, {
+              expires: 1,
+              secure: true,
+            });
             Cookies.set(
               'accessToken',
               response?.generateAuthToken?.accessToken,

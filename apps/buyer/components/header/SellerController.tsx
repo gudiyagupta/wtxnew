@@ -183,7 +183,10 @@ const SellerController = () => {
       }
 
       // Set cookie
+      const isLangCookie = Cookies.get('googtrans');
+      if(!isLangCookie){
       Cookies.set('googtrans', '/en/en');
+      }
       trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE);
 
       // Initialize Google Translate
