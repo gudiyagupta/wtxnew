@@ -97,4 +97,13 @@
   .navbar-offcanvac.show {
     transform: translateX(0);
   }
+    .rfq_card{
+    width:360px!important
+  }
+}
+
+@media (max-width: 390px) {
+  .rfq_card{
+    width:330px!important
+  }
 }

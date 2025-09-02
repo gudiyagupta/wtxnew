@@ -127,6 +127,7 @@ import 'react-phone-number-input/style.css';
 import 'react-toastify/dist/ReactToastify.css';
 import '../styles/index.css';
 import '../styles/index1.css';
+import "../styles/responsive.css"
 
 import '../assets/custom.css';
 import Cookies from 'js-cookie';

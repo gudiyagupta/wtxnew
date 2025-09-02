@@ -45,3 +45,26 @@
     top: 100%;
   }
 }
+@media (max-width: 768px) {
+.tooltipContainer {
+  position: relative;
+  display: inline-block;
+}
+
+.tooltip {
+
+  width: 200px;
+     max-width: none;
+    left: 0% !important;       
+  
+    transform: translateX(-50%);
+
+    /* ✅ only on mobile → allow wrapping */
+    white-space: normal;   
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+}

@@ -655,7 +655,7 @@ const RFQCard = (props: any) => {
       <div className="d-lg-none mt-5 col-md-12 col-lg-12 d-flex flex-column justify-space-between position-relative right-grid1">
         <div className="w-100">
           {data?.features?.map((item: any, index: number) => (
-            <div key={index} className="d-flex align-items-center info-item">
+            <div key={index} className="d-flex align-items-center info-item px-2 px-md-0">
               <p className="tit-6">{item.key}</p>
               <p className="tit-7-b">{item.value}</p>
             </div>
@@ -771,7 +771,7 @@ const RFQCard = (props: any) => {
         )}
         {type === 'open' && (
           <div
-            className="d-flex mt-5"
+            className="d-flex mt-5  px-md-0"
             style={{ justifyContent: 'space-between' }}
           >
             <div>
