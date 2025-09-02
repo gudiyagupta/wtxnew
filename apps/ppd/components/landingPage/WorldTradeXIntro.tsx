@@ -197,14 +197,14 @@ const WorldTradeXIntro = () => {
     <img
       src={GLOBAL_2.src}
       alt="Supply Chain Connectivity"
-      className="img-fluid rounded-3 shadow-sm h-100 object-fit-cover"
+      className="img-fluid rounded-3 shadow-sm  object-fit-cover res-hright"
     />
   </div>
   <div className="col-12 col-md-6">
     <img
       src={GLOBAL_3.src}
       alt="Digital Trade Platform"
-      className="img-fluid rounded-3 shadow-sm h-100 object-fit-cover"
+      className="img-fluid rounded-3 shadow-sm  object-fit-cover res-hright"
     />
   </div>
 </div>
