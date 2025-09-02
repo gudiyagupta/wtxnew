@@ -3,7 +3,10 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "postinstall": "mkdir -p .nx"
+    "postinstall": "mkdir -p .nx",
+    "start:buyer": "npx nx serve buyer",
+    "start:seller": "npx nx serve seller",
+    "start:ppd": "npx nx serve ppd"
   },
   "private": true,
   "dependencies": {
