@@ -135,8 +135,10 @@ export default function RootLayout({
 
     clearAllCookies();
     Cookies.remove("onboardedStatus");
+    Cookies.remove('refreshAccessToken');
+    Cookies.remove('accessToken');
     MixpanelUserReset();
-    clearAllCookies()
+    // clearAllCookies();
     localStorage.clear();
     MixpanelUserReset();
     // Redirect to login after a short delay
