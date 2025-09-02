@@ -18,8 +18,21 @@ import {
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
 import { Provider } from 'react-redux';
+import Cookies from 'js-cookie';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './(store)/store';
+import { clearUserData } from '../utils';
+import mixpanel from 'mixpanel-browser';
+import { MixpanelUserReset, trackMixpanelEvent } from '../utils/mixPanel';
+import { PPD_AUTH_LOGOUT } from '../constants/mix_panel_constant';
+
+import '@aws-amplify/ui-react/styles.css';
+import 'react-phone-number-input/style.css';
+import 'react-toastify/dist/ReactToastify.css';
+import '../styles/index.css';
+import '../styles/index1.css';
+import "../styles/responsive.css"
+import '../assets/custom.css';
 
 // Function to handle logout
 // const logout = () => {
@@ -122,19 +135,6 @@ const client = new ApolloClient({
   }),
 });
 
-import '@aws-amplify/ui-react/styles.css';
-import 'react-phone-number-input/style.css';
-import 'react-toastify/dist/ReactToastify.css';
-import '../styles/index.css';
-import '../styles/index1.css';
-import "../styles/responsive.css"
-
-import '../assets/custom.css';
-import Cookies from 'js-cookie';
-import { clearUserData } from '../utils';
-import mixpanel from 'mixpanel-browser';
-import { MixpanelUserReset, trackMixpanelEvent } from '../utils/mixPanel';
-import { PPD_AUTH_LOGOUT } from '../constants/mix_panel_constant';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =

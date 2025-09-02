@@ -169,7 +169,10 @@ export default function RegisterControl() {
             secure: true,
           });
           localStorage.setItem('idToken', data?.socialSignUp?.idToken);
-          Cookies.set('onboardedStatus',   data?.socialSignUp?.onboardedStatus);
+          Cookies.set('onboardedStatus',   data?.socialSignUp?.onboardedStatus, {
+            expires: 1,
+            secure: true,
+          });
           localStorage.setItem(
             'refreshToken',
             data?.socialSignUp?.refreshToken

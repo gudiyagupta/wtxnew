@@ -283,7 +283,7 @@
       },
       {
         "file": "apps/ppd/app/(auth)/login/login-variant.tsx",
-        "hash": "17146456666866919479",
+        "hash": "2784072886411227399",
         "deps": [
           "npm:react-hot-toast",
           "npm:formik",
@@ -338,7 +338,7 @@
       },
       {
         "file": "apps/ppd/app/(auth)/onboarding/onboarding-variant.tsx",
-        "hash": "17899195664822774858",
+        "hash": "3417103180705665073",
         "deps": [
           "npm:react-hot-toast",
           "npm:formik",
@@ -378,7 +378,7 @@
       },
       {
         "file": "apps/ppd/app/(auth)/register/register-variant.tsx",
-        "hash": "6116262812508171924",
+        "hash": "11737028751324372981",
         "deps": [
           "npm:formik",
           "npm:@apollo/client",
@@ -411,7 +411,7 @@
       },
       {
         "file": "apps/ppd/app/(auth)/switch-to-ppd/[token]/page.tsx",
-        "hash": "2640031028489241499",
+        "hash": "1956960234871396891",
         "deps": [
           "npm:@apollo/client",
           "npm:next",
@@ -1627,7 +1627,7 @@
       },
       {
         "file": "apps/ppd/app/layout.tsx",
-        "hash": "9862753540158909901",
+        "hash": "883136670655226657",
         "deps": [
           "npm:react",
           "npm:next",
@@ -1637,12 +1637,12 @@
           "npm:@apollo/client",
           "npm:graphql-ws",
           "npm:react-redux",
+          "npm:js-cookie",
           "npm:redux-persist",
+          "npm:mixpanel-browser",
           "npm:@aws-amplify/ui-react",
           "npm:react-phone-number-input",
-          "npm:react-toastify",
-          "npm:js-cookie",
-          "npm:mixpanel-browser"
+          "npm:react-toastify"
         ]
       },
       {
@@ -1946,10 +1946,11 @@
       },
       {
         "file": "apps/ppd/components/admin-menu/admin-menu.tsx",
-        "hash": "16925998901290621346",
+        "hash": "18367231253266502843",
         "deps": [
           "npm:next",
-          "npm:react"
+          "npm:react",
+          "npm:js-cookie"
         ]
       },
       {
@@ -2469,7 +2470,7 @@
       },
       {
         "file": "apps/ppd/components/modal/otp.tsx",
-        "hash": "13588689142534780442",
+        "hash": "2314707601832036920",
         "deps": [
           "npm:react",
           "npm:react-hot-toast",
@@ -2972,7 +2973,7 @@
       },
       {
         "file": "apps/ppd/middleware.ts",
-        "hash": "7000288838851516196",
+        "hash": "7232035492076375675",
         "deps": [
           "npm:next"
         ]

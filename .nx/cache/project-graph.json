@@ -20772,12 +20772,12 @@
       },
       {
         "source": "ppd",
-        "target": "npm:react-toastify",
+        "target": "npm:mixpanel-browser",
         "type": "static"
       },
       {
         "source": "ppd",
-        "target": "npm:mixpanel-browser",
+        "target": "npm:react-toastify",
         "type": "static"
       },
       {

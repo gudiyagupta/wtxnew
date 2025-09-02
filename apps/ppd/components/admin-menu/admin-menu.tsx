@@ -6,13 +6,14 @@ import { useEffect } from "react";
 // custom
 import items from '../../data/admin_menu';
 import "./admin.css"
+import Cookies from "js-cookie";
 
 export function AdminMenu() {
   const pathname = usePathname();
   
   // prevent user to access site if onboarding isn't done
   useEffect(() => {
-    const onBoardingStatus = window.localStorage.getItem('onboardedStatus') || null;
+    const onBoardingStatus = Cookies.get('onboardedStatus') || null;
     if (onBoardingStatus === 'false') {
       window.location.href = '/onboarding';
     }
