@@ -103,8 +103,14 @@ const OtpPage = ({
         localStorage.setItem('userId', data?.signupOtpVerify?.userId);
         localStorage.setItem('email', data?.signupOtpVerify?.email);
         localStorage.setItem('userName', data?.signupOtpVerify?.userName);
-        Cookies.set('accessToken',  data?.signupOtpVerify?.accessToken);
-        Cookies.set('onboardedStatus',   data?.signupOtpVerify?.onboardedStatus);
+        Cookies.set('accessToken',  data?.signupOtpVerify?.accessToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('onboardedStatus',   data?.signupOtpVerify?.onboardedStatus, {
+          expires: 1,
+          secure: true,
+        });
         localStorage.setItem('onboardedStatus', data?.signupOtpVerify?.onboardedStatus);
         window.location.href = '/onboarding';
       }

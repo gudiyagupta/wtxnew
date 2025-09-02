@@ -371,7 +371,10 @@ export default function RegisterControl() {
         setFCMCalled(true);
         refetchBuyerDetails();
         toast.success(data?.buyerOnboarding?.message);
-        Cookies.set('onboardedStatus', "true");
+        Cookies.set('onboardedStatus', "true", {
+          expires: 1,
+          secure: true,
+        });
         window.localStorage.setItem('onboardedStatus', 'true');
         // handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
