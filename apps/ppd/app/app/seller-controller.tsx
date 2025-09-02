@@ -158,7 +158,10 @@ const SellerController = () => {
     }
   };
   const googleTranslateElementInit = () => {
+    const isLangCookie = Cookies.get('googtrans');
+    if(!isLangCookie){
     Cookies.set('googtrans', '/en/en');
+    }
     // @ts-ignore
     new window.google.translate.TranslateElement(
       {

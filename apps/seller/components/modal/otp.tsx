@@ -87,7 +87,10 @@ const OtpPage = ({ backButton, title, email } : IProps) => {
             localStorage.setItem('userId', data?.signupOtpVerify?.userId);
             localStorage.setItem('userName', data?.signupOtpVerify?.userName);
             localStorage.setItem('email', data?.signupOtpVerify?.email);
-               Cookies.set('onboardedStatus',   data?.signupOtpVerify?.onboardedStatus);
+               Cookies.set('onboardedStatus',   data?.signupOtpVerify?.onboardedStatus, {
+                expires: 1,
+                secure: true,
+              });
             localStorage.setItem(
               'onboardedStatus',
               data?.signupOtpVerify?.onboardedStatus

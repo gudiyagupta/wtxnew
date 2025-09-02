@@ -352,7 +352,10 @@ export default function RegisterControl() {
       else {
         setFCMCalled(true);
         refetchSellerDetails();
-        Cookies.set('onboardedStatus', 'true');
+        Cookies.set('onboardedStatus', 'true', {
+          expires: 1,
+          secure: true,
+        });
         window.localStorage.setItem('onboardedStatus', 'true');
         toast.success(data?.sellerOnboarding?.message);
         // handleRequestKyc(RequestKYC);

@@ -33,7 +33,10 @@ const SwitchToSeller = () => {
             toast.success(response?.generateAuthToken?.message);
 
             setFCMCalled(true);
-
+            Cookies.set('onboardedStatus', response?.generateAuthToken?.onboardedStatus, {
+              expires: 1,
+              secure: true,
+            });
             localStorage.setItem(
               'onboardedStatus',
               response?.generateAuthToken?.onboardedStatus
