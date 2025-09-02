@@ -145,12 +145,12 @@ export default function RegisterControl() {
         localStorage.setItem("userName", data?.buyerSignup?.userName || "");
         localStorage.setItem("accessToken", data?.buyerSignup?.accessToken || "");
 
-        Cookies.set("accessToken", data?.buyerSignup?.accessToken || "", {
+        Cookies.set("accessToken", data?.buyerSignup?.accessToken, {
           expires: 1,
           secure: true,
         });
 
-        Cookies.set("onboardedStatus", data?.buyerSignup?.onboardedStatus || "", {
+        Cookies.set("onboardedStatus", data?.buyerSignup?.onboardedStatus, {
           expires: 1,
           secure: true,
         });

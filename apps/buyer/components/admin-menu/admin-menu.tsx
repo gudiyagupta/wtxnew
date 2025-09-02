@@ -5,12 +5,14 @@ import { usePathname } from 'next/navigation';
 import LogoutBtn from './Logout';
 import items from '../../data/admin_menu';
 import "./admin.css"
+import Cookies from 'js-cookie';
 export function AdminMenu() {
   const pathname = usePathname();
   
   // prevent user to access site if onboarding isn't done
   useEffect(() => {
-    const onBoardingStatus = window.localStorage.getItem('onboardedStatus');
+    const onBoardingStatus = Cookies.get('onboardedStatus');
+
     if (onBoardingStatus === 'false') {
       window.location.href = '/onboarding';
     }

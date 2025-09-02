@@ -3627,7 +3627,7 @@
       },
       {
         "file": "apps/buyer/app/(auth)/login/login-variant.tsx",
-        "hash": "3736845248545433677",
+        "hash": "98938811680474277",
         "deps": [
           "npm:react-hot-toast",
           "npm:formik",
@@ -3678,7 +3678,7 @@
       },
       {
         "file": "apps/buyer/app/(auth)/onboarding/onboarding-variant.tsx",
-        "hash": "10201158317982954691",
+        "hash": "7000947711969939773",
         "deps": [
           "npm:react-hot-toast",
           "npm:next",
@@ -3719,7 +3719,7 @@
       },
       {
         "file": "apps/buyer/app/(auth)/register/register-variant.tsx",
-        "hash": "7198789388386225748",
+        "hash": "16472249641193842915",
         "deps": [
           "npm:formik",
           "npm:@apollo/client",
@@ -5870,7 +5870,7 @@
       },
       {
         "file": "apps/buyer/app/layout.tsx",
-        "hash": "680320918442880227",
+        "hash": "15871726929104382929",
         "deps": [
           "npm:react",
           "npm:next",
@@ -6535,10 +6535,11 @@
       },
       {
         "file": "apps/buyer/components/admin-menu/admin-menu.tsx",
-        "hash": "13609041588649825272",
+        "hash": "8369662298701639527",
         "deps": [
           "npm:next",
-          "npm:react"
+          "npm:react",
+          "npm:js-cookie"
         ]
       },
       {
@@ -6571,7 +6572,7 @@
       },
       {
         "file": "apps/buyer/components/auth-control/auth-control.tsx",
-        "hash": "14862180172493102888",
+        "hash": "15511197005737970026",
         "deps": [
           "npm:aws-amplify",
           "npm:js-cookie",
@@ -6948,10 +6949,11 @@
       },
       {
         "file": "apps/buyer/components/header/header.tsx",
-        "hash": "6489458151125985430",
+        "hash": "1193309303394385461",
         "deps": [
           "npm:next",
-          "npm:react"
+          "npm:react",
+          "npm:js-cookie"
         ]
       },
       {
@@ -7310,7 +7312,7 @@
       },
       {
         "file": "apps/buyer/components/modal/otp.tsx",
-        "hash": "18146917106021794360",
+        "hash": "15707128508050302376",
         "deps": [
           "npm:react",
           "npm:react-hot-toast",
@@ -8217,7 +8219,7 @@
       },
       {
         "file": "apps/buyer/middleware.ts",
-        "hash": "4624335851223207520",
+        "hash": "16206928629298831859",
         "deps": [
           "npm:next"
         ]
