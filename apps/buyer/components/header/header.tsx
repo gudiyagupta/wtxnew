@@ -8,9 +8,10 @@ import SearchProduct from '../search-producet/search-product-variant';
 import HeaderMenu from '../header-menu/HeaderMenu';
 import wtxlogo from '../../assets/wtx-logo.png';
 import GlobalLaunchBanner from './launchheader';
+import Cookies from 'js-cookie';
 
 function Header() {
-  const [loggedIn, setLoggedIn] = useState<string | null>(null);
+  const [loggedIn, setLoggedIn] = useState<boolean>(false);
   const pathname = usePathname();
   const [showBanner, setShowBanner] = useState(true);
   const [bannerHeight, setBannerHeight] = useState(0);
@@ -18,12 +19,11 @@ function Header() {
 
   // Function to check if user is logged in
   const checkLoginStatus = () => {
-    if (typeof window !== 'undefined') {
-      const token = window.localStorage.getItem('accessToken');
-
-      setLoggedIn(token);
-    }
-  };
+  if (typeof window !== "undefined") {
+    const token = Cookies.get("accessToken"); 
+    setLoggedIn(!!token); 
+  }
+};
 
   useEffect(() => {
     console.log('Component mounted or pathname changed'); // Debugging log
@@ -34,8 +34,7 @@ function Header() {
     // Listener for storage changes
     const handleStorageChange = () => {
       const token = window.localStorage.getItem('accessToken');
-      console.log('Token from localStorage on storage change:', token); // Debugging log
-      setLoggedIn(token);
+      setLoggedIn(!!token);
     };
 
     window.addEventListener('storage', handleStorageChange);

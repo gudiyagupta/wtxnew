@@ -104,10 +104,9 @@ function AuthControl() {
 
   const handleLogout = async () => {
     clearUserData();
-  clearAllCookies()
-      trackMixpanelEvent(BUYER_LOGOUT)
-      MixpanelUserReset()
-  
+    clearAllCookies()
+    trackMixpanelEvent(BUYER_LOGOUT)
+    MixpanelUserReset()
     localStorage.clear();
     // await Auth.signOut();
     window.location.href = '/login';

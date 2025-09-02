@@ -81,7 +81,10 @@ export default function RegisterControl() {
         });
         localStorage.setItem('idToken', data?.socialLogin?.idToken);
         localStorage.setItem('refreshToken', data?.socialLogin?.refreshToken);
-        Cookies.set('onboardedStatus', data?.socialLogin?.onboardedStatus);
+        Cookies.set('onboardedStatus', data?.socialLogin?.onboardedStatus, {
+          expires: 1,
+          secure: true,
+        });
         localStorage.setItem(
           'onboardedStatus',
           data?.socialLogin?.onboardedStatus
@@ -164,8 +167,14 @@ export default function RegisterControl() {
           'onboardedStatus',
           data?.buyerSignin?.onboardedStatus
         );
-        Cookies.set('accessToken', data?.buyerSignin?.accessTokens);
-        Cookies.set('onboardedStatus', data?.buyerSignin?.onboardedStatus);
+        Cookies.set('accessToken', data?.buyerSignin?.accessToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('onboardedStatus', data?.buyerSignin?.onboardedStatus, {
+          expires: 1,
+          secure: true,
+        });
         trackMixpanelEvent(BUYER_SIGN_IN);
         MixpanelUserIdentity(data?.buyerSignin?.userId);
 

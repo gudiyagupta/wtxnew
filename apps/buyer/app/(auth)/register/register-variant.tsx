@@ -89,12 +89,12 @@ export default function RegisterControl() {
       localStorage.setItem('userName', data?.socialSignUp?.userName);
       localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
       Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
-        expires: 0.5,
+        expires: 1,
         secure: true,
       });
 
       Cookies.set('onboardedStatus', data?.socialSignUp?.onboardedStatus, {
-        expires: 0.5,
+        expires: 1,
         secure: true,
       });
       localStorage.setItem('idToken', data?.socialSignUp?.idToken);
@@ -110,41 +110,65 @@ export default function RegisterControl() {
   };
 
   const handleUserSignup = async (values: any) => {
-    const { name, email, password, country, mobileNumber, business_name } =
-      values;
-    const body = {
-      fullName: name,
-      phone: mobileNumber,
-      businessName: business_name,
-      email,
-      password,
-      country,
-    };
-    const { data } = await signupUser({
-      variables: {
-        input: body,
-      },
-    });
-    MixPanelRegister({
-      "fullName": name,
-      "phone": mobileNumber,
-      "businessName": business_name,
-      "email": email,
-      "country": country,
-      "status": data?.buyerSignup?.success
-    })
-    trackMixpanelEvent(BUYER_REGISTER)
-    if (!data?.buyerSignup?.success) {
-      toast.error(data?.buyerSignup?.message);
+    setLoading(true);
+    const { name, email, password, country, mobileNumber, business_name } = values;
+
+    try {
+      const body = {
+        fullName: name,
+        phone: mobileNumber,
+        businessName: business_name,
+        email,
+        password,
+        country,
+      };
+
+      const { data } = await signupUser({
+        variables: { input: body },
+      });
+
+      // Track events
+      MixPanelRegister({
+        fullName: name,
+        phone: mobileNumber,
+        businessName: business_name,
+        email,
+        country,
+        status: data?.buyerSignup?.success,
+      });
+      trackMixpanelEvent(BUYER_REGISTER);
+
+      if (data?.buyerSignup?.success) {
+        toast.success(data?.buyerSignup?.message || "Signup successful!");
+        localStorage.setItem("userId", data?.buyerSignup?.userId || "");
+        localStorage.setItem("email", data?.buyerSignup?.email || "");
+        localStorage.setItem("userName", data?.buyerSignup?.userName || "");
+        localStorage.setItem("accessToken", data?.buyerSignup?.accessToken || "");
+
+        Cookies.set("accessToken", data?.buyerSignup?.accessToken || "", {
+          expires: 1,
+          secure: true,
+        });
+
+        Cookies.set("onboardedStatus", data?.buyerSignup?.onboardedStatus || "", {
+          expires: 1,
+          secure: true,
+        });
+
+        setShowVerification(true);
+        setInitialValues(values);
+      } else {
+        toast.error(data?.buyerSignup?.message || "Signup failed");
+      }
+    } catch (error: any) {
+      console.error("Signup error:", error);
+      toast.error("Something went wrong. Please try again.");
+    } finally {
       setLoading(false);
     }
-    else {
-      toast.success("Otp sent successfully!");
-      setShowVerification(true);
-      setInitialValues(values);
-      setLoading(false);
-    }
-  }
+  };
+
+
 
   const submitForm = async (values: any) => {
     try {
