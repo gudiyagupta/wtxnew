@@ -321,51 +321,9 @@ export default function RootLayout({
                   </main>
                   <Toaster containerStyle={{ zIndex: 9999999999 }} />
                   {!pathname.includes('/app') && !hide && <Footer />}
-                     {!pathname.includes('/ai') && pathname !== '/' && (
-                  <>
-                    <div className="floating-search-container position-fixed bottom-0 end-0 mb-2 me-1">
-      {width<786 && !hide  ? (
-          <>
-            {showSearch ? (
-              
-              <div
-                className="ai-search-bar-box position-relative rounded"
-              >
-                <button
-                  className="search-close-btn position-absolute top-0 end-0 m-2 p-1"
-                  onClick={() => setShowSearch(false)}
-                >
-                  <X size={24} color="#333" />
-                </button>
-
-                <SearchBar setShowSearch={setShowSearch} />
-              </div>
-            ) : (
-              <>
-                {!showSearch && (
-                  <button
-                    className="chatbot-btn chatbot-btn-pulse "
-                    onClick={() => setShowSearch(true)}
-                    aria-label="Chat with AI Assistant"
-                  >
-                    <Bot size={28} />
-                  </button>
-                )}
-              </>
-            )}
-          </>
-        ) : (
-          <div className="ai-search-bar">
-            {!hide && <SearchBar />}
-            
-          </div>
-        )}
-        </div>
-
-                  {/* // <div className="ai-search-bar">{!hide && <SearchBar />}</div> */}
-                 </>
-                )}
-                
+                  {!pathname.includes('/ai') && pathname !== '/' && (
+                    <div className="ai-search-bar mb-5">{!hide && <SearchBar />}</div>
+                  )}
                 </>
               )}
             </ApolloProvider>

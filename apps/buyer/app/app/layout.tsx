@@ -199,46 +199,11 @@ export default function RootLayout({
             <section className="container-fluid back-content">
               {children}
             </section>
-            {pathname !== '/' && (
-              <>
-                <div className="floating-search-container position-fixed bottom-0 end-0 mb-2 me-1">
-                  {isMobile ? (
-                    <>
-                      {showSearch ? (
-                        <div
-                          className="ai-search-bar-box position-relative rounded"
-                        >
-                          <button
-                            className="search-close-btn position-absolute top-0 end-0 m-2 p-1"
-                            onClick={() => setShowSearch(false)}
-                          >
-                            <X size={24} color="#333" />
-                          </button>
-
-                          <SearchBar setShowSearch={setShowSearch} />
-                        </div>
-                      ) : (
-                        <>
-                          {!showSearch && (
-                            <button
-                              className="chatbot-btn chatbot-btn-pulse "
-                              onClick={() => setShowSearch(true)}
-                              aria-label="Chat with AI Assistant"
-                            >
-                              <Bot size={28} />
-                            </button>
-                          )}
-                        </>
-                      )}
-                    </>
-                  ) : (
-                    <div className="ai-search-bar">
-                      <SearchBar />
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
+             {/* {pathname !== '/' && (
+              <div className="ai-search-bar mb-5">
+                <SearchBar />
+              </div>
+            )} */}
           </main>
         </div>
       </div>
