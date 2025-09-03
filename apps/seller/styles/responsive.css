@@ -100,6 +100,11 @@
     .rfq_card{
     width:360px!important
   }
+ .responsive-table .table {
+    display: block;
+    overflow-x: scroll;
+    -webkit-overflow-scrolling: touch; /* smooth iOS scroll */
+  }
 }
 
 @media (max-width: 390px) {
