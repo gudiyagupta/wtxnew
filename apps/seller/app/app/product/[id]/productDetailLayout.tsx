@@ -4,6 +4,7 @@ import Star from '../../../../components/star/star';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
+import parse from 'html-react-parser';
 import {
   GET_PRODUCT_DETAILS,
   GET_PRODUCT_REVIEWS,
@@ -34,7 +35,7 @@ interface Product {
   active?: boolean | null;
   productName?: string | null;
   attributes?: string | null;
-  description?: string | null;
+  description?: any;
   image?: string | null;
   images?: string | null;
   listPrice?: number | null;
@@ -300,16 +301,19 @@ const ProductDetailLayout = () => {
                   <h4 className="mt-3">
                     {product?.productName ? product?.productName : ''}
                   </h4>
+                  {
+                    product?.description  &&
+                  
                   <p>
                     {showAll
-                      ? product?.description
-                      : (product?.description || '').substring(0, 200)}{' '}
+                      ? parse(product?.description)
+                      : parse( product?.description.substring(0, 200))}{' '}
                     <span
                       className="cursor-pointer"
                       onClick={() => setShowAll(!showAll)}
                     >
                       {product?.description &&
-                      product?.description.length > 200 ? (
+                    product?.description?.length > 200 ? (
                         showAll ? (
                           <b> Show Less</b>
                         ) : (
@@ -320,6 +324,7 @@ const ProductDetailLayout = () => {
                       )}
                     </span>
                   </p>
+}
                   <h4 className="mt-3">
                     Price:{' '}
                     {product?.discountedPrice ? (
@@ -368,7 +373,7 @@ const ProductDetailLayout = () => {
             <div className="ms-1 mt-5 px-4">
               <h5>Product Specification</h5>
 
-              <p>{product?.description}</p>
+              <p>{product?.description && parse(product?.description)||'M/A'}</p>
               <>
                 <div className="row">
                   <div className=" col-md-5">

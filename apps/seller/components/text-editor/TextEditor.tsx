@@ -9,12 +9,14 @@ interface TextEditorProps {
   defaultContent: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  type?: any;
 }
 
 const TextEditor: React.FC<TextEditorProps> = ({
   defaultContent,
   onChange,
   placeholder,
+  type,
 }) => {
   const editor = useRef(null);
   const [content, setContent] = useState('');
@@ -32,12 +34,36 @@ const TextEditor: React.FC<TextEditorProps> = ({
     <JoditEditor
       ref={editor}
       value={content}
-          config={{
+      config={{
         readonly: false,
         placeholder: placeholder || '',
-        height: 300,
+        height: type === 'product' ? 200 : 300,
         toolbar: true,
-        buttons: ['bold', 'italic', '|', 'ul', 'ol'],
+
+        buttons:
+          type === 'product'
+            ? [
+                'paragraph', // for paragraphs
+                'h1',
+                'h2',
+                'h3', // Headings
+                '|',
+                'bold',
+                'italic',
+                'underline', // Text formatting
+                '|',
+                'ul',
+                'ol', // Lists
+                '|',
+                'table', // Insert table
+                'link', // Hyperlink
+                'image', // Insert image
+                '|',
+                'eraser',
+                'undo',
+                'redo', // extra controls
+              ]
+            : ['bold', 'italic', '|', 'ul', 'ol'],
         removeButtons: [], // leave empty to not override minimal set
         toolbarAdaptive: false,
         showCharsCounter: false,
@@ -45,7 +71,7 @@ const TextEditor: React.FC<TextEditorProps> = ({
         showXPathInStatusbar: false,
         askBeforePasteFromWord: false,
         disablePlugins: ['speechRecognition'],
-         events: {
+        events: {
           error: () => false,
         },
       }}
