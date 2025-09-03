@@ -37,6 +37,7 @@ import {
   TRACK_PRODUCT_REQUEST_CUSTOM_PRODUCT,
   TRACK_PRODUCT_UPDATED,
 } from 'apps/seller/constants';
+import TextEditor from 'apps/seller/components/text-editor/TextEditor';
 
 const components = {
   DropdownIndicator: null,
@@ -991,7 +992,7 @@ const CreateProductLayout = () => {
                 validationSchema={createProductValidation}
                 onSubmit={onSubmit}
               >
-                {({ values, errors, touched, handleChange, handleSubmit }) => {
+                {({ values, errors, touched,setFieldValue, handleChange, handleSubmit }) => {
                   return (
                     <form onSubmit={handleSubmit}>
                       <div className="row">
@@ -1163,7 +1164,7 @@ const CreateProductLayout = () => {
                               </div>
                             )}
                             <div className="row">
-                              <div className="col-lg-6">
+                              <div className="col-lg-12">
                                 <div className="form-group pb-3">
                                   <label className="form-label">
                                     Farm Name
@@ -1203,13 +1204,27 @@ const CreateProductLayout = () => {
                                 </div>
                               </div>
 
-                              <div className="col-lg-6">
+                              <div className="col-lg-12">
                                 <div className="form-group pb-3">
                                   <label className="form-label">
                                     Product Description{' '}
                                     <span className="text-danger">*</span>
                                   </label>
-                                  <textarea
+                                     <TextEditor
+                            defaultContent={values?.description}
+                            type="product"
+                            onChange={(val: string) => {
+                              setFieldValue('description', val);
+                                setFormData((prev: any) => ({
+                                        ...prev,
+                                        description: val,
+                                      }));
+                            }}
+                          
+                          />
+                       
+                          
+                                  {/* <textarea
                                     className="form-control "
                                     name="description"
                                     value={formData?.description}
@@ -1220,7 +1235,7 @@ const CreateProductLayout = () => {
                                       }));
                                     }}
                                     disabled={disableForm}
-                                  ></textarea>
+                                  ></textarea> */}
                                   {errors.description &&
                                     touched.description && (
                                       <p className="text-danger">
