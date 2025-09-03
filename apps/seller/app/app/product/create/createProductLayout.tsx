@@ -147,7 +147,7 @@ const CreateProductLayout = () => {
     sampleQuantityMax: '', // int
     sampleDescription: '', // string
     listingType: 'current',
-    harvestStatus: '',
+    // harvestStatus: '',
     futureStartDate: null, // required for future
     futureEndDate: null,
   });
@@ -645,10 +645,10 @@ const CreateProductLayout = () => {
         ...(formData?.listingType === 'future'
           ? {
               isFutureHarvest: true,
-              futureHarvestStatus: formData?.harvestStatus,
+              futureHarvestStatus: 'pending',
               futureHarvestDateRange: {
-                startDate: formattedDateRange.fromDate,
-                endDate: formattedDateRange.toDate,
+                startDate: dateRange.fromDate,
+                endDate: dateRange.toDate,
               },
             }
           : {
@@ -918,7 +918,7 @@ const CreateProductLayout = () => {
         sampleQuantityMax: res?.sampleQuantityMax || '',
         sampleDescription: res?.sampleDescription || '',
         listingType: res?.isFutureHarvest ? 'future' : 'current',
-        harvestStatus: res?.futureHarvestStatus || '',
+        // harvestStatus: res?.futureHarvestStatus || '',
       });
       setDateRange({
         fromDate: res?.futureHarvestDateRange?.startDate,
@@ -1113,7 +1113,7 @@ const CreateProductLayout = () => {
                               </div>
 
                               {/* Show checkbox only if Future Listing */}
-                              {formData.listingType === 'future' && (
+                              {/* {formData.listingType === 'future' && (
                                 <>
                                   <div>
                                     <label className="form-label">
@@ -1184,7 +1184,7 @@ const CreateProductLayout = () => {
                                       </p>
                                     )}
                                 </>
-                              )}
+                              )} */}
 
                               {/* Show future date only if harvested checkbox is checked */}
                               {formData.listingType === 'future' && (
@@ -1212,15 +1212,11 @@ const CreateProductLayout = () => {
                                             ...prev,
                                             futureStartDate: formatted,
                                           }));
-
-                                          // ✅ set Formik ISO string
-
-                                          // Reset end date if invalid
                                         }}
                                         placeholderText="From"
                                         className="form-control"
                                         dateFormat="yyyy-MM-dd"
-                                        maxDate={moment().toDate()}
+                                        minDate={moment().add(1, "day").toDate()}
                                         icon={
                                           <img
                                             src={DATEPICKER_ICON?.src}

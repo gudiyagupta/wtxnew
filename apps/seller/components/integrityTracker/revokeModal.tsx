@@ -7,19 +7,23 @@ import { REVOKE_USER } from 'apps/seller/graphql/mutation/auth';
 
 interface RevokeConsentModalProps {
   show: boolean;
+  sellerDetails: {
+    ssoConsent: boolean | null;
+  }
   onClose: () => void;
 }
 
 const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
   show,
   onClose,
+  sellerDetails
 }) => {
   const [RevokeSSOConsent, { loading }] = useMutation(REVOKE_USER, {
     onCompleted: (data) => {
       if (data?.revokeSSOConsent?.success) {
         toast.success(data?.revokeSSOConsent?.message);
         onClose();
-         setTimeout(() => {
+        setTimeout(() => {
           window.location.reload()
         }, 1000);
       } else {
@@ -34,10 +38,10 @@ const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
 
   const handleRevoke = () => {
     RevokeSSOConsent({
-    variables: {
-      consent: true,
-    },
-  });
+      variables: {
+        consent: sellerDetails?.ssoConsent === true ? false : true,
+      },
+    });
   };
 
   return (
@@ -51,11 +55,11 @@ const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
         {/* Header */}
         <div className="d-flex align-items-center mb-3">
           <AlertTriangle
-            className="icon-warning me-2"
+            className="text-dark me-2"
             size={22}
             strokeWidth={2.2}
           />
-          <h5 className="mb-0 fw-bold">Revoke Data Sharing Consent</h5>
+          <h5 className="mb-0 fw-bold">{sellerDetails?.ssoConsent === true ? 'Revoke' : sellerDetails?.ssoConsent === false ? 'Re-Grant' : sellerDetails?.ssoConsent === null ? 'Grant' : ''} Data Sharing Consent</h5>
         </div>
 
         {/* Message */}
@@ -65,14 +69,24 @@ const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
         </p>
 
         {/* Warning Box */}
-        <div className="warning-box mb-3">
-          <p className="warning-title mb-2">This will result in:</p>
-          <ul className="mb-0 ps-3">
-            <li>Disabled auto-login across platforms</li>
-            <li>Manual onboarding for new platforms</li>
-            <li>Separate account management required</li>
-            <li>Loss of cross-platform convenience features</li>
-          </ul>
+        <div className="bg-light p-5 mb-3">
+          {sellerDetails?.ssoConsent === true ? (
+            <>
+              <p className="text-dark mb-2">This will result in:</p>
+              <ul className="mb-0 ps-3">
+                <li>Manual onboarding for new platforms</li>
+                <li>Loss of cross-platform convenience features</li>
+              </ul>
+            </>
+          ) : (
+            <>
+              <p>I authorize WorldTradeX to securely use this account across all its services to streamline login and onboarding, in accordance with the <span className="checkbox-label">
+                <a href="/privacy-policy" target="_blank" className="checkbox-label ">
+                  Privacy Policy .
+                </a>{' '}
+              </span></p>
+            </>
+          )}
         </div>
 
         <p className="text-muted mb-4">
@@ -87,17 +101,17 @@ const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
             onClick={onClose}
             disabled={loading}
           >
-            Keep Current Settings
+            Cancel
           </Button>
           <Button
-            className="btn-warning-custom btn-wide"
+            className="btn btn-dark"
             onClick={handleRevoke}
             disabled={loading}
           >
             {loading ? (
               <Spinner size="sm" animation="border" />
             ) : (
-              'Revoke Consent'
+              sellerDetails?.ssoConsent === true ? 'Revoke Consent' : sellerDetails?.ssoConsent === false ? 'Re-Grant Consent' : sellerDetails?.ssoConsent === null ? 'Grant Consent' : ''
             )}
           </Button>
         </div>

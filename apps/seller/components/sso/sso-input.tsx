@@ -1,6 +1,7 @@
 import React from 'react';
 import { Info } from 'lucide-react';
 import './sso.css';
+import Tooltip from '../tooltip/DynamicTooltip';
 
 interface DataSharingConsentProps {
   values: { ssoConsent: boolean };
@@ -19,16 +20,22 @@ const DataSharingConsent: React.FC<DataSharingConsentProps> = ({
     <div className="p-4 border rounded data-sharing-bg ">
       {/* Title with Icon */}
       <div className="d-flex align-items-center mb-3">
-        <Info className="text-primary me-2" size={20} />
-        <h5 className="fw-bold mb-0 fs-5">Data Sharing Consent</h5>
+        <Tooltip><p className="fs-6 text-secondary">
+          I consent to allow <strong>World TradeX</strong> to securely share my
+          account information across its partner platforms to simplify onboarding and reduce data duplication. My data
+          will be handled in accordance with the{' '}
+          <span className="checkbox-label">
+            <a href="/privacy-policy" target="_blank" className="checkbox-label ">
+              Privacy Policy .
+            </a>{' '}
+          </span>
+        </p></Tooltip>
+        <h5 className="fw-bold ms-1 mb-0 fs-5">Data Sharing Consent</h5>
       </div>
 
       {/* Description */}
       <p className="mb-3 fs-6 text-secondary">
-        I consent to allow <strong>World TradeX</strong> to securely share my
-        account information across its partner platforms (Buyer, Seller, GoX,
-        PPD, PayX) to simplify onboarding and reduce data duplication. My data
-        will be handled in accordance with the{' '}
+        I authorize WorldTradeX to securely use this account across all its services to streamline login and onboarding, in accordance with the{' '}
         <span className="checkbox-label">
           <a href="/privacy-policy" target="_blank" className="checkbox-label ">
             Privacy Policy .
@@ -56,10 +63,10 @@ const DataSharingConsent: React.FC<DataSharingConsentProps> = ({
       </div>
 
       {/* Subtext */}
-      <div className="d-flex align-items-center text-muted fs-7">
+      {/* <div className="d-flex align-items-center text-muted fs-7">
         <Info size={14} className="me-1" />
         Required for cross-platform SSO functionality
-      </div>
+      </div> */}
 
       {/* Error */}
       {/* {errors?.ssoConsent && touched?.ssoConsent && (

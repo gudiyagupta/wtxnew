@@ -321,7 +321,7 @@ const SearchPage = (props: any) => {
 
           {/* Listing Type */}
           <div className="mb-5">
-            <h5 className="mt-4 filter-sub-title">Listing Type</h5>
+            <h5 className="mt-4 filter-sub-title">Product Type</h5>
             <div className="row">
               <div className="form-check form-check-inline">
                 <input
@@ -356,7 +356,7 @@ const SearchPage = (props: any) => {
 
           {/* Product Type */}
           <div className="mb-5">
-            <h5 className="mt-4 filter-sub-title">Product Type</h5>
+            <h5 className="mt-4 filter-sub-title">Harvest Status</h5>
             <div className="row">
               <div className="form-check form-check-inline">
                 <input
