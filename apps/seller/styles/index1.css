@@ -1668,3 +1668,13 @@ body {
     width: 125px;
   }
 }
+.responsive-table .table {
+  table-layout: fixed !important;
+  width: 100% !important;
+}
+
+.responsive-table .table th,
+.responsive-table .table td {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}

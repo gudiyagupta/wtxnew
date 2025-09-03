@@ -269,6 +269,8 @@ const ProductList = () => {
       toast.error(error?.message || 'Upload failed.');
     }
   };
+  const columns =
+    productListData?.data[productListData?.data?.length - 1]?.tableColumn || [];
 
   return (
     <>
@@ -302,11 +304,35 @@ const ProductList = () => {
             />
 
             <Spinner show={isLoading || productLoading}>
-              <div className="card-body pt-2">
+              <div className="card-body pt-2 responsive-table">
                 <div className="table-responsive">
                   <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
                     <thead className="bg-primary-subtle">
-                      <tr>
+              <tr>
+              {columns
+               
+                .map((column) => (
+                  <th
+                    key={column.key || column.name}
+                    className="align-middle text-nowrap"
+                    style={{ minWidth: "120px" }}
+                  >
+                    <span>{column.name}</span>
+                    <span
+                      className="cursor-pointer ms-2"
+                      onClick={() => {
+                        setKeyName(column.key);
+                        sortTable(column.key);
+                        setStatusToggle(!statusToggle);
+                      }}
+                    >
+                      <i className="fa fa-fw fa-sort"></i>
+                    </span>
+                  </th>
+                ))}
+            </tr>
+          
+                      {/* <tr>
                         {productListData?.data[
                           productListData?.data?.length - 1
                         ].tableColumn?.map((column: any) => (
@@ -329,7 +355,7 @@ const ProductList = () => {
                             </span>
                           </th>
                         ))}
-                      </tr>
+                      </tr> */}
                     </thead>
                     <tbody>
                       {currentItems.length !== 0 ? (
