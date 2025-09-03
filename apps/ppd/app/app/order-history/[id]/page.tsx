@@ -298,56 +298,53 @@ const page = (props: any) => {
         </div>
 
         <div className="">
-          <div className="row">
-            <div className="col d-flex align-items-center justify-content-between">
-              <div className="d-flex align-items-center">
-                <h2 className="mb-0">PO ID:</h2>
-                <h2 className="mb-0">{apiData?.id}</h2>
+ <div className="row">
+  <div className="col-12 d-flex flex-column flex-md-row justify-content-between">
+    {/* Left Section */}
+    <div className="d-flex flex-column flex-md-row align-items-start align-items-md-center">
+      <div className="d-flex align-items-center">
+        <h2 className="mb-0 me-2 fs-5 fs-md-4">PO ID:</h2>
+        <h2 className="mb-0 fs-5 fs-md-4">{apiData?.id}</h2>
+      </div>
+      <p className="mb-0 mt-2 mt-md-0 ms-0 ms-md-3 status-box">
+        {apiData?.orderStatus}
+      </p>
+    </div>
 
-                <p className="mb-0 status-box">{apiData?.orderStatus}</p>
-              </div>
-              <div>
-                {/* {apiData?.orderStatus === 'OPEN' && (
-                  <button
-                    className="status-box ps-3 pe-3"
-                    onClick={handleCancel}
-                  >
-                    Cancel Order
-                  </button>
-                )} */}
-                {apiData?.orderStatus === 'PROCESSING' && (
-                  <button
-                    className="btn-filled width-140px ms-1"
-                    onClick={handleChangeStatus}
-                  >
-                    Change Status
-                  </button>
-                )}
+    {/* Right Section */}
+    <div className="d-flex flex-column flex-sm-row gap-2 mt-3 mt-md-0">
+      {/* {apiData?.orderStatus === 'PROCESSING' && ( */}
+        <button
+          className="btn-filled width-140px"
+          onClick={handleChangeStatus}
+        >
+          Change Status
+        </button>
+      {/* )} */}
 
-                {(apiData?.orderStatus === 'IN_TRANSIT' ||
-                  apiData?.orderStatus === 'PROCESSING' ||
-                  apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
-                  apiData?.orderStatus === 'DELIVERED' ||
-                  apiData?.orderStatus === 'IN_TRANSIT_PPD') &&
-                  apiData?.subDeliveryOrders === null && (
-                    <button
-                      className="btn-filled width-140px ms-1"
-                      onClick={() => {
-                        window.location.href = `/app/track-order?id=${apiData?.id}`;
-                        trackMixpanelEvent(
-                          PPD_ORDER_HISTORY_VIEW_TRACKORDER_DETAIL,
-                          {
-                            poId: apiData?.id,
-                          }
-                        );
-                      }}
-                    >
-                      Track Order
-                    </button>
-                  )}
-              </div>
-            </div>
-          </div>
+      {(apiData?.orderStatus === 'IN_TRANSIT' ||
+        apiData?.orderStatus === 'PROCESSING' ||
+        apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
+        apiData?.orderStatus === 'DELIVERED' ||
+        apiData?.orderStatus === 'IN_TRANSIT_PPD') &&
+        apiData?.subDeliveryOrders === null && (
+          <button
+            className="btn-filled width-140px"
+            onClick={() => {
+              window.location.href = `/app/track-order?id=${apiData?.id}`;
+              trackMixpanelEvent(
+                PPD_ORDER_HISTORY_VIEW_TRACKORDER_DETAIL,
+                { poId: apiData?.id }
+              );
+            }}
+          >
+            Track Order
+          </button>
+        )}
+    </div>
+  </div>
+</div>
+
         </div>
 
         <div className=" mt-4">

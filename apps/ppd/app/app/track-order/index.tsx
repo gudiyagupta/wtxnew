@@ -573,28 +573,25 @@ const TrackOrder = () => {
                 </div>
               </div>
 
-              <div className="col-7">
-                {
-
-                }
+              <div className="col-12 col-md-7">
+              
                 <div className="d-flex justify-content-between">
-                  {
-                    TrackOrderDetail?.integrityTracker &&
+                  {TrackOrderDetail?.integrityTracker && (
                     <>
-                  <div className="ps-3 mt-4 mb-4">
-                    <h3 className="purchase-title f-16 ">
-                      {' '}
-                      Temperature Monitoring
-                    </h3>
-                  </div>
-                  <div className="ps-3 mt-4 mb-4 d-flex gap-4">
-                    <div
-                      className="d-flex flex-column gap-4"
-                      style={{ marginTop: '-8px' }}
-                    ></div>
-                  </div>
+                      <div className="ps-3 mt-4 mb-4">
+                        <h3 className="purchase-title f-16 ">
+                          {' '}
+                          Temperature Monitoring
+                        </h3>
+                      </div>
+                      <div className="ps-3 mt-4 mb-4 d-flex gap-4">
+                        <div
+                          className="d-flex flex-column gap-4"
+                          style={{ marginTop: '-8px' }}
+                        ></div>
+                      </div>
                     </>
-                  }
+                  )}
                 </div>
                 {TrackOrderDetail?.integrityTracker &&
                 TrackOrderDetail?.transXOrderType !== 'Transx_Delivery' ? (
