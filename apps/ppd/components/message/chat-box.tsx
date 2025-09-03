@@ -153,7 +153,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
       <div className="d-flex">
         <input
           type="text"
-          className="form-control chat-textbox mention_class"
+          className="form-control chat-textbox mention_class chatbox-mobile"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder="Write a message..."

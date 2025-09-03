@@ -48,7 +48,7 @@ const RFQ = () => {
           </div>
           <div className="col-6">
             <select
-              className="form-select w-50 ms-auto"
+              className="form-select w-100 w-md-50  ms-auto"
               onChange={(e: any) => {
                 setSelectValue(e.target.value);
                 trackMixpanelEvent(PPD_TRANSACTION_HISTORY_FILTER, {
