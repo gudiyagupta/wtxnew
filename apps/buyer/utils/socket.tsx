@@ -20,7 +20,7 @@ const getBaseURL = (path: string): string => {
 const initiatesocket = (path: string, callback: any) => {
   // Get the appropriate baseURL for the path
   const baseURL = getBaseURL(path); 
-  const token = localStorage.getItem('accessToken');
+  const token = Cookies.get('accessToken');
   const refreshAccessToken = Cookies.get('refreshAccessToken');
   const iv:any = generateIV();
   Cookies.set('iv', iv, {

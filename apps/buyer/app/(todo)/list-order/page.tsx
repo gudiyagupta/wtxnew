@@ -23,6 +23,7 @@ import listOrderValidationSchema from 'apps/buyer/validations/listOrderValidatio
 import { GET_PRODUCT } from 'apps/buyer/graphql/queries';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE, BUYER_CREATE_SECONDARY_ORDER_FIXED_TYPE } from 'apps/buyer/constants/mix_panel_constant';
+import Cookies from 'js-cookie';
 
 const ListOrder = () => {
   const [showPopup, setShowPopup] = useState(false);
@@ -45,7 +46,7 @@ const ListOrder = () => {
   const [createSecondaryOrder] = useMutation(CREATE_SECONDARY_ORDER);
 
   useEffect(() => {
-    const userid = window.localStorage.getItem('userId') || '';
+    const userid = Cookies.get('userId') || '';
     SetSellerOrderFilter({ ...SellerOrderFIlter, buyerId: userid });
     SetUserId(userid);
   }, []);

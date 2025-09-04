@@ -50,6 +50,7 @@ import {
 } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import Cookies from 'js-cookie';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -220,7 +221,7 @@ export default function Id({ params }: Props) {
 
   // Plaid logic starts here
   const getUserId = () => {
-    const UserId = window.localStorage.getItem('userId') || '';
+    const UserId = Cookies.get('userId') || '';
     return UserId;
   };
   const config = {

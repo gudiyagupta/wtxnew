@@ -23,6 +23,7 @@ import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankCo
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_RFQSELLER_RAISEDRFQ } from 'apps/buyer/constants/mix_panel_constant';
 import { PROHIBITED_CHARS_REGEX } from 'apps/buyer/constants/regex';
+import Cookies from 'js-cookie';
 
 const ViewRaisedDetails = () => {
   const router = useRouter();
@@ -40,7 +41,7 @@ const ViewRaisedDetails = () => {
   const [error, setError] = useState('');
 
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
+    const userID = Cookies.get('userId') || '';
     setBuyerId(userID);
   };
   const { data: profileData } = useQuery(GET_PROFILE_INFO, {

@@ -83,7 +83,7 @@ const SellerController = () => {
   }, [buyerData]);
 
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
+    const userID = Cookies.get('userId') || '';
     setBuyerId(userID);
   };
 
@@ -104,7 +104,7 @@ const SellerController = () => {
   }, []);
 
   const handleLogout = async () => {
-    const id = localStorage.getItem('FcmTokenId');
+    const id = Cookies.get('FcmTokenId');
     const data = await deleteUserDevice({
       variables: {
         deleteUserDeviceId: id,

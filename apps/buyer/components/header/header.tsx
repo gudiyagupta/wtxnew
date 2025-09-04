@@ -33,7 +33,7 @@ function Header() {
 
     // Listener for storage changes
     const handleStorageChange = () => {
-      const token = window.localStorage.getItem('accessToken');
+      const token = Cookies.get('accessToken');
       setLoggedIn(!!token);
     };
 

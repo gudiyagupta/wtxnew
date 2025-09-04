@@ -97,12 +97,18 @@ const OtpPage = ({
           : toast.error(data?.signupOtpVerify?.message);
       } else {
         toast.success('Otp Verified Successfully!');
-        localStorage.setItem('accessToken', data?.signupOtpVerify?.accessToken);
-        localStorage.setItem('idToken', data?.signupOtpVerify?.idToken);
-        localStorage.setItem('refreshToken', data?.signupOtpVerify?.refreshToken);
-        localStorage.setItem('userId', data?.signupOtpVerify?.userId);
-        localStorage.setItem('email', data?.signupOtpVerify?.email);
-        localStorage.setItem('userName', data?.signupOtpVerify?.userName);
+        Cookies.set('idToken', data?.signupOtpVerify?.idToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('refreshToken', data?.signupOtpVerify?.refreshToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('userId', data?.signupOtpVerify?.userId, {
+          expires: 1,
+          secure: true,
+        });
         Cookies.set('accessToken',  data?.signupOtpVerify?.accessToken, {
           expires: 1,
           secure: true,
@@ -111,7 +117,8 @@ const OtpPage = ({
           expires: 1,
           secure: true,
         });
-        localStorage.setItem('onboardedStatus', data?.signupOtpVerify?.onboardedStatus);
+        localStorage.setItem('email', data?.signupOtpVerify?.email);
+        localStorage.setItem('userName', data?.signupOtpVerify?.userName);
         window.location.href = '/onboarding';
       }
       setLoading(false);

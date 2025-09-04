@@ -71,7 +71,7 @@ export default function RegisterControl() {
   );
 
   useEffect(() => {
-    const id = window.localStorage.getItem('userId');
+    const id = Cookies.get('userId');
     if (id) {
       setBuyerId(id);
     }
@@ -375,7 +375,6 @@ export default function RegisterControl() {
           expires: 1,
           secure: true,
         });
-        window.localStorage.setItem('onboardedStatus', 'true');
         // handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
       }

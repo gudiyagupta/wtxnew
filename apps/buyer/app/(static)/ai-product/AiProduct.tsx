@@ -10,6 +10,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { NO_IMG_ICON } from 'apps/buyer/assets';
 // css
 import './productStyle.css';
+import Cookies from 'js-cookie';
 
 const AiProduct = () => {
   const dispatch = useDispatch();
@@ -24,7 +25,7 @@ const AiProduct = () => {
     (product: any) => product?.source === 'elasticsearch'
   );
   
-const getLoggedUser = () => typeof window !== 'undefined' ? localStorage.getItem('accessToken')  : '';
+const getLoggedUser = () => typeof window !== 'undefined' ? Cookies.get('accessToken')  : '';
 
  useEffect(() => {
   const token = getLoggedUser();

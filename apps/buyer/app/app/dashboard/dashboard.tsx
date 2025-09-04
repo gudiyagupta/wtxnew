@@ -19,6 +19,7 @@ import {
 } from 'apps/buyer/constants/mix_panel_constant';
 import { getKycStatus } from 'apps/buyer/utils/functions';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
+import Cookies from 'js-cookie';
 
 const Dashboard = () => {
   const router = useRouter();
@@ -58,7 +59,7 @@ const Dashboard = () => {
   });
   useEffect(() => {
     // Fetch userid
-    const userid = window.localStorage.getItem('userId') || '';
+    const userid = Cookies.get('userId') || '';
     setBuyerId(userid);
     trackMixpanelEvent(BUYER_DASHBOARD_VIEW);
     SetOrderFilter({ ...orderFIlter, buyerId: userid });
@@ -81,7 +82,7 @@ const Dashboard = () => {
   }, [getData]);
 
   const validateAuth = () => {
-    const loggedIn = window.localStorage.getItem('accessToken');
+    const loggedIn = Cookies.get('accessToken');
     return loggedIn;
   };
 

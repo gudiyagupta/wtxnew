@@ -333,7 +333,7 @@ export const getFileType = (url: string): FileType => {
   return 'unknown';
 };
 export const GetAiHistory = async (dispatch?: any) => {
-  const authToken: any = localStorage.getItem('accessToken');
+  const authToken: any = Cookies.get('accessToken');
   try {
     const response = await axios.get(
       `${process.env.NEXT_PUBLIC_SOCKET_URL}/ai-chats`,
@@ -410,7 +410,7 @@ export const GetAiHistory = async (dispatch?: any) => {
 };
 
 export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
-  const authToken: any = localStorage.getItem('accessToken');
+  const authToken: any = Cookies.get('accessToken');
   const SessionId: any = sessionStorage.getItem('SessionId');
   const body = {
     sessionId: SessionId ? SessionId : undefined,

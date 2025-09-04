@@ -32,6 +32,7 @@ import { getKycStatus } from 'apps/buyer/utils/functions';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import Tooltip from 'apps/buyer/components/tooltip/DynamicTooltip';
 import RecommendedDimensions from 'apps/buyer/components/RecommendedDimensions';
+import Cookies from 'js-cookie';
 
 const DynamicBundledEditor = dynamic(
   () => import('../../../../components/text-editor/variant'),
@@ -108,7 +109,7 @@ const RaiseRFQ = () => {
   });
   const TransX_rfq_detail = data?.getTransxRFQDetails?.data;
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
+    const userID = Cookies.get('userId') || '';
     setBuyerId(userID);
   };
   const { data: profileData } = useQuery(GET_PROFILE_INFO, {
@@ -126,7 +127,7 @@ const RaiseRFQ = () => {
     }
   }, [buyerData]);
   useEffect(() => {
-    const userid = window.localStorage.getItem('userId') || '';
+    const userid = Cookies.get('userId') || '';
     SetOrderFilter({ ...orderFIlter, buyerId: userid });
     SetSellerOrderFilter({ ...SellerOrderFIlter, buyerId: userid });
     SetUserId(userid);

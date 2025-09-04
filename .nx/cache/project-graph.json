@@ -20250,6 +20250,11 @@
       },
       {
         "source": "buyer",
+        "target": "npm:js-cookie",
+        "type": "static"
+      },
+      {
+        "source": "buyer",
         "target": "helper",
         "type": "static"
       },
@@ -20271,11 +20276,6 @@
       {
         "source": "buyer",
         "target": "npm:firebase",
-        "type": "static"
-      },
-      {
-        "source": "buyer",
-        "target": "npm:js-cookie",
         "type": "static"
       },
       {

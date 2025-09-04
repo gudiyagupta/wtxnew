@@ -14,6 +14,7 @@ import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_CATEGORY_VIEW } from 'apps/buyer/constants/mix_panel_constant';
 import { ShowHeaderMenu } from 'apps/buyer/utils/constants';
 import { usePathname } from 'next/navigation';
+import Cookies from 'js-cookie';
 
 export function HeaderMenu() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -25,7 +26,7 @@ export function HeaderMenu() {
     );
   };
    const getLoggedUser = () => {
-      return window.localStorage.getItem('accessToken') || '';
+      return Cookies.get('accessToken') || '';
     };
   const token=getLoggedUser()
   useEffect(() => {

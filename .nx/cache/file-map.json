@@ -165,13 +165,14 @@
       },
       {
         "file": "apps/buyer/app/(auth)/forgot-password/forgot-variant.tsx",
-        "hash": "9256505012623847641",
+        "hash": "10858694056696685494",
         "deps": [
           "npm:formik",
           "npm:@apollo/client",
           "npm:next",
           "npm:react-hot-toast",
-          "npm:react"
+          "npm:react",
+          "npm:js-cookie"
         ]
       },
       {
@@ -195,7 +196,7 @@
       },
       {
         "file": "apps/buyer/app/(auth)/login/login-variant.tsx",
-        "hash": "4026684524330525324",
+        "hash": "2289424483685663021",
         "deps": [
           "npm:react-hot-toast",
           "npm:formik",
@@ -246,7 +247,7 @@
       },
       {
         "file": "apps/buyer/app/(auth)/onboarding/onboarding-variant.tsx",
-        "hash": "4632220250987488470",
+        "hash": "17036862481006830098",
         "deps": [
           "npm:react-hot-toast",
           "npm:next",
@@ -287,7 +288,7 @@
       },
       {
         "file": "apps/buyer/app/(auth)/register/register-variant.tsx",
-        "hash": "9082766758872131050",
+        "hash": "5139772334610938633",
         "deps": [
           "npm:formik",
           "npm:@apollo/client",
@@ -328,21 +329,23 @@
       },
       {
         "file": "apps/buyer/app/(auth)/update-password/update-password-variant.tsx",
-        "hash": "7814642262357707422",
+        "hash": "16671529967203730571",
         "deps": [
           "npm:formik",
           "npm:next",
           "npm:@apollo/client",
           "npm:react",
-          "npm:react-hot-toast"
+          "npm:react-hot-toast",
+          "npm:js-cookie"
         ]
       },
       {
         "file": "apps/buyer/app/(auth)/user-selection/page.tsx",
-        "hash": "12213066383853209834",
+        "hash": "14982831041853772616",
         "deps": [
           "npm:next",
-          "npm:react"
+          "npm:react",
+          "npm:js-cookie"
         ]
       },
       {
@@ -351,7 +354,7 @@
       },
       {
         "file": "apps/buyer/app/(home)/index.tsx",
-        "hash": "12426683081406758900",
+        "hash": "87642304932131784",
         "deps": [
           "npm:react",
           "npm:lucide-react",
@@ -387,13 +390,14 @@
       },
       {
         "file": "apps/buyer/app/(static)/ai-business-research/AiBuisness.tsx",
-        "hash": "12898845459360828356",
+        "hash": "2598884662895299793",
         "deps": [
           "npm:react",
           "npm:next",
           "npm:lucide-react",
           "npm:react-redux",
-          "npm:html-react-parser"
+          "npm:html-react-parser",
+          "npm:js-cookie"
         ]
       },
       {
@@ -409,12 +413,13 @@
       },
       {
         "file": "apps/buyer/app/(static)/ai-product/AiProduct.tsx",
-        "hash": "17592006101028479542",
+        "hash": "11550097103871436304",
         "deps": [
           "npm:react",
           "npm:next",
           "npm:lucide-react",
-          "npm:react-redux"
+          "npm:react-redux",
+          "npm:js-cookie"
         ]
       },
       {
@@ -697,9 +702,10 @@
       },
       {
         "file": "apps/buyer/app/(static)/verified-supplier/page.tsx",
-        "hash": "12691277419662310156",
+        "hash": "17511466944186175649",
         "deps": [
-          "npm:react"
+          "npm:react",
+          "npm:js-cookie"
         ]
       },
       {
@@ -817,7 +823,7 @@
       },
       {
         "file": "apps/buyer/app/(store)/product/[id]/page.tsx",
-        "hash": "15723894521299655801",
+        "hash": "14485535035671193203",
         "deps": [
           "npm:react",
           "npm:next",
@@ -831,12 +837,13 @@
           "npm:react-hot-toast",
           "npm:html-react-parser",
           "npm:primeicons",
-          "npm:primeflex"
+          "npm:primeflex",
+          "npm:js-cookie"
         ]
       },
       {
         "file": "apps/buyer/app/(store)/product/[id]/request-for-quotation/page.tsx",
-        "hash": "9841105458254828476",
+        "hash": "3782977946395209422",
         "deps": [
           "npm:formik",
           "npm:react",
@@ -845,7 +852,8 @@
           "npm:react-datepicker",
           "npm:@apollo/client",
           "shared-ui",
-          "npm:aws-amplify"
+          "npm:aws-amplify",
+          "npm:js-cookie"
         ]
       },
       {
@@ -975,14 +983,15 @@
       },
       {
         "file": "apps/buyer/app/(todo)/list-order/page.tsx",
-        "hash": "9908849773329943237",
+        "hash": "3471887422527716495",
         "deps": [
           "npm:react",
           "npm:yup",
           "npm:formik",
           "npm:next",
           "npm:react-hot-toast",
-          "npm:@apollo/client"
+          "npm:@apollo/client",
+          "npm:js-cookie"
         ]
       },
       {
@@ -1129,14 +1138,15 @@
       },
       {
         "file": "apps/buyer/app/(todo)/productdetailpage/page.tsx",
-        "hash": "18282221497780903401",
+        "hash": "16329070019376940136",
         "deps": [
           "npm:next",
           "npm:react",
           "npm:react-plaid-link",
           "npm:@apollo/client",
           "npm:react-hot-toast",
-          "npm:moment"
+          "npm:moment",
+          "npm:js-cookie"
         ]
       },
       {
@@ -1308,13 +1318,14 @@
       },
       {
         "file": "apps/buyer/app/app/dashboard/dashboard.tsx",
-        "hash": "14741899236722464018",
+        "hash": "740565218810064125",
         "deps": [
           "npm:react",
           "npm:next",
           "npm:@apollo/client",
           "shared-ui",
-          "npm:moment"
+          "npm:moment",
+          "npm:js-cookie"
         ]
       },
       {
@@ -1381,13 +1392,14 @@
       },
       {
         "file": "apps/buyer/app/app/message/index.tsx",
-        "hash": "3756548881232592071",
+        "hash": "16028412851855003082",
         "deps": [
           "npm:react",
           "npm:@apollo/client",
           "npm:react-hot-toast",
           "npm:next",
-          "shared-ui"
+          "shared-ui",
+          "npm:js-cookie"
         ]
       },
       {
@@ -1474,24 +1486,26 @@
       },
       {
         "file": "apps/buyer/app/app/orders/OrderList.tsx",
-        "hash": "13242917161186644308",
+        "hash": "2058569469773758011",
         "deps": [
           "npm:react",
           "shared-ui",
           "npm:next",
           "npm:@apollo/client",
-          "npm:moment"
+          "npm:moment",
+          "npm:js-cookie"
         ]
       },
       {
         "file": "apps/buyer/app/app/orders/SecondaryList.tsx",
-        "hash": "10447570251860212248",
+        "hash": "10715579938842160661",
         "deps": [
           "npm:react",
           "shared-ui",
           "npm:next",
           "npm:@apollo/client",
-          "npm:moment"
+          "npm:moment",
+          "npm:js-cookie"
         ]
       },
       {
@@ -1500,14 +1514,15 @@
       },
       {
         "file": "apps/buyer/app/app/orders/[id]/page.tsx",
-        "hash": "1174756829414294818",
+        "hash": "3654754755516220152",
         "deps": [
           "npm:react",
           "npm:@apollo/client",
           "npm:next",
           "shared-ui",
           "npm:moment",
-          "npm:react-hot-toast"
+          "npm:react-hot-toast",
+          "npm:js-cookie"
         ]
       },
       {
@@ -1543,7 +1558,7 @@
       },
       {
         "file": "apps/buyer/app/app/orders/track-order/[id]/index.tsx",
-        "hash": "1055986711117340214",
+        "hash": "15329357451929832776",
         "deps": [
           "npm:react",
           "npm:next",
@@ -1555,7 +1570,8 @@
           "npm:@apollo/client",
           "shared-ui",
           "npm:react-hot-toast",
-          "npm:lucide-react"
+          "npm:lucide-react",
+          "npm:js-cookie"
         ]
       },
       {
@@ -1610,7 +1626,7 @@
       },
       {
         "file": "apps/buyer/app/app/personal-profile/my-profile.tsx",
-        "hash": "2636323645151404715",
+        "hash": "18070977220444961593",
         "deps": [
           "npm:react",
           "npm:aws-amplify",
@@ -1620,7 +1636,8 @@
           "shared-ui",
           "npm:react-phone-number-input",
           "npm:@apollo/client",
-          "npm:jwt-decode"
+          "npm:jwt-decode",
+          "npm:js-cookie"
         ]
       },
       {
@@ -1667,7 +1684,7 @@
       },
       {
         "file": "apps/buyer/app/app/profile/edit/company-info/page.tsx",
-        "hash": "13041200449038549166",
+        "hash": "17050297848924814998",
         "deps": [
           "npm:react-hot-toast",
           "npm:next",
@@ -1675,12 +1692,13 @@
           "npm:react",
           "npm:@apollo/client",
           "npm:react-phone-number-input",
-          "shared-ui"
+          "shared-ui",
+          "npm:js-cookie"
         ]
       },
       {
         "file": "apps/buyer/app/app/profile/my-profile.tsx",
-        "hash": "10004123536961868512",
+        "hash": "2585379560884049874",
         "deps": [
           "npm:react",
           "npm:aws-amplify",
@@ -1853,7 +1871,7 @@
       },
       {
         "file": "apps/buyer/app/app/rfq/raise-open-rfq/page.tsx",
-        "hash": "10461717443788579056",
+        "hash": "16214205975427917698",
         "deps": [
           "npm:@apollo/client",
           "npm:formik",
@@ -1861,12 +1879,13 @@
           "npm:react",
           "npm:aws-amplify",
           "npm:react-hot-toast",
-          "npm:react-datepicker"
+          "npm:react-datepicker",
+          "npm:js-cookie"
         ]
       },
       {
         "file": "apps/buyer/app/app/rfq/raise-rfq-ppd/page.tsx",
-        "hash": "7720346776843397865",
+        "hash": "6493608764259990230",
         "deps": [
           "npm:next",
           "npm:formik",
@@ -1876,7 +1895,8 @@
           "npm:yup",
           "npm:react-datepicker",
           "npm:@apollo/client",
-          "shared-ui"
+          "shared-ui",
+          "npm:js-cookie"
         ]
       },
       {
@@ -1901,7 +1921,7 @@
       },
       {
         "file": "apps/buyer/app/app/rfq/raise-rfq-transx/page.tsx",
-        "hash": "7152708483142207573",
+        "hash": "1024277266421200924",
         "deps": [
           "npm:next",
           "npm:formik",
@@ -1911,7 +1931,8 @@
           "npm:react-hot-toast",
           "npm:react-datepicker",
           "npm:@apollo/client",
-          "shared-ui"
+          "shared-ui",
+          "npm:js-cookie"
         ]
       },
       {
@@ -1984,7 +2005,7 @@
       },
       {
         "file": "apps/buyer/app/app/rfq/shipment-option/confirm-shipment/ConfirmShipment.tsx",
-        "hash": "11579599368329599418",
+        "hash": "1835809832501067452",
         "deps": [
           "npm:react",
           "npm:react-redux",
@@ -1993,7 +2014,8 @@
           "npm:next",
           "npm:react-hot-toast",
           "npm:moment",
-          "shared-ui"
+          "shared-ui",
+          "npm:js-cookie"
         ]
       },
       {
@@ -2042,12 +2064,13 @@
       },
       {
         "file": "apps/buyer/app/app/rfq/shipment-option/confirm-shipment/useConfirmShipment.tsx",
-        "hash": "16605250733803722186",
+        "hash": "3702284545431459628",
         "deps": [
           "npm:@apollo/client",
           "npm:react",
           "npm:react-hot-toast",
-          "npm:react-redux"
+          "npm:react-redux",
+          "npm:js-cookie"
         ]
       },
       {
@@ -2067,9 +2090,10 @@
       },
       {
         "file": "apps/buyer/app/app/rfq/useRfq.tsx",
-        "hash": "11154199971990109736",
+        "hash": "6782041690439832494",
         "deps": [
-          "npm:react"
+          "npm:react",
+          "npm:js-cookie"
         ]
       },
       {
@@ -2110,7 +2134,7 @@
       },
       {
         "file": "apps/buyer/app/app/rfq/view-details/accepted/ppd/received/[id]/page.tsx",
-        "hash": "9476474458683196364",
+        "hash": "17063239402449923693",
         "deps": [
           "npm:@apollo/client",
           "npm:next",
@@ -2119,7 +2143,8 @@
           "shared-ui",
           "npm:moment",
           "npm:html-react-parser",
-          "npm:react-hot-toast"
+          "npm:react-hot-toast",
+          "npm:js-cookie"
         ]
       },
       {
@@ -2135,7 +2160,7 @@
       },
       {
         "file": "apps/buyer/app/app/rfq/view-details/accepted/transx/[id]/page.tsx",
-        "hash": "16909638169787775799",
+        "hash": "4295391536319278272",
         "deps": [
           "npm:@apollo/client",
           "npm:next",
@@ -2144,7 +2169,8 @@
           "npm:formik",
           "shared-ui",
           "npm:moment",
-          "npm:html-react-parser"
+          "npm:html-react-parser",
+          "npm:js-cookie"
         ]
       },
       {
@@ -2163,7 +2189,7 @@
       },
       {
         "file": "apps/buyer/app/app/rfq/view-details/ongoing/invited/[id]/page.tsx",
-        "hash": "231912435616495227",
+        "hash": "12637113801712636430",
         "deps": [
           "npm:@apollo/client",
           "npm:formik",
@@ -2173,7 +2199,8 @@
           "shared-ui",
           "npm:moment",
           "npm:react-hot-toast",
-          "npm:react-plaid-link"
+          "npm:react-plaid-link",
+          "npm:js-cookie"
         ]
       },
       {
@@ -2189,7 +2216,7 @@
       },
       {
         "file": "apps/buyer/app/app/rfq/view-details/ongoing/quote/[id]/[sellerId]/page.tsx",
-        "hash": "13439163944131325637",
+        "hash": "15168781717504197179",
         "deps": [
           "npm:@apollo/client",
           "shared-ui",
@@ -2199,12 +2226,13 @@
           "npm:react",
           "npm:react-datepicker",
           "npm:react-hot-toast",
-          "npm:react-plaid-link"
+          "npm:react-plaid-link",
+          "npm:js-cookie"
         ]
       },
       {
         "file": "apps/buyer/app/app/rfq/view-details/ppd/ppdquote/[id]/[sellerId]/page.tsx",
-        "hash": "13003761813061650667",
+        "hash": "16077022809882337086",
         "deps": [
           "npm:@apollo/client",
           "npm:formik",
@@ -2215,7 +2243,8 @@
           "npm:react-plaid-link",
           "npm:react-hot-toast",
           "npm:html-react-parser",
-          "npm:react-datepicker"
+          "npm:react-datepicker",
+          "npm:js-cookie"
         ]
       },
       {
@@ -2279,7 +2308,7 @@
       },
       {
         "file": "apps/buyer/app/app/rfq/view-details/transx/transquote/[id]/[sellerId]/page.tsx",
-        "hash": "16139631397224742967",
+        "hash": "3400678688390679512",
         "deps": [
           "npm:@apollo/client",
           "npm:formik",
@@ -2290,7 +2319,8 @@
           "npm:react-plaid-link",
           "npm:react-hot-toast",
           "npm:html-react-parser",
-          "npm:react-datepicker"
+          "npm:react-datepicker",
+          "npm:js-cookie"
         ]
       },
       {
@@ -2305,13 +2335,14 @@
       },
       {
         "file": "apps/buyer/app/app/seller-controller.tsx",
-        "hash": "8406860435602184372",
+        "hash": "43330907099764753",
         "deps": [
           "npm:next",
           "npm:react",
           "npm:@apollo/client",
           "npm:moment",
-          "npm:react-hot-toast"
+          "npm:react-hot-toast",
+          "npm:js-cookie"
         ]
       },
       {
@@ -2389,13 +2420,14 @@
       },
       {
         "file": "apps/buyer/app/app/transactions/[id]/page.tsx",
-        "hash": "1392823994302270764",
+        "hash": "2357242566244788716",
         "deps": [
           "npm:@apollo/client",
           "shared-ui",
           "npm:moment",
           "npm:next",
-          "npm:html-react-parser"
+          "npm:html-react-parser",
+          "npm:js-cookie"
         ]
       },
       {
@@ -2439,7 +2471,7 @@
       },
       {
         "file": "apps/buyer/app/layout.tsx",
-        "hash": "13326276976740178625",
+        "hash": "7064671663899413939",
         "deps": [
           "npm:react",
           "npm:next",
@@ -3141,7 +3173,7 @@
       },
       {
         "file": "apps/buyer/components/auth-control/auth-control.tsx",
-        "hash": "10153863452628647406",
+        "hash": "16013955056555959769",
         "deps": [
           "npm:aws-amplify",
           "npm:js-cookie",
@@ -3431,9 +3463,10 @@
       },
       {
         "file": "apps/buyer/components/footer/footer.tsx",
-        "hash": "9114769266971414953",
+        "hash": "14759618233250219174",
         "deps": [
-          "npm:next"
+          "npm:next",
+          "npm:js-cookie"
         ]
       },
       {
@@ -3477,10 +3510,11 @@
       },
       {
         "file": "apps/buyer/components/header-menu/HeaderMenu.tsx",
-        "hash": "6730520153589998901",
+        "hash": "8552681098982165418",
         "deps": [
           "npm:react",
-          "npm:next"
+          "npm:next",
+          "npm:js-cookie"
         ]
       },
       {
@@ -3503,7 +3537,7 @@
       },
       {
         "file": "apps/buyer/components/header/SellerController.tsx",
-        "hash": "6296990112002315492",
+        "hash": "1275066969826240280",
         "deps": [
           "npm:react",
           "npm:@apollo/client",
@@ -3518,7 +3552,7 @@
       },
       {
         "file": "apps/buyer/components/header/header.tsx",
-        "hash": "10815731802928103548",
+        "hash": "3409950935816914865",
         "deps": [
           "npm:next",
           "npm:react",
@@ -3709,13 +3743,14 @@
       },
       {
         "file": "apps/buyer/components/modal/BankDetailModal.tsx",
-        "hash": "15348007934787698578",
+        "hash": "18126359092815107708",
         "deps": [
           "npm:react",
           "npm:formik",
           "npm:yup",
           "npm:@apollo/client",
-          "npm:react-hot-toast"
+          "npm:react-hot-toast",
+          "npm:js-cookie"
         ]
       },
       {
@@ -3881,7 +3916,7 @@
       },
       {
         "file": "apps/buyer/components/modal/otp.tsx",
-        "hash": "5488421682861216093",
+        "hash": "3054998764569434713",
         "deps": [
           "npm:react",
           "npm:react-hot-toast",
@@ -4223,22 +4258,24 @@
       },
       {
         "file": "apps/buyer/components/searchbar/ChatWindow.tsx",
-        "hash": "3268214853635899523",
+        "hash": "11116541198975793164",
         "deps": [
           "npm:react",
           "npm:lucide-react",
           "npm:react-redux",
           "npm:html-react-parser",
-          "npm:next"
+          "npm:next",
+          "npm:js-cookie"
         ]
       },
       {
         "file": "apps/buyer/components/searchbar/SearchBar.tsx",
-        "hash": "1666195678919536951",
+        "hash": "12804669412274597677",
         "deps": [
           "npm:react",
           "npm:lucide-react",
-          "npm:next"
+          "npm:next",
+          "npm:js-cookie"
         ]
       },
       {
@@ -4268,10 +4305,11 @@
       },
       {
         "file": "apps/buyer/components/sidebar/Sidebar.tsx",
-        "hash": "1181041488395833767",
+        "hash": "41974352797944799",
         "deps": [
           "npm:next",
-          "npm:react"
+          "npm:react",
+          "npm:js-cookie"
         ]
       },
       {
@@ -4763,11 +4801,12 @@
       },
       {
         "file": "apps/buyer/hooks/useFcmToken.js",
-        "hash": "5106766437354060351",
+        "hash": "4245836782724877387",
         "deps": [
           "npm:react",
           "npm:firebase",
-          "npm:@apollo/client"
+          "npm:@apollo/client",
+          "npm:js-cookie"
         ]
       },
       {
@@ -5104,7 +5143,7 @@
       },
       {
         "file": "apps/buyer/utils/functions.ts",
-        "hash": "364832965954909997",
+        "hash": "14100252358307664036",
         "deps": [
           "npm:firebase",
           "npm:moment",
@@ -5120,8 +5159,9 @@
       },
       {
         "file": "apps/buyer/utils/messageSocket.ts",
-        "hash": "12464153113829459615",
+        "hash": "2776244096842598152",
         "deps": [
+          "npm:js-cookie",
           "npm:socket.io-client"
         ]
       },
@@ -5134,7 +5174,7 @@
       },
       {
         "file": "apps/buyer/utils/socket.tsx",
-        "hash": "4284952133782319404",
+        "hash": "15513864614119192867",
         "deps": [
           "npm:socket.io-client",
           "npm:js-cookie"

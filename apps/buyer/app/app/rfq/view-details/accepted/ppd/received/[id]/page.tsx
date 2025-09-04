@@ -18,6 +18,7 @@ import { SKIP_UNSKIP_PO } from 'apps/buyer/graphql/mutation';
 import toast from 'react-hot-toast';
 import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
 import { formatDecimalPrice } from 'apps/buyer/utils/functions';
+import Cookies from 'js-cookie';
 
 type Props = {
   params: { id: string };
@@ -49,7 +50,7 @@ export default function Id({ params }: Props) {
     variables: { poId: poId },
   });
   useEffect(() => {
-    const userid = window.localStorage.getItem('userId') || '';
+    const userid = Cookies.get('userId') || '';
     SetOrderFilter({ ...orderFIlter, buyerId: userid });
   }, []);
   const { data: OrderList } = useQuery(GET_ORDERS, {

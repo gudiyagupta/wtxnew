@@ -14,6 +14,7 @@ import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_ORDER_HISTORY_PRIMARY_ORDER_ADD_REVIEW, BUYER_ORDER_HISTORY_SEARCH_PRIMARY_ORDER_LIST, BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_DETAIL, BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_LIST } from 'apps/buyer/constants/mix_panel_constant';
+import Cookies from 'js-cookie';
 
 const OrderList = () => {
   const router = useRouter();
@@ -34,7 +35,7 @@ const OrderList = () => {
 
   useEffect(() => {
     // Fetch userid
-    const userid = window.localStorage.getItem('userId') || '';
+    const userid = Cookies.get('userId') || '';
     SetOrderFilter({ ...SelectOrderFilter, buyerId: userid });
     setUserId(userid);
   }, []);

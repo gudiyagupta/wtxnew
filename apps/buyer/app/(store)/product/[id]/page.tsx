@@ -32,6 +32,7 @@ import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_REQUEST_FOR_QUATATION } from 'apps/buyer/constants/mix_panel_constant';
+import Cookies from 'js-cookie';
 
 interface Props {
   params: { id: string };
@@ -66,8 +67,8 @@ export default function Id(props: Props) {
 
   const handleClose = () => setShow(false);
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('accessToken') || '';
-    const buyerId = window.localStorage.getItem('userId') || '';
+    const userID = Cookies.get('accessToken') || '';
+    const buyerId = Cookies.get('userId') || '';
     setBuyerToken(userID);
     setBuyerId(buyerId);
   };

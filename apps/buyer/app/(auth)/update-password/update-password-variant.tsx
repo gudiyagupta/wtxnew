@@ -9,6 +9,7 @@ import validationSchema from '../../../validations/passwordValidation';
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import OtpPage from '../../../components/modal/success-modal';
+import Cookies from 'js-cookie';
 
 export default function RegisterControl() {
   const [updatePassword] = useMutation(CONFIRM_NEW_PASSWORD)
@@ -26,7 +27,7 @@ export default function RegisterControl() {
   });
 
   const validateAuth = () => {
-    const loggedIn = window.localStorage.getItem("accessToken")
+    const loggedIn = Cookies.get("accessToken")
     return loggedIn;
   }
 

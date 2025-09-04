@@ -40,6 +40,7 @@ import {
 } from 'apps/buyer/constants/mix_panel_constant';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import AlertModal from 'apps/buyer/components/modal/AlertModal';
+import Cookies from 'js-cookie';
 
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
@@ -77,7 +78,7 @@ export default function ProductDetailsPage() {
   const currentTime = new Date();
   const pathName = usePathname();
   const getUserId = () => {
-    const UserId = window.localStorage.getItem('userId') || '';
+    const UserId = Cookies.get('userId') || '';
     return UserId;
   };
   // Called custom socket connection Hook based on path
