@@ -186,64 +186,64 @@ const ProfileControl = () => {
 
   return (
     <>
-      <div className="mt-10 me-5 d-flex justify-content-between">
+      <div className="mt-10 me-5 d-flex justify-content-between align-items-center">
         <AdminPageHeader name="Profile Details" />
-        <div className="d-flex">
-          {/* switch to seller button */}
-          <button
-            id="profile_btn"
-            onClick={() => handleSwitchToSellerProfile()}
-            className="btn-edit edit-profile-btn d-block"
-            style={{ background: '#183B59' }}
-            disabled={switchToSellerLoading}
-          >
-            {switchToSellerLoading ? (
-              <>
-                <span
-                  className="spinner-border spinner-border-sm loader-btn"
-                  role="status"
-                  aria-hidden="true"
-                >
-                  {' '}
-                </span>
-              </>
-            ) : (
-              ''
-            )}{' '}
-            Switch To Seller Profile
-          </button>
-          {/* link payX */}
-          <button
-            id="profile_btn"
-            onClick={handlePayXModal}
-            className="btn-edit edit-profile-btn d-block"
-            style={{ background: '#183B59' }}
-          >
-            {payXButtonText}
-          </button>
-          {/* edit profile button */}
-          <button
-            id="profile_btn"
-            onClick={() => router.push('/app/edit-profile')}
-            className="btn-edit edit-profile-btn d-block"
-            style={{ background: '#183B59' }}
-          >
-            Edit Profile
-          </button>
-          {getKycStatus(data?.getUser?.data?.kyc) === false && (
-            <button
-              id="profile_btn"
-              type="submit"
-              onClick={handleAddBankClick}
-              className="btn-edit edit-profile-btn d-block"
-              style={{ background: '#183B59' }}
-            >
-              {data?.getUser?.data?.isAccountAdded ? 'Edit Bank' : 'Add bank'}
-            </button>
-          )}
-        </div>
+    <div className="d-flex flex-wrap flex-md-nowrap gap-2">
+  {/* switch to seller button */}
+  <button
+    id="profile_btn"
+    onClick={() => handleSwitchToSellerProfile()}
+    className="btn-edit edit-profile-btn flex-fill flex-md-auto"
+    style={{ background: '#183B59' }}
+    disabled={switchToSellerLoading}
+  >
+    {switchToSellerLoading ? (
+      <span
+        className="spinner-border spinner-border-sm loader-btn"
+        role="status"
+        aria-hidden="true"
+      />
+    ) : (
+      ''
+    )}{' '}
+    Switch To Seller Profile
+  </button>
+
+  {/* link payX */}
+  <button
+    id="profile_btn"
+    onClick={handlePayXModal}
+    className="btn-edit edit-profile-btn flex-fill flex-md-auto"
+    style={{ background: '#183B59' }}
+  >
+    {payXButtonText}
+  </button>
+
+  {/* edit profile button */}
+  <button
+    id="profile_btn"
+    onClick={() => router.push('/app/edit-profile')}
+    className="btn-edit edit-profile-btn flex-fill flex-md-auto"
+    style={{ background: '#183B59' }}
+  >
+    Edit Profile
+  </button>
+
+  {getKycStatus(data?.getUser?.data?.kyc) === false && (
+    <button
+      id="profile_btn"
+      type="submit"
+      onClick={handleAddBankClick}
+      className="btn-edit edit-profile-btn flex-fill flex-md-auto"
+      style={{ background: '#183B59' }}
+    >
+      {data?.getUser?.data?.isAccountAdded ? 'Edit Bank' : 'Add bank'}
+    </button>
+  )}
+</div>
+
       </div>
-      <div className="table-tabs rounded profile mt-3 mx-5">
+      <div className="table-tabs rounded profile mt-3 mx-5 ">
         <div className="position-relative w-100">
           <Tabs options={options} updateState={updateOptions} />
         </div>
@@ -274,7 +274,7 @@ const ProfileControl = () => {
                             <p className="tit-8">Email Address</p>
                           </div>
                           <div className="col-8">
-                            <p className="tit-7">
+                            <p className="tit-7 text-break text-md-nowrap">
                               {data?.getUser?.data?.email}
                             </p>
                           </div>
@@ -347,7 +347,7 @@ const ProfileControl = () => {
                             <p className="tit-8">Business Email Address</p>
                           </div>
                           <div className="col-6">
-                            <p className="tit-7">
+                            <p className="tit-7 text-break text-md-nowrap">
                               {
                                 data?.getUser?.data?.representativeInformation
                                   ?.email
@@ -436,7 +436,7 @@ const ProfileControl = () => {
                                 <p className="tit-8">Business Email Address</p>
                               </div>
                               <div className="col-6">
-                                <p className="tit-7">
+                                <p className="tit-7 text-break text-md-nowrap">
                                   {
                                     data?.getUser?.data?.aboutYouInformation
                                       ?.email
@@ -529,7 +529,7 @@ const ProfileControl = () => {
                             <p className="tit-8">Business Email ID</p>
                           </div>
                           <div className="col-8">
-                            <p className="tit-7">
+                            <p className="tit-7 text-break text-md-nowrap">
                               {
                                 data?.getUser?.data
                                   ?.additionalBusinessInformation
