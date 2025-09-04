@@ -82,26 +82,31 @@ const createProductValidation = yup.object({
         .required('Description is required'),
     otherwise: (schema) => schema.notRequired(),
   }),
-   harvestStatus: yup.string().when('listingType', {
-    is: 'future',
-    then: schema => schema.required('Harvest status is required'),
+
+  futureStartDate: yup.string().when("listingType", {
+    is: "future",
+    then: schema => schema.required("Start date is required"),
     otherwise: schema => schema.notRequired(),
   }),
 
- futureStartDate: yup.string().required("Start date is required"),
-  futureEndDate: yup.string()
-    .required("End date is required")
-    .test(
-      "max-30-days",
-      "Date range cannot exceed 30 days",
-      function (value) {
-        const { futureStartDate } = this.parent;
-        if (!futureStartDate || !value) return true;
-        const start = moment(futureStartDate);
-        const end = moment(value);
-        return end.diff(start, "days") <= 30;
-      }
-    ),
+  futureEndDate: yup.string().when("listingType", {
+    is: "future",
+    then: schema =>
+      schema
+        .required("End date is required")
+        .test(
+          "max-30-days",
+          "Date range cannot exceed 30 days",
+          function (value) {
+            const { futureStartDate } = this.parent;
+            if (!futureStartDate || !value) return true;
+            const start = moment(futureStartDate);
+            const end = moment(value);
+            return end.diff(start, "days") <= 30;
+          }
+        ),
+    otherwise: schema => schema.notRequired(),
+  }),
 });
 
 export default createProductValidation;

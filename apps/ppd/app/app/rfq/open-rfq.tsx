@@ -50,8 +50,8 @@ const OpenRFQ = (props: any) => {
     if (!isKycDone) {
       SetShowOnboardingAlert(true)
       setAlertText({
-        line1: 'Please complete your KYC before sending a quoute.',
-        line2: 'To complete KYC, please click Yes.'
+        line1: 'Please complete your KYB before sending a quoute.',
+        line2: 'To complete KYB, please click Yes.'
       })
       return false
     }
