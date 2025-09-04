@@ -152,7 +152,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
     list.map((item: any) => ({
       id: `${item.id}`,
       title: 'RFQ ID:',
-      image: item?.attachments?.[0]?.url || WTX_LOGO,
+      image: item?.attachments?.[0]?.type === 'image' ? item?.attachments?.[0]?.url : WTX_LOGO,
       title_value: `${item.id}`,
       subtitle1: `${item.productName}`,
       subtitle2: 'Quantity Ordered: ',

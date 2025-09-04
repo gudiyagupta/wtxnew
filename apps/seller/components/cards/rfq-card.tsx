@@ -1,4 +1,5 @@
 'use client';
+import { NO_IMAGE_AVAILABLE_ICON } from 'apps/seller/assets';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 
@@ -29,14 +30,14 @@ const RFQCard = (props: any) => {
       >
         <div className="h-100 p-0">
           <img
-            onError={({ currentTarget }) => {
-              currentTarget.onerror = null; // prevents looping
-              currentTarget.src =
-                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
-            }}
+            // onError={({ currentTarget }) => {
+            //   currentTarget.onerror = null; // prevents looping
+            //   currentTarget.src =
+            //   NO_IMAGE_AVAILABLE_ICON;
+            // }}
             src={
               data?.image ||
-              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+              NO_IMAGE_AVAILABLE_ICON
             }
             className={`object-fit-contain ${
               props?.status === 'seller-ongoing-rfq'

@@ -26,7 +26,7 @@ export const CREATE_PRODUCT = gql`
   }
 `;
 export const CHECK_PRODUCT_DUPLICATION=gql`
-mutation CheckProductDuplication($sellerId: ID!, $input: ProductInput) {
+mutation CheckProductDuplication($sellerId: ID!, $input: CheckProductInput) {
   checkProductDuplication(sellerId: $sellerId, input: $input) {
     success
     message
