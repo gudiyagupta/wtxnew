@@ -9,7 +9,7 @@ interface TextEditorProps {
   defaultContent: string;
   onChange: (value: string) => void;
   placeholder?: string;
-  type?: any;
+  type?: 'product' | 'simple';
 }
 
 const TextEditor: React.FC<TextEditorProps> = ({
@@ -24,10 +24,14 @@ const TextEditor: React.FC<TextEditorProps> = ({
   useEffect(() => {
     setContent(defaultContent || '');
   }, [defaultContent]);
-
+    const cleanContent = (html: string) => {
+    const text = html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, '').trim();
+    return text.length === 0 ? '' : html;
+  };
   const handleBlur = (newContent: string) => {
-    setContent(newContent);
-    onChange(newContent);
+    const cleaned = cleanContent(newContent);
+    setContent(cleaned);
+    onChange(cleaned); // <-- will be '' if empty
   };
 
   return (
@@ -37,43 +41,53 @@ const TextEditor: React.FC<TextEditorProps> = ({
       config={{
         readonly: false,
         placeholder: placeholder || '',
-        height: type === 'product' ? 200 : 300,
+        height: type === 'product' ? 250 : 300,
         toolbar: true,
-
+        // toolbar buttons
         buttons:
           type === 'product'
             ? [
-                'paragraph', // for paragraphs
+                'paragraph',
                 'h1',
                 'h2',
-                'h3', // Headings
+                'h3',
                 '|',
                 'bold',
                 'italic',
-                'underline', // Text formatting
+                'underline',
                 '|',
                 'ul',
-                'ol', // Lists
+                'ol',
                 '|',
-                'table', // Insert table
-                'link', // Hyperlink
-                'image', // Insert image
+                'table',
+                'link',
+                'image',
                 '|',
                 'eraser',
                 'undo',
-                'redo', // extra controls
+                'redo',
               ]
             : ['bold', 'italic', '|', 'ul', 'ol'],
-        removeButtons: [], // leave empty to not override minimal set
+
+        removeButtons: [],
         toolbarAdaptive: false,
-        showCharsCounter: false,
-        showWordsCounter: false,
-        showXPathInStatusbar: false,
+
         askBeforePasteFromWord: false,
         disablePlugins: ['speechRecognition'],
-        events: {
-          error: () => false,
-        },
+
+        // ✅ Character Counter
+        showCharsCounter: true,
+        showWordsCounter: true,
+        showXPathInStatusbar: false,
+        limitChars: 5000, // max characters
+
+        // ✅ Allow pasting anything
+        askBeforePasteHTML: false,
+
+        defaultActionOnPaste: 'insert_clear_html',
+
+        // ✅ Remove "Powered by Jodit"
+        hidePoweredByJodit: true,
       }}
       onBlur={handleBlur}
     />
