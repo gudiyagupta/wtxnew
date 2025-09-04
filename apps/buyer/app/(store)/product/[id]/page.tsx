@@ -21,6 +21,7 @@ import Loading from '../../category/loading';
 import AuthModal from 'apps/buyer/components/integrityTracker/authModal';
 import useProduct from '../useProduct';
 import SampleProduct from './SampleProduct';
+import parse from 'html-react-parser';
 // API
 import { GET_PRODUCT } from '../../../../graphql/queries';
 // css
@@ -444,8 +445,11 @@ export default function Id(props: Props) {
                 activeTab === 'product-tab' ? 'active show' : ''
               }`}
             >
+
               <div className="my-4">
-                <p className="mb-0">{product?.description} </p>
+                {product?.description &&
+                <p className="mb-0">{parse(product?.description)} </p>
+}
                 <div></div>
               </div>
 
