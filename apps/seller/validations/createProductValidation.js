@@ -18,7 +18,7 @@ const createProductValidation = yup.object({
   farmName: yup.string().required('Farm Name is required'),
   description: yup
     .string()
-    .max(256, 'Must be of maximum 256 letters')
+    .max(5000, 'Must be of maximum 5000 letters')
     .trim()
     .required('Description is required'),
   productImage: yup.mixed().required('Image is required'),

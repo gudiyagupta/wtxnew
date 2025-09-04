@@ -302,7 +302,7 @@ const ProductDetailLayout = () => {
                   <h4 className="mt-3">
                     {product?.productName ? product?.productName : ''}
                   </h4>
-                  {
+                  {/* {
                     product?.description  &&
                   
                   <p>
@@ -325,7 +325,7 @@ const ProductDetailLayout = () => {
                       )}
                     </span>
                   </p>
-}
+} */}
                   <h4 className="mt-3">
                     Price:{' '}
                     {product?.discountedPrice ? (

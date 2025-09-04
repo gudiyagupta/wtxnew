@@ -39,6 +39,7 @@ import {
 } from 'apps/seller/constants';
 import TextEditor from 'apps/seller/components/text-editor/TextEditor';
 import Cookies from 'js-cookie';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 
 const components = {
   DropdownIndicator: null,
@@ -993,7 +994,14 @@ const CreateProductLayout = () => {
                 validationSchema={createProductValidation}
                 onSubmit={onSubmit}
               >
-                {({ values, errors, touched,setFieldValue, handleChange, handleSubmit }) => {
+                {({
+                  values,
+                  errors,
+                  touched,
+                  setFieldValue,
+                  handleChange,
+                  handleSubmit,
+                }) => {
                   return (
                     <form onSubmit={handleSubmit}>
                       <div className="row">
@@ -1207,24 +1215,32 @@ const CreateProductLayout = () => {
 
                               <div className="col-lg-12">
                                 <div className="form-group pb-3">
-                                  <label className="form-label">
-                                    Product Description{' '}
-                                    <span className="text-danger">*</span>
+                                  <label
+                                    className="form-label-custom"
+                                    htmlFor="name"
+                                  >
+                                    <span className="form-label-custom me-1">
+                                      Product Description
+                                    </span>
+                                    <span className="text-danger">*{' '}</span>
+                                    <Tooltip>
+                                      Add detailed, formatted product info
+                                      (grade, variety, specs, certifications).
+                                      Max 5000 chars.
+                                    </Tooltip>
                                   </label>
-                                     <TextEditor
-                            defaultContent={values?.description}
-                            type="product"
-                            onChange={(val: string) => {
-                              setFieldValue('description', val);
-                                setFormData((prev: any) => ({
+                                  <TextEditor
+                                    defaultContent={values?.description}
+                                    type="product"
+                                    onChange={(val: string) => {
+                                      setFieldValue('description', val);
+                                      setFormData((prev: any) => ({
                                         ...prev,
                                         description: val,
                                       }));
-                            }}
-                          
-                          />
-                       
-                          
+                                    }}
+                                  />
+
                                   {/* <textarea
                                     className="form-control "
                                     name="description"
