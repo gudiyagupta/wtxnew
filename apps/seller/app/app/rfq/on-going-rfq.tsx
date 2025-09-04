@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation';
 import { TRACK_RFQ_ONGOING_TAB_VIEW } from 'apps/seller/constants';
 import { toast } from 'react-toastify';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
+import Cookies from 'js-cookie';
 
 const PAGE_SIZE = 5;
 
@@ -37,7 +38,7 @@ const OnGoingRfq = ({ OngoingsearchParam, Ongoingfilter }: any) => {
   }, [debouncedSearchTerm]);
 
   useEffect(() => {
-    const id = localStorage.getItem('userId') || '';
+    const id = Cookies.get('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchOngoingRFQs(id, 1); // page 1 on mount

@@ -113,7 +113,7 @@ export default function RegisterControl() {
   });
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
@@ -356,7 +356,6 @@ export default function RegisterControl() {
           expires: 1,
           secure: true,
         });
-        window.localStorage.setItem('onboardedStatus', 'true');
         toast.success(data?.sellerOnboarding?.message);
         // handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');

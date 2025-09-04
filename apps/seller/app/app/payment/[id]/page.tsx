@@ -7,6 +7,7 @@ import moment from 'moment';
 import { useRouter } from 'next/navigation';
 import parse from 'html-react-parser';
 import { GET_PAYMENT_DETAILS_BY_ID } from 'apps/seller/graphql/queries/payment';
+import Cookies from 'js-cookie';
 
 type Props = {
   params: { id: string };
@@ -16,7 +17,7 @@ type Props = {
 export default function Id({ params }: Props) {
   const router = useRouter();
   const getUserId = () => {
-    const UserId = window.localStorage.getItem('userId') || '';
+    const UserId = Cookies.get('userId') || '';
     return UserId;
   };
   const sellerID = getUserId();

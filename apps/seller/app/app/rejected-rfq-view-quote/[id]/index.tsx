@@ -9,6 +9,7 @@ import { Spinner } from '@wtx/shared/ui';
 
 // static data
 import { GET_REJECTED_RFQ_LIST, RFQ_BY_QUOTE_ID } from '../../../../graphql/queries/rfq';
+import Cookies from 'js-cookie';
 
 interface RfqProps {
   id: string;
@@ -143,7 +144,7 @@ const RejectedRfqViewQuote = (props: any) => {
   };
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }

@@ -11,6 +11,7 @@ import CustomPaginatedItems from 'apps/seller/components/pagination/customPagina
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import { Spinner } from '@wtx/shared/ui';
 import { WTX_LOGO } from 'apps/seller/assets';
+import Cookies from 'js-cookie';
 
 const PAGE_SIZE = 5;
 
@@ -180,7 +181,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
       ]
     }));
   useEffect(() => {
-    const id = localStorage.getItem('userId') || '';
+    const id = Cookies.get('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchOpenRFQs(id, 1); // page 1 on mount

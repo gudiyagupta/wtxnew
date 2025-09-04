@@ -13,6 +13,7 @@ import {
   UPDATE_SELLER_PROFILE,
 } from '../../../graphql/queries/profile';
 import { handleNameBlur, positionDropdownValues } from 'apps/seller/utils/functions';
+import Cookies from 'js-cookie';
 
 const EditProfile = () => {
   const router = useRouter()
@@ -39,7 +40,7 @@ const EditProfile = () => {
   });
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }

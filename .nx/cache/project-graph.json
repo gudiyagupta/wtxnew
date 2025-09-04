@@ -19799,6 +19799,11 @@
       },
       {
         "source": "seller",
+        "target": "npm:js-cookie",
+        "type": "static"
+      },
+      {
+        "source": "seller",
         "target": "helper",
         "type": "static"
       },
@@ -19815,11 +19820,6 @@
       {
         "source": "seller",
         "target": "npm:aws-amplify",
-        "type": "static"
-      },
-      {
-        "source": "seller",
-        "target": "npm:js-cookie",
         "type": "static"
       },
       {

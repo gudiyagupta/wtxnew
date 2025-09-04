@@ -112,7 +112,7 @@ const UserProfile = () => {
   };
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
@@ -310,7 +310,7 @@ const UserProfile = () => {
           response?.switchToPPDProfile?.generateAuthToken;
 
         // delete fcm token
-        const id = localStorage.getItem('FcmTokenId');
+        const id = Cookies.get('FcmTokenId');
 
         await deleteFCMToken({
           variables: {

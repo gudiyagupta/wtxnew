@@ -13,6 +13,7 @@ import { formatDate, getKycStatus } from 'apps/seller/utils/functions';
 import { useSocketHook } from 'apps/seller/utils/useSocketHook';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
+import Cookies from 'js-cookie';
 
 const DashboardControl = () => {
   // storing sellerId
@@ -21,7 +22,7 @@ const DashboardControl = () => {
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setCurrentSeller(getToken);
     }

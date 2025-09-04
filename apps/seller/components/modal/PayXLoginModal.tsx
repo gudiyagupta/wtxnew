@@ -10,6 +10,7 @@ import validationSchema from '../../validations/loginValidation';
 import ModalHeader from "./ModalHeader";
 // api
 import { PAYX_LOGIN, VERIFYLINKPAYX } from "apps/seller/graphql/mutation/payx";
+import Cookies from "js-cookie";
 
 // props
 interface Props {
@@ -59,8 +60,8 @@ const PayXLoginModal: React.FC<Props> = ({ handleSuccessPayXLogin, handleClose, 
 
     // function to handle login
     const handlePayxLogin = async (values: any, resetForm: any) => {
-        const userID = window.localStorage.getItem('userId') || '';
-        const jwtToken = window.localStorage.getItem('accessToken') || '';
+        const userID = Cookies.get('userId') || '';
+        const jwtToken = Cookies.get('accessToken') || '';
         try {
             // api call - login
             const { data } = await payxloginAction({

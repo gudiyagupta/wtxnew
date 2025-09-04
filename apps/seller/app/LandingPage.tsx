@@ -22,7 +22,7 @@ const LandingPage = () => {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      setToken(window.localStorage.getItem('accessToken'));
+      setToken(Cookies.get('accessToken')!);
     }
   }, []);
 

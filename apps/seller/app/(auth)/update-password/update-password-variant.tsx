@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import OtpPage from '../../../components/modal/success-modal';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_RESET_PASSWORD } from 'apps/seller/constants';
+import Cookies from 'js-cookie';
 
 export default function RegisterControl() {
   const [updatePassword] = useMutation(CONFIRM_NEW_PASSWORD)
@@ -28,7 +29,7 @@ export default function RegisterControl() {
   });
 
   const validateAuth = () => {
-    const loggedIn = localStorage.getItem("accessToken")
+    const loggedIn = Cookies.get("accessToken")
     return loggedIn;
   }
 

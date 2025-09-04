@@ -33,6 +33,7 @@ import {
   TRACK_PRODUCT_FILTER,
   TRACK_PRODUCT_SEARCH,
 } from 'apps/seller/constants';
+import Cookies from 'js-cookie';
 
 const ProductList = () => {
   // states
@@ -67,7 +68,7 @@ const ProductList = () => {
   } = useProduct();
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }

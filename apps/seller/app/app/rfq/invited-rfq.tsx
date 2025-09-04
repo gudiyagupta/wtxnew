@@ -9,6 +9,7 @@ import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import { TRACK_RFQ_INVITED_TAB_VIEW } from 'apps/seller/constants';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
+import Cookies from 'js-cookie';
 
 const PAGE_SIZE = 5;
 
@@ -34,7 +35,7 @@ const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
       ];
     }, [debouncedSearchTerm]);
   useEffect(() => {
-    const id = localStorage.getItem('userId') || '';
+    const id = Cookies.get('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchInvitedRFQs(id, 1); // page 1 on mount

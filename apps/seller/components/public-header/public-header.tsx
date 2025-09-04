@@ -9,6 +9,7 @@ import {
   handleGlobalLogout,
 } from 'apps/seller/utils/functions';
 import { WTX_LOGO } from 'apps/seller/assets';
+import Cookies from 'js-cookie';
 
 export function PublicHeader() {
   const client = useApolloClient();
@@ -17,7 +18,7 @@ export function PublicHeader() {
 
   async function checkAuth() {
     try {
-      const token = localStorage.getItem('accessToken');
+      const token = Cookies.get('accessToken');
       if (token) setLoggedIn(true);
     } catch (error) {
       console.log(error);

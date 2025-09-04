@@ -38,7 +38,7 @@ const SellerController = () => {
   const [socketUnreadActive, setSocketUnreadActive] = useState(false);
   
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }

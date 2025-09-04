@@ -46,6 +46,7 @@ import DirectBankModal from 'apps/seller/components/modal/Direct-bank-Modal ';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
+import Cookies from 'js-cookie';
 const PAGE_SIZE = 5;
 const AcceptedRfq = (props: any) => {
   const router = useRouter();
@@ -210,7 +211,7 @@ const AcceptedRfq = (props: any) => {
     ];
   }, [debouncedSearchTerm]);
   useEffect(() => {
-    const id = localStorage.getItem('userId') || '';
+    const id = Cookies.get('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchOngoingRFQs(id, 1); // page 1 on mount
