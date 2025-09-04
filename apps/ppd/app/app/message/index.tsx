@@ -23,6 +23,7 @@ import ChatSidebarSearch from 'apps/ppd/components/message/chat-sidebar-search';
 import ChatBox from 'apps/ppd/components/message/chat-box';
 import ChatComponent from 'apps/ppd/components/message/chat-message';
 import ChatNotFound from 'apps/ppd/components/message/chat-not-found';
+import Cookies from 'js-cookie';
 
 const Message = () => {
   const router = useRouter();
@@ -306,7 +307,7 @@ const selectAndJoinChat = (user: any, index: number) => {
   };
 
   const createChatHandler = async () => {
-    const myBuyerId = localStorage.getItem('userId');
+    const myBuyerId = Cookies.get('userId');
 
     return new Promise<string | undefined>((resolve, reject) => {
       const CreateChatBody = {

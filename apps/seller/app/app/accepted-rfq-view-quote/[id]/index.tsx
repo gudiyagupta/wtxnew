@@ -37,6 +37,7 @@ import {
   TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED,
 } from 'apps/seller/constants';
 import { useSearchParams } from 'next/navigation';
+import Cookies from 'js-cookie';
 
 const AcceptedRfqViewQuote = (props: any) => {
   const {
@@ -420,7 +421,7 @@ const AcceptedRfqViewQuote = (props: any) => {
   }, [matchedItem]);
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }

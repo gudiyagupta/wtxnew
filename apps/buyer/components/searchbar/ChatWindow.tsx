@@ -13,6 +13,7 @@ import PackageDetailCard from '../buisnessCard/PackageDetailCard';
 import { WTX_NO_IMAGE } from 'apps/buyer/constants/error_constants';
 // css
 import './searchBar.css';
+import Cookies from 'js-cookie';
 
 interface Message {
   id: string;
@@ -49,7 +50,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatWindowRef = useRef<HTMLDivElement>(null);
   const AiData = useSelector((state: any) => state?.AiQueryData);
-  const token = window.localStorage.getItem('accessToken') || '';
+  const token = Cookies.get('accessToken') || '';
   const chatWindowWidth = 350;
   const chatWindowHeight = 500;
   const marginTop = 40;

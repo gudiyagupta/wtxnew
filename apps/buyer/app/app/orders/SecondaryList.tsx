@@ -18,6 +18,7 @@ import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
 import { socket } from 'apps/buyer/utils/socket';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_ORDER_HISTORY_SEARCH_SECONDARY_ORDER_LIST, BUYER_ORDER_HISTORY_VIEW_SECONDARY_ORDER_DETAIL, BUYER_ORDER_HISTORY_VIEW_SECONDARY_ORDER_LIST } from 'apps/buyer/constants/mix_panel_constant';
+import Cookies from 'js-cookie';
 
 const SecondaryList = () => {
   const router = useRouter();
@@ -41,7 +42,7 @@ const SecondaryList = () => {
   useSocketHook(pathName);
   useEffect(() => {
     // Fetch userid
-    const userid = window.localStorage.getItem('userId') || '';
+    const userid = Cookies.get('userId') || '';
     SetSecondaryOrderFilter({ ...SecondarySelectOrderFilter });
     setUserId(userid);
   }, []);

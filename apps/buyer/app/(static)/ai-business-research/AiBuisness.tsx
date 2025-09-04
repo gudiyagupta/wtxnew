@@ -13,6 +13,7 @@ import PackageDetailCard from 'apps/buyer/components/buisnessCard/PackageDetailC
 // css
 import '../ai-product/productStyle.css';
 import './businessResearch.css';
+import Cookies from 'js-cookie';
 
 type ChatItem = {
   query: string;
@@ -36,7 +37,7 @@ const AiBuisness = () => {
     (item: any) => item?.source === 'gpt'
   );
 
-  const getToken = () => typeof window !== 'undefined' ? localStorage.getItem('accessToken') || '' : '';
+  const getToken = () => typeof window !== 'undefined' ? Cookies.get('accessToken') || '' : '';
 
   useEffect(() => {
     const token = getToken()

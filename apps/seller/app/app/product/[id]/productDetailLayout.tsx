@@ -30,6 +30,7 @@ import {
 } from 'apps/seller/constants';
 // css
 import '../product.css';
+import Cookies from 'js-cookie';
 interface Product {
   id?: string | null;
   active?: boolean | null;
@@ -118,7 +119,7 @@ const ProductDetailLayout = () => {
   const Id = params.id;
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setCurrentSellerId(getToken);
     }

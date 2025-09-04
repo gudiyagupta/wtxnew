@@ -1,6 +1,7 @@
 'use-client';
 import io, { Socket } from 'socket.io-client';
 import { SOCKET_MESSAGE_EVENTS } from '../constants/socket_constant';
+import Cookies from 'js-cookie';
 
 let Messagesocket: Socket | any = undefined;
 const getBaseURL = (): string => {
@@ -13,7 +14,7 @@ const messageInitiatesocket = (callback: any) => {
   // Get the appropriate baseURL for the path
   const NameSpace = 'wtx-chat';
   const baseURL = getBaseURL();
-  const token = localStorage.getItem('accessToken');
+  const token = Cookies.get('accessToken');
   Messagesocket = io(`${baseURL}/${NameSpace}`, {
     transports: ['websocket'], // Set transport to WebSocket
     path: `/${NameSpace}`, // Set the WebSocket path

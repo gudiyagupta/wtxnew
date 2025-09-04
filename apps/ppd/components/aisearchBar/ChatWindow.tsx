@@ -9,6 +9,7 @@ import { fetchAiQuery, GetAiHistory } from 'apps/ppd/utils/functions';
 import { formatSummary } from 'apps/ppd/utils';
 // css
 import './searchBar.css';
+import Cookies from 'js-cookie';
 
 interface Message {
   id: string;
@@ -88,7 +89,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   // Fetch history on mount if user is logged in
   useEffect(() => {
     const authToken =
-      typeof window !== 'undefined' ? localStorage.getItem('accessToken') : '';
+      typeof window !== 'undefined' ? Cookies.get('accessToken') : '';
     if (authToken) {
       GetAiHistory().then((history) => {
         setMessages(history);

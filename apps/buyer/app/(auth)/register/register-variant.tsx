@@ -84,10 +84,12 @@ export default function RegisterControl() {
       setLoading(false);
       return;
     } else if (data?.socialSignUp?.isEmailVerified === true) {
-      localStorage.setItem('userId', data?.socialSignUp?.userId);
       localStorage.setItem('email', data?.socialSignUp?.email);
       localStorage.setItem('userName', data?.socialSignUp?.userName);
-      localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
+      Cookies.set('userId', data?.socialSignUp?.userId, {
+        expires: 1,
+        secure: true,
+      });
       Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
         expires: 1,
         secure: true,
@@ -97,8 +99,14 @@ export default function RegisterControl() {
         expires: 1,
         secure: true,
       });
-      localStorage.setItem('idToken', data?.socialSignUp?.idToken);
-      localStorage.setItem('refreshToken', data?.socialSignUp?.refreshToken);
+      Cookies.set('idToken', data?.socialSignUp?.idToken, {
+        expires: 1,
+        secure: true,
+      });
+      Cookies.set('refreshToken', data?.socialSignUp?.refreshToken, {
+        expires: 1,
+        secure: true,
+      });
       setFCMCalled(true);
       clearUserData();
       window.location.href = '/onboarding';
@@ -140,10 +148,10 @@ export default function RegisterControl() {
 
       if (data?.buyerSignup?.success) {
         toast.success(data?.buyerSignup?.message || "Signup successful!");
-        localStorage.setItem("userId", data?.buyerSignup?.userId || "");
+        Cookies.set("userId", data?.buyerSignup?.userId || "");
         localStorage.setItem("email", data?.buyerSignup?.email || "");
         localStorage.setItem("userName", data?.buyerSignup?.userName || "");
-        localStorage.setItem("accessToken", data?.buyerSignup?.accessToken || "");
+        Cookies.set("accessToken", data?.buyerSignup?.accessToken || "");
 
         Cookies.set("accessToken", data?.buyerSignup?.accessToken, {
           expires: 1,

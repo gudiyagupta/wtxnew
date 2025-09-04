@@ -12,11 +12,12 @@ import AboutPPD from '../components/landingPage/AboutPPD';
 import Sustainability from '../components/landingPage/Sustainability';
 import CTASection from '../components/landingPage/CTASection';
 import MainHero from '../components/landingPage/MainHero';
+import Cookies from 'js-cookie';
 
 const Dashboard = () => {
   const capabilitiesRef = useRef<HTMLDivElement>(null);
   const getLoggedUser = () => {
-    return window.localStorage.getItem('accessToken') || '';
+    return Cookies.get('accessToken') || '';
   };
   const token = getLoggedUser();
   const scrollToHowPPDWorks = () => {

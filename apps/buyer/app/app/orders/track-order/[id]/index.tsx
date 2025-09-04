@@ -50,6 +50,7 @@ import { socket } from '../../../../../utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import { AlertTriangle } from 'lucide-react';
 import TrackerNotAssinged from 'apps/buyer/components/integrityTracker/trackerNotFound';
+import Cookies from 'js-cookie';
 const TrackOrder = () => {
   Chart.register(CategoryScale);
   const router = useRouter();
@@ -70,7 +71,7 @@ const TrackOrder = () => {
   const [isloading, setisloading] = useState<boolean>(false);
   Chart.register(CategoryScale);
   const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
-  const token = window.localStorage.getItem('accessToken');
+  const token = Cookies.get('accessToken');
 
   // Called the custom Socket Hook
   useSocketHook(pathName);

@@ -9,6 +9,7 @@ import awsmobile from 'src/aws-exports';
 import { useQuery } from '@apollo/client';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import './profile.css';
+import Cookies from 'js-cookie';
 
 // import profiles from '../../public/Images/profile.svg'
 
@@ -53,7 +54,7 @@ const Profile = () => {
         Amplify.configure(awsmobile)
         handleGetUser()
         if (typeof window !== 'undefined') {
-          setUserId(window.localStorage.getItem('userId'));
+          setUserId(Cookies.get('userId') ?? null);
         }
     }, [])
 

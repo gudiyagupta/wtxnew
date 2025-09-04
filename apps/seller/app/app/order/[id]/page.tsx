@@ -33,6 +33,7 @@ import {
   TRACK_ORDER_READY_FOR_PICKUP_CLICKED,
 } from 'apps/seller/constants';
 import AssignedTrackerModal from '../AssignedTrackerModal';
+import Cookies from 'js-cookie';
 // import { GENERATE_LABEL } from 'apps/seller/graphql/queries';
 
 interface buyerProps {
@@ -113,7 +114,7 @@ export default function OrderDetails({ params }: any) {
   // useLazyQuery(GENERATE_LABEL);
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
@@ -245,7 +246,7 @@ export default function OrderDetails({ params }: any) {
   }, [orderDetails]);
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setCurrentSellerId(getToken);
     }

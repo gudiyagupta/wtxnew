@@ -67,24 +67,28 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
       } else {
         setFCMCalled(true);
         toast.success('Otp verified succesfully!');
-        localStorage.setItem('userId', data?.signupOtpVerify?.userId);
         localStorage.setItem('email', data?.signupOtpVerify?.email);
         localStorage.setItem('userName', data?.signupOtpVerify?.userName);
-        localStorage.setItem('accessToken', data?.signupOtpVerify?.accessToken);
-        Cookies.set('accessToken', data?.signupOtpVerify?.accessToken, { expires: 1, secure: true });
-        localStorage.setItem('idToken', data?.signupOtpVerify?.idToken);
-        localStorage.setItem(
-          'refreshToken',
-          data?.signupOtpVerify?.refreshToken
-        );
+        Cookies.set('userId', data?.signupOtpVerify?.userId, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('accessToken', data?.signupOtpVerify?.accessToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('idToken', data?.signupOtpVerify?.idToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('refreshToken',data?.signupOtpVerify?.refreshToken, {
+          expires: 1,
+          secure: true,
+        } );
          Cookies.set('onboardedStatus',   data?.signupOtpVerify?.onboardedStatus, {
           expires: 1,
           secure: true,
         });
-        localStorage.setItem(
-          'onboardedStatus',
-          data?.signupOtpVerify?.onboardedStatus
-        );
         window.location.href = '/onboarding';
         // successHandler()
       }

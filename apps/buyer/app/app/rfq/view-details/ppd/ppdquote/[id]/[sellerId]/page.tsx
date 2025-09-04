@@ -44,6 +44,7 @@ import {
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import Cookies from 'js-cookie';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -74,7 +75,7 @@ export default function Id({ params }: Props) {
   const [acceptRFQPPD] = useMutation(ACCEPT_PPD_RFQ);
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
   const getUserId = () => {
-    const UserId = window.localStorage.getItem('userId') || '';
+    const UserId = Cookies.get('userId') || '';
     return UserId;
   };
   const RfqId: any = params.sellerId;

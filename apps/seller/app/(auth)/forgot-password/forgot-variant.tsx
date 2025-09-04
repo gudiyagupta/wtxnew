@@ -10,6 +10,7 @@ import validationSchema from '../../../validations/emailValidation';
 import { useState, useEffect } from 'react';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_FORGOT_PASSWORD } from 'apps/seller/constants';
+import Cookies from 'js-cookie';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -20,7 +21,7 @@ export default function RegisterControl() {
   });
 
   const validateAuth = () => {
-    const loggedIn = localStorage.getItem("accessToken")
+    const loggedIn = Cookies.get("accessToken")
     return loggedIn;
   }
 

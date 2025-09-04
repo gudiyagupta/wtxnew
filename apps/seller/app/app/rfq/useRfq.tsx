@@ -24,7 +24,7 @@ const useRfq = () => {
   });
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setCurrentSellerID(getToken);
     }

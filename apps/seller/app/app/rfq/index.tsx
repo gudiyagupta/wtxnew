@@ -25,6 +25,7 @@ import {
   TRACK_REJECTED_RFQ_FILTER,
   TRACK_REJECTED_RFQ_SEARCH,
 } from 'apps/seller/constants';
+import Cookies from 'js-cookie';
 
 const RFQDashboard = () => {
   const defaultFilter = {
@@ -111,7 +112,7 @@ const RFQDashboard = () => {
   };
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }

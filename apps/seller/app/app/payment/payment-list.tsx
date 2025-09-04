@@ -14,6 +14,7 @@ import {
   formatDate,
   removeEmptyKeys,
 } from '../../../../seller/utils/functions';
+import Cookies from 'js-cookie';
 
 const PaymentList = () => {
   const [currentSeller, setCurrentSeller] = useState<any>();
@@ -40,7 +41,7 @@ const PaymentList = () => {
   });
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setCurrentSeller(getToken);
     }

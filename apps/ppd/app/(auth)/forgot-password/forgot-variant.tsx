@@ -10,6 +10,7 @@ import validationSchema from '../../../validations/emailValidation';
 import { useState, useEffect } from 'react';
 import { PPD_AUTH_FORGOT_PASSWORD } from 'apps/ppd/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import Cookies from 'js-cookie';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -22,7 +23,7 @@ export default function RegisterControl() {
   });
 
   const validateAuth = () => {
-    const loggedIn = localStorage.getItem("accessToken")
+    const loggedIn = Cookies.get("accessToken")
     return loggedIn;
   }
 

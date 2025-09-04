@@ -4,6 +4,7 @@ import { Send } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 import './searchBar.css'
+import Cookies from 'js-cookie'
 
 const ChatWindow = dynamic(() => import('./ChatWindow'), { ssr: false })
 
@@ -25,7 +26,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
   const inputRef = useRef<HTMLInputElement | null>(null)
 
   const getLoggedUser = () =>
-    typeof window !== 'undefined' ? window.localStorage.getItem('accessToken') || '' : ''
+    typeof window !== 'undefined' ? Cookies.get('accessToken') || '' : ''
   useEffect(() => {
     setIsExpanded(!isCollapsible)
   }, [pathname])

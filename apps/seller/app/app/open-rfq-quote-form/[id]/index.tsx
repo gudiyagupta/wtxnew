@@ -33,6 +33,7 @@ import { RecommendedDimensions } from 'apps/seller/components';
 // api
 import { GET_SELLER_RFQ_DETAIL } from 'apps/seller/graphql/queries/rfq';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import Cookies from 'js-cookie';
 
 
 const RfqOpenSendQuote = (props: any) => {
@@ -252,7 +253,7 @@ useEffect(() => {
   };
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }

@@ -15,6 +15,7 @@ import {
   LIST_PRODUCT_CATEGORIES,
 } from '../../../../../graphql/queries';
 import countriesList from '../../../../../data/countries.json';
+import Cookies from 'js-cookie';
 
 export default function RegisterControl() {
   // List out of all categories api call
@@ -85,7 +86,7 @@ export default function RegisterControl() {
   const [loading, setLoading] = useState(false);
 
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
+    const userID = Cookies.get('userId') || '';
     setBuyerId(userID);
   };
   useEffect(() => {

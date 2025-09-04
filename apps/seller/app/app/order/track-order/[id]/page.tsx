@@ -24,6 +24,7 @@ import Stepper from 'apps/seller/components/stepper/stepper';
 import { socket } from 'apps/seller/utils/socket';
 import { useSocketHook } from 'apps/seller/utils/useSocketHook';
 import TrackerNotAssinged from 'apps/seller/components/integrityTracker/trackerNotFound';
+import Cookies from 'js-cookie';
 
 interface TemperatureData {
   temp: string; // Assuming temp is in string format like '35.09 °C'
@@ -66,7 +67,7 @@ const TrackOrder = () => {
   const [MinTemp, setMinTemp] = useState('');
   const [isloading, setisloading] = useState<boolean>(false);
   Chart.register(CategoryScale);
-  const token = window.localStorage.getItem('accessToken');
+  const token = Cookies.get('accessToken');
   useSocketHook();
 
   useEffect(() => {

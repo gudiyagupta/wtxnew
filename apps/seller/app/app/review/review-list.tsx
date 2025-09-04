@@ -10,6 +10,7 @@ import ReviewView from '../../../components/modal/review-view';
 import { GET_REVIEW_LIST } from '../../../graphql/queries/review';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
 import SEARCHBAR_ICON from '../../../components/table-header/Search.png'
+import Cookies from 'js-cookie';
 
 const ReviewList = () => {
   const [currentSeller, setCurrentSeller] = useState<any>(null);
@@ -32,7 +33,7 @@ const ReviewList = () => {
   const [currentItems, setCurrentItems] = useState<any>([]);
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setCurrentSeller(getToken);
     }

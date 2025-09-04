@@ -19,6 +19,7 @@ import SearchProduct from 'apps/buyer/components/search-producet/search-product-
 import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
 import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
 import { clearAllCookies } from 'apps/buyer/utils/functions';
+import Cookies from 'js-cookie';
 // import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 
 const SellerController = () => {
@@ -76,7 +77,7 @@ const SellerController = () => {
   }, [buyerData]);
 
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
+    const userID = Cookies.get('userId') || '';
     setBuyerId(userID);
   };
 
@@ -84,7 +85,7 @@ const SellerController = () => {
     getBuyerID();
   }, []);
   const handleLogout = async () => {
-    const id = localStorage.getItem('FcmTokenId');
+    const id = Cookies.get('FcmTokenId');
     const data = await deleteUserDevice({
       variables: {
         deleteUserDeviceId: id,

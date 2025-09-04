@@ -26,6 +26,7 @@ import {
 import { MENTION_PO, MENTION_RFQ } from '../../../graphql/queries/index';
 // css
 import './index.css';
+import Cookies from 'js-cookie';
 
 const Message = () => {
   const router = useRouter();
@@ -313,7 +314,7 @@ const Message = () => {
 
   // Create chat Socket Emit
   const createChatHandler = async () => {
-    const mySellerId = localStorage.getItem('userId');
+    const mySellerId = Cookies.get('userId');
     return new Promise<string | undefined>((resolve, reject) => {
       const CreateChatBody = {
         sellerId: mySellerId,

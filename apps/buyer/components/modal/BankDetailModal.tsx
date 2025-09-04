@@ -15,6 +15,7 @@ import {
   GET_BANK_ACCOUNT_DETAIL,
   UPDATE_MANUAL_BANK,
 } from 'apps/buyer/graphql/mutation/payx';
+import Cookies from 'js-cookie';
 
 interface BankDetailsModalProps {
   onClose: () => void;
@@ -77,7 +78,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
       else {
         toast.success(data?.addBankAccount?.message);
         const stored = sessionStorage.getItem('pendingBankQuote');
-        const BuyerId = localStorage.getItem('userId');
+        const BuyerId = Cookies.get('userId');
         if (stored) {
           const { path, userId } = JSON.parse(stored);
           if (path && userId === BuyerId) {

@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import footer from '../../data/footer.json';
+import Cookies from 'js-cookie';
 
 function Footer() {
-  const token = localStorage.getItem('accessToken');
+  const token = Cookies.get('accessToken');
   const modifiedFooter = footer?.map((section: any) => ({
     ...section,
     links: section?.links?.map((link: any) => ({

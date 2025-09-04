@@ -38,6 +38,7 @@ import {
   TRACK_PRODUCT_UPDATED,
 } from 'apps/seller/constants';
 import TextEditor from 'apps/seller/components/text-editor/TextEditor';
+import Cookies from 'js-cookie';
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 
 const components = {
@@ -883,7 +884,7 @@ const CreateProductLayout = () => {
   };
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setCurrentSellerId(getToken);
     }

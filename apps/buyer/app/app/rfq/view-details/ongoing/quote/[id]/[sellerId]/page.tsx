@@ -45,6 +45,7 @@ import {
 import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 import RFQDetails from 'apps/buyer/app/app/rfq/view-details';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import Cookies from 'js-cookie';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -83,7 +84,7 @@ export default function Id({ params }: Props) {
   const QuoteId: any = params.id;
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
   const getUserId = () => {
-    const UserId = window.localStorage.getItem('userId') || '';
+    const UserId = Cookies.get('userId') || '';
     return UserId;
   };
 

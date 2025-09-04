@@ -37,8 +37,8 @@ const wsLink = new GraphQLWsLink(
 );
 
 const authLink = setContext((_, { headers }) => {
-  const accessToken = window.localStorage.getItem('accessToken');
-  const idToken = window.localStorage.getItem('idToken');
+  const accessToken = Cookies.get('accessToken');
+  const idToken = Cookies.get('idToken');
   return {
     headers: {
       ...headers,

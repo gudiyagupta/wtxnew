@@ -6,11 +6,12 @@ import {
   ELASTIC_USER_PASSWORD,
 } from 'apps/buyer/constants/env';
 import { OptionType, statusType } from './interface';
+import Cookies from 'js-cookie';
 
 const useRfq = () => {
   const buyerID = useMemo(() => {
     return typeof window !== 'undefined'
-      ? localStorage.getItem('userId')
+      ? Cookies.get('userId')
       : null;
   }, []);
 

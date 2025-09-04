@@ -56,6 +56,7 @@ import {
 } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
+import Cookies from 'js-cookie';
 
 type Props = {
   params: { id: string };
@@ -96,7 +97,7 @@ export default function Id({ params }: Props) {
   const [deleteOrder] = useMutation(DELETE_SECONDARY_ORDER);
   useEffect(() => {
     // Fetch userid
-    const userid = window.localStorage.getItem('userId') || '';
+    const userid = Cookies.get('userId') || '';
     setUserId(userid);
   }, []);
   const {

@@ -17,6 +17,7 @@ import ForgotPassword from '../../../components/modal/forgot-password';
 import NewPhoneNumber from '../../../components/modal/new-phone-number';
 import SecondStep from './secondStep';
 import { GET_USER_DATA } from '../../../../ppd/graphql/queries/index';
+import Cookies from 'js-cookie';
 // import OtpPage from 'apps/ppd/components/modal/otp';
 
 const EditProfileControl = () => {
@@ -36,7 +37,7 @@ const EditProfileControl = () => {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      setUserId(window.localStorage.getItem('userId'));
+      setUserId(Cookies.get('userId') ?? null);
     }
   }, []);
 

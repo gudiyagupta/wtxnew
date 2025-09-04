@@ -81,8 +81,8 @@ const BuyerProfile = () => {
   const [countriesList, setCountrieesList] = useState<any>([]);
 
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
-    const token = window.localStorage.getItem('accessToken') || '';
+    const userID = Cookies.get('userId') || '';
+    const token = Cookies.get('accessToken') || '';
     setBuyerId(userID);
     setbuyerToken(token);
   };

@@ -33,6 +33,7 @@ import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_ONGOING_RFQ_QUOTE_UPDATE } from 'apps/seller/constants';
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import { RecommendedDimensions } from 'apps/seller/components';
+import Cookies from 'js-cookie';
 // import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
@@ -319,7 +320,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
   }, [formData?.noOfPallets, formData?.TrackerPerPallet]);
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }

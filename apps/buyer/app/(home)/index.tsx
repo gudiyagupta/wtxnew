@@ -38,7 +38,7 @@ export default function Home() {
   const [buyerId, setBuyerId] = useState('');
     const AiData = useSelector((state: any) => state?.AiQueryData);
     const getLoggedUser = () => {
-      return window.localStorage.getItem('accessToken') || '';
+      return Cookies.get('accessToken') || '';
     };
     const token=getLoggedUser()
     console.log("AiData",AiData)
@@ -50,7 +50,7 @@ export default function Home() {
     }, []);
 
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
+    const userID = Cookies.get('userId') || '';
     setBuyerId(userID);
   };
   const { data: profileData } = useQuery(GET_PROFILE_INFO, {

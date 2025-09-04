@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
 import { clearUserData } from 'apps/ppd/utils';
+import { clearAllCookies } from 'apps/ppd/utils/functions';
 
 
 export function PublicHeader() {
@@ -22,7 +23,7 @@ export function PublicHeader() {
 
   async function checkAuth() {
     try {
-      const token = localStorage.getItem("accessToken")
+      const token = Cookies.get("accessToken")
       if(token)
       setLoggedIn(true)
 
@@ -39,7 +40,7 @@ export function PublicHeader() {
   }, [])
 
   const handleLogout = async () => {
-    const id = localStorage.getItem("FcmTokenId")
+    const id = Cookies.get("FcmTokenId")
 
     const data = await deleteFCMToken({
       variables:{
@@ -49,6 +50,7 @@ export function PublicHeader() {
     if(data){
       localStorage.clear()
       clearUserData()
+      clearAllCookies()
       Cookies.remove('accessToken')
       router.push('/')
     }

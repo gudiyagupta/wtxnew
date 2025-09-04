@@ -10,6 +10,7 @@ import parse from 'html-react-parser';
 import { GET_BANK_ACCOUNT_DETAIL } from 'apps/buyer/graphql/mutation/payx';
 import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
 import { handleDownload } from 'apps/buyer/utils/functions';
+import Cookies from 'js-cookie';
 
 type Props = {
   params: { id: string };
@@ -25,7 +26,7 @@ export default function Id({ params }: Props) {
     return BuyerProfile;
   };
   const getUserId = () => {
-    const UserId = window.localStorage.getItem('userId') || '';
+    const UserId = Cookies.get('userId') || '';
     return UserId;
   };
   const BuyerProfile = getUserCountry();

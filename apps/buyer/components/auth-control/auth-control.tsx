@@ -23,7 +23,7 @@ function AuthControl() {
 
   async function checkAuth() {
     try {
-      const token = window.localStorage.getItem('accessToken');
+      const token = Cookies.get('accessToken');
       if (token) setLoggedIn(true);
 
       // else{

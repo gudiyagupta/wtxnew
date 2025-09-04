@@ -10,13 +10,14 @@ import {
   TRANSX_URL,
 } from '../../../constants/env';
 import { clearUserData } from 'apps/seller/utils/functions';
+import Cookies from 'js-cookie';
 
 export default function RegisterControl() {
   const router = useRouter();
   const [selected, setSelected] = useState('');
 
   const validateAuth = () => {
-    const loggedIn = localStorage.getItem('accessToken');
+    const loggedIn = Cookies.get('accessToken');
     return loggedIn;
   };
 

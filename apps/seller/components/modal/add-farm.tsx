@@ -16,6 +16,7 @@ import { ADD_NEW_FARM } from '../../graphql/mutation/product';
 import { useMutation } from '@apollo/client';
 import { Formik, Form } from 'formik';
 import addFarmValidation from '../../validations/addFarmValidation';
+import Cookies from 'js-cookie';
 
 const mapContainerStyle = {
   width: '467px',
@@ -51,7 +52,7 @@ const AddFarm = (props: any) => {
     },
   });
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
