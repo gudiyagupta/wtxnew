@@ -33,6 +33,7 @@ import '../styles/index.css';
 import '../styles/index1.css';
 import "../styles/responsive.css"
 import '../assets/custom.css';
+import { clearAllCookies } from '../utils/functions';
 
 // Function to handle logout
 // const logout = () => {
@@ -56,7 +57,7 @@ export const logout = () => {
   Cookies.remove('accessToken');
   Cookies.remove('onboardedStatus');
   localStorage.clear();
-
+  clearAllCookies();
   // Mixpanel and cleanup
   MixpanelUserReset?.();
   trackMixpanelEvent?.(PPD_AUTH_LOGOUT);
@@ -90,8 +91,8 @@ const wsLink = new GraphQLWsLink(
 );
 
 const authLink = setContext((_, { headers }) => {
-  const accessToken = window.localStorage.getItem('accessToken');
-  const idToken = window.localStorage.getItem('idToken');
+  const accessToken = Cookies.get('accessToken');
+  const idToken = Cookies.get('idToken');
   return {
     headers: {
       ...headers,

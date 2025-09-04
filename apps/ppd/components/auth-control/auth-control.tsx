@@ -34,7 +34,7 @@ function AuthControl() {
 
   async function checkAuth() {
     try {
-      const token = localStorage.getItem('accessToken');
+      const token = Cookies.get('accessToken');
       if (token) setLoggedIn(true);
 
       // else{
@@ -46,7 +46,7 @@ function AuthControl() {
   }
 
   const handleLogout = async () => {
-    const id = localStorage.getItem('FcmTokenId');
+    const id = Cookies.get('FcmTokenId');
 
     const data = await deleteFCMToken({
       variables: {

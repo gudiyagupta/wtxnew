@@ -1,4 +1,5 @@
 'use-client';
+import Cookies from 'js-cookie';
 import io, { Socket } from 'socket.io-client';
 // MAin Dev URl
 const baseURL = process?.env?.NEXT_PUBLIC_SOCKET_URL;
@@ -6,7 +7,7 @@ const baseURL = process?.env?.NEXT_PUBLIC_SOCKET_URL;
 // const baseURL = 'https://e3a5-150-129-206-7.ngrok-free.app';
 let socket: Socket | undefined = undefined;
 const initiatesocket = (callback: any) => {
-  const token = localStorage.getItem('accessToken');
+  const token = Cookies.get('accessToken');
   socket = io(`${baseURL}/`, {
     // path: "/connect-socket",
     // token: token,

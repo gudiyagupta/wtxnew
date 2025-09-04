@@ -65,7 +65,7 @@ const ProfileControl = () => {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      setUserId(window.localStorage.getItem('userId'));
+      setUserId(Cookies.get('userId') ?? null);
     }
   }, []);
   useEffect(() => {
@@ -127,7 +127,7 @@ const ProfileControl = () => {
           response?.switchToSellerProfile?.generateAuthToken;
 
         // delete fcm token
-        const id = localStorage.getItem('FcmTokenId');
+        const id = Cookies.get('FcmTokenId');
 
         await deleteFCMToken({
           variables: {

@@ -35,6 +35,7 @@ import {
   PPD_RFQ_OPEN_QUOTE_SUBMISSION,
 } from 'apps/ppd/constants/mix_panel_constant';
 import { formattedAddress } from 'apps/ppd/utils/functions';
+import Cookies from 'js-cookie';
 interface Dimension {
   name: string;
 }
@@ -135,7 +136,7 @@ const RFQDetails = (props: any) => {
     setPackages(updatedPackages);
   };
 
-  const userId = window.localStorage.getItem('userId');
+  const userId = Cookies.get('userId');
 
   const [additionalData, setAdditionalData] = useState<any>('');
 

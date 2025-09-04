@@ -18,6 +18,7 @@ import AddressModal from 'apps/ppd/components/modal/addressModal';
 import { getKycStatus } from 'apps/ppd/utils';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
+import Cookies from 'js-cookie';
 
 const Dashboard = () => {
   const router = useRouter();
@@ -26,12 +27,12 @@ const Dashboard = () => {
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
 
   const validateAuth = () => {
-    const loggedIn = localStorage.getItem('accessToken');
+    const loggedIn = Cookies.get('accessToken');
     return loggedIn;
   };
   useEffect(() => {
     // Fetch userid
-    const userid = window.localStorage.getItem('userId') || '';
+    const userid = Cookies.get('userId') || '';
     setUserId(userid);
   }, []);
 
