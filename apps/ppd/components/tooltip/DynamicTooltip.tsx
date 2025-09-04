@@ -3,8 +3,10 @@ import Image from 'next/image';
 import { useRef, useState } from 'react';
 import styles from './Tooltip.module.css'; 
 import { ALERT_ICON } from 'apps/ppd/assets';
+import { usePathname } from 'next/navigation';
 
 const Tooltip = ({ children }: { children: React.ReactNode }) => {
+  const pathname = usePathname();
   const [showTooltip, setShowTooltip] = useState(false);
   const [openAbove, setOpenAbove] = useState(false);
   const tooltipRef = useRef<HTMLDivElement>(null);
@@ -25,6 +27,9 @@ const Tooltip = ({ children }: { children: React.ReactNode }) => {
     setShowTooltip(false);
   };
 
+  const isOnOnboarding = typeof pathname === 'string' && pathname.startsWith('/onboarding');
+  const tooltipWidth = isOnOnboarding ? 300 : 400;
+
   return (
     <div
       className={styles.tooltipContainer}
@@ -37,6 +42,7 @@ const Tooltip = ({ children }: { children: React.ReactNode }) => {
         style={{
           visibility: showTooltip ? 'visible' : 'hidden',
           opacity: showTooltip ? 1 : 0,
+          width: `${tooltipWidth}px`
         }}
       >
         {children}

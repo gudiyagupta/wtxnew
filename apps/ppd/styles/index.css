@@ -3308,6 +3308,8 @@ width: 150px;
 /* pagination */
 .custom-pagination {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 20px;
   list-style: none;
   padding: 0;
   justify-content: center;

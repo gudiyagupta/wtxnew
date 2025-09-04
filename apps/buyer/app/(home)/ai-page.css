@@ -28,7 +28,7 @@
     font-size: 1rem;
 }
 
-.search-btn {
+.search-btn-2 {
     position: absolute;
     right: 8px;
     top: 8px;
@@ -46,7 +46,7 @@
     gap: 0.5rem;
 }
 
-.search-btn:hover {
+.search-btn-2:hover {
     background-color: #1a6c92;
 }
 

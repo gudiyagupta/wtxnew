@@ -39,7 +39,7 @@ export const AiSearchBar = ({id}:any) => {
           placeholder="Ask AI..."
           aria-label="Search"
         />
-        <button type="submit" className="search-btn" disabled={loading}>
+        <button type="submit" className="search-btn-2" disabled={loading}>
           {loading ? (
             <>
               <ButtonSpinner />
