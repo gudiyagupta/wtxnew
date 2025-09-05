@@ -148,11 +148,12 @@ export default function RegisterControl() {
 
       if (data?.buyerSignup?.success) {
         toast.success(data?.buyerSignup?.message || "Signup successful!");
-        Cookies.set("userId", data?.buyerSignup?.userId || "");
+        Cookies.set("userId", data?.buyerSignup?.userId, {
+          expires: 1,
+          secure: true,
+        });
         localStorage.setItem("email", data?.buyerSignup?.email || "");
         localStorage.setItem("userName", data?.buyerSignup?.userName || "");
-        Cookies.set("accessToken", data?.buyerSignup?.accessToken || "");
-
         Cookies.set("accessToken", data?.buyerSignup?.accessToken, {
           expires: 1,
           secure: true,

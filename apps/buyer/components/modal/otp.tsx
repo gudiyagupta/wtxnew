@@ -176,6 +176,11 @@ const OtpPage = ({
     setOtp(event);
     setError('');
   };
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+  
   return (
     <div className="col-lg-11 mx-auto bac position-relative">
       <div
