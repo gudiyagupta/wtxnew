@@ -23,6 +23,7 @@ const DisputeList = () => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [clientCreated, setClientCreated] = useState<boolean>(false);
   const [ticketList, setTicketList] = useState<any>([]);
+  const [optimisticTickets, setOptimisticTickets] = useState<any[]>([]);
   // pagination
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10); // Set the number of items per page
@@ -34,8 +35,13 @@ const DisputeList = () => {
   const [sortingParam, setSortingParam] = useState<'asc' | 'desc' | null>('desc');
   const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = ticketList
-    ? ticketList!.slice(indexOfFirstItem, indexOfLastItem)
+  const mergedList = [
+    ...optimisticTickets,
+    ...ticketList.filter((t: any) => !optimisticTickets.some((o: any) => o.id === t.id)),
+  ];
+
+  const currentItems = mergedList
+    ? mergedList!.slice(indexOfFirstItem, indexOfLastItem)
     : [];
 
   // api - create client
@@ -143,7 +149,10 @@ const DisputeList = () => {
       ticketListData?.listTicket?.data &&
       ticketListData?.listTicket?.data?.results?.length
     ) {
-      setTicketList(ticketListData?.listTicket?.data?.results);
+      const serverTickets = ticketListData?.listTicket?.data?.results;
+      setTicketList(serverTickets);
+      // reconcile optimistic ones that now exist on server (by id)
+      setOptimisticTickets((prev) => prev.filter((ot) => !serverTickets.some((st: any) => st.id === ot.id)));
     } else {
       setTicketList([])
     }
@@ -268,7 +277,12 @@ const DisputeList = () => {
       {openCreateRequestModal && (
         <CreateRequestModal
           userEmail={userEmail as string}
-          handleSuccess={refetchTicketList}
+          handleSuccess={(newTicket: any) => {
+            // put at top as optimistic ticket
+            setOptimisticTickets((prev) => [{ ...newTicket, _optimistic: true }, ...prev]);
+            // refetch to pick up server copy when ready
+            refetchTicketList();
+          }}
           handleClose={() => setOpenCreateRequestModal(false)}
         />
       )}

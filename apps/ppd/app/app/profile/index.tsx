@@ -205,17 +205,16 @@ const ProfileControl = () => {
                         {/* profile buttons */}
                         <div className="btn-group gap-2">
                           {/* switch to seller button */}
-                           {
-                          data?.getUser?.data?.ssoConsent &&
+                        {getKycStatus(data?.getUser?.data?.kyc) === false && data?.getUser?.data?.onboardedStatus && (
                         <button
                           className="btn_dark_blue"
                           onClick={() => {
                             setOpenConsenrModal(true);
                           }}
                         >
-                          Manage Consents
+                          {data?.getUser?.data?.ssoConsent === true ? 'Revoke' : data?.getUser?.data?.ssoConsent === false ? 'Re-Grant' : data?.getUser?.data?.ssoConsent === null ? 'Grant' : ''} Consent
                         </button>
-                        }
+                        )}
                           <button
                             id="profile_btn"
                             className="btn_dark_blue"
@@ -933,6 +932,7 @@ const ProfileControl = () => {
       )}
         <RevokeConsentModal
         show={openConsentModal}
+        sellerDetails={data?.getUser?.data}
         onClose={() => {
           setOpenConsenrModal(false);
         }}

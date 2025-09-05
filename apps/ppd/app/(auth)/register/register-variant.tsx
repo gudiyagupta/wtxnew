@@ -27,7 +27,7 @@ import {
   PPD_AUTH_REGISTER,
   PPD_AUTH_SOCIAL_REGISTER,
 } from 'apps/ppd/constants/mix_panel_constant';
-import DataSharingConsent from 'apps/ppd/components/sso/sso-input';
+import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 
 export default function RegisterControl() {
   const [signupUser] = useMutation(SIGNUP_USER, {
@@ -64,7 +64,7 @@ export default function RegisterControl() {
     tc: false,
     isMobileVerified: true,
     mobileNumber: socialData?.phoneNumber || undefined,
-    ssoConsent:false
+    ssoConsent: false
     // website_url: '',
   });
 
@@ -126,7 +126,7 @@ export default function RegisterControl() {
       const body = {
         fullName: name,
         phone: mobileNumber,
-        ssoConsent:values?.ssoConsent,
+        ssoConsent: values?.ssoConsent,
         // businessName: business_name,
         email,
         password,
@@ -221,7 +221,7 @@ export default function RegisterControl() {
   return (
     <div
       className="col-12 col-md-12 col-xl-12 sign_up_container p-4"
-      //   style={{ height: 'auto' }}
+    //   style={{ height: 'auto' }}
     >
       <div
         className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
@@ -337,9 +337,8 @@ export default function RegisterControl() {
                             id="addon-wrapping"
                           >
                             <i
-                              className={`feather-icon icon-${
-                                !show?.new ? 'eye-off' : 'eye'
-                              } me-2`}
+                              className={`feather-icon icon-${!show?.new ? 'eye-off' : 'eye'
+                                } me-2`}
                             ></i>
                           </span>
                         </div>
@@ -377,9 +376,8 @@ export default function RegisterControl() {
                             id="addon-wrapping"
                           >
                             <i
-                              className={`feather-icon icon-${
-                                !show?.old ? 'eye-off' : 'eye'
-                              } me-2`}
+                              className={`feather-icon icon-${!show?.old ? 'eye-off' : 'eye'
+                                } me-2`}
                             ></i>
                           </span>
                         </div>
@@ -488,16 +486,39 @@ export default function RegisterControl() {
                   </div> */}
                   {values.email && !values.isMobileVerified && (
                     <div className="w-100 mb-4">
-                
+
                     </div>
                   )}
-                                    {/* Data Sharing Consent Component */}
-          <DataSharingConsent
-            values={values}
-            handleChange={handleChange}
-            errors={errors}
-            touched={touched}
-          />
+                  {/* Data Sharing Consent */}
+                  <div className="form-check">
+                    <input
+                      className="form-check-input"
+                      type="checkbox"
+                      id="ssoConsent"
+                      name="ssoConsent"
+                      checked={values.ssoConsent}
+                      onChange={handleChange}
+                    />
+                    <label
+                      className="form-check-label fw-semibold fs-6"
+                      htmlFor="dataSharingConsent"
+                    >
+                      <span className="fs-6 me-1">I agree to data sharing across World TradeX platforms</span>
+                      <Tooltip>  
+                        <p className="mb-3 fs-6 text-secondary">
+                        I authorize <strong>World TradeX</strong> to securely use this account across all its
+                        services to streamline login and onboarding, in accordance with the{' '}
+                        <span className="checkbox-label">
+                          <a href="/privacy-policy" target="_blank" className="checkbox-label">
+                            Privacy Policy
+                          </a>
+                          .
+                        </span>
+                      </p>
+                      </Tooltip>
+                      {/* <span className="text-danger">*</span> */}
+                    </label>
+                  </div>
                   <div className="form-check custom-check mb-4 w-auto">
                     <input
                       className="form-check-input"
@@ -508,9 +529,9 @@ export default function RegisterControl() {
                       onChange={(e) => {
                         handleChange(e);
                       }}
-                      // onBlur={handleBlur}
+                    // onBlur={handleBlur}
                     />
-                    <label className="form-check-label ps-3" htmlFor="tc">
+                    <label className="form-check-label" htmlFor="tc">
                       <div className="row">
                         <p className="checkbox-label1 m-0">
                           {' '}

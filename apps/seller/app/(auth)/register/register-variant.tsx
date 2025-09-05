@@ -28,7 +28,7 @@ import {
   SOCIAL_SIGNUP_USER,
   FIND_USDA_ACTION,
 } from '../../../graphql/mutation/auth';
-import DataSharingConsent from 'apps/seller/components/sso/sso-input';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 // css
 // import 'react-slider-verify/dist/index.css';
 
@@ -61,7 +61,7 @@ export default function RegisterControl() {
     login_option: '',
     entityName: '',
     entityAddress: '',
-    ssoConsent:false
+    ssoConsent: false
   });
 
   const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */
@@ -90,10 +90,10 @@ export default function RegisterControl() {
         // mapping the result of searched entityName
         const mappedOptions = data?.findUSDA?.data?.length
           ? data?.findUSDA?.data?.map((item: any) => ({
-              label: item?.name,
-              value: item?.name,
-              ...item,
-            }))
+            label: item?.name,
+            value: item?.name,
+            ...item,
+          }))
           : [];
         // update entityName options
         setEntityNameOptions(mappedOptions);
@@ -200,7 +200,7 @@ export default function RegisterControl() {
       // businessName: loginViaUSDA ? values?.entityName : values?.business_name,
       phoneNo: values?.mobileNumber,
       country: values?.country,
-      ssoConsent:values?.ssoConsent,
+      ssoConsent: values?.ssoConsent,
       usdaSignUp: loginViaUSDA,
 
       ...(loginViaUSDA && {
@@ -293,8 +293,8 @@ export default function RegisterControl() {
                 loginViaUSDA
                   ? usdaValidationSchema
                   : isSocial?.social
-                  ? socialValidationSchema
-                  : validationSchema
+                    ? socialValidationSchema
+                    : validationSchema
               }
               onSubmit={(values, { setSubmitting }) => {
                 submitForm(values);
@@ -414,9 +414,8 @@ export default function RegisterControl() {
                             id="addon-wrapping"
                           >
                             <i
-                              className={`feather-icon icon-${
-                                !show?.new ? 'eye-off' : 'eye'
-                              } me-2`}
+                              className={`feather-icon icon-${!show?.new ? 'eye-off' : 'eye'
+                                } me-2`}
                             ></i>
                           </span>
                         </div>
@@ -455,9 +454,8 @@ export default function RegisterControl() {
                             id="addon-wrapping"
                           >
                             <i
-                              className={`feather-icon icon-${
-                                !show?.old ? 'eye-off' : 'eye'
-                              } me-2`}
+                              className={`feather-icon icon-${!show?.old ? 'eye-off' : 'eye'
+                                } me-2`}
                             ></i>
                           </span>
                         </div>
@@ -616,13 +614,36 @@ export default function RegisterControl() {
                   {values.email && !values.isMobileVerified && (
                     <div className="w-100 mb-4"></div>
                   )}
-                           {/* Data Sharing Consent Component */}
-          <DataSharingConsent
-            values={values}
-            handleChange={handleChange}
-            errors={errors}
-            touched={touched}
-          />
+                  {/* Data Sharing Consent */}
+                  <div className="form-check">
+                    <input
+                      className="form-check-input"
+                      type="checkbox"
+                      id="ssoConsent"
+                      name="ssoConsent"
+                      checked={values.ssoConsent}
+                      onChange={handleChange}
+                    />
+                    <label
+                      className="form-check-label fw-semibold fs-6"
+                      htmlFor="dataSharingConsent"
+                    >
+                      <span className="fs-6 me-1">I agree to data sharing across World TradeX platforms</span>
+                      <Tooltip>
+                        <p className="mb-3 fs-6 text-secondary">
+                          I authorize <strong>World TradeX</strong> to securely use this account across all its
+                          services to streamline login and onboarding, in accordance with the{' '}
+                          <span className="checkbox-label">
+                            <a href="/privacy-policy" target="_blank" className="checkbox-label">
+                              Privacy Policy
+                            </a>
+                            .
+                          </span>
+                        </p>
+                      </Tooltip>
+                      {/* <span className="text-danger">*</span> */}
+                    </label>
+                  </div>
                   <div className="form-check custom-check w-auto mb-4">
                     <input
                       className="form-check-input"
@@ -631,7 +652,7 @@ export default function RegisterControl() {
                       name="tc"
                       checked={values.tc}
                       onChange={handleChange}
-                      // onBlur={handleBlur}
+                    // onBlur={handleBlur}
                     />
                     <label
                       className="form-check-label"
@@ -663,7 +684,7 @@ export default function RegisterControl() {
                       Please agree to the above terms and conditions
                     </p>
                   )}
-          
+
 
                   <div className="d-grid gap-2">
                     <button
@@ -758,9 +779,8 @@ export default function RegisterControl() {
                               setFieldValue('entityAddress', '');
                             }
                           }}
-                          className={`btn-custom1 mb-lg-10 my-4 h-auto min-h-50px ${
-                            loginViaUSDA ? 'text-white menu-background' : ''
-                          }`}
+                          className={`btn-custom1 mb-lg-10 my-4 h-auto min-h-50px ${loginViaUSDA ? 'text-white menu-background' : ''
+                            }`}
                         >
                           <img
                             src={USDA_LOGO?.src}
