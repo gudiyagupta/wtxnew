@@ -1698,6 +1698,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     min={1}
                                     step={1}
                                     value={formData.TrackersRequired}
+                                    disabled={true}
                                     onKeyDown={(event) => {
                                       if (
                                         event.key == '.' ||
