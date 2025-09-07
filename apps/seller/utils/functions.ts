@@ -382,3 +382,13 @@ export const parseHtmlString = (content: string) => {
   const sanitized = DOMPurify.sanitize(content);
   return parse(sanitized);
 };
+
+
+export function slugify(name: string | undefined) {
+  return name?.trim().replace(/\s+/g, "-"); 
+}
+
+export function deslugify(slug: string) {
+  return slug?.replace(/-/g, " ");
+}
+

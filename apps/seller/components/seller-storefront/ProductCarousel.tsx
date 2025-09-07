@@ -28,7 +28,7 @@ export function ProductCarousel({ products }: ProductCarouselProps) {
         <h2 className="text-xl font-bold text-gray-900 dark:text-white" data-testid="text-products-title">
           Featured Products
         </h2>
-        <div className="flex items-center gap-2">
+        {products?.length > 3 && (<div className="flex items-center gap-2">
           <Button
             onClick={goToPrevious}
             size="icon"
@@ -47,7 +47,7 @@ export function ProductCarousel({ products }: ProductCarouselProps) {
           >
             <ChevronRight className="h-4 w-4 text-gray-600 dark:text-gray-300" />
           </Button>
-        </div>
+        </div>)}
       </div>
       <div className="relative overflow-hidden min-h-[100px]">
         <div

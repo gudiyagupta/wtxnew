@@ -1476,6 +1476,21 @@ query GetFarmSeller($farmId: String!) {
           description
           farmName
           sellerId
+           location {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+          contactInfo {
+            phone
+            email
+          }
         }
       }
     }

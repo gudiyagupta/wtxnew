@@ -23,24 +23,24 @@ const colorThemes: ColorTheme[] = ['classic', 'modern', 'minimal', 'bold'];
 
 const colorThemeVariables = {
   classic: {
-    primary: 'hsl(213.6, 88.84%, 53.53%)',
-    accent: 'hsl(204, 94%, 45%)',
+    primary: 'hsl(249deg 74.6% 10.18%)',
+    accent: 'hsl(249deg 74.6% 10.18%)',
     ring: 'hsl(213.6, 88.84%, 53.53%)',
   },
   modern: {
-    primary: 'hsl(262, 83%, 58%)',
-    accent: 'hsl(270, 95%, 40%)',
-    ring: 'hsl(262, 83%, 58%)',
+    primary: 'hsl(249deg 74.6% 10.18%)',
+    accent: 'hsl(249deg 74.6% 10.18%)',
+    ring: 'hsl(249, 100.00%, 1.40%)',
   },
   minimal: {
-    primary: 'hsl(0, 0%, 20%)',
-    accent: 'hsl(0, 0%, 40%)',
-    ring: 'hsl(0, 0%, 20%)',
+    primary: 'hsl(249deg 74.6% 10.18%)',
+    accent: 'hsl(249deg 74.6% 10.18%)',
+    ring: 'hsl(249deg 74.6% 10.18%)',
   },
   bold: {
-    primary: 'hsl(0, 84%, 60%)',
-    accent: 'hsl(25, 95%, 53%)',
-    ring: 'hsl(0, 84%, 60%)',
+    primary: 'hsl(249deg 74.6% 10.18%)',
+    accent: 'hsl(249deg 74.6% 10.18%)',
+    ring: 'hsl(249deg 74.6% 10.18%)',
   },
 };
 
@@ -53,7 +53,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const savedTheme = localStorage.getItem('theme') as Theme;
     const savedLayout = localStorage.getItem('layout') as Layout;
     const savedColorTheme = localStorage.getItem('colorTheme') as ColorTheme;
-    
+
     if (savedTheme && (savedTheme === 'light' || savedTheme === 'dark')) {
       setTheme(savedTheme);
     }
@@ -79,13 +79,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const root = window.document.documentElement;
     const colors = colorThemeVariables[colorTheme];
-    
+
     if (colors) {
       root.style.setProperty('--primary', colors.primary);
       root.style.setProperty('--accent', colors.accent);
       root.style.setProperty('--ring', colors.ring);
     }
-    
+
     localStorage.setItem('colorTheme', colorTheme);
   }, [colorTheme]);
 

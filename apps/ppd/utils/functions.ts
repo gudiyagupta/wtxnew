@@ -208,3 +208,11 @@ export const formattedAddress = (addressVal: any): string => {
 
   return [formattedAddr, formattedPostal].filter(Boolean).join(' - ');
 };
+
+export function slugify(name: string | undefined) {
+  return name?.trim().replace(/\s+/g, "-"); 
+}
+
+export function deslugify(slug: string) {
+  return slug?.replace(/-/g, " ");
+}

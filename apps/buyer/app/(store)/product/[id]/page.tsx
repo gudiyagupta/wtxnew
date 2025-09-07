@@ -362,13 +362,14 @@ export default function Id(props: Props) {
                     </div> */}
                   </div>
                 </div>
-                 <CountTimer
+                 {product?.isFutureHarvest && (
+                  <CountTimer
                     productype="main"
                     endTime={product?.futureHarvestDateRange?.endDate}
                     startTime={
                      product?.futureHarvestDateRange?.startDate
                     }
-                  />
+                  />)}
                 {/* sample product detail */}
                 {product?.sampleAvailability && (
                   <SampleProduct productData={product} />

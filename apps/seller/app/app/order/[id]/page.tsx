@@ -450,7 +450,7 @@ export default function OrderDetails({ params }: any) {
                     </div>
 
                     {/* order option buttons */}
-                    <div className="d-flex flex-row align-items-end gap-3">
+                    <div className="d-flex flex-column align-items-end">
                       {orderDetails?.isFutureHarvest &&
                         orderDetails?.futureHarvestStatus !== 'harvested' && (
                           <button
