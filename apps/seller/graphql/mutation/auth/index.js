@@ -61,6 +61,7 @@ export const LOGIN_USER = gql`
       accessToken
       refreshToken
       idToken
+      deleteRequest
       success
       message
       onboardedStatus

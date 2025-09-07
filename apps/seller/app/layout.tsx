@@ -29,6 +29,7 @@ import {
   GRAPHQL_DEV_URL,
   GRAPHQL_PROD_URL,
   MIX_PANEL_TOKEN,
+  PUBLIC_GDPR_URL,
 } from '../constants/env';
 
 // Function to handle logout
@@ -137,6 +138,9 @@ const plaidLink = new HttpLink({
 const payxLink = new HttpLink({
   uri: process.env.NEXT_PUBLIC_PAYX_URL,
 });
+const gdpRLink = new HttpLink({
+  uri: PUBLIC_GDPR_URL,
+});
 
 const storefrontLink = new HttpLink({
   uri:process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
@@ -158,6 +162,9 @@ const link = ApolloLink.split(
     ApolloLink.split(
       (operation) => operation.getContext().clientName === 'plaid',
       plaidLink,
+        ApolloLink.split(
+        (operation) => operation.getContext().clientName === 'gdpr',
+        gdpRLink,
       ApolloLink.split(
         (operation) => operation.getContext().clientName === 'sellerStorefront',
         storefrontLink,
@@ -179,7 +186,7 @@ const link = ApolloLink.split(
           httpLink // Default to normal HTTP link
         )
       ))
-  )
+  ))
 );
 
 const client = new ApolloClient({
