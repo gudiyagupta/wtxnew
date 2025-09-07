@@ -110,7 +110,7 @@ const ConfirmRequest: React.FC = () => {
                 >
                   <i className="bi bi-file-earmark-text text-white"></i>
                 </div>
-                <h5 className="mt-3 mb-1 fw-bold">World Trade X</h5>
+                <h5 className="mt-3 mb-1 fw-bold">World TradeX</h5>
                 <div className="text-muted small">Data Request Portal</div>
               </div>
 
@@ -193,7 +193,7 @@ const ConfirmRequest: React.FC = () => {
               <Link href="/contact-us"> Contact our Privacy Team</Link>
             </p>
             <p className="text-center text-muted small mb-0">
-              © 2025 World Trade X. All rights reserved.
+              © 2025 World TradeX. All rights reserved.
             </p>
           </div>
         </Card>
