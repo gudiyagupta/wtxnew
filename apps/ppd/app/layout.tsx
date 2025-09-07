@@ -99,6 +99,9 @@ const httpLink = new HttpLink({
 const plaidLink = new HttpLink({
   uri: process.env.NEXT_PUBLIC_PLAID_URL,
 });
+const gdpRLink = new HttpLink({
+  uri: PUBLIC_GDPR_URL,
+});
 
 const storefrontLink = new HttpLink({
   uri: process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
@@ -119,6 +122,9 @@ const link = ApolloLink.split(
     ApolloLink.split(
       (operation) => operation.getContext().clientName === 'storefront',
       storefrontLink,
+    ApolloLink.split(
+    (operation) => operation.getContext().clientName === 'gdpr',
+    gdpRLink,
       ApolloLink.split(
         ({ query }) => {
           const definition = getMainDefinition(query);
@@ -136,7 +142,7 @@ const link = ApolloLink.split(
         uploadLink, // Use uploadLink for file uploads
         httpLink // Default to normal HTTP link
       ))
-  )
+  ))
 );
 
 const client = new ApolloClient({
@@ -152,13 +158,13 @@ import 'react-toastify/dist/ReactToastify.css';
 // import '../styles/index.css';
 // import '../styles/index1.css';
 import '../assets/custom.css';
-
 import Cookies from 'js-cookie';
 import { clearUserData } from '../utils';
 import mixpanel from 'mixpanel-browser';
 import { MixpanelUserReset, trackMixpanelEvent } from '../utils/mixPanel';
 import { PPD_AUTH_LOGOUT } from '../constants/mix_panel_constant';
 import Script from 'next/script';
+import { PUBLIC_GDPR_URL } from '../constants';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =

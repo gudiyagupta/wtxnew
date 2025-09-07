@@ -382,7 +382,7 @@ const BuyerProfile = () => {
                       }}
                       className="btn-filled"
                     >
-                      Manage Profile
+                      Manage Account
                     </button>)}
                   {getKycStatus(buyerData?.kyc) === false && (
                     <button

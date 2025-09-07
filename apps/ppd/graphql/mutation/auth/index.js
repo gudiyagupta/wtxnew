@@ -122,6 +122,7 @@ export const LOGIN_USER = gql`
       refreshToken
       idToken
       success
+      deleteRequest
       message
       onboardedStatus
       errors
