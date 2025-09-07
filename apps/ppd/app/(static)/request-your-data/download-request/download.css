@@ -1,0 +1,16 @@
+.download-page-wrapper {
+  background-color: #f8f9fb;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.table thead th {
+  background-color: #f1f3f5!important;
+  border-bottom: 2px solid #dee2e6!important;
+}
+
+.table td {
+  vertical-align: middle!important;
+}
+.text-theme-color{
+  color: #27acc7 !important;
+}

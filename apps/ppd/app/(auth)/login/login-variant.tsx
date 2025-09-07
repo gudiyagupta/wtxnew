@@ -192,6 +192,10 @@ export default function RegisterControl() {
           'onboardedStatus',
           data?.ppdSignin?.onboardedStatus
         );
+            if(data?.ppdSignin?.deleteRequest){
+          window.location.href="/account-reactivate"
+          return;
+        }
         if (data?.ppdSignin?.onboardedStatus) {
           window.location.href = '/app/dashboard';
         } else {
