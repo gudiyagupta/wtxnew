@@ -13,6 +13,7 @@ import { Button } from 'apps/seller/components/seller-storefront/ui/button';
 // graphql imports
 import { GET_PRODUCT_LIST_STOREFRONT, GET_SELLER_PRODUCT_OF_STOREFRONT, GET_STORE_FRONT_THEME, GET_STOREFRONT_THEME_BY_SELLER_ID } from 'apps/seller/graphql/queries';
 import { GET_ONBOARDING_PROGRESS } from 'apps/seller/graphql/queries/profile';
+import { deslugify } from 'apps/seller/utils';
 
 const LayoutComponents: any = {
   'layout-1': ({ sellerData, productsData, certificatesAndAwards, aboutUs, media, businessInfo }: any) => (
@@ -85,29 +86,28 @@ const LayoutComponents: any = {
 };
 
 const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: any }) => {
-  console.log(media, aboutUs);
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
       <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">About</h2>
 
       {aboutUs && (
-        <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line" style={{overflowWrap:'anywhere'}}>
+        <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line" style={{ overflowWrap: 'anywhere' }}>
           {aboutUs}
         </p>
       )}
 
-      {Array.isArray(media) && media.length > 0 && (
+      {media && (
         <div className="mt-4">
-          {media[0]?.type === 'image' ? (
+          {media?.type === 'image' ? (
             <img
-              src={media[0]?.url}
+              src={media?.url}
               alt="Media"
               className="rounded shadow border max-h-48 w-full object-contain"
             />
           ) : (
             <video
-              src={media[0]?.url}
+              src={media?.url}
               controls
               className="rounded shadow border max-h-48 w-full"
             />
@@ -118,11 +118,11 @@ const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: any }) => {
   );
 };
 
-  
+
 export default function SellerProfile() {
   const params = useParams();
   let rawBusinessName = params.businessName || '';
-  const businessName = decodeURIComponent(rawBusinessName)
+  const businessName = deslugify(rawBusinessName)
   // Get the query parameter 'userType'
   const searchParams = useSearchParams();
   const userType = searchParams.get('userType') || '';
@@ -190,11 +190,9 @@ export default function SellerProfile() {
     else if (theme.media?.url) avatar = theme.media.url;
 
     // Combine address using registrationInformation or fallback
-    const reg = user.registrationInformation || {};
+    const reg = user.step1Data || {};
     const address =
-      [reg.street, reg.city, reg.state, reg.country].filter(Boolean).join(', ') ||
-      user.country ||
-      '';
+      [reg.addressLine, reg.city, reg.provinceState, reg.country].filter(Boolean).join(', ') || 'N/A'
 
     return {
       avatar,
@@ -205,17 +203,15 @@ export default function SellerProfile() {
 
   function mapBusinessInfo_visitor(themeData: any) {
     const user = themeData?.user || {};
-    const reg = user.registrationInformation || {};
-    const additional = user.additionalBusinessInformation || {};
     const s2 = user.step2Data || {};
     return {
-      businessRegistrationNumber: reg.businessRegistrationNo || s2.businessRegistrationNumber || '',
-      typeOfBusiness: additional.typeOfBusiness || s2.typeOfBusiness || '',
-      typeOfIndustry: additional.typeOfIndustry || s2.typeOfIndustry || '',
-      businessEmailId: additional.businessEmailId || s2.businessEmailId || user.email || user.registeredEmail || '',
-      businessPhoneNumber: additional.businessPhone || s2.businessPhoneNumber || user.phoneNo || '',
-      companyWebsite: additional.companyWebsite || s2.companyWebsite || '',
-      aboutCompany: additional.aboutCompany || s2.aboutCompany || '',
+      businessRegistrationNumber: s2.businessRegistrationNumber || '',
+      typeOfBusiness: s2.typeOfBusiness || '',
+      typeOfIndustry: s2.typeOfIndustry || '',
+      businessEmailId: s2.businessEmailId || '',
+      businessPhoneNumber: s2.businessPhoneNumber || '',
+      companyWebsite: s2.companyWebsite || '',
+      aboutCompany: s2.aboutCompany || '',
     };
   }
 
@@ -253,21 +249,21 @@ export default function SellerProfile() {
   }, [isOwner, onboardingRes, themeOwnerData, themeDataRes]);
 
   const businessInfo = useMemo(() => {
-  if (isOwner) {
-    const step2 = onboardingRes?.getOnboardingProgress?.step2Data || {};
-    const step1 = onboardingRes?.getOnboardingProgress?.step1Data || {};
-    return {
-      ...step2,
-      usdaNumber: step1.usdaNumber || '',
-    };
-  } else {
-    const themeData = themeDataRes?.getStoreFrontTheme?.data || {};
-    return {
-      ...mapBusinessInfo_visitor(themeData),
-      usdaNumber: themeData?.user?.step1Data?.usdaNumber || '', 
-    };
-  }
-}, [isOwner, onboardingRes, themeDataRes]);
+    if (isOwner) {
+      const step2 = onboardingRes?.getOnboardingProgress?.step2Data || {};
+      const step1 = onboardingRes?.getOnboardingProgress?.step1Data || {};
+      return {
+        ...step2,
+        usdaNumber: step1.usdaNumber || '',
+      };
+    } else {
+      const themeData = themeDataRes?.getStoreFrontTheme?.data || {};
+      return {
+        ...mapBusinessInfo_visitor(themeData),
+        usdaNumber: themeData?.user?.step1Data?.usdaNumber || '',
+      };
+    }
+  }, [isOwner, onboardingRes, themeDataRes]);
 
   const certificatesAndAwards = useMemo(() => {
     if (isOwner) {
@@ -292,7 +288,7 @@ export default function SellerProfile() {
       return themeOwnerData?.getStoreFrontThemeBySellerId?.data?.media || [];
     } else {
       const mediaEntry = themeDataRes?.getStoreFrontTheme?.data?.theme?.media;
-      return mediaEntry ? [mediaEntry] : [];
+      return mediaEntry ? mediaEntry : {};
     }
   }, [isOwner, themeOwnerData, themeDataRes]);
 
@@ -366,7 +362,7 @@ export default function SellerProfile() {
     return (
       <div className="min-h-screen flex items-center justify-center p-8 text-center">
         <div>
-          <img src="/data/shop (1).png" alt="" width={60} height={60} className='mx-auto'/>
+          <img src="/data/shop (1).png" alt="" width={60} height={60} className='mx-auto' />
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
             Storefront Not Found
           </h1>
@@ -389,11 +385,11 @@ export default function SellerProfile() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
       {isOwner && (
         <div className="fixed top-3 sm:top-4 right-3 sm:right-4 z-50 flex gap-2">
-          <Link href="/app/profile">
-            <Button size="sm" variant="outline" className="sm:size-lg text-xs sm:text-sm">
-              ← Back to Profile
-            </Button>
-          </Link>
+          <Button size="sm" variant="outline" className="sm:size-lg text-xs sm:text-sm" onClick={() => {
+            window.location.href = '/app/profile'
+          }}>
+            ← Back to Profile
+          </Button>
           <Link href="/seller-storefront/customize">
             <Button size="sm" className="sm:size-lg shadow-lg text-xs sm:text-sm">
               <Settings className="h-4 w-4 sm:h-5 sm:w-5 sm:mr-2" />

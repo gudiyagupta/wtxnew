@@ -554,3 +554,11 @@ export const handleDownload = async (url: string, name?: string) => {
     console.error('Failed to download image:', error);
   }
 };
+
+export function slugify(name: string | undefined) {
+  return name?.trim().replace(/\s+/g, "-"); 
+}
+
+export function deslugify(slug: string) {
+  return slug?.replace(/-/g, " ");
+}

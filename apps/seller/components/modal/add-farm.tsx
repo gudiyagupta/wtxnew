@@ -384,7 +384,7 @@ const handleUseCurrentLocation = (setFieldValue: any) => {
                   <div className="modal-header p-6 pb-2 justify-content-center border-0">
                     <h5>Add New Farm</h5>
                   </div>
-                  <div className="modal-body">
+                  <div className="modal-body modal-scroll">
                     {/* Farm Name */}
                     <div className="row mt-3">
                       <div className="col-6">

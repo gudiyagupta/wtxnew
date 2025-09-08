@@ -50,11 +50,14 @@ const OngoingRFQ = (props: any) => {
     const list = rfQListData?.map((item: any) => {
       return {
         title: 'RFQ ID:',
-        // successText: item?.acceptedQuote?.quoteDetails?.quoteUpdated
-        //   ? 'Quote Updated'
-        //   : item?.acceptedQuote?.quoteDetails?.newQuote
-        //   ? 'New Quote Received'
-        //   : '',
+        successText:
+          item?.__typename === 'InvitedRFQ'
+            ? item?.acceptedQuote?.quoteDetails?.quoteUpdated
+              ? 'Quote Updated'
+              : item?.acceptedQuote?.quoteDetails?.newQuote
+              ? 'New Quote Received'
+              : ''
+            : '',
         title_value: `${item?.id}`,
         subtitle1: item?.productName || 'N/A',
         subtitle2: 'Quantity Ordered: ',
