@@ -10,6 +10,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
 import { GET_STORE_FRONT_THEME, GET_THEME_BY_PPDID } from 'apps/ppd/graphql/queries';
+import { deslugify } from 'apps/ppd/utils';
 
 
 const LayoutComponents: any = {
@@ -114,7 +115,7 @@ const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: any }) => {
 export default function SellerProfile() {
   const params = useParams()
   let rawBusinessName = params.businessName || '';
-  const businessName = decodeURIComponent(rawBusinessName);
+  const businessName = deslugify(rawBusinessName);
 
   const searchParams = useSearchParams()
   const userType = searchParams.get('userType') || ''
@@ -363,11 +364,11 @@ export default function SellerProfile() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
       {isOwner && (
         <div className="fixed top-3 sm:top-4 right-3 sm:right-4 z-50 flex gap-2">
-          <Link href="/app/profile">
-            <Button size="sm" variant="outline" className="sm:size-lg text-xs sm:text-sm">
+            <Button size="sm" variant="outline" className="sm:size-lg text-xs sm:text-sm" onClick={() => {
+              window.location.href = '/app/profile'
+            }}>
               ← Back to Profile
             </Button>
-          </Link>
           <Link href="/storefront/customize">
             <Button size="sm" className="sm:size-lg shadow-lg text-xs sm:text-sm">
               <Settings className="h-4 w-4 sm:h-5 sm:w-5 sm:mr-2" />

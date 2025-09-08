@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Grid, Layout, Layers, LayoutGrid, ImageIcon, ExternalLink } from 'lucide-react';
+import { Grid, Layout, Layers, LayoutGrid, ImageIcon, ExternalLink, Save } from 'lucide-react';
 import Link from 'next/link';
 import { useTheme } from '../theme-context';
 import { SellerHeader } from 'apps/ppd/components/storefront/SellerHeader';
@@ -15,13 +15,14 @@ import toast from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
 import { useRouter } from 'next/navigation';
+import { slugify } from 'apps/ppd/utils';
 
-const THEME_PRESETS = [
-  { id: 'classic', name: 'Classic', colors: ['bg-blue-500', 'bg-green-500'] },
-  { id: 'modern', name: 'Modern', colors: ['bg-cyan-500', 'bg-teal-500'] },
-  { id: 'minimal', name: 'Minimal', colors: ['bg-red-400', 'bg-orange-400'] },
-  { id: 'bold', name: 'Bold', colors: ['bg-purple-600', 'bg-orange-400'] },
-];
+// const THEME_PRESETS = [
+//   { id: 'classic', name: 'Classic', colors: ['bg-blue-500', 'bg-green-500'] },
+//   { id: 'modern', name: 'Modern', colors: ['bg-cyan-500', 'bg-teal-500'] },
+//   { id: 'minimal', name: 'Minimal', colors: ['bg-red-400', 'bg-orange-400'] },
+//   { id: 'bold', name: 'Bold', colors: ['bg-purple-600', 'bg-orange-400'] },
+// ];
 
 // Layout options
 const LAYOUT_OPTIONS = [
@@ -39,11 +40,6 @@ const LAYOUT_OPTIONS = [
     id: 'layout-3',
     name: 'Hero Banner',
     icon: Grid
-  },
-  {
-    id: 'layout-4',
-    name: 'Product First',
-    icon: LayoutGrid
   },
 ];
 export interface Product {
@@ -155,7 +151,7 @@ const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: StoreAsset[
 
 export default function StorefrontCustomizer() {
   const router = useRouter();
-  const { theme, layout, colorTheme, setTheme, setLayout, setColorTheme } = useTheme();
+  const { layout, colorTheme, setTheme, setLayout, setColorTheme } = useTheme();
   const [storefrontEnabled, setStorefrontEnabled] = useState(true);
   const [aboutUs, setAboutUs] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
@@ -221,7 +217,7 @@ export default function StorefrontCustomizer() {
       const saved = data?.getStoreFrontThemeByPPDId?.data;
       setAboutUs(saved?.aboutUs || "");
       setLayout(saved?.layout || "layout-1");
-      setColorTheme(saved?.colorTheme || "classic");
+      setColorTheme("classic");
       setMedia(saved?.media ? [saved.media] : []);
       setAssets(saved?.media ? [saved.media] : []);
       setStorefrontEnabled(saved?.isStoreFrontEnabled ?? true);
@@ -370,11 +366,11 @@ export default function StorefrontCustomizer() {
         <div className="w-full lg:w-1/2 bg-white dark:bg-gray-800 p-4 sm:p-6 overflow-y-auto h-screen lg:h-screen">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-3 sm:gap-0">
-            <Link href="/app/profile">
-              <Button size="sm" variant="outline" className="sm:size-lg text-xs sm:text-sm">
+              <Button size="sm" variant="outline" className="sm:size-lg text-xs sm:text-sm" onClick={() => {
+                window.location.href = '/app/profile'
+              }}>
                 ← Back
               </Button>
-            </Link>
             <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
               Storefront Settings
             </h1>
@@ -393,7 +389,7 @@ export default function StorefrontCustomizer() {
           <Tabs defaultValue="general" className="space-y-6">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="general">General</TabsTrigger>
-              <TabsTrigger value="branding">Branding & Theme</TabsTrigger>
+              <TabsTrigger value="branding">Layouts</TabsTrigger>
             </TabsList>
 
             {/* General Tab */}
@@ -484,7 +480,7 @@ export default function StorefrontCustomizer() {
                 </div>
               </div>
 
-              <div>
+              {/* <div>
                 <Label className="text-base font-medium mb-4 block">Theme Presets</Label>
                 <div className="grid grid-cols-2 gap-3">
                   {THEME_PRESETS.map((preset) => (
@@ -505,10 +501,13 @@ export default function StorefrontCustomizer() {
                     </button>
                   ))}
                 </div>
-              </div>
-              <Button onClick={handleSave}>
-                Save Changes
-              </Button>
+              </div> */}
+              <div className="flex gap-3 pt-6 border-t border-gray-200">
+                  <Button onClick={handleSave} className="flex-1">
+                    <Save className="h-4 w-4 mr-2" />
+                    Save Changes
+                  </Button>
+                </div>
             </TabsContent>
           </Tabs>
         </div>
@@ -518,7 +517,7 @@ export default function StorefrontCustomizer() {
           <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0">
             <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">Live Preview</h2>
             <div className="flex items-center gap-2 sm:gap-3">
-              <Link href={`/storefront/${onboarding?.step1Data?.registeredBusinessName}`}>
+              <Link href={`/storefront/${slugify(onboarding?.step1Data?.registeredBusinessName)}`}>
                 <Button variant="outline" size="sm" className="text-xs sm:text-sm">
                   <ExternalLink className="h-3 w-3 sm:h-4 sm:w-4 sm:mr-2" />
                   <span className="hidden sm:inline">Visit Storefront</span>

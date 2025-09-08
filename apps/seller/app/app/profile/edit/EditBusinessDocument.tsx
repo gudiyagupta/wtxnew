@@ -22,8 +22,10 @@ const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
   // normalize incoming data into grouped structure
   const normalizeCertificates = (details: any) => {
     if (Array.isArray(details?.additionalCertificates)) {
-      // already in grouped format
-      return details.additionalCertificates;
+      // already in grouped format; ensure at least one empty group
+      return details.additionalCertificates.length > 0
+        ? details.additionalCertificates
+        : [{ additionalCertificateName: '', additionalCertifications: [] }];
     }
 
     if (Array.isArray(details?.additionalCertifications)) {
@@ -34,10 +36,13 @@ const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
         if (!map.has(desc)) map.set(desc, []);
         map.get(desc).push(cert);
       });
-      return Array.from(map.entries()).map(([desc, files]) => ({
+      const grouped = Array.from(map.entries()).map(([desc, files]) => ({
         additionalCertificateName: desc,
         additionalCertifications: files,
       }));
+      return grouped.length > 0
+        ? grouped
+        : [{ additionalCertificateName: '', additionalCertifications: [] }];
     }
 
     if (details?.additionalCertificateName) {

@@ -39,9 +39,7 @@ const PayxConfirmationModal = ({
   const TotalDsrFee = ((baseAmount * dsrFeeItem?.feeValue) / 100).toFixed(2);
 
   const TotalDsrOrderAmount = (baseAmount + parseFloat(TotalDsrFee)).toFixed(2);
-  const TotalRfqOrderAmount = (
-    baseAmount + parseFloat(TotalPlatformFee)
-  ).toFixed(2);
+  const TotalRfqOrderAmount = (baseAmount + parseFloat(TotalPlatformFee)).toFixed(2);
 
   // useEffect(() => {
   //   if (ordertype === 'secondary') {

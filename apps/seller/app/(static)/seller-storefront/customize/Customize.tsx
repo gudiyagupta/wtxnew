@@ -18,18 +18,19 @@ import { Switch } from 'apps/seller/components/seller-storefront/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from 'apps/seller/components/seller-storefront/ui/tabs';
 import { Label } from 'apps/seller/components/seller-storefront/ui/label';
 import { Checkbox } from 'apps/seller/components/seller-storefront/ui/checkbox';
+import { slugify } from 'apps/seller/utils';
 // graphql imports
 import { GET_PRODUCT_LIST_STOREFRONT, GET_STOREFRONT_THEME_BY_SELLER_ID } from 'apps/seller/graphql/queries';
 import { PUBLISH_PRODUCTS, PUBLISH_THEME, TOGGLE_STOREFRONT, UNPUBLISH_PRODUCTS } from 'apps/seller/graphql/mutation';
 import { GET_ONBOARDING_PROGRESS } from 'apps/seller/graphql/queries/profile';
 
 // Theme presets matching the UI
-const THEME_PRESETS = [
-  { id: 'classic', name: 'Classic', colors: ['bg-blue-500', 'bg-green-500'] },
-  { id: 'modern', name: 'Modern', colors: ['bg-cyan-500', 'bg-teal-500'] },
-  { id: 'minimal', name: 'Minimal', colors: ['bg-red-400', 'bg-orange-400'] },
-  { id: 'bold', name: 'Bold', colors: ['bg-purple-600', 'bg-orange-400'] },
-];
+// const THEME_PRESETS = [
+//   { id: 'classic', name: 'Classic', colors: ['bg-blue-500', 'bg-green-500'] },
+//   { id: 'modern', name: 'Modern', colors: ['bg-cyan-500', 'bg-teal-500'] },
+//   { id: 'minimal', name: 'Minimal', colors: ['bg-red-400', 'bg-orange-400'] },
+//   { id: 'bold', name: 'Bold', colors: ['bg-purple-600', 'bg-orange-400'] },
+// ];
 
 // Layout options
 const LAYOUT_OPTIONS = [
@@ -497,11 +498,11 @@ export default function StorefrontCustomizer() {
         <div className="w-full lg:w-1/2 bg-white dark:bg-gray-800 p-4 sm:p-6 overflow-y-auto h-screen lg:h-screen">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-3 sm:gap-0">
-            <Link href="/app/profile">
-              <Button size="sm" variant="outline" className="sm:size-lg text-xs sm:text-sm">
+              <Button size="sm" variant="outline" className="sm:size-lg text-xs sm:text-sm" onClick={() => {
+                window.location.href = '/app/profile'
+              }}>
                 ← Back
               </Button>
-            </Link>
             <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
               Storefront Settings
             </h1>
@@ -521,7 +522,7 @@ export default function StorefrontCustomizer() {
           <Tabs defaultValue="general" className="space-y-6" onValueChange={(v) => setActiveMainTab(v as any)}>
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="general">General</TabsTrigger>
-              <TabsTrigger value="branding">Branding & Theme</TabsTrigger>
+              <TabsTrigger value="branding">Layouts</TabsTrigger>
               <TabsTrigger value="products">Products</TabsTrigger>
             </TabsList>
 
@@ -611,7 +612,7 @@ export default function StorefrontCustomizer() {
                 </div>
               </div>
 
-              <div>
+              {/* <div>
                 <Label className="text-base font-medium mb-4 block">Theme Presets</Label>
                 <div className="grid grid-cols-2 gap-3">
                   {THEME_PRESETS.map((preset) => (
@@ -632,21 +633,21 @@ export default function StorefrontCustomizer() {
                     </button>
                   ))}
                 </div>
-              </div>
+              </div> */}
             </TabsContent>
             <TabsContent value="products">
               <div className="grid grid-cols-2 gap-2 mb-4">
                 <Button
-                  className={activeProductTab === 'featured' ? 'bg-green-500 text-black' : 'bg-transparent text-black'}
-                  onClick={() => setActiveProductTab('featured')}
-                >
-                  Featured Products
-                </Button>
-                <Button
-                  className={activeProductTab === 'all' ? 'bg-green-500 text-black' : 'bg-transparent text-black'}
+                  className={activeProductTab === 'all' ? 'text-white' : 'bg-transparent text-black'}
                   onClick={() => setActiveProductTab('all')}
                 >
                   All Products
+                </Button>
+                <Button
+                  className={activeProductTab === 'featured' ? 'text-white' : 'bg-transparent text-black'}
+                  onClick={() => setActiveProductTab('featured')}
+                >
+                  Featured Products
                 </Button>
               </div>
               {activeProductTab === 'all' && (<div className="flex items-center gap-2 mb-2">
@@ -672,10 +673,17 @@ export default function StorefrontCustomizer() {
 
               {!productsLoading && productsData && (
                 <div className="space-y-3 max-h-96 overflow-y-auto">
-                  {productsData.getProductListStoreFront.data.length === 0 ? (
+                  {(
+                    (activeProductTab === 'all'
+                      ? productsData.getProductListStoreFront.data.filter((p: any) => !p.isFeatureProductInStoreFront)
+                      : productsData.getProductListStoreFront.data)
+                  ).length === 0 ? (
                     <p className='text-center mt-2'>No products found.</p>
                   ) : (
-                    productsData.getProductListStoreFront.data.map((product: Product) => (
+                    (activeProductTab === 'all'
+                      ? productsData.getProductListStoreFront.data.filter((p: any) => !p.isFeatureProductInStoreFront)
+                      : productsData.getProductListStoreFront.data
+                    ).map((product: Product) => (
                       <div key={product.id} className="flex items-center gap-3 p-3 border rounded-lg">
                         <Checkbox
                           checked={selectedProducts.includes(product.id)}
@@ -692,9 +700,10 @@ export default function StorefrontCustomizer() {
                 </div>
               )}
               {activeProductTab === 'featured' && unselectedFeaturedProductIds.length > 0 && (
-                <div className="mt-4">
-                  <Button onClick={handleBulkUnpublish}>
-                    Unpublish
+                <div className="mt-4 flex gap-3 pt-6 border-t border-gray-200">
+                  <Button onClick={handleBulkUnpublish} className="flex-1">
+                  <Save className="h-4 w-4 mr-2" />
+                  Save Changes
                   </Button>
                 </div>
               )}
@@ -715,7 +724,7 @@ export default function StorefrontCustomizer() {
           <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0">
             <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">Live Preview</h2>
             <div className="flex items-center gap-2 sm:gap-3">
-              <Link href={`/seller-storefront/${registeredBusinessName}`}>
+              <Link href={`/seller-storefront/${slugify(registeredBusinessName)}`}>
                 <Button variant="outline" size="sm" className="text-xs sm:text-sm">
                   <ExternalLink className="h-3 w-3 sm:h-4 sm:w-4 sm:mr-2" />
                   <span className="hidden sm:inline">Visit storefront</span>

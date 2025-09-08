@@ -556,11 +556,11 @@ const RFQDetails = (props: any) => {
             <div className="mt-5 rfq-details2">
               <div className="h-100 image-container1 d-flex">
                 <img
-                  onError={({ currentTarget }) => {
-                    currentTarget.onerror = null; // prevents looping
-                    currentTarget.src =
-                      'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
-                  }}
+                  // onError={({ currentTarget }) => {
+                  //   currentTarget.onerror = null; // prevents looping
+                  //   currentTarget.src =
+                  //     'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png';
+                  // }}
                   src={
                     data?.getRfqViewDetail?.data?.productImage ||
                     'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
@@ -1131,11 +1131,11 @@ const RFQDetails = (props: any) => {
             <div className="mt-5 rfq-details2">
               <div className="h-100 image-container1 d-flex">
                 <img
-                  onError={({ currentTarget }) => {
-                    currentTarget.onerror = null; // prevents looping
-                    currentTarget.src =
-                      'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
-                  }}
+                  // onError={({ currentTarget }) => {
+                  //   currentTarget.onerror = null; // prevents looping
+                  //   currentTarget.src =
+                  //     'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                  // }}
                   src={
                     data?.getRfqViewDetail?.data?.productImage ||
                     'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
@@ -2056,16 +2056,16 @@ const RFQDetails = (props: any) => {
             <div className="mt-5 rfq-details2">
               <div className="h-100 image-container1 d-flex">
                 <img
-                  onError={({ currentTarget }) => {
-                    currentTarget.onerror = null; // prevents looping
-                    currentTarget.src =
-                      'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
-                  }}
+                  // onError={({ currentTarget }) => {
+                  //   currentTarget.onerror = null; // prevents looping
+                  //   currentTarget.src =
+                  //     'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                  // }}
                   src={
                     data?.getRfqViewDetail?.data?.productImage ||
-                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                    'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
                   }
-                  className="p-image1"
+                  className="p-image1 object-fit-contain"
                   alt="product"
                 />
               </div>

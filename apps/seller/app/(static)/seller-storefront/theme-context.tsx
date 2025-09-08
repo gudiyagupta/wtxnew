@@ -23,14 +23,14 @@ const colorThemes: ColorTheme[] = ['classic', 'modern', 'minimal', 'bold'];
 
 const colorThemeVariables = {
   classic: {
-    primary: 'hsl(213.6, 88.84%, 53.53%)',
-    accent: 'hsl(204, 94%, 45%)',
+    primary: 'hsl(249deg 74.6% 10.18%)',
+    accent: 'hsl(249deg 74.6% 10.18%)',
     ring: 'hsl(213.6, 88.84%, 53.53%)',
   },
   modern: {
-    primary: 'hsl(262, 83%, 58%)',
-    accent: 'hsl(270, 95%, 40%)',
-    ring: 'hsl(262, 83%, 58%)',
+    primary: 'hsl(249deg 74.6% 10.18%)',
+    accent: 'hsl(249deg 74.6% 10.18%)',
+    ring: 'hsl(249, 100.00%, 1.40%)',
   },
   minimal: {
     primary: 'hsl(0, 0%, 20%)',

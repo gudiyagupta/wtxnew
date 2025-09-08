@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import verifiedTag from '../../../../../assets/verifiedTag.png';
 import RenderMedia from 'apps/buyer/utils/RenderMedia';
+import { slugify } from 'apps/buyer/utils/functions';
 
 interface Props {
   params: { id: string; sellerId: string };
@@ -26,7 +27,7 @@ export default function Id(props: Props) {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL_SELLER || '';
   const storefrontUrl =
     product?.seller?.step1Data?.registeredBusinessName
-      ? `${baseUrl}/seller-storefront/${product?.seller?.step1Data?.registeredBusinessName}?userType=SELLER`
+      ? `${baseUrl}/seller-storefront/${slugify(product?.seller?.step1Data?.registeredBusinessName)}?userType=SELLER`
       : '';
 
   useEffect(() => {
