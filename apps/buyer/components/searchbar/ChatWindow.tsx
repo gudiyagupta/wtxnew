@@ -13,6 +13,7 @@ import PackageDetailCard from '../buisnessCard/PackageDetailCard';
 import { WTX_NO_IMAGE } from 'apps/buyer/constants/error_constants';
 // css
 import './searchBar.css';
+import Cookies from 'js-cookie';
 
 interface Message {
   id: string;
@@ -49,7 +50,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatWindowRef = useRef<HTMLDivElement>(null);
   const AiData = useSelector((state: any) => state?.AiQueryData);
-  const token = window.localStorage.getItem('accessToken') || '';
+  const token = Cookies.get('accessToken') || '';
   const chatWindowWidth = 350;
   const chatWindowHeight = 500;
   const marginTop = 40;
@@ -185,11 +186,17 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     setNewMessage('');
   };
 
-  const handleCopy = (text: string, index: number) => {
-    navigator.clipboard.writeText(text);
-    setCopiedIndex(index);
-    setTimeout(() => setCopiedIndex(null), 1500); // Hide "Copied!" after 1.5s
-  };
+  const handleCopy = (htmlString: string, index: number) => {
+  // Create a temporary DOM element to extract text content
+  const tempElement = document.createElement('div');
+  tempElement.innerHTML = htmlString;
+
+  const plainText = tempElement.innerText; // This removes HTML tags
+
+  navigator.clipboard.writeText(plainText);
+  setCopiedIndex(index);
+  setTimeout(() => setCopiedIndex(null), 1500);
+};
 
   // this function renders the message content based on the source of the response
   // if the source is elasticsearch, it displays product details, otherwise it formats the summary from gpt
@@ -481,11 +488,12 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
           placeholder="Type your message..."
           className="form-control"
+          disabled={!!loadingResponseFor}
         />
         <button
           className="send-btn"
           onClick={handleSendMessage}
-          disabled={!newMessage.trim()}
+          disabled={!newMessage.trim() || !!loadingResponseFor}
         >
           <Send size={20} />
         </button>

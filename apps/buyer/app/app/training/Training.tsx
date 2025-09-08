@@ -25,6 +25,7 @@ const Training = () => {
         orderBy:
           selectFilter === 'latest to oldest' ? 'DESCENDING' : 'ASCENDING',
         isPublished: true,
+         platforms:'WEB_APP'
       },
     },
     // fetchPolicy: 'network-only',
@@ -35,14 +36,14 @@ const Training = () => {
   const tutorials = data?.getTutorialDetails?.data;
   return (
     <>
-      <div className="container mt-4 mb-4 bg-white">
-        <div className="w-100">
-          <div className="d-flex justify-content-between align-items-center w-100">
-            <div>
+      <div className="container-fluid mt-4 mb-4 bg-white">
+        <div className="px-2 px-md-4 mt-10 mt-md-0">
+          <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+            <div className="">
               <div className="tb-title">Training Resources</div>
             </div>
 
-            <div className="w-100 w-sm-75">
+            <div>
               <TableHeader
                 dropdown={true}
                 statusOptions={['Latest to Oldest', 'Oldest to Latest']}
@@ -70,7 +71,7 @@ const Training = () => {
                     const imageAtatchment = tutorial?.thumbnail;
                     return (
                       <div
-                        className={`tutorial-card ${'card-left'}`}
+                        className={`tutorial-card d-flex flex-column flex-lg-row  ${'card-left'}`}
                         key={tutorial?.id}
                       >
                         <div className="attachment-container">
@@ -102,7 +103,7 @@ const Training = () => {
                                 }
                               );
                             }}
-                            className="btn btn-dark text-white w-20"
+                            className="btn btn-dark text-white w-lg-20"
                           >
                             Read More
                           </p>

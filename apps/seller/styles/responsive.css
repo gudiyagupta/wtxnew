@@ -1,0 +1,114 @@
+@media (max-width: 767px) {
+  /* Ensure containers fit screen */
+  .container,
+  .container-fluid,
+  .row {
+    max-width: 100% !important;
+  }
+  /* .seller_container{
+      max-width: none!important;
+  } */
+  .dashboard-mobile {
+    padding: 4px 4px !important;
+  }
+  .dashboard-card {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+  .card-margin {
+    margin-left: 2px !important;
+  }
+  .table-card {
+    width: 355px !important;
+  }
+  .chat-window {
+    left: 20px !important;
+    top: 167px !important;
+  }
+  .hero-title {
+    font-size: 1.5rem !important;
+    line-height: 1.3 !important;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .hero-desc {
+    font-size: 0.9rem !important;
+    line-height: 1.4 !important;
+  }
+  .btn-internal-1 {
+    height: 42px !important;
+    padding: 5px 10px !important;
+  }
+  .disputes-card {
+    width: 380px !important;
+  }
+  .chat-card {
+    width: 360px !important;
+  }
+  .mic-button {
+    right: 90px !important;
+    height: 20px !important;
+    z-index: 0 !important;
+  }
+  .chatbox-mobile {
+    height: 50px !important;
+    padding: 12px !important;
+  }
+  .custom-pagination > li {
+    margin: 7px 6px !important;
+  }
+  .custom-pagination {
+    flex-wrap: wrap !important;
+  }
+  .product-card {
+    width: 330px !important;
+  }
+  .tab-card {
+    width: 360px !important;
+  }
+  .btn-track-order {
+    height: 45px !important;
+  }
+  .sticky-column {
+    width: 100% !important;
+  }
+  .accepted-card {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .accepted-card .rfq-title {
+    font-size: 1rem !important; /* smaller font only for mobile */
+  }
+  .navbar-offcanvac {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    height: 100%;
+    background: #fff; /* ensure white background always */
+    transform: translateX(-100%);
+    transition: transform 0.3s ease-in-out;
+    z-index: 1055;
+  }
+
+  /* when open */
+  .navbar-offcanvac.show {
+    transform: translateX(0);
+  }
+    .rfq_card{
+    width:360px!important
+  }
+ .responsive-table .table {
+    display: block;
+    overflow-x: scroll;
+    -webkit-overflow-scrolling: touch; /* smooth iOS scroll */
+  }
+}
+
+@media (max-width: 390px) {
+  .rfq_card{
+    width:330px!important
+  }
+}

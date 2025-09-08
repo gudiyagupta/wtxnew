@@ -45,6 +45,7 @@ import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
 import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_RFQGOX_RAISEDLOGISTICS } from 'apps/buyer/constants/mix_panel_constant';
+import Cookies from 'js-cookie';
 
 const ConfirmShipment = () => {
   const [open, setOpen] = useState(false);
@@ -124,7 +125,7 @@ const ConfirmShipment = () => {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
   const getUserId = () => {
-    const UserId = window.localStorage.getItem('userId') || '';
+    const UserId = Cookies.get('userId') || '';
     return UserId;
   };
 

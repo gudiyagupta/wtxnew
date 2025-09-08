@@ -33,6 +33,7 @@ import {
   TRACK_PRODUCT_FILTER,
   TRACK_PRODUCT_SEARCH,
 } from 'apps/seller/constants';
+import Cookies from 'js-cookie';
 
 const ProductList = () => {
   // states
@@ -67,7 +68,7 @@ const ProductList = () => {
   } = useProduct();
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
@@ -269,6 +270,8 @@ const ProductList = () => {
       toast.error(error?.message || 'Upload failed.');
     }
   };
+  const columns =
+    productListData?.data[productListData?.data?.length - 1]?.tableColumn || [];
 
   return (
     <>
@@ -281,7 +284,7 @@ const ProductList = () => {
       />
       <div className="row ">
         <div className="col-xl-12 col-12 mb-5">
-          <div className="card h-100 card-lg py-3">
+          <div className="card h-100 disputes-card card-lg py-3">
             <TableHeader
               dropdown={true}
               statusOptions={
@@ -302,11 +305,35 @@ const ProductList = () => {
             />
 
             <Spinner show={isLoading || productLoading}>
-              <div className="card-body pt-2">
+              <div className="card-body pt-2 responsive-table">
                 <div className="table-responsive">
                   <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
                     <thead className="bg-primary-subtle">
-                      <tr>
+              <tr>
+              {columns
+               
+                .map((column) => (
+                  <th
+                    key={column.key || column.name}
+                    className="align-middle text-nowrap"
+                    style={{ minWidth: "120px" }}
+                  >
+                    <span>{column.name}</span>
+                    <span
+                      className="cursor-pointer ms-2"
+                      onClick={() => {
+                        setKeyName(column.key);
+                        sortTable(column.key);
+                        setStatusToggle(!statusToggle);
+                      }}
+                    >
+                      <i className="fa fa-fw fa-sort"></i>
+                    </span>
+                  </th>
+                ))}
+            </tr>
+          
+                      {/* <tr>
                         {productListData?.data[
                           productListData?.data?.length - 1
                         ].tableColumn?.map((column: any) => (
@@ -329,7 +356,7 @@ const ProductList = () => {
                             </span>
                           </th>
                         ))}
-                      </tr>
+                      </tr> */}
                     </thead>
                     <tbody>
                       {currentItems.length !== 0 ? (
@@ -451,7 +478,7 @@ const ProductList = () => {
                         })
                       ) : (
                         <tr className="text-center py-3">
-                          <td colSpan={10}>
+                          <td colSpan={12}>
                             <h3 className="m-0 text-muted py-4">
                               <i className="fa fa-warning me-2" />
                               No Products Available

@@ -25,6 +25,7 @@ import {
   TRACK_REJECTED_RFQ_FILTER,
   TRACK_REJECTED_RFQ_SEARCH,
 } from 'apps/seller/constants';
+import Cookies from 'js-cookie';
 
 const RFQDashboard = () => {
   const defaultFilter = {
@@ -111,7 +112,7 @@ const RFQDashboard = () => {
   };
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
@@ -169,96 +170,99 @@ const RFQDashboard = () => {
   };
 
   return (
-    <div className="table-tabs rounded poContainer ">
-      <div className="row seller_container">
-        <div className="col-12 col-md-12">
-          <div className="seller_header_tabs">
-            <div className="row">
-              <div className="col-md-8">
-                <Tabs
-                  options={options}
-                  updateState={updateOptions}
-                  selectedTab={selctedTabIndex}
-                />
-              </div>
-              <div className="col-4 seller_header mb-1">
-                <TableHeader
-                  isCalendar={false}
-                  customFilter
-                  statusOptions={['Filter 1']}
-                  onFilter={() => {
-                    handleTrackRFQFilterClick();
-                    setOpen(!open);
-                  }}
-                  searchPlaceholder="Search"
-                  SearchValue={
-                    selctedTabIndex === '0'
-                      ? openSearchParam
-                      : selctedTabIndex === '1'
-                      ? invitedSearchParam
-                      : selctedTabIndex === '2'
-                      ? OngoingsearchParam
-                      : selctedTabIndex === '3'
-                      ? acceptedsearchParam
-                      : cancelsearchParam
-                  }
-                  onChange={(e: any) => {
-                    handleTrackRFQSearch(e?.target?.value);
-                  }}
-                />
-              </div>
-            </div>
+   <div className="table-tabs rounded poContainer">
+  <div className="row seller_container">
+    <div className="col-12">
+      <div className="seller_header_tabs">
+        <div className="row align-items-center">
+          {/* Tabs Section */}
+          <div className="col-12 col-md-8 mb-2 mb-md-0">
+            <Tabs
+              options={options}
+              updateState={updateOptions}
+              selectedTab={selctedTabIndex}
+            />
+          </div>
+
+          {/* Table Header Section */}
+          <div className="col-12 col-md-4 seller_header mb-2">
+            <TableHeader
+              isCalendar={false}
+              customFilter
+              statusOptions={['Filter 1']}
+              onFilter={() => {
+                handleTrackRFQFilterClick();
+                setOpen(!open);
+              }}
+              searchPlaceholder="Search"
+              SearchValue={
+                selctedTabIndex === '0'
+                  ? openSearchParam
+                  : selctedTabIndex === '1'
+                  ? invitedSearchParam
+                  : selctedTabIndex === '2'
+                  ? OngoingsearchParam
+                  : selctedTabIndex === '3'
+                  ? acceptedsearchParam
+                  : cancelsearchParam
+              }
+              onChange={(e: any) => {
+                handleTrackRFQSearch(e?.target?.value);
+              }}
+            />
           </div>
         </div>
       </div>
-      {(options[0]?.status || selctedTabIndex === '0') && (
-        <>
-          <OpenRFQ openfilter={openfilter} openSearchParam={openSearchParam} />
-        </>
-      )}
-      {(options[1]?.status || selctedTabIndex === '1') && (
-        <>
-          <InvitedRfq
-            invitedfilterr={openfilter}
-            currentSeller={currentSeller}
-            invitedSearchParam={invitedSearchParam}
-          />
-        </>
-      )}
-      {(options[2]?.status || selctedTabIndex === '2') && (
-        <OnGoingRfq
-          Ongoingfilter={openfilter}
-          currentSeller={currentSeller}
-          OngoingsearchParam={OngoingsearchParam}
-        />
-      )}
-      {(options[3]?.status || selctedTabIndex === '3') && (
-        <AcceptedRfq
-          Acceptedfilter={openfilter}
-          currentSeller={currentSeller}
-          acceptedsearchParam={acceptedsearchParam}
-        />
-      )}
-      {(options[4]?.status || selctedTabIndex === '4') && (
-        <RejectedRfq
-          Rejectedfilter={openfilter}
-          currentSeller={currentSeller}
-          cancelsearchParam={cancelsearchParam}
-        />
-      )}
-      {open && (
-        <Filters
-          selectedOption={selectedOption}
-          setSelectedOption={setSelectedOption}
-          openfilter={openfilter}
-          setOpenFIlter={setOpenFIlter}
-          selectOpenFIlter={selectOpenFIlter}
-          setSelectOpenFIlter={setSelectOpenFIlter}
-          selctedTabIndex={selctedTabIndex}
-          onClose={() => setOpen(false)}
-        />
-      )}
     </div>
+  </div>
+
+  {/* Tab-wise Components */}
+  {(options[0]?.status || selctedTabIndex === '0') && (
+    <OpenRFQ openfilter={openfilter} openSearchParam={openSearchParam} />
+  )}
+  {(options[1]?.status || selctedTabIndex === '1') && (
+    <InvitedRfq
+      invitedfilterr={openfilter}
+      currentSeller={currentSeller}
+      invitedSearchParam={invitedSearchParam}
+    />
+  )}
+  {(options[2]?.status || selctedTabIndex === '2') && (
+    <OnGoingRfq
+      Ongoingfilter={openfilter}
+      currentSeller={currentSeller}
+      OngoingsearchParam={OngoingsearchParam}
+    />
+  )}
+  {(options[3]?.status || selctedTabIndex === '3') && (
+    <AcceptedRfq
+      Acceptedfilter={openfilter}
+      currentSeller={currentSeller}
+      acceptedsearchParam={acceptedsearchParam}
+    />
+  )}
+  {(options[4]?.status || selctedTabIndex === '4') && (
+    <RejectedRfq
+      Rejectedfilter={openfilter}
+      currentSeller={currentSeller}
+      cancelsearchParam={cancelsearchParam}
+    />
+  )}
+
+  {open && (
+    <Filters
+      selectedOption={selectedOption}
+      setSelectedOption={setSelectedOption}
+      openfilter={openfilter}
+      setOpenFIlter={setOpenFIlter}
+      selectOpenFIlter={selectOpenFIlter}
+      setSelectOpenFIlter={setSelectOpenFIlter}
+      selctedTabIndex={selctedTabIndex}
+      onClose={() => setOpen(false)}
+    />
+  )}
+</div>
+
   );
 };
 

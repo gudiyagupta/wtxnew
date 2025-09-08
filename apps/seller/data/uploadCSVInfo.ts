@@ -4,7 +4,6 @@ export const UploadCSVInfocolumns = [
   { name: 'Stocks (Qty.)', note: 'Integer (e.g. 100)' },
   { name: 'Stocks (Min. Qty.)', note: 'Integer (e.g. 10)' },
   { name: 'Unit Price $', note: 'Decimal (e.g. 2.50)' },
-  { name: 'HS Code', note: 'Integer (e.g. 0706)' },
   { name: 'Manufactured Date', note: 'YYYY-MM-DD (e.g. 2025-04-01)' },
   { name: 'Expiry Date', note: 'YYYY-MM-DD (e.g. 2025-05-01)' },
   { name: 'Storage Type', note: 'Text (e.g. Cold Storage, Dry Storage, Humidity Controlled)' },

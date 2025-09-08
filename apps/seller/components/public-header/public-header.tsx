@@ -9,6 +9,7 @@ import {
   handleGlobalLogout,
 } from 'apps/seller/utils/functions';
 import { WTX_LOGO } from 'apps/seller/assets';
+import Cookies from 'js-cookie';
 
 export function PublicHeader() {
   const client = useApolloClient();
@@ -17,7 +18,7 @@ export function PublicHeader() {
 
   async function checkAuth() {
     try {
-      const token = localStorage.getItem('accessToken');
+      const token = Cookies.get('accessToken');
       if (token) setLoggedIn(true);
     } catch (error) {
       console.log(error);
@@ -34,12 +35,20 @@ export function PublicHeader() {
         <div className="pb-3">
           <div className="row w-100 align-items-center gx-lg-2 gx-0">
             <div className="col-xxl-2 col-lg-3">
-              <div className="d-flex justify-content-between w-100 d-lg-none align-items-center p-mobile">
+              <div className="d-flex justify-content-between w-100 d-lg-none align-items-center p-mobile px-3 px-md-1">
                 <Link className="navbar-brand" href="/">
                   <img
                     src={WTX_LOGO}
                     alt="wtx-logo-public-header"
                     width={200}
+                    className="d-none d-md-block" // Desktop only
+                  />
+
+                  <img
+                    src={WTX_LOGO}
+                    alt="wtx-logo-public-header-mobile"
+                    width={140}
+                    className="d-block d-md-none" // Mobile only
                   />
                 </Link>
                 {!loggedIn ? (
@@ -51,12 +60,7 @@ export function PublicHeader() {
                       >
                         Sign In
                       </Link>
-                      {/* <button
-                        type="button"
-                        className="btn btn-outline-dark btn-radius btn-padding display-lg-screen"
-                      >
-                        Upgrade
-                      </button> */}
+
                       <Link
                         className="btn btn-dark btn-radius display-lg-screen"
                         type="submit"

@@ -1,12 +1,12 @@
 import React from 'react';
 
 const IntroSection: React.FC = () => {
-  const statistics = [
-    { value: '150+', label: 'Countries and Regions' },
-    { value: '30+', label: 'Agricultural Industries' },
-    { value: '4,500+', label: 'Product Categories' },
-    { value: '12', label: 'Languages Translated' },
-  ];
+  // const statistics = [
+  //   { value: '150+', label: 'Countries and Regions' },
+  //   { value: '30+', label: 'Agricultural Industries' },
+  //   { value: '4,500+', label: 'Product Categories' },
+  //   { value: '12', label: 'Languages Translated' },
+  // ];
 
   return (
     <section className="container-fluid bg-white py-13">
@@ -26,7 +26,7 @@ const IntroSection: React.FC = () => {
         </div>
 
         <div className="row mt-5 justify-content-between">
-          {statistics.map((stat, index) => (
+          {/* {statistics.map((stat, index) => (
             <div key={index} className="col-md-6 col-lg-3 mb-4 mb-lg-0">
               <div className="ps-4" style={{ borderLeft: '6px solid #6CC358' }}>
                 <div
@@ -44,7 +44,7 @@ const IntroSection: React.FC = () => {
                 </div>
               </div>
             </div>
-          ))}
+          ))} */}
         </div>
       </div>
     </section>

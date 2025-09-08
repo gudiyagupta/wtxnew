@@ -24,10 +24,10 @@ const PoModal = (props: any) => {
     setPoValue(selectedOption);
     setPoid(selectedOption?.value);
   };
-
-  const options = OrderList?.map((option: any) => ({
+  
+  const options = OrderList?.map((option: any) => ({    
     value: option.id,
-    label: `${productName} ${option.id}`,
+    label: `${option?.item?.name} ${option?.id}`,
   }));
   const AddPoData = async () => {
     try {

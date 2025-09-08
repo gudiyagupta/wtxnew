@@ -1,0 +1,78 @@
+@media (max-width: 767px) {
+  .stepper-section {
+    min-height: 400px; /* increase section height for mobile */
+    padding: 20px 0;
+  }
+
+  .mobile-stepper {
+    flex-direction: column !important; /* vertical layout */
+    align-items: flex-start; /* left-align steps */
+  }
+
+  .stepper-title {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .stepper-title img {
+    width: 20px;
+    height: 20px;
+    margin-bottom: 5px;
+  }
+
+  .stepper-label {
+    font-size: 10px;
+    line-height: 12px;
+  }
+
+  .stepper-connector {
+    width: 4px; /* vertical line */
+    height: 40px;
+    background-color: #d1d5db; /* default color or use activeColor */
+    margin: 0 auto 20px; /* spacing between steps */
+  }
+}
+@media (max-width: 767px) {
+  .stepper-height{
+    height:100%!important
+  }
+  .stepper-title {
+    width: 40px;             /* smaller circle */
+    height: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;         /* smaller text */
+    text-align: center;
+  }
+
+  .stepper-title img {
+    width: 16px;
+    height: 16px;
+    margin-bottom: 2px;      /* spacing between icon and label */
+  }
+
+  .stepper-label {
+    font-size: 8px;
+    line-height: 10px;
+  }
+
+  .stepper-connector {
+    width: 20px;             /* shorter connecting line on mobile */
+    height: 2px;
+    margin: 0 2px;
+  }
+
+  .d-flex.mobile-stepper {
+    flex-wrap: wrap;         /* allow circles to wrap on small screens */
+    justify-content: center;
+  }
+}

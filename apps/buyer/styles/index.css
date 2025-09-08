@@ -983,7 +983,7 @@ html,body{
 
 .card-product {
   min-height: 150px !important;
-  max-height: 400px !important;
+  /* max-height: 400px !important; */
   height: auto !important;
 }
 
@@ -1172,7 +1172,7 @@ td {
   border: 1px solid #e0e0e0;
   border-radius: 8px;
   padding: 35px 50px;
-  height:200px;
+  height: 200px;
 }
 .track-title {
   font-family: Inter;
@@ -1262,6 +1262,8 @@ td {
 /* pagination */
 .custom-pagination {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 20px;
   list-style: none;
   padding: 0;
   justify-content: center;
@@ -1492,6 +1494,8 @@ body {
   position: fixed;
   width: 100%;
   background-color: white;
+  top: 0; /* <-- Add this */
+  left: 0;
 }
 .tracker-header{
   font-size: 24px;
@@ -1578,9 +1582,9 @@ body {
 }
 /* maintain p  */
 
-.custom-input-1 {
+/* .custom-input-1 {
   width: 500px !important 
-}
+} */
 .training-attachment{
   cursor: pointer;
   border-radius: 7px!important;
@@ -1697,9 +1701,9 @@ body {
   /* .navbar .subcat-dropdown>.dropdown-menu:first-of-type{
     top: 180px !important;
   } */
-  .navbar .dropdown-menu{
-    top: 404px !important;
-  }
+  /* .navbar .dropdown-menu{
+    top: 415px !important;
+  } */
   
   .dropdown-submenu {
     position: static !important;
@@ -1794,11 +1798,11 @@ body {
   }
 }
 
-@media (min-width: 765px) and (max-width: 993px) {
+/* @media (min-width: 770px) and (max-width: 993px) {
   .navbar .dropdown-menu {
     top: 225px !important;
   }
-}
+} */
 
 @media (max-width: 390px) {
   .navbar .dropdown-menu {
@@ -1884,6 +1888,15 @@ body {
   font-size: 50px;
 }
 
+@media (max-width: 800px) {
+  .banner-start{
+    left: 20%;
+  }
+  .banner-text{
+    font-size: 30px;
+  }
+}
+
 .gradient-background {
   background: linear-gradient(180deg, #0d2942 0%, #1a6c92 50%, #27acc7 100%);
   min-height: 80vh;
@@ -1961,7 +1974,7 @@ right: 0!important;
 
 @media (max-width: 770px) {
   .layout-margin{
-  margin-top:24rem!important;
+  margin-top:26rem!important;
 }
 }
 
@@ -1974,5 +1987,137 @@ right: 0!important;
 @media (min-width: 770px) and (max-width: 1400px) {
   .layout-margin {
     margin-top: 14rem !important;
+  }
+}
+
+.mention-button {
+  z-index: 99999 !important;
+  right: 125px;
+  bottom: 50px;
+}
+
+.more-button {
+  position: absolute;
+  right: 20px;
+}
+
+@media (max-width: 600px) {
+  .banner-height {
+    height: 260px !important;
+    object-fit: cover;
+  }
+}
+/* Mobile-specific table scroll */
+@media (max-width: 767px) {
+  .table-responsive-mobile {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .stat-card {
+    flex: 1 1 45%;
+    margin-bottom: 10px;
+  }
+
+  .icon-xxxl {
+    width: 70px !important;
+    height: 70px !important;
+  }
+}
+/* 
+ */
+ .ai-search-bar {
+  z-index: 1034 !important;
+}
+/* Floating container */
+.floating-search-container {
+  z-index: 9999 !important; /* always above */
+}
+
+/* Expanded search bar box */
+.ai-search-bar-box {
+  background: white !important;
+  /* width: 90vw !important; */
+  max-width: 400px !important;
+  margin-bottom: 60px !important;
+  padding: 1rem !important;
+  padding-top: 2.5rem !important; /* space for X */
+  border-radius: 0.5rem !important;
+}
+
+/* Close button (X) */
+.search-close-btn {
+  background: transparent !important;
+  border: none !important;
+  z-index: 10 !important;
+  cursor: pointer !important;
+}
+
+
+.about-us-hero-title {
+   font-size: 32px;
+}
+
+@media (max-width: 900px) {
+  .about-us-hero-title{
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .about-us-hero-title{
+    font-size: 16px;
+  }
+}
+.border-left-bottom {
+  border-right: 1px solid rgba(0,0,0,0.15);
+  margin-right: 10px;
+}
+@media (max-width: 768px) {
+    .chat-window {
+    left: 20px !important;
+    top: 167px !important;
+  }
+  .border-left-bottom {
+    border-bottom: 1px solid rgba(0,0,0,0.15);
+    margin-right: 0px;
+    border-right: none
+  }
+}
+
+
+.offcanvas,
+.offcanvas-lg,
+.offcanvas-md,
+.offcanvas-sm,
+.offcanvas-xl,
+.offcanvas-xxl {
+    --fc-offcanvas-zindex: 99999 !important;
+    --fc-offcanvas-width: 280px !important;
+    max-width: var(--fc-offcanvas-width);
+}
+
+
+@media (min-width: 768px) and (max-width: 993px) {
+  .navbar .menu-home .dropdown-menu {
+    top: 225px !important;
+  }
+  .navbar .menu-inner .dropdown-menu {
+    top: 120px !important; 
+  }
+}
+
+@media (max-width: 767px) {
+  .navbar .menu-home .dropdown-menu {
+    top: 418px !important;
+  }
+  .navbar .menu-inner .dropdown-menu {
+    top: 180px !important; 
+  }
+}
+
+@media (max-width: 394px) {
+  .navbar .menu-home .dropdown-menu {
+    top: 445px !important;
   }
 }

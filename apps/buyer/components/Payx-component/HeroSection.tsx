@@ -42,7 +42,7 @@ const HeroSection = ({targetId}:any) => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
-            <div className="mb-6">
+            <div className="ms-10 mb-6">
               <img
                 src="/data/payx/payx-logo.png"
                 alt="PayX Logo"

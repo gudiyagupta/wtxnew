@@ -18,8 +18,22 @@ import {
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
 import { Provider } from 'react-redux';
+import Cookies from 'js-cookie';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './(store)/store';
+import { clearUserData } from '../utils';
+import mixpanel from 'mixpanel-browser';
+import { MixpanelUserReset, trackMixpanelEvent } from '../utils/mixPanel';
+import { PPD_AUTH_LOGOUT } from '../constants/mix_panel_constant';
+
+import '@aws-amplify/ui-react/styles.css';
+import 'react-phone-number-input/style.css';
+import 'react-toastify/dist/ReactToastify.css';
+import '../styles/index.css';
+import '../styles/index1.css';
+import "../styles/responsive.css"
+import '../assets/custom.css';
+import { clearAllCookies } from '../utils/functions';
 
 // Function to handle logout
 // const logout = () => {
@@ -43,7 +57,7 @@ export const logout = () => {
   Cookies.remove('accessToken');
   Cookies.remove('onboardedStatus');
   localStorage.clear();
-
+  clearAllCookies();
   // Mixpanel and cleanup
   MixpanelUserReset?.();
   trackMixpanelEvent?.(PPD_AUTH_LOGOUT);
@@ -77,8 +91,8 @@ const wsLink = new GraphQLWsLink(
 );
 
 const authLink = setContext((_, { headers }) => {
-  const accessToken = window.localStorage.getItem('accessToken');
-  const idToken = window.localStorage.getItem('idToken');
+  const accessToken = Cookies.get('accessToken');
+  const idToken = Cookies.get('idToken');
   return {
     headers: {
       ...headers,
@@ -122,18 +136,6 @@ const client = new ApolloClient({
   }),
 });
 
-import '@aws-amplify/ui-react/styles.css';
-import 'react-phone-number-input/style.css';
-import 'react-toastify/dist/ReactToastify.css';
-import '../styles/index.css';
-import '../styles/index1.css';
-
-import '../assets/custom.css';
-import Cookies from 'js-cookie';
-import { clearUserData } from '../utils';
-import mixpanel from 'mixpanel-browser';
-import { MixpanelUserReset, trackMixpanelEvent } from '../utils/mixPanel';
-import { PPD_AUTH_LOGOUT } from '../constants/mix_panel_constant';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -187,7 +189,7 @@ export default function RootLayout({
     <html lang="en"> 
       <head>
         
-             <meta
+          <meta
           name="description"
           content="WorldTradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
         />
@@ -250,14 +252,14 @@ export default function RootLayout({
           >
         <ApolloProvider client={client}>
           <main>
-          {width < 800 && !pathNameArray?.includes(pathname)  ? (
+          {/* {width < 800 && !pathNameArray?.includes(pathname)  ? (
             <div className="mobile-warning">
               For the best experience with World Trade X, we recommend using the
               web view.
-            </div>
-          ) : (
-            children
-          )}
+            </div> */}
+          {/* ) : ( */}
+            {children}
+          {/* )} */}
           </main>
           <Toaster />
         </ApolloProvider>

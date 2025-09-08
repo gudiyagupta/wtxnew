@@ -35,6 +35,7 @@ import {
   PPD_RFQ_OPEN_QUOTE_SUBMISSION,
 } from 'apps/ppd/constants/mix_panel_constant';
 import { formattedAddress } from 'apps/ppd/utils/functions';
+import Cookies from 'js-cookie';
 interface Dimension {
   name: string;
 }
@@ -135,7 +136,7 @@ const RFQDetails = (props: any) => {
     setPackages(updatedPackages);
   };
 
-  const userId = window.localStorage.getItem('userId');
+  const userId = Cookies.get('userId');
 
   const [additionalData, setAdditionalData] = useState<any>('');
 
@@ -347,13 +348,10 @@ useEffect(() => {
         toast.success('Quote Sent Successfully');
         window.location.href = '/app/rfq';
       } else {
-        if (!successRfq?.sendQuotation?.success) {
-          if (!successRfq?.sendQuotation?.isBankAdded) {
-            setShoBankConfimation(true);
-          } else {
+       
             toast.error(successRfq?.sendQuotation?.message);
-          }
-        }
+          
+        
       }
       setisLoading(false);
     } catch (err: any) {
@@ -738,36 +736,33 @@ useEffect(() => {
                 </div>
               </div>
 
-              <div className="container-fluid mt-5">
-                <div className="row align-items-center">
-                  <div className="col-md-12 col-xs-12">
-                    <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
-                      Packaging Requirements and additional notes
-                      <button
-                        className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
-                        onClick={() => setOpen(true)}
-                        disabled={
-                          !data?.getRfqViewDetail?.data?.additionalNotes ||
-                          data?.getRfqViewDetail?.data?.additionalNotes
-                            ?.length < 300
-                        }
-                      >
-                        View on Full Screen
-                      </button>
-                    </div>
-                    <div className="note-parse-html">
-                      {(data?.getRfqViewDetail?.data?.additionalNotes &&
-                        parse(data?.getRfqViewDetail?.data?.additionalNotes)) ||
-                        'N/A'}
-                    </div>
-                  </div>
-                </div>
-                <div className="row">
-                  <div className="col-12">
-                    <p>{data?.getRfqViewDetail?.data?.quoteAdditionalNotes}</p>
-                  </div>
-                </div>
-              </div>
+           <div className="container-fluid mt-5">
+  <div className="row align-items-center">
+    <div className="col-12 col-md-12">
+      <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-0 fw-bold text-dark">
+        <span className="mb-2 mb-md-0">
+          Packaging Requirements and additional notes
+        </span>
+        <button
+          className="btn-order-history viewFullScreen-btn btn-sm fs-6 mt-2 mt-md-0 mb-3 mb-md-0"
+          onClick={() => setOpen(true)}
+          disabled={
+            !data?.getRfqViewDetail?.data?.additionalNotes ||
+            data?.getRfqViewDetail?.data?.additionalNotes?.length < 300
+          }
+        >
+          View on Full Screen
+        </button>
+      </div>
+      <div className="note-parse-html">
+        {(data?.getRfqViewDetail?.data?.additionalNotes &&
+          parse(data?.getRfqViewDetail?.data?.additionalNotes)) ||
+          'N/A'}
+      </div>
+    </div>
+  </div>
+</div>
+
               <div className="row">
                 <div className="col-12">
                   <div className=" mb-0 fw-bold text-dark ps-3">Attachment</div>
@@ -847,148 +842,130 @@ useEffect(() => {
                   </h5>
                   <hr className="onDiscuss-hr" />
                 </div>
-                <div className="row">
-                  <div className="col-12 col-md-12 col-lg-12 ">
-                    <div className="row">
-                      <div className="">
-                        <h5 className="">
-                          Raw Material Requirements{' '}
-                          <span className="text-danger">*</span>
-                        </h5>
-                        {packages?.map((packageItem, index) => (
-                          <>
-                            <div className="row align-items-center mb-3  position-relative">
-                              <div className="col-md-10 ">
-                                <div className="d-flex gap-5 mt-3">
-                                  <div className="d-flex align-items-center input-group me-1">
-                                    <label htmlFor="name " className="me-4">
-                                      Raw Material {index + 1}
-                                    </label>
-                                    <input
-                                      type="text"
-                                      id="name"
-                                      // className={`form-control ${packageItem.isDuplicate ? 'is-invalid' : ''}`}
-                                      className="form-control "
-                                      placeholder="Raw material"
-                                      value={packageItem.dimension.name}
-                                      onChange={(e) =>
-                                        handleDimensionChange(
-                                          index,
-                                          'name',
-                                          e.target.value
-                                        )
-                                      }
-                                    />
-                                  </div>
-                                  <div className="d-flex align-items-center input-group me-1">
-                                    <label htmlFor="quantity" className="me-2">
-                                      Quantity
-                                    </label>
-                                    {/* <input
-                                      type="text"
-                                      id="quantity"
-                                      className="form-control"
-                                      placeholder="Quantity"
-                                      onChange={(e) =>
-                                        handleWeightChange(
-                                          index,
-                                          'quantity',
-                                          e.target.value
-                                        )
-                                      }
-                                    /> */}
+              <div className="row">
+  <div className="col-12">
+    <div className="row">
+      <div>
+        <h5>
+          Raw Material Requirements <span className="text-danger">*</span>
+        </h5>
 
-                                    <input
-                                      type="number"
-                                      id="quantity"
-                                      className="form-control"
-                                      placeholder="Quantity"
-                                      value={packages[index].weight.quantity}
-                                      onChange={(e) => {
-                                        const raw = e.target.value;
-
-                                        // Allow deleting (empty string) so user can retype
-                                        if (raw === '') {
-                                          handleWeightChange(
-                                            index,
-                                            'quantity',
-                                            ''
-                                          );
-                                          return;
-                                        }
-
-                                        // Only allow digits
-                                        if (!/^\d+$/.test(raw)) return;
-
-                                        // Check digit length
-                                        if (
-                                          raw.length >= 1 &&
-                                          raw.length <= 5
-                                        ) {
-                                          handleWeightChange(
-                                            index,
-                                            'quantity',
-                                            raw
-                                          );
-                                        }
-                                      }}
-                                    />
-                                  </div>
-
-                                  <select
-                                    className="input-group-text dropdown_small_screen"
-                                    id="unit"
-                                    onChange={(e) => {
-                                      handleWeightChange(
-                                        index,
-                                        'unit',
-                                        e.target.value
-                                      );
-                                    }}
-                                  >
-                                    <option value="">Select</option>
-                                    <option value="tons">Tons</option>
-                                    <option value="kilograms">Kilograms</option>
-                                    <option value="meters">Meters</option>
-                                    <option value="units">Units</option>
-                                    <option value="litres">Litres</option>
-                                  </select>
-                                </div>
-                              </div>
-
-                              {index > 0 && (
-                                <>
-                                  <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
-                                    <img
-                                      src={trash.src}
-                                      onClick={() => removePackage(index)}
-                                      className="cursor-pointer"
-                                    />
-                                  </div>
-                                  <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                                    <img
-                                      src={trash.src}
-                                      alt="del icon"
-                                      onClick={() => removePackage(index)}
-                                      className="cursor-pointer"
-                                    />
-                                  </div>
-                                </>
-                              )}
-                            </div>
-                          </>
-                        ))}
-                        <div
-                          className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
-                          onClick={() => addPackage()}
-                        >
-                          <i className="bi bi-plus mx-2 add_package_icon"></i>
-                          <p className="mb-0 mt-1"> Add More</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+        {packages?.map((packageItem, index) => (
+          <div
+            key={index}
+            className="row align-items-center mb-3 position-relative"
+          >
+            <div className="col-12">
+              {/* Flex row on desktop, stacked on mobile */}
+              <div className="d-flex flex-column flex-md-row gap-3 mt-3">
+                {/* Raw Material */}
+                <div className="d-flex align-items-center input-group me-md-3">
+                  <label htmlFor={`name-${index}`} className="me-2 me-md-4">
+                    Raw Material {index + 1}
+                  </label>
+                  <input
+                    type="text"
+                    id={`name-${index}`}
+                    className="form-control"
+                    placeholder="Raw material"
+                    value={packageItem.dimension.name}
+                    onChange={(e) =>
+                      handleDimensionChange(index, "name", e.target.value)
+                    }
+                  />
                 </div>
+
+                {/* Quantity */}
+                <div className="d-flex align-items-center input-group me-md-3">
+                  <label htmlFor={`quantity-${index}`} className="me-2">
+                    Quantity
+                  </label>
+                  <input
+                    type="number"
+                    id={`quantity-${index}`}
+                    className="form-control"
+                    placeholder="Quantity"
+                    value={packages[index].weight.quantity}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+
+                      if (raw === "") {
+                        handleWeightChange(index, "quantity", "");
+                        return;
+                      }
+                      if (!/^\d+$/.test(raw)) return;
+
+                      if (raw.length >= 1 && raw.length <= 5) {
+                        handleWeightChange(index, "quantity", raw);
+                      }
+                    }}
+                  />
+                </div>
+
+                {/* Unit */}
+                <div className="d-flex align-items-center input-group">
+                  <label htmlFor={`unit-${index}`} className="me-2">
+                    Unit
+                  </label>
+                  <select
+                    id={`unit-${index}`}
+                    className="form-select"
+                    value={packages[index].weight.unit || ""}
+                    onChange={(e) =>
+                      handleWeightChange(index, "unit", e.target.value)
+                    }
+                  >
+                    <option value="">Select</option>
+                    <option value="tons">Tons</option>
+                    <option value="kilograms">Kilograms</option>
+                    <option value="meters">Meters</option>
+                    <option value="units">Units</option>
+                    <option value="litres">Litres</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Delete Button */}
+            {index > 0 && (
+              <>
+                {/* Mobile delete button (absolute, top-right) */}
+                <div className="col-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
+                  <img
+                    src={trash.src}
+                    alt="delete"
+                    onClick={() => removePackage(index)}
+                    className="cursor-pointer"
+                  />
+                </div>
+
+                {/* Desktop delete button (inline left) */}
+                <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                  <img
+                    src={trash.src}
+                    alt="delete"
+                    onClick={() => removePackage(index)}
+                    className="cursor-pointer"
+                  />
+                </div>
+              </>
+            )}
+          </div>
+        ))}
+
+        {/* Add More Button */}
+        <div
+          className="col-12 col-md-3 d-flex my-4 tit-11 cursor-pointer package_container"
+          onClick={() => addPackage()}
+        >
+          <i className="bi bi-plus mx-2 add_package_icon"></i>
+          <p className="mb-0 mt-1"> Add More</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
                 <div className="container">
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
@@ -1323,31 +1300,34 @@ useEffect(() => {
                 </div>
               </div>
 
-              <div className="container-fluid mt-5">
-                <div className="row align-items-center">
-                  <div className="col-md-12 col-xs-12">
-                    <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
-                      Packaging Requirements and additional notes
-                      <button
-                        className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
-                        onClick={() => setOpen(true)}
-                        disabled={
-                          !data?.getRfqViewDetail?.data?.additionalNotes ||
-                          data?.getRfqViewDetail?.data?.additionalNotes
-                            ?.length < 300
-                        }
-                      >
-                        View on Full Screen
-                      </button>
-                    </div>
-                    <div className="note-parse-html">
-                      {(data?.getRfqViewDetail?.data?.additionalNotes &&
-                        parse(data?.getRfqViewDetail?.data?.additionalNotes)) ||
-                        'N/A'}
-                    </div>
-                  </div>
-                </div>
-              </div>
+     <div className="container-fluid mt-5">
+  <div className="row align-items-center">
+    <div className="col-12 col-md-12">
+      <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-0 fw-bold text-dark">
+        <span className="mb-2 mb-md-0">
+          Packaging Requirements and additional notes
+        </span>
+        <button
+          className="btn-order-history viewFullScreen-btn btn-sm fs-6 mt-2 mt-md-0 mb-3 mb-md-0"
+          onClick={() => setOpen(true)}
+          disabled={
+            !data?.getRfqViewDetail?.data?.additionalNotes ||
+            data?.getRfqViewDetail?.data?.additionalNotes?.length < 300
+          }
+        >
+          View on Full Screen
+        </button>
+      </div>
+      <div className="note-parse-html">
+        {(data?.getRfqViewDetail?.data?.additionalNotes &&
+          parse(data?.getRfqViewDetail?.data?.additionalNotes)) ||
+          'N/A'}
+      </div>
+    </div>
+  </div>
+</div>
+
+
               <div className="row">
                 <div className="col-12">
                   <div className=" mb-0 fw-bold text-dark ps-3">Attachment</div>
@@ -1428,129 +1408,129 @@ useEffect(() => {
                   </h5>
                   <hr className="onDiscuss-hr" />
                 </div>
-                {packages?.length && (
-                  <div className="row">
-                    <div className="col-12 col-md-12 col-lg-12 ">
-                      <div className="row">
-                        <div className="">
-                          <h5 className="">
-                            Raw Material Requirements{' '}
-                            <span className="text-danger">*</span>
-                          </h5>
-                          {packages?.map((packageItem, index) => (
-                            <>
-                              <div className="row align-items-center mb-3  position-relative">
-                                <div className="col-md-10 ">
-                                  <div className="d-flex gap-5 mt-3">
-                                    <div className="d-flex align-items-center input-group me-1">
-                                      <label htmlFor="name " className="me-4">
-                                        Raw Material {index + 1}
-                                      </label>
-                                      <input
-                                        type="text"
-                                        id="name"
-                                        className="form-control "
-                                        placeholder="Raw material"
-                                        disabled={!edit}
-                                        value={packageItem.dimension.name}
-                                        onChange={(e) =>
-                                          handleDimensionChange(
-                                            index,
-                                            'name',
-                                            e.target.value
-                                          )
-                                        }
-                                      />
-                                    </div>
-                                    <div className="d-flex align-items-center input-group me-1">
-                                      <label
-                                        htmlFor="quantity"
-                                        className="me-2"
-                                      >
-                                        Quantity
-                                      </label>
-                                      <input
-                                        type="text"
-                                        id="quantity"
-                                        className="form-control"
-                                        disabled={!edit}
-                                        value={packageItem.weight.quantity}
-                                        placeholder="Quantity"
-                                        onChange={(e) =>
-                                          handleWeightChange(
-                                            index,
-                                            'quantity',
-                                            e.target.value
-                                          )
-                                        }
-                                      />
-                                    </div>
+                        <div className="row">
+  <div className="col-12">
+    <div className="row">
+      <div>
+        <h5>
+          Raw Material Requirements <span className="text-danger">*</span>
+        </h5>
 
-                                    <select
-                                      className="input-group-text dropdown_small_screen"
-                                      id="unit"
-                                      disabled={!edit}
-                                      value={packageItem.weight.unit}
-                                      onChange={(e) =>
-                                        handleWeightChange(
-                                          index,
-                                          'unit',
-                                          e.target.value
-                                        )
-                                      }
-                                    >
-                                      <option value="">Select</option>
-                                      <option value="tons">Tons</option>
-                                      <option value="kilograms">
-                                        Kilograms
-                                      </option>
-                                      <option value="meters">Meters</option>
-                                      <option value="units">Units</option>
-                                      <option value="litres">Litres</option>
-                                      {!edit && (
-                                        <option value="liters">Litres</option>
-                                      )}
-                                    </select>
-                                  </div>
-                                </div>
+        {packages?.map((packageItem, index) => (
+          <div
+            key={index}
+            className="row align-items-center mb-3 position-relative"
+          >
+            <div className="col-12">
+              {/* Flex row on desktop, stacked on mobile */}
+              <div className="d-flex flex-column flex-md-row gap-3 mt-3">
+                {/* Raw Material */}
+                <div className="d-flex align-items-center input-group me-md-3">
+                  <label htmlFor={`name-${index}`} className="me-2 me-md-4">
+                    Raw Material {index + 1}
+                  </label>
+                  <input
+                    type="text"
+                    id={`name-${index}`}
+                    className="form-control"
+                    placeholder="Raw material"
+                    value={packageItem.dimension.name}
+                    onChange={(e) =>
+                      handleDimensionChange(index, "name", e.target.value)
+                    }
+                  />
+                </div>
 
-                                <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
-                                  {edit && (
-                                    <img
-                                      src={trash.src}
-                                      onClick={() => removePackage(index)}
-                                      className="cursor-pointer"
-                                    />
-                                  )}
-                                </div>
+                {/* Quantity */}
+                <div className="d-flex align-items-center input-group me-md-3">
+                  <label htmlFor={`quantity-${index}`} className="me-2">
+                    Quantity
+                  </label>
+                  <input
+                    type="number"
+                    id={`quantity-${index}`}
+                    className="form-control"
+                    placeholder="Quantity"
+                    value={packages[index].weight.quantity}
+                    onChange={(e) => {
+                      const raw = e.target.value;
 
-                                <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                                  {edit && (
-                                    <img
-                                      src={trash.src}
-                                      alt="del icon"
-                                      onClick={() => removePackage(index)}
-                                      className="cursor-pointer"
-                                    />
-                                  )}
-                                </div>
-                              </div>
-                            </>
-                          ))}
-                          {edit && (
-                            <div
-                              className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
-                              onClick={() => addPackage()}
-                            >
-                              <i className="bi bi-plus mx-2 add_package_icon"></i>
-                              <p className="mb-0 mt-1"> Add More</p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
+                      if (raw === "") {
+                        handleWeightChange(index, "quantity", "");
+                        return;
+                      }
+                      if (!/^\d+$/.test(raw)) return;
+
+                      if (raw.length >= 1 && raw.length <= 5) {
+                        handleWeightChange(index, "quantity", raw);
+                      }
+                    }}
+                  />
+                </div>
+
+                {/* Unit */}
+                <div className="d-flex align-items-center input-group">
+                  <label htmlFor={`unit-${index}`} className="me-2">
+                    Unit
+                  </label>
+                  <select
+                    id={`unit-${index}`}
+                    className="form-select"
+                    value={packages[index].weight.unit || ""}
+                    onChange={(e) =>
+                      handleWeightChange(index, "unit", e.target.value)
+                    }
+                  >
+                    <option value="">Select</option>
+                    <option value="tons">Tons</option>
+                    <option value="kilograms">Kilograms</option>
+                    <option value="meters">Meters</option>
+                    <option value="units">Units</option>
+                    <option value="litres">Litres</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Delete Button */}
+            {index > 0 && (
+              <>
+                {/* Mobile delete button (absolute, top-right) */}
+                <div className="col-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
+                  <img
+                    src={trash.src}
+                    alt="delete"
+                    onClick={() => removePackage(index)}
+                    className="cursor-pointer"
+                  />
+                </div>
+
+                {/* Desktop delete button (inline left) */}
+                <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                  <img
+                    src={trash.src}
+                    alt="delete"
+                    onClick={() => removePackage(index)}
+                    className="cursor-pointer"
+                  />
+                </div>
+              </>
+            )}
+          </div>
+        ))}
+
+        {/* Add More Button */}
+        <div
+          className="col-12 col-md-3 d-flex my-4 tit-11 cursor-pointer package_container"
+          onClick={() => addPackage()}
+        >
+          <i className="bi bi-plus mx-2 add_package_icon"></i>
+          <p className="mb-0 mt-1"> Add More</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
                 <div className="container ">
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
@@ -2519,65 +2499,33 @@ useEffect(() => {
                 </div>
               </div>
 
-              <div className="container-fluid mt-5">
-                <div className="row align-items-center">
-                  <div className="col-md-12 col-xs-12">
-                    <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
-                      Packaging Requirements and additional notes
-                      <button
-                        className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
-                        onClick={() => setOpen(true)}
-                        disabled={
-                          !data?.getRfqViewDetail?.data?.additionalNotes ||
-                          data?.getRfqViewDetail?.data?.additionalNotes
-                            ?.length < 300
-                        }
-                      >
-                        View on Full Screen
-                      </button>
-                    </div>
-                    <div className="note-parse-html">
-                      {(data?.getRfqViewDetail?.data?.additionalNotes &&
-                        parse(data?.getRfqViewDetail?.data?.additionalNotes)) ||
-                        'N/A'}
-                    </div>
-                  </div>
-                  {/* <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
-                  <button
-                    className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
-                    onClick={() => setOpen1(true)}
-                  >
-                    View on Full Screen
-                  </button>
-                </div> */}
-                </div>
-                <div className="row">
-                  <div className="col-12">
-                    <div className=" mb-0 fw-bold text-dark ps-3">
-                      Attachment
-                    </div>
-                    <div className="mt-2 d-flex gap-2 ps-3">
-                      {data?.getRfqViewDetail?.data?.attachments?.length > 0
-                        ? data?.getRfqViewDetail?.data?.attachments?.map(
-                            (item: any) => RenderMedia(item)
-                          )
-                        : 'No attachment found!'}
-                    </div>
-                    {/* {truncateText(
-                      data?.getRfqViewDetail?.data?.quoteAdditionalNotes,
-                      50
-                    )} */}
-                  </div>
-                </div>
-                {/* <div className="row">
-                <div className="col-12">
-                  {truncateText(
-                    data?.getRfqViewDetail?.data?.quoteAdditionalNotes,
-                    50
-                  )}
-                </div>
-              </div> */}
-              </div>
+           <div className="container-fluid mt-5">
+  <div className="row align-items-center">
+    <div className="col-12 col-md-12">
+      <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-0 fw-bold text-dark">
+        <span className="mb-2 mb-md-0">
+          Packaging Requirements and additional notes
+        </span>
+        <button
+          className="btn-order-history viewFullScreen-btn btn-sm fs-6 mt-2 mt-md-0 mb-3 mb-md-0"
+          onClick={() => setOpen(true)}
+          disabled={
+            !data?.getRfqViewDetail?.data?.additionalNotes ||
+            data?.getRfqViewDetail?.data?.additionalNotes?.length < 300
+          }
+        >
+          View on Full Screen
+        </button>
+      </div>
+      <div className="note-parse-html">
+        {(data?.getRfqViewDetail?.data?.additionalNotes &&
+          parse(data?.getRfqViewDetail?.data?.additionalNotes)) ||
+          'N/A'}
+      </div>
+    </div>
+  </div>
+</div>
+
 
               <div className="container-fluid ps-3 pe-3">
                 <div className="row">

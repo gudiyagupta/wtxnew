@@ -50,6 +50,7 @@ import {
 } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import Cookies from 'js-cookie';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -220,7 +221,7 @@ export default function Id({ params }: Props) {
 
   // Plaid logic starts here
   const getUserId = () => {
-    const UserId = window.localStorage.getItem('userId') || '';
+    const UserId = Cookies.get('userId') || '';
     return UserId;
   };
   const config = {
@@ -382,6 +383,7 @@ export default function Id({ params }: Props) {
       });
       if (data?.acceptTransxRFQ?.success) {
         toast.success(data?.acceptTransxRFQ?.message);
+        window.localStorage.setItem('rfqTabIndex', '2')
         window.location.href = '/app/rfq';
         setAcceptOpen(false);
       } else {
@@ -925,7 +927,7 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     </div>
-                    {QuoteDetail?.estimateTime && (
+                    {QuoteDetail?.estimatedTime && (
                       <div className="row">
                         <div className="col-lg-5">
                           <div className="w-100">
@@ -938,8 +940,8 @@ export default function Id({ params }: Props) {
                                 </div>
                                 <div className="col-8">
                                   <p className="tit-7">
-                                    {QuoteDetail?.estimateTime
-                                      ? QuoteDetail.estimateTime
+                                    {QuoteDetail?.estimatedTime
+                                      ? QuoteDetail.estimatedTime
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -1413,9 +1415,9 @@ export default function Id({ params }: Props) {
               refetch={() => {
                 router.back();
               }}
-              type="PPDRequest"
+              type="GOXRequest"
               quoteId={RfqId}
-              quoteData={QuoteDetail}
+              quoteData={TransXQuoteDetailData?.TransxInfo}
               onClose={() => setRequestOpen(false)}
             />
           )}

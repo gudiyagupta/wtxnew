@@ -23,9 +23,8 @@ const RFQCard = (props: any) => {
       className={`${index < 1 ? 'card_first_item' : ''} row rfq-container`}
     >
       <div
-        className={`col-sm-12 col-md-12 ${
-          type === 'cancel' ? 'col-lg-8' : 'col-lg-6'
-        } right-grid1 d-flex`}
+        className={`col-sm-12 col-md-12 ${type === 'cancel' ? 'col-lg-8' : 'col-lg-6'
+          } right-grid1 d-flex`}
       >
         <div className="h-100 p-0">
           <img
@@ -38,30 +37,62 @@ const RFQCard = (props: any) => {
               data?.image ||
               'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
             }
-            className={`object-fit-contain ${
-              props?.status === 'seller-ongoing-rfq'
+            className={`object-fit-contain ${props?.status === 'seller-ongoing-rfq'
                 ? 'rfq-seller-image'
                 : 'p-image'
-            }`}
+              }`}
             alt="product"
           />
         </div>
         <div className="d-flex flex-column prod-detail justify-content-between h-100">
           <div className="d-flex">
             <span
-              className={`tit-1 ${data?.title ? 'visible' : 'invisible'} ${
-                data.title === 'none' ? 'd-none' : ''
-              }`}
+              className={`tit-1 ${data?.title ? 'visible' : 'invisible'} ${data.title === 'none' ? 'd-none' : ''
+                }`}
             >
               {data?.title ? data?.title : 'RFQ ID: '}{' '}
             </span>
             <span
-              className={`tit-2 ${
-                data?.title_value ? 'visible' : 'invisible'
-              } ${data.title_value === 'none' ? 'd-none' : ''}`}
+              className={`tit-2 ${data?.title_value ? 'visible' : 'invisible'
+                } ${data.title_value === 'none' ? 'd-none' : ''}`}
             >
               {' '}
               {data?.title_value ? `${data?.title_value}` : 'xxxxxx'}
+            </span>
+             <span className="ms-5">
+              {data?.labels?.map((item2: any) => {
+                switch (item2?.type) {
+                  case 'basic':
+                    return (
+                      <span
+                        key={item2.name}
+                        className="basic-button mt-sm-0"
+                      >
+                        {item2?.name}
+                      </span>
+                    );
+                  case 'success':
+                    return (
+                      <span
+                        key={item2.name}
+                        className="text-success"
+                      >
+                        {item2?.name}
+                      </span>
+                    );
+                  case 'error':
+                    return (
+                      <span
+                        key={item2.name}
+                        className="text-danger"
+                      >
+                        {item2?.name}
+                      </span>
+                    );
+                  default:
+                    return;
+                }
+              })}
             </span>
             <div className="status-btn d-flex">
               {type === 'on-going-rfq' ? (
@@ -119,9 +150,9 @@ const RFQCard = (props: any) => {
           </div>
           <div>
             {type === 'invited-rfq' ||
-            type === 'on-going-rfq' ||
-            type === 'accepted-rfq' ||
-            type === 'rejected-rfq' ? (
+              type === 'on-going-rfq' ||
+              type === 'accepted-rfq' ||
+              type === 'rejected-rfq' ? (
               <>
                 <p className="tit-3">
                   {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
@@ -136,11 +167,11 @@ const RFQCard = (props: any) => {
                     (type === 'accepted-rfq' || type === 'on-going-rfq') &&
                     data?.btn_value === 'Open'
                   ) && (
-                    <>
-                      {data?.subtitle3 ? data?.subtitle3 : 'Quantity Ordered:'}
-                      {data?.subtitle3_value ? data?.subtitle3_value : 'N/A'}
-                    </>
-                  )}
+                      <>
+                        {data?.subtitle3 ? data?.subtitle3 : 'Quantity Ordered:'}
+                        {data?.subtitle3_value ? data?.subtitle3_value : 'N/A'}
+                      </>
+                    )}
                 </p>
               </>
             ) : (
@@ -156,18 +187,16 @@ const RFQCard = (props: any) => {
             )}
           </div>
           <div
-            className={`${
-              type === 'previous_version_list' ? 'mb-4' : ''
-            } bottom-0`}
+            className={`${type === 'previous_version_list' ? 'mb-4' : ''
+              } bottom-0`}
           >
             {data?.items?.map((item: any) => (
               <>
                 <p className="tit-5">
                   {item?.key}
                   <b
-                    className={`${
-                      item.key === 'Reason to Cancel: ' ? 'color-red' : ''
-                    }`}
+                    className={`${item.key === 'Reason to Cancel: ' ? 'color-red' : ''
+                      }`}
                   >
                     {item.key === 'Reason to Cancel: ' ? (
                       <span>
@@ -191,9 +220,8 @@ const RFQCard = (props: any) => {
       </div>
       {/* Desktop View */}
       <div
-        className={`d-none d-lg-block col-md-12 ${
-          type === 'cancel' ? 'col-lg-4' : 'col-lg-6'
-        } d-flex flex-column justify-space-between position-relative right-grid1 p-0`}
+        className={`d-none d-lg-block col-md-12 ${type === 'cancel' ? 'col-lg-4' : 'col-lg-6'
+          } d-flex flex-column justify-space-between position-relative right-grid1 p-0`}
       >
         {type === 'open-rfq' && (
           <div className="h-50 d-flex justify-content-end">
@@ -207,6 +235,7 @@ const RFQCard = (props: any) => {
               Send Quote
             </button>
           </div>
+
         )}
         {type === 'invited-rfq' && (
           <div className="h-50 d-flex justify-content-end">
@@ -251,23 +280,22 @@ const RFQCard = (props: any) => {
           <div className="h-50 d-flex justify-content-end">
             {data?.orderStatus === 'OPEN' && (
               <button
-                className={`btn-track-order ${
-                  data?.trackerData?.isPayed === true ||
-                  data?.trackerData?.trackerOrderStatus === 'Payment_Initiated'||
-                   data?.trackerData?.trackerOrderStatus === 'Payment_initiated'
+                className={`btn-track-order ${data?.trackerData?.isPayed === true ||
+                    data?.trackerData?.trackerOrderStatus === 'Payment_Initiated' ||
+                    data?.trackerData?.trackerOrderStatus === 'Payment_initiated'
                     ? 'btn_green'
                     : 'btn_red'
-                }`}
+                  }`}
                 style={{ marginRight: '10px' }}
                 onClick={() => handlePlaceTrackOrder(data)}
               >
                 {data?.trackerData?.isPayed === true
                   ? 'Tracker Order Placed'
                   : (data?.trackerData?.trackerOrderStatus ===
-                    'Payment_Initiated'||data?.trackerData?.trackerOrderStatus ===
+                    'Payment_Initiated' || data?.trackerData?.trackerOrderStatus ===
                     'Payment_initiated')
-                  ? 'Tracker Payment Initiated'
-                  : 'Place Tracker Order'}
+                    ? 'Tracker Payment Initiated'
+                    : 'Place Tracker Order'}
               </button>
             )}
             <button
@@ -307,9 +335,8 @@ const RFQCard = (props: any) => {
             >
               <p className="tit-6">{item.key}</p>
               <p
-                className={`tit-7-b ${
-                  item.key === 'Payment Proof' ? 'color-blue' : ''
-                }`}
+                className={`tit-7-b ${item.key === 'Payment Proof' ? 'color-blue' : ''
+                  }`}
               >
                 {item.value}
               </p>
@@ -318,7 +345,7 @@ const RFQCard = (props: any) => {
         </div>
       </div>
       {/* Mobile View */}
-      <div className="d-lg-none mt-5 col-md-12 col-lg-12 d-flex flex-column justify-space-between position-relative right-grid1">
+      <div className="d-lg-none mt-5 col-md-12 col-lg-12 d-flex flex-column justify-space-between position-relative right-grid1 px-3 px-md-0">
         <div className="w-100">
           {data?.features?.map((item: any) => (
             <div key={item.key} className="d-flex align-items-center info-item">
@@ -342,7 +369,7 @@ const RFQCard = (props: any) => {
           </div>
         )}
         {type === 'invited-rfq' && (
-          <div className="h-50 d-flex justify-content-end">
+          <div className="h-50 d-flex justify-content-end ">
             <button
               className="btn-internal-2"
               style={{ marginRight: '10px' }}
@@ -350,17 +377,17 @@ const RFQCard = (props: any) => {
             >
               Send Quote
             </button>
-            <button
+            {/* <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
               onClick={onReject}
             >
               Message
-            </button>
+            </button> */}
           </div>
         )}
         {type === 'on-going-rfq' && (
-          <div className="h-50 d-flex justify-content-end">
+          <div className="h-50 d-flex justify-content-end mt-2">
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
@@ -380,15 +407,14 @@ const RFQCard = (props: any) => {
           </div>
         )}
         {type === 'accepted-rfq' && (
-          <div className="h-50 d-flex justify-content-end">
+          <div className="h-50 d-flex justify-content-end mt-2 mt-md-0 px-2 px-md-0 ">
             {data?.orderStatus === 'OPEN' && (
               <button
-                className={`btn-track-order ${
-                  data?.trackerData?.isPayed === true ? 'btn_green' : 'btn_red'
-                } `}
+                className={`btn-track-order ${data?.trackerData?.isPayed === true ? 'btn_green' : 'btn_red'
+                  } `}
                 style={{ marginRight: '10px' }}
                 onClick={() => handlePlaceTrackOrder()}
-                // disabled={data?.orderStatus!=="OPEN"}
+              // disabled={data?.orderStatus!=="OPEN"}
               >
                 {data?.trackerData?.isPayed === true
                   ? 'Tracker Order Placed'

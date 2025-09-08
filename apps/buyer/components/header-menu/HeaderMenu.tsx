@@ -12,17 +12,23 @@ import Gox from './Gox';
 import AskAi from './AskAi';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_CATEGORY_VIEW } from 'apps/buyer/constants/mix_panel_constant';
+import { ShowHeaderMenu } from 'apps/buyer/utils/constants';
+import { usePathname } from 'next/navigation';
+import Cookies from 'js-cookie';
 
 export function HeaderMenu() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-
+  const pathname = usePathname();
   const handleDropdownToggle = (dropdownName: string) => {
     setActiveDropdown((prevActive) =>
       prevActive === dropdownName ? null : dropdownName
     );
   };
-
+   const getLoggedUser = () => {
+      return Cookies.get('accessToken') || '';
+    };
+  const token=getLoggedUser()
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
@@ -53,19 +59,19 @@ export function HeaderMenu() {
           </div>
 
           <div className="d-flex flex-row menu-items-container">
-            <div className="nav-item mx-1">
+            <div className={`nav-item ${pathname === '/' ? 'menu-home' : ShowHeaderMenu(pathname) ? 'menu-inner' : ''} mx-1`}>
               <FeaturedSection
                 isOpen={activeDropdown === 'featured'}
                 onToggle={() => handleDropdownToggle('featured')}
               />
             </div>
-            <div className="nav-item mx-1">
+            <div className={`nav-item ${pathname === '/' ? 'menu-home' : ShowHeaderMenu(pathname) ? 'menu-inner' : ''} mx-1`}>
               <TradeAssurance
                 isOpen={activeDropdown === 'trade'}
                 onToggle={() => handleDropdownToggle('trade')}
               />
             </div>
-            <div className="nav-item mx-1">
+            <div className={`nav-item ${pathname === '/' ? 'menu-home' : ShowHeaderMenu(pathname) ? 'menu-inner' : ''} mx-1`}>
               <BuyerCentral
                 isOpen={activeDropdown === 'buyer'}
                 onToggle={() => handleDropdownToggle('buyer')}
@@ -89,18 +95,21 @@ export function HeaderMenu() {
             <div className="nav-item mx-1">
               <AskAi isOpen={activeDropdown === 'askai'} />
             </div>
-            <div className="nav-item mx-1">
+            {
+              token &&
+            <div className={`nav-item ${pathname === '/' ? 'menu-home' : ShowHeaderMenu(pathname) ? 'menu-inner' : ''} mx-1`}>
               <HelpCenter
                 isOpen={activeDropdown === 'help'}
                 onToggle={() => handleDropdownToggle('help')}
               />
             </div>
-            <div className="nav-item mx-1">
+            }
+            {/* <div className="nav-item mx-1">
               <GetApp
                 isOpen={activeDropdown === 'app'}
                 onToggle={() => handleDropdownToggle('app')}
               />
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

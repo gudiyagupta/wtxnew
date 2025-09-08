@@ -11,7 +11,7 @@ const SourcingGuide: React.FC = () => {
   ];
 
   return (
-    <section className="container-fluid py-12 ">
+    <section className="container-fluid pb-12 pt-6">
       <div className="container">
         <div className="row">
           <div className="col-md-6">

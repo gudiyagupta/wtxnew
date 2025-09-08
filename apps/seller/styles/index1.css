@@ -1587,6 +1587,8 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 
 body {
+  padding: 0 !important;
+  overflow-x: hidden !important;
   top: 0px !important;
 }
 
@@ -1660,4 +1662,19 @@ body {
   align-items: center;
   padding: 5px;
   z-index: 11111111;
+}
+@media (max-width: 800px) {
+  #google_translate_element {
+    width: 125px;
+  }
+}
+.responsive-table .table {
+  table-layout: fixed !important;
+  width: 100% !important;
+}
+
+.responsive-table .table th,
+.responsive-table .table td {
+  white-space: nowrap !important;
+  overflow: hidden !important;
 }

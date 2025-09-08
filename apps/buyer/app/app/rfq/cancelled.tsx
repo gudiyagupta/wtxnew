@@ -237,7 +237,7 @@ const CancelledRFQ = (props: any) => {
     try {
       // elastic search query
       const response = await axios.post(
-        `${ELASTIC_SEARCH_URL}/development-${TabType?.toLowerCase()}-rfq/_search`,
+        `${ELASTIC_SEARCH_URL}${TabType?.toLowerCase()}-rfq/_search`,
         requestQuery,
         elasticConfig
       );
@@ -271,7 +271,7 @@ const CancelledRFQ = (props: any) => {
         <div>
           <div className="row container rfq-container1 p-0 m-0">
             {/* RFQ filters */}
-            <div className="col-2 pt-5 border-end">
+            <div className="col-12 col-md-2 pt-5  border-left-bottom">
               <RFQFilterComponent
                 filterProps={CancelledRFQFilter}
                 setFilterProps={SetCancelledRFQFilter}
@@ -281,7 +281,7 @@ const CancelledRFQ = (props: any) => {
               />
             </div>
             <div
-              className={`col-10 ${
+              className={`col-12 col-md-9 ms-md-8 ${
                 CancelListData && CancelListData?.length > 0
                   ? ' overflow-scroll'
                   : ''

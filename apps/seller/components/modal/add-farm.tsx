@@ -16,6 +16,7 @@ import { ADD_NEW_FARM } from '../../graphql/mutation/product';
 import { useMutation } from '@apollo/client';
 import { Formik, Form } from 'formik';
 import addFarmValidation from '../../validations/addFarmValidation';
+import Cookies from 'js-cookie';
 
 const mapContainerStyle = {
   width: '467px',
@@ -51,7 +52,7 @@ const AddFarm = (props: any) => {
     },
   });
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
@@ -311,7 +312,10 @@ const AddFarm = (props: any) => {
       })
       .catch((error) => console.log('error', error));
   };
-
+const mapContainerStyle = {
+  width: '100%',
+  height: '400px', // default height for desktop
+};
   return (
     <div>
       <div
@@ -412,6 +416,9 @@ const AddFarm = (props: any) => {
                               zoom={10}
                               center={coordinates || center}
                               onClick={(e) => handleMapClick(e, setFieldValue)}
+                              options={{ fullscreenControl: false }}
+                              
+                             
                             >
                               <Marker position={coordinates} />
                             </GoogleMap>

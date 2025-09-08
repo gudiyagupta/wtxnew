@@ -12,10 +12,11 @@ const debounce = (func: Function, delay: number) => {
 interface ChatSearchProps {
   chatList: any[];
   setSearchChatList: (chats: any[]) => void;
+  setSearchChat: (value: string) => void; 
 }
 
-const ChatSidebarSearch: React.FC<ChatSearchProps> = ({ chatList, setSearchChatList }) => {
-  const [searchChat, setSearchChat] = useState("");
+const ChatSidebarSearch: React.FC<ChatSearchProps> = ({ chatList, setSearchChatList, setSearchChat }) => {
+  const [searchChatLocal, setSearchChatLocal] = useState("");
 
   const handleSearch = useCallback(
     debounce((query: string) => {
@@ -31,6 +32,7 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({ chatList, setSearchChatL
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const query = event.target.value;
     setSearchChat(query);
+    setSearchChatLocal(query);
     handleSearch(query);
   };
 
@@ -41,7 +43,7 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({ chatList, setSearchChatL
         placeholder="Search"
         aria-label="Search"
         type="search"
-        value={searchChat}
+        value={searchChatLocal}
         onChange={handleChange}
         onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
       />

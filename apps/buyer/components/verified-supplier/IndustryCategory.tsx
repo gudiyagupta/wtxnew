@@ -25,7 +25,7 @@ const IndustryCategory: React.FC = () => {
   return (
     <>
       <div className="container">
-        <h2 className="ag-title">
+        {/* <h2 className="ag-title">
           Explore millions of farm products tailored to your needs
         </h2>
 
@@ -36,7 +36,7 @@ const IndustryCategory: React.FC = () => {
               <p>{stat.label}</p>
             </div>
           ))}
-        </div>
+        </div> */}
 
         <h3 className="categories-title mt-13">Industry Categories We Serve</h3>
 

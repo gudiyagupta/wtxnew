@@ -202,28 +202,28 @@ const VerifyShipmentDetails = (props: any) => {
   //     console.log('error', error);
   //   }
   // };
-  const handleBack = async () => {
-    const requestOptions: any = {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    };
+  // const handleBack = async () => {
+  //   const requestOptions: any = {
+  //     method: 'POST',
+  //     headers: {
+  //       'Content-Type': 'application/json',
+  //     },
+  //   };
 
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${carrierDataSipDetail?.shipment_id}/cancel`,
-        requestOptions
-      );
-      const result = await response.json();
-      toast.error('Your shipment has been cancelled');
-      if (result) {
-        window.location.href = `/app/carrier/${id}`;
-      }
-    } catch (error) {
-      console.log('error', error);
-    }
-  };
+  //   try {
+  //     const response = await fetch(
+  //       `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${carrierDataSipDetail?.shipment_id}/cancel`,
+  //       requestOptions
+  //     );
+  //     const result = await response.json();
+  //     toast.error('Your shipment has been cancelled');
+  //     if (result) {
+  //       window.location.href = `/app/carrier/${id}`;
+  //     }
+  //   } catch (error) {
+  //     console.log('error', error);
+  //   }
+  // };
 
   const handleProceedToPay = () => {
     if (isAgreementChecked) {
@@ -243,7 +243,7 @@ const VerifyShipmentDetails = (props: any) => {
           <div className="d-flex justify-content-between detail-top-box">
             <div
               className="d-flex align-items-center cursor-pointer back-arrow-container mb-1 mt-1"
-              onClick={handleBack}
+              // onClick={handleBack}
             >
               <i
                 className="fa fa-angle-left back-arrow"

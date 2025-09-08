@@ -381,31 +381,35 @@ export const SEARCH_PRODUCTS = gql`
 `;
 
 export const TopRankings = gql`
-  query TopRankingProducts($categoryId: String, $isCallFromHome: Boolean) {
-    topRankingProducts(
-      categoryId: $categoryId
-      isCallFromHome: $isCallFromHome
-    ) {
-      success
-      message
-      items {
-        subcategoryName
-        subcategoryId
-        products {
-          id
-          name
-          image
-          unitPrice
-          discountedPrice
-          minQuantity
-          unitType
-          createdAt
-          rating
-          averageRating
-        }
+query TopRankingProducts($categoryId: String, $isCallFromHome: Boolean) {
+  topRankingProducts(categoryId: $categoryId, isCallFromHome: $isCallFromHome) {
+    items {
+      subcategoryId
+      subcategoryName
+      categoryId
+      categoryName
+      products {
+        id
+        name
+        image
+        unitPrice
+        discountedPrice
+        minQuantity
+        unitType
+        createdAt
+        rating
+        averageRating
       }
     }
+    categoryList {
+      categoryId
+      categoryName
+    }
+    success
+    message
+    
   }
+}
 `;
 
 // AKSHAY QUERIES STARTS HERE
@@ -2965,6 +2969,7 @@ export const GET_RFQ_TRANSX_DETAIL = gql`
           overallPrice
           additionalNotes
           ppdName
+           estimatedTime
           ppdId
           ppdImage {
             image

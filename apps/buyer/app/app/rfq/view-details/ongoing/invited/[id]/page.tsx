@@ -46,6 +46,7 @@ import {
 } from 'apps/buyer/constants/mix_panel_constant';
 import { formatDecimalPrice, getFileType } from 'apps/buyer/utils/functions';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import Cookies from 'js-cookie';
 
 type Props = {
   params: { id: string };
@@ -83,7 +84,7 @@ export default function Id({ params }: Props) {
   const [markQuoteRead] = useMutation(MARK_READ);
   useSocketHook(pathName);
   const getUserId = () => {
-    const UserId = window.localStorage.getItem('userId') || '';
+    const UserId = Cookies.get('userId') || '';
     return UserId;
   };
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
@@ -329,6 +330,7 @@ export default function Id({ params }: Props) {
         setCardMove(false);
 
         setShowNFTCard(true);
+        window.localStorage.setItem('rfqTabIndex','2')
         setTimeout(() => {
           window.location.href = '/app/rfq';
         }, 6000);

@@ -42,6 +42,13 @@ const ChatSidebar: React.FC<ChatListProps> = ({
   setHoveredUser,
   handleUserClick,
 }) => {
+  if (!mainChatList || mainChatList.length === 0) {
+    return (
+      <div className="text-center text-muted py-4">
+        No result found
+      </div>
+    );
+  }
   return (
     <ul className="custom-list-group">
       {mainChatList.map((user, index) => {
@@ -70,10 +77,7 @@ const ChatSidebar: React.FC<ChatListProps> = ({
         // const unreadMessages = unreadCount?.buyer || unreadCount?.seller || unreadCount?.ppd || unreadCount?.transx;
         const isMuted =
           muted?.buyer || muted?.seller || muted?.ppd || muted?.transx;
-        const unreadMessages = (() => {
-          if (!sender || isMuted) return 0;
-          return unreadCount?.[sender as keyof typeof unreadCount] || 0;
-        })();
+        const unreadMessages = isMuted ? 0 : unreadCount?.seller || 0;
         // const showUnread = (ppdId || sellerId || transxId) && !isMuted && unreadMessages;
 
         return (

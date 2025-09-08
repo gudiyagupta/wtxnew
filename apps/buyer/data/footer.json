@@ -9,21 +9,20 @@
     "title": "Trade Assurance",
     "links": [
       { "text": "Safe and easy payments", "url": "/safe-and-easy-payments" },
-      { "text": "On time shipping", "url": "https://devgox.worldtradex.com" }
+      { "text": "On time shipping", "url": "https://stage-wtx-gox-web.vercel.app" }
     ]
   },
   {
     "title": "Source on WorldTradeX",
     "links": [
-      { "text": "WorldTradeX Logistics", "url": "https://devgox.worldtradex.com" }
+      { "text": "WorldTradeX Logistics", "url": "https://stage-wtx-gox-web.vercel.app" }
     ]
   },
   {
     "title": "Sell on WorldTradeX",
     "links": [
       { "text": "Become a Verified Supplier", "url": "/verified-supplier" },
-      { "text": "Partnerships", "url": "/contact-us" },
-      { "text": "Download the app for suppliers", "url": "https://appdistribution.firebase.dev/i/4f8391a88051acde" }
+      { "text": "Partnerships", "url": "/contact-us" }
     ]
   },
   {

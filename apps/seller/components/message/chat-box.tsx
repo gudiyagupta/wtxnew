@@ -142,7 +142,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
       )}
 
       {(mentionedPoList.length > 0 || mentionedRfqList.length > 0) && (
-        <div className="mb-3">
+        <div className="mb-md-3">
           <span className="text-black ms-5">Mentions - </span>
           {[...mentionedPoList, ...mentionedRfqList].map(({ id }) => (
             <span key={id} className="text-info me-2">
@@ -155,7 +155,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
       <div className="d-flex align-items-center">
         <input
           type="text"
-          className="form-control chat-textbox mention_class"
+          className="form-control chat-textbox mention_class chatbox-mobile"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder="Write a message..."

@@ -40,6 +40,7 @@ export { default as INVENTORY } from './trade-assurance/inventory_mgmt.png';
 export { default as NOTE_ICON } from './trade-assurance/note_icon.png';
 export { default as GROUP_ICON } from './trade-assurance/Group.png';
 export { default as CLAIM_ICON } from './trade-assurance/claim.png';
+export { default as LEARN_MORE } from './trade-assurance/learn_more.jpg';
 
 // get started - why Trade X
 export { default as GET_STARTED_COVER } from './get_started_cover.png'
@@ -55,3 +56,7 @@ export { default as GRAPES} from './grapes.png'
 // safe-and-easy-payments
 export { default as ALL_PRODUCTS_COVER } from './all-product.png' 
 export { default as WHY_US_COVER } from './howsourcing.png'
+
+// store icons
+ export const APP_STORE_ICON = 'https://cdn.worldtradex.com/img/appstore-btn.svg';
+ export const GOOGLE_PLAY_ICON = 'https://cdn.worldtradex.com/img/googleplay-btn.svg';

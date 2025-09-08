@@ -90,7 +90,7 @@ const Detail = () => {
             { label: 'View Detail' },
           ]}
         />
-        <h3>{tutorialData?.title || 'N/A'}</h3>
+        <h3 className='mt-1'>{tutorialData?.title || 'N/A'}</h3>
         {tutorialData?.thumbnail?.url && (
           <div className="mt-4">
             <h5>Thumbnail</h5>
@@ -120,13 +120,18 @@ const Detail = () => {
         <h4 className="mt-4">Description</h4>
         <p>{tutorialData?.description && parse(tutorialData?.description)}</p>
         <h4>Attachments</h4>
-        <div className="d-flex flex-column py-2 gap-2">
-          <div className="mt-2 d-flex gap-2 ps-3">
-            {tutorialData?.attachments?.length > 0
-              ? tutorialData?.attachments?.map((item: any) => RenderMedia(item))
-              : 'No attachment found!'}
+           <div className="d-flex flex-column py-2 gap-2">
+            <div className="mt-2 d-flex flex-wrap flex-md-nowrap gap-2 ps-3">
+              {tutorialData?.attachments?.length > 0
+                ? tutorialData?.attachments?.map((item: any, index: number) => (
+                    <div key={index} className="w-50 w-md-auto">
+                      {RenderMedia(item)}
+                    </div>
+                  ))
+                : 'No attachment found!'}
+            </div>
           </div>
-        </div>
+    
       </div>
     </>
   );

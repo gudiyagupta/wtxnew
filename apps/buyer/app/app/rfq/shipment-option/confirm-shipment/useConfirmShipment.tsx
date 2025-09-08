@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
 import useShipment from '../useShipment';
 import { SET_SELECTED_SHIPMENT_DATA } from 'apps/buyer/app/(store)/constant';
+import Cookies from 'js-cookie';
 
 const useConfirmShipment = () => {
   const {
@@ -75,7 +76,7 @@ const useConfirmShipment = () => {
   });
 
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
+    const userID = Cookies.get('userId') || '';
     setBuyerId(userID);
   };
 

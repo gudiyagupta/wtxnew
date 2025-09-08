@@ -38,7 +38,7 @@ export default function Home() {
   const [buyerId, setBuyerId] = useState('');
     const AiData = useSelector((state: any) => state?.AiQueryData);
     const getLoggedUser = () => {
-      return window.localStorage.getItem('accessToken') || '';
+      return Cookies.get('accessToken') || '';
     };
     const token=getLoggedUser()
     console.log("AiData",AiData)
@@ -50,7 +50,7 @@ export default function Home() {
     }, []);
 
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
+    const userID = Cookies.get('userId') || '';
     setBuyerId(userID);
   };
   const { data: profileData } = useQuery(GET_PROFILE_INFO, {
@@ -77,6 +77,7 @@ export default function Home() {
 
   return (
     <>
+    <div className='main-content'>
       <div
         className={`position-relative w-100 ratio ratio-16x9 shadow rounded  ${
           !pathname.includes('/app') && !pathname.includes('/onboarding')
@@ -168,7 +169,7 @@ export default function Home() {
 
           {/* Subheading */}
           <p
-            className="fs-4 text-white mb-6"
+            className="fs-4 text-white text-center mb-6"
             // style={{ maxWidth: '800px' }}
           >
             Your intelligent guide to global trade, procurement, manufacturing,
@@ -486,6 +487,7 @@ export default function Home() {
 }
       {/* Chatbot Button */}
       <ChatbotButton targetId="search-section" />
+      </div>
     </>
   );
 }

@@ -13,6 +13,7 @@ import { formatDate, getKycStatus } from 'apps/seller/utils/functions';
 import { useSocketHook } from 'apps/seller/utils/useSocketHook';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
+import Cookies from 'js-cookie';
 
 const DashboardControl = () => {
   // storing sellerId
@@ -21,7 +22,7 @@ const DashboardControl = () => {
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setCurrentSeller(getToken);
     }
@@ -77,23 +78,9 @@ const DashboardControl = () => {
   const valuesArray = dataArray?.map((entry: any) => entry[1]);
   // Given object
 
-  // Initialize labels
-  const labels = [
-    'OPEN',
-    'READY_FOR_PICKUP_SELLER',
-    'IN_TRANSIT',
-    'DELIVERED',
-    'RETURNED',
-    'CANCELLED',
-    'PROCESSING',
-  ];
-  const dataSet = Array(labels?.length)?.fill(null);
-  labels?.forEach((label, index) => {
-    if (PieChartData?.hasOwnProperty(label)) {
-      dataSet[index] = PieChartData[label];
-    }
-  });
-
+  const labels = PieChartData ? Object.keys(PieChartData) : [];
+  const dataSet = PieChartData ? Object.values(PieChartData) : [];
+  
   // The desired object
   const PieDataResult: any = {
     dataSet,
@@ -129,7 +116,7 @@ const DashboardControl = () => {
       <section>
         {/* welcome banner */}
         <div
-          className="card bg-light border-0 rounded-top"
+          className="card bg-light border-0 rounded-top dashboard-mobile"
           style={{
             backgroundImage:
               'url(https://freshcart.codescandy.com/assets/images/slider/slider-image-1.jpg)',
@@ -155,8 +142,8 @@ const DashboardControl = () => {
             !currentSeller?.seller?.active) && <VerifySeller />} */}
 
           {/* dashboard stats */}
-          <div className="table-responsive-xl mb-6 mb-lg-0 mt-5 overflow-hidden">
-            <div className="row pb-3 pb-lg-0">
+          <div className="table-responsive-xl mb-6 mb-lg-0 mt-5 overflow-hidden dashboard-card">
+            <div className="row pb-3 pb-lg-0 ">
               <div className="col-lg-4 col-12 mb-6">
                 <div className="card h-100 card-lg">
                   <div className="card-body p-6">
@@ -192,9 +179,9 @@ const DashboardControl = () => {
                       </div>
                     </div>
                     <div className="lh-1">
-                      <h1 className="mb-2 fw-bold fs-2 ms-2">
+                      <h1 className="mb-2 fw-bold fs-2 ms-2 d-flex align-items-center gap-1">
                         {' '}
-                        <i className="bi bi-bag fs-5" />{' '}
+                        <i className="bi bi-bag fs-5 " />{' '}
                         {DashboardDetail?.totalOrders > 0
                           ? DashboardDetail?.totalOrders
                           : 0}
@@ -229,7 +216,7 @@ const DashboardControl = () => {
           </div>
 
           {/* charts */}
-          <div className="row">
+          <div className="row card-margin">
             {/* Line chart */}
             <div className="col-xl-6 col-lg-6 col-md-12 col-12 mb-6">
               <div className="card h-100">
@@ -274,7 +261,7 @@ const DashboardControl = () => {
                       total={PieDataResult?.dataSet?.length}
                     />
                   ) : (
-                    <div className="d-flex justify-content-center align-items-center h-100 w-100">
+                    <div className="d-flex justify-content-center align-items-center h-100 w-100 p-2">
                       No Orders Available
                     </div>
                   )}
@@ -283,14 +270,14 @@ const DashboardControl = () => {
             </div>
           </div>
 
-          <div className="row">
+          <div className="row ">
             <div className="col-xl-12 col-lg-12 col-md-12 col-12 mb-6">
-              <div className="card h-100 card-lg">
+              <div className="card table-card h-100 card-lg">
                 {/* heading */}
                 <div className="p-6">
                   <h3 className="mb-0 fs-5">Recent Orders</h3>
                 </div>
-                <div className="card-body p-0">
+                <div className="card-body p-0 mt-1">
                   {/* table */}
 
                   <div className="table-responsive">

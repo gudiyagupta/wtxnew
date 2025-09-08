@@ -9,6 +9,8 @@ import { useRouter } from 'next/navigation';
 import parse from 'html-react-parser';
 import { GET_BANK_ACCOUNT_DETAIL } from 'apps/buyer/graphql/mutation/payx';
 import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
+import { handleDownload } from 'apps/buyer/utils/functions';
+import Cookies from 'js-cookie';
 
 type Props = {
   params: { id: string };
@@ -24,7 +26,7 @@ export default function Id({ params }: Props) {
     return BuyerProfile;
   };
   const getUserId = () => {
-    const UserId = window.localStorage.getItem('userId') || '';
+    const UserId = Cookies.get('userId') || '';
     return UserId;
   };
   const BuyerProfile = getUserCountry();
@@ -76,7 +78,7 @@ export default function Id({ params }: Props) {
 
   return (
     <Spinner show={transactionLoader}>
-      <div className="container mt-4 mb-4 bg-white">
+      <div className="container mt-10 mt-md-4 mb-4 bg-white">
         <div className="h-100 pb-10">
           <div className="d-flex justify-content-between detail-top-box2 px-3">
             <div
@@ -181,14 +183,13 @@ export default function Id({ params }: Props) {
                   </div>
                   <div className="mb-2">
                     <strong>Payment Receipt:</strong>
-                    <a
+                    <button
                       id="receiptLink"
-                      href={transactionDetail?.image}
-                      target="_blank"
+                      onClick={() => handleDownload(transactionDetail?.image)}
                       className="btn btn-outline-primary btn-sm ms-2"
                     >
                       Download Receipt
-                    </a>
+                    </button>
                   </div>
                 </div>
               </div>

@@ -57,6 +57,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   const handleBackClick = () => {
     setIsChatOpen(false);
   };
+  
   return (
     <div className="chat-header d-flex align-items-md-center flex-column flex-md-row">
       <div className="avatar-container d-flex flex-row align-items-center">
@@ -78,7 +79,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           <div className="online header-online"></div>
         )}
         <h3 className="fs-5">
-          {userName?.name || selectedUser?.receiverUser?.fullName || 'N/A'}
+          {userName?.name || selectedUser?.receiverUser?.fullName}
         </h3>
       </div>
       <div className="chat-usersection d-flex justify-content-end justify-lg-content-between align-items-center flex-grow-1 mt-2 mt-md-0">

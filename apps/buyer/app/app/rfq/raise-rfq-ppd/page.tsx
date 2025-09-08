@@ -24,6 +24,7 @@ import RecommendedDimensions from 'apps/buyer/components/RecommendedDimensions';
 import { getKycStatus } from 'apps/buyer/utils/functions';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import Tooltip from 'apps/buyer/components/tooltip/DynamicTooltip';
+import Cookies from 'js-cookie';
 interface Dimension {
   length: string;
   width: string;
@@ -53,12 +54,12 @@ const RaiseRFQ = () => {
   const router = useRouter();
   const [createRaiseRfqPpd] = useMutation(RAISE_RFQ_PPD);
   const [isLoading, setIsLoading] = useState<any>(false);
-   const [buyerId, setBuyerId] = useState('');
+  const [buyerId, setBuyerId] = useState('');
   const [files, setFiles] = useState<any>([]);
   const [edit, setEdit] = useState<boolean>(false);
   const [loading, setLoading] = useState(false);
   const [Notes, setNotes] = useState('');
- const [showAddressPopUp, setShowAddressPopup] = useState(false);
+  const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const searchParams = useSearchParams();
   const Id = searchParams.get('id');
   const { loading: detailsLoader, data } = useQuery(GET_RFQ_PPD_QUOTE_DETAIL, {
@@ -71,18 +72,18 @@ const RaiseRFQ = () => {
   });
   const Rfq_Ppd_Quote_Detail = data?.getPPDRFQDetails?.data;
   const getBuyerID = () => {
-      const userID = window.localStorage.getItem('userId') || '';
-      setBuyerId(userID);
-    };
-    const { data: profileData } = useQuery(GET_PROFILE_INFO, {
-      variables: {
-        getBuyerId: buyerId,
-      },
-    });
-    const buyerData = profileData?.getBuyer?.data;
-    useEffect(() => {
-      getBuyerID();
-    }, []);
+    const userID = Cookies.get('userId') || '';
+    setBuyerId(userID);
+  };
+  const { data: profileData } = useQuery(GET_PROFILE_INFO, {
+    variables: {
+      getBuyerId: buyerId,
+    },
+  });
+  const buyerData = profileData?.getBuyer?.data;
+  useEffect(() => {
+    getBuyerID();
+  }, []);
   console.log('RaisedPPDDetails', Rfq_Ppd_Quote_Detail);
 
   const [packages, setPackages] = useState<Package[]>([
@@ -178,7 +179,12 @@ const RaiseRFQ = () => {
     productName: yup
       .string()
       .trim()
-      .required('Product Name is a required field'),
+      .required('Product Name is a required field')
+      .max(50, 'Product Name must not exceed 50 characters')
+      .matches(
+        /^[^!$?_{}^¬¦]*$/,
+        'Special characters like !, $, ?, etc., are not allowed in product names.'
+      ),
     quantity: yup.string().trim().required('Quantity is a required field'),
     unit: yup.string().trim().required('Unit is a required field'),
     expectedPrice: yup
@@ -198,10 +204,10 @@ const RaiseRFQ = () => {
   }, [buyerData]);
   // Create Raise Rfq PPD api call
   const handleSubmit = async (values: any) => {
-      if (getKycStatus(buyerData?.kyc)) {
-            setShowAddressPopup(true);
-            return;
-          }
+    if (getKycStatus(buyerData?.kyc)) {
+      setShowAddressPopup(true);
+      return;
+    }
     setLoading(true);
     const {
       expectedPrice,
@@ -245,7 +251,7 @@ const RaiseRFQ = () => {
         window.location.href = '/app/rfq';
       } else {
         if (!data?.raiseRFQPPD?.success) {
-         toast.error(data?.raiseRFQPPD?.message);
+          toast.error(data?.raiseRFQPPD?.message);
         }
       }
       setLoading(false);
@@ -257,75 +263,75 @@ const RaiseRFQ = () => {
   };
 
   const handleUploadDocx = async (
-  e: React.ChangeEvent<HTMLInputElement>,
-  values: any,
-  setFieldValue: any
-) => {
-  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
-  const maxFileSize = 10 * 1024 * 1024; // 10MB
-  const maxFiles = 6;
+    e: React.ChangeEvent<HTMLInputElement>,
+    values: any,
+    setFieldValue: any
+  ) => {
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
+    const maxFileSize = 10 * 1024 * 1024; // 10MB
+    const maxFiles = 6;
 
-  if (e.target.files && e.target.files[0]) {
-    const file = e.target.files[0];
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
 
-    if (file.size === 0) {
-      toast.error('The selected file is empty. Please upload a valid file.');
-      return;
+      if (file.size === 0) {
+        toast.error('The selected file is empty. Please upload a valid file.');
+        return;
+      }
+
+      if (file.size > maxFileSize) {
+        toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
+        return;
+      }
+
+      if (!allowedTypes.includes(file.type)) {
+        toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
+        return;
+      }
+
+      if (values.attachments.length >= maxFiles) {
+        toast.error('You can upload a maximum of 6 files.');
+        return;
+      }
+
+      const toastId = toast.loading('Uploading...');
+      try {
+        setIsLoading(true);
+
+        const fileExt = file.name.split('.').pop();
+        const result: any = await Storage.put(
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExt}`,
+          file,
+          { contentType: file.type }
+        );
+
+        const url = await Storage.get(result.key, { level: 'public' });
+        const cleanUrl = url.split('?')[0];
+
+        const newAttachments = structuredClone(values?.attachments || []);
+        const newFile: any = {
+          id: result.key,
+          name: result.key,
+          type: file.type.split('/')[0],
+          url: cleanUrl,
+        };
+
+        newAttachments.push(newFile);
+        setFiles(newAttachments);
+        setFieldValue('attachments', newAttachments);
+        toast.success('Uploaded');
+      } catch (error) {
+        toast.error('File upload failed. Please check your file format and size, then try again.');
+      } finally {
+        setIsLoading(false);
+        toast.dismiss(toastId);
+      }
     }
-
-    if (file.size > maxFileSize) {
-      toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
-      return;
-    }
-
-    if (!allowedTypes.includes(file.type)) {
-      toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
-      return;
-    }
-
-    if (values.attachments.length >= maxFiles) {
-      toast.error('You can upload a maximum of 6 files.');
-      return;
-    }
-
-    const toastId = toast.loading('Uploading...');
-    try {
-      setIsLoading(true);
-
-      const fileExt = file.name.split('.').pop();
-      const result: any = await Storage.put(
-        `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExt}`,
-        file,
-        { contentType: file.type }
-      );
-
-      const url = await Storage.get(result.key, { level: 'public' });
-      const cleanUrl = url.split('?')[0];
-
-      const newAttachments = structuredClone(values?.attachments || []);
-      const newFile: any = {
-        id: result.key,
-        name: result.key,
-        type: file.type.split('/')[0],
-        url: cleanUrl,
-      };
-
-      newAttachments.push(newFile);
-      setFiles(newAttachments);
-      setFieldValue('attachments', newAttachments);
-      toast.success('Uploaded');
-    } catch (error) {
-      toast.error('File upload failed. Please check your file format and size, then try again.');
-    } finally {
-      setIsLoading(false);
-      toast.dismiss(toastId);
-    }
-  }
-};
+  };
 
   return (
     <Spinner show={detailsLoader}>
-      <div className="table-tabs rounded rf-det-container position-relative mt-2">
+      <div className="table-tabs rounded rf-det-container position-relative mt-10 mt-md-2">
         <div className="d-flex justify-content-between detail-top-box2 ms-2">
           <div
             className="d-flex align-items-center cursor-pointer back-arrow-container"
@@ -346,6 +352,8 @@ const RaiseRFQ = () => {
           onSubmit={(values) => {
             handleSubmit(values);
           }}
+          validateOnChange={true}
+          validateOnBlur={true}
         >
           {({
             values,
@@ -381,14 +389,15 @@ const RaiseRFQ = () => {
                               productName: e.target.value,
                             }));
                           }}
-                          value={values.productName}
+                          onBlur={handleChange}
+                          value={values?.productName}
                           disabled={edit}
                         />
-                        {errors.productName &&
-                          touched.productName &&
-                          errors.productName && (
-                            <p className="text-danger">{errors?.productName}</p>
-                          )}
+                        {/* Inline Error Message */}
+                        {errors.productName && (
+                          <p className="text-danger">{errors.productName}</p>
+                        )}
+
                       </div>
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="name">
@@ -1092,13 +1101,13 @@ const RaiseRFQ = () => {
                   </div>
                 </div>
               </form>
-            
-               {showAddressPopUp && (
-                              <AddressModal
-                                onClose={() => setShowAddressPopup(false)}
-                                buyerData={buyerData}
-                              />
-                            )}
+
+              {showAddressPopUp && (
+                <AddressModal
+                  onClose={() => setShowAddressPopup(false)}
+                  buyerData={buyerData}
+                />
+              )}
             </>
           )}
         </Formik>

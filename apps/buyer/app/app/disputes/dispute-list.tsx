@@ -146,7 +146,7 @@ const DisputeList = () => {
     <>
       <div>
         {/* page title */}
-        <div className="d-flex justify-content-between mb-5 mt-5">
+        <div className="d-flex justify-content-between mb-5 mt-10 mt-md-5">
           <div>
             <h2>Disputes</h2>
           </div>

@@ -9,6 +9,7 @@ import { fetchAiQuery, GetAiHistory } from 'apps/ppd/utils/functions';
 import { formatSummary } from 'apps/ppd/utils';
 // css
 import './searchBar.css';
+import Cookies from 'js-cookie';
 
 interface Message {
   id: string;
@@ -88,7 +89,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   // Fetch history on mount if user is logged in
   useEffect(() => {
     const authToken =
-      typeof window !== 'undefined' ? localStorage.getItem('accessToken') : '';
+      typeof window !== 'undefined' ? Cookies.get('accessToken') : '';
     if (authToken) {
       GetAiHistory().then((history) => {
         setMessages(history);
@@ -107,11 +108,18 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
     // eslint-disable-next-line
   }, [historyLoaded, initialMessage, setsearchQuery]);
-  const handleCopy = (text: string, index: number) => {
-    navigator.clipboard.writeText(text);
-    setCopiedIndex(index);
-    setTimeout(() => setCopiedIndex(null), 1500); // Hide "Copied!" after 1.5s
-  };
+  
+  const handleCopy = (htmlString: string, index: number) => {
+  // Create a temporary DOM element to extract text content
+  const tempElement = document.createElement('div');
+  tempElement.innerHTML = htmlString;
+
+  const plainText = tempElement.innerText; // This removes HTML tags
+
+  navigator.clipboard.writeText(plainText);
+  setCopiedIndex(index);
+  setTimeout(() => setCopiedIndex(null), 1500);
+};
   // Function to call the ai query and fetch data (GPT only)
   const handleQuery = async (query: string) => {
     setLoadingResponseFor(query);
@@ -289,11 +297,12 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
           placeholder="Type your message..."
           className="form-control"
+          disabled={!!loadingResponseFor}
         />
         <button
           className="send-btn"
           onClick={() => handleSendMessage()}
-          disabled={!newMessage.trim()}
+          disabled={!newMessage.trim() || !!loadingResponseFor}
         >
           <Send size={20} />
         </button>

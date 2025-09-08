@@ -24,6 +24,7 @@ import Stepper from 'apps/seller/components/stepper/stepper';
 import { socket } from 'apps/seller/utils/socket';
 import { useSocketHook } from 'apps/seller/utils/useSocketHook';
 import TrackerNotAssinged from 'apps/seller/components/integrityTracker/trackerNotFound';
+import Cookies from 'js-cookie';
 
 interface TemperatureData {
   temp: string; // Assuming temp is in string format like '35.09 °C'
@@ -66,9 +67,9 @@ const TrackOrder = () => {
   const [MinTemp, setMinTemp] = useState('');
   const [isloading, setisloading] = useState<boolean>(false);
   Chart.register(CategoryScale);
-  const token = window.localStorage.getItem('accessToken');
+  const token = Cookies.get('accessToken');
   useSocketHook();
-  console.log('socket', socket);
+
   useEffect(() => {
     if (socket) {
       if (trackDataId !== 'AllSummary') {
@@ -130,7 +131,8 @@ const TrackOrder = () => {
       socket.emit('getLocationUpdates', { orderId: id });
     }
   }, [socket, trackDataId]);
-  console.log('trackData', trackData);
+
+
   const getTrackerList = async () => {
     setloading(true);
     try {
@@ -224,6 +226,46 @@ const TrackOrder = () => {
         );
       })[0]?.timeStamp
     )?.format('MM/DD/YY HH mm');
+
+      const hasLiveLocation = Array.isArray(TrackOrderDetail?.liveLocation) && TrackOrderDetail.liveLocation.length > 0;
+  const isAllSummary = trackDataId === 'AllSummary';
+  const integrityTracker = !!TrackOrderDetail?.integrityTracker;
+  const trackerListExists = Array.isArray(trackerList) && trackerList.length > 0;
+
+  // Map center logic
+  let mapCenter = { lat: 0, lng: 0 };
+  if (hasLiveLocation) {
+    // Use last live location
+    const lastLoc = TrackOrderDetail.liveLocation[TrackOrderDetail.liveLocation.length - 1];
+    mapCenter = { lat: +lastLoc.lat, lng: +lastLoc.lan };
+  } else if (TrackOrderDetail?.farmLocation) {
+    // Use farm location
+    mapCenter = {
+      lat: +TrackOrderDetail.farmLocation.lat,
+      lng: +TrackOrderDetail.farmLocation.lan,
+    };
+  }
+
+  // Map display condition
+  let shouldShowMap = false;
+
+  if (!integrityTracker) {
+    // Tracker not required: always show map (live or farm location)
+    shouldShowMap = true;
+  } else if (isAllSummary) {
+    // Tracker required, All Summary tab
+    if (!trackerListExists) {
+      // No trackers assigned at all: show map (farm location)
+      shouldShowMap = true;
+    } else {
+      // Trackers assigned: never show map in All Summary
+      shouldShowMap = false;
+    }
+  } else {
+    // Tracker required, tracker tab
+    shouldShowMap = true;
+  }
+
     const LastBatteryData = TrackOrderDetail?.battery?.length > 0
     ? TrackOrderDetail?.battery
         ?.sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0]
@@ -425,277 +467,215 @@ const combinedRecords = uniqueRecords.map((tempRecord) => {
     setTrackDataId(selectedOption?.value);
   };
   return (
-    <Spinner show={loading || !isLoaded}>
-       <div className="container mt-4 mb-4 track-order-detail bg-white">
-        <div className="h-100 pb-10">
-          <div className="d-flex justify-content-between detail-top-box2 ms-2 px-3">
-            <div
-              className="d-flex align-items-center cursor-pointer back-arrow-container mt-3"
-              onClick={() => router.back()}
-            >
-              <i
-                className="fa fa-angle-left back-arrow arrow-icon"
-                aria-hidden="true"
-              ></i>
-              <h5 className="back-button m-0">Track Order</h5>
-            </div>
-          </div>
-          <div className="track-card mt-4 mb-4">
-            <div className="ps-3 text-center">
-              <p className="mb-1 purchase-title f-18">
-                Order Status: {getOrderStatus()?.name}
-              </p>
-              <p className="mb-1 purchase-title f-18">
-                Estimated Delivery:{' '}
-                {TrackOrderDetail?.estimatedDeliveryDate
-                  ? moment(TrackOrderDetail?.estimatedDeliveryDate).format(
-                      'DD/MM/YYYY'
-                    )
-                  : 'N/A'}
-              </p>
-            </div>
-            <div className="custom-stepper">
-              <Stepper
-                currentStep={TrackOrderDetail?.changeLog?.length - 1}
-                Detail={TrackOrderDetail || []}
-                data={TrackOrderDetail?.changeLog || []}
-              />
-            </div>
-          </div>
-
-          <div className="graph-map-card">
-            <div className="row">
-              <div className="col-5">
-                <div className="ps-3 mt-4 mb-4">
-                  {
-                    TrackOrderDetail?.integrityTracker  &&
-                
-                  <div className="row">
-                    <div className="col-6">
-                      <Select
-                        value={trackerId}
-                        onChange={handleTrackerChange}
-                        theme={selectColor}
-                        styles={{
-                          control: (base) => ({
-                            ...base,
-                            width: '185px',
-                          }),
-                        }}
-                        placeholder="Tracker(Summary)"
-                        options={[
-                          { label: 'All Summary', value: 'AllSummary' },
-
-                          ...(trackerList?.length > 0
-                            ? trackerList.map((item: any) => ({
-                                label: (
-                                  <div className="d-flex gap-3">
-                                    <div>{item.name}</div>{' '}
-                                    <div
-                                      className={item?.name && className}
-                                    ></div>{' '}
-                                  </div>
-                                ),
-                                value: item.trackerId,
-                              }))
-                            : []),
-                        ]}
-                      />
-                    </div>
-                    <div className="col-1">
-                      <div className={className}></div>
-                    </div>
-                    <div className="col-5">
-                      <div className="purchase-title">
-                        Last data transmitted on{' '}
-                        {LastTransmittedData && LastTransmittedData}
-                        {LastBatteryData?.battery &&
-                          ` with ${LastBatteryData?.battery} % Battery`}
-                      </div>
-                    </div>
-                  </div>
-}
-
-                  <h3 className="purchase-title f-16 mt-1">
-                    Real Time Location
-                  </h3>
-                  <GoogleMap
-                    mapContainerStyle={mapContainerStyle}
-                    zoom={10}
-                    center={{
-                      lat:
-                        +TrackOrderDetail?.liveLocation?.[
-                          TrackOrderDetail?.liveLocation?.length - 1
-                        ]?.lat || TrackOrderDetail?.farmLocation?.lat, // default latitude
-                      lng:
-                        +TrackOrderDetail?.liveLocation?.[
-                          TrackOrderDetail?.liveLocation?.length - 1
-                        ]?.lan || TrackOrderDetail?.farmLocation?.lan, // default longitude
-                    }}
-                  >
-                    {TrackOrderDetail?.liveLocation?.length &&
-                      TrackOrderDetail?.liveLocation
-                        ?.sort((a: any, b: any) => {
-                          return (
-                            new Date(b.timeStamp).getTime() -
-                            new Date(a.timeStamp).getTime()
-                          );
-                        })
-                        ?.map((marker: any, idx: number) => (
-                          <Marker
-                            key={idx}
-                            position={{
-                              lat: +marker?.lat, // default latitude
-                              lng: +marker?.lan, // default longitude
-                            }}
-                          />
-                        ))}
-                           {TrackOrderDetail?.liveLocation?.length > 1 && (
-                      <Polyline
-                        path={TrackOrderDetail?.liveLocation?.map((loc: any) => ({
-                          lat: +loc.lat,
-                          lng: +loc.lan
-                        }))}
-                        options={{
-                          strokeColor: '#87CEEB', // Sky blue (asmani) color
-                          strokeOpacity: 1.0, // Fully opaque
-                          strokeWeight: 6 // Thickness of the line
-                        }}
-                      />
-                    )}
-                  </GoogleMap>
-                </div>
-              </div>
-              <div className="col-7">
-                {
-                  TrackOrderDetail?.integrityTracker &&
-                    <div className="d-flex justify-content-between">
-                  <div className="ps-3 mt-4 mb-4">
-                    <h3 className="purchase-title f-16 ">
-                      {' '}
-                      Temperature Monitoring
-                    </h3>
-                  </div>
-                  <div className="ps-3 mt-4 mb-4 d-flex gap-4">
-                    <div
-                      className="d-flex flex-column gap-4"
-                      style={{ marginTop: '-8px' }}
-                    ></div>
-                  </div>
-                </div>
-                }
-              
-                {TrackOrderDetail?.integrityTracker ? (
-                  <>
-                    <div
-                      style={{
-                        width: '100%',
-                        height: '350px',
-                        marginTop: '9px',
-                      }}
-                    >
-                      <Line data={data} />
-                    </div>
-                    <div className="row text-center mt-2 px-2">
-                      <div className="col-4 border">
-                        <p className="track-title">Cargo alert</p>
-                        <h5 className="mt-4">{alertCount || '0'}</h5>
-                      </div>
-                      <div className="col-4 border">
-                        <p className="track-title">Cargo temperature (max)</p>
-                        <h5 className="mt-4">{maxTemp?.temp || '0°C'}</h5>
-                      </div>
-                      <div className="col-4 border">
-                        <p className="track-title">Cargo temperature (min)</p>
-                        <h5 className="mt-4">{minTemp?.temp || '0°C'}</h5>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                   <TrackerNotAssinged/>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-          {TrackOrderDetail?.integrityTracker && (
-            <>
-              <div className="card-body p-0 pb-4 mt-3">
-                <div className="table-responsive">
-                  <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox ">
-                    <thead className="">
-                      <tr>
-                        <th className="w-25">
-                          <span>Time Stamp</span>
-                          <span></span>
-                        </th>
-                        <th>
-                          <span>Cargo Temperature</span>
-                          <span></span>
-                        </th>
-                        <th>
-                          <span>Humidity</span>
-                          <span></span>
-                        </th>
-                        <th>
-                          <span>Cargo Alert</span>
-                          <span></span>
-                        </th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {combinedRecords?.length > 0 ? (
-                        combinedRecords
-                          ?.sort((a: any, b: any) => {
-                            return (
-                              new Date(b.timeStamp).getTime() -
-                              new Date(a.timeStamp).getTime()
-                            );
-                          })
-                          ?.map((product: any, idx: number) => {
-                            return (
-                              <tr key={idx} className="cursor-pointer">
-                                <td>
-                                  {moment(product?.timeStamp)?.format(
-                                'MM/DD/YY HH mm ss'
-                                  )}
-                                </td>
-                                <td>{product?.temp}</td>
-                                <td>{Number(product.humidity).toFixed(2)} %</td>
-                                <td>
-                                  <img
-                                    src={
-                                      product?.alert
-                                        ? rightVerified?.src
-                                        : infoIcon?.src
-                                    }
-                                    alt="tick"
-                                    width={18}
-                                    height={18}
-                                  />
-                                  <span> {product?.alert ? 'Yes' : 'No'}</span>
-                                </td>
-                              </tr>
-                            );
-                          })
-                      ) : (
-                        <tr>
-                          <td colSpan={3} className="text-center">
-                            No records found
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </>
-          )}
+  <Spinner show={loading || !isLoaded}>
+  <div className="container mt-4 mb-4 track-order-detail bg-white">
+    <div className="h-100 pb-10">
+      {/* Back Button */}
+      <div className="d-flex justify-content-between detail-top-box2 ms-2 px-3">
+        <div
+          className="d-flex align-items-center cursor-pointer back-arrow-container mt-3"
+          onClick={() => router.back()}
+        >
+          <i className="fa fa-angle-left back-arrow arrow-icon" aria-hidden="true"></i>
+          <h5 className="back-button m-0">Track Order</h5>
         </div>
       </div>
-    </Spinner>
+
+      {/* Order Status */}
+      <div className="track-card mt-4 mb-4 text-center stepper-height">
+        <p className="mb-1 purchase-title f-18">
+          Order Status: {getOrderStatus()?.name}
+        </p>
+        <p className="mb-1 purchase-title f-18">
+          Estimated Delivery:{' '}
+          {TrackOrderDetail?.estimatedDeliveryDate
+            ? moment(TrackOrderDetail?.estimatedDeliveryDate).format('DD/MM/YYYY')
+            : 'N/A'}
+        </p>
+
+        <div className="custom-stepper">
+          <Stepper
+            currentStep={TrackOrderDetail?.changeLog?.length - 1}
+            Detail={TrackOrderDetail || []}
+            data={TrackOrderDetail?.changeLog || []}
+          />
+        </div>
+      </div>
+
+      {/* Map + Graph Section */}
+      <div className="graph-map-card">
+        <div className="row">
+          {/* LEFT COLUMN - MAP */}
+          <div className="col-12 col-md-5">
+            <div className="ps-3 mt-4 mb-4">
+              {TrackOrderDetail?.integrityTracker && (
+                <div className="row g-2">
+                  <div className="col-12 col-sm-6">
+                    <Select
+                      value={trackerId}
+                      onChange={handleTrackerChange}
+                      theme={selectColor}
+                      styles={{
+                        control: (base) => ({
+                          ...base,
+                          width: '100%',
+                        }),
+                      }}
+                      placeholder="Tracker(Summary)"
+                      options={[
+                        { label: 'All Summary', value: 'AllSummary' },
+                        ...(trackerList?.length > 0
+                          ? trackerList.map((item: any) => ({
+                              label: (
+                                <div className="d-flex gap-2">
+                                  <div>{item.name}</div>
+                                  <div className={item?.name && className}></div>
+                                </div>
+                              ),
+                              value: item.trackerId,
+                            }))
+                          : []),
+                      ]}
+                    />
+                  </div>
+
+                  <div className="col-12 col-sm-6 mt-2 mt-sm-0">
+                    <div className="purchase-title small">
+                      Last data transmitted on {LastTransmittedData || 'N/A'}{' '}
+                      {LastBatteryData?.battery &&
+                        ` with ${LastBatteryData?.battery}% Battery`}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Real Time Map */}
+              {shouldShowMap && (
+                <>
+                  <h3 className="purchase-title f-16 mt-3 text-center text-md-start">
+                    Real Time Location
+                  </h3>
+                  <div className="map-wrapper">
+                    <GoogleMap mapContainerStyle={mapContainerStyle} zoom={10} center={mapCenter}>
+                      {!isAllSummary && hasLiveLocation && (
+                        <>
+                          {TrackOrderDetail.liveLocation
+                            .sort(
+                              (a: any, b: any) =>
+                                new Date(b.timeStamp).getTime() - new Date(a.timeStamp).getTime()
+                            )
+                            .map((marker: any, idx: any) => (
+                              <Marker key={idx} position={{ lat: +marker.lat, lng: +marker.lan }} />
+                            ))}
+                          {TrackOrderDetail.liveLocation.length > 1 && (
+                            <Polyline
+                              path={TrackOrderDetail.liveLocation.map((loc: any) => ({
+                                lat: +loc.lat,
+                                lng: +loc.lan,
+                              }))}
+                              options={{
+                                strokeColor: '#87CEEB',
+                                strokeOpacity: 1.0,
+                                strokeWeight: 6,
+                              }}
+                            />
+                          )}
+                        </>
+                      )}
+                    </GoogleMap>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN - GRAPH */}
+          <div className="col-12 col-md-7">
+            {TrackOrderDetail?.integrityTracker ? (
+              <>
+                <div className="d-flex justify-content-between px-3 mt-3">
+                  <h3 className="purchase-title f-16">Temperature Monitoring</h3>
+                </div>
+
+                <div className="chart-wrapper">
+                  <Line data={data} />
+                </div>
+
+                {/* Stats */}
+                <div className="row text-center mt-2 px-2">
+                  <div className="col-4 border p-2">
+                    <p className="track-title">Cargo alert</p>
+                    <h5>{alertCount || '0'}</h5>
+                  </div>
+                  <div className="col-4 border p-2">
+                    <p className="track-title">Cargo temp (max)</p>
+                    <h5>{maxTemp?.temp || '0°C'}</h5>
+                  </div>
+                  <div className="col-4 border p-2">
+                    <p className="track-title">Cargo temp (min)</p>
+                    <h5>{minTemp?.temp || '0°C'}</h5>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <TrackerNotAssinged />
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* TABLE */}
+      {TrackOrderDetail?.integrityTracker && (
+        <div className="card-body p-0 pb-4 mt-3">
+          <div className="table-responsive">
+            <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
+              <thead>
+                <tr>
+                  <th className="w-25">Time Stamp</th>
+                  <th>Cargo Temperature</th>
+                  <th>Humidity</th>
+                  <th>Cargo Alert</th>
+                </tr>
+              </thead>
+              <tbody>
+                {combinedRecords?.length > 0 ? (
+                  combinedRecords
+                    .sort(
+                      (a: any, b: any) =>
+                        new Date(b.timeStamp).getTime() - new Date(a.timeStamp).getTime()
+                    )
+                    .map((product: any, idx: number) => (
+                      <tr key={idx}>
+                        <td>{moment(product?.timeStamp).format('MM/DD/YY HH mm ss')}</td>
+                        <td>{product?.temp}</td>
+                        <td>{Number(product.humidity).toFixed(2)} %</td>
+                        <td>
+                          <img
+                            src={product?.alert ? rightVerified?.src : infoIcon?.src}
+                            alt="tick"
+                            width={18}
+                            height={18}
+                          />
+                          <span> {product?.alert ? 'Yes' : 'No'}</span>
+                        </td>
+                      </tr>
+                    ))
+                ) : (
+                  <tr>
+                    <td colSpan={4} className="text-center">
+                      No records found
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</Spinner>
+
   );
 };
 export default TrackOrder;

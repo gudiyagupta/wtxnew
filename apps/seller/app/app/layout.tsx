@@ -7,6 +7,9 @@ import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import SellerController from './seller-controller';
 import { WTX_LOGO } from 'apps/seller/assets';
 import SearchBar from 'apps/seller/components/aisearchBar/SearchBar';
+import { useEffect, useRef, useState } from 'react';
+import { Bot, X } from 'lucide-react';
+import '../../components/chatbotButton/chatbotbutton.css';
 
 export default function RootLayout({
   children,
@@ -14,6 +17,36 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [isMobile, setIsMobile] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const [open, setOpen] = useState(false);
+  const offcanvasRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    // Detect screen size once and on resize
+    const checkMobile = () => setIsMobile(window.innerWidth < 768); // bootstrap md breakpoint
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        offcanvasRef.current &&
+        !offcanvasRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false); // close menu if clicked outside
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [open]);
+
+  if (pathname === '/') return null;
   return (
     <>
       {/* <PublicHeader /> */}
@@ -23,11 +56,13 @@ export default function RootLayout({
             <div className="d-flex justify-content-between align-items-center w-100">
               <div className="d-flex align-items-center">
                 <a
-                  className="text-inherit d-block d-xl-none me-4"
-                  data-bs-toggle="offcanvas"
-                  href="#offcanvasExample"
+                  className="text-inherit d-block d-xl-none me-1"
                   role="button"
-                  aria-controls="offcanvasExample"
+                  onClick={() => setOpen(true)}
+                  // data-bs-toggle="offcanvas"
+                  // href="#offcanvasExample"
+                  // role="button"
+                  // aria-controls="offcanvasExample"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -106,9 +141,14 @@ export default function RootLayout({
 
           {/* navbar - mobile */}
           <nav
-            className="navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac"
-            tabIndex={-1}
-            id="offcanvasExample"
+            ref={offcanvasRef}
+            className={`navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac ${
+              open ? 'show' : ''
+            }`}
+            style={{
+              display: open ? 'block' : 'none', // hide completely
+              zIndex: open ? 1055 : -1,
+            }}
           >
             <div className="navbar-vertical">
               <div className="px-4 py-5 d-flex justify-content-between align-items-center">
@@ -117,9 +157,10 @@ export default function RootLayout({
                 </Link>
                 <button
                   type="button"
+                  onClick={() => setOpen(false)}
                   className="btn-close"
-                  data-bs-dismiss="offcanvas"
-                  aria-label="Close"
+                  // data-bs-dismiss="offcanvas"
+                  // aria-label="Close"
                 ></button>
               </div>
               <div
@@ -141,6 +182,7 @@ export default function RootLayout({
                         role="region"
                         aria-label="scrollable content"
                         style={{ height: '100%', overflow: 'hidden' }}
+                        onClick={() => setOpen(false)}  
                       >
                         <AdminMenu />
                       </div>
@@ -176,15 +218,19 @@ export default function RootLayout({
               </div>
             </div>
           </nav>
+
           <main className="w-100">
-            <section className="container-fluid back-content">
+            <section
+              className="container-fluid back-content "
+              style={{ height: '100vh' }}
+            >
               {children}
             </section>
           </main>
         </div>
       </div>
-      {pathname !== '/' && (
-        <div className="ai-search-bar position-fixed bottom-0 end-0 mb-3 me-3">
+       {pathname !== '/' && (
+        <div className="ai-search-bar position-fixed bottom-0 end-0 mb-5 me-3">
           <SearchBar />
         </div>
       )}

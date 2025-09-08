@@ -55,11 +55,10 @@ const ViewRaisedDetails = (props: any) => {
 
   const raiseRfqAgainHandler = async (values: any) => {
     try {
-      if(Number(count) < raisedDetails?.quantity)
-        {
-          toast.error("Please add quantity greater than minimum order quantity")
-          return;
-        }
+      if (Number(count) < raisedDetails?.quantity) {
+        toast.error("Please add quantity greater than minimum order quantity")
+        return;
+      }
       setLoading(true);
       const { data } = await raiseRfqAgain({
         variables: {
@@ -213,14 +212,10 @@ const ViewRaisedDetails = (props: any) => {
                       name="details"
                       className="form-control mt-2"
                       id="textarea-input"
-                      rows={5}
-                      // disabled
                       placeholder="Enter Description"
-                      required
                       value={values.details}
                       onChange={handleChange}
                     />
-                    {/* <span className="text-danger">{errors && errors?.details}</span> */}
                   </div>
                   <div className="container w-100 p-0 m-0">
                     <div className="row w-100 p-0 m-0">
@@ -230,19 +225,25 @@ const ViewRaisedDetails = (props: any) => {
                             className="form-small-label"
                             htmlFor="textInput"
                           >
-                            Expected Ready for Pickup (Days)
+                            Expected Ready for Pickup (Days)<span className="text-danger">*</span>
                           </label>
                           <input
                             type="number"
                             id="days"
                             name="days"
                             min={0}
-                            // disabled
+                            max={99999}
                             className="form-control"
-                            // placeholder="Quantity"
                             value={values.days}
                             required
                             onChange={handleChange}
+                            onKeyDown={(e) => {
+                              if (
+                                ['e', 'E', '+', '-','.'].includes(e.key)
+                              ) {
+                                e.preventDefault();
+                              }
+                            }}
                           />
                           {/* <span className="text-danger">
                   {errors && errors?.quantity}
@@ -251,7 +252,7 @@ const ViewRaisedDetails = (props: any) => {
                         <div className="mb-3 add-vehicle">
                           <label className="form-label" htmlFor="email">
                             <span className="form-small-label">
-                              RFQ Expiry Date
+                              RFQ Expiry Date <span className="text-danger">*</span>
                             </span>
                           </label>
                           <div className="w-100">
@@ -263,7 +264,7 @@ const ViewRaisedDetails = (props: any) => {
                                 timeFormat="HH:mm:ss"
                                 timeIntervals={15}
                                 autoComplete="off"
-                                // minDate=}
+                                minDate={new Date()}
                                 name="reg_date"
                                 dateFormat="dd/MM/YYYY HH:mm:ss"
                                 icon={

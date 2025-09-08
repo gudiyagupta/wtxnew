@@ -10,7 +10,8 @@ import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 const OpenRFQ = (props: any) => {
   const router = useRouter();
   const apiData = props?.data?.hits?.hits || [];
-
+  const currentDate = new Date();
+  
   const newArray: {
     title: string;
     title_value: string;
@@ -74,6 +75,20 @@ const OpenRFQ = (props: any) => {
           value: moment(item._source?.createdAt).format('DD/MM/YYYY'),
         },
       ],
+      labels:[
+          {
+            name:
+              item?.expiryDate !== null &&
+              currentDate > new Date(item?.expiryDate)
+                ? 'Expired'
+                : 'Active',
+            type:
+              item?.expiryDate !== null &&
+              currentDate > new Date(item?.expiryDate)
+                ? 'error'
+                : 'success',
+          },
+      ]
     };
     newArray.push(newItem);
   });

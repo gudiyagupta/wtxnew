@@ -18,6 +18,7 @@ import { SAVE_SHIPMENT_API } from 'apps/buyer/graphql/mutation/shipment';
 import { GET_SHIPMENT_BY_ID } from 'apps/buyer/graphql/queries/shipment';
 import { SET_CHOOSE_SHIPMENT_DATA } from 'apps/buyer/app/(store)/constant';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
+import Cookies from 'js-cookie';
 
 // Screen 1
 const ShipmentOption = () => {
@@ -35,7 +36,7 @@ const ShipmentOption = () => {
     asc: false,
     orderStatus: 'OPEN',
     poType: 'Ppd',
-    searchForPPdOrder: true
+    searchForPPdOrder: true,
   });
   const [SellerOrderFIlter, SetSellerOrderFilter] = useState<any>({
     asc: false,
@@ -62,7 +63,7 @@ const ShipmentOption = () => {
     useMutation(SAVE_SHIPMENT_API);
 
   useEffect(() => {
-    const userid = window.localStorage.getItem('userId') || '';
+    const userid = Cookies.get('userId') || '';
     SetOrderFilter({ ...orderFIlter, buyerId: userid });
     SetSellerOrderFilter({ ...SellerOrderFIlter, buyerId: userid });
     SetUserId(userid);
@@ -79,7 +80,7 @@ const ShipmentOption = () => {
   const [deliveryData, setDeliveryData] =
     useState<DeliveryData[]>(deliveryAddr);
 
-  const [pickupData, setPickupData] = useState<DeliveryAddress>(pickupAddr)
+  const [pickupData, setPickupData] = useState<DeliveryAddress>(pickupAddr);
 
   const [initialValues, setInitialValues] = useState({
     exceptedAmount: '',
@@ -135,12 +136,12 @@ const ShipmentOption = () => {
         (item, idx) =>
           idx === index
             ? {
-              ...item,
-              deliveryAddress: {
-                ...item.deliveryAddress,
-                [field]: value, // Update only the specified field
-              },
-            }
+                ...item,
+                deliveryAddress: {
+                  ...item.deliveryAddress,
+                  [field]: value, // Update only the specified field
+                },
+              }
             : item // Return other items unchanged
       )
     );
@@ -156,12 +157,12 @@ const ShipmentOption = () => {
       prevData.map((item, idx) =>
         idx === index
           ? {
-            ...item,
-            PackageDimesions: {
-              ...item.PackageDimesions,
-              [field]: value, // Update the specific field
-            },
-          }
+              ...item,
+              PackageDimesions: {
+                ...item.PackageDimesions,
+                [field]: value, // Update the specific field
+              },
+            }
           : item
       )
     );
@@ -210,12 +211,12 @@ const ShipmentOption = () => {
         (item, idx) =>
           idx === index
             ? {
-              ...item,
-              deliveryAddress: {
-                ...item.deliveryAddress,
-                country: value,
-              },
-            }
+                ...item,
+                deliveryAddress: {
+                  ...item.deliveryAddress,
+                  country: value,
+                },
+              }
             : item // Keep other items unchanged
       );
     });
@@ -242,12 +243,12 @@ const ShipmentOption = () => {
       prevData.map((item, idx) =>
         idx === index
           ? {
-            ...item,
-            deliveryAddress: {
-              ...item.deliveryAddress,
-              state: value,
-            },
-          }
+              ...item,
+              deliveryAddress: {
+                ...item.deliveryAddress,
+                state: value,
+              },
+            }
           : item
       )
     );
@@ -394,9 +395,9 @@ const ShipmentOption = () => {
         setDeliveryData(
           shipmentData?.deliveryData?.length
             ? shipmentData?.deliveryData?.map((delivery: any) => ({
-              deliveryAddress: delivery?.deliveryAddress,
-              PackageDimesions: delivery?.PackageDimesions,
-            }))
+                deliveryAddress: delivery?.deliveryAddress,
+                PackageDimesions: delivery?.PackageDimesions,
+              }))
             : deliveryAddr
         );
         shipmentData?.deliveryData?.forEach((delivery: any, index: number) => {
@@ -442,14 +443,17 @@ const ShipmentOption = () => {
     }
 
     // Validate pickupData
-    const hasInvalidPickupData = !pickupData?.addressLine1 ||
+    const hasInvalidPickupData =
+      !pickupData?.addressLine1 ||
       !pickupData?.city ||
       !pickupData?.state ||
       !pickupData?.country ||
       !pickupData?.zipCode;
 
     if (poSelectionType === 'Seller' && hasInvalidPickupData) {
-      toast.error('Please ensure all required fields in pickup address are filled');
+      toast.error(
+        'Please ensure all required fields in pickup address are filled'
+      );
       return;
     }
 
@@ -492,7 +496,7 @@ const ShipmentOption = () => {
       quantity: sellerQuantity || '',
       ppdPoId: initialValues?.PoId,
       deliveryData,
-      pickupAddress: pickupData
+      pickupAddress: pickupData,
     };
 
     try {
@@ -516,7 +520,9 @@ const ShipmentOption = () => {
 
   const poOptions = OrderListData?.map((order: any) => ({
     value: order.id,
-    label: `${order?.item?.name || order?.productName || 'Unnamed'} - ${order.id}`,
+    label: `${order?.item?.name || order?.productName || 'Unnamed'} - ${
+      order.id
+    }`,
     data: order,
   }));
 
@@ -680,7 +686,8 @@ const ShipmentOption = () => {
                           <div>
                             <label className="form-label-custom" htmlFor="name">
                               <span className="form-label-custom fw-medium">
-                                Arrange logistics Direct Delivery (Without Processing)
+                                Arrange logistics Direct Delivery (Without
+                                Processing)
                                 <span className="form-label-required">*</span> :
                               </span>
                             </label>
@@ -757,7 +764,11 @@ const ShipmentOption = () => {
                               classNamePrefix="react-select"
                               options={poOptions}
                               isSearchable
-                              value={poOptions?.find((opt:any) => opt.value === values.PoId) || null}
+                              value={
+                                poOptions?.find(
+                                  (opt: any) => opt.value === values.PoId
+                                ) || null
+                              }
                               onChange={(selectedOption: any) => {
                                 const selectedOrder = selectedOption?.data;
 
@@ -765,14 +776,18 @@ const ShipmentOption = () => {
                                   ...prev,
                                   PoId: selectedOrder?.id,
                                   createdAt: selectedOrder?.createdAt,
-                                  productName: selectedOrder?.item?.name || selectedOrder?.productName,
+                                  productName:
+                                    selectedOrder?.item?.name ||
+                                    selectedOrder?.productName,
                                   addressLine1:
                                     selectedOrder?.orderStatus !== 'DELIVERED'
-                                      ? selectedOrder?.seller?.address?.addressLine1
+                                      ? selectedOrder?.seller?.address
+                                          ?.addressLine1
                                       : '',
                                   addressLine2:
                                     selectedOrder?.orderStatus !== 'DELIVERED'
-                                      ? selectedOrder?.seller?.address?.addressLine2
+                                      ? selectedOrder?.seller?.address
+                                          ?.addressLine2
                                       : '',
                                   country:
                                     selectedOrder?.orderStatus !== 'DELIVERED'
@@ -793,19 +808,43 @@ const ShipmentOption = () => {
                                 }));
 
                                 setPickupData({
-                                  addressLine1: selectedOrder?.pickupAddress?.addressLine1 || '',
-                                  addressLine2: selectedOrder?.pickupAddress?.addressLine2 || '',
-                                  city: selectedOrder?.pickupAddress?.city || '',
-                                  state: selectedOrder?.pickupAddress?.state || '',
-                                  country: selectedOrder?.pickupAddress?.country || '',
-                                  zipCode: selectedOrder?.pickupAddress?.zipCode || '',
+                                  addressLine1:
+                                    selectedOrder?.orderStatus === 'DELIVERED'
+                                      ? selectedOrder?.deliveryAddress
+                                          ?.addressLine1
+                                      : selectedOrder?.pickupAddress
+                                          ?.addressLine1,
+                                  addressLine2:
+                                    selectedOrder?.orderStatus === 'DELIVERED'
+                                      ? selectedOrder?.deliveryAddress
+                                          ?.addressLine2
+                                      : selectedOrder?.pickupAddress
+                                          ?.addressLine2,
+                                  city:
+                                    selectedOrder?.orderStatus === 'DELIVERED'
+                                      ? selectedOrder?.deliveryAddress?.city
+                                      : selectedOrder?.pickupAddress?.city,
+                                  state:
+                                    selectedOrder?.orderStatus === 'DELIVERED'
+                                      ? selectedOrder?.deliveryAddress?.state
+                                      : selectedOrder?.pickupAddress?.state,
+                                  country:
+                                    selectedOrder?.orderStatus === 'DELIVERED'
+                                      ? selectedOrder?.deliveryAddress?.country
+                                      : selectedOrder?.pickupAddress?.country,
+                                  zipCode:
+                                    selectedOrder?.orderStatus === 'DELIVERED'
+                                      ? selectedOrder?.deliveryAddress?.zipCode
+                                      : selectedOrder?.pickupAddress?.zipCode,
                                 });
 
                                 setSellerStatus(selectedOrder?.orderStatus);
-                                setSellerQuantity(selectedOrder?.item?.quantity);
+                                setSellerQuantity(
+                                  selectedOrder?.item?.quantity
+                                );
                                 setSellerUnit(selectedOrder?.item?.unit);
                               }}
-                            // isDisabled={edit}
+                              // isDisabled={edit}
                             />
 
                             {errors.PoId && touched.PoId && errors.PoId && (
@@ -887,7 +926,7 @@ const ShipmentOption = () => {
                   </div>
 
                   {/* pickup address */}
-                  {poSelectionType === 'Seller' &&
+                  {poSelectionType === 'Seller' && (
                     <PickupAddressComponent
                       editPickup={SellerStatus !== 'DELIVERED'}
                       pickupData={pickupData}
@@ -900,15 +939,19 @@ const ShipmentOption = () => {
                       handleCountryChange={values}
                       pickupCities={pickupCities}
                       setPickupCities={setPickupCities}
-                    />}
+                    />
+                  )}
 
                   {/* Delivery Data */}
-                  <div className="row">
-                    <div className="col-12 col-md-12 col-lg-12 mt-3">
+                  <div className="row ">
+                    <div className="col-12 mt-3">
                       <div className="row mb-2">
                         <div className="">
-                          <h5 className="mt-5">Delivery Data <span className="form-label-required">*</span></h5>
-                          <div>
+                          <h5 className="mt-5">
+                            Delivery Data{' '}
+                            <span className="form-label-required">*</span>
+                          </h5>
+                          <div className=''>
                             {deliveryData?.map((data, index) => (
                               <DeliveryDataComponent
                                 key={index}

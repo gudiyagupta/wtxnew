@@ -27,7 +27,7 @@ const SellerController = () => {
   const pathname = usePathname();
   const [buyerId, setBuyerId] = useState('');
   const [list, setList] = useState<any>([]);
-
+  const [socketUnreadActive, setSocketUnreadActive] = useState(false);
   const { data: notificationData, refetch: listapi } = useQuery(
     GET_NOTIFICATIONS,
     { fetchPolicy: 'network-only' }
@@ -42,9 +42,19 @@ const SellerController = () => {
   const Messagesocket = useMessageSocketHook(); // Always call the hook
 
   useEffect(() => {
-    if (pathname === '/app/message' || !Messagesocket) return;
+    if (pathname !== '/app/message' && data?.unreadCount?.total !== undefined && !socketUnreadActive) {
+      setUnreadCount(data.unreadCount.total);
+    }
+  }, [pathname, data, socketUnreadActive]);
 
-    const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
+  useEffect(() => {
+    if (pathname === '/app/message' || !Messagesocket) return;
+    const handleUnreadCount = (count: number) => {
+      setUnreadCount(count);
+      setSocketUnreadActive(true); // Only set true when event is received
+    };
+
+    const cleanup = UnReadCountListener(Messagesocket, handleUnreadCount);
     return cleanup;
   }, [Messagesocket, pathname]);
 
@@ -73,7 +83,7 @@ const SellerController = () => {
   }, [buyerData]);
 
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
+    const userID = Cookies.get('userId') || '';
     setBuyerId(userID);
   };
 
@@ -94,7 +104,7 @@ const SellerController = () => {
   }, []);
 
   const handleLogout = async () => {
-    const id = localStorage.getItem('FcmTokenId');
+    const id = Cookies.get('FcmTokenId');
     const data = await deleteUserDevice({
       variables: {
         deleteUserDeviceId: id,
@@ -121,14 +131,14 @@ const SellerController = () => {
       type === 'CHAT'
         ? router.push('app/message')
         : type === 'RFQ'
-        ? router.push('app/rfq')
-        : type === 'PAYMENT'
-        ? router.push('app/transactions')
-        : type === 'ORDER'
-        ? router.push(`app/orders/track-order/${typeId}`)
-        : type === 'QUOTE'
-        ? router.push('app/rfq')
-        : '';
+          ? router.push('app/rfq')
+          : type === 'PAYMENT'
+            ? router.push('app/transactions')
+            : type === 'ORDER'
+              ? router.push(`app/orders/track-order/${typeId}`)
+              : type === 'QUOTE'
+                ? router.push('app/rfq')
+                : '';
       return; // Exit the function to avoid making the API call
     }
     console.log('indexedId', indexId);
@@ -142,14 +152,14 @@ const SellerController = () => {
         type === 'CHAT'
           ? router.push('app/message')
           : type === 'RFQ'
-          ? router.push('app/rfq')
-          : type === 'PAYMENT'
-          ? router.push('app/transactions')
-          : type === 'ORDER'
-          ? router.push(`app/orders/track-order/${typeId}`)
-          : type === 'QUOTE'
-          ? router.push('app/rfq')
-          : '';
+            ? router.push('app/rfq')
+            : type === 'PAYMENT'
+              ? router.push('app/transactions')
+              : type === 'ORDER'
+                ? router.push(`app/orders/track-order/${typeId}`)
+                : type === 'QUOTE'
+                  ? router.push('app/rfq')
+                  : '';
       } else {
         toast.error(data?.markNotificationAsRead?.message);
       }
@@ -173,7 +183,10 @@ const SellerController = () => {
       }
 
       // Set cookie
+      const isLangCookie = Cookies.get('googtrans');
+      if(!isLangCookie){
       Cookies.set('googtrans', '/en/en');
+      }
       trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE);
 
       // Initialize Google Translate
@@ -209,24 +222,23 @@ const SellerController = () => {
         {!pathname.includes('/onboarding') && (
           <>
             <div
-              className={`d-flex ${
-                pathname.includes('/app')
-                  ? 'justify_navbar align-items-center'
-                  : 'justify-content-end align-items-center'
-              }`}
+              className={`d-flex ${pathname.includes('/app')
+                ? 'justify_navbar align-items-center justify-content-between'
+                : 'justify-content-end align-items-center'
+                }`}
             >
               {/* navbar icon */}
               <div
-                className={`d-flex align-items-center display_navbar ${
-                  pathname.includes('/app') ? 'd-block' : 'd-none'
-                }`}
+                className={`d-flex align-items-center display_navbar ${pathname.includes('/app') ? 'd-block' : 'd-none'
+                  }`}
               >
-                <a
-                  className="text-inherit d-block d-xl-none me-4"
+                <button
+                  className="text-inherit d-block d-xl-none me-4 btn btn-link p-0"
+                  type="button"
                   data-bs-toggle="offcanvas"
-                  href="#offcanvasExample"
-                  role="button"
+                  data-bs-target="#offcanvasExample"
                   aria-controls="offcanvasExample"
+                  aria-label="Open sidebar"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -238,7 +250,7 @@ const SellerController = () => {
                   >
                     <path d="M2 3.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5zm10.646 2.146a.5.5 0 0 1 .708.708L11.707 8l1.647 1.646a.5.5 0 0 1-.708.708l-2-2a.5.5 0 0 1 0-.708l2-2zM2 6.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z"></path>
                   </svg>
-                </a>
+                </button>
               </div>
               <div className="d-none d-md-block d-flex align-items-center w-50 px-2">
                 <SearchProduct />
@@ -274,11 +286,10 @@ const SellerController = () => {
                       <img src={messageIcon.src} alt="bell" />
                       {unreadCount > 0 && (
                         <span
-                          className={`notification-count ${
-                            pathname === '/payx'
-                              ? 'notification-count-payx'
-                              : 'notification-count-buyer'
-                          }`}
+                          className={`notification-count ${pathname === '/payx'
+                            ? 'notification-count-payx'
+                            : 'notification-count-buyer'
+                            }`}
                         >
                           {unreadCount > 99 ? '99+' : unreadCount}
                         </span>

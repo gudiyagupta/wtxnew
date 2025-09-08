@@ -2,7 +2,7 @@ import { signOut } from 'firebase/auth';
 import moment from 'moment';
 import { auth } from '../firebase';
 import {
-  ELASTIC_SEARCH_URL,
+  ELASTIC_SEARCH_PRODUCT_URL,
   ELASTIC_USER_NAME,
   ELASTIC_USER_PASSWORD,
   FEDEX_TRACKING_URL,
@@ -167,7 +167,7 @@ export const handleRequestKyc = async (kycHandler: any) => {
   try {
     const { data } = await kycHandler();
     if (data?.requestKYC?.success) {
-      window.open(data?.requestKYC?.data?.kyc?.verification_url, '_self');
+      window.open(data?.requestKYC?.data?.kyc?.verification_url, '_blank');
     } else {
       toast.error(data?.requestKYC?.message);
     }
@@ -184,7 +184,7 @@ export const getKycStatus = (kyc: { status?: string } | null): boolean => {
     'request.timeout',
     'verification.expired',
     'verification.declined',
-    'verification.canceled',
+    'verification.cancelled',
   ];
 
   return invalidStatuses.includes(kyc.status);
@@ -193,7 +193,7 @@ export const getKycStatus = (kyc: { status?: string } | null): boolean => {
 export const KycStatus = (status: string): string => {
   if (status === 'request.pending') {
     return 'Not Verified';
-  } else if (status === 'verification.canceled') {
+  } else if (status === 'verification.cancelled') {
     return 'Verification Cancelled';
   } else if (status === 'verification.expired') {
     return 'Verification Expired'; // Handle other cases if needed
@@ -205,7 +205,7 @@ export const KycStatus = (status: string): string => {
     return 'Not Verified';
   }
 };
-export const GetVerificationStatus = (businessType: string): string => {
+export const GetVerificationStatus = (businessType?: string | null): string => {
   if (businessType === 'Individual' || businessType === 'Farmer') {
     return 'KYC';
   } else {
@@ -333,7 +333,7 @@ export const getFileType = (url: string): FileType => {
   return 'unknown';
 };
 export const GetAiHistory = async (dispatch?: any) => {
-  const authToken: any = localStorage.getItem('accessToken');
+  const authToken: any = Cookies.get('accessToken');
   try {
     const response = await axios.get(
       `${process.env.NEXT_PUBLIC_SOCKET_URL}/ai-chats`,
@@ -410,7 +410,7 @@ export const GetAiHistory = async (dispatch?: any) => {
 };
 
 export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
-  const authToken: any = localStorage.getItem('accessToken');
+  const authToken: any = Cookies.get('accessToken');
   const SessionId: any = sessionStorage.getItem('SessionId');
   const body = {
     sessionId: SessionId ? SessionId : undefined,
@@ -524,7 +524,7 @@ export const elasticSearchRequest = async (body: any) => {
   };
 
   const response = await axios.post(
-    `${ELASTIC_SEARCH_URL}/products/_search`,
+    `${ELASTIC_SEARCH_PRODUCT_URL}`,
     body,
     elasticConfig
   );
@@ -537,5 +537,27 @@ export const clearAllCookies = () => {
     const eqPos = cookie.indexOf('=');
     const name = eqPos > -1 ? cookie.slice(0, eqPos) : cookie;
     document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+  }
+};
+
+// handleDownload function to download file
+ export const handleDownload = async (url:string,name?:string) => {
+  const imageUrl = url || "https://example.com/image.jpg"; // Replace with your image URL
+  try {
+    const response = await fetch(imageUrl, { mode: "cors" }); // or 'no-cors' if necessary
+    const blob = await response.blob();
+ 
+    const blobUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download =name || "my-image.jpg"; // Desired file name
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+ 
+    // Cleanup
+    window.URL.revokeObjectURL(blobUrl);
+  } catch (error) {
+    console.error("Failed to download image:", error);
   }
 };

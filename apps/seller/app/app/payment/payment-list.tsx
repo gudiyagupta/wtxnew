@@ -14,6 +14,7 @@ import {
   formatDate,
   removeEmptyKeys,
 } from '../../../../seller/utils/functions';
+import Cookies from 'js-cookie';
 
 const PaymentList = () => {
   const [currentSeller, setCurrentSeller] = useState<any>();
@@ -40,7 +41,7 @@ const PaymentList = () => {
   });
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setCurrentSeller(getToken);
     }
@@ -176,7 +177,7 @@ const PaymentList = () => {
   return (
     <div className="row ">
       <div className="col-xl-12 col-12 mb-5">
-        <div className="card h-100 card-lg py-3">
+        <div className="card h-100 disputes-card card-lg py-3">
           <TableHeader
             dropdown={true}
             statusOptions={
@@ -186,7 +187,7 @@ const PaymentList = () => {
               handleSelectedFilterValue(e.target.value);
             }}
           />
-          <div className="card-body pt-2">
+          <div className="card-body  pt-2">
             <div className="table-responsive">
               <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
                 <Spinner show={spinner}>

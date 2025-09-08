@@ -97,7 +97,7 @@ export function TableHeader(props: any) {
               {/* <div className="col-lg-3 col-md-4  mb-2 mb-lg-0 col-xs-12"> */}
               {props.selctedTabIndex === '0' && (
                 <form
-                  className="d-flex"
+                  className="d-md-flex"
                   role="search"
                   onSubmit={handleFormSubmit0}
                 >
@@ -122,7 +122,7 @@ export function TableHeader(props: any) {
 
               {props.selctedTabIndex === '1' && (
                 <form
-                  className="d-flex"
+                    className="d-md-flex"
                   role="search"
                   onSubmit={handleFormSubmit1}
                 >
@@ -147,7 +147,7 @@ export function TableHeader(props: any) {
 
               {props.selctedTabIndex === '2' && (
                 <form
-                  className="d-flex"
+                   className="d-md-flex"
                   role="search"
                   onSubmit={handleFormSubmit2}
                 >
@@ -171,7 +171,7 @@ export function TableHeader(props: any) {
               )}
               {props.selctedTabIndex === '3' && (
                 <form
-                  className="d-flex"
+           className="d-md-flex"
                   role="search"
                   onSubmit={handleFormSubmit3}
                 >
@@ -195,7 +195,7 @@ export function TableHeader(props: any) {
               )}
               {props?.selctedTabIndex === undefined && (
                 <form
-                  className="d-flex"
+                   className="d-md-flex"
                   role="search"
                   onSubmit={handleFormSubmit}
                 >

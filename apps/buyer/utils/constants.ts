@@ -17,3 +17,17 @@ export const originCriterionOption = [
   { label: 'C', value: 'C' },
   { label: 'D', value: 'D' },
 ]
+
+export const ShowHeaderMenu = (path: string) => {
+    const allowedPaths = [
+      '/verified-supplier',
+      '/why-us',
+      '/trade-assurance/shipping',
+      '/trade-assurance/learn-more',
+      '/safe-and-easy-payments',
+      '/get-started',
+      '/contact-us',
+      '/get-to-know-us',
+    ];
+    return allowedPaths.includes(path);
+  };

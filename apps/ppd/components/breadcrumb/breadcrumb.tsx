@@ -17,11 +17,11 @@ const Breadcrumb: React.FC<BreadcrumbProps> = ({ items }) => {
         {items.map((item, index) => (
           <li key={index}>
             {item.href ? (
-              <Link href={item.href} className="breadcrumb-link">
+              <Link href={item.href} className="breadcrumb-link fw-bold fs-6">
                 {item.label}
               </Link>
             ) : (
-              <span className="breadcrumb-current">{item.label}</span>
+              <span className="breadcrumb-current fw-bold fs-6">{item.label}</span>
             )}
             {index < items.length - 1 && (
               <span className="breadcrumb-separator">{'>'}</span>

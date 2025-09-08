@@ -13,6 +13,7 @@ import PackageDetailCard from 'apps/buyer/components/buisnessCard/PackageDetailC
 // css
 import '../ai-product/productStyle.css';
 import './businessResearch.css';
+import Cookies from 'js-cookie';
 
 type ChatItem = {
   query: string;
@@ -36,7 +37,7 @@ const AiBuisness = () => {
     (item: any) => item?.source === 'gpt'
   );
 
-  const getToken = () => typeof window !== 'undefined' ? localStorage.getItem('accessToken') || '' : '';
+  const getToken = () => typeof window !== 'undefined' ? Cookies.get('accessToken') || '' : '';
 
   useEffect(() => {
     const token = getToken()
@@ -55,13 +56,6 @@ const AiBuisness = () => {
       latestRef?.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, [chatHistory, isPending]);
-
-  const formatSummary = (text: string) => {
-    if (!text) return null;
-    const lines = text.split('\n').map(l => l.replace(/^-+\s*/, '').trim()).filter(Boolean);
-    const parts = lines.map((line, i) => <div key={i} className="mb-2">{line}</div>);
-    return <div>{parts}</div>;
-  };
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,9 +86,15 @@ const AiBuisness = () => {
     }
   };
 
-  const handleCopy = (text: string, idx: number) => {
-    navigator.clipboard.writeText(text);
-    setCopiedIndex(idx);
+  const handleCopy = (htmlString: string, index: number) => {
+    // Create a temporary DOM element to extract text content
+    const tempElement = document.createElement('div');
+    tempElement.innerHTML = htmlString;
+
+    const plainText = tempElement.innerText; // This removes HTML tags
+
+    navigator.clipboard.writeText(plainText);
+    setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   };
 
@@ -105,7 +105,7 @@ const AiBuisness = () => {
   }
 
   return (
-    <div className="mt-14 container py-4">
+    <div className="mt-16 mt-md-14 container py-4">
       <div className="search-tabs">
         <div className="search-tab" onClick={goToProduct}><Package size={20} /> Product search</div>
         <div className="search-tab active"><Building2 size={20} /> Business research</div>
@@ -179,7 +179,7 @@ const AiBuisness = () => {
                           pkg?.packageDimensions
                             ? `${pkg?.packageDimensions?.length}×${pkg?.packageDimensions?.width}×${pkg?.packageDimensions?.height} ${pkg?.packageDimensions?.dimensionUnit}`
                             : ''
-                        } 
+                        }
                         weightRange={`${pkg?.minWeight}–${pkg?.maxWeight}`}
                         pricePerWeight={pkg?.pricePerWeight}
                         transitTime={pkg?.transitEstimatedDays}
@@ -198,7 +198,7 @@ const AiBuisness = () => {
                       {copiedIndex === idx && <span>Copied!</span>}
                       <Copy className="copy-icon" size={20} onClick={() => handleCopy(it?.response, idx)} />
                     </div>
-                    {formatSummary(it?.response)}
+                    {parse(it?.response)}
                   </div>
                 )}
               </div>

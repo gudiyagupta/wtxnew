@@ -28,7 +28,7 @@ const AddressModal = (props: any) => {
             className="modal-content position-relative"
             style={{
               height: '210px',
-              width: '550px',
+              // width: '550px',
             }}
           >
             <div
@@ -62,7 +62,7 @@ const AddressModal = (props: any) => {
             )}
 
             <div
-              className="modal-body mb-9 mt-3"
+              className="modal-body  mt-3"
               style={{ marginTop: '', padding: '0px 30px' }}
             >
               <div
@@ -82,7 +82,7 @@ const AddressModal = (props: any) => {
                     onClose();
                   }}
                 >
-                  yes
+                  Yes
                 </button>
               </div>
             </div>

@@ -13,7 +13,7 @@ import { SIGNUP_USER, SEND_OTP, SOCIAL_SIGNUP_USER } from '../../../graphql/muta
 import countriesList from '../../../data/countries.json';
 import toast from 'react-hot-toast';
 // import ReactSliderVerify from 'react-slider-verify';
-import { auth, provider, appleProvider} from '../../../firebase';
+import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import 'react-slider-verify/dist/index.css';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
@@ -47,9 +47,9 @@ export default function RegisterControl() {
   });
   const [isSocial, setIsSocial] = useState(false);
   const [fcmCalled, setFCMCalled] = useState(false);
-  
-  const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */ 
-  
+
+  const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */
+
   // api - social signup 
   const [socialSignupUser] = useMutation(SOCIAL_SIGNUP_USER, {
     errorPolicy: 'all',
@@ -58,7 +58,7 @@ export default function RegisterControl() {
   const backToSignup = () => {
     setShowVerification(false);
   };
-  
+
   const successHandler = () => {
     router.push('/login');
   };
@@ -84,18 +84,29 @@ export default function RegisterControl() {
       setLoading(false);
       return;
     } else if (data?.socialSignUp?.isEmailVerified === true) {
-      localStorage.setItem('userId', data?.socialSignUp?.userId);
       localStorage.setItem('email', data?.socialSignUp?.email);
       localStorage.setItem('userName', data?.socialSignUp?.userName);
-      localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
+      Cookies.set('userId', data?.socialSignUp?.userId, {
+        expires: 1,
+        secure: true,
+      });
       Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
         expires: 1,
         secure: true,
       });
-    
-               Cookies.set('onboardedStatus',   data?.socialSignUp?.onboardedStatus);
-      localStorage.setItem('idToken', data?.socialSignUp?.idToken);
-      localStorage.setItem('refreshToken', data?.socialSignUp?.refreshToken);
+
+      Cookies.set('onboardedStatus', data?.socialSignUp?.onboardedStatus, {
+        expires: 1,
+        secure: true,
+      });
+      Cookies.set('idToken', data?.socialSignUp?.idToken, {
+        expires: 1,
+        secure: true,
+      });
+      Cookies.set('refreshToken', data?.socialSignUp?.refreshToken, {
+        expires: 1,
+        secure: true,
+      });
       setFCMCalled(true);
       clearUserData();
       window.location.href = '/onboarding';
@@ -106,49 +117,74 @@ export default function RegisterControl() {
     }
   };
 
-  const handleUserSignup = async (values:any) => {
-    const { name, email, password, country, mobileNumber, business_name } =
-    values;
-  const body = {
-    fullName: name,
-    phone: mobileNumber,
-    businessName: business_name,
-    email,
-    password,
-    country,
+  const handleUserSignup = async (values: any) => {
+    setLoading(true);
+    const { name, email, password, country, mobileNumber, business_name } = values;
+
+    try {
+      const body = {
+        fullName: name,
+        phone: mobileNumber,
+        businessName: business_name,
+        email,
+        password,
+        country,
+      };
+
+      const { data } = await signupUser({
+        variables: { input: body },
+      });
+
+      // Track events
+      MixPanelRegister({
+        fullName: name,
+        phone: mobileNumber,
+        businessName: business_name,
+        email,
+        country,
+        status: data?.buyerSignup?.success,
+      });
+      trackMixpanelEvent(BUYER_REGISTER);
+
+      if (data?.buyerSignup?.success) {
+        toast.success(data?.buyerSignup?.message || "Signup successful!");
+        Cookies.set("userId", data?.buyerSignup?.userId, {
+          expires: 1,
+          secure: true,
+        });
+        localStorage.setItem("email", data?.buyerSignup?.email || "");
+        localStorage.setItem("userName", data?.buyerSignup?.userName || "");
+        Cookies.set("accessToken", data?.buyerSignup?.accessToken, {
+          expires: 1,
+          secure: true,
+        });
+
+        Cookies.set("onboardedStatus", data?.buyerSignup?.onboardedStatus, {
+          expires: 1,
+          secure: true,
+        });
+
+        setShowVerification(true);
+        setInitialValues(values);
+      } else {
+        toast.error(data?.buyerSignup?.message || "Signup failed");
+      }
+    } catch (error: any) {
+      console.error("Signup error:", error);
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
-  const { data } = await signupUser({
-    variables: {
-      input: body,
-    },
-  });
-  MixPanelRegister({
-    "fullName": name,
-    "phone": mobileNumber,
-    "businessName": business_name,
-    "email":email,
-    "country":country,
-    "status":data?.buyerSignup?.success
-  })
-  trackMixpanelEvent(BUYER_REGISTER)
-  if (!data?.buyerSignup?.success){
-    toast.error(data?.buyerSignup?.message);
-    setLoading(false);
-  }
-  else {
-    toast.success("Otp sent successfully!");
-    setShowVerification(true);
-    setInitialValues(values);
-    setLoading(false);
-  }
-  }
+
+
 
   const submitForm = async (values: any) => {
     try {
       setLoading(true);
-      if(isSocial){
+      if (isSocial) {
         handleSocialSignup(values)
-      }else{
+      } else {
         handleUserSignup(values)
       }
     } catch (err: any) {
@@ -165,15 +201,19 @@ export default function RegisterControl() {
         email: socialData?.email,
         mobileNumber: socialData?.phoneNumber,
         name: socialData?.displayName,
-        socialToken:socialData.accessToken
+        socialToken: socialData.accessToken
       }));
     }
   }, [socialData]);
 
-  useEffect(()=>{
+  useEffect(() => {
     clearUserData()
-  },[])
-  
+  }, [])
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   return (
     <div
       className="col-12 col-md-12 col-xl-12 sign_up_container p-4 position-relative  mt-15"
@@ -286,9 +326,8 @@ export default function RegisterControl() {
                             id="addon-wrapping"
                           >
                             <i
-                              className={`feather-icon icon-${
-                                !show?.new ? 'eye-off' : 'eye'
-                              } me-2`}
+                              className={`feather-icon icon-${!show?.new ? 'eye-off' : 'eye'
+                                } me-2`}
                             ></i>
                           </span>
                         </div>
@@ -327,9 +366,8 @@ export default function RegisterControl() {
                             id="addon-wrapping"
                           >
                             <i
-                              className={`feather-icon icon-${
-                                !show?.old ? 'eye-off' : 'eye'
-                              } me-2`}
+                              className={`feather-icon icon-${!show?.old ? 'eye-off' : 'eye'
+                                } me-2`}
                             ></i>
                           </span>
                         </div>
@@ -436,7 +474,7 @@ export default function RegisterControl() {
                       name="tc"
                       checked={values.tc}
                       onChange={handleChange}
-                      // onBlur={handleBlur}
+                    // onBlur={handleBlur}
                     />
                     <label
                       className="form-check-label"

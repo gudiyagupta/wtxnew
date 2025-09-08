@@ -4,13 +4,15 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import LogoutBtn from './Logout';
 import items from '../../data/admin_menu';
-
+import "./admin.css"
+import Cookies from 'js-cookie';
 export function AdminMenu() {
   const pathname = usePathname();
-  
+
   // prevent user to access site if onboarding isn't done
   useEffect(() => {
-    const onBoardingStatus = window.localStorage.getItem('onboardedStatus');
+    const onBoardingStatus = Cookies.get('onboardedStatus');
+
     if (onBoardingStatus === 'false') {
       window.location.href = '/onboarding';
     }
@@ -24,9 +26,8 @@ export function AdminMenu() {
             items.map((item: any, index: number) => {
               return (
                 <li
-                  className={`nav-item ${
-                    pathname === item?.href && 'menu-background rounded'
-                  }`}
+                  className={`nav-item ${pathname === item?.href && 'menu-background rounded'
+                    }`}
                   key={index}
                 >
                   {item && item.name === 'Dispute Management' ? (
@@ -38,21 +39,20 @@ export function AdminMenu() {
                     >
                       <span className="nav-link-icon">
                         <i
-                          className={`bi bi-${item.icon} ${
-                            pathname === item?.href && 'menu-active'
-                          }`}
+                          className={`bi bi-${item.icon} ${pathname === item?.href && 'menu-active'
+                            }`}
                         />
                       </span>
                       <span
-                        className={`nav-link-text ${
-                          pathname === item?.href && 'menu-active'
-                        }`}
+                        className={`nav-link-text ${pathname === item?.href && 'menu-active'
+                          }`}
                       >
                         {item.name}
                       </span>
                     </a>
                   ) : (
-                    <Link className="nav-link" href={item.href}>
+                  <li className="nav-item" data-bs-dismiss="offcanvas">
+                    <Link className="nav-link" href={item.href} >
                       <div className="d-flex align-items-center">
                         <span className="nav-link-icon">
                           <img
@@ -65,16 +65,17 @@ export function AdminMenu() {
                           />
                         </span>
                         <span
-                          className={`nav-link-text ${
-                            pathname === item?.href && 'menu-active'
-                          }`}
+                          className={`nav-link-text ${pathname === item?.href && 'menu-active'
+                            }`}
                         >
                           {item.name}
                         </span>
                       </div>
                     </Link>
+                    </li>
                   )}
                 </li>
+
               );
             })}
           <LogoutBtn />

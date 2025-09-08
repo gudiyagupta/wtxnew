@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { APP_STORE_ICON, GOOGLE_PLAY_ICON } from 'apps/buyer/assets';
+import { APPLE_STORE_URL, GOOGLE_PLAY_STORE_URL } from 'apps/buyer/constants/env';
 
 interface GetAppProps {
   isOpen: boolean;
@@ -40,17 +41,17 @@ export function GetApp({ isOpen, onToggle }: GetAppProps) {
 
             <div className="col-12 col-md-6 d-flex flex-column justify-content-center align-items-center">
               <div className="d-flex flex-column gap-3">
-                <a href="/register" className="text-decoration-none">
+                <a href={APPLE_STORE_URL} className="text-decoration-none" target='_blank'>
                   <img
-                    src="https://freshcart.codescandy.com/assets/images/appbutton/appstore-btn.svg"
+                    src={APP_STORE_ICON}
                     alt="App Store"
                     className="img-fluid"
                     style={{ maxWidth: '140px' }}
                   />
                 </a>
-                <a href="/register" className="text-decoration-none">
+                <a href={GOOGLE_PLAY_STORE_URL} className="text-decoration-none" target='_blank'>
                   <img
-                    src="https://freshcart.codescandy.com/assets/images/appbutton/googleplay-btn.svg"
+                    src={GOOGLE_PLAY_ICON}
                     alt="Google Play"
                     className="img-fluid"
                     style={{ maxWidth: '140px' }}

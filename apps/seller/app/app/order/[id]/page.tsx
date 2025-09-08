@@ -33,6 +33,7 @@ import {
   TRACK_ORDER_READY_FOR_PICKUP_CLICKED,
 } from 'apps/seller/constants';
 import AssignedTrackerModal from '../AssignedTrackerModal';
+import Cookies from 'js-cookie';
 // import { GENERATE_LABEL } from 'apps/seller/graphql/queries';
 
 interface buyerProps {
@@ -113,7 +114,7 @@ export default function OrderDetails({ params }: any) {
   // useLazyQuery(GENERATE_LABEL);
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
@@ -245,7 +246,7 @@ export default function OrderDetails({ params }: any) {
   }, [orderDetails]);
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setCurrentSellerId(getToken);
     }
@@ -373,507 +374,398 @@ export default function OrderDetails({ params }: any) {
       </div>
 
       <Spinner show={isLoading}>
-        <div className="row ">
-          <div className="col-xl-12 col-12 mb-5">
-            <div className="card h-100 card-lg">
-              <div className="card-body p-6">
-                <>
-                  <div className="d-md-flex justify-content-between">
-                    <div className="d-flex mb-2 mb-md-0">
-                      <div className="d-block">
-                        <h2 className="mb-0">
-                          Order ID: {orderDetails?.id ? orderDetails?.id : ''}
-                        </h2>
-                        {/* Static data */}
-                        <h6 className="m-auto mt-2">
-                          Ref. RFQ ID: {OrderData?.sellerPo?.rfqId}
-                        </h6>
-                      </div>
-                      <div>
-                        <span
-                          className={`${
-                            orderStatusData?.data?.find(
-                              (data: any) =>
-                                data?.orderStatus ===
-                                  orderDetails?.orderStatus && data?.order_css
-                            )?.order_css
-                          } ms-2 mb-6`}
-                        >
-                          {
-                            orderStatusData?.data?.find(
-                              (data: any) =>
-                                data?.orderStatus ===
-                                  orderDetails?.orderStatus && data?.order_css
-                            )?.search_value
-                          }
-                        </span>
-                        {orderDetails?.isSampleOrder && (
-                          <span className="badge bg-light text-dark ms-2 mb-6">
-                            Sample Product
-                          </span>
-                        )}
-                      </div>
-                    </div>
+       <div className="row">
+  <div className="col-xl-12 col-12 mb-5">
+    <div className="card h-100 card-lg">
+      <div className="card-body p-6">
+        <>
+          {/* Order Header */}
+          <div className="d-flex flex-column flex-md-row justify-content-between">
+            {/* Order Info + Status */}
+            <div className="d-flex flex-column flex-sm-row mb-3 mb-md-0">
+              <div className="d-block">
+                <h2 className="mb-0">
+                  Order ID: {orderDetails?.id ? orderDetails?.id : ''}
+                </h2>
+                <h6 className="mt-2">
+                  Ref. RFQ ID: {OrderData?.sellerPo?.rfqId}
+                </h6>
+              </div>
+              <div className="ms-sm-3 mt-2 mt-sm-0">
+                <span
+                  className={`${
+                    orderStatusData?.data?.find(
+                      (data: any) =>
+                        data?.orderStatus === orderDetails?.orderStatus &&
+                        data?.order_css
+                    )?.order_css
+                  }`}
+                >
+                  {
+                    orderStatusData?.data?.find(
+                      (data: any) =>
+                        data?.orderStatus === orderDetails?.orderStatus &&
+                        data?.order_css
+                    )?.search_value
+                  }
+                </span>
+                {orderDetails?.isSampleOrder && (
+                  <span className="badge bg-light text-dark ms-2">
+                    Sample Product
+                  </span>
+                )}
+              </div>
+            </div>
 
-                    {/* order option buttons */}
-                    <div className="d-flex flex-column align-items-end gap-2">
-                      {/* Change Status Button */}
-                      {orderDetails?.orderStatus === 'OPEN' && (
-                        <>
-                          <button
-                            className="btn btn-danger rounded me-1 mb-2"
-                            onClick={UpdateOrderStstus}
-                          >
-                            {!statusLoading ? (
-                              <>{'Change Status to Ready for Pick Up'}</>
-                            ) : (
-                              <>
-                                <span
-                                  className="spinner-border spinner-border-sm loader-btn"
-                                  role="status"
-                                  aria-hidden="true"
-                                ></span>
-                                <span className="sr-only"> Loading...</span>
-                              </>
-                            )}
-                          </button>
-                        </>
-                      )}
-
-                      {/* Message Button */}
-                      {orderDetails?.orderStatus ===
-                        'READY_FOR_PICKUP_SELLER' && (
-                        <button
-                          className="btn btn-outline-dark sub_button pb-2 mb-2"
-                          onClick={() => {
-                            if (orderDetails?.buyerId) {
-                              localStorage.setItem(
-                                'mDetails',
-                                JSON.stringify({
-                                  buyerId: orderDetails?.buyerId,
-                                  name: orderDetails?.buyer?.fullName,
-                                  image: orderDetails?.item?.buyerImage,
-                                })
-                              );
-                              router.push('/app/message');
-                              // track mixpanel event
-                              trackMixpanelEvent(
-                                TRACK_ORDER_DETAILS_MESSAGE_CLICKED
-                              );
-                            } else {
-                              toast.error('Buyer ID not found');
-                            }
-                          }}
-                        >
-                          Message for Pickup Seller
-                        </button>
-                      )}
-
-                      {OrderData?.trackerData &&
-                        OrderData?.trackerData?.isPayed === true && (
-                          <>
-                            {/* Tracker Order Button */}
-                            <button
-                              className="btn btn-outline-dark sub_button pb-2 mb-2 cursor-default opacity-100"
-                              disabled
-                            >
-                              Tracker Order Placed
-                            </button>
-
-                            {/* View Details  */}
-                            <div
-                              className="link_button view-link cursor-pointer"
-                              onClick={handleViewDetailsClick}
-                            >
-                              View Details
-                            </div>
-                          </>
-                        )}
-                    </div>
-                  </div>
-                  <div className="mt-8">
-                    <div className="row">
-                      {/* Customer Details */}
-                      <div className="col-lg-4 col-md-4 col-12">
-                        <div className="mb-6">
-                          <h6>Customer Details</h6>
-                          <p className="mb-1 lh-lg">
-                            {buyerDetails?.fullName && buyerDetails?.fullName}
-                            <br />
-                            {buyerDetails?.email && buyerDetails?.email}
-                            <br />
-                            {buyerDetails?.phone && buyerDetails?.phone}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Pickup By & From */}
-                      <div className="col-lg-4 col-md-4 col-12">
-                        <div className="mb-6">
-                          <h6>Pickup By & From</h6>
-                          <p className="mb-1 lh-lg">
-                            {/* need the ba update for these fields */}
-                            {orderDetails?.transportedBy === 'PPD' && (
-                              <>
-                                PPD -{' '}
-                                <span className="text-dark">
-                                  {orderDetails?.ppd?.registeredBusinessName ||
-                                    'N/A'}
-                                </span>
-                                <br />
-                              </>
-                            )}
-                            {/* Driver */}
-                            {orderDetails?.ppd && orderDetails?.driverData && (
-                              <>
-                                Driver -{' '}
-                                <span className="text-dark">
-                                  {orderDetails?.driverData?.phone}
-                                </span>
-                                <br />
-                              </>
-                            )}
-                            {/* logistics */}
-                            {orderDetails?.transportedBy && (
-                              <>
-                                Logistics -{' '}
-                                <span className="text-dark">
-                                  {orderDetails?.transportedBy ||
-                                    'N/A'}
-                                </span>
-                                <br />
-                              </>
-                            )}
-                            Pick up Address -{' '}
-                            <span className="text-dark">
-                              {orderDetails?.pickupAddress?.addressLine1 &&
-                                orderDetails?.pickupAddress?.addressLine1}
-                              {orderDetails?.pickupAddress?.addressLine2 &&
-                                `, ${orderDetails?.pickupAddress?.addressLine2}`}
-                              {orderDetails?.pickupAddress?.city &&
-                                `, ${orderDetails?.pickupAddress?.city}`}
-                              {orderDetails?.pickupAddress?.state &&
-                                `, ${orderDetails?.pickupAddress?.state}`}
-                              {orderDetails?.pickupAddress?.country &&
-                                `, ${orderDetails?.pickupAddress?.country}`}
-                              {orderDetails?.pickupAddress?.pincode &&
-                                ` - ${orderDetails?.pickupAddress?.pincode}`}
-                            </span>
-                            <br />
-                            Pickup date & time -{' '}
-                            <span className="text-dark">
-                              {orderDetails?.pickupDate
-                                ? formatDate(OrderData?.pickupDate)
-                                : 'N/A'}
-                            </span>
-                            <br />
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Order Details */}
-                      <div className="col-lg-4 col-md-4 col-12">
-                        <div className="mb-6">
-                          <h6>Order Details</h6>
-                          <p className="mb-1 lh-lg">
-                            Order ID:{' '}
-                            <span className="text-dark">
-                              {orderDetails?.id ? `${orderDetails?.id}` : ''}
-                            </span>
-                            <br />
-                            Order Date:{' '}
-                            <span className="text-dark">
-                              {orderDetails?.createdAt
-                                ? formatDate(orderDetails?.createdAt)
-                                : 'N/A'}
-                            </span>
-                            <br />
-                            Order Total:{' '}
-                            <span className="text-dark">
-                              {orderDetails?.total
-                                ? `$${orderDetails.total.toFixed(2)}`
-                                : 'N/A'}
-                            </span>
-                            <br />
-                            Integrity Tracker Required:{' '}
-                            <span className="text-dark">
-                              {orderDetails?.integrityTracker ? 'yes' : 'No'}
-                            </span>
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Logistics Label */}
-
-                  {orderDetails?.shipmentDetails !== null && (
+            {/* Action Buttons */}
+            <div className="d-flex flex-column flex-sm-row flex-md-column align-items-stretch align-items-md-end gap-2 mt-2 mt-md-0">
+              {/* Change Status Button */}
+              {orderDetails?.orderStatus === 'OPEN' && (
+                <button
+                  className="btn btn-danger rounded"
+                  onClick={UpdateOrderStstus}
+                >
+                  {!statusLoading ? (
+                    'Change Status to Ready for Pick Up'
+                  ) : (
                     <>
-                      {orderDetails?.shipmentDetails?.labelDownload?.pdf && (
-                        <>
-                          <div className="  mb-3">
-                            <div className="row">
-                              <div className="d-flex align-items-center ">
-                                <h5 className="mb-0">
-                                  Logistics Label:{' '}
-                                  <span>
-                                    <Link
-                                      href={
-                                        orderDetails?.shipmentDetails
-                                          ?.labelDownload?.pdf
-                                          ? orderDetails?.shipmentDetails
-                                              ?.labelDownload?.pdf
-                                          : ''
-                                      }
-                                      className="fs-6 order-history-link"
-                                      target="_black"
-                                    >
-                                      Click here to view
-                                    </Link>
-                                  </span>
-                                </h5>
-                              </div>
-                            </div>
-                          </div>
-                        </>
-                      )}
+                      <span
+                        className="spinner-border spinner-border-sm loader-btn"
+                        role="status"
+                        aria-hidden="true"
+                      ></span>
+                      <span className="sr-only"> Loading...</span>
                     </>
                   )}
-                  {/* 
-                  {/* Tracking Link */}
-                  {/* need to check link address once data added from backend */}
-                  {/* {orderDetails?.shipmentDetails?.trackingNumber &&
-                    orderDetails?.shipmentDetails?.trackingLink && (
-                      <div className="  mb-3">
-                        <div className="row">
-                          <div className="d-flex align-items-center">
-                            <h6 className="mb-0">
-                              Tracking Link -{' '}
-                              <span>
-                                <Link
-                                  href={
-                                    orderDetails?.shipmentDetails?.trackingLink
-                                  }
-                                  className="fs-6 link_button"
-                                  target="_blank"
-                                >
-                                  Click here to view
-                                </Link>
-                              </span>
-                            </h6>
-                          </div>
-                        </div>
-                      </div>
-                    )} */}
+                </button>
+              )}
 
-                  <div className="row align-items-center">
-                    <div className="card_link col-4">
-                      {/* NFT Card */}
-                      <h6>
-                        NFT Card -{' '}
-                        <span
-                          className="link_button view-link mt-1 cursor-pointer"
-                          onClick={handleViewCardClick}
-                        >
-                          View Card
-                        </span>
-                      </h6>
+              {/* Message Button */}
+              {orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER' && (
+                <button
+                  className="btn btn-outline-dark sub_button"
+                  onClick={() => {
+                    if (orderDetails?.buyerId) {
+                      localStorage.setItem(
+                        'mDetails',
+                        JSON.stringify({
+                          buyerId: orderDetails?.buyerId,
+                          name: orderDetails?.buyer?.fullName,
+                          image: orderDetails?.item?.buyerImage,
+                        })
+                      );
+                      router.push('/app/message');
+                      trackMixpanelEvent(
+                        TRACK_ORDER_DETAILS_MESSAGE_CLICKED
+                      );
+                    } else {
+                      toast.error('Buyer ID not found');
+                    }
+                  }}
+                >
+                  Message for Pickup Seller
+                </button>
+              )}
+
+              {/* Tracker Buttons */}
+              {OrderData?.trackerData &&
+                OrderData?.trackerData?.isPayed === true && (
+                  <>
+                    <button
+                      className="btn btn-outline-dark sub_button cursor-default opacity-100"
+                      disabled
+                    >
+                      Tracker Order Placed
+                    </button>
+
+                    <div
+                      className="link_button view-link cursor-pointer"
+                      onClick={handleViewDetailsClick}
+                    >
+                      View Details
                     </div>
-
-                    {/* Current Owner */}
-                    <div className="col-4">
-                      <h6 className="m-auto">
-                        Current Owner -{' '}
-                        {orderDetails?.nftDetails?.nftHolder === 'PPD_Driver'
-                          ? 'PPD Driver'
-                          : orderDetails?.nftDetails?.nftHolder ===
-                              'TRANSX_DRIVER' ||
-                            orderDetails?.nftDetails?.nftHolder ===
-                              'TRANSX_Driver'
-                          ? 'GOX Driver'
-                          : orderDetails?.nftDetails?.nftHolder || 'N/A'}
-                      </h6>
-                    </div>
-
-                    {/* Tracker Order Button */}
-                    {OrderData?.trackerData &&
-                      OrderData?.trackerData?.isPayed === true && (
-                        <div className="col-4">
-                          <button
-                            className={`btn ${OrderData?.trackerList?.length ? 'btn-primary' : 'btn-danger'} pb-2 mb-2` }
-                            onClick={() => {
-                              // open assigned tracker details popup
-                              if (OrderData?.trackerList?.length) {
-                                setOpenAssignedTrackerModal(true);
-                              }else{
-                                // track mixpanel event
-                                trackMixpanelEvent(
-                                  TRACK_ORDER_DETAILS_ASSIGN_TRACKER_CLICKED
-                                );
-                                toast.error(
-                                  'Please switch to mobile app to assign trackers'
-                                );
-                              }
-                            }}
-                          >
-                            {OrderData?.trackerList?.length
-                              ? 'Assigned Tracker Details'
-                              : 'Assign Trackers'}
-                          </button>
-                        </div>
-                      )}
-                  </div>
-                </>
-              </div>
-             
-              <div className="row">
-                <div className="col-12">
-                  <div className="table-responsive">
-                    {/* Table */}
-                    <table className="table mb-0 text-nowrap table-centered">
-                      {/* Table Head */}
-                      <thead className="bg-light">
-                        <tr>
-                          <th>Products</th>
-                          <th>Price</th>
-                          <th>Quantity</th>
-                          <th>Total</th>
-                        </tr>
-                      </thead>
-                      {/* tbody */}
-                      <tbody>
-                        <tr key={orderItems?.name}>
-                          <td>
-                            <a href="#" className="text-inherit">
-                              <div className="d-flex align-items-center">
-                                <div>
-                                  <img
-                                    alt="order-image"
-                                    src={orderItems?.image}
-                                    className="icon-shape icon-lg"
-                                  />
-                                </div>
-                                <div className="ms-lg-4 mt-2 mt-lg-0">
-                                  <h5 className="mb-0 h6">
-                                    {orderItems?.name}
-                                  </h5>
-                                </div>
-                              </div>
-                            </a>
-                          </td>
-                          <td>
-                            <span className="text-body">
-                              ${orderItems?.price?.toFixed(2)}
-                            </span>
-                          </td>
-                          <td>
-                            {orderItems?.quantity}
-                            <span> {orderItems?.unit}</span>
-                          </td>
-                          <td>
-                            $
-                            {(
-                              (orderItems?.quantity ?? 0) *
-                              (orderItems?.price ?? 0)
-                            )?.toFixed(2)}
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="border-bottom-0 pb-2">
-                            {orderDetails?.orderStatus ===
-                              'READY_FOR_PICKUP_SELLER' && (
-                              <>
-                                <button
-                                  className="btn btn-secondary pb-2"
-                                  disabled={loading}
-                                  onClick={() => generateQrCodeHandler()}
-                                >
-                                  {!loading ? (
-                                    'show QR for pickup'
-                                  ) : (
-                                    <>
-                                      <span
-                                        className="spinner-border spinner-border-sm loader-btn"
-                                        role="status"
-                                        aria-hidden="true"
-                                      ></span>
-                                      <span className="sr-only">
-                                        {' '}
-                                        Loading...
-                                      </span>
-                                    </>
-                                  )}
-                                </button>
-                                {/* <button className="btn btn-secondary pb-2 mx-2">
-                                  Use NFT to pickup
-                                </button> */}
-                              </>
-                            )}
-                          </td>
-                          <td className="border-bottom-0 pb-2" />
-                          {/* <td colSpan={1} className="fw-medium text-dark ">
-                            Overall Estimated Invoice Amount
-                          </td>
-                          <td className="fw-medium text-dark pb-2">
-                            {orderDetails?.total
-                              ? `$${orderDetails.total.toFixed(2)}`
-                              : 'N/A'}
-                          </td> */}
-                        </tr>
-                        {/* <tr>
-                          <td className="border-bottom-0 pb-2" />
-                          <td className="border-bottom-0 pb-2" />
-                          <td colSpan={1} className="fw-medium text-dark ">
-                            Tax Total :
-                          </td>
-                          <td className="fw-medium text-dark pb-2">
-                            ${orderDetails?.taxTotal ?? 0}
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="border-bottom-0 pb-2" />
-                          <td className="border-bottom-0 pb-2" />
-                          <td colSpan={1} className="fw-medium text-dark ">
-                            Shipping Cost
-                          </td>
-                          <td className="fw-medium text-dark  pb-2">
-                            ${orderCharges.deliveryTotal ?? 0}
-                          </td>
-                        </tr> */}
-                        {/* <tr>
-                          <td />
-                          <td />
-                          <td
-                            colSpan={1}
-                            className="fw-semi-bold text-dark pb-2"
-                          >
-                            <strong>Total Amount Paid </strong>
-                          </td>
-                          <td className="fw-semi-bold text-dark pb-2">
-                            <strong>
-                              {orderDetails?.total
-                                ? `$${orderDetails.total.toFixed(2)}`
-                                : 'N/A'}
-                            </strong>
-                          </td>
-                        </tr> */}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-               <PriceBreakDownCard
-                orderType="primary"
-                IntegrityTracker={orderDetails?.integrityTracker}
-                TrackerFee={orderDetails?.trackerFee}
-                platformFee={orderDetails?.paymentFees}
-                trackerCost={orderDetails?.trackerData?.trackerCost}
-                total={orderDetails?.total}
-                orderAmoount={orderDetails?.subTotal}
-              />
+                  </>
+                )}
             </div>
           </div>
+
+          {/* Order Info Section */}
+          <div className="mt-8">
+            <div className="row">
+              {/* Customer Details */}
+              <div className="col-lg-4 col-md-6 col-12 mb-4">
+                <h6>Customer Details</h6>
+                <p className="mb-1 lh-lg">
+                  {buyerDetails?.fullName && buyerDetails?.fullName}
+                  <br />
+                  {buyerDetails?.email && buyerDetails?.email}
+                  <br />
+                  {buyerDetails?.phone && buyerDetails?.phone}
+                </p>
+              </div>
+
+              {/* Pickup By & From */}
+              <div className="col-lg-4 col-md-6 col-12 mb-4">
+                <h6>Pickup By & From</h6>
+                <p className="mb-1 lh-lg">
+                  {orderDetails?.transportedBy === 'PPD' && (
+                    <>
+                      PPD -{' '}
+                      <span className="text-dark">
+                        {orderDetails?.ppd?.registeredBusinessName || 'N/A'}
+                      </span>
+                      <br />
+                    </>
+                  )}
+                  {orderDetails?.ppd && orderDetails?.driverData && (
+                    <>
+                      Driver -{' '}
+                      <span className="text-dark">
+                        {orderDetails?.driverData?.phone}
+                      </span>
+                      <br />
+                    </>
+                  )}
+                  {orderDetails?.transportedBy && (
+                    <>
+                      Logistics -{' '}
+                      <span className="text-dark">
+                        {orderDetails?.transportedBy || 'N/A'}
+                      </span>
+                      <br />
+                    </>
+                  )}
+                  Pick up Address -{' '}
+                  <span className="text-dark text-wrap">
+                    {orderDetails?.pickupAddress?.addressLine1 &&
+                      orderDetails?.pickupAddress?.addressLine1}
+                    {orderDetails?.pickupAddress?.addressLine2 &&
+                      `, ${orderDetails?.pickupAddress?.addressLine2}`}
+                    {orderDetails?.pickupAddress?.city &&
+                      `, ${orderDetails?.pickupAddress?.city}`}
+                    {orderDetails?.pickupAddress?.state &&
+                      `, ${orderDetails?.pickupAddress?.state}`}
+                    {orderDetails?.pickupAddress?.country &&
+                      `, ${orderDetails?.pickupAddress?.country}`}
+                    {orderDetails?.pickupAddress?.pincode &&
+                      ` - ${orderDetails?.pickupAddress?.pincode}`}
+                  </span>
+                  <br />
+                  Pickup date & time -{' '}
+                  <span className="text-dark">
+                    {orderDetails?.pickupDate
+                      ? formatDate(OrderData?.pickupDate)
+                      : 'N/A'}
+                  </span>
+                </p>
+              </div>
+
+              {/* Order Details */}
+              <div className="col-lg-4 col-md-6 col-12 mb-4">
+                <h6>Order Details</h6>
+                <p className="mb-1 lh-lg">
+                  Order ID:{' '}
+                  <span className="text-dark">
+                    {orderDetails?.id ? `${orderDetails?.id}` : ''}
+                  </span>
+                  <br />
+                  Order Date:{' '}
+                  <span className="text-dark">
+                    {orderDetails?.createdAt
+                      ? formatDate(orderDetails?.createdAt)
+                      : 'N/A'}
+                  </span>
+                  <br />
+                  Order Total:{' '}
+                  <span className="text-dark">
+                    {orderDetails?.total
+                      ? `$${orderDetails.total.toFixed(2)}`
+                      : 'N/A'}
+                  </span>
+                  <br />
+                  Integrity Tracker Required:{' '}
+                  <span className="text-dark">
+                    {orderDetails?.integrityTracker ? 'Yes' : 'No'}
+                  </span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Logistics Label */}
+          {orderDetails?.shipmentDetails?.labelDownload?.pdf && (
+            <div className="mb-3">
+              <div className="row">
+                <div className="d-flex align-items-center">
+                  <h5 className="mb-0">
+                    Logistics Label:{' '}
+                    <span>
+                      <Link
+                        href={
+                          orderDetails?.shipmentDetails?.labelDownload?.pdf || ''
+                        }
+                        className="fs-6 order-history-link"
+                        target="_blank"
+                      >
+                        Click here to view
+                      </Link>
+                    </span>
+                  </h5>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* NFT / Owner / Tracker Row */}
+          <div className="row align-items-center text-center text-md-start">
+            <div className="col-md-4 col-12 mb-3 mb-md-0">
+              <h6>
+                NFT Card -{' '}
+                <span
+                  className="link_button view-link mt-1 cursor-pointer"
+                  onClick={handleViewCardClick}
+                >
+                  View Card
+                </span>
+              </h6>
+            </div>
+            <div className="col-md-4 col-12 mb-3 mb-md-0">
+              <h6>
+                Current Owner -{' '}
+                {orderDetails?.nftDetails?.nftHolder === 'PPD_Driver'
+                  ? 'PPD Driver'
+                  : orderDetails?.nftDetails?.nftHolder === 'TRANSX_DRIVER' ||
+                    orderDetails?.nftDetails?.nftHolder === 'TRANSX_Driver'
+                  ? 'GOX Driver'
+                  : orderDetails?.nftDetails?.nftHolder || 'N/A'}
+              </h6>
+            </div>
+            {OrderData?.trackerData &&
+              OrderData?.trackerData?.isPayed === true && (
+                <div className="col-md-4 col-12">
+                  <button
+                    className={`btn ${
+                      OrderData?.trackerList?.length
+                        ? 'btn-primary'
+                        : 'btn-danger'
+                    }`}
+                    onClick={() => {
+                      if (OrderData?.trackerList?.length) {
+                        setOpenAssignedTrackerModal(true);
+                      } else {
+                        trackMixpanelEvent(
+                          TRACK_ORDER_DETAILS_ASSIGN_TRACKER_CLICKED
+                        );
+                        toast.error(
+                          'Please switch to mobile app to assign trackers'
+                        );
+                      }
+                    }}
+                  >
+                    {OrderData?.trackerList?.length
+                      ? 'Assigned Tracker Details'
+                      : 'Assign Trackers'}
+                  </button>
+                </div>
+              )}
+          </div>
+        </>
+      </div>
+
+      {/* Products Table */}
+      <div className="row">
+        <div className="col-12">
+          <div className="table-responsive">
+            <table className="table mb-0 text-nowrap text-wrap table-centered">
+              <thead className="bg-light">
+                <tr>
+                  <th>Products</th>
+                  <th>Price</th>
+                  <th>Quantity</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr key={orderItems?.name}>
+                  <td>
+                    <a href="#" className="text-inherit">
+                      <div className="d-flex align-items-center gap-3">
+                        <div>
+                          <img
+                            alt="order-image"
+                            src={orderItems?.image}
+                            className="icon-shape icon-lg"
+                          />
+                        </div>
+                        <div className="ms-lg-4 mt-2 mt-lg-0">
+                          <h5 className="mb-0 h6">{orderItems?.name}</h5>
+                        </div>
+                      </div>
+                    </a>
+                  </td>
+                  <td>
+                    <span className="text-body">
+                      ${orderItems?.price?.toFixed(2)}
+                    </span>
+                  </td>
+                  <td>
+                    {orderItems?.quantity}
+                    <span> {orderItems?.unit}</span>
+                  </td>
+                  <td>
+                    $
+                    {(
+                      (orderItems?.quantity ?? 0) *
+                      (orderItems?.price ?? 0)
+                    )?.toFixed(2)}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="border-bottom-0 pb-2">
+                    {orderDetails?.orderStatus ===
+                      'READY_FOR_PICKUP_SELLER' && (
+                      <button
+                        className="btn btn-secondary"
+                        disabled={loading}
+                        onClick={() => generateQrCodeHandler()}
+                      >
+                        {!loading ? (
+                          'Show QR for Pickup'
+                        ) : (
+                          <>
+                            <span
+                              className="spinner-border spinner-border-sm loader-btn"
+                              role="status"
+                              aria-hidden="true"
+                            ></span>
+                            <span className="sr-only"> Loading...</span>
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </td>
+                  <td className="border-bottom-0 pb-2" />
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
+      </div>
+
+      {/* Price Breakdown */}
+      <PriceBreakDownCard
+        orderType="primary"
+        IntegrityTracker={orderDetails?.integrityTracker}
+        TrackerFee={orderDetails?.trackerFee}
+        platformFee={orderDetails?.paymentFees}
+        trackerCost={orderDetails?.trackerData?.trackerCost}
+        total={orderDetails?.total}
+        orderAmoount={orderDetails?.subTotal}
+      />
+    </div>
+  </div>
+</div>
+
 
         {showQr && (
           <PickupQr onClose={handleClose} generateData={generateData} />

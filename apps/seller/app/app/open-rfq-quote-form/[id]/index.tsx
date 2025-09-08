@@ -33,6 +33,7 @@ import { RecommendedDimensions } from 'apps/seller/components';
 // api
 import { GET_SELLER_RFQ_DETAIL } from 'apps/seller/graphql/queries/rfq';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import Cookies from 'js-cookie';
 
 
 const RfqOpenSendQuote = (props: any) => {
@@ -252,7 +253,7 @@ useEffect(() => {
   };
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
@@ -776,7 +777,7 @@ useEffect(() => {
       <div className="container">
         <div className="row">
           <div className="col-12 col-md-12 col-lg-12">
-            <div className="card mt-3">
+            <div className="card mt-3 rfq_card">
               <div className="card_header">
                 <Spinner show={showSpinner || openrfqloading}>
                   <div className="profile_header">
@@ -1062,475 +1063,352 @@ useEffect(() => {
                             </div>
 
                             {/* Package dimension/weight */}
-                            <div className="row">
-                              <div className="col-12 col-md-12 col-lg-12 mt-3">
-                                <div className="row mb-2">
-                                  <div className="">
-                                    <h5 className="mt-5">
-                                      Package dimension/weight
-                                      <span className="text-danger">*</span>
-                                      <Tooltip>
-                                        <RecommendedDimensions />
-                                      </Tooltip>
-                                    </h5>
-                                    {packages.map((packageItem, index) => (
-                                      <>
-                                        <div className="row align-items-center mb-3 dimensions_section position-relative">
-                                          <div className="col-md-6">
-                                            <label
-                                              htmlFor="dimension"
-                                              className="py-2"
-                                            >
-                                              Dimension (L x W x H Per Box)
-                                            </label>
-                                            <div className="d-flex ">
-                                              <div className="d-flex align-items-center input-group me-1">
-                                                <label
-                                                  htmlFor="length"
-                                                  className="me-2"
-                                                >
-                                                  Length
-                                                </label>
-                                                <input
-                                                  type="number"
-                                                  id="length"
-                                                  className="form-control rounded-2"
-                                                  placeholder="Length"
-                                                  min={1}
-                                                  step={1}
-                                                  value={
-                                                    packageItem.dimension.length
-                                                  }
-                                                  onKeyDown={(event) => {
-                                                    if (
-                                                      event.key == '.' ||
-                                                      event.key === '-'
-                                                    ) {
-                                                      event.preventDefault();
-                                                    }
-                                                  }}
-                                                  onChange={(e) =>
-                                                    handleDimensionChange(
-                                                      index,
-                                                      'length',
-                                                      e.target.value
-                                                    )
-                                                  }
-                                                  onWheel={(e) =>
-                                                    e.currentTarget.blur()
-                                                  }
-                                                />
-                                              </div>
-                                              <div className="d-flex align-items-center input-group me-1">
-                                                <label
-                                                  htmlFor="width"
-                                                  className="me-2"
-                                                >
-                                                  Width
-                                                </label>
-                                                <input
-                                                  type="number"
-                                                  id="width"
-                                                  className="form-control rounded-2"
-                                                  min={1}
-                                                  step={1}
-                                                  placeholder="Width"
-                                                  onKeyDown={(event) => {
-                                                    if (
-                                                      event.key == '.' ||
-                                                      event.key === '-'
-                                                    ) {
-                                                      event.preventDefault();
-                                                    }
-                                                  }}
-                                                  onChange={(e) =>
-                                                    handleDimensionChange(
-                                                      index,
-                                                      'width',
-                                                      e.target.value
-                                                    )
-                                                  }
-                                                  onWheel={(e) =>
-                                                    e.currentTarget.blur()
-                                                  }
-                                                />
-                                              </div>
-                                              <div className="d-flex align-items-center input-group me-1">
-                                                <label
-                                                  htmlFor="height"
-                                                  className="me-2"
-                                                >
-                                                  Height
-                                                </label>
-                                                <input
-                                                  type="number"
-                                                  id="height"
-                                                  className="form-control rounded-2"
-                                                  placeholder="Height"
-                                                  min={1}
-                                                  step={1}
-                                                  onKeyDown={(event) => {
-                                                    if (
-                                                      event.key == '.' ||
-                                                      event.key === '-'
-                                                    ) {
-                                                      event.preventDefault();
-                                                    }
-                                                  }}
-                                                  onChange={(e) =>
-                                                    handleDimensionChange(
-                                                      index,
-                                                      'height',
-                                                      e.target.value
-                                                    )
-                                                  }
-                                                  onWheel={(e) =>
-                                                    e.currentTarget.blur()
-                                                  }
-                                                />
-                                              </div>
-                                              <select
-                                                className="input-group-text dropdown_small_screen"
-                                                id="lengthUnit"
-                                                onChange={(e) =>
-                                                  handleDimensionChange(
-                                                    index,
-                                                    'unit',
-                                                    e.target.value
-                                                  )
-                                                }
-                                              >
-                                                <option
-                                                  value=""
-                                                  className="text-start"
-                                                >
-                                                  Select
-                                                </option>
-                                                <option
-                                                  value="cm"
-                                                  className="text-start"
-                                                >
-                                                  CM
-                                                </option>
-                                                <option
-                                                  value="in"
-                                                  className="text-start"
-                                                >
-                                                  IN
-                                                </option>
-                                              </select>
-                                            </div>
-                                          </div>
-                                          <div className="col-md-5 d-flex justify-items-evenly">
-                                            <div className="col-lg-6 mb-md-0 mb-2 d-flex flex-column justify-content-between  text-start me-2">
-                                              <label
-                                                htmlFor="weight-div"
-                                                className="py-2"
-                                              >
-                                                Weight (Per Box)
-                                              </label>
-                                              <div
-                                                id="weight-div"
-                                                className="d-flex flex-row"
-                                              >
-                                                <input
-                                                  type="number"
-                                                  id="weight"
-                                                  min={1}
-                                                  className="form-control me-2 w-50"
-                                                  placeholder=""
-                                                  value={
-                                                    packageItem.weight.noOfboxes
-                                                  }
-                                                  onChange={(e) =>
-                                                    handleWeightChange(
-                                                      index,
-                                                      'noOfboxes',
-                                                      e.target.value
-                                                    )
-                                                  }
-                                                  onKeyDown={(event) => {
-                                                    if (
-                                                      event.key == '.' ||
-                                                      event.key === '-'
-                                                    ) {
-                                                      event.preventDefault();
-                                                    }
-                                                  }}
-                                                  onWheel={(e) =>
-                                                    e.currentTarget.blur()
-                                                  }
-                                                />
-                                                <select
-                                                  className="input-group-text dropdown_small_screen"
-                                                  id="weightUnit"
-                                                  value={
-                                                    packageItem.weight.unit
-                                                  }
-                                                  onChange={(e) =>
-                                                    handleWeightChange(
-                                                      index,
-                                                      'unit',
-                                                      e.target.value
-                                                    )
-                                                  }
-                                                >
-                                                  <option
-                                                    value=""
-                                                    className="text-start"
-                                                  >
-                                                    Select
-                                                  </option>
-                                                  <option
-                                                    value="kg"
-                                                    className="text-start"
-                                                  >
-                                                    KG
-                                                  </option>
-                                                  <option
-                                                    value="lbs"
-                                                    className="text-start"
-                                                  >
-                                                    LBS
-                                                  </option>
-                                                </select>
-                                              </div>
-                                            </div>
+                           <div className="row">
+  <div className="col-12 mt-3">
+    <div className="row mb-2">
+      <div>
+        <h5 className="mt-5">
+          Package dimension/weight
+          <span className="text-danger">*</span>
+          <Tooltip>
+            <RecommendedDimensions />
+          </Tooltip>
+        </h5>
 
-                                            {/* # No. of Boxes */}
-                                            <div className="col-lg-6">
-                                              <label
-                                                htmlFor="boxes"
-                                                className="py-2"
-                                              >
-                                                No. of Boxes
-                                              </label>
-                                              <input
-                                                type="number"
-                                                id="boxes"
-                                                className="form-control"
-                                                step={1}
-                                                min={1}
-                                                value={
-                                                  packageItem.numberOfBoxes
-                                                }
-                                                onKeyDown={(event) => {
-                                                  if (
-                                                    event.key == '.' ||
-                                                    event.key === '-'
-                                                  ) {
-                                                    event.preventDefault();
-                                                  }
-                                                }}
-                                                onChange={(e) =>
-                                                  handleNumberOfBoxesChange(
-                                                    index,
-                                                    e.target.value
-                                                  )
-                                                }
-                                                onWheel={(e) =>
-                                                  e.currentTarget.blur()
-                                                }
-                                              />
-                                            </div>
-                                          </div>
-                                          {/* Put delete and other icon here...  */}
-                                          {/* This one is for smaller devices... */}
-                                          <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
-                                            <img
-                                              src={trash.src}
-                                              onClick={() =>
-                                                removePackage(index)
-                                              }
-                                              className="cursor-pointer"
-                                            />
-                                          </div>
-                                          {/* This one is for bigger screens... */}
-                                          {index > 0 && (
-                                            <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                                              <img
-                                                src={trash.src}
-                                                alt="del icon"
-                                                onClick={() =>
-                                                  removePackage(index)
-                                                }
-                                                className="cursor-pointer"
-                                              />
-                                            </div>
-                                          )}
-                                        </div>
-                                      </>
-                                    ))}
-                                    <div
-                                      className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
-                                      onClick={() => addPackage()}
-                                    >
-                                      <i className="bi bi-plus mx-2 add_package_icon"></i>
-                                      <p className="mb-0 mt-1">
-                                        {' '}
-                                        Add another package
-                                      </p>
-                                    </div>
-                                    {packageError && (
-                                      <p className="text-danger mb-0">
-                                        {PACKAGE_DETAILS_REQUIRED}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
+        {packages.map((packageItem, index) => (
+          <div
+            className="row align-items-start mb-3 dimensions_section position-relative"
+            key={index}
+          >
+            {/* Dimension Section */}
+            <div className="col-12 col-md-6 mb-3 mb-md-0">
+              <label htmlFor="dimension" className="py-2">
+                Dimension (L x W x H Per Box)
+              </label>
+              <div className="d-flex flex-wrap flex-md-nowrap">
+                {/* Length */}
+                <div className="d-flex align-items-center input-group me-1 mb-2 mb-md-0 flex-fill">
+                  <label htmlFor="length" className="me-2">Length</label>
+                  <input
+                    type="number"
+                    id="length"
+                    className="form-control rounded-2"
+                    placeholder="Length"
+                    min={1}
+                    step={1}
+                    value={packageItem.dimension.length}
+                    onKeyDown={(event) => {
+                      if (event.key === '.' || event.key === '-') {
+                        event.preventDefault();
+                      }
+                    }}
+                    onChange={(e) =>
+                      handleDimensionChange(index, 'length', e.target.value)
+                    }
+                    onWheel={(e) => e.currentTarget.blur()}
+                  />
+                </div>
+
+                {/* Width */}
+                <div className="d-flex align-items-center input-group me-1 mb-2 mb-md-0 flex-fill">
+                  <label htmlFor="width" className="me-2">Width</label>
+                  <input
+                    type="number"
+                    id="width"
+                    className="form-control rounded-2"
+                    placeholder="Width"
+                    min={1}
+                    step={1}
+                    onKeyDown={(event) => {
+                      if (event.key === '.' || event.key === '-') {
+                        event.preventDefault();
+                      }
+                    }}
+                    onChange={(e) =>
+                      handleDimensionChange(index, 'width', e.target.value)
+                    }
+                    onWheel={(e) => e.currentTarget.blur()}
+                  />
+                </div>
+
+                {/* Height */}
+                <div className="d-flex align-items-center input-group me-1 mb-2 mb-md-0 flex-fill">
+                  <label htmlFor="height" className="me-2">Height</label>
+                  <input
+                    type="number"
+                    id="height"
+                    className="form-control rounded-2"
+                    placeholder="Height"
+                    min={1}
+                    step={1}
+                    onKeyDown={(event) => {
+                      if (event.key === '.' || event.key === '-') {
+                        event.preventDefault();
+                      }
+                    }}
+                    onChange={(e) =>
+                      handleDimensionChange(index, 'height', e.target.value)
+                    }
+                    onWheel={(e) => e.currentTarget.blur()}
+                  />
+                </div>
+
+                {/* Unit */}
+                <div className="flex-fill mb-2 mb-md-0">
+                  <select
+                    className="form-select dropdown_small_screen"
+                    id="lengthUnit"
+                    onChange={(e) =>
+                      handleDimensionChange(index, 'unit', e.target.value)
+                    }
+                  >
+                    <option value="">Select</option>
+                    <option value="cm">CM</option>
+                    <option value="in">IN</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Weight + No. of Boxes */}
+            <div className="col-12 col-md-5 d-flex flex-wrap">
+              {/* Weight */}
+              <div className="col-12 col-lg-6 mb-3 mb-lg-0 pe-lg-2">
+                <label htmlFor="weight-div" className="py-2">
+                  Weight (Per Box)
+                </label>
+                <div id="weight-div" className="d-flex flex-row">
+                  <input
+                    type="number"
+                    id="weight"
+                    min={1}
+                    className="form-control me-2 w-50"
+                    placeholder=""
+                    value={packageItem.weight.noOfboxes}
+                    onChange={(e) =>
+                      handleWeightChange(index, 'noOfboxes', e.target.value)
+                    }
+                    onKeyDown={(event) => {
+                      if (event.key === '.' || event.key === '-') {
+                        event.preventDefault();
+                      }
+                    }}
+                    onWheel={(e) => e.currentTarget.blur()}
+                  />
+                  <select
+                    className="form-select dropdown_small_screen"
+                    id="weightUnit"
+                    value={packageItem.weight.unit}
+                    onChange={(e) =>
+                      handleWeightChange(index, 'unit', e.target.value)
+                    }
+                  >
+                    <option value="">Select</option>
+                    <option value="kg">KG</option>
+                    <option value="lbs">LBS</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* No. of Boxes */}
+              <div className="col-12 col-lg-6">
+                <label htmlFor="boxes" className="py-2">No. of Boxes</label>
+                <input
+                  type="number"
+                  id="boxes"
+                  className="form-control"
+                  step={1}
+                  min={1}
+                  value={packageItem.numberOfBoxes}
+                  onKeyDown={(event) => {
+                    if (event.key === '.' || event.key === '-') {
+                      event.preventDefault();
+                    }
+                  }}
+                  onChange={(e) =>
+                    handleNumberOfBoxesChange(index, e.target.value)
+                  }
+                  onWheel={(e) => e.currentTarget.blur()}
+                />
+              </div>
+            </div>
+
+            {/* Delete icons */}
+            <div className="col-12 d-flex justify-content-end d-md-none mt-2">
+              <img
+                src={trash.src}
+                onClick={() => removePackage(index)}
+                className="cursor-pointer"
+              />
+            </div>
+            {index > 0 && (
+              <div className="col-md-1 mt-4 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                <img
+                  src={trash.src}
+                  alt="del icon"
+                  onClick={() => removePackage(index)}
+                  className="cursor-pointer"
+                />
+              </div>
+            )}
+          </div>
+        ))}
+
+        {/* Add another package */}
+        <div
+          className="col-12 col-md-3 d-flex my-4 tit-11 cursor-pointer package_container"
+          onClick={() => addPackage()}
+        >
+          <i className="bi bi-plus mx-2 add_package_icon"></i>
+          <p className="mb-0 mt-1">Add another package</p>
+        </div>
+
+        {packageError && (
+          <p className="text-danger mb-0">{PACKAGE_DETAILS_REQUIRED}</p>
+        )}
+      </div>
+    </div>
+  </div>
+</div>
+
 
                             {/* Tracker Requirements */}
-                            <div className="d-flex flex-column">
-                              <div>
-                                <h5 className="mt-5">Tracker Requirement</h5>
-                              </div>
-                              <div className="d-flex justify-content-between">
-                                {/* No of Pallets */}
-                                <div className="d-flex align-items-center overflow_break_word me-1">
-                                  <label htmlFor="noOfPallets" className="me-1">
-                                    No of Pallets
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="noOfPallets"
-                                    className="form-control rounded-2 mw_120px"
-                                    min={1}
-                                    step={1}
-                                    value={formData?.noOfPallets}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key == '.' ||
-                                        event.key === '-'
-                                      ) {
-                                        event.preventDefault();
-                                      }
-                                    }}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        noOfPallets: e.target.value,
-                                      }));
-                                    }}
-                                    onWheel={(e) => e.currentTarget.blur()}
-                                  />
-                                </div>
-                                {/* Boxes/Pallet */}
-                                <div className="d-flex align-items-center overflow_break_word me-1">
-                                  <label
-                                    htmlFor="BoxesPerPallet"
-                                    className="me-1"
-                                  >
-                                    Boxes/Pallet
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="BoxesPerPallet"
-                                    className="form-control rounded-2 mw_120px"
-                                    min={1}
-                                    step={1}
-                                    value={formData.BoxesPerPallet}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key == '.' ||
-                                        event.key === '-'
-                                      ) {
-                                        event.preventDefault();
-                                      }
-                                    }}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        BoxesPerPallet: e.target.value,
-                                      }));
-                                    }}
-                                    onWheel={(e) => e.currentTarget.blur()}
-                                  />
-                                </div>
-                                {/* Tracker/Pallet */}
-                                <div className="d-flex align-items-center overflow_break_word me-1">
-                                  <label
-                                    htmlFor="TrackerPerPallet"
-                                    className="me-1"
-                                  >
-                                    Tracker/Pallet
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="TrackerPerPallet"
-                                    className="form-control rounded-2 mw_120px"
-                                    min={1}
-                                    step={1}
-                                    value={formData.TrackerPerPallet}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key == '.' ||
-                                        event.key === '-'
-                                      ) {
-                                        event.preventDefault();
-                                      }
-                                    }}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        TrackerPerPallet: e.target.value,
-                                      }));
-                                    }}
-                                    onWheel={(e) => e.currentTarget.blur()}
-                                  />
-                                </div>
-                                {/* Trackers Required */}
-                                <div className="d-flex align-items-center overflow_break_word me-1">
-                                  <label
-                                    htmlFor="TrackerRequired"
-                                    className="me-1"
-                                  >
-                                    Trackers Required
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="TrackerRequired"
-                                    className="form-control rounded-2 mw_120px"
-                                    min={1}
-                                    step={1}
-                                    value={formData.TrackersRequired}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key == '.' ||
-                                        event.key === '-'
-                                      ) {
-                                        event.preventDefault();
-                                      }
-                                    }}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        TrackersRequired: e.target.value,
-                                      }));
-                                    }}
-                                    onWheel={(e) => e.currentTarget.blur()}
-                                  />
-                                </div>
+                       <div className="d-flex flex-column">
 
-                                {/* Total Cost $ */}
-                                <div className="d-flex align-items-center input=group ">
-                                  <div>
-                                    Total Cost $ ={' '}
-                                    {formData?.trackerCost
-                                      ? parseFloat(
-                                          formData?.trackerCost
-                                        ).toFixed(2)
-                                      : '0.00'}
-                                  </div>
+                                <div className='d-flex align-items-center gap-1'>
+                                  <h5 className="mt-1">Tracker Requirement</h5> 
+                                  <Tooltip>
+                                      At least one tracker is required for each individual pallet.
+                                  </Tooltip>
+                                  {rfqDetails?.integrityTracker === false && <div className='bg-secondary py-1 px-2 rounded text-white'>Buyer has set <strong>Integrity Tracker</strong> as 'No'. If you add trackers, you will be responsible for the charges.</div>}
                                 </div>
-                              </div>
-                              {trackerDetailsError && (
-                                <p className="text-danger">
-                                  {trackerDetailsError}
-                                </p>
-                              )}
-                            </div>
+                              
+
+  <div className="d-flex flex-wrap justify-content-between mt-2">
+    {/* No of Pallets */}
+    <div className="d-flex align-items-center overflow_break_word me-1 mb-2 flex-fill">
+      <label htmlFor="noOfPallets" className="me-1">
+        No of Pallets
+      </label>
+      <input
+        type="number"
+        id="noOfPallets"
+        className="form-control rounded-2 mw_120px"
+        min={1}
+        step={1}
+        value={formData?.noOfPallets}
+        onKeyDown={(event) => {
+          if (event.key == '.' || event.key === '-') {
+            event.preventDefault();
+          }
+        }}
+        onChange={(e) => {
+          setFormData((prev: any) => ({
+            ...prev,
+            noOfPallets: e.target.value,
+          }));
+        }}
+        onWheel={(e) => e.currentTarget.blur()}
+      />
+    </div>
+
+    {/* Boxes/Pallet */}
+    <div className="d-flex align-items-center overflow_break_word me-1 mb-2 flex-fill">
+      <label htmlFor="BoxesPerPallet" className="me-1">
+        Boxes/Pallet
+      </label>
+      <input
+        type="number"
+        id="BoxesPerPallet"
+        className="form-control rounded-2 mw_120px"
+        min={1}
+        step={1}
+        value={formData.BoxesPerPallet}
+        onKeyDown={(event) => {
+          if (event.key == '.' || event.key === '-') {
+            event.preventDefault();
+          }
+        }}
+        onChange={(e) => {
+          setFormData((prev: any) => ({
+            ...prev,
+            BoxesPerPallet: e.target.value,
+          }));
+        }}
+        onWheel={(e) => e.currentTarget.blur()}
+      />
+    </div>
+
+    {/* Tracker/Pallet */}
+    <div className="d-flex align-items-center overflow_break_word me-1 mb-2 flex-fill">
+      <label htmlFor="TrackerPerPallet" className="me-1">
+        Tracker/Pallet
+      </label>
+      <input
+        type="number"
+        id="TrackerPerPallet"
+        className="form-control rounded-2 mw_120px"
+        min={1}
+        step={1}
+        value={formData.TrackerPerPallet}
+        onKeyDown={(event) => {
+          if (event.key == '.' || event.key === '-') {
+            event.preventDefault();
+          }
+        }}
+        onChange={(e) => {
+          setFormData((prev: any) => ({
+            ...prev,
+            TrackerPerPallet: e.target.value,
+          }));
+        }}
+        onWheel={(e) => e.currentTarget.blur()}
+      />
+    </div>
+
+    {/* Trackers Required */}
+    <div className="d-flex align-items-center overflow_break_word me-1 mb-2 flex-fill">
+      <label htmlFor="TrackerRequired" className="me-1">
+        Trackers Required
+      </label>
+      <input
+        type="number"
+        id="TrackerRequired"
+        className="form-control rounded-2 mw_120px"
+        min={1}
+        step={1}
+        value={formData.TrackersRequired}
+        onKeyDown={(event) => {
+          if (event.key == '.' || event.key === '-') {
+            event.preventDefault();
+          }
+        }}
+        onChange={(e) => {
+          setFormData((prev: any) => ({
+            ...prev,
+            TrackersRequired: e.target.value,
+          }));
+        }}
+        onWheel={(e) => e.currentTarget.blur()}
+      />
+    </div>
+
+    {/* Total Cost */}
+    <div className="d-flex align-items-center mb-2 flex-fill">
+      <div>
+        Total Cost $ ={' '}
+        {formData?.trackerCost
+          ? parseFloat(formData?.trackerCost).toFixed(2)
+          : '0.00'}
+      </div>
+    </div>
+  </div>
+
+  {trackerDetailsError && (
+    <p className="text-danger">{trackerDetailsError}</p>
+  )}
+</div>
+
 
                             {/* Additional Notes */}
                             <div className="row">

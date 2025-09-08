@@ -6,6 +6,11 @@ import { handleDeleteFCM, handleGlobalLogout } from 'apps/seller/utils/functions
 import { API, Amplify, Auth } from "aws-amplify";
 import { useEffect, useState } from "react";
 import awsmobile from 'src/aws-exports';
+import { useQuery } from '@apollo/client';
+import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import './profile.css';
+import Cookies from 'js-cookie';
+
 // import profiles from '../../public/Images/profile.svg'
 
 const customGetUser = /* GraphQL */ `
@@ -43,10 +48,14 @@ const Profile = () => {
 
     const [spinner, showSpinner] = useState<boolean>(true)
     const [profile, setProfile] = useState<UserDataProps>()
+    const [userId, setUserId] = useState<string | null>(null);
 
     useEffect(() => {
         Amplify.configure(awsmobile)
         handleGetUser()
+        if (typeof window !== 'undefined') {
+          setUserId(Cookies.get('userId') ?? null);
+        }
     }, [])
 
     const handleGetUser = async () => {
@@ -72,7 +81,7 @@ const Profile = () => {
             console.log(error)
             window.location.href = "/"
         }finally{showSpinner(false)}
-        
+
     }
 
     async function handleLogout() {
@@ -88,6 +97,15 @@ const Profile = () => {
     const handleGoBack = () => {
         history.go(-1)
     }
+
+    const { data, loading } = useQuery(GET_USER_DETAILS, {
+      variables: {
+        sellerId: userId,
+      },
+      skip: !userId,
+    });
+  
+    const sellerData = data?.getSellerDetailsById?.data;
 
     return (
             <section className="pt-5">

@@ -85,57 +85,62 @@ const DetailPage = () => {
 
   return (
     <>
-      <Spinner show={getTicketLoading}>
-        <div className="dispute-back-content p-3 mt-5">
-          <div className="mb-2 d-flex justify-content-end">
-            <button
-              className="btn btn-dark"
-              onClick={() => {
-                window.location.href = '/app/disputes';
-              }}
-            >
-              Back
-            </button>
-          </div>
-          <div className="col-xl-12 col-12 mb-5">
-            {/* ticket details */}
-            <div className="d-flex justify-content-between py-3">
-              <h5>Ticket ID : {ticketDetails?.id}</h5>
-              <h5 className="text-truncate-container">
-                Subject : {ticketDetails?.subject}
-              </h5>
-              <h5>Status : {capitalizeString(ticketDetails?.status)}</h5>
-            </div>
-            {/* comments */}
-            {ticketDetails?.comments?.length &&
-              ticketDetails?.comments?.map((item: any, index: number) => (
-                <DisputeMessageCard
-                  key={item?.id}
-                  from={item?.via?.channel}
-                  content={item?.html_body}
-                  creationTime={item?.created_at}
-                  attachments={item?.attachments}
-                />
-              ))}
-            {/* reply on ticket if not solved yet */}
-            {ticketDetails?.status !== 'solved' && (
-              <button className="btn btn-dark mt-2" onClick={openReplyModal}>
-                Reply
-              </button>
-            )}
-          </div>
-          {/* reply modal */}
-          {showReplyModal && (
-            <ReplyModal
-              isLoading={addCommentLoading}
-              onClose={() => setShowReplyModal(false)}
-              onSubmit={(replyContent: string) =>
-                handleReplySubmit(replyContent)
-              }
-            />
-          )}
-        </div>
-      </Spinner>
+    
+   <Spinner show={getTicketLoading}>
+  <div className="dispute-back-content p-3 mt-5">
+    {/* Back button */}
+    <div className="mb-2 d-flex justify-content-end">
+      <button
+        className="btn btn-dark mt-2"
+        onClick={() => {
+          window.location.href = "/app/disputes";
+        }}
+      >
+        Back
+      </button>
+    </div>
+
+    <div className="col-xl-12 col-12 mb-5">
+      {/* ticket details */}
+      <div className="d-flex flex-wrap flex-md-nowrap justify-content-between align-items-start py-3 gap-2 ticket-header">
+        <h5 className="mb-0">Ticket ID : {ticketDetails?.id}</h5>
+        <h5 className="mb-0 text-truncate-container flex-grow-1 text-break">
+          Subject : {ticketDetails?.subject}
+        </h5>
+        <h5 className="mb-0">Status : {capitalizeString(ticketDetails?.status)}</h5>
+      </div>
+
+      {/* comments */}
+      {ticketDetails?.comments?.length &&
+        ticketDetails?.comments?.map((item: any, index: number) => (
+          <DisputeMessageCard
+            key={item?.id}
+            from={item?.via?.channel}
+            content={item?.html_body}
+            creationTime={item?.created_at}
+            attachments={item?.attachments}
+          />
+        ))}
+
+      {/* reply on ticket if not solved yet */}
+      {ticketDetails?.status !== "solved" && (
+        <button className="btn btn-dark mt-3 w-100 w-md-auto" onClick={openReplyModal}>
+          Reply
+        </button>
+      )}
+    </div>
+
+    {/* reply modal */}
+    {showReplyModal && (
+      <ReplyModal
+        isLoading={addCommentLoading}
+        onClose={() => setShowReplyModal(false)}
+        onSubmit={(replyContent: string) => handleReplySubmit(replyContent)}
+      />
+    )}
+  </div>
+</Spinner>
+
     </>
   );
 };

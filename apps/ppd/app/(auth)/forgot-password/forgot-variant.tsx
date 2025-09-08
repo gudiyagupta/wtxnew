@@ -10,6 +10,7 @@ import validationSchema from '../../../validations/emailValidation';
 import { useState, useEffect } from 'react';
 import { PPD_AUTH_FORGOT_PASSWORD } from 'apps/ppd/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import Cookies from 'js-cookie';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -22,7 +23,7 @@ export default function RegisterControl() {
   });
 
   const validateAuth = () => {
-    const loggedIn = localStorage.getItem("accessToken")
+    const loggedIn = Cookies.get("accessToken")
     return loggedIn;
   }
 
@@ -78,7 +79,7 @@ export default function RegisterControl() {
             ></i>
             <h5 className="back-button m-0">Back</h5>
         </div>
-          <div className="d-flex justify-content-center mb-4">
+          <div className="d-flex justify-content-center mb-4 mt-2">
             <h2 className="text-center header-main">Forgot Password?</h2>
           </div>
           <Formik

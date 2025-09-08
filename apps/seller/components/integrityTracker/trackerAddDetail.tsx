@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 
 import CloseIcon from '../../assets/Close.png';
 import { GET_TOTAL_COST } from 'apps/seller/graphql/mutation/rfq';
@@ -112,7 +113,9 @@ const AddIntegrityTracker = (props: any) => {
               />
             </div>
 
-            <h5 className="text-center tracker-header mt-5"> Add details</h5>
+            <h5 className="text-center tracker-header mt-5"> Add details   <Tooltip>
+                                                                                At least one tracker is required for each individual pallet.
+                                                                            </Tooltip></h5>
             <Formik
               initialValues={trackerInitialValues}
               enableReinitialize

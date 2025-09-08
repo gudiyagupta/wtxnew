@@ -18,6 +18,7 @@ import { SKIP_UNSKIP_PO } from 'apps/buyer/graphql/mutation';
 import toast from 'react-hot-toast';
 import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
 import { formatDecimalPrice } from 'apps/buyer/utils/functions';
+import Cookies from 'js-cookie';
 
 type Props = {
   params: { id: string };
@@ -49,7 +50,7 @@ export default function Id({ params }: Props) {
     variables: { poId: poId },
   });
   useEffect(() => {
-    const userid = window.localStorage.getItem('userId') || '';
+    const userid = Cookies.get('userId') || '';
     SetOrderFilter({ ...orderFIlter, buyerId: userid });
   }, []);
   const { data: OrderList } = useQuery(GET_ORDERS, {
@@ -473,7 +474,7 @@ export default function Id({ params }: Props) {
               <div className="col-12">
                 <h2 className="table-title1 p-0 mt-n-15">Billing Details</h2>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mb-2">
                     <div className="col-2">
                       <p className="tit-8">Overall Amount Paid*:</p>
                     </div>

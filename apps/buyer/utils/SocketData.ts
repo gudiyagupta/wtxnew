@@ -3,7 +3,6 @@ import { SOCKET_EVENTS, SOCKET_MESSAGE_EVENTS } from '../constants/socket_consta
 import { v4 as uuidv4 } from 'uuid';
 
 
-
 export const initializeSocketListeners = (
   socket: any,
   type: any,
@@ -133,7 +132,7 @@ export const PayxSocketListeners = (
   });
   socket.on(SOCKET_EVENTS.PAYX_ERROR, erroHandle);
   socket.on(SOCKET_EVENTS.PAYX_STATUS, handleOrderStatusUpdated);
-  
+
   // Return a cleanup function
   return () => {
     socket.off(SOCKET_EVENTS.PAYX_STATUS);
@@ -142,49 +141,91 @@ export const PayxSocketListeners = (
 };
 export const MessageSocketListener = (
   socket: any,
-  setChatList:any,
-  setloading:any,
-  selectUserByChatId?: (chatId: string) => void
+  setChatList: any,
+  setloading: any,
+  setMessageList: any,
+  getSelectedUserId: () => string | null,
 ) => {
   if (!socket) return;
-  
-   // Function to handle list chat event
+
+  // Function to handle list chat event
   const handleListChat = (data: any) => {
     const updatedList = [...(data?.items || [])].sort((a: any, b: any) => {
       const dateA = new Date(a.lastMessage?.createdAt || 0).getTime();
       const dateB = new Date(b.lastMessage?.createdAt || 0).getTime();
       return dateB - dateA; // Sort descending (latest first)
     });
-  
+    if (updatedList.length > 0) {
+      updatedList[0] = {
+        ...updatedList[0],
+        unreadCount: {
+          ...updatedList[0].unreadCount,
+          buyer: 0,
+        },
+      };
+    }
     setChatList(updatedList);
     setloading(false)
   };
-    // Function to handle New Message event
+  // Function to handle New Message event
   const handleNewMessae = (data: any) => {
-    // if (!selectedChatId) return; 
     const newMsg = data?.data;
+    const openChatId = getSelectedUserId();
     setChatList((prevChats: any[]) => {
-      // Find the chat to update
-      const updatedChats = prevChats?.map(chat =>
-        chat?.id === newMsg?.chatId
-          ? { ...chat, lastMessage: newMsg }
-          : chat
-      );
-      // Move the updated chat to the top
-      const updatedChat = updatedChats?.find(chat => chat?.id === newMsg?.chatId);
-      const otherChats = updatedChats?.filter(chat => chat?.id !== newMsg?.chatId);
-      return updatedChat ? [updatedChat, ...otherChats] : updatedChats;
+      // Check if chat already exists
+      const existingChat = prevChats?.find(chat => chat?.id === newMsg?.chatId);
+      
+      if (existingChat) {
+        // Update existing chat
+        const updatedChats = prevChats?.map(chat =>
+          chat?.id === newMsg?.chatId
+            ? {
+              ...chat, lastMessage: newMsg , unreadCount: {
+                ...chat?.unreadCount,
+                buyer: openChatId === newMsg?.chatId ? 0 : (chat?.unreadCount?.buyer || 0) + 1,
+              }
+            }
+            : chat
+        );
+        // Move the updated chat to the top
+        const updatedChat = updatedChats?.find(chat => chat?.id === newMsg?.chatId);
+        const otherChats = updatedChats?.filter(chat => chat?.id !== newMsg?.chatId);
+        return updatedChat ? [updatedChat, ...otherChats] : updatedChats;
+      } else {
+        // Create new chat entry for unknown chatId
+        const newChat = {
+          id: newMsg?.chatId,
+          buyerId: newMsg?.buyerId || null,
+          sellerId: newMsg?.sellerId || null,
+          ppdId: newMsg?.ppdId || null,
+          transxId: newMsg?.transxId || null,
+          updatedAt: newMsg?.createdAt || new Date().toISOString(),
+          chatMessageId: newMsg?.id || '',
+          receiverUser: {
+            image: newMsg?.senderUser?.image || 'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png',
+            fullName: newMsg?.senderUser?.fullName || 'Unknown User'
+          },
+          muted: { buyer: false, seller: false, ppd: false, transx: false },
+          lastMessage: newMsg,
+          unreadCount: {
+            buyer: openChatId === newMsg?.chatId ? 0 : 1,
+            seller: 0,
+            ppd: 0,
+            transx: 0
+          },
+        };
+        return [newChat, ...prevChats];
+      }
     });
-     // Join the group for the chat that the new message came in for
-     if (selectUserByChatId && newMsg?.chatId) {
-      selectUserByChatId(newMsg.chatId);
+    if (setMessageList && openChatId === newMsg?.chatId) {
+      setMessageList((prev: any[]) => [...prev, newMsg]);
     }
   };
   // Attach listeners
   socket.emit(SOCKET_MESSAGE_EVENTS.SEARCH_CHAT);
   socket.on(SOCKET_MESSAGE_EVENTS.LIST_CHAT, handleListChat);
   socket.on(SOCKET_MESSAGE_EVENTS.NEW_MESSAGE, handleNewMessae);
-  
+
   // Return a cleanup function
   return () => {
     socket.off(SOCKET_MESSAGE_EVENTS.LIST_CHAT, handleListChat);
@@ -193,17 +234,15 @@ export const MessageSocketListener = (
 };
 export const UnReadCountListener = (
   socket: any,
-  setUnreadCount:any
+  setUnreadCount: any
 ) => {
   if (!socket) return;
-  console.log("unread socket connected",socket)
- //function to handle Unread COunt
+  //function to handle Unread COunt
   const handleUnReadCount = (data: any) => {
-    console.log("Unread count data",data)
-    if(data?.success){
-     setUnreadCount(data?.total)
+    if (data?.success) {
+      setUnreadCount(data?.total)
     }
-   };
+  };
   socket.on(SOCKET_MESSAGE_EVENTS.UNREAD_COUNT, handleUnReadCount);
   // Return a cleanup function
   return () => {

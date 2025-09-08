@@ -76,7 +76,8 @@ const RFQCard = (props: any) => {
               {data?.title_value ? <p>{data?.title_value}</p> : 'N/A'}
             </>
           ) : (
-            <p>
+            <span className='d-flex'>
+            <span>
               <span
                 className={`tit-1 ${data?.title ? 'visible' : 'invisible'} ${
                   data?.title === 'none' ? 'd-none' : ''
@@ -92,7 +93,45 @@ const RFQCard = (props: any) => {
                 {' '}
                 {data?.title_value ? `${data?.title_value}` : 'N/A'}
               </span>
-            </p>
+            </span>
+             <span className='ms-4'>
+              {data?.labels?.map((item2: any) => {
+                switch (item2?.type) {
+                  case 'basic':
+                    return (
+                      <span
+                        key={item2.name}
+                        className="basic-button mt-sm-0"
+                        style={{ marginLeft: '10px' }}
+                      >
+                        {item2?.name}
+                      </span>
+                    );
+                  case 'success':
+                    return (
+                      <span
+                        key={item2.name}
+                        className="text-success"
+                      >
+                        {item2?.name}
+                      </span>
+                    );
+                  case 'error':
+                    return (
+                      <span
+                        key={item2.name}
+                        className="text-danger"
+                        style={{ marginLeft: '10px' }}
+                      >
+                        {item2?.name}
+                      </span>
+                    );
+                  default:
+                    return;
+                }
+              })}
+            </span>
+            </span>
           )}
 
           {type === 'previous_version_list' ? (
@@ -616,7 +655,7 @@ const RFQCard = (props: any) => {
       <div className="d-lg-none mt-5 col-md-12 col-lg-12 d-flex flex-column justify-space-between position-relative right-grid1">
         <div className="w-100">
           {data?.features?.map((item: any, index: number) => (
-            <div key={index} className="d-flex align-items-center info-item">
+            <div key={index} className="d-flex align-items-center info-item px-2 px-md-0">
               <p className="tit-6">{item.key}</p>
               <p className="tit-7-b">{item.value}</p>
             </div>
@@ -732,7 +771,7 @@ const RFQCard = (props: any) => {
         )}
         {type === 'open' && (
           <div
-            className="d-flex mt-5"
+            className="d-flex mt-5  px-md-0"
             style={{ justifyContent: 'space-between' }}
           >
             <div>

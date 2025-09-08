@@ -10,7 +10,7 @@ export default function LogoutBtn() {
   const router = useRouter();
 
   const handleLogout = async () =>{
-  const id = localStorage.getItem("FcmTokenId")
+  const id = Cookies.get("FcmTokenId")
 
     const data = await deleteFCMToken({
       variables:{

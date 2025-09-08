@@ -5,8 +5,8 @@ import {
   LIST_PRODUCT_CATEGORIES,
   PRODUCT_SUBCATEGORIES_BY_PRODUCT_CATEGORY_ID,
 } from 'apps/buyer/graphql/queries';
-import { BUYER_PRODUCT_SUB_CATEGORY_VIEW } from 'apps/buyer/constants/mix_panel_constant';
-import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { usePathname } from 'next/navigation';
+import { ShowHeaderMenu } from 'apps/buyer/utils/constants';
 
 interface CategoryDropdownProps {
   isOpen: boolean;
@@ -18,7 +18,7 @@ export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
   const [subCategoryPosition, setSubCategoryPosition] = useState<{
     top: number;
   } | null>(null);
-
+  const pathname = usePathname();
   const categoryRef = useRef<HTMLLIElement | null>(null);
 
   // Fetch categories
@@ -27,6 +27,11 @@ export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
     {
       variables: {
         input: {
+            "filter": {
+      "active": true,
+      
+    }
+             
           // limit: 100,
         },
       },
@@ -80,7 +85,7 @@ export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
       </button>
 
       {isOpen && (
-        <div className="category-dropdown-container">
+        <div className={`category-dropdown-container ${pathname === '/' ? 'menu-home' : ShowHeaderMenu(pathname) ? 'menu-inner' : ''}`}>
           <div className="dropdown-menu main-category-dropdown show">
             <ul className="list-unstyled m-0">
               {categoriesLoading ? (

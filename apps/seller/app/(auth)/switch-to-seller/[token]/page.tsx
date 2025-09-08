@@ -31,34 +31,28 @@ const SwitchToSeller = () => {
           // handle response
           if (response?.generateAuthToken?.success) {
             toast.success(response?.generateAuthToken?.message);
-
             setFCMCalled(true);
-
-            localStorage.setItem(
-              'onboardedStatus',
-              response?.generateAuthToken?.onboardedStatus
-            );
-            localStorage.setItem(
-              'accessToken',
-              response?.generateAuthToken?.accessToken
-            );
-            Cookies.set(
-              'accessToken',
-              response?.generateAuthToken?.accessToken,
-              {
+            Cookies.set('onboardedStatus', response?.generateAuthToken?.onboardedStatus, {
+              expires: 1,
+              secure: true,
+            });
+            Cookies.set('accessToken', response?.generateAuthToken?.accessToken,{
                 expires: 1,
                 secure: true,
               }
             );
-            localStorage.setItem(
-              'idToken',
-              response?.generateAuthToken?.idToken
-            );
-            localStorage.setItem(
-              'refreshToken',
-              response?.generateAuthToken?.refreshToken
-            );
-            localStorage.setItem('userId', response?.generateAuthToken?.userId);
+            Cookies.set('idToken',response?.generateAuthToken?.idToken, {
+              expires: 1,
+              secure: true,
+            });
+            Cookies.set('refreshToken',response?.generateAuthToken?.refreshToken, {
+              expires: 1,
+              secure: true,
+            });
+            Cookies.set('userId', response?.generateAuthToken?.userId, {
+              expires: 1,
+              secure: true,
+            });
             localStorage.setItem('userName', response?.generateAuthToken?.userName);
             localStorage.setItem('email', response?.generateAuthToken?.email); 
             // redirect to dashboard

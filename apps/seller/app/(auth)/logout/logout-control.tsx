@@ -1,7 +1,7 @@
 'use client';
 
 import { Spinner } from '@wtx/shared/ui';
-import { clearUserData } from 'apps/seller/utils/functions';
+import { clearAllCookies, clearUserData } from 'apps/seller/utils/functions';
 import { Auth } from 'aws-amplify';
 import Cookies from 'js-cookie';
 import { useEffect } from 'react';
@@ -16,6 +16,7 @@ export default function LogoutControl() {
       Cookies.remove('iv')
       Cookies.remove('payxAccountId')
       clearUserData()
+        clearAllCookies()
       window.location.href = '/';
     })
   }, [])

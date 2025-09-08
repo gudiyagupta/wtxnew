@@ -23,7 +23,7 @@ export const clearUserData = async () =>{
   }
 
 export const handleDeleteFCM = async (client: ApolloClient<any>) => {
-    const id = localStorage.getItem('FcmTokenId');
+    const id = Cookies.get('FcmTokenId');
   
     if (!id) {
       return;
@@ -75,7 +75,7 @@ export const handleDeleteFCM = async (client: ApolloClient<any>) => {
 
 // ai queries
 export const fetchAiQuery = async (user_query: string) => {
-  const authToken = typeof window !== "undefined" ? localStorage.getItem("accessToken") : "";
+  const authToken = typeof window !== "undefined" ? Cookies.get("accessToken") : "";
   const sessionId = typeof window !== "undefined" ? sessionStorage.getItem("SessionId") : "";
   const body: Record<string, any> = { user_query };
   if (sessionId) body.sessionId = sessionId;
@@ -101,7 +101,7 @@ export const fetchAiQuery = async (user_query: string) => {
 };
 
 export const GetAiHistory = async () => {
-  const authToken = typeof window !== "undefined" ? localStorage.getItem("accessToken") : "";
+  const authToken = typeof window !== "undefined" ? Cookies.get("accessToken") : "";
   const response = await axios.get(
     `${process.env.NEXT_PUBLIC_SOCKET_URL}/ai-chats`,
     {
@@ -138,7 +138,7 @@ export const elasticSearchRequest = async (body: any) => {
   };
 
   const response = await axios.post(
-    `${ELASTIC_SEARCH_URL}/development-ppd-rfq/_search`,
+    `${ELASTIC_SEARCH_URL}ppd-rfq/_search`,
     body,
     elasticConfig
   );
@@ -197,4 +197,14 @@ export const formattedAddress = (addressVal: any): string => {
   const formattedPostal = postalCodes.filter(Boolean);
 
   return [formattedAddr, formattedPostal].filter(Boolean).join(' - ');
+};
+
+export const clearAllCookies = () => {
+  const cookies = document.cookie.split(';');
+
+  for (const cookie of cookies) {
+    const eqPos = cookie.indexOf('=');
+    const name = eqPos > -1 ? cookie.slice(0, eqPos) : cookie;
+    document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+  }
 };

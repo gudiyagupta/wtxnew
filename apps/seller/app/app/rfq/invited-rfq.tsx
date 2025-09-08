@@ -9,6 +9,7 @@ import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import { TRACK_RFQ_INVITED_TAB_VIEW } from 'apps/seller/constants';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
+import Cookies from 'js-cookie';
 
 const PAGE_SIZE = 5;
 
@@ -18,7 +19,8 @@ const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-   const debouncedSearchTerm = useDebounce(invitedSearchParam, 1000); // 1s delay
+  const debouncedSearchTerm = useDebounce(invitedSearchParam, 1000); // 1s delay
+  const currentDate = new Date();
       const shouldClause = useMemo(() => {
       if (!debouncedSearchTerm) return [];
   
@@ -33,7 +35,7 @@ const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
       ];
     }, [debouncedSearchTerm]);
   useEffect(() => {
-    const id = localStorage.getItem('userId') || '';
+    const id = Cookies.get('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchInvitedRFQs(id, 1); // page 1 on mount
@@ -144,6 +146,20 @@ const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
             : 'N/A',
         },
       ],
+      labels:[
+          {
+            name:
+              item?.expiryDate !== null &&
+              currentDate > new Date(item?.expiryDate)
+                ? 'Expired'
+                : 'Active',
+            type:
+              item?.expiryDate !== null &&
+              currentDate > new Date(item?.expiryDate)
+                ? 'error'
+                : 'success',
+          },
+      ]
     }));
 
   const handlePageChange = (page: number) => {

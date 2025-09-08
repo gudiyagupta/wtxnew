@@ -1,9 +1,10 @@
-// import React from 'react';
+'use client'
 import attachFile from '../../assets/fileAttach.png';
 import sendIcon from '../../assets/sendIcon.png';
 import mentionIcon from '../../assets/Mention.png';
 import toast from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
+import { useEffect, useRef, useState } from 'react';
 
 interface MediaItem {
   id?: string;
@@ -34,6 +35,21 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   setOpenRFD,
   setMedia,
 }) => {
+
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   const handleUploadImg = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const toastId = toast.loading('Uploading...');
     try {
@@ -160,31 +176,41 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           placeholder="Write a message..."
           onKeyUp={(event) => event.key === 'Enter' && sendMessageHandler()}
         />
-
-        <button type="button"
-          className="mic-button dropdown-toggle"
-          data-bs-toggle="dropdown"
-          aria-expanded="false">
+        <button
+          type="button"
+          className="mic-button"
+          onClick={() => setIsDropdownOpen(prev => !prev)}
+        >
           <img className="mentionIcon" src={mentionIcon.src} alt="mention" />
         </button>
-        <ul className="dropdown-menu dropdown-menu-end">
-          <li>
-            <a
-              className="dropdown-item cursor-pointer"
-              onClick={() => setOpenMessageOrder(true)}
-            >
-              Mention PO
-            </a>
-          </li>
-          <li>
-            <a
-              className="dropdown-item cursor-pointer"
-              onClick={() => setOpenRFD(true)}
-            >
-              Mention RFQ
-            </a>
-          </li>
-        </ul>
+          {isDropdownOpen && (
+          <ul
+            className="dropdown-menu show position-absolute mt-2 mention-button"
+          >
+            <li>
+              <button
+                className="dropdown-item cursor-pointer"
+                onClick={() => {
+                  setOpenMessageOrder(true);
+                  setIsDropdownOpen(false);
+                }}
+              >
+                Mention PO
+              </button>
+            </li>
+            <li>
+              <button
+                className="dropdown-item cursor-pointer"
+                onClick={() => {
+                  setOpenRFD(true);
+                  setIsDropdownOpen(false);
+                }}
+              >
+                Mention RFQ
+              </button>
+            </li>
+          </ul>
+        )}
 
         <button className="mic-button">
           <input

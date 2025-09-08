@@ -11,6 +11,7 @@ import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import ProductCard3 from '../../../components/cards/product-card-3';
 import { Spinner } from '@wtx/shared/ui';
 import NoDataFound from 'apps/buyer/components/no-data-found';
+import { ELASTIC_SEARCH_PRODUCT_URL } from 'apps/buyer/constants/env';
 
 const SearchPage = (props: any) => {
   const { params } = props;
@@ -32,7 +33,7 @@ const SearchPage = (props: any) => {
   const [selectedCountries, setSelectedCountries] = useState<any>([]);
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-  const SearchUrl = `${process.env.NEXT_PUBLIC_PRODUCT_ELASTIC_SEARCH_BASE_URL}`;
+  const SearchUrl = `${ELASTIC_SEARCH_PRODUCT_URL}`;
   const handlePreviousPage = () => {
     if (currentPage > 0) {
       setCurrentPage(currentPage - 1);
@@ -253,7 +254,7 @@ const SearchPage = (props: any) => {
   }, [searchValue, resetClick, currentPage]);
   return (
     <div className="container-fluid ps-10 pe-10 mt-16">
-      <div className="row mt-3">
+      <div className="row mt-17 mt-md-3">
         {/* Filter Section */}
         <div className="col-md-3">
           <h3 className="mb-3 filter-title">Filters</h3>

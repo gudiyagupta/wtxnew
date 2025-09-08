@@ -37,6 +37,9 @@ import {
   TRACK_PRODUCT_REQUEST_CUSTOM_PRODUCT,
   TRACK_PRODUCT_UPDATED,
 } from 'apps/seller/constants';
+import TextEditor from 'apps/seller/components/text-editor/TextEditor';
+import Cookies from 'js-cookie';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 
 const components = {
   DropdownIndicator: null,
@@ -881,7 +884,7 @@ const CreateProductLayout = () => {
   };
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setCurrentSellerId(getToken);
     }
@@ -991,12 +994,19 @@ const CreateProductLayout = () => {
                 validationSchema={createProductValidation}
                 onSubmit={onSubmit}
               >
-                {({ values, errors, touched, handleChange, handleSubmit }) => {
+                {({
+                  values,
+                  errors,
+                  touched,
+                  setFieldValue,
+                  handleChange,
+                  handleSubmit,
+                }) => {
                   return (
                     <form onSubmit={handleSubmit}>
                       <div className="row">
                         <div className="col-lg-7">
-                          <div className="card p-5">
+                          <div className="card p-5 product-card">
                             <div className="row">
                               <h4 className="mb-4">Product Information</h4>
                               {/* product name dropdown */}
@@ -1163,7 +1173,7 @@ const CreateProductLayout = () => {
                               </div>
                             )}
                             <div className="row">
-                              <div className="col-lg-6">
+                              <div className="col-lg-12">
                                 <div className="form-group pb-3">
                                   <label className="form-label">
                                     Farm Name
@@ -1203,13 +1213,35 @@ const CreateProductLayout = () => {
                                 </div>
                               </div>
 
-                              <div className="col-lg-6">
+                              <div className="col-lg-12">
                                 <div className="form-group pb-3">
-                                  <label className="form-label">
-                                    Product Description{' '}
-                                    <span className="text-danger">*</span>
+                                  <label
+                                    className="form-label-custom"
+                                    htmlFor="name"
+                                  >
+                                    <span className="form-label-custom me-1">
+                                      Product Description
+                                    </span>
+                                    <span className="text-danger">*{' '}</span>
+                                    <Tooltip>
+                                      Add detailed, formatted product info
+                                      (grade, variety, specs, certifications).
+                                      Max 5000 chars.
+                                    </Tooltip>
                                   </label>
-                                  <textarea
+                                  <TextEditor
+                                    defaultContent={values?.description}
+                                    type="product"
+                                    onChange={(val: string) => {
+                                      setFieldValue('description', val);
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        description: val,
+                                      }));
+                                    }}
+                                  />
+
+                                  {/* <textarea
                                     className="form-control "
                                     name="description"
                                     value={formData?.description}
@@ -1220,7 +1252,7 @@ const CreateProductLayout = () => {
                                       }));
                                     }}
                                     disabled={disableForm}
-                                  ></textarea>
+                                  ></textarea> */}
                                   {errors.description &&
                                     touched.description && (
                                       <p className="text-danger">
@@ -1789,7 +1821,7 @@ const CreateProductLayout = () => {
                         </div>
 
                         <div className="col-lg-5">
-                          <div className="card p-5">
+                          <div className="card p-5 product-card">
                             <div className="col-lg-12">
                               <div className="row">
                                 {attributes?.map((item: any, index: any) => (
@@ -2062,7 +2094,7 @@ const CreateProductLayout = () => {
                       </div>
 
                       {/* {productStatus === 'accepted' && ( */}
-                      <div className="d-flex justify-content-center mt-5">
+                      <div className="d-flex justify-content-center mt-5 mb-4">
                         <button
                           className="btn btn-dark"
                           disabled={

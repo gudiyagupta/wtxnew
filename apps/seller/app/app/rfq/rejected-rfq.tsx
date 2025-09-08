@@ -14,6 +14,7 @@ import {
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
+import Cookies from 'js-cookie';
 const PAGE_SIZE = 5;
 const RejectedRfq = (props: any) => {
   const { Rejectedfilter, cancelsearchParam } = props;
@@ -43,7 +44,7 @@ const RejectedRfq = (props: any) => {
 
   // map updated list
   useEffect(() => {
-    const id = localStorage.getItem('userId') || '';
+    const id = Cookies.get('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchOngoingRFQs(id, 1); // page 1 on mount

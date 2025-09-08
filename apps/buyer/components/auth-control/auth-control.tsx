@@ -23,7 +23,7 @@ function AuthControl() {
 
   async function checkAuth() {
     try {
-      const token = window.localStorage.getItem('accessToken');
+      const token = Cookies.get('accessToken');
       if (token) setLoggedIn(true);
 
       // else{
@@ -34,7 +34,10 @@ function AuthControl() {
     }
   }
   const googleTranslateElementInit = () => {
+    const isLangCookie = Cookies.get('googtrans');
+    if(!isLangCookie){
     Cookies.set('googtrans', '/en/en');
+    }
        trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE)
     // @ts-ignore
     new window.google.translate.TranslateElement(
@@ -104,10 +107,9 @@ function AuthControl() {
 
   const handleLogout = async () => {
     clearUserData();
-  clearAllCookies()
-      trackMixpanelEvent(BUYER_LOGOUT)
-      MixpanelUserReset()
-  
+    clearAllCookies()
+    trackMixpanelEvent(BUYER_LOGOUT)
+    MixpanelUserReset()
     localStorage.clear();
     // await Auth.signOut();
     window.location.href = '/login';

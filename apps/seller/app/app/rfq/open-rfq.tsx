@@ -11,6 +11,7 @@ import CustomPaginatedItems from 'apps/seller/components/pagination/customPagina
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import { Spinner } from '@wtx/shared/ui';
 import { WTX_LOGO } from 'apps/seller/assets';
+import Cookies from 'js-cookie';
 
 const PAGE_SIZE = 5;
 
@@ -20,6 +21,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const currentDate = new Date();
 
   const debouncedSearchTerm = useDebounce(openSearchParam, 1000); // 1s delay
   const shouldClause = useMemo(() => {
@@ -35,7 +37,8 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
       },
     ];
   }, [debouncedSearchTerm]);
-
+  const now = new Date();
+  const TodayDae = now.toISOString();
   const fetchOpenRFQs = async (id: string, page: number) => {
     setIsLoading(true);
     const from = (page - 1) * PAGE_SIZE;
@@ -55,6 +58,8 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
                 __typename: 'OpenRFQ',
               },
             },
+
+            { range: { expiryDate: { gte: TodayDae } } },
 
             // {
             //   bool: {
@@ -98,7 +103,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
                 quoteSenderIds: [id],
               },
             },
-                {
+            {
               terms: {
                 cancelledQuoteSenderIds: [
                   id, //login userId
@@ -160,9 +165,23 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
           value: formatDate(item.createdAt, 'D-MMM-YY, HH:mm'),
         },
       ],
+      labels:[
+          {
+            name:
+              item?.expiryDate !== null &&
+              currentDate > new Date(item?.expiryDate)
+                ? 'Expired'
+                : 'Active',
+            type:
+              item?.expiryDate !== null &&
+              currentDate > new Date(item?.expiryDate)
+                ? 'error'
+                : 'success',
+          },
+      ]
     }));
   useEffect(() => {
-    const id = localStorage.getItem('userId') || '';
+    const id = Cookies.get('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchOpenRFQs(id, 1); // page 1 on mount

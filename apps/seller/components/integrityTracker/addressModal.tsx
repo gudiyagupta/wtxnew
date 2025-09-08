@@ -1,5 +1,4 @@
 import React from 'react';
-import CloseIcon from '../../assets/Close.png';
 import { handleRequestKyc } from 'apps/seller/utils/functions';
 import { useMutation } from '@apollo/client';
 import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
@@ -28,17 +27,7 @@ const AddressModal = (props: any) => {
               width: '550px',
             }}
           >
-            <div
-              className="position-absolute"
-              style={{ right: '10px', top: '10px' }}
-            >
-              <img
-                src={CloseIcon?.src}
-                alt="close"
-                className="cursor-pointer"
-                onClick={props.onClose}
-              />
-            </div>
+          
 
             {props?.title ? (
               <>

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { ELASTIC_SEARCH_URL } from '../constants';
 
 // Define types
 interface FetchRFQParams {
@@ -45,7 +46,7 @@ export async function fetchSellerRFQs<T = any>({
   };
   try {
     const response = await axios.post(
-      `${process.env.NEXT_PUBLIC_ELASTIC_SEARCH_BASE_URL}/development-seller-rfq/_search`,
+      `${ELASTIC_SEARCH_URL}seller-rfq/_search`,
       resolvedQuery,
       config
     );

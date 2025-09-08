@@ -54,7 +54,7 @@ const BankConfirmationModal = (props: any) => {
                     onClose();
                   }}
                 >
-                  yes
+                  Yes
                 </button>
               </div>
             </div>

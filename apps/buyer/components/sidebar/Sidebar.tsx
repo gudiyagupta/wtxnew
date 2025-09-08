@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import React from 'react';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
+import Cookies from 'js-cookie';
 
 
 const Sidebar = () => {
@@ -12,9 +13,9 @@ const Sidebar = () => {
   // Function to check if user is logged in
   const checkLoginStatus = () => {
     if (typeof window !== 'undefined') {
-      const token = window.localStorage.getItem('accessToken');
+      const token = Cookies.get('accessToken');
 
-      setLoggedIn(token);
+      setLoggedIn(token || null);
     }
   };
 
@@ -26,9 +27,8 @@ const Sidebar = () => {
 
     // Listener for storage changes
     const handleStorageChange = () => {
-      const token = window.localStorage.getItem('accessToken');
-      console.log('Token from localStorage on storage change:', token); // Debugging log
-      setLoggedIn(token);
+      const token = Cookies.get('accessToken');
+      setLoggedIn(token || null);
     };
 
     window.addEventListener('storage', handleStorageChange);
@@ -155,7 +155,7 @@ const Sidebar = () => {
               <div className="simplebar-height-auto-observer-wrapper">
                 <div className="simplebar-height-auto-observer"></div>
               </div>
-              <div className="simplebar-mask mt-8">
+              <div className="simplebar-mask">
                 <div
                   className="simplebar-offset"
                   style={{ right: '0px', bottom: '0px' }}

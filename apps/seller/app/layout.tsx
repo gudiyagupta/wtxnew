@@ -23,7 +23,7 @@ import { createClient } from 'graphql-ws';
 import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
 import mixpanel from 'mixpanel-browser';
 
-import { MixpanelUserReset, trackMixpanelEvent } from '../utils';
+import { clearAllCookies, MixpanelUserReset, trackMixpanelEvent } from '../utils';
 import { GRAPHQL_DEV_URL, GRAPHQL_PROD_URL, MIX_PANEL_TOKEN } from '../constants/env';
 
 // Function to handle logout
@@ -34,6 +34,7 @@ export const logout = () => {
   if (hasLoggedOut) return;
   hasLoggedOut = true;
   localStorage.clear();
+  clearAllCookies()
   
   // track mixpanel event
   trackMixpanelEvent(TRACK_LOGOUT);
@@ -70,8 +71,8 @@ const wsLink = new GraphQLWsLink(
 );
 
 const authLink = setContext((_, { headers }) => {
-  const accessToken = localStorage.getItem('accessToken');
-  const idToken = localStorage.getItem('idToken');
+  const accessToken = Cookies.get('accessToken');
+  const idToken = Cookies.get('idToken');
   return {
     headers: {
       ...headers,
@@ -154,6 +155,7 @@ import 'react-phone-number-input/style.css';
 import 'react-toastify/dist/ReactToastify.css';
 import '../styles/index.css';
 import '../styles/index1.css';
+import '../styles/responsive.css';
 import { TRACK_LOGOUT } from '../constants';
 import Cookies from 'js-cookie';
 
@@ -261,14 +263,15 @@ export default function RootLayout({
       <body>
         <ApolloProvider client={client}>
           <ClientHeader />
-          {width < 800 && !pathNameArray?.includes(pathname) ? (
+          {/* {width < 800 && !pathNameArray?.includes(pathname) ? (
             <div className="mobile-warning">
               For the best experience with World Trade X, we recommend using the
               web view.
             </div>
           ) : (
             children
-          )}
+          )} */}
+          {children}
           <Toaster />
         </ApolloProvider>
       </body>

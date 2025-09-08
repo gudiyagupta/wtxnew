@@ -146,19 +146,20 @@ const DisputeList = () => {
     <>
       <div>
         {/* page title */}
-        <div className="d-flex justify-content-between mb-5 mt-9">
-          <div>
-            <h2>Disputes</h2>
-          </div>
-          <button className="btn btn-dark" onClick={handleOpenRequestModal}>
-            Create New Support Ticket
-          </button>
-        </div>
+           <div className="d-flex justify-content-between mb-5 mt-9 align-items-center">
+                  <div>
+                    <h2>Disputes</h2>
+                  </div>
+                  <button className="btn btn-dark" onClick={handleOpenRequestModal}>
+                    Create New Support Ticket
+                  </button>
+                </div>
+       
         {/* request list */}
       </div>
       <div className="row ">
         <div className="col-xl-12 col-12 mb-5">
-          <div className="card h-100 card-lg py-3">
+          <div className="card h-100 card-lg py-3 disputes-card">
             <Spinner show={ticketListLoading}>
               <div className="card-body pt-2">
                 <div className="table-responsive">
