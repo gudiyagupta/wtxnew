@@ -1,10 +1,11 @@
 'use client';
 // third party
 import toast from 'react-hot-toast';
-import { Field, Formik } from 'formik';
+import { Field, Formik, FieldArray } from 'formik';
 import { GrGallery } from "react-icons/gr";
 import { FaFileAlt } from "react-icons/fa";
 import { BiAward } from "react-icons/bi";
+import { FaTrashAlt } from 'react-icons/fa';
 // custom
 import { EditProfileProps } from '../interface';
 import useProfile from '../useProfile';
@@ -16,15 +17,49 @@ import {
 } from 'apps/ppd/components';
 import { certificatesDropdown } from '../../../(auth)/onboarding/constant';
 
+
 const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
   const { stepWiseOnboardingAction, stepWiseOnboardingLoading } = useProfile();
 
+  // normalize incoming data into grouped structure
+  const normalizeCertificates = (details: any) => {
+    if (Array.isArray(details?.additionalCertificates)) {
+      // already in grouped format
+      return details.additionalCertificates;
+    }
+
+    if (Array.isArray(details?.additionalCertifications)) {
+      // flat format: group by desc
+      const map = new Map();
+      details.additionalCertifications.forEach((cert: any) => {
+        const desc = cert?.desc || "Other";
+        if (!map.has(desc)) map.set(desc, []);
+        map.get(desc).push(cert);
+      });
+      return Array.from(map.entries()).map(([desc, files]) => ({
+        additionalCertificateName: desc,
+        additionalCertifications: files,
+      }));
+    }
+
+    if (details?.additionalCertificateName) {
+      // legacy single field
+      return [
+        {
+          additionalCertificateName: details.additionalCertificateName,
+          additionalCertifications: details.additionalCertifications || [],
+        },
+      ];
+    }
+
+    // default empty one
+    return [{ additionalCertificateName: '', additionalCertifications: [] }];
+  };
+
   // form values - step 3
   const stepThreeInitialValues = {
-    businessRegistrationCertificate:
-      details?.businessRegistrationCertificate || [],
-    additionalCertificateName: details?.additionalCertificateName || '',
-    additionalCertifications: details?.additionalCertifications || null,
+    businessRegistrationCertificate: details?.businessRegistrationCertificate || [],
+    additionalCertificates: normalizeCertificates(details),
     companyLogo: details?.companyLogo || null,
     companyImagesVideos: details?.companyImagesVideos || [],
     awardsRecognition: details?.awardsRecognition || [],
@@ -39,16 +74,26 @@ const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
   const handleSubmitStepThree = async (values: any) => {
     // call onboarding api to submit step 3
     try {
+      const flattenedAdditionalCertifications = values.additionalCertificates.flatMap(
+        (group: any) => {
+          const certName = group.additionalCertificateName;
+          const certs = Array.isArray(group.additionalCertifications)
+            ? group.additionalCertifications
+            : (group.additionalCertifications ? [group.additionalCertifications] : []);
+          return certs.map((file: any) => ({
+            ...file,
+            desc: certName || file?.desc || null,
+          }));
+        }
+      );
       const { data } = await stepWiseOnboardingAction({
         variables: {
           input: {
             step: 'STEP_3',
             skipStep: false,
             step3Data: {
-              businessRegistrationCertificate:
-                values?.businessRegistrationCertificate,
-              additionalCertificateName: values?.additionalCertificateName,
-              additionalCertifications: values?.additionalCertifications,
+              businessRegistrationCertificate: values?.businessRegistrationCertificate,
+              additionalCertifications: flattenedAdditionalCertifications,
               companyLogo: values?.companyLogo,
               companyImagesVideos: values?.companyImagesVideos,
               awardsRecognition: values?.awardsRecognition,
@@ -99,7 +144,7 @@ const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
                   label="Business Registration Certificate"
                   name="businessRegistrationCertificate"
                   component={CustomFileUploader}
-                  icon={<FaFileAlt size={16}/>}
+                  icon={<FaFileAlt size={16} />}
                   text="Please upload up to three scanned documents or high resolution as .png, .jpeg or .pdf smaller than 5MB"
                   placeholder="Drop your files here or click to browse"
                   btnName="Upload File"
@@ -109,31 +154,68 @@ const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
                 />
 
                 {/* Additional Certifications (dropdown) + Upload - Not Required */}
-                <>
-                  {/* select certificate type dropdown */}
-                  <Field
-                    component={CustomDropdown}
-                    label="Additional Certifications"
-                    name="additionalCertificateName"
-                    placeHolder="Select Certification Type"
-                    className="form-control"
-                    type="string"
-                    showLabel
-                    showInputBelow
-                    options={certificatesDropdown}
-                    handleChange={handleChange}
-                    isRequired={false}
-                  />
-                  {/* input */}
-                  <Field
-                    name="additionalCertifications"
-                    component={CustomFileUploader}
-                    btnName="Upload Certificate"
-                    placeholder="Upload your certificate"
-                    isRequired={false}
-                    customLogoClass="bi-image"
-                  />
-                </>
+                <FieldArray name="additionalCertificates">
+                  {({ push, remove }) => (
+                    <>
+                      {values?.additionalCertificates?.map((cert: any, index: number) => (
+                        <div key={index} className="mb-3 p-3 position-relative">
+                          {/* Dropdown */}
+                          <Field
+                            component={CustomDropdown}
+                            label="Additional Certifications"
+                            name={`additionalCertificates[${index}].additionalCertificateName`}
+                            placeHolder="Select Certification Type"
+                            className="form-control"
+                            type="string"
+                            showLabel
+                            showInputBelow
+                            options={certificatesDropdown}
+                            handleChange={handleChange}
+                            isRequired={false}
+                          />
+
+                          {/* File Upload - enable multiple files per group */}
+                          <Field
+                            name={`additionalCertificates[${index}].additionalCertifications`}
+                            component={CustomFileUploader}
+                            btnName="Upload Certificate"
+                            placeholder="Upload your certificate"
+                            isRequired={false}
+                            customLogoClass="bi-image"
+                            multiple
+                          />
+
+                          {/* Remove button (not for first group) */}
+                          {index !== 0 && (
+                            <div className="mt-2">
+                              <button
+                                type="button"
+                                className="btn btn-sm"
+                                onClick={() => remove(index)}
+                                aria-label={`Remove certificate group ${index + 1}`}
+                              >
+                                <FaTrashAlt size={16} />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+
+                      {/* Add another group (link-like) */}
+                      <div className="mb-3">
+                        <button
+                          type="button"
+                          className="btn btn-link p-0 text-decoration-none"
+                          onClick={() =>
+                            push({ additionalCertificateName: '', additionalCertifications: [] })
+                          }
+                        >
+                          + Add another certificate
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </FieldArray>
 
                 {/* Company Logo Upload - Required */}
                 <Field
@@ -164,7 +246,7 @@ const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
                   name="awardsRecognition"
                   component={CustomFileUploader}
                   placeholder="Upload certificates of awards & recognition"
-                  icon={<BiAward  size={16}/>}
+                  icon={<BiAward size={16} />}
                   btnName="Upload Awards"
                   multiple
                   isRequired={false}

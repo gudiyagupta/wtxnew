@@ -181,6 +181,10 @@ export default function RegisterControl() {
         localStorage.setItem('userId', data?.sellerSignin?.userId);
         localStorage.setItem('userName', data?.sellerSignin?.userName);
         localStorage.setItem('email', data?.sellerSignin?.email);
+       if(data?.sellerSignin?.deleteRequest){
+          window.location.href="/account-reactivate"
+          return;
+        }
         if (data?.sellerSignin?.onboardedStatus) {
           router.push('/app/dashboard');
         } else {

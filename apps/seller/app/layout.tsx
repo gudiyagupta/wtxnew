@@ -29,6 +29,7 @@ import {
   GRAPHQL_DEV_URL,
   GRAPHQL_PROD_URL,
   MIX_PANEL_TOKEN,
+  PUBLIC_GDPR_URL,
 } from '../constants/env';
 
 // Function to handle logout
@@ -45,6 +46,7 @@ function logout() {
   MixpanelUserReset();
   // Remove session/token
   Cookies.remove('accessToken');
+  Cookies.remove('onboardedStatus');
   toast.error('Session Timeout! Please Login.');
   localStorage.clear();
 
@@ -136,12 +138,12 @@ const plaidLink = new HttpLink({
 const payxLink = new HttpLink({
   uri: process.env.NEXT_PUBLIC_PAYX_URL,
 });
+const gdpRLink = new HttpLink({
+  uri: PUBLIC_GDPR_URL,
+});
 
 const storefrontLink = new HttpLink({
-  uri:
-    process.env.NODE_ENV === 'development'
-      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
-      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_PROD,
+  uri:process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
 });
 
 // Determine which link to use
@@ -160,6 +162,9 @@ const link = ApolloLink.split(
     ApolloLink.split(
       (operation) => operation.getContext().clientName === 'plaid',
       plaidLink,
+        ApolloLink.split(
+        (operation) => operation.getContext().clientName === 'gdpr',
+        gdpRLink,
       ApolloLink.split(
         (operation) => operation.getContext().clientName === 'sellerStorefront',
         storefrontLink,
@@ -181,7 +186,7 @@ const link = ApolloLink.split(
           httpLink // Default to normal HTTP link
         )
       ))
-  )
+  ))
 );
 
 const client = new ApolloClient({
@@ -236,6 +241,16 @@ export default function RootLayout({
     // 'secure_cookie': true,
     // cookie_expiration: 90
   });
+
+//  useEffect(() => {
+//   if (typeof window !== 'undefined') {
+//     const token = window.localStorage.getItem('accessToken');
+//     if (token && isTokenValid(token)) {
+//     } else {
+//       logout();
+//     }
+//   }
+// }, [pathname]);
 
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)

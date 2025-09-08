@@ -20,10 +20,12 @@ import {
 } from 'apps/ppd/components';
 import BankDetailsModal from 'apps/ppd/components/modal/BankDetailModal';
 import {
+  clearAllCookies,
   formatDate,
   getKycStatus,
   handleRequestKyc,
   KycStatus,
+  MixpanelUserReset,
 } from 'apps/ppd/utils';
 // api
 import {
@@ -35,6 +37,9 @@ import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
 import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
 import ForgotPassword from 'apps/ppd/components/modal/forgot-password';
 import RevokeConsentModal from 'apps/ppd/components/IntegrityTracker/revokeModal';
+import { GDPR_DELETE_USER } from 'apps/ppd/graphql/queries/gdpr';
+import ManageAccountModal from 'apps/ppd/components/modal/gdpr/ManageAccountModal';
+import DeleteAccountModal from 'apps/ppd/components/modal/gdpr/DeleteAccountModal';
 
 const ProfileControl = () => {
   // states
@@ -49,12 +54,18 @@ const ProfileControl = () => {
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
   const [countriesList, setCountrieesList] = useState<any>([]);
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [deleteAccount, setdeleteAccount] = useState(false);
+  const [manageAccount, setManageAccount] = useState(false);
 
   // api
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
   const [switchToSellerAction, { loading: switchToSellerLoading }] =
     useMutation(SWITCH_TO_SELLER_ACTION);
   const [RequestKYC] = useMutation(REQUEST_KYC);
+   const [CreateGDPRDeleteRequest] = useMutation(GDPR_DELETE_USER, {
+    context: { clientName: 'gdpr' },
+  });
 
   // api - get user details
   const {
@@ -171,7 +182,37 @@ const ProfileControl = () => {
       setOpenPayXBankList(true);
     }, 1000);
   };
-
+  const handledeleteAction = async () => {
+    setIsLoading(true)
+    try {
+      const { data } = await CreateGDPRDeleteRequest({
+        variables: {
+          input: {
+            userId: userId,
+            userType: 'Ppd',
+          },
+        },
+      });
+      if (data?.createGDPRDeleteRequest?.success) {
+        toast.success(data.createGDPRDeleteRequest.message);
+        setdeleteAccount(false);
+        setManageAccount(false);
+        localStorage.clear();
+        sessionStorage.clear();
+        clearAllCookies();
+        MixpanelUserReset();
+        window.location.href="/login"
+        setIsLoading(false)
+      } else {
+        toast.error(data?.createGDPRDeleteRequest?.message);
+        setdeleteAccount(false);
+        setManageAccount(false);
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Something went wrong');
+    }
+    setIsLoading(false)
+  };
   // function to handle success link account
   const handleLinkAccount = () => {
     setPayXButtonText('Update PayX');
@@ -205,17 +246,26 @@ const ProfileControl = () => {
                         {/* profile buttons */}
                         <div className="btn-group gap-2">
                           {/* switch to seller button */}
-                           {
-                          data?.getUser?.data?.ssoConsent &&
+                           {getKycStatus(data?.getUser?.data?.kyc) === false && (
+                    <button
+                      type="submit"
+                      onClick={() => {
+                        setManageAccount(true);
+                      }}
+                      className="btn_dark_blue"
+                    >
+                      Manage Account
+                    </button>)}
+                        {getKycStatus(data?.getUser?.data?.kyc) === false && data?.getUser?.data?.onboardedStatus && (
                         <button
                           className="btn_dark_blue"
                           onClick={() => {
                             setOpenConsenrModal(true);
                           }}
                         >
-                          Manage Consents
+                          {data?.getUser?.data?.ssoConsent === true ? 'Revoke' : data?.getUser?.data?.ssoConsent === false ? 'Re-Grant' : data?.getUser?.data?.ssoConsent === null ? 'Grant' : ''} Consent
                         </button>
-                        }
+                        )}
                           <button
                             id="profile_btn"
                             className="btn_dark_blue"
@@ -266,7 +316,7 @@ const ProfileControl = () => {
                               }}
                               className="btn_dark_blue"
                             >
-                              Storefront
+                              View Storefront
                             </button>
                           )}
 
@@ -933,10 +983,29 @@ const ProfileControl = () => {
       )}
         <RevokeConsentModal
         show={openConsentModal}
+        sellerDetails={data?.getUser?.data}
         onClose={() => {
           setOpenConsenrModal(false);
         }}
       />
+        {manageAccount && (
+          <ManageAccountModal
+            successHandler={() => setdeleteAccount(true)}
+            requestHandler={() => (window.location.href = '/app/data-request')}
+            handleClose={() => setManageAccount(false)}
+          />
+        )}
+        <DeleteAccountModal
+          show={deleteAccount}
+          onClose={() => {
+            setdeleteAccount(false);
+            setManageAccount(false);
+          }}
+          isloading={isLoading}
+          onConfirmDelete={() => {
+            handledeleteAction();
+          }}
+        />
 
       {forgotPasswordOpen && (
         <ForgotPassword

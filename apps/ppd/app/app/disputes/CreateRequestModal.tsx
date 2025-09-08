@@ -15,7 +15,7 @@ import { GET_TRANSACTIONS, LIST_ORDERS } from 'apps/ppd/graphql/queries/disputes
 
 interface requestProps {
   userEmail: string;
-  handleSuccess: () => void;
+  handleSuccess: (ticket: any) => void;
   handleClose: () => void;
 }
 
@@ -135,8 +135,16 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
       const { data } = await createTicketAction({ variables: { input } });
 
       if (data?.createTicket?.success) {
+        const apiTicket = data?.createTicket?.data;
+        const newTicket = {
+          id: apiTicket?.id ?? `temp-${Date.now()}`,
+          subject: input?.subject ?? 'Generic',
+          description: values?.description ?? '',
+          status: apiTicket?.status ?? 'open',
+          created_at: apiTicket?.created_at ?? new Date().toISOString(),
+        };
         resetForm();
-        handleSuccess();
+        handleSuccess(newTicket);
         handleClose();
         toast.success(data?.createTicket?.message);
       } else {

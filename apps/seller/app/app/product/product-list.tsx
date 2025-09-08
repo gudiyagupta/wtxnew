@@ -426,9 +426,10 @@ if (selectFilter !== 'all') {
                                   : 'Current Listing'}
                               </td>
                               <td>
-                                {product?.futureHarvestStatus === 'harvested'
-                                  ? 'Harvested'
-                                  : 'Not Harvested'}
+                                {product?.futureHarvestStatus === 'pending'
+                                  ? 'Not Harvested'
+                                  : 'Harvested'
+                                  }
                               </td>
                               {/* farm name */}
                               <td>
@@ -495,7 +496,7 @@ if (selectFilter !== 'all') {
                         })
                       ) : (
                         <tr className="text-center py-3">
-                          <td colSpan={10}>
+                          <td colSpan={13}>
                             <h3 className="m-0 text-muted py-4">
                               <i className="fa fa-warning me-2" />
                               No Products Available

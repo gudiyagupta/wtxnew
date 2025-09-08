@@ -1,0 +1,50 @@
+.tooltipContainer {
+    position: relative;
+    display: inline-block;
+  }
+  
+  .tooltip {
+    visibility: hidden;
+    background-color: white;
+    color: black;
+    text-align: left;
+    padding: 10px;
+    position: absolute;
+    border: 1px solid #eeeeee;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+    z-index: 999;
+    width: 400px;
+    max-width: 90vw;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  
+  .above {
+    bottom: 100%;
+    left: 0;
+  }
+  
+  .below {
+    top: 100%;
+    left: 0;
+  }
+  @media (max-width: 768px) {
+  .tooltipContainer {
+    position: relative;
+    display: inline-block;
+  }
+  
+  .tooltip {
+    width: 200px;
+    max-width: none;
+    left: 0% !important;       
+    transform: translateX(-30%);
+    white-space: normal;   
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  
+}

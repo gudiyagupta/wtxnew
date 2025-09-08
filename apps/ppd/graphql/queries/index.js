@@ -881,12 +881,12 @@ query GetUser($getUserId: String!) {
     message
     data {
       id
-      ssoConsent
       fullName
       email
       businessName
       phone
       country
+      ssoConsent
       companywebsite
       businessAssociationNumber
       serviceProvidedIn
@@ -986,7 +986,6 @@ query GetUser($getUserId: String!) {
           type
           id
         }
-        additionalCertificateName
         additionalCertifications {
           url
           desc
@@ -1018,6 +1017,7 @@ query GetUser($getUserId: String!) {
       }
       createdAt
       image
+      isStoreFrontEnabled
     }
   }
 }

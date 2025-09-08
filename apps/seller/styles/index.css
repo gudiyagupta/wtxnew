@@ -1459,3 +1459,9 @@
   color: #1f4ed8;
   cursor: pointer;
 }
+.bg-primary-color{
+  background-color: #183b59 !important;
+}
+.bg-warning-color{
+  background-color: #f9d5d5 !important;
+}

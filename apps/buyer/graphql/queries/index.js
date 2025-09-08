@@ -1072,12 +1072,6 @@ query GetProduct($getProductId: String!) {
       name
       description
       image
-      isFutureHarvest
-      futureHarvestStatus
-      futureHarvestDateRange {
-        startDate
-        endDate
-      }
       images {
         url
         name
@@ -1147,7 +1141,6 @@ query GetProduct($getProductId: String!) {
           type
           url
         }
-        legalRepresentation
         onboardedStatus
         phoneNo
         registeredEmail
@@ -1206,7 +1199,6 @@ query GetProduct($getProductId: String!) {
             desc
             type
           }
-          additionalCertificateName
           additionalCertifications {
             url
             name
@@ -1233,38 +1225,6 @@ query GetProduct($getProductId: String!) {
           }
         }
         isStoreFrontEnabled
-        aboutYouInformation {
-          email
-          fullName
-          identityDocumentNo
-          position
-        }
-        additionalBusinessInformation {
-          aboutCompany
-          additionalCertificate
-          businessEmailId
-          businessPhone
-          certificateNo
-          companyWebsite
-          typeOfBusiness
-          typeOfIndustry
-        }
-        updatedAt
-        website
-        bankName
-        accountHolderName
-        accountNumber
-        routingNumber
-        generatedFromPPD
-        zendeskUserId
-        payxAccountId
-        refreshAccessToken
-        usdaSignUp
-        isAccountAdded
-        currentOnboardingStep
-        step1Completed
-        step2Completed
-        step3Completed
       }
       feedbacks {
         id
@@ -1325,6 +1285,12 @@ query GetProduct($getProductId: String!) {
       samplePricePerPiece
       sampleDescription
       storageTypeName
+      isFutureHarvest
+      futureHarvestStatus
+      futureHarvestDateRange {
+        startDate
+        endDate
+      }
     }
     success
     message
@@ -1357,6 +1323,22 @@ query GetFarmSeller($farmId: String!) {
       }
       seller {
         id
+        aboutYouInformation {
+          email
+          fullName
+          identityDocumentNo
+          position
+        }
+        additionalBusinessInformation {
+          aboutCompany
+          additionalCertificate
+          businessEmailId
+          businessPhone
+          certificateNo
+          companyWebsite
+          typeOfBusiness
+          typeOfIndustry
+        }
         address {
           addressLine1
           addressLine2
@@ -1389,6 +1371,7 @@ query GetFarmSeller($farmId: String!) {
           type
           url
         }
+        legalRepresentation
         onboardedStatus
         phoneNo
         registeredEmail
@@ -1411,9 +1394,17 @@ query GetFarmSeller($farmId: String!) {
           vatGstApplicable
           vatGstRegistrationNo
         }
+        updatedAt
         usdaNumber
         userStatus
+        website
         image
+        bankName
+        accountHolderName
+        accountNumber
+        routingNumber
+        generatedFromPPD
+        zendeskUserId
         kyc {
           verification_url
           reference
@@ -1422,6 +1413,14 @@ query GetFarmSeller($farmId: String!) {
           event
           timestamp
         }
+        payxAccountId
+        refreshAccessToken
+        usdaSignUp
+        isAccountAdded
+        currentOnboardingStep
+        step1Completed
+        step2Completed
+        step3Completed
         step1Data {
           usdaNumber
           registeredBusinessName
@@ -1447,7 +1446,6 @@ query GetFarmSeller($farmId: String!) {
             desc
             type
           }
-          additionalCertificateName
           additionalCertifications {
             url
             name
@@ -1473,40 +1471,6 @@ query GetFarmSeller($farmId: String!) {
             type
           }
         }
-        isStoreFrontEnabled
-        aboutYouInformation {
-          email
-          fullName
-          identityDocumentNo
-          position
-        }
-        additionalBusinessInformation {
-          aboutCompany
-          additionalCertificate
-          businessEmailId
-          businessPhone
-          certificateNo
-          companyWebsite
-          typeOfBusiness
-          typeOfIndustry
-        }
-        legalRepresentation
-        updatedAt
-        website
-        bankName
-        accountHolderName
-        accountNumber
-        routingNumber
-        generatedFromPPD
-        zendeskUserId
-        payxAccountId
-        refreshAccessToken
-        usdaSignUp
-        isAccountAdded
-        currentOnboardingStep
-        step1Completed
-        step2Completed
-        step3Completed
         farms {
           id
           description

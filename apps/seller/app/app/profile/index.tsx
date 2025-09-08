@@ -19,6 +19,7 @@ import {
   GET_ONBOARDING_PROGRESS,
 } from '../../../graphql/queries/profile';
 import {
+  clearAllCookies,
   formatDate,
   formattedAddress,
   getKycStatus,
@@ -45,6 +46,10 @@ import BusinessDocuments from './BusinessDocuments';
 import AdditionalInfo from './AdditionalInfo';
 import FarmDetails from './FarmDetails';
 import RevokeConsentModal from 'apps/seller/components/integrityTracker/revokeModal';
+import DeleteAccountModal from 'apps/seller/components/modal/gdpr/DeleteAccountModal';
+import ManageAccountModal from 'apps/seller/components/modal/gdpr/ManageAccountModal';
+import { GDPR_DELETE_USER } from 'apps/seller/graphql/queries/gdpr';
+import { MixpanelUserReset } from 'apps/seller/utils';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -53,7 +58,9 @@ const UserProfile = () => {
   const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
+    const [isLoading, setIsLoading] = useState<boolean>(false);
   const [addbankModal, setAddBankModal] = useState(false);
+  const [deleteAccount, setdeleteAccount] = useState(false);
   const [canEditBankDetails, setCanEditBankDetails] = useState<boolean>(false);
   const [bankDetailsData, setBankDetailsData] = useState<any>({
     accountHolderName: '',
@@ -69,6 +76,9 @@ const UserProfile = () => {
 
   // api
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
+   const [CreateGDPRDeleteRequest] = useMutation(GDPR_DELETE_USER, {
+    context: { clientName: 'gdpr' },
+  });
   const [switchToPPDAction, { loading: switchToPpdLoading }] =
     useMutation(SWITCH_TO_PPD_ACTION);
   const [RequestKYC] = useMutation(REQUEST_KYC);
@@ -125,6 +135,7 @@ const UserProfile = () => {
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
+  const [manageAccount, setManageAccount] = useState(false);
 
   const [show, setShow] = useState(false);
   const [reviewImage, setReviewImage] = useState('');
@@ -168,7 +179,37 @@ const UserProfile = () => {
 
   // api - update bank details
   const [updateBankDetails] = useMutation(UPDATE_BANK_DETAILS);
-
+  const handledeleteAction = async () => {
+    setIsLoading(true)
+    try {
+      const { data } = await CreateGDPRDeleteRequest({
+        variables: {
+          input: {
+            userId: currentSeller,
+            userType: 'Seller',
+          },
+        },
+      });
+      if (data?.createGDPRDeleteRequest?.success) {
+        toast.success(data.createGDPRDeleteRequest.message);
+        setdeleteAccount(false);
+        setManageAccount(false);
+        localStorage.clear();
+        sessionStorage.clear();
+        clearAllCookies();
+        MixpanelUserReset();
+        window.location.href="/login"
+        setIsLoading(false)
+      } else {
+        toast.error(data?.createGDPRDeleteRequest?.message);
+        setdeleteAccount(false);
+        setManageAccount(false);
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Something went wrong');
+    }
+    setIsLoading(false)
+  };
   // api call - update bank details
   const handleUpdateBankDetails = async () => {
     try {
@@ -439,17 +480,27 @@ const UserProfile = () => {
                       {/* profile buttons */}
                       <div className="btn-group gap-2">
                         {/* Verify Profile */}
+                         {getKycStatus(SellerDetail?.kyc) === false && (
+                    <button
+                      type="submit"
+                      onClick={() => {
+                        setManageAccount(true);
+                      }}
+                      className="btn_dark_blue"
+                    >
+                      Manage Account
+                    </button>)}
                         {
-                          SellerDetail?.ssoConsent &&
+                          getKycStatus(SellerDetail?.kyc) === false && SellerDetail?.onboardedStatus && (
                           <button
                             className="btn_dark_blue"
                             onClick={() => {
                               setOpenConsenrModal(true);
                             }}
                           >
-                            Manage Consents
+                            {SellerDetail?.ssoConsent === true ? 'Revoke Consent' : SellerDetail?.ssoConsent === false ? 'Re-Grant Consent' : SellerDetail?.ssoConsent === null ? 'Grant Consent' : ''}
                           </button>
-                        }
+                        )}
                         {getKycStatus(SellerDetail?.kyc) &&
                           SellerDetail?.onboardedStatus && (
                             <button
@@ -1075,6 +1126,7 @@ const UserProfile = () => {
 
       <RevokeConsentModal
         show={openConsentModal}
+        sellerDetails={SellerDetail}
         onClose={() => {
           setOpenConsenrModal(false);
         }}
@@ -1097,6 +1149,24 @@ const UserProfile = () => {
           refetchUserDetails={refetchSellerDetails}
         />
       )}
+         {manageAccount && (
+          <ManageAccountModal
+            successHandler={() => setdeleteAccount(true)}
+            requestHandler={() => (window.location.href = '/app/data-request')}
+            handleClose={() => setManageAccount(false)}
+          />
+        )}
+        <DeleteAccountModal
+          show={deleteAccount}
+          onClose={() => {
+            setdeleteAccount(false);
+            setManageAccount(false);
+          }}
+          isloading={isLoading}
+          onConfirmDelete={() => {
+            handledeleteAction();
+          }}
+        />
       {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
     </Spinner>
   );

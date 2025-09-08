@@ -3638,3 +3638,9 @@ body {
   background-color: #e59500;
   border-color: #e59500;
 }
+.bg-primary-color{
+  background-color: #183b59 !important;
+}
+.bg-warning-color{
+  background-color: #f9d5d5 !important;
+}
