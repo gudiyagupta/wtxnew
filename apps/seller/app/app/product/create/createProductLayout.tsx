@@ -1,7 +1,7 @@
 /* eslint-disable*/
 'use client';
 import { Storage } from 'aws-amplify';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { KeyboardEventHandler, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import Select from 'react-select';
@@ -38,11 +38,13 @@ import { Category, farm, Option, subCategory } from '../interface';
 import { trackMixpanelEvent, unitsDropdownOption } from 'apps/seller/utils';
 import SampleProductComponent from './SampleProductComponent';
 import {
+  SELLER_AI_PRODUCT_URL,
   TRACK_PRODUCT_CREATED,
   TRACK_PRODUCT_REQUEST_CUSTOM_PRODUCT,
   TRACK_PRODUCT_UPDATED,
 } from 'apps/seller/constants';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import ProductAIUploadModal from 'apps/seller/components/ProductModal/productAiUpload';
 
 const components = {
   DropdownIndicator: null,
@@ -55,6 +57,7 @@ const createOption = (label: string) => ({
 
 const CreateProductLayout = () => {
   const { id } = useParams();
+  const searchParams = useSearchParams();
   const router = useRouter();
   const fileref = useRef<any>(null);
   const VideoRef = useRef<any>(null);
@@ -109,10 +112,12 @@ const CreateProductLayout = () => {
   const [selectedSubCategory, setSelectedSubCategory] = useState('');
   const [selectedFarmName, setSelectedFarmName] = useState('');
   const [selectedUnitType, setSelectedUnitType] = useState('');
+  const [showaiUploadModal,setShowAiUploadModal]=useState(false)
   const [selectedStorageType, setSelectedStorageType] = useState('');
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [showOnboardingAlert, SetShowOnboardingAlert] =
     useState<boolean>(false);
+  const ModeType = searchParams.get('mode');
   const [cities, setCities] = useState<any>([]);
   const [error, setError] = useState({
     manufacturerDate: '',
@@ -612,7 +617,8 @@ const CreateProductLayout = () => {
           image: formData?.productImage,
           images: formData?.imageVideos,
         },
-        tradeInfo: {
+        tradeInfo: 
+        {
           documents: formData?.certificates ? formData?.certificates : '',
           unitPrice: Number(parseFloat(formData?.actualPrice).toFixed(2)),
           discountedPrice: Number(
@@ -888,7 +894,11 @@ const CreateProductLayout = () => {
       setShowKybPopup(true);
     }
   }, [sellerData]);
-
+useEffect(()=>{
+  if(ModeType==="ai"){
+    setShowAiUploadModal(true)
+  }
+},[ModeType])
   const getProductData = () => {
     showSpinner(true);
     try {
@@ -1042,6 +1052,49 @@ const CreateProductLayout = () => {
       subCategory: matchedProduct?.subCategoryId || '',
     }));
   };
+const handleGenerateDescription= async () => {
+  try {
+    setLoading(true);
+ 
+    const payload = {
+      product_name: formData?.productName ,
+      category: formData?.category ,
+      description: formData?.description ,
+      // trade_info: formData?.trade_info || "Export quality, bulk orders accepted",
+      // logistics_info: formData?.logistics_info || "Delivered in temperature-controlled packaging",
+      // product_details: formData?.product_details || "Golden yellow, naturally ripened, sweet taste",
+    };
+
+    const res = await fetch(
+      `${SELLER_AI_PRODUCT_URL}generate-description`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      }
+    );
+
+    if (!res.ok) {
+      throw new Error(`API error: ${res.status}`);
+    }
+
+    const data = await res.json();
+
+    if (data?.description) {
+      setFormData((prev: any) => ({
+        ...prev,
+        description: data.description,
+      }));
+    }
+  } catch (error) {
+    console.error("Error generating description:", error);
+    alert("Failed to generate description. Please try again.");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <>
@@ -1465,7 +1518,7 @@ const CreateProductLayout = () => {
                               </div>
                             )}
                             <div className="row">
-                              <div className="col-lg-6">
+                              <div className="col-lg-12">
                                 <div className="form-group pb-3">
                                   <label className="form-label">
                                     Farm Name
@@ -1505,7 +1558,7 @@ const CreateProductLayout = () => {
                                 </div>
                               </div>
 
-                              <div className="col-lg-6">
+                              <div className="col-lg-12">
                                 <div className="form-group pb-3">
                                   <label className="form-label">
                                     Product Description{' '}
@@ -1529,6 +1582,16 @@ const CreateProductLayout = () => {
                                         {errors.description}
                                       </p>
                                     )}
+                      <div className="d-flex justify-content-end mt-3">
+          <button
+            type="button"
+             className="btn btn-dark"
+            onClick={handleGenerateDescription}
+            disabled={loading || disableForm}
+          >
+            {loading ? "Generating..." : "Generate Description using AI"}
+          </button>
+        </div>
                                 </div>
                               </div>
                             </div>
@@ -2409,6 +2472,13 @@ const CreateProductLayout = () => {
           fetchCity={fetchCity}
         />
       )}
+         <ProductAIUploadModal
+              show={showaiUploadModal}
+              onHide={() => {
+                setShowAiUploadModal(false);
+              }}
+            />
+      
       {showOnboardingAlert && (
         <AlertWarningModal
           handleAlert={() => {
