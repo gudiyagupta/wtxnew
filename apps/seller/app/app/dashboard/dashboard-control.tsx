@@ -11,6 +11,7 @@ import { GET_SELLER_DASHBOARD } from '../../../graphql/queries/review';
 import { formatDate, getKycStatus } from 'apps/seller/utils/functions';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import ProductChooseModeModal from 'apps/seller/components/ProductModal/productChooseMode';
 
 
 const DashboardControl = () => {
@@ -20,6 +21,7 @@ const DashboardControl = () => {
   const currentYear = new Date().getFullYear();
   const [showOnboardingAlert, SetShowOnboardingAlert] =
     useState<boolean>(false);
+      const [showCreationModal, setShoeCreationModal] = useState<boolean>(false);
   const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
     line1: '',
     line2: '',
@@ -164,7 +166,8 @@ const DashboardControl = () => {
                 e.preventDefault();
                 const isAllowed: boolean = handleCheckOnboarding();
                 if (isAllowed) {
-                  window.location.href = '/app/product/create';
+                  setShoeCreationModal(true)
+                  // window.location.href = '/app/product/create';
                 }
               }}
             >
@@ -393,7 +396,12 @@ const DashboardControl = () => {
               title={true}
             />
           )} */}
-       
+         <ProductChooseModeModal
+        show={showCreationModal}
+        onClose={() => {
+          setShoeCreationModal(false);
+        }}
+      />
           {showOnboardingAlert && (
             <AlertWarningModal
               handleAlert={() => {

@@ -1,0 +1,306 @@
+/* ---------- Palette (tuned to the screenshots) ---------- */
+:root {
+  --pc-bg: #f5f8fc;
+  --pc-surface: #ffffff;
+  --pc-stroke: #e6eef6;
+  --pc-muted: #6b7280;
+  --pc-brand: #2f7be5;         /* primary blue */
+  --pc-brand-600: #2469c7;
+  --pc-ghost: #eff3f8;         /* soft button */
+  --pc-ghost-border: #dfe7f2;
+  --pc-shadow: 0 24px 60px rgba(16, 24, 40, 0.12);
+
+  --pc-success: #22c55e;
+  --pc-warn: #facc15;
+  --pc-info: #38bdf8;
+  --pc-brand-soft: #dbeafe;
+  --pc-danger: #ef4444;
+}
+
+/* ---------- Modal shell ---------- */
+.pc-modal-dialog {
+  max-width: 820px;
+}
+
+.pc-modal-content {
+  background: var(--pc-surface);
+  border-radius: 22px;
+  border: 1px solid var(--pc-stroke);
+  box-shadow: var(--pc-shadow);
+  position: relative;
+}
+
+.pc-backdrop {
+  backdrop-filter: blur(2px);
+}
+
+.pc-close {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  color: #6b7280;
+  border-radius: 10px;
+}
+
+.pc-close:hover {
+  background: #f2f4f7;
+}
+
+/* ---------- Stepper ---------- */
+.pc-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+}
+
+.pc-step {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.pc-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #c7d3e6;
+  border: 2px solid var(--pc-stroke);
+}
+
+.pc-step-label {
+  margin-left: 10px;
+  color: #4b5563;
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.pc-connector {
+  width: 52px;
+  height: 2px;
+  background: var(--pc-stroke);
+  margin-left: 12px;
+}
+
+.pc-active .pc-dot {
+  background: var(--pc-brand);
+  border-color: var(--pc-brand);
+}
+.pc-done .pc-dot {
+  background: var(--pc-success);
+  border-color: var(--pc-success);
+}
+.pc-active .pc-step-label { color: #111827; }
+
+/* ---------- Mode cards ---------- */
+.pc-mode-card {
+  flex: 1;
+  background: var(--pc-surface);
+  border: 1px solid var(--pc-stroke);
+  border-radius: 18px;
+  padding: 22px 22px 18px;
+  box-shadow: 0 10px 22px rgba(16, 24, 40, 0.08);
+}
+
+.pc-mode-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--pc-brand-soft);
+  display: grid;
+  place-items: center;
+  color: var(--pc-brand);
+  margin-bottom: 8px;
+}
+
+.pc-mode-title {
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.pc-bullets {
+  list-style: none;
+  padding-left: 0;
+  margin: 0 0 14px 0;
+  color: #4b5563;
+  font-size: 14px;
+}
+.pc-bullets li {
+  position: relative;
+  padding-left: 18px;
+  margin: 6px 0;
+}
+.pc-bullets li::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  top: -1px;
+  color: #8aa3c2;
+}
+
+/* ---------- Buttons ---------- */
+.pc-btn-primary {
+  background: var(--pc-brand);
+  border: 1px solid var(--pc-brand);
+  color: #fff;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-weight: 600;
+}
+.pc-btn-primary:hover { background: var(--pc-brand-600); border-color: var(--pc-brand-600); }
+
+.pc-btn-ghost {
+  background: #2f3947;
+  border: 1px solid #2f3947;
+  color: #fff;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-weight: 600;
+}
+.pc-btn-ghost:hover { filter: brightness(1.05); }
+
+.pc-btn-soft {
+  background: var(--pc-ghost);
+  border: 1px solid var(--pc-ghost-border);
+  color: #111827;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-weight: 600;
+}
+
+/* ---------- Upload zone ---------- */
+.pc-subtitle {
+  color: var(--pc-muted);
+  margin: 0;
+}
+
+.pc-upload-zone {
+  border: 2px dashed var(--pc-stroke);
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 28px;
+  text-align: center;
+}
+
+.pc-upload-icon {
+  color: var(--pc-brand);
+  opacity: 0.9;
+}
+
+.pc-upload-title {
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+.pc-upload-hint {
+  color: var(--pc-muted);
+  font-size: 14px;
+}
+
+/* ---------- Tips box ---------- */
+.pc-tips {
+  border-radius: 12px;
+  background: #eef3fb;
+  padding: 14px 16px;
+  border: 1px solid var(--pc-stroke);
+  color: #374151;
+}
+.pc-tip-title {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+/* ---------- Preview ---------- */
+.pc-preview {
+  border: 2px dashed var(--pc-stroke);
+  border-radius: 18px;
+  padding: 22px;
+  background: #fff;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.pc-preview-img {
+  max-height: 260px;
+  width: auto;
+  border-radius: 12px;
+}
+
+.pc-delete {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #ffe5e5;
+  color: var(--pc-danger);
+}
+
+/* ---------- Processing ---------- */
+.pc-processing {
+  border: 1px solid var(--pc-stroke);
+  border-radius: 18px;
+  padding: 24px;
+  background: var(--pc-surface);
+  box-shadow: 0 8px 20px rgba(16, 24, 40, 0.06);
+  text-align: center;
+}
+
+.pc-spinner {
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 8px;
+  background: #f0f6ff;
+  color: var(--pc-brand);
+}
+.pc-spin { animation: pcspin 1s linear infinite; }
+@keyframes pcspin { to { transform: rotate(360deg); } }
+
+.pc-processing-title {
+  font-weight: 700;
+}
+.pc-processing-hint { color: var(--pc-muted); font-size: 14px; }
+
+.pc-progress {
+  height: 10px;
+  background-color: #edf2fa !important;
+  border-radius: 999px;
+}
+.pc-progress .progress-bar {
+  background-color: var(--pc-brand);
+  border-radius: 999px;
+}
+
+.pc-status-list {
+  text-align: left;
+  display: grid;
+  gap: 8px;
+}
+.pc-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--pc-stroke);
+  border-radius: 12px;
+  background: #fbfdff;
+  color: #334155;
+  font-weight: 600;
+  font-size: 14px;
+}
+.pc-status .pc-status-dot {
+  width: 10px; height: 10px; border-radius: 999px; background: #cbd5e1;
+}
+.pc-status.ok    .pc-status-dot { background: var(--pc-success); }
+.pc-status.warn  .pc-status-dot { background: var(--pc-warn); }
+.pc-status.info  .pc-status-dot { background: var(--pc-info); }
+.pc-status.brand .pc-status-dot { background: var(--pc-brand); }

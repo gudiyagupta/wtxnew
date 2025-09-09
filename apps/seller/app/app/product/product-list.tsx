@@ -37,6 +37,7 @@ import {
   TRACK_PRODUCT_SEARCH,
 } from 'apps/seller/constants';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import ProductChooseModeModal from 'apps/seller/components/ProductModal/productChooseMode';
 
 const ProductList = () => {
   // states
@@ -53,6 +54,7 @@ const ProductList = () => {
   const [productList, setProductList] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchParam, setSearchParam] = useState<string>('');
+  const [showCreationModal, setShoeCreationModal] = useState<boolean>(false);
   const [selectFilter, setSelectFilter] = useState<any>('all');
   const [statusToggle, setStatusToggle] = useState<boolean>(false);
   const [itemOffset, setItemOffset] = useState<number>(0);
@@ -95,21 +97,21 @@ const ProductList = () => {
     setSortingParam(params);
   };
 
-if (selectFilter !== 'all') {
-  let filter: any = {};
+  if (selectFilter !== 'all') {
+    let filter: any = {};
 
-  if (selectFilter === 'not harvested' || selectFilter === 'harvested') {
-    filter.futureHarvestStatus = selectFilter==="not harvested"?"pending":"harvested";
-  } else {
-    filter.status = selectFilter;
+    if (selectFilter === 'not harvested' || selectFilter === 'harvested') {
+      filter.futureHarvestStatus =
+        selectFilter === 'not harvested' ? 'pending' : 'harvested';
+    } else {
+      filter.status = selectFilter;
+    }
+
+    productInput = {
+      ...productInput,
+      filter,
+    };
   }
-
-  productInput = {
-    ...productInput,
-    filter,
-  };
-}
-
 
   if (keyName !== '') {
     productInput = {
@@ -233,7 +235,7 @@ if (selectFilter !== 'all') {
   const handleCreateProductClick = () => {
     const isAllowed: boolean = handleCheckOnboarding();
     if (isAllowed) {
-      window.location.href = '/app/product/create';
+      setShoeCreationModal(true);
       trackMixpanelEvent(TRACK_PRODUCT_CREATE_CLICK);
     }
   };
@@ -425,8 +427,7 @@ if (selectFilter !== 'all') {
                               <td>
                                 {product?.futureHarvestStatus === 'pending'
                                   ? 'Not Harvested'
-                                  : 'Harvested'
-                                  }
+                                  : 'Harvested'}
                               </td>
                               {/* farm name */}
                               <td>
@@ -562,6 +563,13 @@ if (selectFilter !== 'all') {
           loadingtext={'Uploading...'}
         />
       )}
+
+      <ProductChooseModeModal
+        show={showCreationModal}
+        onClose={() => {
+          setShoeCreationModal(false);
+        }}
+      />
 
       {/* onboarding alert modal */}
       {showOnboardingAlert && (

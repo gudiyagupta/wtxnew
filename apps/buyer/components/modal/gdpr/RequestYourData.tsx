@@ -109,7 +109,7 @@ const RequestData: React.FC = () => {
       </p>
 
       {dataOptions.map((item) => (
-        <Card key={item.key} className="mb-3 shadow-sm border-0 mb-2">
+        <Card key={item.key} className="mb-3 shadow-sm border-0 ">
           <Card.Body>
             <Row className="align-items-center">
               <Col md={9}>

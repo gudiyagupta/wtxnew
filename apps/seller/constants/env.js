@@ -38,3 +38,4 @@ export const MIX_PANEL_TOKEN = process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN;
 export const ELASTIC_SEARCH_URL = `${process.env.NEXT_PUBLIC_ELASTIC_SEARCH_BASE_URL}`;
 export const PUBLIC_INVESTOR_CMS_URL=`${process.env.NEXT_PUBLIC_SOCKET_URL}/api/cms/`;
 export const PUBLIC_GDPR_URL=process.env?.NEXT_PUBLIC_GDPR_BASE_URL
+export const SELLER_AI_PRODUCT_URL=process.env.NEXT_PUBLIC_AI_SELLER_PRODUCT
