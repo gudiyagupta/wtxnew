@@ -272,7 +272,6 @@ const CreateProductLayout = () => {
       handleAdminProducts();
     }
   }, [adminProductListData]);
-  console.log("AIData",AIData)
   useEffect(() => {
     // productStatus === 'accepted'
     if (productStatus === 'pending') {
@@ -1125,7 +1124,6 @@ const handleGenerateDescription= async () => {
     }
 
     const data = await res.json();
-     console.log("data",data)
     if (data?.product_description) {
       setFormData((prev: any) => ({
         ...prev,
