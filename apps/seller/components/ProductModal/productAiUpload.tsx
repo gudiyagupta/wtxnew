@@ -93,7 +93,7 @@ export default function ProductAIUploadModal({
       const formData = new FormData();
       formData.append('images', file);
 
-      const res = await fetch(`https://dev-ai-seller-product.worldtradex.com/ai_autofill`, {
+      const res = await fetch(`${SELLER_AI_PRODUCT_URL}ai_autofill`, {
         method: 'POST',
         body: formData,
       });

@@ -74,6 +74,7 @@ const CreateProductLayout = () => {
   const { data: adminProductListData } = useQuery(LIST_ADMIN_PRODUCT_NAMES);
 
   const [loading, setLoading] = useState(id ? true : false);
+  const [AIData,setAIData]=useState<any>([])
   const [spinner, showSpinner] = useState<boolean>(false);
   const [showKybPopup, setShowKybPopup] = useState(false);
   const [adminProductNamesList, setAdminProductNamesList] = useState<any>([
@@ -104,7 +105,7 @@ const CreateProductLayout = () => {
   const [productStatus, setProductStatus] = useState<string>('');
   const [buttonText, setButtonText] = useState<string>('');
   const [disableForm, setDisableForm] = useState<boolean>(false);
-
+ const [AIDescriptionLoading, setAidescriptionloading] = useState<boolean>(false);
   const [categoryList, setCategoryList] = useState<Category[]>([]);
   const [subCategoryList, setSubCategoryList] = useState<subCategory[]>([]);
   const [storageList, setStorageList] = useState<Storage[]>([]);
@@ -271,7 +272,7 @@ const CreateProductLayout = () => {
       handleAdminProducts();
     }
   }, [adminProductListData]);
-
+  console.log("AIData",AIData)
   useEffect(() => {
     // productStatus === 'accepted'
     if (productStatus === 'pending') {
@@ -847,6 +848,12 @@ const CreateProductLayout = () => {
       setSelectedAdminProduct(dropdownData);
     }
   }, [getProductDetails]);
+  useEffect(()=>{
+    if(ModeType==='ai' && AIData){
+    setLoading(true);
+     getAIProductData()
+    }
+  },[ModeType,AIData])
 
   useEffect(() => {
     if (getProductDetails && getProductDetails.getProductDetailsById) {
@@ -962,6 +969,43 @@ useEffect(()=>{
       setLoading(false);
     }
   };
+  const getAIProductData = () => {
+    showSpinner(true);
+    try {
+      const res = AIData;
+      setFormData({
+        ...formData,
+        productName: res?.product_name,
+        category: res?.productCategoryId || '',
+        subCategory: res?.productSubCategoryId || '',
+        farmName: res?.farmId,
+        productImage: res?.image,
+        minQuantity: res?.minimum_quantity,
+        unit: res?.units,
+        imageVideos: res?.images ? res?.images : [],
+        description: res?.product_description,
+        unitType: res?.unitType,
+        availableQuantity: res?.available_quantity
+,
+        actualPrice: res?.unitPrice,
+        discountedPrice: res?.discountedPrice,
+        certificates: res?.documents ? res?.documents : [],
+        minDuration: res?.pickupTime?.minimum,
+        maxDuration: res?.pickupTime?.maximum,
+       
+      });
+
+     
+      handleUpdateKeyboard(res.product_keywords);
+      showSpinner(false);
+    } catch (error) {
+      console.log(error);
+      showSpinner(false);
+      setLoading(false);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -1054,7 +1098,7 @@ useEffect(()=>{
   };
 const handleGenerateDescription= async () => {
   try {
-    setLoading(true);
+    setAidescriptionloading(true);
  
     const payload = {
       product_name: formData?.productName ,
@@ -1081,18 +1125,18 @@ const handleGenerateDescription= async () => {
     }
 
     const data = await res.json();
-
-    if (data?.description) {
+     console.log("data",data)
+    if (data?.product_description) {
       setFormData((prev: any) => ({
         ...prev,
-        description: data.description,
+        description: data.product_description,
       }));
     }
   } catch (error) {
     console.error("Error generating description:", error);
     alert("Failed to generate description. Please try again.");
   } finally {
-    setLoading(false);
+    setAidescriptionloading(false);
   }
 };
 
@@ -1587,9 +1631,9 @@ const handleGenerateDescription= async () => {
             type="button"
              className="btn btn-dark"
             onClick={handleGenerateDescription}
-            disabled={loading || disableForm}
+            disabled={AIDescriptionLoading}
           >
-            {loading ? "Generating..." : "Generate Description using AI"}
+            {AIDescriptionLoading ? "Generating..." : "Generate Description using AI"}
           </button>
         </div>
                                 </div>
@@ -2477,6 +2521,10 @@ const handleGenerateDescription= async () => {
               onHide={() => {
                 setShowAiUploadModal(false);
               }}
+              onSuccess={(data)=>{
+               setAIData(data)
+              }}
+
             />
       
       {showOnboardingAlert && (
