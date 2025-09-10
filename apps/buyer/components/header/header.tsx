@@ -9,6 +9,7 @@ import HeaderMenu from '../header-menu/HeaderMenu';
 import wtxlogo from '../../assets/wtx-logo.png';
 import GlobalLaunchBanner from './launchheader';
 import Cookies from 'js-cookie';
+import AppTopBanner from '../app-promo/AppTopBanner';
 
 function Header() {
   const [loggedIn, setLoggedIn] = useState<boolean>(false);
@@ -45,29 +46,33 @@ function Header() {
   }, [pathname]);
 
   useEffect(() => {
-    if (pathname !== "/") return; // only apply on home
+    // Track combined height of AppTopBanner + (optional) GlobalLaunchBanner dynamically on all routes
+    const el = bannerRef.current;
+    const measure = () => {
+      if (el) setBannerHeight(el.offsetHeight || 0);
+    };
 
-    // set initial banner height
-    if (bannerRef.current) {
-      setBannerHeight(bannerRef.current.offsetHeight);
+    // Initial measure and initial scroll state
+    measure();
+    setShowBanner(typeof window !== 'undefined' ? window.scrollY === 0 : true);
+
+    // ResizeObserver to capture content/visibility changes (e.g., mobile banner mounts later)
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof window !== 'undefined' && (window as any).ResizeObserver && el) {
+      resizeObserver = new (window as any).ResizeObserver(() => measure());
+      resizeObserver?.observe(el);
     }
 
-    const handleResize = () => {
-      if (bannerRef.current) {
-        setBannerHeight(bannerRef.current.offsetHeight);
-      }
-    };
+    const handleResize = () => measure();
+    const handleScroll = () => setShowBanner(window.scrollY === 0);
 
-    const handleScroll = () => {
-      setShowBanner(window.scrollY === 0);
-    };
-
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleResize);
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleResize);
+      if (el) resizeObserver?.unobserve(el);
     };
   }, [pathname]);
 
@@ -90,7 +95,7 @@ function Header() {
     <div>
       {/* Sidebar */}
       {pathname.includes('/app') && <Sidebar />}
-
+      
       <div
         className="border-bottom common_navbar transition-banner"
         style={{
@@ -98,11 +103,13 @@ function Header() {
           transition: 'transform 0.3s ease-in-out',
         }}
       >
-        {pathname === "/" && (
-          <div ref={bannerRef}>
-            <GlobalLaunchBanner />
-          </div>
-        )}
+       
+        <div ref={bannerRef}>
+          {/* Mobile-only app banner at very top */}
+          <AppTopBanner />
+          {/* Global launch banner only on home, below app banner */}
+          {pathname === "/" && <GlobalLaunchBanner />}
+        </div>
         <header
           className={`${ShowHeaderMenu(pathname) ? 'pt-lg-4' : 'py-lg-4'
             } pt-4 border-bottom border-bottom-lg-0`}

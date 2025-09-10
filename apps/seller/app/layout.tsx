@@ -158,6 +158,8 @@ import '../styles/index1.css';
 import '../styles/responsive.css';
 import { TRACK_LOGOUT } from '../constants';
 import Cookies from 'js-cookie';
+import AppTopBanner from '../components/app-promo/AppTopBanner';
+import AppEngagementModal from '../components/app-promo/AppEngagementModal';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -263,6 +265,8 @@ export default function RootLayout({
       </head>
       <body>
         <ApolloProvider client={client}>
+          {/* Mobile-only app banner at the very top for all routes */}
+          {!pathname.includes('/app') &&<AppTopBanner brand="seller" />}
           <ClientHeader />
           {/* {width < 800 && !pathNameArray?.includes(pathname) ? (
             <div className="mobile-warning">
@@ -273,6 +277,7 @@ export default function RootLayout({
             children
           )} */}
           {children}
+          {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
           <Toaster />
         </ApolloProvider>
       </body>

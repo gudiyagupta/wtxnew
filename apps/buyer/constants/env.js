@@ -35,3 +35,9 @@ export const ELASTIC_USER_PASSWORD = process.env.NEXT_PUBLIC_USER_PASSWORD
 // App store url's
 export const APPLE_STORE_URL = process.env.NEXT_PUBLIC_APPLE_STORE_URL
 export const GOOGLE_PLAY_STORE_URL = process.env.NEXT_PUBLIC_GOOGLE_PLAY_STORE_URL
+
+export const IOS_SCHEME = process.env.NEXT_PUBLIC_IOS_SCHEME 
+export const IOS_OPEN_URL = process.env.NEXT_PUBLIC_IOS_OPEN_URL
+export const ANDROID_PACKAGE_NAME = process.env.NEXT_PUBLIC_ANDROID_PACKAGE_NAME 
+export const ANDROID_SCHEME = process.env.NEXT_PUBLIC_ANDROID_SCHEME 
+export const ANDROID_INTENT_URL = process.env.NEXT_PUBLIC_ANDROID_INTENT_URL

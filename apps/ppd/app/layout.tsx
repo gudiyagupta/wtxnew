@@ -34,6 +34,8 @@ import '../styles/index1.css';
 import "../styles/responsive.css"
 import '../assets/custom.css';
 import { clearAllCookies } from '../utils/functions';
+import AppEngagementModal from '../components/app-promo/AppEngagementModal';
+import AppTopBanner from '../components/app-promo/AppTopBanner';
 
 // Function to handle logout
 // const logout = () => {
@@ -251,6 +253,8 @@ export default function RootLayout({
             }
           >
         <ApolloProvider client={client}>
+          {/* Mobile-only app banner at the very top for all routes */}
+          {!pathname.includes('/app') && <AppTopBanner brand="ppd" />}
           <main>
           {/* {width < 800 && !pathNameArray?.includes(pathname)  ? (
             <div className="mobile-warning">
@@ -261,6 +265,8 @@ export default function RootLayout({
             {children}
           {/* )} */}
           </main>
+          {/* App engagement modal - mobile web only */}
+          {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
           <Toaster />
         </ApolloProvider>
         </PersistGate>
