@@ -10,6 +10,7 @@ import SearchBar from 'apps/seller/components/aisearchBar/SearchBar';
 import { useEffect, useRef, useState } from 'react';
 import { Bot, X } from 'lucide-react';
 import '../../components/chatbotButton/chatbotbutton.css';
+import AppTopBanner from 'apps/seller/components/app-promo/AppTopBanner';
 
 export default function RootLayout({
   children,
@@ -51,7 +52,9 @@ export default function RootLayout({
     <>
       {/* <PublicHeader /> */}
       <div>
-        <nav className="navbar navbar-expand-lg navbar-glass">
+        {/* App banner above header */}
+        <AppTopBanner brand="seller" />
+        <nav className="navbar navbar-expand-lg navbar-glass" style={{ position: 'sticky', top: 0, zIndex: 1035 }}>
           <div className="container-fluid">
             <div className="d-flex justify-content-between align-items-center w-100">
               <div className="d-flex align-items-center">

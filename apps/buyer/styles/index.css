@@ -2116,8 +2116,17 @@ right: 0!important;
   }
 }
 
+@media (max-width: 576px) {
+  .navbar .menu-home .dropdown-menu {
+    top: 468px !important;
+  }
+  .navbar .menu-inner .dropdown-menu {
+    top: 230px !important; 
+  }
+}
+
 @media (max-width: 394px) {
   .navbar .menu-home .dropdown-menu {
-    top: 445px !important;
+    top: 510px !important;
   }
 }

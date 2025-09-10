@@ -12,6 +12,7 @@ export { default as DATEPICKER_ICON } from './datepicker.png'
 export { default as STEP1_ICON } from './step1-icon.png';
 export { default as STEP2_ICON } from './step2-icon.png';
 export { default as STEP3_ICON } from './step3-icon.png';
+export { default as WTX_LOGO } from './wtx-logo.png';
 export const DOC_ICON = 'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
 export const PDF_ICON = 'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
 export const NO_IMG_ICON = 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
