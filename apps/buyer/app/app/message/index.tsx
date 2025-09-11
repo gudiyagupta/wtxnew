@@ -110,7 +110,7 @@ const Message = () => {
 
   // Listen Socket on Chat List event Data
   useEffect(() => {
-    const mDetails = localStorage.getItem('mDetails');
+    const mDetails = Cookies.get('mDetails');
     if (mDetails) {
       const parsedDetails = JSON.parse(mDetails);
       const { buyerId, sellerId, ppdId, transxId, image, name } = parsedDetails;

@@ -1273,7 +1273,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                 </div>
 
                 {/* Unit */}
-                <div className="flex-fill mb-2 mb-md-0">
+                <div className="flex-fill mb-2 mb-md-0 w-100">
                   <select
                     className="form-select dropdown_small_screen"
                     id="lengthUnit"

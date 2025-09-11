@@ -263,7 +263,6 @@ export default function RegisterControl() {
         secure: true,
       });
       // showOtpModal(values)
-      toast.success('Otp sent successfully!');
       setShowVerification(true);
       setInitialValues(values);
       setLoading(false);

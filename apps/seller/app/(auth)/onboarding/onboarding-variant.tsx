@@ -357,8 +357,8 @@ export default function RegisterControl() {
           secure: true,
         });
         toast.success(data?.sellerOnboarding?.message);
+       window.location.href = '/app/dashboard';
         // handleRequestKyc(RequestKYC);
-        router.push('/app/dashboard');
       }
       setLoading(false);
     } catch (err: any) {
