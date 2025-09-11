@@ -116,8 +116,8 @@ function Footer() {
           <div className="row align-items-center grid-center">
             <div className="flex-column align-items-center text-secondary">
               © {new Date().getFullYear()}{' '}
-              <Link href="/" className="text-primary">
-                WorldTradeX
+              <Link href="/" className="text-primary ms-1">
+                {' '} WorldTradeX
               </Link>
               . All rights reserved.
             </div>

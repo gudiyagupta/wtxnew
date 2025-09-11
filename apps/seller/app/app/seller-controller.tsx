@@ -393,7 +393,7 @@ const SellerController = () => {
               />
             ) : (
               <img
-                src="https://wtx-cdn.s3.amazonaws.com/img/profile.png"
+                src="https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png"
                 width={200}
                 alt=""
                 className="avatar avatar-md rounded-circle"
