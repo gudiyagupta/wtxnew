@@ -1,3 +1,5 @@
+import { FIREBASE_API_KEY, FIREBASE_APP_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_MEASURMENTID, FIREBASE_MESSAGING_SENDER_ID, FIREBASE_PROJECT_ID, FIREBASE_STORAGE_BUCKET } from "../constants/env";
+
 importScripts(
     'https://www.gstatic.com/firebasejs/10.5.0/firebase-app-compat.js'
   );
@@ -7,13 +9,13 @@ importScripts(
   
   // Your web app's Firebase configuration
   const firebaseConfig = {
-    apiKey: 'AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4',
-    authDomain: 'wtx-dev.firebaseapp.com',
-    projectId: 'wtx-dev',
-    storageBucket: 'wtx-dev.appspot.com',
-    messagingSenderId: '354920912153',
-    appId: '1:354920912153:web:16594bcc89165af4e0a188',
-    measurementId: 'G-VMGGL1DC44',
+     apiKey: FIREBASE_API_KEY,
+    authDomain: FIREBASE_AUTH_DOMAIN,
+    projectId: FIREBASE_PROJECT_ID,
+    storageBucket: FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: FIREBASE_MESSAGING_SENDER_ID,
+    appId: FIREBASE_APP_ID,
+    measurementId: FIREBASE_MEASURMENTID
   };
   
   firebase.initializeApp(firebaseConfig);
