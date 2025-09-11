@@ -221,6 +221,7 @@ export default function RootLayout({
           name="description"
           content="WorldTradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
         />
+        <meta name="robots" content="noindex, nofollow" />
         <link
           href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
           rel="stylesheet"
