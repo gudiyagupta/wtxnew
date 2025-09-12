@@ -13,8 +13,8 @@
     ]
   },
   {
-    "title": "Privacy Policy",
     "links": [
+    { "text": "Privacy Policy", "url": "/privacy-policy" },
       { "text": "Terms and Conditions", "url": "/terms" }
     ]
   },
@@ -34,8 +34,8 @@
   {
     "title": "Get to Know Us",
     "links": [
-      { "text": "About World TradeX", "url": "/get-to-know-us" },
-      { "text": "Investor", "url": "/investor" }
+      { "text": "About World TradeX", "url": "/get-to-know-us" }
+ 
     ]
   }
 ]

@@ -1,23 +1,20 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { HERO_IMG, BUYER_BANNER, SELLER_BANNER, PPD_BANNER } from '../../assets';
+import { HERO_IMG } from '../../assets';
+import AiSearchBar from '../ai-searchbar/searcbBar';
+import './homepage.css';
 
 const HeroSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
-  
+
   // Array of hero images to cycle through
-  const heroImages = [
-    HERO_IMG,
-    // BUYER_BANNER,
-    // SELLER_BANNER,
-    // PPD_BANNER,
-  ];
+  const heroImages = [HERO_IMG];
 
   // Auto-slide functionality
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentSlide((prevSlide) => 
+      setCurrentSlide((prevSlide) =>
         prevSlide === heroImages.length - 1 ? 0 : prevSlide + 1
       );
     }, 5000); // Change slide every 5 seconds
@@ -26,7 +23,7 @@ const HeroSlider = () => {
   }, [heroImages.length]);
 
   return (
-    <div className="position-relative w-100 h-100 overflow-hidden">
+    <div className="position-relative w-100 overflow-hidden new-hero-section">
       {/* Background Images */}
       {heroImages.map((image, index) => (
         <div
@@ -42,19 +39,50 @@ const HeroSlider = () => {
           }}
         />
       ))}
-      
+
       {/* Gradient Overlay */}
       <div
         className="position-absolute top-0 start-0 w-100 h-100"
         style={{
-          background: 'linear-gradient(to bottom, rgba(0,0,0,0) 20%, rgba(0,0,0,1.6) 100%)',
+          background:
+            'linear-gradient(to bottom, rgba(0,0,0,0.2) 20%, rgba(0,0,0,0.8) 100%)',
         }}
       />
-      
+
+      {/* Hero Content */}
+      <div className="position-relative container h-100 d-flex flex-column justify-content-center">
+        <h1 className="fw-bold text-white text-start w-100 w-md-50 display-4 mb-8">
+          Connecting the World’s Food Supply Chain
+        </h1>
+        <div className="position-relative ai-search-bar-width mb-8">
+          <AiSearchBar />
+        </div>
+        {/* Search Bar */}
+        {/* <div className="position-relative mb-5" style={{ maxWidth: '80px' }}>
+      <AiSearchBar />
+    </div> */}
+
+        {/* Feature Highlights */}
+        <div className="d-flex justify-content-start w-100 w-md-75 text-white hero-section-text-size gap-4 flex-wrap">
+          <div className="w-100 w-md-30 text-start pe-md-4 hero-border-right hero-title-sec">
+            Trade only with trusted and authenticated suppliers.
+          </div>
+          <div className="w-100 w-md-30 text-start pe-md-4 hero-border-right hero-title-sec">
+            Protect every transaction with safe digital payments.
+          </div>
+          <div className="w-100 w-md-30 text-start hero-title-sec">
+            Get your goods delivered on time, every time.
+          </div>
+        </div>
+      </div>
+
       {/* Slide Indicators */}
       <div className="position-absolute bottom-0 start-0 w-100 px-3 px-md-4 px-lg-5 mb-3 mb-md-4">
         <div className="d-flex justify-content-center w-100">
-          <div className="d-flex gap-1 gap-md-2" style={{ maxWidth: '1100px', width: '100%' }}>
+          <div
+            className="d-flex gap-1 gap-md-2"
+            style={{ maxWidth: '1100px', width: '100%' }}
+          >
             {heroImages.map((_, index) => (
               <button
                 key={index}
@@ -68,11 +96,10 @@ const HeroSlider = () => {
                   cursor: 'pointer',
                   transition: 'all 0.3s ease',
                   overflow: 'hidden',
-                  minWidth: '20px'
+                  minWidth: '20px',
                 }}
                 onClick={() => setCurrentSlide(index)}
               >
-                {/* Active indicator bar */}
                 <div
                   className="position-absolute top-0 start-0 h-100"
                   style={{
@@ -80,7 +107,10 @@ const HeroSlider = () => {
                     background: 'rgba(255, 255, 255, 0.9)',
                     borderRadius: '2px',
                     transition: 'width 0.3s ease',
-                    boxShadow: index === currentSlide ? '0 0 6px rgba(255, 255, 255, 0.8)' : 'none'
+                    boxShadow:
+                      index === currentSlide
+                        ? '0 0 6px rgba(255, 255, 255, 0.8)'
+                        : 'none',
                   }}
                 />
               </button>
