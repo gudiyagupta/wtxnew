@@ -111,8 +111,8 @@ function Header() {
           {pathname === "/" && <GlobalLaunchBanner />}
         </div>
         <header
-          className={`${ShowHeaderMenu(pathname) ? 'pt-lg-4' : 'py-lg-4'
-            } pt-4 border-bottom border-bottom-lg-0`}
+          className={`${ShowHeaderMenu(pathname) ? 'pt-lg-3' : 'py-lg-3'
+            } pt-4 border-bottom border-bottom-lg-0 ${pathname === '/' ? 'new-header-css' : ''}`}
         >
           <div className="container-fluid">
             <div
@@ -155,9 +155,9 @@ function Header() {
               </div>
             </div>
           </div>
-          <div className={`d-block d-md-none px-3 mt-2 mb-2`}>
+          {pathname !== '/' && (<div className={`d-block d-md-none px-3 mt-2 mb-2`}>
             <SearchProduct />
-          </div>
+          </div>)}
           {/* {!pathname.includes('/app') && !pathname.includes('/onboarding') && (
             <HeaderMenu />
           )} */}

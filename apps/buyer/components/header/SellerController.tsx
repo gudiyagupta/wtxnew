@@ -21,6 +21,7 @@ import { BUYER_PREFERRED_LANGUAGE } from 'apps/buyer/constants/mix_panel_constan
 import ProfileDropdown from '../profileMenu/profileMenu';
 import { clearAllCookies } from 'apps/buyer/utils/functions';
 import NotificationDropdown from '../profileMenu/notificationMenu';
+import { Globe } from 'lucide-react';
 
 const SellerController = () => {
   const router = useRouter();
@@ -252,9 +253,9 @@ const SellerController = () => {
                   </svg>
                 </button>
               </div>
-              <div className="d-none d-md-block d-flex align-items-center w-50 px-2">
+              {pathname !== '/' && <div className="d-none d-md-block d-flex align-items-center w-50 px-2">
                 <SearchProduct />
-              </div>
+              </div>}
               {/* navbar options */}
               <ul className="list-unstyled d-flex align-items-center mb-0 ms-2 ms-lg-0">
                 {/* {pathname.includes('/app') && ( */}
@@ -263,7 +264,10 @@ const SellerController = () => {
 
                 {/* google translate */}
                 <li>
-                  <div id="google_translate_element"></div>{' '}
+                  <div className="d-flex align-items-center gap-2">
+                    <Globe size={16} className="text-dark" />
+                    <div id="google_translate_element"></div>
+                  </div>
                 </li>
 
                 {/* notifications */}

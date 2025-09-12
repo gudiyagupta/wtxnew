@@ -61,3 +61,32 @@ export { default as WHY_US_COVER } from './howsourcing.png'
 // store icons
  export const APP_STORE_ICON = 'https://cdn.worldtradex.com/img/appstore-btn.svg';
  export const GOOGLE_PLAY_ICON = 'https://cdn.worldtradex.com/img/googleplay-btn.svg';
+
+// home-page
+export { default as HERO_IMG } from './hero-section-img.png'
+export { default as BECOME_BUYER } from './becomeBuyer.png'
+export { default as BECOME_SELLER } from './becomeSeller.png'
+export { default as BECOME_PPD } from './becomePpd.png'
+export { default as BECOME_LOGISTICS } from './becomeLogistics.png'
+export { default as FOOTER_COVER } from './footer-img.png'
+export { default as LIST_ORDER_LEFT} from './listorder-left.png'
+export { default as LIST_ORDER_RIGHT} from './listorder-right.png'
+export { default as FUTURE_OF_B2B } from './futureofb2b.png'
+export { default as FUTURE_OF_B2B2 } from './futureofb2b-2.jpg'
+export { default as FUTURE_OF_B2B3 } from './futureofb2b-3.jpg'
+export { default as FARMERS} from './farmers-1.png'
+export { default as TRADE_1} from './trade-1.png'
+export { default as TRADE_2} from './trade-2.png'
+export { default as VINEGARS} from './categories/vinegars.png'
+export { default as ANIMALS} from './categories/animals.png'
+export { default as DAIRY} from './categories/dairy.png'
+export { default as FLOWERS} from './categories/flower.png'
+export { default as FLOWERS2} from './categories/flowers-2.png'
+export { default as FRUITS} from './categories/fruits.png'
+export { default as OILSEED} from './categories/oilseed.png'
+export { default as SNACKS} from './categories/snacks.png'
+export { default as NUTS} from './categories/nuts.png'
+export { default as TREES} from './categories/trees.png'
+
+
+
