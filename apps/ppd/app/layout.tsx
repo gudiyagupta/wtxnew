@@ -51,7 +51,7 @@ import AppTopBanner from '../components/app-promo/AppTopBanner';
 let hasLoggedOut = false;
 
 // Logout function that only runs once
-export const logout = () => {
+function logout() {
   if (hasLoggedOut) return;
   hasLoggedOut = true;
 
