@@ -36,6 +36,12 @@
     font-size: 1rem;
 }
 
+@media (max-width: 768px) {
+    .hero-section-search-input {
+        padding: 15px 60px 15px 25px;
+    }
+}
+
 .search-btn-2 {
     position: absolute;
     right: 8px;

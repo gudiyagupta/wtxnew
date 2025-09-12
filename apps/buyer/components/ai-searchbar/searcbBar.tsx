@@ -111,15 +111,15 @@ export const AiSearchBar = ({ id }: any) => {
         <form onSubmit={handleSearch}>
           <div 
             className="position-relative"
-            style={{
-              width: '100%',
-              maxWidth: '800px',
-              position: 'relative',
-              borderRadius: '50px',
-              boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
-              margin: '0 auto',
-              overflow: 'visible'
-            }}
+            // style={{
+            //   width: '100%',
+            //   maxWidth: '800px',
+            //   position: 'relative',
+            //   borderRadius: '50px',
+            //   boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
+            //   margin: '0 auto',
+            //   overflow: 'visible'
+            // }}
           >
             <input
               type="text"
@@ -179,10 +179,10 @@ export const AiSearchBar = ({ id }: any) => {
                   right: '8px',
                   top: '8px',
                   bottom: '8px',
-                  border: '1px solid black',
+                  border: 'none',
                   borderRadius: '50px',
                   padding: '0 25px',
-                  background: 'linear-gradient(90deg, #94f477 0%, #53e3ed 100%)',
+                  background: '#F3F0F0',
                   color: '#222',
                   fontWeight: '600',
                   cursor: 'pointer',
@@ -190,7 +190,7 @@ export const AiSearchBar = ({ id }: any) => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  minWidth: '180px',
+                  minWidth: '145px',
                   gap: '0.5rem'
                 }}
               >

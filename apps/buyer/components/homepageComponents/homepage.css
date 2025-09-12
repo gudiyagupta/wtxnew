@@ -1,16 +1,16 @@
 .new-hero-section {
-  min-height: 100vh; /* Full viewport height */
-  padding-top: 100px; /* Push content below navbar */
+  min-height: 80vh; /* Full viewport height */
+  /* padding-top: 100px;  */
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 @media (max-width: 768px) {
-  .new-hero-section {
-    min-height: 80vh; /* Full viewport height */
-  }
+  /* .new-hero-section {
+    min-height: 65vh; 
+  } */
   .hero-title-sec {
-    font-size: 18px !important;
+    font-size: 12px !important;
   }
 }
 /* @media (min-width: 1900px) {

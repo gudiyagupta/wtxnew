@@ -98,7 +98,7 @@ export default function Home() {
 
         {/* CARDS  */}
         {!buyerId && (
-          <div className="py-12 mt-169">
+          <div className="py-12">
           <div className="container mt-4">
             <div className="row g-4">
               <div className="col-12 col-sm-6 col-lg-3">
@@ -143,7 +143,7 @@ export default function Home() {
         {
           buyerId &&
         
-        <div className="container-fluid mt-169">
+        <div className="container-fluid">
           {buyerId && (<div className="mt-10 container" id="top-ranking">
             <TopRanking limit={4} />
           </div>)}
