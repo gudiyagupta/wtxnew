@@ -50,8 +50,8 @@ const HeroSlider = () => {
       />
 
       {/* Hero Content */}
-      <div className="position-relative container h-100 d-flex flex-column justify-content-center">
-        <h1 className="fw-bold text-white text-start w-100 w-md-50 display-4 mb-8">
+      <div className="position-relative container mt-16 mt-md-0 h-100 d-flex flex-column justify-content-center">
+        <h1 className="fw-bold text-white text-start w-100 w-md-50 display-5 mb-8">
           {currentSlide === 1
             ? 'Transformation in Agriculture & Food Systems'
             : currentSlide === 2
@@ -68,7 +68,7 @@ const HeroSlider = () => {
     </div> */}
 
         {/* Feature Highlights */}
-        <div className="d-flex justify-content-start w-100 w-md-75 text-white hero-section-text-size gap-4 flex-wrap">
+        <div className="d-flex justify-content-start w-100 w-lg-75 text-white hero-section-text-size gap-4 flex-wrap">
           <div className="w-100 w-md-30 text-start pe-md-4 hero-border-right hero-title-sec">
               {currentSlide === 1
             ? 'Broken Value Chain Dependence on brokers reduces profits and market access for farmers.'

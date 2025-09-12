@@ -7,6 +7,7 @@ import { Search } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_SEARCH } from 'apps/buyer/constants/mix_panel_constant';
+import ProductSlider from '../product-slider/ProductSlider';
 
 export const AiSearchBar = ({ id }: any) => {
   const dispatch = useDispatch();
@@ -14,6 +15,7 @@ export const AiSearchBar = ({ id }: any) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState<boolean>(false);
   const [isAiEnabled, setIsAiEnabled] = useState<boolean>(true);
+  
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
@@ -43,26 +45,120 @@ export const AiSearchBar = ({ id }: any) => {
       }
     }
   };
+
+  const handleToggleAi = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!loading) {
+      setIsAiEnabled(!isAiEnabled);
+    }
+  };
+
   return (
     <>
+      <style jsx>{`
+        .home-product-slider-container .product {
+          position: absolute !important;
+          top: 50% !important;
+          left: 0 !important;
+          transform: translateY(-50%) !important;
+          padding: 0 !important;
+          color: #666 !important;
+          opacity: 0 !important;
+          pointer-events: none !important;
+          white-space: nowrap !important;
+          overflow: hidden !important;
+          text-overflow: ellipsis !important;
+          font-size: 1.2rem !important;
+          font-weight: 500 !important;
+          width: 100% !important;
+          text-align: left !important;
+        }
+        
+        .home-product-slider-container .product.animate {
+          animation: homeSlideUp 4s ease-in-out forwards !important;
+        }
+        
+        @keyframes homeSlideUp {
+          0% {
+            opacity: 0 !important;
+            transform: translateY(-50%) !important;
+          }
+          20% {
+            opacity: 1 !important;
+            transform: translateY(-50%) !important;
+          }
+          50% {
+            opacity: 1 !important;
+            transform: translateY(-50%) !important;
+          }
+          100% {
+            opacity: 0 !important;
+            transform: translateY(-50%) !important;
+          }
+        }
+        
+        .home-product-slider-wrapper {
+          position: relative !important;
+          width: 100% !important;
+          height: 100% !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: flex-start !important;
+        }
+      `}</style>
       <div>
         <form onSubmit={handleSearch}>
-          <div className="position-relative">
+          <div 
+            className="position-relative"
+            // style={{
+            //   width: '100%',
+            //   maxWidth: '800px',
+            //   position: 'relative',
+            //   borderRadius: '50px',
+            //   boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
+            //   margin: '0 auto',
+            //   overflow: 'visible'
+            // }}
+          >
             <input
               type="text"
               className={`w-100 ${pathname === '/' ? 'hero-section-search-input' : 'search-input'}`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onClick={() => searchQuery.trim()}
-              placeholder={isAiEnabled ? "What you are looking ?" : "Search for products..."}
+              placeholder={isAiEnabled ? "What you are looking ?" : ""}
               aria-label="Search"
-              style={{ paddingLeft: '45px' }}
+              style={{ 
+                paddingLeft: '45px',
+                paddingRight: pathname === '/' ? '200px' : '45px'
+              }}
               disabled={loading}
             />
-            {
-              pathname === '/'  &&
             
-            <Search 
+            {/* Product Slider for when AI is disabled */}
+            {pathname === '/' && !isAiEnabled && (
+              <div 
+                className="position-absolute home-product-slider-container"
+                style={{
+                  left: '30px',
+                  top: '74%',
+                  transform: 'translateY(-50%)',
+                  pointerEvents: 'none',
+                  zIndex: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  height: '100%',
+                  width: 'calc(100% - 200px)',
+                  justifyContent: 'flex-start'
+                }}
+              >
+                {searchQuery.length===0 && (<div className="home-product-slider-wrapper">
+                  <ProductSlider />
+                </div>)}
+              </div>
+            )}
+            {pathname === '/' && (<Search 
               className="position-absolute"
               size={20}
               style={{
@@ -72,61 +168,87 @@ export const AiSearchBar = ({ id }: any) => {
                 color: '#666',
                 pointerEvents: 'none'
               }}
-            />
-}
-          </div>
-          <button type="submit" className={`${pathname === '/' ? 'search-button-3' : 'search-btn-2'}`} disabled={loading}>
-            {loading ? (
-              <>
-                <ButtonSpinner />
-                {isAiEnabled ? ' Processing...' : ' Searching...'}
-              </>
-            ) : (
-              <>
-                {pathname === '/' ? (
-                  <>
-                    Ask AI
-                    <div 
-                      className="ms-2 d-inline-block"
-                      style={{
-                        width: '40px',
-                        height: '20px',
-                        background: isAiEnabled ? 'white' : '#ccc',
-                        borderRadius: '10px',
-                        position: 'relative',
-                        cursor: loading ? 'not-allowed' : 'pointer',
-                        transition: 'background 0.3s ease',
-                        opacity: loading ? 0.6 : 1
-                      }}
-                      onClick={(e) => {
-                        if (loading) return;
-                        e.stopPropagation();
-                        setIsAiEnabled(!isAiEnabled);
-                      }}
-                    >
-                      <div
-                        style={{
-                          width: '16px',
-                          height: '16px',
-                          background: 'black',
-                          borderRadius: '50%',
-                          position: 'absolute',
-                          top: '2px',
-                          left: isAiEnabled ? '22px' : '2px',
-                          transition: 'left 0.3s ease',
-                          boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
-                        }}
-                      />
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <Search className="me-1" size={16} /> Search
-                  </>
-                )}
-              </>
+            />)}
+            
+            {pathname === '/' && (
+              <button 
+                type="submit" 
+                disabled={loading}
+                style={{
+                  position: 'absolute',
+                  right: '8px',
+                  top: '8px',
+                  bottom: '8px',
+                  border: 'none',
+                  borderRadius: '50px',
+                  padding: '0 25px',
+                  background: '#F3F0F0',
+                  color: '#222',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  transition: 'background-color 0.3s',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  minWidth: '145px',
+                  gap: '0.5rem'
+                }}
+              >
+                <span>
+                  {loading ? (
+                    <>
+                      <ButtonSpinner />
+                    </>
+                  ) : (
+                    'Ask AI'
+                  )}
+                </span>
+                
+                <div 
+                  style={{
+                    width: '40px',
+                    height: '20px',
+                    background: isAiEnabled ? 'white' : '#ccc',
+                    borderRadius: '10px',
+                    cursor: loading ? 'not-allowed' : 'pointer',
+                    transition: 'background 0.3s ease',
+                    opacity: loading ? 0.6 : 1,
+                    position: 'relative',
+                    flexShrink: 0
+                  }}
+                  onClick={handleToggleAi}
+                >
+                  <div
+                    style={{
+                      width: '16px',
+                      height: '16px',
+                      background: 'black',
+                      borderRadius: '50%',
+                      position: 'absolute',
+                      top: '2px',
+                      left: isAiEnabled ? '22px' : '2px',
+                      transition: 'left 0.3s ease',
+                      boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                    }}
+                  />
+                </div>
+              </button>
             )}
-          </button>
+          </div>
+          
+          {pathname !== '/' && (
+            <button type="submit" className="search-btn-2" disabled={loading}>
+              {loading ? (
+                <>
+                  <ButtonSpinner />
+                </>
+              ) : (
+                <>
+                  <Search className="me-1" size={16} /> Search
+                </>
+              )}
+            </button>
+          )}
         </form>
       </div>
 
@@ -134,6 +256,11 @@ export const AiSearchBar = ({ id }: any) => {
   );
 };
 export default AiSearchBar;
+
+
+
+
+
 
 
 

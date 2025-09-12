@@ -111,8 +111,8 @@ function Header() {
           {pathname === "/" && <GlobalLaunchBanner />}
         </div>
         <header
-          className={`${ShowHeaderMenu(pathname) ? 'pt-lg-3' : 'py-lg-3'
-            } pt-4 border-bottom border-bottom-lg-0 ${pathname === '/' ? 'new-header-css' : ''}`}
+          className={`${ShowHeaderMenu(pathname) ? 'pt-lg-3' : 'py-3'
+            }  border-bottom border-bottom-lg-0 ${pathname === '/' ? 'new-header-css' : ''}`}
         >
           <div className="container-fluid">
             <div
