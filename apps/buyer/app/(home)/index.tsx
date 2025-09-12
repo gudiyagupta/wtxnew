@@ -140,8 +140,8 @@ export default function Home() {
             </div>
           </div>
         </div>)}
-        <div className="container-fluid">
-          {buyerId && (<div className="mt-7 container" id="top-ranking">
+        <div className="container-fluid mt-169">
+          {buyerId && (<div className="mt-10 container" id="top-ranking">
             <TopRanking limit={4} />
           </div>)}
           {buyerId && (<div className="mt-7 container" id="new-arrivals">
