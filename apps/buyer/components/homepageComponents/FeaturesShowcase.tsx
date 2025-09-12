@@ -103,7 +103,7 @@ const FeaturesShowcase: React.FC = () => {
                 {buyerId && (<button className="btn btn-light text-dark  px-4 py-2" onClick={() => {
                    window.location.href = '/app/rfq';
                 }}>
-                  Sent quotation
+                  Send quotation
                 </button>)}
               </div>
             </div>
