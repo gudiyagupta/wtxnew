@@ -166,7 +166,7 @@ export default function Home() {
         {/* Circular Gradient Background Container */}
         <div className="position-relative">
           {/* Circular Gradient Background */}
-          <div className="circular-gradient-bg" />
+          <div  />
           
           {/* Top Categories section */}
           <div className="position-relative" style={{ zIndex: 1 }}>

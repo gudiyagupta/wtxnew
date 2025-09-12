@@ -87,6 +87,9 @@ export { default as OILSEED} from './categories/oilseed.png'
 export { default as SNACKS} from './categories/snacks.png'
 export { default as NUTS} from './categories/nuts.png'
 export { default as TREES} from './categories/trees.png'
+export { default as Supplement} from './categories/supplement.png'
+export { default as Fronge} from './categories/fronge.png'
+export { default as Seasonal} from './categories/seasonal.png'
 
 
 
