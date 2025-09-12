@@ -141,7 +141,7 @@ export const AiSearchBar = ({ id }: any) => {
               <div 
                 className="position-absolute home-product-slider-container"
                 style={{
-                  left: '10px',
+                  left: '30px',
                   top: '74%',
                   transform: 'translateY(-50%)',
                   pointerEvents: 'none',
@@ -153,12 +153,12 @@ export const AiSearchBar = ({ id }: any) => {
                   justifyContent: 'flex-start'
                 }}
               >
-                <div className="home-product-slider-wrapper">
+                {searchQuery.length===0 && (<div className="home-product-slider-wrapper">
                   <ProductSlider />
-                </div>
+                </div>)}
               </div>
             )}
-            {pathname === '/' && isAiEnabled && (<Search 
+            {pathname === '/' && (<Search 
               className="position-absolute"
               size={20}
               style={{
