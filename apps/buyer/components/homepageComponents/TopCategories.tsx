@@ -1,19 +1,35 @@
-"use client";
+'use client';
 
-import { ANIMALS, DAIRY, FLOWERS, FRUITS, NUTS, OILSEED, SNACKS, TREES, VINEGARS } from 'apps/buyer/assets';
+import {
+  ANIMALS,
+  DAIRY,
+  FLOWERS,
+  FRUITS,
+  NUTS,
+  OILSEED,
+  SNACKS,
+  TREES,
+  VINEGARS,
+  Supplement,
+  Fronge,
+  Seasonal
+} from 'apps/buyer/assets';
 import React from 'react';
 
 const TopCategories: React.FC = () => {
   const categories = [
-    { name: "Vinegars", icon: VINEGARS.src },
-    { name: "Oilseeds", icon: OILSEED.src },
-    { name: "Animal", icon: ANIMALS.src },
-    { name: "Dairy", icon: DAIRY.src },
-    { name: "Nuts", icon: NUTS.src },
-    { name: "Fruits", icon: FRUITS.src},
-    { name: "Snacks", icon: SNACKS.src },
-    { name: "Flowers", icon: FLOWERS.src },
-    { name: "Trees", icon: TREES.src },
+    { name: 'Nuts', icon: NUTS.src },
+    { name: 'Vinegars', icon: VINEGARS.src },
+    { name: 'Oilseeds', icon: OILSEED.src },
+    { name: 'Animal', icon: ANIMALS.src },
+    { name: 'Dairy', icon: DAIRY.src },
+    { name: 'Supplements', icon: Supplement.src },
+    { name: 'Trees', icon: TREES.src },
+    { name: 'Fruits', icon: FRUITS.src },
+    { name: 'Snacks', icon: SNACKS.src },
+    { name: 'Flowers', icon: FLOWERS.src },
+    { name: 'Forage', icon: Fronge.src },
+    { name: 'Seasional Fruits', icon: Seasonal.src },
   ];
 
   return (
@@ -31,37 +47,73 @@ const TopCategories: React.FC = () => {
             Explore Our Top Categories
           </h2>
           <p className="fs-5 text-muted mx-auto" style={{ maxWidth: '600px' }}>
-            Discover a wide range of products from trusted suppliers across key industries. 
-            Browse, compare, and connect directly with top manufacturers to meet all your 
-            business needs efficiently.
+            Discover a wide range of products from trusted suppliers across key
+            industries. Browse, compare, and connect directly with top
+            manufacturers to meet all your business needs efficiently.
           </p>
         </div>
 
         {/* First row of categories */}
         <div className="categories-row d-flex justify-content-center">
           <div className="categories-scroll">
-            {categories.slice(0, 5).map((category, index) => (
+            {categories.slice(0, 6).map((category, index) => (
               <div key={`row1-${index}`} className="category-item">
                 <div className="category-icon">
-                  <img className="category-emoji" src={category.icon} alt={category.name} />
-                <span className="category-name">{category.name}</span>
+                  <img
+                    className="category-emoji"
+                    src={category.icon}
+                    alt={category.name}
+                  />
+                  <span className="category-name">{category.name}</span>
                 </div>
               </div>
             ))}
             {/* Duplicate first few for seamless scroll */}
-            {categories.slice(0, 3).map((category, index) => (
+            {/* {categories.slice(0, 3).map((category, index) => (
               <div key={`row1-dup-${index}`} className="category-item">
                 <div className="category-icon">
-                  <img className="category-emoji" src={category.icon} alt={category.name} />
-                <span className="category-name">{category.name}</span>
+                  <img
+                    className="category-emoji"
+                    src={category.icon}
+                    alt={category.name}
+                  />
+                  <span className="category-name">{category.name}</span>
+                </div>
+              </div>
+            ))} */}
+          </div>
+        </div>
+          <div className="categories-row d-flex justify-content-center">
+          <div className="categories-scroll">
+            {categories.slice(6 ,12).map((category, index) => (
+              <div key={`row1-${index}`} className="category-item">
+                <div className="category-icon">
+                  <img
+                    className="category-emoji"
+                    src={category.icon}
+                    alt={category.name}
+                  />
+                  <span className="category-name">{category.name}</span>
                 </div>
               </div>
             ))}
+            {/* Duplicate first few for seamless scroll */}
+            {/* {categories.slice(0, 3).map((category, index) => (
+              <div key={`row1-dup-${index}`} className="category-item">
+                <div className="category-icon">
+                  <img
+                    className="category-emoji"
+                    src={category.icon}
+                    alt={category.name}
+                  />
+                  <span className="category-name">{category.name}</span>
+                </div>
+              </div>
+            ))} */}
           </div>
         </div>
-
         {/* Second row of categories */}
-        <div className="categories-row d-flex justify-content-center">
+        {/* <div className="categories-row d-flex justify-content-center">
           <div className="categories-scroll">
             {categories.slice(4).map((category, index) => (
               <div key={`row2-${index}`} className="category-item">
@@ -74,7 +126,7 @@ const TopCategories: React.FC = () => {
                 </div>
               </div>
             ))}
-            {/* Duplicate last few for seamless scroll */}
+           
             {categories.slice(6).map((category, index) => (
               <div key={`row2-dup-${index}`} className="category-item">
                 <div className="category-icon">
@@ -84,7 +136,7 @@ const TopCategories: React.FC = () => {
               </div>
             ))}
           </div>
-        </div>
+        </div> */}
       </div>
     </section>
   );

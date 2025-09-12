@@ -52,7 +52,7 @@ export default function AppEngagementModal({ cooldownHours = 5 / 60 }: Props) {
         document.documentElement.scrollHeight
       );
       const depth = (scrolled / docHeight) * 100;
-      if (depth >= 50 && timeSpentRef.current >= 20) {
+      if (depth >= 10 && timeSpentRef.current >= 5) {
         showModal();
       }
     };

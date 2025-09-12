@@ -98,7 +98,7 @@ export default function Home() {
 
         {/* CARDS  */}
         {!buyerId && (
-          <div className="py-12 mt-16">
+          <div className="py-12 mt-169">
           <div className="container mt-4">
             <div className="row g-4">
               <div className="col-12 col-sm-6 col-lg-3">
@@ -140,8 +140,11 @@ export default function Home() {
             </div>
           </div>
         </div>)}
-        <div className="container-fluid">
-          {buyerId && (<div className="mt-7 container" id="top-ranking">
+        {
+          buyerId &&
+        
+        <div className="container-fluid mt-169">
+          {buyerId && (<div className="mt-10 container" id="top-ranking">
             <TopRanking limit={4} />
           </div>)}
           {buyerId && (<div className="mt-7 container" id="new-arrivals">
@@ -155,6 +158,8 @@ export default function Home() {
             <SecondaryMarket limit={4} buyertoken={getLoggedUser()} />
           </div>)}
         </div>
+}
+        
         {/* Features section */}
         <FeaturesShowcase />
         
@@ -166,7 +171,7 @@ export default function Home() {
         {/* Circular Gradient Background Container */}
         <div className="position-relative">
           {/* Circular Gradient Background */}
-          <div className="circular-gradient-bg" />
+          <div  />
           
           {/* Top Categories section */}
           <div className="position-relative" style={{ zIndex: 1 }}>
