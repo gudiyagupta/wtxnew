@@ -60,12 +60,12 @@
     right: 8px;
     top: 8px;
     bottom: 8px;
-    border: 1px solid black !important;
+    border: 1px solid #F3F0F0 !important;
     border-radius: 50px;
     padding: 0 25px;
-    background: linear-gradient(90deg, #94f477 0%, #53e3ed 100%);
+    background: #F3F0F0;
     color: #222;
-    font-weight: 600;
+    font-weight: 600!important;
     cursor: pointer;
     transition: background-color 0.3s;
     display: flex;
