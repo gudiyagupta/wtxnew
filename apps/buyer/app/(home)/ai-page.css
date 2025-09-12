@@ -213,5 +213,10 @@
     top: 120px;
 }
 .mt-169{
-    margin-top: 200px!important;
+ margin-top: 360px!important;
+}
+@media (max-width: 768px) {
+.mt-169{
+ margin-top: 200px!important;
+}
 }

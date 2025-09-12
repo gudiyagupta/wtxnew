@@ -13,9 +13,9 @@
     font-size: 18px !important;
   }
 }
-@media (min-width: 1900px) {
+/* @media (min-width: 1900px) {
   .new-hero-section {
   min-height: 80vh!important; 
   padding-top: 80px!important; 
 }
-}
+} */
