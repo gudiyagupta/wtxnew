@@ -124,14 +124,19 @@ function Header() {
                   className={`align-items-center ${pathname.includes('/app') ? 'wtx_logo' : ''
                     }`}
                 >
-                  <Link className="navbar-brand d-none d-md-block" href="/">
+                  <Link href='' className="navbar-brand d-none d-md-block" onClick={()=>{
+                    window.location.href="/"
+                  }}>
                     <img
                       src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
                       alt="WTX Logo"
                       className="responsive-logo"
                     />
                   </Link>
-                  <Link className="d-block d-md-none" href="/">
+                  <Link className="d-block d-md-none" href="" 
+                  onClick={()=>{
+                    window.location.href="/"
+                  }}>
                     <img
                       src={wtxlogo.src}
                       alt="WTX Logo"
