@@ -59,6 +59,9 @@ export const AiSearchBar = ({ id }: any) => {
               style={{ paddingLeft: '45px' }}
               disabled={loading}
             />
+            {
+              pathname === '/'  &&
+            
             <Search 
               className="position-absolute"
               size={20}
@@ -70,8 +73,9 @@ export const AiSearchBar = ({ id }: any) => {
                 pointerEvents: 'none'
               }}
             />
+}
           </div>
-          <button type="submit" className={`${pathname === '/' ? 'search-button-3' : 'search-button-2'}`} disabled={loading}>
+          <button type="submit" className={`${pathname === '/' ? 'search-button-3' : 'search-btn-2'}`} disabled={loading}>
             {loading ? (
               <>
                 <ButtonSpinner />
