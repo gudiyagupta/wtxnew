@@ -64,6 +64,8 @@ export { default as WHY_US_COVER } from './howsourcing.png'
 
 // home-page
 export { default as HERO_IMG } from './hero-section-img.png'
+export { default as HERO_IMG1 } from './hero-sec1.png'
+export { default as HERO_IMG2 } from './hero-sec2.png'
 export { default as BECOME_BUYER } from './becomeBuyer.png'
 export { default as BECOME_SELLER } from './becomeSeller.png'
 export { default as BECOME_PPD } from './becomePpd.png'

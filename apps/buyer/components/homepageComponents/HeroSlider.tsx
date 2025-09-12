@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { HERO_IMG } from '../../assets';
+import { HERO_IMG, HERO_IMG1, HERO_IMG2 } from '../../assets';
 import AiSearchBar from '../ai-searchbar/searcbBar';
 import './homepage.css';
 
@@ -9,7 +9,7 @@ const HeroSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   // Array of hero images to cycle through
-  const heroImages = [HERO_IMG];
+  const heroImages = [HERO_IMG, HERO_IMG1, HERO_IMG2];
 
   // Auto-slide functionality
   useEffect(() => {
@@ -52,7 +52,12 @@ const HeroSlider = () => {
       {/* Hero Content */}
       <div className="position-relative container h-100 d-flex flex-column justify-content-center">
         <h1 className="fw-bold text-white text-start w-100 w-md-50 display-4 mb-8">
-          Connecting the World’s Food Supply Chain
+          {currentSlide === 1
+            ? 'Transformation in Agriculture & Food Systems'
+            : currentSlide === 2
+            ? 'World TradeX – Transforming Global Agri-Trade'
+            : ' Connecting the World’s Food Supply Chain'}
+        
         </h1>
         <div className="position-relative ai-search-bar-width mb-8">
           <AiSearchBar />
@@ -65,13 +70,28 @@ const HeroSlider = () => {
         {/* Feature Highlights */}
         <div className="d-flex justify-content-start w-100 w-md-75 text-white hero-section-text-size gap-4 flex-wrap">
           <div className="w-100 w-md-30 text-start pe-md-4 hero-border-right hero-title-sec">
-            Trade only with trusted and authenticated suppliers.
+              {currentSlide === 1
+            ? 'Broken Value Chain Dependence on brokers reduces profits and market access for farmers.'
+            : currentSlide === 2
+            ? 'Farmers and producers list products directly cutting out middlemen.'
+            : 'Trade only with trusted and authenticated suppliers.'}
+          
           </div>
           <div className="w-100 w-md-30 text-start pe-md-4 hero-border-right hero-title-sec">
-            Protect every transaction with safe digital payments.
+              {currentSlide === 1
+            ? 'Lack of transparency drives higher consumer prices and limits trust.'
+            : currentSlide === 2
+            ? 'Integrated logistics & financial systems ensure smooth transactions.'
+            : 'Protect every transaction with safe digital payments.'}
+          
           </div>
           <div className="w-100 w-md-30 text-start hero-title-sec">
-            Get your goods delivered on time, every time.
+              {currentSlide === 1
+            ? 'Small-scale farmers are excluded from global markets and growth potential'
+            : currentSlide === 2
+            ? 'Buyers access a worldwide commodity database with fair'
+            : 'Get your goods delivered on time, every time.'}
+            
           </div>
         </div>
       </div>
