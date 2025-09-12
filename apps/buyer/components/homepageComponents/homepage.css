@@ -1,0 +1,15 @@
+.new-hero-section {
+  min-height: 100vh; /* Full viewport height */
+  padding-top: 120px; /* Push content below navbar */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+@media (max-width: 768px) {
+  .new-hero-section {
+    min-height: 80vh; /* Full viewport height */
+  }
+  .hero-title-sec {
+    font-size: 18px !important;
+  }
+}

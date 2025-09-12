@@ -2686,6 +2686,11 @@ right: 0!important;
     font-size: 0.9rem;
     transition: color 0.3s ease;
 }
+.footer-bold{
+   color: black!important;
+   font-weight: bold!important;
+   font-size: 15px!important;
+}
 
 .footer-link:hover {
     color: #007bff;

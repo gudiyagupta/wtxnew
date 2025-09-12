@@ -15,9 +15,9 @@ const HeroContent = () => {
 
             {/* Feature Highlights */}
             <div className="d-flex justify-content-start w-100 w-md-60 text-white hero-section-text-size gap-4 flex-wrap">
-                <div className="w-30 w-lg-20 text-start pe-8 hero-border-right">Trade only with trusted and authenticated suppliers.</div>
-                <div className="w-30 w-lg-20 text-start pe-8 hero-border-right">Protect every transaction with safe digital payments.</div>
-                <div className="w-30 w-lg-20 text-start ">Get your goods delivered on time, every time.</div>
+                <div className="w-30 w-lg-20 text-start pe-8 hero-border-right hero-title-sec">Trade only with trusted and authenticated suppliers.</div>
+                <div className="w-30 w-lg-20 text-start pe-8 hero-border-right hero-title-sec">Protect every transaction with safe digital payments.</div>
+                <div className="w-30 w-lg-20 text-start hero-title-sec ">Get your goods delivered on time, every time.</div>
             </div>
         </div>
     );

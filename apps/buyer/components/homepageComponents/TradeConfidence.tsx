@@ -21,9 +21,9 @@ const TradeConfidence: React.FC = () => {
               on-time shipments. Together, they reduce risks, build trust, and create a secure, 
               efficient trading experience.
             </p>
-            <button className="btn btn-dark btn-sm btn-lg px-4 py-3 rounded-pill">
+            {/* <button className="btn btn-dark btn-sm btn-lg px-4 py-3 rounded-pill">
               Read More
-            </button>
+            </button> */}
           </div>
 
           {/* Right cards */}

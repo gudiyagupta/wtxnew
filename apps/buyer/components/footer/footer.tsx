@@ -41,16 +41,23 @@ function Footer() {
               {/* Left Column */}
               <div className="col-5 mb-4 mb-md-0">
                 {leftColumn?.map((data: any, index: number) => (
+                  
                   <div key={index} className="footer-section mb-4">
                     <h6 className="footer-section-title mb-1">{data.title}</h6>
                     <ul className="footer-links">
-                      {data.links.map((link: any, linkIndex: number) => (
+                      {data.links.map((link: any, linkIndex: number) => {
+                          const isPolicyLink =
+                        link.text === "Privacy Policy" || link.text === "Terms and Conditions";
+                        return(
+                          <>
                         <li key={linkIndex} className="footer-link-item mb-1">
-                          <a href={link.url} className="footer-link">
+                          <a href={link.url}  className={`footer-link ${isPolicyLink ? "footer-bold " : ""}`} >
                             {link.text}
                           </a>
                         </li>
-                      ))}
+                          </>
+                        )
+})}
                     </ul>
                   </div>
                 ))}

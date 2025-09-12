@@ -93,13 +93,13 @@ export default function Home() {
               : 'mt-16 mt-md-6'
             }  `}>
           <HeroSlider />
-          <HeroContent/>
+          {/* <HeroContent/> */}
         </div>
 
         {/* CARDS  */}
         {!buyerId && (
-          <div className="py-12">
-          <div className="container">
+          <div className="py-12 mt-16">
+          <div className="container mt-4">
             <div className="row g-4">
               <div className="col-12 col-sm-6 col-lg-3">
               <HomePageCard
