@@ -23,7 +23,15 @@
 .search-input {
     width: 100%;
     padding: 18px 60px 18px 25px;
-    border-radius: 50px;
+    border-radius: 30px;
+    border: none;
+    font-size: 1rem;
+}
+
+.hero-section-search-input {
+    width: 100%;
+    padding: 22px 60px 22px 25px;
+    border-radius: 15px;
     border: none;
     font-size: 1rem;
 }
@@ -45,6 +53,26 @@
     align-items: center;
     gap: 0.5rem;
 }
+
+
+.search-button-3 {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    bottom: 8px;
+    border: 1px solid black !important;
+    border-radius: 50px;
+    padding: 0 25px;
+    background: linear-gradient(90deg, #94f477 0%, #53e3ed 100%);
+    color: #222;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
 
 .search-btn-2:hover {
     background-color: #1a6c92;

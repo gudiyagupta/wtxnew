@@ -1,6 +1,6 @@
 [
   {
-    "title": "Get Support",
+    "title": "Customer Support",
     "links": [
       { "text": "Help Center", "url": "/contact-us" }
     ]
@@ -8,27 +8,34 @@
   {
     "title": "Trade Assurance",
     "links": [
-      { "text": "Safe and easy payments", "url": "/safe-and-easy-payments" },
-      { "text": "On time shipping", "url": "https://stage-wtx-gox-web.vercel.app" }
+      { "text": "Safe and Easy Payments", "url": "/safe-and-easy-payments" },
+      { "text": "On-Time Shipping", "url": "https://stage-wtx-gox-web.vercel.app" }
     ]
   },
   {
-    "title": "Source on WorldTradeX",
+    "title": "Privacy Policy",
     "links": [
-      { "text": "WorldTradeX Logistics", "url": "https://stage-wtx-gox-web.vercel.app" }
+      { "text": "Terms and Conditions", "url": "/terms" }
     ]
   },
   {
-    "title": "Sell on WorldTradeX",
+    "title": "Source on World TradeX",
+    "links": [
+      { "text": "World TradeX Logistics", "url": "https://stage-wtx-gox-web.vercel.app" }
+    ]
+  },
+  {
+    "title": "Sell on World TradeX",
     "links": [
       { "text": "Become a Verified Supplier", "url": "/verified-supplier" },
       { "text": "Partnerships", "url": "/contact-us" }
     ]
   },
   {
-    "title": "Get to know us",
+    "title": "Get to Know Us",
     "links": [
-      { "text": "About WorldTradeX", "url": "/get-to-know-us" }
+      { "text": "About World TradeX", "url": "/get-to-know-us" },
+      { "text": "Investor", "url": "/investor" }
     ]
   }
 ]

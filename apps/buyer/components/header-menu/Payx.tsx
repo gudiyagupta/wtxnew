@@ -16,7 +16,7 @@ const Payx = ({ isOpen }: Props) => {
         }}
         className={`btn ${
           isOpen ? 'btn-dark' : 'text-dark'
-        } dropdown-toggle px-2 py-1 fw-normal fs-6`}
+        } dropdown-toggle px-2 py-1 fw-bold fs-6`}
         type="button"
       >
         PayX

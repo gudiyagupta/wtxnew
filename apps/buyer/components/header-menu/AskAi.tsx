@@ -9,7 +9,7 @@ const AskAi = ({ isOpen }: Props) => {
     <div>
       <button
         onClick={() => (window.location.href = '/ai-source')}
-        className={`btn dropdown-toggle px-2 py-1 fw-normal text-dark fs-6`}
+        className={`btn dropdown-toggle px-2 py-1 fw-bold text-dark fs-6`}
         type="button"
       >
         Ask AI

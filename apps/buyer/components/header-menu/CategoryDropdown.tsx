@@ -77,7 +77,7 @@ export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
         onClick={onToggle}
         className={`btn ${
           isOpen ? 'btn-dark' : 'text-dark'
-        } fw-medium dropdown-toggle fs-6 px-3 py-2`}
+        } fw-bold dropdown-toggle fs-6 px-3 py-2`}
         type="button"
         aria-expanded={isOpen ? 'true' : 'false'}
       >

@@ -9,6 +9,9 @@ import { useEffect, useState } from 'react';
 import SearchProduct from '../search-producet/search-product-variant';
 import { MixpanelUserReset, trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_LOGOUT, BUYER_PREFERRED_LANGUAGE } from 'apps/buyer/constants/mix_panel_constant';
+import { Globe } from 'lucide-react';
+import { AiOutlineUser } from "react-icons/ai";
+
 
 function AuthControl() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -147,23 +150,33 @@ function AuthControl() {
         <>
           {/* {!pathname.includes('/onboarding') && ( */}
           <>
-            <div className="d-flex align-items-center justify-content-end justify-content-lg-between">
-              <div className="d-none d-md-block ms-4 w-50 ms-lg-18 px-2">
+            <div className="d-flex align-items-center justify-content-end ">
+              {pathname !== '/' && <div className="d-none d-md-block ms-4 w-50 ms-lg-18 px-2">
                 <SearchProduct />
-              </div>
-              <div className="d-flex align-items-center">
-                <div className="mx-1">
-                  <div id="google_translate_element"></div>{' '}
+              </div>}
+              <div className="d-flex align-items-center gap-3">
+                {/* Language Selector */}
+                <div className="d-flex align-items-center gap-2">
+                  <Globe size={16} className="text-black" />
+                  <div id="google_translate_element"></div>
+                  {/* <span className="fw-bold text-black text-uppercase">ENG</span> */}
                 </div>
 
-                <Link className="btn btn-dark me-2 text-nowrap" href="/login">
-                  Sign In
+                {/* Sign In */}
+                <Link 
+                  className="d-flex align-items-center fw-bold gap-1 text-black text-nowrap text-decoration-none" 
+                  href="/login"
+                >
+                  <AiOutlineUser size={16} />
+                  <span>Sign In</span>
                 </Link>
+
+                {/* Create Account Button */}
                 <Link
-                  className="btn btn-outline-dark text-nowrap"
+                  className="btn btn-dark text-nowrap fw-bold"
                   href="/user-selection"
                 >
-                  Sign Up
+                  Create an Account
                 </Link>
               </div>
             </div>
