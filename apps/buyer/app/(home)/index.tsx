@@ -140,6 +140,9 @@ export default function Home() {
             </div>
           </div>
         </div>)}
+        {
+          buyerId &&
+        
         <div className="container-fluid mt-169">
           {buyerId && (<div className="mt-10 container" id="top-ranking">
             <TopRanking limit={4} />
@@ -155,6 +158,8 @@ export default function Home() {
             <SecondaryMarket limit={4} buyertoken={getLoggedUser()} />
           </div>)}
         </div>
+}
+        
         {/* Features section */}
         <FeaturesShowcase />
         

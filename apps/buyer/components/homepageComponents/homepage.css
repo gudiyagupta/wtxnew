@@ -1,6 +1,6 @@
 .new-hero-section {
   min-height: 100vh; /* Full viewport height */
-  padding-top: 120px; /* Push content below navbar */
+  padding-top: 100px; /* Push content below navbar */
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -12,4 +12,10 @@
   .hero-title-sec {
     font-size: 18px !important;
   }
+}
+@media (min-width: 1900px) {
+  .new-hero-section {
+  min-height: 80vh!important; 
+  padding-top: 80px!important; 
+}
 }
