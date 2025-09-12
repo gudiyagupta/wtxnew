@@ -1989,9 +1989,9 @@ body {
 }
 .notification-menu{
 box-shadow: 0px 4px 4px 0px #0000001A;
-height: 410px;
+  max-height: 410px;       /* ✅ sets maximum height */
 width: 590px;
-overflow-y: scroll;
+ overflow-y: auto;         /* ✅ scroll only when needed */
 position: absolute;
 top: 100%;
 right: 0;

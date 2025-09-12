@@ -455,9 +455,9 @@ const UserProfile = () => {
 
       {getKycStatus(SellerDetail?.kyc) === false && (
         <button
-          type="submit"
+          type="button"
           onClick={handleAddBankClick}
-          className="btn-add flex-fill flex-md-grow-0"
+          className="btn-internal flex-fill flex-md-grow-0"
         >
           {SellerDetail?.isAccountAdded ? 'Edit Bank' : 'Add Bank'}
         </button>
