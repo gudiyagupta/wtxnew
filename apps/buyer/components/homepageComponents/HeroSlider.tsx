@@ -4,12 +4,21 @@ import { useState, useEffect } from 'react';
 import { HERO_IMG, HERO_IMG1, HERO_IMG2 } from '../../assets';
 import AiSearchBar from '../ai-searchbar/searcbBar';
 import './homepage.css';
+import Image from 'next/image';
 
 const HeroSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   // Array of hero images to cycle through
   const heroImages = [HERO_IMG, HERO_IMG1, HERO_IMG2];
+
+    // Preload all hero images in JS
+    useEffect(() => {
+      heroImages.forEach((img) => {
+        const preload = new window.Image();
+        preload.src = img.src;
+      });
+    }, []);
 
   // Auto-slide functionality
   useEffect(() => {
@@ -25,7 +34,7 @@ const HeroSlider = () => {
   return (
     <div className="position-relative w-100 overflow-hidden new-hero-section">
       {/* Background Images */}
-      {heroImages.map((image, index) => (
+      {/* {heroImages.map((image, index) => (
         <div
           key={index}
           className={`position-absolute top-0 start-0 w-100 h-100 transition-all duration-1000 ${
@@ -37,6 +46,19 @@ const HeroSlider = () => {
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
           }}
+        />
+      ))} */}
+        {heroImages.map((image, index) => (
+        <Image
+          key={index}
+          src={image}
+          alt="Hero background"
+          fill
+          priority={index === 0} // preload first image instantly
+          className={`transition-opacity duration-1000 ${
+            index === currentSlide ? 'opacity-100' : 'opacity-0'
+          }`}
+          style={{ objectFit: 'cover' }}
         />
       ))}
 
