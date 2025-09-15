@@ -75,6 +75,7 @@ const CreateProductLayout = () => {
 
   const [loading, setLoading] = useState(id ? true : false);
   const [AIData,setAIData]=useState<any>([])
+  const [continueModal,setContinueModal]=useState<any>(false)
   const [spinner, showSpinner] = useState<boolean>(false);
   const [showKybPopup, setShowKybPopup] = useState(false);
   const [adminProductNamesList, setAdminProductNamesList] = useState<any>([
@@ -111,6 +112,7 @@ const CreateProductLayout = () => {
   const [storageList, setStorageList] = useState<Storage[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedSubCategory, setSelectedSubCategory] = useState('');
+  const [matchProductId,setMatchProductId]=useState('')
   const [selectedFarmName, setSelectedFarmName] = useState('');
   const [selectedUnitType, setSelectedUnitType] = useState('');
   const [showaiUploadModal,setShowAiUploadModal]=useState(false)
@@ -729,7 +731,12 @@ const CreateProductLayout = () => {
             toast.error(data?.createProduct?.message);
           }
         }
-      } else {
+      } 
+      else if (!data?.checkProductDuplication?.success &&data?.checkProductDuplication?.data){
+        setContinueModal(true)
+        setMatchProductId(data?.checkProductDuplication?.data?.id)
+      }
+       else {
         toast.error(data?.checkProductDuplication?.message);
       }
     } catch (err: any) {
@@ -2536,6 +2543,19 @@ const handleGenerateDescription= async () => {
           }}
           textLine1="Please complete your onboarding before listing product."
           textLine2="To complete onboarding, please click yes."
+        />
+      )}
+        {continueModal && (
+        <AlertWarningModal
+          handleAlert={() => {
+             setContinueModal(false);
+            window.location.href = `/app/product/edit/${matchProductId}`;
+          }}
+          handleClose={() => {
+            setContinueModal(false);
+          }}
+          textLine1="You already have a listing for this product."
+          textLine2="Do you want to edit the existing listing, please click yes."
         />
       )}
       {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}

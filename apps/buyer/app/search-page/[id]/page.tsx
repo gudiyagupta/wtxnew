@@ -122,106 +122,149 @@ const SearchPage = (props: any) => {
         ? {
             query: {
               bool: {
-                must: [
-                  searchValue.includes(' ')
-                    ? {
-                        match_phrase: {
-                          name: searchValue.toLowerCase(),
+                should: [
+                  {
+                    bool: {
+                      must: [
+                        searchValue.includes(' ')
+                          ? {
+                              match_phrase: {
+                                name: searchValue.toLowerCase(),
+                              },
+                            }
+                          : {
+                              wildcard: {
+                                name: `*${searchValue.toLowerCase()}*`,
+                              },
+                            },
+                        filters.minRating && {
+                          term: { averageRating: Number(filters.minRating) },
                         },
-                      }
-                    : {
-                        wildcard: {
-                          name: `*${searchValue.toLowerCase()}*`,
+                        filters.minPrice && {
+                          range: {
+                            discountedPrice: {
+                              ...(filters.minPrice && {
+                                gte: filters.minPrice,
+                              }),
+                              ...(filters.maxPrice && {
+                                lte: filters.maxPrice,
+                              }),
+                            },
+                          },
                         },
-                      },
-                  filters.minRating && {
-                    term: { averageRating: Number(filters.minRating) },
+                        filters.minOrder && {
+                          range: {
+                            minQuantity: {
+                              gte: Number(filters.minOrder),
+                            },
+                          },
+                        },
+                        filters.unitType && {
+                          term: { unitType: filters.unitType },
+                        },
+                        filters.listingType && {
+                          term: {
+                            isFutureHarvest: filters.listingType === 'future',
+                          },
+                        },
+                        filters.productType && {
+                          term: {
+                            'futureHarvestStatus.status':
+                              filters.productType === 'harvested'
+                                ? 'harvested'
+                                : 'pending',
+                          },
+                        },
+                        filters.countries.length > 0 && {
+                          terms: { country: filters.countries },
+                        },
+                      ].filter(Boolean),
+                      boost: 100,
+                    },
                   },
-                  filters.minPrice && {
-                    range: {
-                      discountedPrice: {
-                        ...(filters.minPrice && { gte: filters.minPrice }), // Include minPrice if it exists
-                        ...(filters.maxPrice && { lte: filters.maxPrice }),
+                  {
+                    match: {
+                      keywords: {
+                        query: searchValue.toLowerCase(),
+                        operator: 'or',
+                        boost: 1,
                       },
                     },
                   },
-                  filters.minOrder && {
-                    range: {
-                      minQuantity: {
-                        gte: Number(filters.minOrder),
-                      },
-                    },
-                  },
-                  filters.unitType && {
-                    term: { unitType: filters.unitType },
-                  },
-                  filters.listingType && {
-                    term: { isFutureHarvest: filters.listingType === 'future' },
-                  },
-
-                  filters.productType && {
-                    term: {
-                      "futureHarvestStatus.status":
-                        filters.productType === 'harvested'
-                          ? 'harvested'
-                          : 'pending',
-                    },
-                  },
-
-                  filters.countries.length > 0 && {
-                    terms: { country: filters.countries },
-                  },
-                ].filter(Boolean),
+                ],
+                minimum_should_match: 1,
               },
             },
-            from: currentPage * pageSize, // Starting index for fetching results
-            size: pageSize, //
+            from: currentPage * pageSize,
+            size: pageSize,
           }
         : {
             query: {
               bool: {
-                must: [
-                  filters.minRating && {
-                    term: { averageRating: Number(filters.minRating) },
+                should: [
+                  {
+                    bool: {
+                      must: [
+                        filters.minRating && {
+                          term: { averageRating: Number(filters.minRating) },
+                        },
+                        filters.minPrice && {
+                          range: {
+                            discountedPrice: {
+                              ...(filters.minPrice && {
+                                gte: filters.minPrice,
+                              }),
+                              ...(filters.maxPrice && {
+                                lte: filters.maxPrice,
+                              }),
+                            },
+                          },
+                        },
+                        filters.minOrder && {
+                          range: {
+                            minQuantity: {
+                              gte: Number(filters.minOrder),
+                            },
+                          },
+                        },
+                        filters.unitType && {
+                          term: { unitType: filters.unitType },
+                        },
+                        filters.countries.length > 0 && {
+                          terms: { country: filters.countries },
+                        },
+                        filters.listingType && {
+                          term: {
+                            isFutureHarvest: filters.listingType === 'future',
+                          },
+                        },
+                        filters.productType && {
+                          term: {
+                            'futureHarvestStatus.status':
+                              filters.productType === 'harvested'
+                                ? 'harvested'
+                                : 'pending',
+                          },
+                        },
+                      ].filter(Boolean),
+                      boost: 100,
+                    },
                   },
-                  filters.minPrice && {
-                    range: {
-                      discountedPrice: {
-                        ...(filters.minPrice && { gte: filters.minPrice }), // Include minPrice if it exists
-                        ...(filters.maxPrice && { lte: filters.maxPrice }),
+                  {
+                    match: {
+                      keywords: {
+                        query: searchValue.toLowerCase(),
+                        operator: 'or',
+                        boost: 1,
                       },
                     },
                   },
-                  filters.minOrder && {
-                    range: {
-                      minQuantity: {
-                        gte: Number(filters.minOrder),
-                      },
-                    },
-                  },
-                  filters.unitType && {
-                    term: { unitType: filters.unitType },
-                  },
-                  filters.countries.length > 0 && {
-                    terms: { country: filters.countries },
-                  },
-                  filters.listingType && {
-                    term: { isFutureHarvest: filters.listingType === 'future' },
-                  },
-
-                  filters.productType && {
-                    term: {
-                      'futureHarvestStatus.status':
-                        filters.productType === 'harvested'
-                          ? 'harvested'
-                          : 'pending',
-                    },
-                  },
-                ].filter(Boolean),
+                ],
+                minimum_should_match: 1,
               },
             },
-            from: currentPage * pageSize, // Starting index for fetching results
-            size: pageSize, //
+            from: currentPage * pageSize,
+            size: pageSize,
           };
 
     const config = {

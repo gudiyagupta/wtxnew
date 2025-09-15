@@ -23,10 +23,13 @@ import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankCo
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_RFQSELLER_RAISEDRFQ } from 'apps/buyer/constants/mix_panel_constant';
 import { PROHIBITED_CHARS_REGEX } from 'apps/buyer/constants/regex';
+import axios from "axios";
+import { PUBLIC_AI_TOP_MATCH } from 'apps/buyer/constants/env';
 
 const ViewRaisedDetails = () => {
   const router = useRouter();
   const [buyerId, setBuyerId] = useState('');
+    const [token, setToken] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [files, setFiles] = useState<any>([]);
   const [open, setOpen] = useState(false);
@@ -41,7 +44,9 @@ const ViewRaisedDetails = () => {
 
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
+     const Token = window.localStorage.getItem('accessToken') || '';
     setBuyerId(userID);
+    setToken(Token)
   };
   const { data: profileData } = useQuery(GET_PROFILE_INFO, {
     variables: {
@@ -53,6 +58,34 @@ const ViewRaisedDetails = () => {
   useEffect(() => {
     getBuyerID();
   }, []);
+  const matchTopRfq = async (values:any,rfqId:any) => {
+  try {
+    const response = await axios.post(
+      `${PUBLIC_AI_TOP_MATCH}rfq/match`,
+      {
+        productName: productName,
+        quantity: Number(values.quantity),
+        unit: values?.unit,
+        detailRequirements: values.detailRequirements,
+        expiryDate: values.expiryDate,
+        createdAt: new Date().toISOString(),
+        id: rfqId,
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+          // Add auth token if required
+          Authorization: `${token}`
+        },
+      }
+    );
+     console.log("response",response)
+     setOpen(true);;
+  } catch (error: any) {
+    console.error("API Error:", error.response?.data || error.message);
+    throw error;
+  }
+};
 
   const handleUploadDocx = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -176,11 +209,11 @@ const ViewRaisedDetails = () => {
       trackMixpanelEvent(BUYER_RFQSELLER_RAISEDRFQ, {
         status: data?.createOpenRFQ?.success,
       });
-      if (!data?.createOpenRFQ?.success) {
-        toast.error(data?.createOpenRFQ?.message);
-      } else {
+      if (data?.createOpenRFQ?.success) {
         toast.success('Open RFQ Raised Successfully!');
-        setOpen(true);
+        matchTopRfq(values,data?.createOpenRFQ?.rfqId)
+      } else {
+        toast.error(data?.createOpenRFQ?.message);
       }
       setLoading(false);
     } catch (err: any) {
