@@ -111,15 +111,6 @@ export const AiSearchBar = ({ id }: any) => {
         <form onSubmit={handleSearch}>
           <div 
             className="position-relative"
-            // style={{
-            //   width: '100%',
-            //   maxWidth: '800px',
-            //   position: 'relative',
-            //   borderRadius: '50px',
-            //   boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
-            //   margin: '0 auto',
-            //   overflow: 'visible'
-            // }}
           >
             <input
               type="text"

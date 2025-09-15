@@ -71,7 +71,7 @@ export default function RootLayout({
             <AppTopBanner brand="ppd" />
           </div>
         </div>
-        <nav className="navbar navbar-expand-lg navbar-glass" style={{ position: 'sticky', top: 0, zIndex: 1035 }}>
+        <nav className="navbar navbar-expand-lg navbar-glass mobile-redirection-popup">
           <div className="container-fluid">
             <div className="d-flex justify-content-between align-items-center w-100">
               <div className="d-flex align-items-center">

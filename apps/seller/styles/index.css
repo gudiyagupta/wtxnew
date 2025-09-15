@@ -1358,3 +1358,11 @@
   cursor: pointer !important;
 }
 
+@media (max-width: 600px) {
+.mobile-redirection-popup{
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1035 !important;
+}
+}
+

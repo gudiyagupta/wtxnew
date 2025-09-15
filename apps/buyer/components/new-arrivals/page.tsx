@@ -94,11 +94,11 @@ export default function NewArrivalProducts(props: any) {
                           id={p.id}
                           image={p.image}
                           title={p.name}
-                          category={p?.categoryName || 'Vegetables, Tomatoes'}
-                          currentPrice={p.unitPrice || 300}
-                          originalPrice={p.originalPrice || 400}
-                          minOrder={p.minQuantity ? `Min order - ${p.minQuantity} Ton` : 'Min order - 5 Ton'}
-                          rating={p.rating || 4.7}
+                          // category={p?.categoryName || 'Vegetables, Tomatoes'}
+                          currentPrice={p?.discountedPrice}
+                          originalPrice={p?.unitPrice}
+                          minOrder={p.minQuantity ? `Min. order - ${p.minQuantity}` : ''}
+                          rating={p.rating || p.averageRating}
                           href={`/product/${p.id}`}
                           cardColor={cardColors[index % cardColors.length]}
                         />
