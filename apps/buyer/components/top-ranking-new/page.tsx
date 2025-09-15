@@ -107,7 +107,7 @@ export default function TopRanking(props: any) {
                         id={p.id}
                         image={p.image}
                         title={p.name}
-                        rating={p.averageRating?.toFixed(1) || "4.0"}
+                        rating={p.averageRating?.toFixed(1)}
                         href={`/product/${p.id}`}
                       />
                     </div>
@@ -192,7 +192,7 @@ const TopRankingCard = ({ id, image, title, rating, href }: any) => {
           >
             <span 
               className="text-white fw-semibold"
-              style={{ fontSize: '16px' }}
+              style={{ fontSize: '24px' }}
             >
               {title}
             </span>

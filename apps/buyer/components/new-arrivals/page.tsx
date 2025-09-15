@@ -100,6 +100,7 @@ export default function NewArrivalProducts(props: any) {
                           minOrder={p.minQuantity ? `Min. order - ${p.minQuantity}` : ''}
                           rating={p.rating || p.averageRating}
                           href={`/product/${p.id}`}
+                          unitType={p.unitType}
                           cardColor={cardColors[index % cardColors.length]}
                         />
                       </div>

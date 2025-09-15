@@ -12,6 +12,7 @@ interface NewArrivalsCardProps {
   rating: number;
   href?: string;
   cardColor?: string;
+  unitType?: string;
 }
 
 export const NewArrivalsCard: React.FC<NewArrivalsCardProps> = ({
@@ -24,7 +25,8 @@ export const NewArrivalsCard: React.FC<NewArrivalsCardProps> = ({
   minOrder,
   rating,
   href = '#',
-  cardColor = '#fff'
+  cardColor = '#fff',
+  unitType
 }) => {
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -55,11 +57,11 @@ export const NewArrivalsCard: React.FC<NewArrivalsCardProps> = ({
         {/* <p className="card-category">{category}</p> */}
         
         <div className="price-section">
+          <span className="current-price">${currentPrice}</span>
           {originalPrice && (
             <span className="original-price">${originalPrice}</span>
           )}
-          <span className="current-price">${currentPrice}</span>
-          {/* <span className="price-unit">Per Ton</span> */}
+          <span className="price-unit">Per {unitType}</span>
         </div>
         
         <div className="card-footer">

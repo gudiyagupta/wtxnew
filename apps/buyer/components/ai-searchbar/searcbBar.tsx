@@ -14,7 +14,7 @@ export const AiSearchBar = ({ id }: any) => {
   const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState<boolean>(false);
-  const [isAiEnabled, setIsAiEnabled] = useState<boolean>(true);
+  const [isAiEnabled, setIsAiEnabled] = useState<boolean>(false);
   
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,7 +118,7 @@ export const AiSearchBar = ({ id }: any) => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onClick={() => searchQuery.trim()}
-              placeholder={isAiEnabled ? "What you are looking ?" : ""}
+              placeholder={isAiEnabled ? "How can I assist you today ?": ""}
               aria-label="Search"
               style={{ 
                 paddingLeft: '45px',

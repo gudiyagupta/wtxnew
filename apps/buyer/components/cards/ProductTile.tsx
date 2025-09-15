@@ -12,6 +12,9 @@ export interface ProductTileProps {
   minOrder?: string; // e.g., "Min order - 5 Ton"
   href?: string; // product link
   variant?: Variant;
+  discountedPrice?: string;
+  unitType?: string;
+  rating?: number;
 }
 
 export const ProductTile: React.FC<ProductTileProps> = ({
@@ -24,6 +27,9 @@ export const ProductTile: React.FC<ProductTileProps> = ({
   minOrder,
   href,
   variant = 'compact',
+  discountedPrice,
+  unitType,
+  rating,
 }) => {
   const onClick = (e: React.MouseEvent) => {
     if (!href) return;
@@ -58,8 +64,26 @@ export const ProductTile: React.FC<ProductTileProps> = ({
             }}
           />
           <div className="tile-gradient" />
+          
+          {/* Rating badge */}
+          {rating && rating > 0 && (
+            <div 
+              className="position-absolute top-0 end-0 m-3"
+              style={{
+                backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                color: 'white',
+                padding: '4px 8px',
+                fontSize: '12px',
+                fontWeight: 'bold',
+                borderRadius: '4px'
+              }}
+            >
+              {rating} ★
+            </div>
+          )}
+          
           <div className="tile-title-row">
-            <div className="tile-title text-white fw-semibold">{title}</div>
+            <div className="fs-4 text-white fw-semibold">{title}</div>
           </div>
           {/* Arrow moved to right bottom */}
           <div className="position-absolute" style={{ bottom: '10px', right: '10px' }}>
@@ -68,7 +92,14 @@ export const ProductTile: React.FC<ProductTileProps> = ({
         {(subtitle || priceLabel || meta || minOrder) && (
           <div className="tile-info position-absolute bottom-0">
             {subtitle && <div className="tile-subtitle">{subtitle}</div>}
-            {priceLabel && <div className="tile-price">{priceLabel}</div>}
+            {/* {discountedPrice && <div className="tile-price">{discountedPrice}</div>} */}
+            {priceLabel && (
+            <div className='d-flex align-items-center'>
+            <span className='tile-price me-1'>{discountedPrice}</span>
+            <div className="original-price me-1">{priceLabel} </div>
+            <span className='text-white fs-6'>Per {unitType}</span>
+            </div>
+            )}
             {/* {meta && <div className="tile-meta">{meta}</div>} */}
             {minOrder && <div className="tile-meta">{minOrder}</div>}
           </div>

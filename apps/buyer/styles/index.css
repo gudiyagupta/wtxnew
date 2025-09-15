@@ -2392,9 +2392,9 @@ right: 0!important;
   transition: transform 0.3s ease;
 }
 
-.category-item:hover {
+/* .category-item:hover {
   transform: translateY(-5px);
-}
+} */
 
 .category-icon {
   width: 140px;
@@ -2419,10 +2419,10 @@ right: 0!important;
   }
 }
 
-.category-item:hover .category-icon {
+/* .category-item:hover .category-icon {
   border-color: #ffc107;
   box-shadow: 0 6px 20px rgba(255, 193, 7, 0.3);
-}
+} */
 
 .category-emoji {
   font-size: 32px;
@@ -2461,7 +2461,7 @@ right: 0!important;
 .source-hero-overlay {
   position: relative;
   z-index: 2;
-  padding: 84px 0 40px;
+  padding: 100px 0 40px;
   background: linear-gradient(135deg, rgba(0,0,0,1.7) 0%, rgba(0,0,0,0.7) 50%, transparent 100%);
 }
 
@@ -2598,13 +2598,14 @@ right: 0!important;
 }
 .product-tile .tile-title-row {
   position: absolute;
+  border-bottom: 2px solid white;
   left: 0; right: 0; bottom: 70px;
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0px 14px;
+  margin: 0 14px;
 }
 .product-tile .tile-info { padding: 12px 14px; color: white;}
 .product-tile .tile-subtitle { font-weight: 600; color: white; }
-.product-tile .tile-price { font-weight: 700; font-size: 18px; color: white; }
+.product-tile .tile-price { font-weight: 400; font-size: 24px; color: white; }
 .product-tile .tile-meta { color: white; font-size: 12px; }
 
 /* Skeleton loader */
