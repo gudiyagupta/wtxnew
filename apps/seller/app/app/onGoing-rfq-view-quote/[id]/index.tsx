@@ -1550,6 +1550,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                   value={
                                                     packageItem.dimension.length
                                                   }
+                                                  
                                                   onChange={(e) =>
                                                     handleDimensionChange(
                                                       index,
