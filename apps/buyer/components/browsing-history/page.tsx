@@ -59,7 +59,7 @@ export default function ViewBrowsingHistory(props: any) {
                         title={p.name}
                         priceLabel={p.unitPrice ? `$${p.unitPrice}` : undefined}
                         // meta={`Vegetables, Tomatoes`}
-                        minOrder={p.minQuantity ? `Min order - ${p.minQuantity}` : undefined}
+                        minOrder={p.minQuantity ? `Min. order - ${p.minQuantity}` : undefined}
                         href={`/product/${p.id}`}
                         variant="compact"
                       />

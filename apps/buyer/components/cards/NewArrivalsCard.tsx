@@ -5,7 +5,7 @@ interface NewArrivalsCardProps {
   id: string;
   image: string;
   title: string;
-  category: string;
+  category?: string;
   currentPrice: number;
   originalPrice?: number;
   minOrder: string;
@@ -45,21 +45,21 @@ export const NewArrivalsCard: React.FC<NewArrivalsCardProps> = ({
             currentTarget.src = 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
           }}
         />
-        <div className="rating-badge">
+        {rating !== 0 && <div className="rating-badge">
           {rating} ★
-        </div>
+        </div>}
       </div>
       
       <div className="card-content" style={{ backgroundColor: cardColor }}>
         <h3 className="card-title">{title}</h3>
-        <p className="card-category">{category}</p>
+        {/* <p className="card-category">{category}</p> */}
         
         <div className="price-section">
-          <span className="current-price">${currentPrice}</span>
           {originalPrice && (
             <span className="original-price">${originalPrice}</span>
           )}
-          <span className="price-unit">Per Ton</span>
+          <span className="current-price">${currentPrice}</span>
+          {/* <span className="price-unit">Per Ton</span> */}
         </div>
         
         <div className="card-footer">
