@@ -43,7 +43,7 @@ export function HeaderMenu() {
   }, []);
 
   return (
-    <nav className="navbar navbar-expand navbar-light bg-white py-2 shadow-sm d-flex justify-content-center p-0">
+    <nav className={`navbar navbar-expand navbar-light bg-white py-1 ${pathname === '/' ? 'mt-2' : 'mt-0 mt-md-4'} border-top shadow-sm d-flex justify-content-center p-0 new-header-menu-css`}>
       <div className="container-fluid px-3">
         <div
           className="d-flex align-items-center justify-content-center w-100"

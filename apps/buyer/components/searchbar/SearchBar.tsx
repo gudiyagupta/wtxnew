@@ -101,7 +101,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
       >
         <form
           onSubmit={handleSearch}
-          style={{ display: 'flex', alignItems: 'center', width: '100%' }}
+          style={{ display: 'flex', alignItems: 'center', width: '100%' , color: 'black'}}
           onClick={(e) => e.stopPropagation()} 
         >
           <input

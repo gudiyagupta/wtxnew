@@ -96,6 +96,7 @@ import { MixpanelUserReset } from '../utils/mixPanel';
 import { clearAllCookies } from '../utils/functions';
 import Script from 'next/script';
 import { Bot, X } from 'lucide-react';
+import AppEngagementModal from '../components/app-promo/AppEngagementModal';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -202,18 +203,13 @@ export default function RootLayout({
   }, [pathname]);
 
   useEffect(() => {
-    if (pathname !== '/') {
-      setInitialDelayDone(true);
-      return;
-    }
     setInitialDelayDone(false);
     const timer = window.setTimeout(() => {
       setInitialDelayDone(true);
-    }, 3000);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [pathname, setInitialDelayDone]);
+    }, 2000);
+  
+    return () => clearTimeout(timer);
+  }, [pathname]);
 
   return (
     <html lang="en">
@@ -222,7 +218,7 @@ export default function RootLayout({
           name="description"
           content="WorldTradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
         />
-        
+        <meta name="robots" content="noindex, nofollow" />
         <link
           href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
           rel="stylesheet"
@@ -316,9 +312,11 @@ export default function RootLayout({
               ) : (
                 <>
                   {!hide && <Header />}
-                  <main className={`${pathname.includes('/app') ? 'mt-15' : ''}`}>
+                  <main className={`${pathname.includes('/app') ? 'mt-18 mt-sm-15' : `${pathname === '/' ? 'mt-10 mt-sm-0' : 'mt-18 mt-sm-0'}`}`}>
                     {children}
                   </main>
+                  {/* App engagement modal - mobile web only */}
+                  {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
                   <Toaster containerStyle={{ zIndex: 9999999999 }} />
                   {!pathname.includes('/app') && !hide && <Footer />}
                   {!pathname.includes('/ai') && pathname !== '/' && (

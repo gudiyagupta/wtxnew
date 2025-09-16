@@ -158,6 +158,8 @@ import '../styles/index1.css';
 import '../styles/responsive.css';
 import { TRACK_LOGOUT } from '../constants';
 import Cookies from 'js-cookie';
+import AppTopBanner from '../components/app-promo/AppTopBanner';
+import AppEngagementModal from '../components/app-promo/AppEngagementModal';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -221,6 +223,7 @@ export default function RootLayout({
           name="description"
           content="WorldTradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
         />
+        <meta name="robots" content="noindex, nofollow" />
         <link
           href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
           rel="stylesheet"
@@ -262,6 +265,8 @@ export default function RootLayout({
       </head>
       <body>
         <ApolloProvider client={client}>
+          {/* Mobile-only app banner at the very top for all routes */}
+          {!pathname.includes('/app') &&<AppTopBanner brand="seller" />}
           <ClientHeader />
           {/* {width < 800 && !pathNameArray?.includes(pathname) ? (
             <div className="mobile-warning">
@@ -272,6 +277,7 @@ export default function RootLayout({
             children
           )} */}
           {children}
+          {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
           <Toaster />
         </ApolloProvider>
       </body>

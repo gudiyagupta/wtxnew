@@ -1,8 +1,8 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import Loader from '../../components/Loader';
-import { ProductCard1 } from '../cards/product-card-1';
+import { NewArrivalsCard } from '../cards/NewArrivalsCard';
 import { elasticSearchRequest } from 'apps/buyer/utils/functions';
+import { FiArrowUpRight } from "react-icons/fi";
 
 export default function NewArrivalProducts(props: any) {
   const [data, setData] = useState<any[]>([]);
@@ -45,26 +45,67 @@ export default function NewArrivalProducts(props: any) {
   return (
     <>
       {loading ? (
-        <Loader />
+        <div className="row">
+          {Array.from({ length: props?.limit || 4 }).map((_, i) => (
+            <div key={i} className="col-lg-3 col-md-6 col-12 mb-4">
+              <div className="new-arrivals-card-skeleton">
+                <div className="skeleton-image"></div>
+                <div className="skeleton-content">
+                  <div className="skeleton-line skeleton-title"></div>
+                  <div className="skeleton-line skeleton-category"></div>
+                  <div className="skeleton-line skeleton-price"></div>
+                  <div className="skeleton-line skeleton-min-order"></div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       ) : (
         data?.length > 0 && (
           <>
-            <div className="d-flex mx-3 justify-content-between">
+            <div className="d-flex mx-3 justify-content-between mt-10">
               <h2 className="p-0 mb-5">New Arrivals</h2>
               <a className="text-primary mb-4" href="/new-arrivals">
-                <u className="btn btn-outline-dark rounded py-1 py-md-3">
-                  View more
+                <u className="fw-bold py-1 py-md-3 text-decoration-none">
+                  View All <FiArrowUpRight size={20} />
                 </u>
               </a>
             </div>
             <div className={`container-fluid ${!props?.limit && 'my-5'}`}>
-              {!props?.limit && <h3 className="mb-4">New Arrivals</h3>}
               <div className="row">
                 {data
-                  ?.slice(0, !props?.limit ? 18 : props?.limit)
-                  ?.map((item: any) => (
-                    <ProductCard1 key={item.id} item={item} limit={4} />
-                  ))}
+                  ?.slice(0, props?.limit || 4)
+                  ?.map((p: any, index: number) => {
+                    // Define different background colors for each card
+                    const cardColors = [
+                      '#fff5f5', // Light red/pink
+                      '#f0f8ff', // Light blue
+                      '#f0fff0', // Light green
+                      '#fff8dc', // Light yellow/cream
+                      '#f5f0ff', // Light purple
+                      '#fff0f5', // Light pink
+                      '#f0ffff', // Light cyan
+                      '#f5fff5'  // Light mint
+                    ];
+                    
+                    return (
+                      <div key={p.id} className="col-lg-3 col-md-6 col-12 mb-4">
+                        <NewArrivalsCard
+                          id={p.id}
+                          image={p.image}
+                          title={p.name}
+                          // category={p?.categoryName || 'Vegetables, Tomatoes'}
+                          currentPrice={p?.discountedPrice}
+                          originalPrice={p?.unitPrice}
+                          minOrder={p.minQuantity ? `Min. order - ${p.minQuantity}` : ''}
+                          rating={p.rating || p.averageRating}
+                          href={`/product/${p.id}`}
+                          unitType={p.unitType}
+                          cardColor={cardColors[index % cardColors.length]}
+                        />
+                      </div>
+                    );
+                  })}
               </div>
             </div>
           </>

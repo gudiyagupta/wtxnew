@@ -5,8 +5,9 @@ import SellerController from './seller-controller';
 import SearchBar from 'apps/ppd/components/aisearchBar/SearchBar';
 import { usePathname } from 'next/navigation';
 import { Bot, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '../../components/chatbotButton/chatbotbutton.css';
+import AppTopBanner from 'apps/ppd/components/app-promo/AppTopBanner';
 
 export default function RootLayout({
   children,
@@ -14,9 +15,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-    const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
-    useEffect(() => {
+  const [showBanner, setShowBanner] = useState(true);
+  const [bannerHeight, setBannerHeight] = useState(0);
+  const bannerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
     // Detect screen size once and on resize
     const checkMobile = () => setIsMobile(window.innerWidth < 768); // bootstrap md breakpoint
     checkMobile();
@@ -24,11 +29,49 @@ export default function RootLayout({
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
+  useEffect(() => {
+    // track banner height and hide on first scroll
+    const el = bannerRef.current;
+    const measure = () => {
+      if (el) setBannerHeight(el.offsetHeight || 0);
+    };
+    measure();
+    setShowBanner(typeof window !== 'undefined' ? window.scrollY === 0 : true);
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof window !== 'undefined' && (window as any).ResizeObserver && el) {
+      resizeObserver = new (window as any).ResizeObserver(() => measure());
+      resizeObserver?.observe(el);
+    }
+
+    const onScroll = () => setShowBanner(window.scrollY === 0);
+    const onResize = () => measure();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      if (el) resizeObserver?.unobserve(el);
+    };
+  }, []);
+
   return (
     <>
       {/* <PublicHeader /> */}
       <div>
-        <nav className="navbar navbar-expand-lg navbar-glass">
+        {/* Banner only shifts up; header remains sticky at top */}
+        <div
+          className="transition-banner"
+          style={{
+            transform: showBanner ? 'translateY(0)' : `translateY(-${bannerHeight}px)`,
+            transition: 'transform 0.3s ease-in-out',
+          }}
+        >
+          <div ref={bannerRef}>
+            <AppTopBanner brand="ppd" />
+          </div>
+        </div>
+        <nav className="navbar navbar-expand-lg navbar-glass mobile-redirection-popup">
           <div className="container-fluid">
             <div className="d-flex justify-content-between align-items-center w-100">
               <div className="d-flex align-items-center">
@@ -54,7 +97,7 @@ export default function RootLayout({
               <SellerController />
             </div>
           </div>
-        </nav>
+          </nav>
 
         <div className="main-wrapper">
           <nav className="navbar-vertical-nav d-none d-xl-block ">

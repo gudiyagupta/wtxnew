@@ -1,0 +1,21 @@
+.new-hero-section {
+  min-height: 80vh; /* Full viewport height */
+  /* padding-top: 100px;  */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+@media (max-width: 768px) {
+  /* .new-hero-section {
+    min-height: 65vh; 
+  } */
+  .hero-title-sec {
+    font-size: 12px !important;
+  }
+}
+/* @media (min-width: 1900px) {
+  .new-hero-section {
+  min-height: 80vh!important; 
+  padding-top: 80px!important; 
+}
+} */
