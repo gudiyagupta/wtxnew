@@ -1,0 +1,306 @@
+import axios from 'axios';
+import { ELASTIC_SEARCH_PRODUCT_URL } from 'apps/buyer/constants/env';
+
+// Create authorization token for Elasticsearch
+const getAuthToken = () => {
+  return Buffer.from(
+    `${process.env.NEXT_PUBLIC_USER_NAME}:${process.env.NEXT_PUBLIC_USER_PASSWORD}`,
+    'utf8'
+  ).toString('base64');
+};
+
+// Generic Elasticsearch request function
+export const elasticSearchRequest = async (query: any) => {
+  const token = getAuthToken();
+  
+  const config = {
+    headers: {
+      Authorization: `Basic ${token}`,
+      'Content-Type': 'application/json',
+    },
+  };
+
+  try {
+    if (!ELASTIC_SEARCH_PRODUCT_URL) {
+      throw new Error('ELASTIC_SEARCH_PRODUCT_URL is not defined');
+    }
+    const response = await axios.post(ELASTIC_SEARCH_PRODUCT_URL, query, config);
+    return response.data;
+  } catch (error) {
+    console.error('Elasticsearch request error:', error);
+    throw error;
+  }
+};
+
+// Autocomplete suggestions using completion suggester
+export const getAutocompleteSuggestions = async (query: string) => {
+  if (!query || query.length < 3) return { suggestions: [], recentSearches: [] };
+
+  const autocompleteQuery = {
+    suggest: {
+      "product-suggest": {
+        prefix: query,
+        completion: {
+          field: "searchableName.suggest",
+          size: 5
+        }
+      }
+    }
+  };
+
+  try {
+    const response = await elasticSearchRequest(autocompleteQuery);
+    const suggestions = response.suggest?.["product-suggest"]?.[0]?.options || [];
+    
+    console.log('Raw autocomplete response:', {
+      query,
+      suggestions: suggestions.map((s: any) => s.text)
+    });
+    
+    // Remove duplicate suggestions based on text and ensure we have valid product names
+    const uniqueSuggestions = suggestions.reduce((acc: any[], current: any) => {
+      const existing = acc.find(item => item.text === current.text);
+      if (!existing && current.text && current.text.trim()) {
+        acc.push(current);
+      }
+      return acc;
+    }, []);
+
+    // Filter out suggestions that don't start with the search query (case insensitive)
+    const filteredSuggestions = uniqueSuggestions.filter((option: any) => {
+      return option.text.toLowerCase().startsWith(query.toLowerCase());
+    });
+
+    console.log('Filtered suggestions:', {
+      query,
+      filtered: filteredSuggestions.map((s: any) => s.text)
+    });
+
+    // Get recent searches from localStorage
+    const recentSearches = getRecentSearches(query);
+
+    return {
+      suggestions: filteredSuggestions.slice(0, 5).map((option: any) => ({
+        text: option.text,
+        score: option._score,
+        source: option._source,
+        id: option._id
+      })),
+      recentSearches
+    };
+  } catch (error) {
+    console.error('Autocomplete error:', error);
+    return { suggestions: [], recentSearches: [] };
+  }
+};
+
+// Recent searches functionality
+export const getRecentSearches = (currentQuery: string) => {
+  try {
+    const recentSearches = JSON.parse(localStorage.getItem('recentSearches') || '[]');
+    // Filter out current query and return last 5 searches
+    return recentSearches
+      .filter((search: string) => search.toLowerCase() !== currentQuery.toLowerCase())
+      .slice(0, 5);
+  } catch (error) {
+    console.error('Error getting recent searches:', error);
+    return [];
+  }
+};
+
+export const addToRecentSearches = (query: string) => {
+  if (!query || query.trim().length < 2) return;
+  
+  try {
+    const recentSearches = JSON.parse(localStorage.getItem('recentSearches') || '[]');
+    
+    // Remove if already exists and add to beginning
+    const filtered = recentSearches.filter((search: string) => search !== query);
+    filtered.unshift(query);
+    
+    // Keep only last 10 searches
+    const updated = filtered.slice(0, 10);
+    
+    localStorage.setItem('recentSearches', JSON.stringify(updated));
+  } catch (error) {
+    console.error('Error adding to recent searches:', error);
+  }
+};
+
+export const clearRecentSearches = () => {
+  try {
+    localStorage.removeItem('recentSearches');
+  } catch (error) {
+    console.error('Error clearing recent searches:', error);
+  }
+};
+
+
+// Product search with fuzzy matching and spell correction
+export const searchProducts = async (searchQuery: string, filters: any = {}) => {
+  const searchTerms: any[] = [];
+  const filterTerms: any[] = [];
+
+  // Add fuzzy search for main query
+  if (searchQuery && searchQuery.trim()) {
+    searchTerms.push({
+      match: {
+        searchableName: {
+          query: searchQuery,
+          fuzziness: "AUTO"
+        }
+      }
+    });
+  }
+
+  // Add filters
+  if (filters.minPrice && filters.maxPrice) {
+    filterTerms.push({
+      range: {
+        discountedPrice: {
+          gte: filters.minPrice,
+          lte: filters.maxPrice,
+        }
+      }
+    });
+  }
+
+  if (filters.minOrder && filters.minOrder > 0) {
+    filterTerms.push({
+      range: {
+        minQuantity: {
+          gte: filters.minOrder,
+        }
+      }
+    });
+  }
+
+  if (filters.unitType) {
+    filterTerms.push({
+      term: {
+        unitType: filters.unitType,
+      }
+    });
+  }
+
+  if (filters.averageRating && filters.averageRating > 0) {
+    filterTerms.push({
+      term: {
+        averageRating: filters.averageRating,
+      }
+    });
+  }
+
+  if (filters.countries && filters.countries.length > 0) {
+    filterTerms.push({
+      terms: {
+        country: filters.countries,
+      }
+    });
+  }
+
+  // Add future harvest filter
+  if (filters.listingType) {
+    filterTerms.push({
+      term: {
+        isFutureHarvest: filters.listingType === 'future'
+      }
+    });
+  }
+
+  // Add harvest status filter
+  if (filters.productType) {
+    filterTerms.push({
+      term: {
+        "futureHarvestStatus.status": 
+          filters.productType === 'harvested' ? 'harvested' : 'pending'
+      }
+    });
+  }
+
+  // Build the main query
+  let query: any = {
+    from: filters.from || 0,
+    size: filters.size || 10,
+    sort: [
+      {
+        createdAt: { order: "desc" }
+      }
+    ]
+  };
+
+  if (searchTerms.length === 0 && filterTerms.length === 0) {
+    query.query = { match_all: {} };
+  } else {
+    query.query = {
+      bool: {
+        must: [...searchTerms],
+        filter: [...filterTerms]
+      }
+    };
+  }
+
+  // Add spell correction suggestions if we have a search query
+  if (searchQuery && searchQuery.trim()) {
+    query.suggest = {
+      "did_you_mean": {
+        text: searchQuery,
+        term: {
+          field: "searchableName",
+          suggest_mode: "always"
+        }
+      }
+    };
+  }
+
+  try {
+    const response = await elasticSearchRequest(query);
+    
+    // Process results
+    const products = response.hits?.hits?.map((hit: any) => hit._source) || [];
+    const totalHits = response.hits?.total?.value || 0;
+    
+    // Process spell correction suggestions
+    const suggestions = response.suggest?.["did_you_mean"]?.[0]?.options || [];
+    
+    // Only suggest spell correction if:
+    // 1. We have suggestions
+    // 2. The suggested word is different from the original search query
+    // 3. The suggestion has a reasonable confidence score (optional)
+    let spellCorrection = null;
+    if (suggestions.length > 0) {
+      const bestSuggestion = suggestions[0];
+      if (bestSuggestion.text.toLowerCase() !== searchQuery.toLowerCase()) {
+        spellCorrection = bestSuggestion.text;
+      }
+    }
+
+    return {
+      products,
+      totalHits,
+      spellCorrection,
+      suggestions: suggestions.map((option: any) => ({
+        text: option.text,
+        score: option.score,
+        freq: option.freq
+      })),
+      rawResponse: response // Include raw response for debugging if needed
+    };
+  } catch (error) {
+    console.error('Search error:', error);
+    throw error;
+  }
+};
+
+// Debounce utility for search input
+export const debounce = (func: Function, wait: number) => {
+  let timeout: NodeJS.Timeout;
+  return function executedFunction(...args: any[]) {
+    const later = () => {
+      clearTimeout(timeout);
+      func(...args);
+    };
+    clearTimeout(timeout);
+    timeout = setTimeout(later, wait);
+  };
+};
