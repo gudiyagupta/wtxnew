@@ -215,7 +215,7 @@ const SearchProduct = () => {
       {searchDrop && search.length >= 2 && (
         <section className="search_dropdown">
           {loading && (
-            <div className="suggestion-item loading">
+            <div className="suggestion-item-elastic loading">
               <span>Loading suggestions...</span>
             </div>
           )}
@@ -225,7 +225,7 @@ const SearchProduct = () => {
             <>
               {suggestions.map((suggestion: any, index: number) => (
                 <div
-                  className={`suggestion-item ${selectedIndex === index ? 'selected' : ''}`}
+                  className={`suggestion-item-elastic ${selectedIndex === index ? 'selected' : ''}`}
                   key={index}
                   onClick={() => handleSuggestionClick(suggestion)}
                 >
@@ -242,7 +242,7 @@ const SearchProduct = () => {
           
           {/* No Suggestions Found */}
           {!loading && suggestions.length === 0 && search.length >= 3 && (
-            <div className="suggestion-item no-results">
+            <div className="suggestion-item-elastic no-results">
               <span>No suggestions found for "{search}"</span>
             </div>
           )}
@@ -259,7 +259,7 @@ const SearchProduct = () => {
               </div>
               {recentSearches.map((searchTerm: string, index: number) => (
                 <div
-                  className="suggestion-item recent-search"
+                  className="suggestion-item-elastic recent-search"
                   key={`recent-${index}`}
                   onClick={() => handleRecentSearchClick(searchTerm)}
                 >
