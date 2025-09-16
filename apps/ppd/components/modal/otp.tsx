@@ -49,7 +49,6 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
   const submitOtp = async () => {
     try {
       setLoading(true);
-      // console.log("otp", otp);
       const { data } = await verifyOtp({
         variables: {
           input: {
@@ -58,10 +57,10 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
           },
         },
       });
-       trackMixpanelEvent(PPD_AUTH_OTP_VERIFY,{
-        status:data?.signupOtpVerify?.success,
-        onboardStatus: data?.signupOtpVerify?.onboardedStatus
-      })
+      trackMixpanelEvent(PPD_AUTH_OTP_VERIFY, {
+        status: data?.signupOtpVerify?.success,
+        onboardStatus: data?.signupOtpVerify?.onboardedStatus,
+      });
       if (!data?.signupOtpVerify?.success) {
         toast.error(data?.signupOtpVerify?.message);
       } else {

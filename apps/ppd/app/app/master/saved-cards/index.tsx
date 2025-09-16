@@ -3,8 +3,8 @@
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 // import AddNewCardModal from '../../../../components/modal/make-payment'
-import AddNewCardModal from '../../../../components/modal/add-new-card'
-import EditNewCardModal from '../../../../components/modal/edit-new-card'
+import AddNewCardModal from '../../../../components/modal/add-new-card';
+import EditNewCardModal from '../../../../components/modal/edit-new-card';
 
 const SavedCards = () => {
   const router = useRouter();
@@ -15,9 +15,7 @@ const SavedCards = () => {
   return (
     <div className="table-tabs rounded h-100vh">
       <div className="d-flex justify-content-between detail-top-box2 position-relative">
-        <div
-          className="d-flex align-items-center cursor-pointer back-arrow-container"
-        >
+        <div className="d-flex align-items-center cursor-pointer back-arrow-container">
           <i
             className="fa fa-angle-left back-arrow"
             onClick={() => router.back()}

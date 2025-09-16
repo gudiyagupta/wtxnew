@@ -1,5 +1,5 @@
-import Image, { StaticImageData } from "next/image";
-import React from "react";
+import Image, { StaticImageData } from 'next/image';
+import React from 'react';
 
 interface CoverageCardProps {
   iconSrc: string | StaticImageData;
@@ -27,7 +27,12 @@ interface CoverageSectionProps {
   coverageData: CoverageCardProps[];
 }
 
-const CoverageSection: React.FC<CoverageSectionProps> = ({ title='', subTitle='', titleClassName='', coverageData }) => {
+const CoverageSection: React.FC<CoverageSectionProps> = ({
+  title = '',
+  subTitle = '',
+  titleClassName = '',
+  coverageData,
+}) => {
   return (
     <section style={{ backgroundColor: "#F2F9FF" }} className={`py-12 px-4  ${titleClassName}`}>
       <h2 className="text-primary fs-3 fw-bold">

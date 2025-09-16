@@ -19,11 +19,12 @@ import { getKycStatus } from 'apps/ppd/utils';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import Cookies from 'js-cookie';
+import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
 
 const Dashboard = () => {
   const router = useRouter();
   const [userId, setUserId] = useState('');
-
+  const [showOnboardingAlert, setShowOnboardingAlert] = useState(false);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
 
   const validateAuth = () => {
@@ -39,7 +40,7 @@ const Dashboard = () => {
   // api to get dashboard stats
   const { data: dashboardStatsData, loading: dashboardLoader } =
     useQuery(GET_DASHBOARD_STATS);
-  const { data: userData, loading: userLoading } = useQuery(GET_USER_DATA, {
+  const { data: userData } = useQuery(GET_USER_DATA, {
     variables: {
       getUserId: userId,
     },
@@ -62,12 +63,35 @@ const Dashboard = () => {
   }
   const orderData = data?.getOrderHistory?.data;
   const PpdUserDetail = userData?.getUser?.data;
+
+  const handleAlert = () => {
+    setShowOnboardingAlert(false);
+    window.location.href = '/app/profile';
+  };
+
+  const handleClose = () => {
+    setShowOnboardingAlert(false);
+  };
+
   useEffect(() => {
-    if (PpdUserDetail && getKycStatus(PpdUserDetail.kyc)) {
+    if (!PpdUserDetail) return;
+    if (!PpdUserDetail?.onboardedStatus) {
+      setShowOnboardingAlert(true);
+      setShowAddressPopup(false);
+      return;
+    }
+    if (
+      PpdUserDetail &&
+      getKycStatus(PpdUserDetail?.kyc) &&
+      PpdUserDetail?.onboardedStatus
+    ) {
+      setShowOnboardingAlert(false);
       setShowAddressPopup(true);
     }
   }, [PpdUserDetail]);
+
   useSocketHook();
+
   useEffect(() => {
     if (!validateAuth()) {
       router.push('/login');
@@ -125,7 +149,7 @@ const Dashboard = () => {
                           )
                         : 0}
                     </h2>
-                    <p className="mb-0 text-dark">Earning</p>
+                    <p className="mb-0 text-dark">Earnings</p>
                   </div>
                 </div>
                 {/* <div className="col-12 col-md-4 col-lg-3 mb-4">
@@ -238,6 +262,14 @@ const Dashboard = () => {
             title={true}
             onClose={() => setShowAddressPopup(false)}
             buyerData={PpdUserDetail}
+          />
+        )}
+        {showOnboardingAlert && (
+          <AlertWarningModal
+            textLine1="Please complete your onboarding."
+            textLine2="To complete onboarding, please click yes."
+            handleAlert={handleAlert}
+            handleClose={handleClose}
           />
         )}
       </div>

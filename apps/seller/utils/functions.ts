@@ -18,14 +18,14 @@ export const decodeJWTToken = (jwtToken: string) => {
   const decodedToken = jwtDecode(jwtToken);
   return decodedToken;
 };
-export const selectColor = (theme:any) => ({
+export const selectColor = (theme: any) => ({
   ...theme,
   colors: {
     ...theme.colors,
     primary25: '#ececec',
     primary: 'black',
   },
-})
+});
 
 // function to remove empty key-value pairs
 export const removeEmptyKeys = (obj: any) => {
@@ -45,29 +45,29 @@ export const clearAllCookies = () => {
   }
 };
 // function to handle download
- export const handleDownload = async (url:string,name?:string) => {
-  const imageUrl = url || "https://example.com/image.jpg"; // Replace with your image URL
+export const handleDownload = async (url: string, name?: string) => {
+  const imageUrl = url || 'https://example.com/image.jpg'; // Replace with your image URL
   try {
-    const response = await fetch(imageUrl, { mode: "cors" }); // or 'no-cors' if necessary
+    const response = await fetch(imageUrl, { mode: 'cors' }); // or 'no-cors' if necessary
     const blob = await response.blob();
- 
+
     const blobUrl = window.URL.createObjectURL(blob);
-    const link = document.createElement("a");
+    const link = document.createElement('a');
     link.href = blobUrl;
-    link.download =name || "my-image.jpg"; // Desired file name
+    link.download = name || 'my-image.jpg'; // Desired file name
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
- 
+
     // Cleanup
     window.URL.revokeObjectURL(blobUrl);
   } catch (error) {
-    console.error("Failed to download image:", error);
+    console.error('Failed to download image:', error);
   }
 };
 
 // function to open image in new tab
-export const openImageInNewTab = (url: any, fileName?:string) => {
+export const openImageInNewTab = (url: any, fileName?: string) => {
   const link = document.createElement('a');
   link.href = url;
   link.target = '_blank';
@@ -81,7 +81,7 @@ export const formatDate = (dateValue: any, format?: any) => {
   return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
 };
 
-// format message date 
+// format message date
 export const formatmesssageDate = (dateValue: any): string => {
   if (!dateValue) return 'N/A';
 
@@ -102,12 +102,11 @@ export const formatmesssageDate = (dateValue: any): string => {
   }
 
   if (next5Days.includes(messageDate.format('YYYY-MM-DD'))) {
-    return messageDate.format('dddd'); 
+    return messageDate.format('dddd');
   }
 
-  return messageDate.format('MM/DD/YYYY'); 
+  return messageDate.format('MM/DD/YYYY');
 };
-
 
 // function to map product attributes
 export const getProductAttribute = (attr: string) => {
@@ -141,16 +140,14 @@ export const positionDropdownValues = [
   { label: 'Employee', value: 'Employee' },
 ];
 
-export const clearUserData = async () =>{
+export const clearUserData = async () => {
   try {
     // Clear Realtime Database data
-   await signOut(auth)
-
-    console.log("User logout from social firebase");
+    await signOut(auth);
   } catch (error) {
-    console.error("Error clearing user data or storage:", error);
+    console.error('Error clearing user data or storage:', error);
   }
-}
+};
 
 export const handleDeleteFCM = async (client: ApolloClient<any>) => {
   const id = Cookies.get('FcmTokenId');
@@ -159,13 +156,13 @@ export const handleDeleteFCM = async (client: ApolloClient<any>) => {
     return;
   }
   // api call - delete fcm token
-  const  data  = await client.mutate({
+  const data = await client.mutate({
     mutation: LOGOUTFCMTOEKN,
     variables: { deleteUserDeviceId: id },
   });
 };
 
-// fucntion to handle logout 
+// fucntion to handle logout
 export const handleGlobalLogout = () => {
   try {
     // track mixpanel event
@@ -201,7 +198,7 @@ export const removeEmojis = (text: string) => {
   const emojiRegex =
     /[\u{1F600}-\u{1F64F}]|[\u{1F300}-\u{1F5FF}]|[\u{1F680}-\u{1F6FF}]|[\u{1F700}-\u{1F77F}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F900}-\u{1F9FF}]|[\u{1FA00}-\u{1FA6F}]|[\u{1FB00}-\u{1FBFF}]/gu;
 
-  // show error if there's any emojis 
+  // show error if there's any emojis
   if (emojiRegex.test(text)) {
     toast.error('Emojis are not allowed');
   }
@@ -218,20 +215,20 @@ export const handleNameBlur = (
   // remove emojis from value if any
   const cleanValue = removeEmojis(value);
 
-  // update field value 
+  // update field value
   setFieldValue(name, cleanValue);
 };
 
 // capitalize string
 export const capitalizeString = (str: string) => {
   if (!str) return '';
-  return str.charAt(0).toUpperCase() + str.slice(1); 
-}
-export const handleRequestKyc = async (kycHandler:any) => {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+};
+export const handleRequestKyc = async (kycHandler: any) => {
   try {
     const { data } = await kycHandler();
     if (data?.requestKYC?.success) {
-      window.open(data?.requestKYC?.data?.kyc?.verification_url, "_blank");
+      window.open(data?.requestKYC?.data?.kyc?.verification_url, '_blank');
     } else {
       toast.error(data?.requestKYC?.message);
     }
@@ -244,39 +241,36 @@ export const handleRequestKyc = async (kycHandler:any) => {
 export const getKycStatus = (kyc: { status?: string } | null): boolean => {
   if (!kyc || !kyc.status) return true; // Handle null kyc or null status.
   const invalidStatuses = [
-    "request.pending",
-    "request.timeout",
-    "verification.expired",
-    "verification.declined",
-    "verification.cancelled",
+    'request.pending',
+    'request.timeout',
+    'verification.expired',
+    'verification.declined',
+    'verification.cancelled',
   ];
-  
+
   return invalidStatuses.includes(kyc.status);
 };
 // Get status of user kyb
 export const KycStatus = (status: string): string => {
-  if (status === "request.pending") {
-    return "Not Verified";
-  } else if (status === "verification.cancelled") {
-    return "Verification Cancelled";
-  } else if (status === "verification.expired") {
-    return "Verification Expired"; // Handle other cases if needed
-  }
-  else if (status === "verification.accepted") {
-    return "Verified"; // Handle other cases if needed
-  }
-  else if (status === "verification.pending") {
-    return "Verification Pending"; 
-  }
-  else {
-    return "Not Verified"
+  if (status === 'request.pending') {
+    return 'Not Verified';
+  } else if (status === 'verification.cancelled') {
+    return 'Verification Cancelled';
+  } else if (status === 'verification.expired') {
+    return 'Verification Expired'; // Handle other cases if needed
+  } else if (status === 'verification.accepted') {
+    return 'Verified'; // Handle other cases if needed
+  } else if (status === 'verification.pending') {
+    return 'Verification Pending';
+  } else {
+    return 'Not Verified';
   }
 };
 
 // function to get file Type
 type FileType = 'image' | 'pdf' | 'doc' | 'unknown';
 
-export const getFileType = (url:string):FileType => {
+export const getFileType = (url: string): FileType => {
   const extension = (url.split('.').pop() || '').toLowerCase();
   const imageExtensions = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'svg', 'webp'];
 
@@ -287,7 +281,7 @@ export const getFileType = (url:string):FileType => {
 };
 
 // Function to format date
-export  const formatChatDate = (date: any) => {
+export const formatChatDate = (date: any) => {
   const today = moment().format('YYYY-MM-DD');
   const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
   if (date === today) {
@@ -298,7 +292,7 @@ export  const formatChatDate = (date: any) => {
     return moment(date).format('YYYY-MM-DD');
   }
 };
- // Function to find common dates
+// Function to find common dates
 export const findCommonDates = (messagesByDate: any) => {
   const commonDates = [];
   for (const date in messagesByDate) {
@@ -313,14 +307,21 @@ export const formattedAddress = (addressVal: any): string => {
   if (!addressVal) return 'N/A';
 
   const addr = [
+    addressVal?.addressLine,
     addressVal?.addressLine1,
     addressVal?.addressLine2,
     addressVal?.city,
     addressVal?.state,
+    addressVal?.provinceState,
     addressVal?.country,
   ];
 
-  const postalCodes = [addressVal?.zipCode, addressVal?.pinCode, addressVal?.postalCode];
+  const postalCodes = [
+    addressVal?.zipCode,
+    addressVal?.pinCode,
+    addressVal?.postalCode,
+    addressVal?.zipPostalCode,
+  ];
 
   const formattedAddr = addr.filter(Boolean).join(', ');
 
@@ -335,8 +336,6 @@ export const fetchAiQuery = async (query: string) => {
   const sessionId = typeof window !== "undefined" ? sessionStorage.getItem("SessionId") : "";
   const body: Record<string, any> = { query };
   if (sessionId) body.sessionId = sessionId;
-  console.log(authToken);
-  
   const headers: Record<string, string> = {};
   if (authToken) headers.token = authToken;
 
@@ -345,12 +344,10 @@ export const fetchAiQuery = async (query: string) => {
     body,
     { headers }
   );
-  
+
   // Store sessionId
-  if (response?.data?.session_id
-    && !sessionId) {
-    sessionStorage.setItem("SessionId", response.data.session_id
-    );
+  if (response?.data?.session_id && !sessionId) {
+    sessionStorage.setItem('SessionId', response.data.session_id);
   }
 
   return response.data;
@@ -368,21 +365,41 @@ export const GetAiHistory = async () => {
   );
 
   // map to preserve order of ai chat
-  const mappedData = response.data?.items?.map((item: any, idx: number) => ({
-    id: item.id || `${item.source}-${idx}`,
-    text: item.message,
-    sender: item.source === null || item.source === 'user' ? 'user' : 'ai',
-    response: item.source === 'gpt' ? item.message : undefined,
-    source: item.source,
-    intent: item.intent,
-    sessionId: item.sessionId,
-  })) || [];
+  const mappedData =
+    response.data?.items?.map((item: any, idx: number) => ({
+      id: item.id || `${item.source}-${idx}`,
+      text: item.message,
+      sender: item.source === null || item.source === 'user' ? 'user' : 'ai',
+      response: item.source === 'gpt' ? item.message : undefined,
+      source: item.source,
+      intent: item.intent,
+      sessionId: item.sessionId,
+    })) || [];
 
   return mappedData;
 };
 
-export const parseHtmlString = (content:string) => {
-  if(!content) return 'N/A'
+export const parseHtmlString = (content: string) => {
+  if (!content) return 'N/A';
   const sanitized = DOMPurify.sanitize(content);
   return parse(sanitized);
+};
+
+
+export function slugify(name: string | undefined) {
+  return name?.trim().replace(/\s+/g, "-"); 
 }
+
+export function deslugify(slug: string) {
+  return slug?.replace(/-/g, " ");
+}
+
+export const clearAllCookies = () => {
+  const cookies = document.cookie.split(';');
+
+  for (const cookie of cookies) {
+    const eqPos = cookie.indexOf('=');
+    const name = eqPos > -1 ? cookie.slice(0, eqPos) : cookie;
+    document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+  }
+};

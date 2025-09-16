@@ -42,11 +42,10 @@ const AddressMaster = (props: any) => {
 
   return (
     <div className="table-tabs rounded rf-det-container position-relative p-0">
-      <div className="d-flex justify-content-between address_master" >
+      <div className="d-flex justify-content-between address_master">
         <div
           className="d-flex align-items-center cursor-pointer back-arrow-container"
           onClick={() => router.back()}
-          
         >
           <i
             className="fa fa-angle-left back-arrow"
@@ -61,7 +60,6 @@ const AddressMaster = (props: any) => {
         enableReinitialize
         validationSchema={addressMasterValidation}
         onSubmit={(values) => {
-          console.log('values', values);
           toast.success('Added Sucessfully!');
           // handleLoginSubmit(values);
         }}
@@ -79,11 +77,15 @@ const AddressMaster = (props: any) => {
         }) => (
           <>
             <form onSubmit={handleSubmit}>
-              
               <div className="container mt-5">
                 <div className="row">
-                 
-                  <div className={`${screenWidth > 998 ? `col-lg-6 border-in-between` : `col-lg-6` }`}>
+                  <div
+                    className={`${
+                      screenWidth > 998
+                        ? `col-lg-6 border-in-between`
+                        : `col-lg-6`
+                    }`}
+                  >
                     <h2 className="address_type_title">Shipping Address</h2>
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="email">

@@ -14,14 +14,14 @@ const WorldTradeXIntro = () => {
                 Global B2B Ecosystem
               </span>
               <h2 className="display-6 fw-bold">
-                WorldTradeX & PPD: Streamlining Global Trade
+                World TradeX & PPD: Streamlining Global Trade
               </h2>
               <div
                 className="border-bottom border-primary my-3"
                 style={{ width: '80px', borderWidth: '3px' }}
               ></div>
               <p className="lead">
-                WorldTradeX is revolutionizing B2B commerce by connecting
+                World TradeX is revolutionizing B2B commerce by connecting
                 buyers, sellers, processors, and logistics providers in one
                 seamless platform.
               </p>
@@ -29,7 +29,7 @@ const WorldTradeXIntro = () => {
 
             <div className="relationship-diagram mb-4 p-4 bg-light rounded">
               <h4 className="h5 fw-bold mb-3">
-                How PPD Fits in the WorldTradeX Ecosystem:
+                How PPD Fits in the World TradeX Ecosystem:
               </h4>
               <div className="d-flex align-items-center mb-3">
                 <div
@@ -54,7 +54,7 @@ const WorldTradeXIntro = () => {
                 <div>
                   <h5 className="h6 fw-bold mb-1">Platform Integration</h5>
                   <p className="mb-0 small">
-                    PPDs are registered partners on WorldTradeX, selected by
+                    PPDs are registered partners on World TradeX, selected by
                     buyers to process raw materials.
                   </p>
                 </div>
@@ -112,7 +112,7 @@ const WorldTradeXIntro = () => {
                 <div>
                   <h5 className="h6 fw-bold mb-1">Supply Chain Coordination</h5>
                   <p className="mb-0 small">
-                    WorldTradeX coordinates the entire chain between seller,
+                    World TradeX coordinates the entire chain between seller,
                     PPD, and logistics providers.
                   </p>
                 </div>
@@ -142,7 +142,7 @@ const WorldTradeXIntro = () => {
                   <h5 className="h6 fw-bold mb-1">Visibility & Management</h5>
                   <p className="mb-0 small">
                     PPDs manage orders and update processing status through
-                    dedicated WorldTradeX dashboards.
+                    dedicated World TradeX dashboards.
                   </p>
                 </div>
               </div>
@@ -153,7 +153,7 @@ const WorldTradeXIntro = () => {
             <div className="position-relative">
               <img
                 src={GLOBAL_1.src}
-                alt="WorldTradeX Global Network"
+                alt="World TradeX Global Network"
                 className="img-fluid rounded-4 shadow"
               />
               <div className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center">
@@ -185,7 +185,7 @@ const WorldTradeXIntro = () => {
                   </div>
                   <p className="text-center mb-0 small">
                     <strong>PPD</strong> acts as the manufacturing arm within
-                    the <strong>WorldTradeX</strong> ecosystem, turning raw
+                    the <strong>World TradeX</strong> ecosystem, turning raw
                     materials into finished products ready for market.
                   </p>
                 </div>

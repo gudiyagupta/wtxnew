@@ -8,7 +8,7 @@ export { default as PPD_TAB_ICON } from './ppd_tab_icon.png';
 export { default as GOX_TAB_ICON } from './gox_tab_icon.png';
 export { default as TRASH_ICON } from './trash.png';
 export { default as SEARCH_ICON } from './searchIcon.png';
-export { default as DATEPICKER_ICON } from './datepicker.png'
+export { default as DATEPICKER_ICON } from './datepicker.png';
 export { default as STEP1_ICON } from './step1-icon.png';
 export { default as STEP2_ICON } from './step2-icon.png';
 export { default as STEP3_ICON } from './step3-icon.png';
@@ -16,6 +16,18 @@ export { default as WTX_LOGO } from './wtx-logo.png';
 export const DOC_ICON = 'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
 export const PDF_ICON = 'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
 export const NO_IMG_ICON = 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+export { default as EXCEL_ICON } from './xls.png';
+export { default as EXPERTIES } from './expertise.jpg'
+export { default as LEVERAGING } from './leveraging.jpg'
+export { default as NO_PROFILE_IMAGE } from './no_profile.jpg';
+
+export const XLS_ICON =
+  'https://cdn-icons-png.flaticon.com/512/2991/2991101.png';
+export const PPT_ICON = 'https://cdn-icons-png.flaticon.com/512/337/337946.png';
+export const TXT_ICON =
+  'https://cdn-icons-png.flaticon.com/512/3022/3022257.png';
+export const DEFAULT_FILE_ICON =
+  'https://cdn-icons-png.flaticon.com/512/833/833524.png';
 
 // green white step
 export { default as STEP1_GREEN_ICON } from './step1_green.png';
@@ -44,19 +56,19 @@ export { default as CLAIM_ICON } from './trade-assurance/claim.png';
 export { default as LEARN_MORE } from './trade-assurance/learn_more.jpg';
 
 // get started - why Trade X
-export { default as GET_STARTED_COVER } from './get_started_cover.png'
-export { default as GET_STARTED_COVER2 } from './get_started_cover2.png'
+export { default as GET_STARTED_COVER } from './get_started_cover.png';
+export { default as GET_STARTED_COVER2 } from './get_started_cover2.png';
 
 // verified supplier
-export { default as VERIFIED_SUPPLIER_BANNER } from './verified-supplier cover.png'
-export { default as BOTTOM_BANNER } from './bottom cover.png'
-export { default as ONION} from './onion.png'
-export { default as ORANGE} from './orange.png'
-export { default as GRAPES} from './grapes.png'
+export { default as VERIFIED_SUPPLIER_BANNER } from './verified-supplier cover.png';
+export { default as BOTTOM_BANNER } from './bottom cover.png';
+export { default as ONION } from './onion.png';
+export { default as ORANGE } from './orange.png';
+export { default as GRAPES } from './grapes.png';
 
 // safe-and-easy-payments
-export { default as ALL_PRODUCTS_COVER } from './all-product.png' 
-export { default as WHY_US_COVER } from './howsourcing.png'
+export { default as ALL_PRODUCTS_COVER } from './all-product.png';
+export { default as WHY_US_COVER } from './howsourcing.png';
 
 // store icons
  export const APP_STORE_ICON = 'https://cdn.worldtradex.com/img/appstore-btn.svg';
@@ -92,6 +104,5 @@ export { default as TREES} from './categories/trees.png'
 export { default as Supplement} from './categories/supplement.png'
 export { default as Fronge} from './categories/fronge.png'
 export { default as Seasonal} from './categories/seasonal.png'
-
 
 

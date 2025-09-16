@@ -14,6 +14,7 @@ import {
   GENERATE_RQ_CODE_SELLER,
   UPDATE_ORDER_STATUS,
   CheckOrderStatus,
+  UPDATE_PRODUCT_HARVEST_STATUS,
 } from '../../../../graphql/queries/order';
 import { useMutation, useQuery } from '@apollo/client';
 import { formatDate } from 'apps/seller/utils/functions';
@@ -34,6 +35,8 @@ import {
 } from 'apps/seller/constants';
 import AssignedTrackerModal from '../AssignedTrackerModal';
 import Cookies from 'js-cookie';
+import moment from 'moment';
+import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
 // import { GENERATE_LABEL } from 'apps/seller/graphql/queries';
 
 interface buyerProps {
@@ -104,6 +107,8 @@ export default function OrderDetails({ params }: any) {
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
   const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
   const [isflyDown, setFlyDown] = useState(true);
+  const [isLoadingharvest, setIsLoadingharvest] = useState<boolean>(false);
+  const [openharvested, setopenharvested] = useState(false);
   const [isflyUp, setFlyUp] = useState(true);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false);
@@ -112,7 +117,9 @@ export default function OrderDetails({ params }: any) {
     useState<boolean>(false);
   // const [GenerateLabel, { data: labelData, error }] =
   // useLazyQuery(GENERATE_LABEL);
-
+  const [updateProductHarvestStatus] = useMutation(
+    UPDATE_PRODUCT_HARVEST_STATUS
+  );
   useEffect(() => {
     const getToken = Cookies.get('userId');
     if (getToken) {
@@ -174,6 +181,33 @@ export default function OrderDetails({ params }: any) {
       console.log('Error Get Order', error);
     }
   };
+  const updateHarvestStatusHandler = async () => {
+    setIsLoadingharvest(true);
+    try {
+      const { data } = await updateProductHarvestStatus({
+        variables: {
+          productId: orderDetails?.item?.id,
+          futureHarvestStatus: 'harvested',
+        },
+      });
+      // track mixpanel event
+
+      if (data?.updateProductHarvestStatus?.success) {
+        toast.success(data?.updateProductHarvestStatus?.message);
+        setTimeout(() => {
+          window.location.reload();
+        }, 100);
+        router.back();
+      } else {
+        toast.error(data?.updateProductHarvestStatus?.message);
+      }
+      setIsLoadingharvest(false);
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setIsLoadingharvest(false);
+    }
+  };
 
   const handleClose = () => {
     setShowQr(false);
@@ -210,25 +244,25 @@ export default function OrderDetails({ params }: any) {
       }
     }
 
-      setStatusLoading(true);
-      try {
-        const { data } = await updateOrderStatus({
-          variables: {
-            poId: id,
-          },
-        });
-        if (data?.updateOrderStatus?.success) {
-          toast.success(data?.updateOrderStatus?.message);
-          window.location.href = '/app/order';
-        } else {
-          toast.error(data?.updateOrderStatus?.message);
-        }
-        setStatusLoading(false);
-      } catch (err: any) {
-        console.log(err);
-        toast.error(err.message);
-        setStatusLoading(false);
+    setStatusLoading(true);
+    try {
+      const { data } = await updateOrderStatus({
+        variables: {
+          poId: id,
+        },
+      });
+      if (data?.updateOrderStatus?.success) {
+        toast.success(data?.updateOrderStatus?.message);
+        window.location.href = '/app/order';
+      } else {
+        toast.error(data?.updateOrderStatus?.message);
       }
+      setStatusLoading(false);
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setStatusLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -417,17 +451,209 @@ export default function OrderDetails({ params }: any) {
               </div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="d-flex flex-column flex-sm-row flex-md-column align-items-stretch align-items-md-end gap-2 mt-2 mt-md-0">
-              {/* Change Status Button */}
-              {orderDetails?.orderStatus === 'OPEN' && (
-                <button
-                  className="btn btn-danger rounded"
-                  onClick={UpdateOrderStstus}
-                >
-                  {!statusLoading ? (
-                    'Change Status to Ready for Pick Up'
-                  ) : (
+                    {/* order option buttons */}
+                    <div className="d-flex flex-column align-items-end">
+                      {orderDetails?.isFutureHarvest &&
+                        orderDetails?.futureHarvestStatus !== 'harvested' && (
+                          <button
+                            className="btn btn-outline-dark sub_button pb-2 mb-2"
+                            onClick={() => {
+                              setopenharvested(true);
+                            }}
+                          >
+                            <>Mark As Harvested</>
+                          </button>
+                        )}
+                      {/* Change Status Button */}
+                      {orderDetails?.orderStatus === 'OPEN' && (
+                        <>
+                          <button
+                            className="btn btn-danger rounded me-1 mb-2"
+                            onClick={UpdateOrderStstus}
+                          >
+                            {!statusLoading ? (
+                              <>{'Change Status to Ready for Pick Up'}</>
+                            ) : (
+                              <>
+                                <span
+                                  className="spinner-border spinner-border-sm loader-btn"
+                                  role="status"
+                                  aria-hidden="true"
+                                ></span>
+                                <span className="sr-only"> Loading...</span>
+                              </>
+                            )}
+                          </button>
+                        </>
+                      )}
+
+                      {/* Message Button */}
+                      {orderDetails?.orderStatus ===
+                        'READY_FOR_PICKUP_SELLER' && (
+                        <button
+                          className="btn btn-outline-dark sub_button pb-2 mb-2"
+                          onClick={() => {
+                            if (orderDetails?.buyerId) {
+                              localStorage.setItem(
+                                'mDetails',
+                                JSON.stringify({
+                                  buyerId: orderDetails?.buyerId,
+                                  name: orderDetails?.buyer?.fullName,
+                                  image: orderDetails?.item?.buyerImage,
+                                })
+                              );
+                              router.push('/app/message');
+                              // track mixpanel event
+                              trackMixpanelEvent(
+                                TRACK_ORDER_DETAILS_MESSAGE_CLICKED
+                              );
+                            } else {
+                              toast.error('Buyer ID not found');
+                            }
+                          }}
+                        >
+                          Message for Pickup Seller
+                        </button>
+                      )}
+
+                      {OrderData?.trackerData &&
+                        OrderData?.trackerData?.isPayed === true && (
+                          <>
+                            {/* Tracker Order Button */}
+                            <button
+                              className="btn btn-outline-dark sub_button pb-2 mb-2 cursor-default opacity-100"
+                              disabled
+                            >
+                              Tracker Order Placed
+                            </button>
+
+                            {/* View Details  */}
+                            <div
+                              className="link_button view-link cursor-pointer"
+                              onClick={handleViewDetailsClick}
+                            >
+                              View Details
+                            </div>
+                          </>
+                        )}
+                    </div>
+                  </div>
+                  <div className="mt-8">
+                    <div className="row">
+                      {/* Customer Details */}
+                      <div className="col-lg-4 col-md-4 col-12">
+                        <div className="mb-6">
+                          <h6>Customer Details</h6>
+                          <p className="mb-1 lh-lg">
+                            {buyerDetails?.fullName && buyerDetails?.fullName}
+                            <br />
+                            {buyerDetails?.email && buyerDetails?.email}
+                            <br />
+                            {buyerDetails?.phone && buyerDetails?.phone}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Pickup By & From */}
+                      <div className="col-lg-4 col-md-4 col-12">
+                        <div className="mb-6">
+                          <h6>Pickup By & From</h6>
+                          <p className="mb-1 lh-lg">
+                            {/* need the ba update for these fields */}
+                            {orderDetails?.transportedBy === 'PPD' && (
+                              <>
+                                PPD -{' '}
+                                <span className="text-dark">
+                                  {orderDetails?.ppd?.registeredBusinessName ||
+                                    'N/A'}
+                                </span>
+                                <br />
+                              </>
+                            )}
+                            {/* Driver */}
+                            {orderDetails?.ppd && orderDetails?.driverData && (
+                              <>
+                                Driver -{' '}
+                                <span className="text-dark">
+                                  {orderDetails?.driverData?.phone}
+                                </span>
+                                <br />
+                              </>
+                            )}
+                            {/* logistics */}
+                            {orderDetails?.transportedBy && (
+                              <>
+                                Logistics -{' '}
+                                <span className="text-dark">
+                                  {orderDetails?.transportedBy || 'N/A'}
+                                </span>
+                                <br />
+                              </>
+                            )}
+                            Pick up Address -{' '}
+                            <span className="text-dark">
+                              {orderDetails?.pickupAddress?.addressLine1 &&
+                                orderDetails?.pickupAddress?.addressLine1}
+                              {orderDetails?.pickupAddress?.addressLine2 &&
+                                `, ${orderDetails?.pickupAddress?.addressLine2}`}
+                              {orderDetails?.pickupAddress?.city &&
+                                `, ${orderDetails?.pickupAddress?.city}`}
+                              {orderDetails?.pickupAddress?.state &&
+                                `, ${orderDetails?.pickupAddress?.state}`}
+                              {orderDetails?.pickupAddress?.country &&
+                                `, ${orderDetails?.pickupAddress?.country}`}
+                              {orderDetails?.pickupAddress?.pincode &&
+                                ` - ${orderDetails?.pickupAddress?.pincode}`}
+                            </span>
+                            <br />
+                            Pickup date & time -{' '}
+                            <span className="text-dark">
+                              {orderDetails?.pickupDate
+                                ? formatDate(OrderData?.pickupDate)
+                                : 'N/A'}
+                            </span>
+                            <br />
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Order Details */}
+                      <div className="col-lg-4 col-md-4 col-12">
+                        <div className="mb-6">
+                          <h6>Order Details</h6>
+                          <p className="mb-1 lh-lg">
+                            Order ID:{' '}
+                            <span className="text-dark">
+                              {orderDetails?.id ? `${orderDetails?.id}` : ''}
+                            </span>
+                            <br />
+                            Order Date:{' '}
+                            <span className="text-dark">
+                              {orderDetails?.createdAt
+                                ? formatDate(orderDetails?.createdAt)
+                                : 'N/A'}
+                            </span>
+                            <br />
+                            Order Total:{' '}
+                            <span className="text-dark">
+                              {orderDetails?.total
+                                ? `$${orderDetails.total.toFixed(2)}`
+                                : 'N/A'}
+                            </span>
+                            <br />
+                            Integrity Tracker Required:{' '}
+                            <span className="text-dark">
+                              {orderDetails?.integrityTracker ? 'Yes' : 'No'}
+                            </span>
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Logistics Label */}
+
+                  {orderDetails?.shipmentDetails !== null && (
                     <>
                       <span
                         className="spinner-border spinner-border-sm loader-btn"
@@ -484,8 +710,166 @@ export default function OrderDetails({ params }: any) {
                     >
                       View Details
                     </div>
-                  </>
-                )}
+
+                    {/* Current Owner */}
+                    <div className="col-4">
+                      <h6 className="m-auto">
+                        Current Owner -{' '}
+                        {orderDetails?.nftDetails?.nftHolder === 'PPD_Driver'
+                          ? 'PPD Driver'
+                          : orderDetails?.nftDetails?.nftHolder ===
+                              'TRANSX_DRIVER' ||
+                            orderDetails?.nftDetails?.nftHolder ===
+                              'TRANSX_Driver'
+                          ? 'GOX Driver'
+                          : orderDetails?.nftDetails?.nftHolder || 'N/A'}
+                      </h6>
+                    </div>
+
+                    {/* Tracker Order Button */}
+                    {OrderData?.trackerData &&
+                      OrderData?.trackerData?.isPayed === true && (
+                        <div className="col-4">
+                          <button
+                            className={`btn ${
+                              OrderData?.trackerList?.length
+                                ? 'btn-primary'
+                                : 'btn-danger'
+                            } pb-2 mb-2`}
+                            onClick={() => {
+                              // open assigned tracker details popup
+                              if (OrderData?.trackerList?.length) {
+                                setOpenAssignedTrackerModal(true);
+                              } else {
+                                // track mixpanel event
+                                trackMixpanelEvent(
+                                  TRACK_ORDER_DETAILS_ASSIGN_TRACKER_CLICKED
+                                );
+                                toast.error(
+                                  'Please switch to mobile app to assign trackers'
+                                );
+                              }
+                            }}
+                          >
+                            {OrderData?.trackerList?.length
+                              ? 'Assigned Tracker Details'
+                              : 'Assign Trackers'}
+                          </button>
+                        </div>
+                      )}
+                  </div>
+                </>
+              </div>
+
+              <div className="row">
+                <div className="col-12">
+                  <div className="table-responsive">
+                    {/* Table */}
+                    <table className="table mb-0 text-nowrap table-centered">
+                      {/* Table Head */}
+                      <thead className="bg-light">
+                        <tr>
+                          <th>Products</th>
+                          <th>Listing Type</th>
+                          {orderDetails?.isFutureHarvest && <th>Status</th>}
+                          {orderDetails?.isFutureHarvest && (
+                            <th>Ready Date Range</th>
+                          )}
+                          <th>Price</th>
+                          <th>Quantity</th>
+                          <th>Total</th>
+                        </tr>
+                      </thead>
+
+                      {/* tbody */}
+                      <tbody>
+                        <tr key={orderItems?.name}>
+                          {/* Product */}
+                          <td>
+                            <a href="#" className="text-inherit">
+                              <div className="d-flex align-items-center">
+                                <div>
+                                  <img
+                                    alt="order-image"
+                                    src={orderItems?.image}
+                                    className="icon-shape icon-lg"
+                                  />
+                                </div>
+                                <div className="ms-lg-4 mt-2 mt-lg-0">
+                                  <h5 className="mb-0 h6">
+                                    {orderItems?.name}
+                                  </h5>
+                                </div>
+                              </div>
+                            </a>
+                          </td>
+
+                          {/* Listing type */}
+                          <td>
+                            <span className="text-body">
+                              {orderDetails?.isFutureHarvest
+                                ? 'Future Listing'
+                                : 'Current Listing'}
+                            </span>
+                          </td>
+
+                          {/* Show only if future harvest */}
+                          {orderDetails?.isFutureHarvest && (
+                            <td>
+                              <span className="text-body">
+                                {orderDetails?.futureHarvestStatus}
+                              </span>
+                            </td>
+                          )}
+                          {orderDetails?.isFutureHarvest && (
+                            <td>
+                              <span className="text-body">
+                                {`${moment(
+                                  orderDetails?.futureHarvestDateRange
+                                    ?.startDate
+                                ).format('DD/MM/YYYY')} - ${moment(
+                                  orderDetails?.futureHarvestDateRange?.endDate
+                                ).format('DD/MM/YYYY')}`}
+                              </span>
+                            </td>
+                          )}
+
+                          {/* Price */}
+                          <td>
+                            <span className="text-body">
+                              ${orderItems?.price?.toFixed(2)}
+                            </span>
+                          </td>
+
+                          {/* Quantity */}
+                          <td>
+                            {orderItems?.quantity}
+                            <span> {orderItems?.unit}</span>
+                          </td>
+
+                          {/* Total */}
+                          <td>
+                            $
+                            {(
+                              (orderItems?.quantity ?? 0) *
+                              (orderItems?.price ?? 0)
+                            )?.toFixed(2)}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <PriceBreakDownCard
+                orderType="primary"
+                IntegrityTracker={orderDetails?.integrityTracker}
+                TrackerFee={orderDetails?.trackerFee}
+                platformFee={orderDetails?.paymentFees}
+                trackerCost={orderDetails?.trackerData?.trackerCost}
+                total={orderDetails?.total}
+                orderAmoount={orderDetails?.subTotal}
+              />
             </div>
           </div>
 
@@ -813,6 +1197,20 @@ export default function OrderDetails({ params }: any) {
             isfly={isflyDown}
             isflyUp={isflyUp}
             handleUpdate={handleUpdate}
+          />
+        )}
+        {openharvested && (
+          <ConfirmationModal
+            title="Update Harvest Status"
+            subtitle="Are you sure you want to update the harvest status"
+            btnName1="Yes"
+            btnName2="No"
+            onClose={() => setopenharvested(false)}
+            loading={loading}
+            successHandler={() => {
+              // addBankHandler();
+              updateHarvestStatusHandler();
+            }}
           />
         )}
 

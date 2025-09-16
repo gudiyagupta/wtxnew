@@ -23,13 +23,15 @@ const RecommendedDimensions = () => {
     <>
       <div>
         <div>
-          <h5>
-            Package Requirements
-          </h5>
+          <h5>Package Requirements</h5>
 
-          <p className="fs-6 fw-normal">  Please ensure your package meets the minimum size guidelines for its weight.
-            These checks help maintain balance, safety, and proper processing.</p>
-        
+          <p className="fs-6 fw-normal">
+            {' '}
+            Please ensure your package meets the minimum size guidelines for its
+            weight. These checks help maintain balance, safety, and proper
+            processing.
+          </p>
+
           <div className="table-responsive custom_scrollbar overflow-y-auto maxH200 fs-6 fw-normal">
             <table className="table table-bordered ">
               <thead>

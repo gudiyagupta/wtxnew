@@ -16,8 +16,10 @@ import {
   GET_SELLER_FARM_DETAIL,
   DELETE_SELLER_FARM,
   UPDATE_BANK_DETAILS,
+  GET_ONBOARDING_PROGRESS,
 } from '../../../graphql/queries/profile';
 import {
+  clearAllCookies,
   formatDate,
   formattedAddress,
   getKycStatus,
@@ -34,9 +36,20 @@ import { SWITCH_TO_PPD_ACTION } from 'apps/seller/graphql/mutation';
 import { LOGOUTFCMTOEKN } from 'apps/seller/graphql/queries';
 import { PPD_URL } from 'apps/seller/constants/env';
 import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
-import { PayXLoginModal } from 'apps/seller/components';
+import { ButtonSpinner, PayXLoginModal } from 'apps/seller/components';
 import BankDetailsModal from 'apps/seller/components/modal/BankDetailModal';
 import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
+import PersonalDetails from './PersonalDetails';
+import BusinessDetails from './BusinessDetails';
+import OnboardingWarning from './OnboardingWarning';
+import BusinessDocuments from './BusinessDocuments';
+import AdditionalInfo from './AdditionalInfo';
+import FarmDetails from './FarmDetails';
+import RevokeConsentModal from 'apps/seller/components/integrityTracker/revokeModal';
+import DeleteAccountModal from 'apps/seller/components/modal/gdpr/DeleteAccountModal';
+import ManageAccountModal from 'apps/seller/components/modal/gdpr/ManageAccountModal';
+import { GDPR_DELETE_USER } from 'apps/seller/graphql/queries/gdpr';
+import { MixpanelUserReset } from 'apps/seller/utils';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -45,7 +58,9 @@ const UserProfile = () => {
   const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
+    const [isLoading, setIsLoading] = useState<boolean>(false);
   const [addbankModal, setAddBankModal] = useState(false);
+  const [deleteAccount, setdeleteAccount] = useState(false);
   const [canEditBankDetails, setCanEditBankDetails] = useState<boolean>(false);
   const [bankDetailsData, setBankDetailsData] = useState<any>({
     accountHolderName: '',
@@ -54,19 +69,40 @@ const UserProfile = () => {
   });
   const [showKybPopup, setShowKybPopup] = useState(false);
   const [payxAccountId, setPayxAccountId] = useState<any>(null);
-  const [openPayXLoginModal, setOpenPayXLoginModal] = useState(false);
-  const [openPayXBankList, setOpenPayXBankList] = useState(false);
+  const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
+  const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
+  const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
+  const [openConsentModal, setOpenConsenrModal] = useState<boolean>(false);
 
   // api
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
+   const [CreateGDPRDeleteRequest] = useMutation(GDPR_DELETE_USER, {
+    context: { clientName: 'gdpr' },
+  });
   const [switchToPPDAction, { loading: switchToPpdLoading }] =
     useMutation(SWITCH_TO_PPD_ACTION);
   const [RequestKYC] = useMutation(REQUEST_KYC);
+  const {
+    data: onboardingProgressData,
+    loading: onboardingProgressDataLoading,
+  } = useQuery(GET_ONBOARDING_PROGRESS, {
+    fetchPolicy: 'network-only',
+  });
 
   // store plaid creds
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
+
+  useEffect(() => {
+    if (
+      onboardingProgressData &&
+      onboardingProgressData?.getOnboardingProgress?.completedSteps !==
+      onboardingProgressData?.getOnboardingProgress?.totalSteps
+    ) {
+      setOnboardingPending(true);
+    }
+  }, [onboardingProgressData]);
 
   // fetch plaid details
   const {
@@ -99,6 +135,7 @@ const UserProfile = () => {
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
+  const [manageAccount, setManageAccount] = useState(false);
 
   const [show, setShow] = useState(false);
   const [reviewImage, setReviewImage] = useState('');
@@ -128,6 +165,7 @@ const UserProfile = () => {
       sellerId: currentSeller,
     },
     skip: !currentSeller,
+    fetchPolicy: 'network-only',
   });
   const { loading: farmLoading, data: sellerFarmDetail } = useQuery(
     GET_SELLER_FARM_DETAIL,
@@ -141,7 +179,37 @@ const UserProfile = () => {
 
   // api - update bank details
   const [updateBankDetails] = useMutation(UPDATE_BANK_DETAILS);
-
+  const handledeleteAction = async () => {
+    setIsLoading(true)
+    try {
+      const { data } = await CreateGDPRDeleteRequest({
+        variables: {
+          input: {
+            userId: currentSeller,
+            userType: 'Seller',
+          },
+        },
+      });
+      if (data?.createGDPRDeleteRequest?.success) {
+        toast.success(data.createGDPRDeleteRequest.message);
+        setdeleteAccount(false);
+        setManageAccount(false);
+        localStorage.clear();
+        sessionStorage.clear();
+        clearAllCookies();
+        MixpanelUserReset();
+        window.location.href="/login"
+        setIsLoading(false)
+      } else {
+        toast.error(data?.createGDPRDeleteRequest?.message);
+        setdeleteAccount(false);
+        setManageAccount(false);
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Something went wrong');
+    }
+    setIsLoading(false)
+  };
   // api call - update bank details
   const handleUpdateBankDetails = async () => {
     try {
@@ -209,11 +277,11 @@ const UserProfile = () => {
     (item: any) => item?.desc === 'applicant_id_document'
   ).length
     ? data?.getSellerDetailsById?.data?.images?.filter(
-        (item: any) => item?.desc === 'applicant_id_document'
-      )
+      (item: any) => item?.desc === 'applicant_id_document'
+    )
     : data?.getSellerDetailsById?.data?.images?.filter(
-        (item: any) => item?.desc === 'id_document'
-      );
+      (item: any) => item?.desc === 'id_document'
+    );
 
   // set bank details on get seller details api
   useEffect(() => {
@@ -399,21 +467,234 @@ const UserProfile = () => {
   }, [data?.getSellerDetailsById?.data]);
 
   return (
-    <Spinner show={loading || farmLoading}>
-      <div className="profile-page-container">
-        <section className="">
-          <div className="container">
-            <div className="row">
-              <div className="col-12 col-md-12 col-lg-12">
-                <div className="card mt-3">
-                  <div className="card-body ">
-                    <div className="row py-5 px-3">
-                      <div className="header-body profile_header">
-                     <div className="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between">
-  {/* Title */}
-  <div className="col mb-3 mb-md-0">
-    <h6 className="header-title mb-0">Seller Details</h6>
-  </div>
+    <Spinner show={loading || farmLoading || onboardingProgressDataLoading}>
+      <section className="">
+        <div className="container">
+          <div className="row">
+            <div className="col-12 col-md-12 col-lg-12">
+              <div className="card mt-3">
+                <div className="card-body ">
+                  <div className="container my-5">
+                    <div className="d-flex justify-content-between align-items-center align-items-baseline mb-4">
+                      <h3 className="fw-bold">Seller Profile</h3>
+                      {/* profile buttons */}
+                      <div className="btn-group gap-2">
+                        {/* Verify Profile */}
+                         {getKycStatus(SellerDetail?.kyc) === false && (
+                    <button
+                      type="submit"
+                      onClick={() => {
+                        setManageAccount(true);
+                      }}
+                      className="btn_dark_blue"
+                    >
+                      Manage Account
+                    </button>)}
+                        {
+                          getKycStatus(SellerDetail?.kyc) === false && SellerDetail?.onboardedStatus && (
+                          <button
+                            className="btn_dark_blue"
+                            onClick={() => {
+                              setOpenConsenrModal(true);
+                            }}
+                          >
+                            {SellerDetail?.ssoConsent === true ? 'Revoke Consent' : SellerDetail?.ssoConsent === false ? 'Re-Grant Consent' : SellerDetail?.ssoConsent === null ? 'Grant Consent' : ''}
+                          </button>
+                        )}
+                        {getKycStatus(SellerDetail?.kyc) &&
+                          SellerDetail?.onboardedStatus && (
+                            <button
+                              className="btn_dark_blue"
+                              onClick={() => {
+                                handleRequestKyc(RequestKYC);
+                              }}
+                            >
+                              Verify Profile
+                            </button>
+                          )}
+
+                        {getKycStatus(SellerDetail?.kyc) === false &&
+                          SellerDetail?.onboardedStatus && (
+                            <button
+                              className="btn_dark_blue"
+                              onClick={() => {
+                                window.location.href = `/seller-storefront/${SellerDetail?.step1Data?.registeredBusinessName}`
+                              }}
+                            >
+                              View Storefront
+                            </button>
+                          )}
+
+                        {/* Switch To PPD */}
+                        {SellerDetail?.generatedFromPPD === true && (
+                          <button
+                            id="profile_btn"
+                            className="btn_dark_blue"
+                            onClick={handleSwitchToPPD}
+                            disabled={switchToPpdLoading}
+                          >
+                            {switchToPpdLoading ? <ButtonSpinner /> : ''} Switch
+                            To PPD
+                          </button>
+                        )}
+
+                        {/* PayX */}
+                        {getKycStatus(SellerDetail?.kyc) === false && SellerDetail?.onboardedStatus && (<button
+                          className="btn_dark_blue"
+                          onClick={handlePayXModal}
+                        >
+                          {payxAccountId ? 'Update PayX' : 'Link PayX'}
+                        </button>)}
+
+                        {/* Update Password */}
+                        <button
+                          className="btn_dark_blue"
+                          onClick={() => setOpenChangePassword(true)}
+                        >
+                          Update Password
+                        </button>
+
+                        {/* Edit Bank */}
+                        {getKycStatus(SellerDetail?.kyc) === false && (
+                          <button
+                            type="submit"
+                            onClick={handleAddBankClick}
+                            className="btn_dark_blue"
+                          >
+                            {SellerDetail?.isAccountAdded
+                              ? 'Edit Bank'
+                              : 'Add bank'}
+                          </button>
+                        )}
+                        {/* Edit Profile */}
+                        {/* <button
+                              className="btn_dark_blue"
+                              type="button"
+                              onClick={() => {
+                                router.push('/app/edit-profile');
+                              }}
+                            >
+                              Edit
+                            </button> */}
+                      </div>
+                    </div>
+
+                    {/* personal details  */}
+                    <PersonalDetails
+                      onboardStatus={SellerDetail?.onboardedStatus}
+                      userImage={SellerDetail?.image}
+                      fullName={SellerDetail?.fullName}
+                      email={SellerDetail?.email}
+                      registeredOn={formatDate(SellerDetail?.createdAt)}
+                      kycStatus={KycStatus(SellerDetail?.kyc?.status)}
+                      handleEditDetails={() => {
+                        window.location.href = `/app/profile/edit?details=personal`;
+                      }}
+                    />
+
+                    {/* onboarding warning */}
+                    {onboardingPending && <OnboardingWarning />}
+
+                    {/* business details */}
+                    {/* {!onboardingPending && ( */}
+                    <>
+                      {SellerDetail?.step1Data && (
+                        <BusinessDetails
+                          details={SellerDetail?.step1Data}
+                          handleEditDetails={() => {
+                            window.location.href = `/app/profile/edit?details=business-info`;
+                          }}
+                        />
+                      )}
+                      {SellerDetail?.step2Data && (
+                        <AdditionalInfo
+                          details={SellerDetail?.step2Data}
+                          handleEditDetails={() => {
+                            window.location.href = `/app/profile/edit?details=business-profile`;
+                          }}
+                        />
+                      )}
+                      {SellerDetail?.step3Data && (
+                        <BusinessDocuments
+                          details={SellerDetail?.step3Data}
+                          handleEditDetails={() => {
+                            window.location.href = `/app/profile/edit?details=business-documents`;
+                          }}
+                        />
+                      )}
+                      {FarmDetail && (
+                        <FarmDetails
+                          details={FarmDetail}
+                          handleAddFarm={() => {
+                            if (
+                              SellerDetail?.kyc?.status ===
+                              'verification.accepted'
+                            ) {
+                              setShowFarmModal(true);
+                            } else {
+                              toast.error('Please verify your KYB first');
+                            }
+                          }}
+                        />
+                      )}
+                    </>
+                    {/* )} */}
+                  </div>
+
+                  {/* old code - remove once new changes are verified */}
+                  {/* <div className="row py-5 px-5">
+                    <div className="header-body profile_header">
+                      <div className="d-flex align-items-center justify-content-between">
+                        <div className="col">
+                          <h6 className="header-title mb-0">Seller Details</h6>
+                        </div>
+                        <div className="mb-2">
+                          <div className="d-flex align-items-center gap-3">
+                            {getKycStatus(SellerDetail?.kyc) && (
+                              <button
+                                className="btn-internal-1"
+                                onClick={() => {
+                                  handleRequestKyc(RequestKYC);
+                                }}
+                              >
+                                Verify Profile
+                              </button>
+                            )}
+                            {SellerDetail?.generatedFromPPD === true && (
+                              <button
+                                id="profile_btn"
+                                className="btn-internal-1 pb-1"
+                                onClick={handleSwitchToPPD}
+                                disabled={switchToPpdLoading}
+                              >
+                                {switchToPpdLoading ? (
+                                  <>
+                                    <span
+                                      className="spinner-border spinner-border-sm loader-btn"
+                                      role="status"
+                                      aria-hidden="true"
+                                    >
+                                      {' '}
+                                    </span>
+                                  </>
+                                ) : (
+                                  ''
+                                )}{' '}
+                                Switch To PPD
+                              </button>
+                            )}
+                            <button
+                              className="btn-internal-1 pb-1"
+                              onClick={handlePayXModal}
+                            >
+                              {payxAccountId ? 'Update PayX' : 'Link PayX'}
+                            </button>
+                            <button
+                              className="btn-internal-1 pb-1"
+                              onClick={() => setOpenChangePassword(true)}
+                            >
+                              Update Password
+                            </button>
 
   {/* Buttons */}
   <div className="mb-2 w-100 w-md-auto">
@@ -606,343 +887,118 @@ const UserProfile = () => {
                             </>
                           )}
                         </div>
-                        <div className="row mt-3">
-                          <div className="col-md-6 col-6 col-lg-4">
-                            <p className="tit-8">KYB Status</p>
-                          </div>
-                          <div className="col-md-6 col-6 col-lg-6">
-                            <p className="tit-2-a mt-1">
-                              {KycStatus(SellerDetail?.kyc?.status)}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-12 col-md-6 col-lg-5 ps-2">
-                        <h5>Business Details</h5>
-                        <div className="row">
-                          <div className="col-md-6 col-6 col-lg-5">
-                            <p className="tit-8">
-                              {SellerDetail?.usdaSignUp
-                                ? 'Entity Name'
-                                : 'Business Name'}
-                            </p>
-                          </div>
-                          <div className="col-md-6 col-6 col-lg-5">
-                            <p className="tit-2-a">
-                              {SellerDetail?.businessName || 'N/A'}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6 col-lg-5">
-                            <p className="tit-8">USDA (FSA) Farm Number</p>
-                          </div>
-                          <div className="col-md-6 col-6 col-lg-5">
-                            <p className="tit-2-a">
-                              {SellerDetail?.usdaNumber || 'N/A'}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6 col-lg-5">
-                            <p className="tit-8">
-                              {SellerDetail?.usdaSignUp
-                                ? 'Entity Address'
-                                : 'Registered Address'}
-                            </p>
-                          </div>
-                          <div className="col-md-6 col-6 col-lg-5">
-                            <p className="tit-2-a">
-                              {SellerDetail?.registrationInformation?.street},
-                              {SellerDetail?.registrationInformation?.city},
-                              {SellerDetail?.registrationInformation?.state},
-                              {SellerDetail?.registrationInformation?.country},
-                              {SellerDetail?.registrationInformation?.zipcode}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6 col-lg-5">
-                            <p className="tit-8">Type Of Business</p>
-                          </div>
-                          <div className="col-md-6 col-6 col-lg-5">
-                            <p className="tit-2-a">
-                              {SellerDetail?.additionalBusinessInformation
-                                ?.typeOfBusiness || 'N/A'}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6 col-lg-5">
-                            <p className="tit-8">Type of Industry</p>
-                          </div>
-                          <div className="col-md-6 col-6 col-lg-5">
-                            <p className="tit-1">
-                              {SellerDetail?.additionalBusinessInformation
-                                ?.typeOfIndustry || 'N/A'}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6 col-lg-5">
-                            <p className="tit-8">Business Email</p>
-                          </div>
-                          <div className="col-md-6 col-6 col-lg-5">
-                            <p className="tit-1">
-                              {SellerDetail?.additionalBusinessInformation
-                                ?.businessEmailId || 'N/A'}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6 col-lg-5">
-                            <p className="tit-8">Business Contact Number</p>
-                          </div>
-                          <div className="col-md-6 col-6 col-lg-5">
-                            <p className="tit-1">
-                              {SellerDetail?.additionalBusinessInformation
-                                ?.businessPhone || 'N/A'}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6 col-lg-5">
-                            <p className="tit-8">Company Website</p>
-                          </div>
-                          <div className="col-md-6 col-6 col-lg-6">
-                            <p className="tit-1">
-                              {SellerDetail?.additionalBusinessInformation
-                                ?.companyWebsite || 'N/A'}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="row p-3 p-md-5">
-                      {/* About Company */}
-                      {SellerDetail?.additionalBusinessInformation
-                        ?.aboutCompany && (
-                        <div className="col-12">
-                          <h4 className="mb-3">About Company</h4>
-                          <p className="mb-0">
-                            {SellerDetail?.additionalBusinessInformation
-                              ?.aboutCompany || 'N/A'}
+                        <div className="col-md-6 col-6 col-lg-6">
+                          <p className="tit-2-a mt-1">
+                            {KycStatus(SellerDetail?.kyc?.status)}
                           </p>
                         </div>
-                      )}
-
-                      {/* Company Logo */}
-                      {CompanyLogo?.length > 0 && (
-                        <div className="col-12 mt-4">
-                          <h4 className="table-title1">Company Logo</h4>
-                          <div className="d-flex flex-wrap flex-md-nowrap gap-3">
-                            <img
-                              className="img-fluid rounded cursor-pointer"
-                              style={{ maxWidth: '120px' }}
-                              src={CompanyLogo?.[0]?.url}
-                              alt={CompanyLogo?.[0]?.desc}
-                              onClick={() => handleShow(CompanyLogo?.[0]?.url)}
-                            />
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Registration Certificate */}
-                      {RegCertificate?.length > 0 && (
-                        <div className="col-12 mt-4">
-                          <h4 className="table-title1">
-                            Company Registration Certificate
-                          </h4>
-                          <div className="d-flex flex-wrap flex-md-nowrap gap-3 overflow-auto">
-                            {RegCertificate.map((item: any, index: number) =>
-                              item?.type === 'image' ? (
-                                <img
-                                  key={index}
-                                  className="img-fluid rounded cursor-pointer"
-                                  style={{ maxWidth: '120px' }}
-                                  src={item.url}
-                                  alt={item?.desc}
-                                  onClick={() => handleShow(item?.url)}
-                                />
-                              ) : item?.type === 'application' ? (
-                                <a key={index} href={item?.url} target="_blank">
-                                  <img
-                                    alt="docx"
-                                    src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
-                                    className="img-fluid rounded"
-                                    style={{ maxWidth: '120px' }}
-                                  />
-                                </a>
-                              ) : null
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Company Images/Videos */}
-                      {CompanyImageVideo?.length > 0 && (
-                        <div className="col-12 mt-4">
-                          <h4 className="table-title1">
-                            Company Images/Videos
-                          </h4>
-                          <div className="d-flex flex-wrap flex-md-nowrap gap-3 overflow-auto">
-                            {CompanyImageVideo.map((item: any, index: number) =>
-                              item?.type === 'image' ? (
-                                <img
-                                  key={index}
-                                  className="img-fluid rounded cursor-pointer"
-                                  style={{ maxWidth: '120px' }}
-                                  src={item.url}
-                                  alt={item?.desc}
-                                  onClick={() => handleShow(item?.url)}
-                                />
-                              ) : item?.type === 'video' ? (
-                                <a
-                                  key={index}
-                                  href={item?.url}
-                                  target="_blank"
-                                  className="d-block"
-                                >
-                                  <video
-                                    autoPlay
-                                    muted
-                                    loop
-                                    className="img-fluid rounded"
-                                    style={{ maxWidth: '150px' }}
-                                  >
-                                    <source src={item?.url} type="video/mp4" />
-                                  </video>
-                                </a>
-                              ) : null
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Awards */}
-                      {AwardRecognisation?.length > 0 && (
-                        <div className="col-12 mt-4">
-                          <h4 className="table-title1">Awards & Recognition</h4>
-                          <div className="d-flex flex-wrap flex-md-nowrap gap-3 overflow-auto">
-                            {AwardRecognisation.map(
-                              (item: any, index: number) =>
-                                item?.type === 'image' ? (
-                                  <img
-                                    key={index}
-                                    className="img-fluid rounded cursor-pointer"
-                                    style={{ maxWidth: '120px' }}
-                                    src={item.url}
-                                    alt={item?.desc}
-                                    onClick={() => handleShow(item?.url)}
-                                  />
-                                ) : item?.type === 'application' ? (
-                                  <a
-                                    key={index}
-                                    href={item?.url}
-                                    target="_blank"
-                                  >
-                                    <img
-                                      alt="docx"
-                                      src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
-                                      className="img-fluid rounded"
-                                      style={{ maxWidth: '120px' }}
-                                    />
-                                  </a>
-                                ) : null
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Additional Certificates */}
-                      {SellerDetail?.documents?.length > 0 && (
-                        <div className="col-12 mt-4">
-                          <h4 className="table-title1">
-                            Additional Certificate
-                          </h4>
-                          <div className="d-flex flex-wrap flex-md-nowrap gap-3 overflow-auto">
-                            {SellerDetail.documents.map(
-                              (item: any, index: number) =>
-                                item?.type === 'image' ? (
-                                  <img
-                                    key={index}
-                                    className="img-fluid rounded cursor-pointer"
-                                    style={{ maxWidth: '120px' }}
-                                    src={item.url}
-                                    alt={item?.desc}
-                                    onClick={() => handleShow(item?.url)}
-                                  />
-                                ) : item?.type === 'application' ? (
-                                  <a
-                                    key={index}
-                                    href={item?.url}
-                                    target="_blank"
-                                  >
-                                    <img
-                                      alt="docx"
-                                      src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
-                                      className="img-fluid rounded"
-                                      style={{ maxWidth: '120px' }}
-                                    />
-                                  </a>
-                                ) : null
-                            )}
-                          </div>
-                        </div>
-                      )}
+                      </div>
                     </div>
-
-                    {/* Farm Details Section */}
-                    <div className="row p-3 p-md-5 mb-5">
-                      <div className="col-12">
-                        <div className="row">
-                          <div className="col-12 col-md-8 col-lg-6">
-                            <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
-                              <h4 className="mb-0">Farms Details</h4>
-                              <button
-                                className="btn-internal-1 btn_internal_1a w-100 w-md-auto"
-                                onClick={() => {
-                                  if (
-                                    SellerDetail?.kyc?.status ===
-                                    'verification.accepted'
-                                  ) {
-                                    setShowFarmModal(true);
-                                  } else {
-                                    toast.error('Please verify your KYB first');
-                                  }
-                                }}
-                              >
-                                Add New Farm
-                              </button>
-                            </div>
-
-                            {FarmDetail?.length > 0 ? (
-                              FarmDetail.map((item: any, index: number) => (
-                                <div className="mt-3" key={index}>
-                                  <div className="border rounded p-2">
-                                    <p className="mb-1 fw-bold">
-                                      {item?.farmName}
-                                    </p>
-                                    <p className="mb-1">{item?.farmNumber}</p>
-                                    <p className="mb-0">
-                                      {formattedAddress(item?.location)}
-                                    </p>
-                                  </div>
-                                </div>
-                              ))
-                            ) : (
-                              <div className="d-flex align-items-center justify-content-center py-5">
-                                <p className="f-16">No Farm To Display</p>
-                              </div>
-                            )}
-                          </div>
+                    <div className="col-12 col-md-6 col-lg-5 ps-2">
+                      <h5>Business Details</h5>
+                      <div className="row">
+                        <div className="col-md-6 col-6 col-lg-5">
+                          <p className="tit-8">
+                            {SellerDetail?.usdaSignUp
+                              ? 'Entity Name'
+                              : 'Business Name'}
+                          </p>
+                        </div>
+                        <div className="col-md-6 col-6 col-lg-5">
+                          <p className="tit-2-a">
+                            {SellerDetail?.businessName || 'N/A'}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="row">
+                        <div className="col-md-6 col-6 col-lg-5">
+                          <p className="tit-8">USDA (FSA) Farm Number</p>
+                        </div>
+                        <div className="col-md-6 col-6 col-lg-5">
+                          <p className="tit-2-a">
+                            {SellerDetail?.usdaNumber || 'N/A'}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="row">
+                        <div className="col-md-6 col-6 col-lg-5">
+                          <p className="tit-8">
+                            {SellerDetail?.usdaSignUp
+                              ? 'Entity Address'
+                              : 'Registered Address'}
+                          </p>
+                        </div>
+                        <div className="col-md-6 col-6 col-lg-5">
+                          <p className="tit-2-a">
+                            {SellerDetail?.registrationInformation?.street},
+                            {SellerDetail?.registrationInformation?.city},
+                            {SellerDetail?.registrationInformation?.state},
+                            {SellerDetail?.registrationInformation?.country},
+                            {SellerDetail?.registrationInformation?.zipcode}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="row">
+                        <div className="col-md-6 col-6 col-lg-5">
+                          <p className="tit-8">Type Of Business</p>
+                        </div>
+                        <div className="col-md-6 col-6 col-lg-5">
+                          <p className="tit-2-a">
+                            {SellerDetail?.additionalBusinessInformation
+                              ?.typeOfBusiness || 'N/A'}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="row">
+                        <div className="col-md-6 col-6 col-lg-5">
+                          <p className="tit-8">Type of Industry</p>
+                        </div>
+                        <div className="col-md-6 col-6 col-lg-5">
+                          <p className="tit-1">
+                            {SellerDetail?.additionalBusinessInformation
+                              ?.typeOfIndustry || 'N/A'}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="row">
+                        <div className="col-md-6 col-6 col-lg-5">
+                          <p className="tit-8">Business Email</p>
+                        </div>
+                        <div className="col-md-6 col-6 col-lg-5">
+                          <p className="tit-1">
+                            {SellerDetail?.additionalBusinessInformation
+                              ?.businessEmailId || 'N/A'}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="row">
+                        <div className="col-md-6 col-6 col-lg-5">
+                          <p className="tit-8">Business Contact Number</p>
+                        </div>
+                        <div className="col-md-6 col-6 col-lg-5">
+                          <p className="tit-1">
+                            {SellerDetail?.additionalBusinessInformation
+                              ?.businessPhone || 'N/A'}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="row">
+                        <div className="col-md-6 col-6 col-lg-5">
+                          <p className="tit-8">Company Website</p>
+                        </div>
+                        <div className="col-md-6 col-6 col-lg-6">
+                          <p className="tit-1">
+                            {SellerDetail?.additionalBusinessInformation
+                              ?.companyWebsite || 'N/A'}
+                          </p>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              </div>
-            </div>
+                  
+                
+              
+           
           </div>
           {showFarmModal && (
             <AddSellerFarm
@@ -1012,18 +1068,73 @@ const UserProfile = () => {
             onClose={() => setOpenPayXBankList(false)}
           />
         )}
-        {addbankModal && (
-          <BankDetailsModal
-            onClose={() => setAddBankModal(false)}
-            countriesList={countriesList}
-            isAccountAdded={SellerDetail?.isAccountAdded}
-            refetchUserDetails={refetchSellerDetails}
+     
+      {reviewImage !== undefined ||
+        (reviewImage !== null && (
+          <Modal size="lg" centered show={show} onHide={handleClose}>
+            <Modal.Header closeButton></Modal.Header>
+            <Modal.Body className="mb-3">
+              <div className="text-center">
+                <img src={reviewImage} alt="review_img" width={400} />
+              </div>
+            </Modal.Body>
+          </Modal>
+        ))}
+
+      {/* payX login */}
+      {openPayXLoginModal && (
+        <PayXLoginModal
+          handleSuccessPayXLogin={handleSuccessPayXLogin}
+          handleClose={() => setOpenPayXLoginModal(false)}
+          handleSuccessLinkPayx={handleSuccessLinkPayx}
+        />
+      )}
+
+      <RevokeConsentModal
+        show={openConsentModal}
+        sellerDetails={SellerDetail}
+        onClose={() => {
+          setOpenConsenrModal(false);
+        }}
+      />
+
+      {/* payX bank-list */}
+      {openPayXBankList && (
+        <BankListModal
+          banks={[]}
+          btnText="Link Bank Account"
+          handleLinkAccount={handleLinkAccount}
+          onClose={() => setOpenPayXBankList(false)}
+        />
+      )}
+      {addbankModal && (
+        <BankDetailsModal
+          onClose={() => setAddBankModal(false)}
+          countriesList={countriesList}
+          isAccountAdded={SellerDetail?.isAccountAdded}
+          refetchUserDetails={refetchSellerDetails}
+        />
+      )}
+         {manageAccount && (
+          <ManageAccountModal
+            successHandler={() => setdeleteAccount(true)}
+            requestHandler={() => (window.location.href = '/app/data-request')}
+            handleClose={() => setManageAccount(false)}
           />
         )}
-        {showKybPopup && (
-          <AddressModal onClose={() => setShowKybPopup(false)} />
-        )}
-      </div>
+        <DeleteAccountModal
+          show={deleteAccount}
+          onClose={() => {
+            setdeleteAccount(false);
+            setManageAccount(false);
+          }}
+          isloading={isLoading}
+          onConfirmDelete={() => {
+            handledeleteAction();
+          }}
+        />
+      {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
+      
     </Spinner>
   );
 };

@@ -220,7 +220,7 @@ const ViewRaiseRFQ = () => {
   };
 
   const handleNavigate = () => {
-    window.location.href=`/app/carrier/${id}`
+    window.location.href = `/app/carrier/${id}`;
     // GTI
     // routerr.push(`/app/carrier/${id}`);
   };
@@ -286,7 +286,7 @@ const ViewRaiseRFQ = () => {
         deliveryAddress: values?.deliveryAddress,
         dimensions: newPackageDimensions,
       };
-     
+
       dispatch({ type: SET_BUYER_SHIPMENT_DATA, payload: NewBody });
       setError('');
       handleNavigate();

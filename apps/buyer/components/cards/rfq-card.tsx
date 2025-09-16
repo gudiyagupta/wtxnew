@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Star from '../star/star';
 
 const RFQCard = (props: any) => {
-  const { data,supportLogo } = props;
+  const { data, supportLogo } = props;
   const router = useRouter();
 
   return (
@@ -22,26 +22,26 @@ const RFQCard = (props: any) => {
             }}
             src={
               data?.image ||
-              "https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
+              'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
             }
             alt="Grocery Ecommerce Template"
-            className={supportLogo?"purchase-order-img":"p-image object-fit-contain"}
+            className={
+              supportLogo ? 'purchase-order-img' : 'p-image object-fit-contain'
+            }
           />
         </div>
         <div className="d-flex flex-column prod-detail position-relative h-100 p-image w-100 ms-5">
           <div className="d-flex align-items-center">
             <p className="m-0">
               <span
-                className={`tit-1 fw-bold ${
-                  data?.title ? 'visible' : 'invisible'
-                } ${data.title === 'none' ? 'd-none' : ''}`}
+                className={`tit-1 fw-bold ${data?.title ? 'visible' : 'invisible'
+                  } ${data.title === 'none' ? 'd-none' : ''}`}
               >
                 {data?.title ? data?.title : 'RFQ ID: '}{' '}
               </span>
               <span
-                className={`tit-2 fw-bold ${
-                  data?.title_value ? 'visible' : 'invisible'
-                } ${data.title_value === 'none' ? 'd-none' : ''}`}
+                className={`tit-2 fw-bold ${data?.title_value ? 'visible' : 'invisible'
+                  } ${data.title_value === 'none' ? 'd-none' : ''}`}
               >
                 {' '}
                 {data?.title_value ? data?.title_value : '#xxxxxx'}
@@ -131,11 +131,13 @@ const RFQCard = (props: any) => {
                   >
                     <p className="tit-5">
                       {item?.key}
-                      <b className={`${item.key === 'Product Name: ' ? 'cursor-pointer' : ''}`}
+                      <b
+                        className={`${item.key === 'Product Name: ' ? 'cursor-pointer' : ''
+                          }`}
                         onClick={() => {
                           if (item.key === 'Product Name: ') {
-                            window.location.href=`/product/${data.productId}`
-                               // GTI
+                            window.location.href = `/product/${data.productId}`;
+                            // GTI
                             // routerr.push(`/product/${data.productId}`)
                           }
                         }}
@@ -150,24 +152,30 @@ const RFQCard = (props: any) => {
           <div className="container m-0 p-0">
             <div className="row m-0 p-0">
               {data?.items
-                ?.filter((item1: any) => item1.index === 2)
-                .map((item: any) => (
+                ?.filter((item1: any) =>
+                  item1.index === 2 &&
+                  !(item1.key === 'Product Rating: ' && Number(item1.value) === 0))
+                .map((item: any) =>
+                (
                   <div
                     className="col-12 col-md-6 col-lg-6 col-xl-6 m-0 p-0"
                     key={item.key}
                   >
                     <p className="tit-5 d-flex align-items-center">
                       {item?.key}
-                      {item.key === 'Product Rating: ' ? (
-                        <p className="font-size-16 p-0 m-0">
+                      {item.key === 'Product Rating: ' && item?.value > 0 ? (
+                        <span className="font-size-16 p-0 m-0">
                           <Star rating={item?.value} maxRating={5} />
-                        </p>
+                        </span>
                       ) : (
-                        <b>{item.value}</b>
+                        <>
+                          <b>{item.value}</b>
+                        </>
                       )}
                     </p>
                   </div>
-                ))}
+                )
+                )}
             </div>
           </div>
         </div>
@@ -182,7 +190,8 @@ const RFQCard = (props: any) => {
               return (
                 <button
                   key={item.name}
-                   className={`btn-internal-1 ${props.tabtype === 'Gox' ? 'gox-padding' : ''}`}
+                  className={`btn-internal-1 ${props.tabtype === 'Gox' ? 'gox-padding' : ''
+                    }`}
                   // className="btn-internal-1"
                   onClick={item.handler}
                   style={{ marginLeft: '10px' }}
@@ -205,9 +214,8 @@ const RFQCard = (props: any) => {
             >
               <p className="tit-6">{item.key}</p>
               <p
-                className={`tit-7-b ${
-                  item.key === 'Payment Proof' ? 'color-blue' : ''
-                }`}
+                className={`tit-7-b ${item.key === 'Payment Proof' ? 'color-blue' : ''
+                  }`}
               >
                 {item.value}
               </p>
@@ -223,8 +231,8 @@ const RFQCard = (props: any) => {
               return (
                 <button
                   key={item.name}
-
-                 className={`btn-internal-1 ${props.tabtype === 'Gox' ? 'gox-padding' : ''}`}
+                  className={`btn-internal-1 ${props.tabtype === 'Gox' ? 'gox-padding' : ''
+                    }`}
                   style={{ marginRight: '10px' }}
                   onClick={item.handler}
                 >

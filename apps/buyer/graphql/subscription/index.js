@@ -1,33 +1,33 @@
-import { gql } from '@apollo/client'
+import { gql } from '@apollo/client';
 
 export const CREATE_MESSAGE_SUBSCRIPTION = gql`
-subscription MessageCreated {
-  messageCreated {
-    id
-    content {
-      productQuantity
-      productImage
-      text
-      productId
-      productName
-      type
+  subscription MessageCreated {
+    messageCreated {
+      id
+      content {
+        productQuantity
+        productImage
+        text
+        productId
+        productName
+        type
+      }
+      media {
+        url
+        name
+        type
+      }
+      readBy {
+        buyer
+        seller
+        ppd
+      }
+      createdAt
+      updatedAt
+      sender
     }
-    media {
-      url
-      name
-      type
-    }
-    readBy {
-      buyer
-      seller
-      ppd
-    }
-    createdAt
-    updatedAt
-    sender
   }
-}
-  `
+`;
 export const CREATE_CHAT_SUBSCRIPTION = gql`
   subscription ChatCreated {
     chatCreated {
@@ -80,4 +80,4 @@ export const CREATE_CHAT_SUBSCRIPTION = gql`
       }
     }
   }
-`  
+`;

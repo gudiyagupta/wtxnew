@@ -41,7 +41,7 @@ export const FETCH_PLAID_DETAILS = gql`
         official_name
         type
         subtype
-        owners{
+        owners {
           names
         }
       }
@@ -50,4 +50,3 @@ export const FETCH_PLAID_DETAILS = gql`
     }
   }
 `;
-

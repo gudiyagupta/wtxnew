@@ -14,7 +14,12 @@ import { GET_ORDER_HISTORY } from '../../../../ppd/graphql/queries';
 import moment from 'moment';
 import PaginatedItems from 'apps/ppd/components/pagination/pagination';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
-import { PPD_ORDER_HISTORY_FILTER_ORDER_LIST, PPD_ORDER_HISTORY_SEARCH_ORDER_LIST, PPD_ORDER_HISTORY_VIEW_ORDER_DETAIL, PPD_ORDER_HISTORY_VIEW_ORDER_LIST } from 'apps/ppd/constants/mix_panel_constant';
+import {
+  PPD_ORDER_HISTORY_FILTER_ORDER_LIST,
+  PPD_ORDER_HISTORY_SEARCH_ORDER_LIST,
+  PPD_ORDER_HISTORY_VIEW_ORDER_DETAIL,
+  PPD_ORDER_HISTORY_VIEW_ORDER_LIST,
+} from 'apps/ppd/constants/mix_panel_constant';
 
 function OrderHistory(props: any) {
   const router = useRouter();
@@ -117,9 +122,9 @@ function OrderHistory(props: any) {
     indexOfFirstItem,
     indexOfLastItem
   );
-  useEffect(()=>{
-    trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_ORDER_LIST)
-  },[])
+  useEffect(() => {
+    trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_ORDER_LIST);
+  }, []);
   return (
     <div className="container-fluid mt-5 mb-5 bg-white">
       <div className="w-100">
@@ -137,14 +142,15 @@ function OrderHistory(props: any) {
               searchPlaceholder="Search By Name,Id"
               onChange={(e: any) => {
                 setSearchParam(e.target.value);
-                trackMixpanelEvent(PPD_ORDER_HISTORY_SEARCH_ORDER_LIST,{
-                  value:e.target.value
-                })
+                trackMixpanelEvent(PPD_ORDER_HISTORY_SEARCH_ORDER_LIST, {
+                  value: e.target.value,
+                });
               }}
-              handleChange={(e: any) => {setSelectFilter(e.target.value)
-                trackMixpanelEvent(PPD_ORDER_HISTORY_FILTER_ORDER_LIST,{
-                  value:e.target.value
-                })
+              handleChange={(e: any) => {
+                setSelectFilter(e.target.value);
+                trackMixpanelEvent(PPD_ORDER_HISTORY_FILTER_ORDER_LIST, {
+                  value: e.target.value,
+                });
               }}
               customFilter
               onFilter={() => {
@@ -179,85 +185,90 @@ function OrderHistory(props: any) {
                   </tr>
                 </thead>
                 <tbody>
-                  {currentItems?.length > 0 ? currentItems?.map((order: any, index: number) => (
-                    <>
-                      <tr key={index} className="tables-font-size">
-                        <td>{order?.id}</td>
-                        <td
-                          className="text-truncate"
-                          data-toggle="tooltip"
-                          title={order?.item?.name}
-                        >
-                          {truncateText(order?.item?.name, 2)}
-                        </td>
-                        <td>{order?.buyer?.fullName}</td>
-                        {/* <td>
+                  {currentItems?.length > 0 ? (
+                    currentItems?.map((order: any, index: number) => (
+                      <>
+                        <tr key={index} className="tables-font-size">
+                          <td>{order?.id}</td>
+                          <td
+                            className="text-truncate"
+                            data-toggle="tooltip"
+                            title={order?.item?.name}
+                          >
+                            {truncateText(order?.item?.name, 2)}
+                          </td>
+                          <td>{order?.buyer?.fullName}</td>
+                          {/* <td>
                           {order.shipmentDetails !== null ? 'Logistics' : 'PPD'}
                         </td> */}
-                        <td>${order?.total}</td>
-                        <td>
-                          {moment(order?.createdAt).format('MM/DD/YYYY, HH:mm')}
-                        </td>
-                        <td>
-                          {order?.orderStatus === 'READY_FOR_PICKUP'
-                            ? 'Ready for Pickup (PPD)'
-                            : order?.orderStatus === 'PROCESSING'
-                            ? 'Processing'
-                            : order?.orderStatus === 'IN_TRANSIT'
-                            ? 'In Transit (PPD)'
-                              : order?.orderStatus === 'PROCESS'
-                            ? 'Process'
-                            : order?.orderStatus === 'DELIVERED'
-                            ? 'Delivered (PPD)'
-                            : order?.orderStatus}
-                        </td>
-                        <td>
-                          <div
-                            onClick={() =>
-                              {
-
-                              window.location.href =  `/app/order-history/${order?.id}?ppd-poID=${order?.ppdPo?.poId}`
-                               trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_ORDER_DETAIL,{
-                                 orderId:order?.id
-                            })}
-                              
-        
-                            }
-                          >
-                            <img
-                              src={viewIcon?.src}
-                              className="cursor-pointer"
-                              alt="view_order"
-                              height={24}
-                              width={24}
-                            />
-                          </div>
-                        </td>
-                      </tr>
-                      {expandedRows.includes(index) && (
-                        <ExpandableContent
-                          content={[
-                            order?.ppdPo?.poId,
-                            `$` + order?.total,
-                            moment(order?.createdAt).format(
+                          <td>${order?.total}</td>
+                          <td>
+                            {moment(order?.createdAt).format(
                               'MM/DD/YYYY, HH:mm'
-                            ),
-                            order?.orderStatus == 'READY_FOR_PICKUP'
+                            )}
+                          </td>
+                          <td>
+                            {order?.orderStatus === 'READY_FOR_PICKUP'
                               ? 'Ready for Pickup (PPD)'
                               : order?.orderStatus === 'PROCESSING'
                               ? 'Processing'
                               : order?.orderStatus === 'IN_TRANSIT'
                               ? 'In Transit (PPD)'
+                              : order?.orderStatus === 'PROCESS'
+                              ? 'Process'
                               : order?.orderStatus === 'DELIVERED'
                               ? 'Delivered (PPD)'
-                              : order?.orderStatus,
-                          ]}
-                        />
-                      )}
-                    </>
-                  )): <tr>
-                    <td colSpan={8}>No order found</td>
-                    </tr>}
+                              : order?.orderStatus}
+                          </td>
+                          <td>
+                            <div
+                              onClick={() => {
+                                window.location.href = `/app/order-history/${order?.id}?ppd-poID=${order?.ppdPo?.poId}`;
+                                trackMixpanelEvent(
+                                  PPD_ORDER_HISTORY_VIEW_ORDER_DETAIL,
+                                  {
+                                    orderId: order?.id,
+                                  }
+                                );
+                              }}
+                            >
+                              <img
+                                src={viewIcon?.src}
+                                className="cursor-pointer"
+                                alt="view_order"
+                                height={24}
+                                width={24}
+                              />
+                            </div>
+                          </td>
+                        </tr>
+                        {expandedRows.includes(index) && (
+                          <ExpandableContent
+                            content={[
+                              order?.ppdPo?.poId,
+                              `$` + order?.total,
+                              moment(order?.createdAt).format(
+                                'MM/DD/YYYY, HH:mm'
+                              ),
+                              order?.orderStatus == 'READY_FOR_PICKUP'
+                                ? 'Ready for Pickup (PPD)'
+                                : order?.orderStatus === 'PROCESSING'
+                                ? 'Processing'
+                                : order?.orderStatus === 'IN_TRANSIT'
+                                ? 'In Transit (PPD)'
+                                : order?.orderStatus === 'DELIVERED'
+                                ? 'Delivered (PPD)'
+                                : order?.orderStatus,
+                            ]}
+                          />
+                        )}
+                      </>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={8}>No order found</td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>

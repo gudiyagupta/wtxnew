@@ -12,18 +12,18 @@ export const ProductCard1 = (props: any) => {
       } col-lg-4 col-md-6 col-12 mb-4 m-0 p-1`}
     >
       <a
-       onClick={(e) => {
-        e.preventDefault();
-        if (item?.id) {
-          // Mixpanel tracking
-          trackMixpanelEvent(BUYER_PRODUCT_VIEWED,{
-            product_id: item.id,
-          })
-    
-          // Navigate to the product page
-          window.location.href = `/product/${item.id}`;
-        }
-      }}
+        onClick={(e) => {
+          e.preventDefault();
+          if (item?.id) {
+            // Mixpanel tracking
+            trackMixpanelEvent(BUYER_PRODUCT_VIEWED, {
+              product_id: item.id,
+            });
+
+            // Navigate to the product page
+            window.location.href = `/product/${item.id}`;
+          }
+        }}
         href="#"
         className="text-decoration-none text-inherit"
       >
@@ -46,10 +46,10 @@ export const ProductCard1 = (props: any) => {
               <p className="text-truncate card-1-label1 w-100 text-left">
                 {item?.name || 'Product Name'}
               </p>
-              
-               {/* {item?.discountedPrice!==null ? ( */}
-          
-                {/* <p className="card-1-label">
+
+              {/* {item?.discountedPrice!==null ? ( */}
+
+              {/* <p className="card-1-label">
                   Price:{' '}
                   <span className="text-strike-through">
                     ${item?.unitPrice}
@@ -57,11 +57,9 @@ export const ProductCard1 = (props: any) => {
                   <span className="ms-2 fw-bold">${item?.discountedPrice && item?.discountedPrice}</span>
                 </p> */}
               {/* ) : ( */}
-                <p className="card-1-label">
-                  {item?.unitPrice
-                    ? `Price: $${item?.unitPrice}`
-                    : 'Price: N/A'}
-                </p>
+              <p className="card-1-label">
+                {item?.unitPrice ? `Price: $${item?.unitPrice}` : 'Price: N/A'}
+              </p>
               {/* )}  */}
 
               <p className="mb-0 font-size-14">
@@ -69,10 +67,9 @@ export const ProductCard1 = (props: any) => {
               </p>
               {category && (
                 <p className="mb-0 font-size-14">
-                  Popularity Score: {item?.rating || 0}
+                  Review Score: {item?.rating || 0}
                 </p>
               )}
-            
             </div>
           </div>
         </div>

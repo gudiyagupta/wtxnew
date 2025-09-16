@@ -9,7 +9,6 @@ import Cookies from 'js-cookie';
 import { GENERATE_AUTHTOKEN_ACTION } from 'apps/ppd/graphql/mutation/auth';
 import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
 
-
 const SwitchToPPD = () => {
   const { token } = useParams();
   const [fcmCalled, setFCMCalled] = useState(false);

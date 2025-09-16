@@ -12,9 +12,11 @@ export default function LoginControl() {
   const router = useRouter();
 
   useEffect(() => {
-    Auth.currentAuthenticatedUser().then((user: any) => {
+    Auth.currentAuthenticatedUser()
+      .then((user: any) => {
         window.location.href = '/sso';
-      }).catch((error: any) => {
+      })
+      .catch((error: any) => {
         showSpinner(false);
       });
   }, []);
@@ -22,16 +24,22 @@ export default function LoginControl() {
   const components: any = {
     Header() {
       return (
-        <div className='text-center'>
-          <h1 className='display-6 text-dark mb-2'>Sign In</h1>
+        <div className="text-center">
+          <h1 className="display-6 text-dark mb-2">Sign In</h1>
         </div>
-      )
+      );
     },
     Footer() {
-      <div className='text-muted text-center fs-6'>
-        Don't have an account yet? <span onClick={() => router.push('/register')} className='text-blue cursor-pointer fs-6' >Create Account</span>
-      </div>
-    }
+      <div className="text-muted text-center fs-6">
+        Don't have an account yet?{' '}
+        <span
+          onClick={() => router.push('/register')}
+          className="text-blue cursor-pointer fs-6"
+        >
+          Create Account
+        </span>
+      </div>;
+    },
   };
 
   return (
@@ -39,13 +47,15 @@ export default function LoginControl() {
       <div className="row justify-content-center">
         <div className="col-12 col-md-6 col-xl-4 my-5">
           <Spinner show={spinner}>
-            <Authenticator initialState='signIn' className='login' components={components}>
-              {
-              ({ user }) => {
+            <Authenticator
+              initialState="signIn"
+              className="login"
+              components={components}
+            >
+              {({ user }) => {
                 if (user) window.location.href = '/sso';
-                return <></>
-              }
-            }
+                return <></>;
+              }}
             </Authenticator>
           </Spinner>
         </div>

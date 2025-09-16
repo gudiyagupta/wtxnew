@@ -31,7 +31,7 @@ const CompletedPO = () => {
       {
         key: 'Delivery Date',
         value: '8/02/24',
-      }
+      },
     ],
   };
   return (

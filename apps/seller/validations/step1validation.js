@@ -1,4 +1,4 @@
-import * as yup from "yup";
+import * as yup from 'yup';
 
 import {
   COUNTRY_REQUIRED,
@@ -6,13 +6,12 @@ import {
   STATE_REQUIRED,
   CITY_REQUIRED,
   PINCODE_REQUIRED,
-} from "../constants/error_constants";
+} from '../constants/error_constants';
 
 const registerValidationSchema = yup.object({
-
   farm_number: yup.number(),
   // .required("Farm Number is required"),
-  business_name: yup.string().required("Buisness Name is required"),
+  business_name: yup.string().required('Buisness Name is required'),
   country: yup.string().required(COUNTRY_REQUIRED),
   address_line: yup.string().required(ADDRESS_REQUIRED),
   state: yup.string().required(STATE_REQUIRED),
@@ -27,4 +26,3 @@ const registerValidationSchema = yup.object({
 });
 
 export default registerValidationSchema;
-

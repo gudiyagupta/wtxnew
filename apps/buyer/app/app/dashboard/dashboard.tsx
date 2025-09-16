@@ -20,6 +20,7 @@ import {
 import { getKycStatus } from 'apps/buyer/utils/functions';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import Cookies from 'js-cookie';
+import WarningModal from 'apps/buyer/components/modal/WarningModal';
 
 const Dashboard = () => {
   const router = useRouter();
@@ -27,6 +28,7 @@ const Dashboard = () => {
   const [buyerId, setBuyerId] = useState('');
   const [userId, setUserId] = useState('');
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
+  const [ShowOnboardingModal, setShowOnboardingModal] = useState<boolean>(false)
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
   });
@@ -71,10 +73,17 @@ const Dashboard = () => {
 
   const buyerData = profileData?.getBuyer?.data;
   useEffect(() => {
-    if (buyerData && getKycStatus(buyerData.kyc)) {
-      setShowAddressPopup(true);
-    }
-  }, [buyerData]);
+  if (!buyerData) return;
+
+  if (!buyerData?.onboardedStatus) {
+    setShowOnboardingModal(true);
+    return;
+  }
+
+  if (getKycStatus(buyerData.kyc)) {
+    setShowAddressPopup(true);
+  }
+}, [buyerData]);
   useEffect(() => {
     if (getData?.orders) {
       setOrders(getData?.orders);
@@ -279,9 +288,24 @@ const Dashboard = () => {
         buyerData={buyerData}
       />
     )}
+     {ShowOnboardingModal && (
+          <WarningModal
+            handleAlert={() => {
+              setShowOnboardingModal(false);
+              window.location.href = '/app/profile';
+            }}
+            handleClose={() => {
+              setShowOnboardingModal(false);
+            }}
+            textLine1="Please complete your onboarding."
+            textLine2="To complete onboarding, please click yes."
+          />
+        )}
   </>
 </Spinner>
 
+     
+     
   );
 };
 

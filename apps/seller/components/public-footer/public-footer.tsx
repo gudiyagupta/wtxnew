@@ -68,7 +68,7 @@ export function PublicFooter() {
             <div className="col-auto text-secondary">
               © {new Date().getFullYear()}{' '}
               <Link href="/" className="text-primary">
-                WorldTradeX
+                World TradeX
               </Link>
               . All rights reserved.
             </div>

@@ -86,7 +86,7 @@ function Footer() {
         <div className='border-top py-4 text-center'>
           <div className='row align-items-center grid-center'>
             <div className='flex-column align-items-center'>
-              © {new Date().getFullYear()} <Link href='/' className='text-primary'>WorldTradeX</Link>. All rights reserved.
+              © {new Date().getFullYear()} <Link href='/' className='text-primary'>World TradeX</Link>. All rights reserved.
             </div>
           </div>
         </div>

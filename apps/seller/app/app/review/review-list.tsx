@@ -45,7 +45,7 @@ const ReviewList = () => {
       setDebouncedSearchValue(searchValue);
     }, 1000);
 
-    setItemOffset(0)
+    setItemOffset(0);
     return () => {
       clearTimeout(handler);
     };
@@ -124,7 +124,13 @@ const ReviewList = () => {
                         aria-label="Search"
                         onChange={(e) => setSearchValue(e.target.value)}
                       />
-                      <Image src={SEARCHBAR_ICON} className='searchbar_icon' alt="search" width={16} height={16} />
+                      <Image
+                        src={SEARCHBAR_ICON}
+                        className="searchbar_icon"
+                        alt="search"
+                        width={16}
+                        height={16}
+                      />
                     </div>
 
                     <div className="col-lg-2 col-md-4 mar10 col-xs-12">
@@ -213,10 +219,7 @@ const ReviewList = () => {
                                 )}
                               </td>
                               <td className="text-center">
-                                <Star
-                                  rating={item?.rating}
-                                  maxRating={5}
-                                />
+                                <Star rating={item?.rating} maxRating={5} />
                               </td>
                               <td className="text-center">
                                 <div className="dropdown">

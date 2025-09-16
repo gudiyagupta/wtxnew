@@ -1,11 +1,11 @@
 import React from 'react';
 import './index.css';
- 
+
 interface StepIndicatorProps {
   number: string;
   isLast?: boolean;
 }
- 
+
 export const StepIndicator: React.FC<StepIndicatorProps> = ({
   number,
   isLast = false,
@@ -17,7 +17,5 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
     </div>
   );
 };
- 
+
 export default StepIndicator;
- 
- 

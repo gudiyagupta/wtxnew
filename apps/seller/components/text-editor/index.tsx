@@ -1,17 +1,15 @@
-import SunEditor from 'suneditor-react'
-import plugins from 'suneditor/src/plugins'
-import { en } from 'suneditor/src/lang'
-import CodeMirror from 'codemirror'
-import katex from 'katex'
-import 'suneditor/dist/css/suneditor.min.css'
-import 'katex/dist/katex.min.css'
-import 'codemirror/mode/htmlmixed/htmlmixed'
-import 'codemirror/lib/codemirror.css'
-import axios from 'axios'
+import SunEditor from 'suneditor-react';
+import plugins from 'suneditor/src/plugins';
+import { en } from 'suneditor/src/lang';
+import CodeMirror from 'codemirror';
+import katex from 'katex';
+import 'suneditor/dist/css/suneditor.min.css';
+import 'katex/dist/katex.min.css';
+import 'codemirror/mode/htmlmixed/htmlmixed';
+import 'codemirror/lib/codemirror.css';
+import axios from 'axios';
 
-const Editor = ({ name, onChange, props } : any) => {
-  console.log("aa", onChange);
-  
+const Editor = ({ name, onChange, props }: any) => {
   const options = {
     plugins: plugins,
     height: 250,
@@ -19,8 +17,8 @@ const Editor = ({ name, onChange, props } : any) => {
       src: CodeMirror,
       options: {
         indentWithTabs: true,
-        tabSize: 2
-      }
+        tabSize: 2,
+      },
     },
     katex: katex,
     lang: en,
@@ -61,31 +59,32 @@ const Editor = ({ name, onChange, props } : any) => {
         'fullScreen',
         'showBlocks',
         'codeView',
-        'preview'
+        'preview',
         // 'print'
         // 'save',
         // 'template'
-      ]
-    ]
-  }
+      ],
+    ],
+  };
 
-  const handleImageUploadBefore = async (files : any, info: any, uploadHandler:any) => {
+  const handleImageUploadBefore = async (
+    files: any,
+    info: any,
+    uploadHandler: any
+  ) => {
     // uploadHandler is a function
-    // console.log(files, info)
+    const KEY = 'docs_upload_example_us_preset';
 
-    const KEY = 'docs_upload_example_us_preset'
-
-    const Data = new FormData()
-    Data.append('file', files[0])
-    Data.append('upload_preset', KEY)
+    const Data = new FormData();
+    Data.append('file', files[0]);
+    Data.append('upload_preset', KEY);
 
     await axios({
       method: 'POST',
       url: 'https://api.cloudinary.com/v1_1/demo/image/upload',
-      data: Data
+      data: Data,
     })
       .then((response) => {
-        // console.log(response)
         const res = {
           // The response must have a "result" array.
           errorMessage: response?.data?.message,
@@ -93,16 +92,16 @@ const Editor = ({ name, onChange, props } : any) => {
             {
               url: response.data.secure_url,
               size: response.data.file_size,
-              name: response.data.public_id
-            }
-          ]
-        }
-        uploadHandler(res)
+              name: response.data.public_id,
+            },
+          ],
+        };
+        uploadHandler(res);
       })
       .catch((error) => {
-        console.log(error)
-      })
-  }
+        console.log(error);
+      });
+  };
 
   const handleImageUpload = (
     // targetElement,
@@ -110,14 +109,14 @@ const Editor = ({ name, onChange, props } : any) => {
     // state,
     // info,
     // remainingFilesCount,
-    core : any
+    core: any
   ) => {
-    console.log(core)
-  }
+    console.log(core);
+  };
 
-  const handleImageUploadError = (errorMessage: any, result:any) => {
-    console.log(errorMessage, result)
-  }
+  const handleImageUploadError = (errorMessage: any, result: any) => {
+    console.log(errorMessage, result);
+  };
 
   return (
     <SunEditor
@@ -131,11 +130,11 @@ const Editor = ({ name, onChange, props } : any) => {
       onImageUploadBefore={handleImageUploadBefore}
       onImageUpload={handleImageUpload}
       onImageUploadError={handleImageUploadError}
-      onChange={(e:any) => {
-        console.log(e)
+      onChange={(e: any) => {
+        console.log(e);
       }}
     />
-  )
-}
+  );
+};
 
-export default Editor
+export default Editor;

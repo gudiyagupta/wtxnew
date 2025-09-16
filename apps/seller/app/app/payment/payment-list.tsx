@@ -232,7 +232,9 @@ const PaymentList = () => {
                               {paymnet?.orderNumber || 'N/A'}
                             </td>
                             <td className="text-center">$ {paymnet?.amount}</td>
-                            <td className="text-center">{paymnet?.currency||'USD'}</td>
+                            <td className="text-center">
+                              {paymnet?.currency || 'USD'}
+                            </td>
                             <td
                               className="text-center card_link"
                               // onClick={() => handlePaymentClick(paymnet)}

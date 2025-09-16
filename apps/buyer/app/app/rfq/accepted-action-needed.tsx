@@ -223,19 +223,28 @@ const AcceptedActionNeeded = (props: any) => {
               type: 'basic',
             },
             {
-                    name: TabType === 'TransX'?'Gox':
-                    TabType==="PPD"?'Ppd':
-                    TabType==="Seller"?"Seller":"",
-                    type: 'basic',
-                  },
-              {
-                    name: TabType === 'TransX'?'Gox PO Received':
-                    TabType==="PPD"?'Ppd PO Received':
-                    TabType==="Seller"?"Seller PO Received":"",
-                    type: 'basic',
-                  },
-                
-                
+              name:
+                TabType === 'TransX'
+                  ? 'Gox'
+                  : TabType === 'PPD'
+                  ? 'PPD'
+                  : TabType === 'Seller'
+                  ? 'Seller'
+                  : '',
+              type: 'basic',
+            },
+            {
+              name:
+                TabType === 'TransX'
+                  ? 'Gox PO Received'
+                  : TabType === 'PPD'
+                  ? 'PPD PO Received'
+                  : TabType === 'Seller'
+                  ? 'Seller PO Received'
+                  : '',
+              type: 'basic',
+            },
+
             ...(item?.isSampleOrder
               ? [
                   {

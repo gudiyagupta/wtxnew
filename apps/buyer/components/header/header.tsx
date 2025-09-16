@@ -10,9 +10,11 @@ import wtxlogo from '../../assets/wtx-logo.png';
 import GlobalLaunchBanner from './launchheader';
 import Cookies from 'js-cookie';
 import AppTopBanner from '../app-promo/AppTopBanner';
-
+import FcmTokenComp from '../firebaseForeground/firebaseForeground';
 function Header() {
-  const [loggedIn, setLoggedIn] = useState<boolean>(false);
+ const [loggedIn, setLoggedIn] = useState<boolean>(false);
+  const [fcmCalled, setFCMCalled] = useState(false);
+  
   const pathname = usePathname();
   const [showBanner, setShowBanner] = useState(true);
   const [bannerHeight, setBannerHeight] = useState(0);
@@ -27,8 +29,6 @@ function Header() {
 };
 
   useEffect(() => {
-    console.log('Component mounted or pathname changed'); // Debugging log
-
     // Check login status when component mounts or pathname changes
     checkLoginStatus();
 
@@ -131,6 +131,7 @@ function Header() {
                       src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
                       alt="WTX Logo"
                       className="responsive-logo"
+                      onClick={() => setFCMCalled(true)}
                     />
                   </Link>
                   <Link className="d-block d-md-none" href="" 
@@ -152,7 +153,7 @@ function Header() {
                 {loggedIn ? <SellerController /> : <AuthControl />}
                 {/* <div className="btn-hover-box me-4">
                   <div className="btn-hover-box-dropdown p-5">
-                    <span className='text-center'><h5>Welcome to WorldTradeX</h5></span>
+                    <span className='text-center'><h5>Welcome to World TradeX</h5></span>
                     <div style={{ display: "grid", placeContent: "center" }}>
                     </div>
                   </div>
@@ -169,6 +170,7 @@ function Header() {
           {ShowHeaderMenu(pathname) && <HeaderMenu />}
         </header>
       </div>
+      {fcmCalled && <FcmTokenComp />}
     </div>
   );
 }

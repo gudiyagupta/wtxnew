@@ -1,15 +1,15 @@
-'use client'
+'use client';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 
 const Rfq = () => {
-  const searchParams = useSearchParams()
-  const platform = searchParams.get('platform')
-  const [hide, setHide] = useState(false)
+  const searchParams = useSearchParams();
+  const platform = searchParams.get('platform');
+  const [hide, setHide] = useState(false);
 
   useEffect(() => {
-    setHide(platform === 'flutter')
-  }, [platform])
+    setHide(platform === 'flutter');
+  }, [platform]);
 
   return (
     <section>
@@ -19,11 +19,11 @@ const Rfq = () => {
           <div className="d-flex flex-column flex-lg-row justify-content-center align-items-center gap-4 gap-lg-16 text-center text-lg-start">
             <div className="w-100 w-lg-60">
               <h1 style={{ color: '#183071' }} className="display-5">
-                Streamline lead generation and start sales with WorldTradeX RFQ
+                Streamline lead generation and start sales with World TradeX RFQ
               </h1>
               <p className="fs-5 pt-2 fw">
                 Connect with buyers with a demand for your products in the
-                WorldTradeX.com Request for Quotation (RFQ) market. Browse order
+                World TradeX.com Request for Quotation (RFQ) market. Browse order
                 requests and provide quotes to warm leads to streamline your
                 sales process.
               </p>
@@ -104,7 +104,7 @@ const Rfq = () => {
                     data-bs-parent="#accordionFlushExample"
                   >
                     <div className="accordion-body">
-                      The WorldTradeX RFQ market has inquiries from more than
+                      The World TradeX RFQ market has inquiries from more than
                       5000 industries, supporting sellers get opportunities in
                       different businesses.
                     </div>
@@ -131,7 +131,7 @@ const Rfq = () => {
                     data-bs-parent="#accordionFlushExample"
                   >
                     <div className="accordion-body">
-                      WorldTradeX RFQ connects buyers and sellers from over 200
+                      World TradeX RFQ connects buyers and sellers from over 200
                       countries. This creates many opportunities for growth via
                       cross-border trade.
                     </div>

@@ -30,13 +30,13 @@ const SellerController = () => {
   const pathname = usePathname();
   // message count
   const [unreadCount, setUnreadCount] = useState<number>(0);
-  
+
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [seller, setSeller] = useState<any>({});
   const [sellers, setSellers] = useState<any>({});
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true);
   const [socketUnreadActive, setSocketUnreadActive] = useState(false);
-  
+
   useEffect(() => {
     const getToken = Cookies.get('userId');
     if (getToken) {
@@ -45,8 +45,6 @@ const SellerController = () => {
   }, []);
 
   const Messagesocket = useMessageSocketHook(); // Always call the hook
-
-   
 
   useEffect(() => {
     if (pathname === '/app/message' || !Messagesocket) return;
@@ -67,10 +65,13 @@ const SellerController = () => {
       fetchPolicy: 'network-only',
     }
   );
-  console.log('unreadCountData', unreadCountData);
   
   useEffect(() => {
-    if (pathname !== '/app/message' && unreadCountData?.unreadCount?.total !== undefined && !socketUnreadActive) {
+    if (
+      pathname !== '/app/message' &&
+      unreadCountData?.unreadCount?.total !== undefined &&
+      !socketUnreadActive
+    ) {
       setUnreadCount(unreadCountData.unreadCount.total);
     }
   }, [pathname, unreadCountData, socketUnreadActive]);

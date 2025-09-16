@@ -24,10 +24,13 @@ import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_RFQSELLER_RAISEDRFQ } from 'apps/buyer/constants/mix_panel_constant';
 import { PROHIBITED_CHARS_REGEX } from 'apps/buyer/constants/regex';
 import Cookies from 'js-cookie';
+import axios from "axios";
+import { PUBLIC_AI_TOP_MATCH } from 'apps/buyer/constants/env';
 
 const ViewRaisedDetails = () => {
   const router = useRouter();
   const [buyerId, setBuyerId] = useState('');
+    const [token, setToken] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [files, setFiles] = useState<any>([]);
   const [open, setOpen] = useState(false);
@@ -42,24 +45,61 @@ const ViewRaisedDetails = () => {
 
   const getBuyerID = () => {
     const userID = Cookies.get('userId') || '';
+     const Token = window.Cookies.get('accessToken') || '';
     setBuyerId(userID);
+    setToken(Token)
   };
   const { data: profileData } = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: buyerId,
     },
+    skip: !buyerId,
   });
   const buyerData = profileData?.getBuyer?.data;
   useEffect(() => {
     getBuyerID();
   }, []);
+  const matchTopRfq = async (values:any,rfqId:any) => {
+  try {
+    const response = await axios.post(
+      `${PUBLIC_AI_TOP_MATCH}rfq/match`,
+      {
+        productName: productName,
+        quantity: Number(values.quantity),
+        unit: values?.unit,
+        detailRequirements: values.detailRequirements,
+        expiryDate: values.expiryDate,
+        createdAt: new Date().toISOString(),
+        id: rfqId,
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+          // Add auth token if required
+          Authorization: `${token}`
+        },
+      }
+    );
+     console.log("response",response)
+     setOpen(true);;
+  } catch (error: any) {
+    console.error("API Error:", error.response?.data || error.message);
+    throw error;
+  }
+};
 
   const handleUploadDocx = async (
     e: React.ChangeEvent<HTMLInputElement>,
     values: any,
     setFieldValue: any
   ) => {
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
+    const allowedTypes = [
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'application/pdf',
+      'video/mp4',
+    ];
     const maxFileSize = 10 * 1024 * 1024; // 10MB
     const maxFiles = 6;
 
@@ -72,12 +112,16 @@ const ViewRaisedDetails = () => {
       }
 
       if (file.size > maxFileSize) {
-        toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
+        toast.error(
+          'One or more files exceed the 10 MB size limit. Please upload smaller files.'
+        );
         return;
       }
 
       if (!allowedTypes.includes(file.type)) {
-        toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
+        toast.error(
+          'Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.'
+        );
         return;
       }
 
@@ -112,7 +156,9 @@ const ViewRaisedDetails = () => {
         setFieldValue('attachments', newAttachments);
         toast.success('Uploaded');
       } catch (error) {
-        toast.error('File upload failed. Please check your file format and size, then try again.');
+        toast.error(
+          'File upload failed. Please check your file format and size, then try again.'
+        );
       } finally {
         setIsLoading(false);
         toast.dismiss(toastId);
@@ -120,17 +166,18 @@ const ViewRaisedDetails = () => {
     }
   };
 
-
   const handleProductNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     if (value.length <= 50) {
       setProductName(value);
       setError('');
       if (PROHIBITED_CHARS_REGEX.test(value)) {
-        setError("Special characters like !, $, ?, etc., are not allowed in product names.");
+        setError(
+          'Special characters like !, $, ?, etc., are not allowed in product names.'
+        );
       }
     } else {
-      setError("Product name must not exceed 50 characters.");
+      setError('Product name must not exceed 50 characters.');
     }
   };
 
@@ -163,12 +210,11 @@ const ViewRaisedDetails = () => {
       trackMixpanelEvent(BUYER_RFQSELLER_RAISEDRFQ, {
         status: data?.createOpenRFQ?.success,
       });
-      if (!data?.createOpenRFQ?.success) {
-
-        toast.error(data?.createOpenRFQ?.message);
-      } else {
+      if (data?.createOpenRFQ?.success) {
         toast.success('Open RFQ Raised Successfully!');
-        setOpen(true);
+        matchTopRfq(values,data?.createOpenRFQ?.rfqId)
+      } else {
+        toast.error(data?.createOpenRFQ?.message);
       }
       setLoading(false);
     } catch (err: any) {
@@ -240,7 +286,9 @@ const ViewRaisedDetails = () => {
                           value={productName}
                           required
                         />
-                        {error && <div className="text-danger mt-1">{error}</div>}
+                        {error && (
+                          <div className="text-danger mt-1">{error}</div>
+                        )}
                       </div>
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="name">
@@ -417,7 +465,8 @@ const ViewRaisedDetails = () => {
                       Attachments
                     </label>
                     <p className="text-danger font-size-14">
-                      Max file size: 10 MB. Types supported: .jpg, .jpeg, .png, .pdf, .mp4. Maximum of 6 files can be uploaded.
+                      Max file size: 10 MB. Types supported: .jpg, .jpeg, .png,
+                      .pdf, .mp4. Maximum of 6 files can be uploaded.
                     </p>
                     <label
                       htmlFor={'idx_reg'}
@@ -459,7 +508,7 @@ const ViewRaisedDetails = () => {
                           </label>
                         </>
                       </div>
-                      <div className='d-flex flex-wrap gap-8 '>
+                      <div className="d-flex flex-wrap gap-8 ">
                         {values?.attachments?.map((media: any, i: any) => (
                           <div key={i} className="mb-6 d-">
                             {media?.type === 'image' ? (
@@ -622,7 +671,7 @@ const ViewRaisedDetails = () => {
                               date = new Date(now.getTime()); // Or add 5 mins if needed
                             } else if (!isToday) {
                               // Optional: Reset time to 00:00:00 for future dates
-                              selected.setHours(0, 0, 0, 0);
+                              // selected.setHours(0, 0, 0, 0);s
                               date = selected;
                             }
 
@@ -668,7 +717,6 @@ const ViewRaisedDetails = () => {
                   buyerData={buyerData}
                 />
               )}
-
             </>
           )}
         </Formik>

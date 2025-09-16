@@ -75,6 +75,7 @@ export default function Id({ params }: Props) {
   const [showRedirectButton, setShowRedirectButton] = useState(false);
   const [isCardMove, setCardMove] = useState(true);
   const [showNFTCard, setShowNFTCard] = useState(false);
+  const [apiSuccess, setApiSuccess] = useState(false);
   const [amount, setamount] = useState('');
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
@@ -149,7 +150,6 @@ export default function Id({ params }: Props) {
   const config = {
     token: fetchToken,
     onSuccess: async (public_token: any, metadata: any) => {
-      console.log('metadata', metadata);
       setFetchToken('');
       refetch();
       try {
@@ -308,6 +308,77 @@ export default function Id({ params }: Props) {
     }
   };
 
+  // const acceptRFQHandler = async (paymentId: any) => {
+  //   setLoading(true);
+  //   try {
+  //     const { data } = await acceptRFQ({
+  //       variables: {
+  //         input: {
+  //           paymentId,
+  //           quoteId: QuoteDetail?.id,
+  //           rfqType: 'Open',
+  //           rfqId: QuoteId,
+  //         },
+  //       },
+  //     });
+
+  //     // @ts-ignore
+  //     if (window.google && window.google.translate) {
+  //       // Remove the google.translate object
+  //       // @ts-ignore
+  //       delete window.google.translate;
+  //     }
+  //     const element = document?.getElementById('google-translate-script');
+  //     if (element) {
+  //       element.remove();
+  //     }
+  //     trackMixpanelEvent(BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED, {
+  //       quoteId: QuoteDetail?.id,
+  //       status: data?.acceptRFQ?.success,
+  //       type: 'open',
+  //     });
+  //     if (data?.acceptRFQ?.success) {
+  //       setLoading(false);
+  //       setPoIdData(data?.acceptRFQ?.data?.sellerPoId);
+  //       setShowRedirectButton(true);
+  //       setIsComponentVisible(true);
+  //       setCardMove(false);
+  //       setShowNFTCard(true);
+  //       window.localStorage.setItem('rfqTabIndex', '2');
+  //       setTimeout(() => {
+  //         window.location.href = '/app/rfq';
+  //       }, 6000);
+  //       // setCountdown(5);
+  //       toast.success(data?.acceptRFQ?.message);
+
+  //       // localStorage.setItem(
+  //       //   'raise-rfq-details',
+  //       //   JSON.stringify(data?.acceptRFQ?.data)
+  //       // );
+  //       refetchBankList();
+
+  //       // setAcceptOpen(false);
+  //       // setShow(true);
+  //       // toast.success(data?.acceptRFQ?.message);
+  //       // setIsComponentVisible(false);
+  //       // window.location.href = '/app/rfq';
+  //       // refetchBankList();
+  //       // setAcceptOpen(false);
+  //     } else {
+  //       toast.error(data?.acceptRFQ?.message);
+
+  //       setIsComponentVisible(false);
+  //     }
+  //     setLoading(false);
+  //   } catch (err: any) {
+  //     console.log(err);
+  //     toast.error(err.message);
+  //     setLoading(false);
+  //   }
+  //   toast.dismiss(toastId);
+  //   setTranferLoader(false);
+  // };
+
   const acceptRFQHandler = async (paymentId: any) => {
     setLoading(true);
     try {
@@ -322,64 +393,57 @@ export default function Id({ params }: Props) {
         },
       });
 
+      // Remove Google Translate if present
       // @ts-ignore
       if (window.google && window.google.translate) {
-        // Remove the google.translate object
         // @ts-ignore
         delete window.google.translate;
-
-        console.log('Google Translate object removed from window.google');
       }
       const element = document?.getElementById('google-translate-script');
-      if (element) {
-        console.log('script remove');
-        element.remove();
-      }
+      if (element) element.remove();
+
+      // Track event
       trackMixpanelEvent(BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED, {
         quoteId: QuoteDetail?.id,
         status: data?.acceptRFQ?.success,
         type: 'open',
       });
+
       if (data?.acceptRFQ?.success) {
         setLoading(false);
         setPoIdData(data?.acceptRFQ?.data?.sellerPoId);
         setShowRedirectButton(true);
         setIsComponentVisible(true);
+
+        // Instead of showing NFT card immediately, start animation process
         setCardMove(false);
-        setShowNFTCard(true);
-        setTimeout(() => {
-          window.location.href = '/app/rfq';
-        }, 6000);
-        // setCountdown(5);
+        setApiSuccess(true); // <-- NEW STATE to trigger animation in child
+        // setShowNFTCard(true); // ❌ REMOVE this direct call
+
+        window.localStorage.setItem('rfqTabIndex', '2');
+
         toast.success(data?.acceptRFQ?.message);
 
-        // localStorage.setItem(
-        //   'raise-rfq-details',
-        //   JSON.stringify(data?.acceptRFQ?.data)
-        // );
         refetchBankList();
 
-        // setAcceptOpen(false);
-        // setShow(true);
-        // toast.success(data?.acceptRFQ?.message);
-        // setIsComponentVisible(false);
-        // window.location.href = '/app/rfq';
-        // refetchBankList();
-        // setAcceptOpen(false);
+        // Optionally remove auto-redirect here and handle it in child after animation
+        // setTimeout(() => {
+        //   window.location.href = "/app/rfq";
+        // }, 6000);
       } else {
         toast.error(data?.acceptRFQ?.message);
-
         setIsComponentVisible(false);
       }
       setLoading(false);
     } catch (err: any) {
-      console.log(err);
+      console.error(err);
       toast.error(err.message);
       setLoading(false);
     }
     toast.dismiss(toastId);
     setTranferLoader(false);
   };
+
   const redirectToRFQ = () => {
     window.location.href = `/app/rfq`;
     // GTI
@@ -430,7 +494,6 @@ export default function Id({ params }: Props) {
       MarkQuoteRead();
     }
   }, [QuoteDetail]);
-  console.log('totalOrderAmount', amount);
 
   return (
     <>
@@ -563,6 +626,54 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     </div>
+                    {Rfq_Quote_Detail?.isFutureHarvest && (
+                      <>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Listing Type</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {Rfq_Quote_Detail?.isFutureHarvest
+                                  ? 'Future Listing'
+                                  : 'Current Listing'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Status</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {Rfq_Quote_Detail?.futureHarvestStatus}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Readt date Range</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {`${moment(
+                                  Rfq_Quote_Detail?.futureHarvestDateRange
+                                    ?.startDate
+                                ).format('DD/MM/YYYY')} - ${moment(
+                                  Rfq_Quote_Detail?.futureHarvestDateRange
+                                    ?.endDate
+                                ).format('DD/MM/YYYY')}`}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    )}
                     <div className="d-flex align-items-center info-item1">
                       <div className="row w-100 mt-1">
                         <div className="col-4">
@@ -614,7 +725,7 @@ export default function Id({ params }: Props) {
             initialValues={{
               product: QuoteDetail?.productName || 'N/A',
               category: QuoteDetail?.category?.name || 'N/A',
-              hsn_code: `${QuoteDetail?.HSNCode}`,
+              hsn_code: `${QuoteDetail?.HSNCode}` || 'N/A',
               subcategory: QuoteDetail?.subCategory?.name || 'N/A',
               product_quote_price:
                 formatDecimalPrice(QuoteDetail?.productQuotePrice) || 'N/A',
@@ -1291,7 +1402,6 @@ export default function Id({ params }: Props) {
                 addBankHandler();
               }}
               PayxSuccessHandler={() => {
-                console.log('PayxSuccessHandler triggered!');
                 setPAyxOpen(true);
                 setAcceptOpen(false);
                 setOptionMethod(false);
@@ -1354,13 +1464,15 @@ export default function Id({ params }: Props) {
       {isComponentVisible && (
         <MovingCard
           PoIDData={PoIDData}
+          showNFTCard={showNFTCard}
           OngoingInviteDetail={Rfq_Quote_Detail}
           isCardMove={isCardMove}
           countdown={countdown}
           showRedirectButton={showRedirectButton}
           redirectToRFQ={redirectToRFQ}
-          showNFTCard={showNFTCard}
           setCountdown={setCountdown}
+          apiSuccess={apiSuccess}
+          setShowNFTCard={setShowNFTCard}
         />
       )}
     </>

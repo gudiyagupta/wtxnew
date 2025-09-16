@@ -18,13 +18,9 @@ import {
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
 import { Provider } from 'react-redux';
-import Cookies from 'js-cookie';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './(store)/store';
-import { clearUserData } from '../utils';
-import mixpanel from 'mixpanel-browser';
-import { MixpanelUserReset, trackMixpanelEvent } from '../utils/mixPanel';
-import { PPD_AUTH_LOGOUT } from '../constants/mix_panel_constant';
+
 
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';
@@ -36,18 +32,9 @@ import '../assets/custom.css';
 import { clearAllCookies } from '../utils/functions';
 import AppEngagementModal from '../components/app-promo/AppEngagementModal';
 import AppTopBanner from '../components/app-promo/AppTopBanner';
+import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
 
-// Function to handle logout
-// const logout = () => {
-//   // Perform logout actions: clear tokens, reset local state, etc.
-//   Cookies.remove('accessToken')
-//   localStorage.clear();
-//   MixpanelUserReset()
-//   trackMixpanelEvent(PPD_AUTH_LOGOUT)
-//   clearUserData()
-//   toast.error('Session Timeout! Please Login.');
-//   window.location.href = '/login';
-// };
+
 let hasLoggedOut = false;
 
 // Logout function that only runs once
@@ -72,16 +59,15 @@ function logout() {
     window.location.href = '/login';
   }, 1000);
 };
- const errorLink = onError(({ graphQLErrors, networkError }) => {
+
+const errorLink = onError(({ graphQLErrors, networkError }) => {
   if (graphQLErrors) {
     for (const { message, extensions, locations, path } of graphQLErrors) {
-    
-
       // Handle unauthenticated session
       if (extensions?.code === 'UNAUTHENTICATED') {
         logout();
         break;
-      } 
+      }
     }
   }
 });
@@ -92,6 +78,17 @@ const wsLink = new GraphQLWsLink(
   })
 );
 
+// Upload Link for file uploads
+const uploadLink = createUploadLink({
+  uri:
+    process.env.NODE_ENV === 'development'
+      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
+  headers: {
+    'keep-alive': 'true',
+  },
+});
+
 const authLink = setContext((_, { headers }) => {
   const accessToken = Cookies.get('accessToken');
   const idToken = Cookies.get('idToken');
@@ -100,19 +97,26 @@ const authLink = setContext((_, { headers }) => {
       ...headers,
       Authorization: accessToken ? accessToken : '',
       IdToken: idToken ? idToken : '',
-    },
-  };
+    }
+  }
 });
 
+
 const httpLink = new HttpLink({
-  uri:
-    process.env.NODE_ENV === 'development'
-      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
-      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
+  uri: process.env.NODE_ENV === 'development'
+    ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+    : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
 });
 
 const plaidLink = new HttpLink({
-    uri:process.env.NEXT_PUBLIC_PLAID_URL,
+  uri: process.env.NEXT_PUBLIC_PLAID_URL,
+});
+const gdpRLink = new HttpLink({
+  uri: PUBLIC_GDPR_URL,
+});
+
+const storefrontLink = new HttpLink({
+  uri: process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
 });
 
 const link = ApolloLink.split(
@@ -127,8 +131,30 @@ const link = ApolloLink.split(
   ApolloLink.split(
     (operation) => operation.getContext().clientName === 'plaid',
     plaidLink,
-    httpLink
-  )
+    ApolloLink.split(
+      (operation) => operation.getContext().clientName === 'storefront',
+      storefrontLink,
+    ApolloLink.split(
+    (operation) => operation.getContext().clientName === 'gdpr',
+    gdpRLink,
+      ApolloLink.split(
+        ({ query }) => {
+          const definition = getMainDefinition(query);
+          return (
+            definition.kind === 'OperationDefinition' &&
+            definition.operation === 'mutation' &&
+            query.definitions.some(
+              (def: any) =>
+                'name' in def &&
+                (def.name?.value.toLowerCase().includes('upload') ||
+                  def.name?.value.toLowerCase().includes('generate'))
+            )
+          );
+        },
+        uploadLink, // Use uploadLink for file uploads
+        httpLink // Default to normal HTTP link
+      ))
+  ))
 );
 
 const client = new ApolloClient({
@@ -138,6 +164,19 @@ const client = new ApolloClient({
   }),
 });
 
+import '@aws-amplify/ui-react/styles.css';
+import 'react-phone-number-input/style.css';
+import 'react-toastify/dist/ReactToastify.css';
+// import '../styles/index.css';
+// import '../styles/index1.css';
+import '../assets/custom.css';
+import Cookies from 'js-cookie';
+import { clearUserData } from '../utils';
+import mixpanel from 'mixpanel-browser';
+import { MixpanelUserReset, trackMixpanelEvent } from '../utils/mixPanel';
+import { PPD_AUTH_LOGOUT } from '../constants/mix_panel_constant';
+import Script from 'next/script';
+import { PUBLIC_GDPR_URL } from '../constants';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -146,6 +185,36 @@ awsExports.oauth.redirectSignOut =
   process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200/logout';
 Amplify.configure(awsExports);
 
+function addLinkTag(id: string, href: string) {
+  if (!document.getElementById(id)) {
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.appendChild(link);
+  }
+}
+
+function removeTag(id: string) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function addScriptTag(id: string, src: string) {
+  if (!document.getElementById(id)) {
+    const script = document.createElement('script');
+    script.id = id;
+    script.src = src;
+    script.async = true;
+    document.body.appendChild(script);
+  }
+}
+
+function removeScript(id: string) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
 export default function RootLayout({
   children,
 }: {
@@ -153,6 +222,8 @@ export default function RootLayout({
 }) {
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
   const pathname = usePathname();
+  const isStorefront = pathname?.startsWith('/storefront')
+
   const pathNameArray = [
     '/',
     '/login',
@@ -164,10 +235,10 @@ export default function RootLayout({
     '/onboarding',
     '/app/dashboard',
   ];
-    mixpanel.init(`${process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN}`, {
-    autocapture: true,    // enable autocapture
-    debug:true
-});
+  mixpanel.init(`${process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN}`, {
+    autocapture: true, // enable autocapture
+    debug: true,
+  });
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
     if (typeof window !== 'undefined') {
@@ -185,17 +256,94 @@ export default function RootLayout({
       // Clean up the event listener on component unmount
       return () => window.removeEventListener('resize', handleResize);
     }
-  }, []); 
+  }, []);
+
+  useEffect(() => {
+    if (!isStorefront) {
+      addLinkTag("index-css", "/styles/index.css");
+      addLinkTag("index1-css", "/styles/index1.css");
+    } else {
+      removeTag("index-css");
+      removeTag("index1-css");
+    }
+    // Cleanup: always remove on component unmount/route change
+    return () => {
+      removeTag("index-css");
+      removeTag("index1-css");
+    };
+  }, [isStorefront]);
+
+  useEffect(() => {
+    if (!isStorefront) {
+      // Inject Bootstrap CSS and scripts
+      addLinkTag(
+        'bootstrap-css',
+        'https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css'
+      );
+      addScriptTag(
+        'bootstrap-js',
+        'https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js'
+      );
+      // Add other styles and scripts you want globally here
+      addLinkTag(
+        'fontawesome-css',
+        'https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css'
+      );
+      addLinkTag(
+        'bootstrap-icons-css',
+        'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css'
+      );
+      addLinkTag(
+        'theme-css',
+        'https://cdn.worldtradex.com/css/theme.min.css'
+      );
+      addLinkTag(
+        'custom-css',
+        'https://cdn.worldtradex.com/css/custom.css'
+      );
+      addLinkTag(
+        'feather-icons-css',
+        'https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css'
+      );
+    } else {
+      // Inject Tailwind CSS only on storefront
+      addLinkTag(
+        'tailwind-css',
+        '/seller-storefront/seller-storefront.tailwind.min.css'
+      );
+      // Remove Bootstrap CSS and scripts
+      removeTag('bootstrap-css');
+      removeScript('bootstrap-js');
+      removeTag('fontawesome-css');
+      removeTag('bootstrap-icons-css');
+      removeTag('theme-css');
+      removeTag('custom-css');
+      removeTag('feather-icons-css');
+    }
+
+    // Cleanup on unmount: remove all injected tags to avoid duplicates
+    return () => {
+      removeTag('tailwind-css');
+      removeTag('bootstrap-css');
+      removeScript('bootstrap-js');
+      removeTag('fontawesome-css');
+      removeTag('bootstrap-icons-css');
+      removeTag('theme-css');
+      removeTag('custom-css');
+      removeTag('feather-icons-css');
+    };
+  }, [isStorefront]);
 
   return (
     <html lang="en"> 
       <head>
-        
+        <>
           <meta
-          name="description"
-          content="WorldTradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
-        />
-        <meta name="robots" content="noindex, nofollow" />
+            name="description"
+            content="World TradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
+          />
+          <meta name="robots" content="noindex, nofollow" />
+          {/* <link 
         <link
           href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
           rel="stylesheet"
@@ -212,7 +360,6 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
         />
-        {/* <link rel='stylesheet' href='https://cdn.worldtradex.com/css/feather-icons.css' /> */}
         <link
           rel="stylesheet"
           href="https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css"
@@ -220,28 +367,29 @@ export default function RootLayout({
         <link
           rel="stylesheet"
           href="https://wtx-cdn.s3.amazonaws.com/css/custom.css"
-        />
-
-        <script
+        /> */}
+          {/* <Script
           src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
           integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
           crossOrigin="anonymous"
-        ></script>
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
-        <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places"></script>
-        <script
-          src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
-          integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
-          crossOrigin="anonymous"
-        ></script>
-        <script
-          src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js"
-          integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh"
-          crossOrigin="anonymous"
-        ></script>
+          strategy="afterInteractive"
+        ></Script> */}
+          <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+          <Script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places" strategy="afterInteractive"></Script>
+          <script
+            src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
+            integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
+            crossOrigin="anonymous"
+          ></script>
+          <script
+            src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js"
+            integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh"
+            crossOrigin="anonymous"
+          ></script>
+        </>
       </head>
       <body>
-      <Provider store={store}>
+        <Provider store={store}>
           <PersistGate
             persistor={persistor}
             loading={

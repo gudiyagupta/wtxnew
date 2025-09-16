@@ -408,11 +408,12 @@ const Filters = (props: any) => {
                             value="all"
                             checked={selectedRating === 'all'}
                             onChange={() => {
-                              setSelectedRating('all')
+                              setSelectedRating('all');
                               // Remove 'minRating' from the filter state
-                              const { minRating, ...rest } = SelectppdDetailFilter;
+                              const { minRating, ...rest } =
+                                SelectppdDetailFilter;
                               setSelectPpdDetailFIlter(rest);
-                          }}
+                            }}
                           />
                           <label htmlFor="rating-all" className="ms-1">
                             All Ratings
@@ -426,13 +427,17 @@ const Filters = (props: any) => {
                               name="starRating"
                               id={`rating-${star}`}
                               value={SelectppdDetailFilter?.minRating}
-                              checked={SelectppdDetailFilter?.minRating?.toString() === star?.toString()}
+                              checked={
+                                SelectppdDetailFilter?.minRating?.toString() ===
+                                star?.toString()
+                              }
                               onChange={() => {
-                                setSelectedRating(star.toString())
+                                setSelectedRating(star.toString());
                                 setSelectPpdDetailFIlter({
-                                ...SelectppdDetailFilter,
-                                minRating: star
-                              })}}
+                                  ...SelectppdDetailFilter,
+                                  minRating: star,
+                                });
+                              }}
                             />
 
                             {/* rating star */}

@@ -25,7 +25,17 @@ export const CREATE_PRODUCT = gql`
     }
   }
 `;
-
+export const CHECK_PRODUCT_DUPLICATION=gql`
+mutation CheckProductDuplication($sellerId: ID!, $input: CheckProductInput) {
+  checkProductDuplication(sellerId: $sellerId, input: $input) {
+    success
+    message
+    data {
+      id
+    }
+  }
+}
+`
 export const UPDATE_PRODCUT = gql`
   mutation UpdateProduct($productId: ID!, $input: ProductInput) {
     updateProduct(productId: $productId, input: $input) {
@@ -48,12 +58,13 @@ export const PRODUCT_REQUEST_ACTION = gql`
 // upload product CSV
 export const UPLOAD_CSV_ACTION = gql`
   mutation UploadCSV($doc: Upload!) {
-  uploadCSV(doc: $doc) {
-    message
-    success
-    data
-    invalidData
-    existingProducts
-    errors
+    uploadCSV(doc: $doc) {
+      message
+      success
+      data
+      invalidData
+      existingProducts
+      errors
+    }
   }
-}`;
+`;

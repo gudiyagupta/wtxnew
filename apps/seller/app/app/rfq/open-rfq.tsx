@@ -1,9 +1,10 @@
 'use client';
 // third-party
 import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@apollo/client';
 // custom
 import RFQCard from '../../../components/cards/rfq-card';
-import { formatDate } from 'apps/seller/utils/functions';
+import { formatDate, getKycStatus } from 'apps/seller/utils/functions';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_RFQ_OPEN_TAB_VIEW } from 'apps/seller/constants';
 import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
@@ -12,6 +13,8 @@ import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import { Spinner } from '@wtx/shared/ui';
 import { WTX_LOGO } from 'apps/seller/assets';
 import Cookies from 'js-cookie';
+import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import { GET_ONBOARDING_PROGRESS, GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 
 const PAGE_SIZE = 5;
 
@@ -21,6 +24,12 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
+  const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
+    line1: '',
+    line2: ''
+  })
+
   const currentDate = new Date();
 
   const debouncedSearchTerm = useDebounce(openSearchParam, 1000); // 1s delay
@@ -144,7 +153,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
     list.map((item: any) => ({
       id: `${item.id}`,
       title: 'RFQ ID:',
-      image: item?.attachments?.[0]?.url || WTX_LOGO,
+      image: item?.attachments?.[0]?.type === 'image' ? item?.attachments?.[0]?.url : WTX_LOGO,
       title_value: `${item.id}`,
       subtitle1: `${item.productName}`,
       subtitle2: 'Quantity Ordered: ',
@@ -165,20 +174,20 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
           value: formatDate(item.createdAt, 'D-MMM-YY, HH:mm'),
         },
       ],
-      labels:[
-          {
-            name:
-              item?.expiryDate !== null &&
+      labels: [
+        {
+          name:
+            item?.expiryDate !== null &&
               currentDate > new Date(item?.expiryDate)
-                ? 'Expired'
-                : 'Active',
-            type:
-              item?.expiryDate !== null &&
+              ? 'Expired'
+              : 'Active',
+          type:
+            item?.expiryDate !== null &&
               currentDate > new Date(item?.expiryDate)
-                ? 'error'
-                : 'success',
-          },
-      ]
+              ? 'error'
+              : 'success',
+        },
+      ],
     }));
   useEffect(() => {
     const id = Cookies.get('userId') || '';
@@ -194,6 +203,52 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
     }
   };
 
+  // api - get user details
+  const { data: sellerData } = useQuery(GET_USER_DETAILS, {
+    variables: {
+      sellerId: userId
+    },
+    skip: !userId,
+    errorPolicy: 'all'
+  })
+
+  const SellerDetail = sellerData?.getSellerDetailsById?.data;
+
+  // function to check onboarding status
+  const handleCheckOnboarding = () => {
+    const isOnboardingComplete = SellerDetail && SellerDetail?.onboardedStatus;
+    if (!isOnboardingComplete) {
+      SetShowOnboardingAlert(true)
+      setAlertText({
+        line1: 'Please complete your onboarding before sending a quote.',
+        line2: 'To complete onboarding, please click Yes.'
+      })
+      return false
+    }
+    const rawKycFlag = getKycStatus(SellerDetail?.kyc ?? null)
+    const isKycDone = !rawKycFlag
+
+    if (!isKycDone) {
+      SetShowOnboardingAlert(true)
+      setAlertText({
+        line1: 'Please complete your KYB before sending a quote.',
+        line2: 'To complete KYB, please click Yes.'
+      })
+      return false
+    }
+    const isBankAccountAdded = SellerDetail && SellerDetail?.isAccountAdded
+    if (!isBankAccountAdded) {
+      SetShowOnboardingAlert(true)
+      setAlertText({
+        line1: 'Please add your bank account before sending a quote.',
+        line2: 'To add bank account, please click Yes.'
+      })
+      return false
+    }
+    return true
+  }
+
+
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
@@ -207,7 +262,10 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
                   key={item.id}
                   index={index}
                   onSendQuote={() => {
-                    window.location.href = `/app/open-rfq-quote-form/${item.id}`;
+                    const isAllowed: boolean = handleCheckOnboarding();
+                    if (isAllowed) {
+                      window.location.href = `/app/open-rfq-quote-form/${item?.id}`;
+                    }
                   }}
                 />
               ))}
@@ -227,6 +285,20 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
           )}
         </Spinner>
       </div>
+      {/* onboarding alert modal */}
+      {showOnboardingAlert && (
+        <AlertWarningModal
+          handleAlert={() => {
+            SetShowOnboardingAlert(false)
+            window.location.href = '/app/profile'
+          }}
+          handleClose={() => {
+            SetShowOnboardingAlert(false)
+          }}
+          textLine1={alertText.line1}
+          textLine2={alertText.line2}
+        />
+      )}
     </div>
   );
 };

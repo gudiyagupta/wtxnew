@@ -21,7 +21,10 @@ import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
 import ValidateCsvModal from 'apps/seller/components/modal/ValidateCsvModal';
 // queries
 import { GET_PRODUCTS } from '../../../graphql/queries/product';
-import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import {
+  GET_ONBOARDING_PROGRESS,
+  GET_USER_DETAILS,
+} from 'apps/seller/graphql/queries/profile';
 import { CLOSE_SESSION, CONFIRM_SESSION } from 'apps/seller/graphql/mutation';
 // context
 import { useProduct } from './useProduct';
@@ -34,6 +37,8 @@ import {
   TRACK_PRODUCT_SEARCH,
 } from 'apps/seller/constants';
 import Cookies from 'js-cookie';
+import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import ProductChooseModeModal from 'apps/seller/components/ProductModal/productChooseMode';
 
 const ProductList = () => {
   // states
@@ -50,9 +55,16 @@ const ProductList = () => {
   const [productList, setProductList] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchParam, setSearchParam] = useState<string>('');
+  const [showCreationModal, setShoeCreationModal] = useState<boolean>(false);
   const [selectFilter, setSelectFilter] = useState<any>('all');
   const [statusToggle, setStatusToggle] = useState<boolean>(false);
   const [itemOffset, setItemOffset] = useState<number>(0);
+  const [showOnboardingAlert, SetShowOnboardingAlert] =
+    useState<boolean>(false);
+  const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
+    line1: '',
+    line2: '',
+  });
   const [itemsPerPage] = useState(10); // Set the number of items per page
   let productInput: any = {
     sellerId: currentSeller,
@@ -87,11 +99,18 @@ const ProductList = () => {
   };
 
   if (selectFilter !== 'all') {
+    let filter: any = {};
+
+    if (selectFilter === 'not harvested' || selectFilter === 'harvested') {
+      filter.futureHarvestStatus =
+        selectFilter === 'not harvested' ? 'pending' : 'harvested';
+    } else {
+      filter.status = selectFilter;
+    }
+
     productInput = {
       ...productInput,
-      filter: {
-        status: selectFilter,
-      },
+      filter,
     };
   }
 
@@ -189,35 +208,48 @@ const ProductList = () => {
   });
   const sellerData = profileData?.getSellerDetailsById?.data;
 
-  // handle to check whether status of kyc/kyb is verified
-  const checkKybStatus = () => {
-    if (sellerData && getKycStatus(sellerData?.kyc)) {
-      setShowKybPopup(true);
-      return true;
-    } else {
+  const handleCheckOnboarding = () => {
+    const isOnboardingComplete = sellerData && sellerData?.onboardedStatus;
+    if (!isOnboardingComplete) {
+      SetShowOnboardingAlert(true);
+      setAlertText({
+        line1: 'Please complete your onboarding before creating a product.',
+        line2: 'To complete onboarding, please click Yes.',
+      });
       return false;
     }
+    const rawKycFlag = getKycStatus(sellerData?.kyc ?? null);
+    const isKycDone = !rawKycFlag;
+
+    if (!isKycDone) {
+      SetShowOnboardingAlert(true);
+      setAlertText({
+        line1: 'Please complete your KYB before creating a product.',
+        line2: 'To complete KYB, please click Yes.',
+      });
+      return false;
+    }
+    return true;
   };
 
   // handle create product
   const handleCreateProductClick = () => {
-    window.location.href = '/app/product/create';
-    // track mixpanel event
-    trackMixpanelEvent(TRACK_PRODUCT_CREATE_CLICK);
+    const isAllowed: boolean = handleCheckOnboarding();
+    if (isAllowed) {
+      setShoeCreationModal(true);
+      trackMixpanelEvent(TRACK_PRODUCT_CREATE_CLICK);
+    }
   };
 
   // handle upload bulk product
   const handleUploadBulkProduct = () => {
-    // track mixpanel event
-    trackMixpanelEvent(TRACK_PRODUCT_BULK_UPLOAD_CLICK);
-
-    const kycStat = checkKybStatus();
-    if (kycStat) {
-      return;
+    const isAllowed: boolean = handleCheckOnboarding();
+    if (isAllowed) {
+      trackMixpanelEvent(TRACK_PRODUCT_BULK_UPLOAD_CLICK);
+      setOpenUploadCSVModal(true);
+      setShowValidateModal(false);
+      setShowConfirmationModal(false);
     }
-    setOpenUploadCSVModal(true);
-    setShowValidateModal(false);
-    setShowConfirmationModal(false);
   };
 
   // handle close session
@@ -257,7 +289,7 @@ const ProductList = () => {
       });
       // track mixpanel event
       trackMixpanelEvent(TRACK_PRODUCT_BULK_UPLOAD_CONFIRM, {
-          success: data?.confirmSession?.success
+        success: data?.confirmSession?.success,
       });
       if (data?.confirmSession?.success) {
         toast.success(data.confirmSession.message || 'Uploaded successfully!');
@@ -414,6 +446,16 @@ const ProductList = () => {
                                     : product?.productName
                                   : 'N/A'}
                               </td>
+                              <td>
+                                {product?.isFutureHarvest
+                                  ? 'Future Listing'
+                                  : 'Current Listing'}
+                              </td>
+                              <td>
+                                {product?.futureHarvestStatus === 'pending'
+                                  ? 'Not Harvested'
+                                  : 'Harvested'}
+                              </td>
                               {/* farm name */}
                               <td>
                                 {product?.farmName ? product?.farmName : 'N/A'}
@@ -465,8 +507,9 @@ const ProductList = () => {
                                   window.location.href = `/app/product/edit/${product?.id}`;
                                   // track mixpanel event
                                   trackMixpanelEvent(
-                                    TRACK_PRODUCT_EDIT_PRODUCT_CLICK, {
-                                      id: product?.id
+                                    TRACK_PRODUCT_EDIT_PRODUCT_CLICK,
+                                    {
+                                      id: product?.id,
                                     }
                                   );
                                 }}
@@ -545,6 +588,28 @@ const ProductList = () => {
           }}
           loading={confirmLoading}
           loadingtext={'Uploading...'}
+        />
+      )}
+
+      <ProductChooseModeModal
+        show={showCreationModal}
+        onClose={() => {
+          setShoeCreationModal(false);
+        }}
+      />
+
+      {/* onboarding alert modal */}
+      {showOnboardingAlert && (
+        <AlertWarningModal
+          handleAlert={() => {
+            SetShowOnboardingAlert(false);
+            window.location.href = '/app/profile';
+          }}
+          handleClose={() => {
+            SetShowOnboardingAlert(false);
+          }}
+          textLine1={alertText.line1}
+          textLine2={alertText.line2}
         />
       )}
     </>

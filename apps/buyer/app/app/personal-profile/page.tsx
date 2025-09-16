@@ -1,14 +1,14 @@
-import { Metadata } from "next";
-import MyProfile from "./my-profile";
+import { Metadata } from 'next';
+import MyProfile from './my-profile';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `My Profile - WorldTradeX`,
-  }
+    title: `My Profile - World TradeX`,
+  };
 }
 
 function PersonalProfile() {
-  return <MyProfile />
+  return <MyProfile />;
 }
 
 export default PersonalProfile;

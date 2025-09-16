@@ -1,4 +1,4 @@
-import * as actionLabels from "../../actionLabels";
+import * as actionLabels from '../../actionLabels';
 
 // Login
 
@@ -84,7 +84,7 @@ export const signupFail = (payload) => ({
   payload,
 });
 
-// Resend email 
+// Resend email
 
 export const resendEmailStart = () => ({
   type: actionLabels.RESEND_EMAIL_START,
@@ -109,7 +109,7 @@ export const resendEmailFail = (payload) => ({
 
 export const emailVerificationStart = () => ({
   type: actionLabels.EMAIL_VERIFICATION_START,
-})
+});
 
 export const emailVerificationSaga = (payload) => ({
   type: actionLabels.EMAIL_VERIFICATION_SAGA,
@@ -130,11 +130,11 @@ export const emailVerificationFail = (payload) => ({
 
 export const profileFetchStart = () => ({
   type: actionLabels.PROFILE_FETCH_START,
-})
+});
 
 export const profileFetch = (payload) => ({
   type: actionLabels.PROFILE_FETCH_SAGA,
-  payload
+  payload,
 });
 export const profileUpdate = (payload) => ({
   type: actionLabels.PROFILE_UPDATE_SAGA,
@@ -300,7 +300,7 @@ export const logoutFail = (payload) => ({
 
 export const authenticationValidator = (payload) => ({
   type: actionLabels.AUTHENTICATION_VALIDATOR,
-  payload
+  payload,
 });
 
 export const checkUser = (payload) => ({

@@ -134,7 +134,7 @@ const SelectBankAccounts = (props: any) => {
                     //   props?.successHandler();
                     //   props.onClose();
                     props?.addBank && props?.addBank();
-                    props?.handleLinkAccount && props?.handleLinkAccount()
+                    props?.handleLinkAccount && props?.handleLinkAccount();
                   }}
                   className="btn-internal-submit-button mb-4 mt-4"
                   data-dismiss="modal"

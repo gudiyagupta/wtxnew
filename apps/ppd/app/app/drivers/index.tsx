@@ -24,7 +24,7 @@ const RFQ = () => {
     },
     vehicleStatus: [],
     search: null,
-    status:["FREE",'ASSIGNED']
+    status: ['FREE', 'ASSIGNED'],
   });
 
   const { data, loading } = useQuery(GET_DRIVER_LIST, {

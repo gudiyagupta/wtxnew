@@ -87,8 +87,8 @@ const RFQDashboard = () => {
     window.localStorage.setItem('rfqIndex', index.toString());
     setOptions(updatedStatus);
     setOpenFIlter(defaultFilter);
-    setSelectOpenFIlter(defaultFilter)
-    setSelectedOption("")
+    setSelectOpenFIlter(defaultFilter);
+    setSelectedOption('');
   };
 
   // handle track RFQ search event

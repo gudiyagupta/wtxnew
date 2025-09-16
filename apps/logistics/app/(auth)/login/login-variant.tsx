@@ -97,7 +97,7 @@ const [showVerification, setShowVerification] = useState(false);
     if (!data?.resendOtp?.success)
         toast.error(data?.resendOtp?.message);
       else {
-        toast.success("Otp sent succesfully!");
+        toast.success("OTP sent succesfully!");
         setShowVerification(true);
         setInitialValues(values);
       }
@@ -245,9 +245,6 @@ const [showVerification, setShowVerification] = useState(false);
                           e.preventDefault();
                           signInWithPopup(auth, provider).then((data:any) =>{
                             setAccessToken(data.user.accessToken)
-                            // console.log("data from firebase", data);
-                            // verifySignInWithSocials(data);
-
                           }).catch(err => console.log("err", err))
                         }
                         catch(err){

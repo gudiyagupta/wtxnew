@@ -1,80 +1,96 @@
 {
-    "data": [
-      {
-        "label": "Active",
-        "search_value":"active",
-        "value": true
+  "data": [
+    {
+      "label": "Active",
+      "search_value": "active",
+      "value": true
     },
     {
-        "label": "Inactive",
-        "search_value":"inactive",
-        "value": false
+      "label": "Inactive",
+      "search_value": "inactive",
+      "value": false
     },
-      {
-        "options": [
-          "All",
-          "Active",
-          "Inactive"
-        ]
-      },
-      {
-        "tableColumn": [
-          { 
-            "name": "Image",
-            "key": "image",
-            "status": false
-          },
-          { 
-            "name": "Name",
-            "key": "name",
-            "status": true
-          },
-          { 
-            "name": "Farm Name",
-            "key": "farmName",
-            "status": true
-          },
-          { 
-            "name": "Product Category",
-            "key": "productCategory",
-            "status": true
-          },
-          { 
-            "name": "Approval Status",
-            "key": "approvalStatus",
-            "status": false
-          },
-          { 
-            "name": "Unit Price",
-            "key": "unitPrice",
-            "status": true
-          },
-          { 
-            "name": "Unit Type",
-            "key": "unitType",
-            "status": false
-          },
-          { 
-            "name": "Stock",
-            "key": "stock",
-            "status": true
-          },
-          { 
-            "name": "Status",
-            "key": "status",
-            "status": false
-          },
-          { 
-            "name": "Created At",
-            "key": "createdAt",
-            "status": true
-          }, 
-          { 
-            "name": "Action",
-            "key": "",
-            "status": false
-          }
-        ]
-      }
-    ]
-  }
+     {
+      "label": "Harvested",
+      "search_value": "harvested",
+      "value": true
+    },
+       {
+      "label": "pending",
+      "search_value": "pending",
+      "value": true
+    },
+    {
+      "options": ["All", "Active", "Inactive","Harvested","Not Harvested"]
+    },
+    {
+      "tableColumn": [
+        {
+          "name": "Image",
+          "key": "image",
+          "status": false
+        },
+        {
+          "name": "Name",
+          "key": "name",
+          "status": true
+        },
+            {
+          "name": "Product Type",
+          "key": "isFutureHarvest",
+          "status": true
+        },
+         {
+          "name": "Product Status",
+          "key": "futureHarvestStatus",
+          "status": true
+        },
+        {
+          "name": "Farm Name",
+          "key": "farmName",
+          "status": true
+        },
+        {
+          "name": "Product Category",
+          "key": "productCategory",
+          "status": true
+        },
+        {
+          "name": "Approval Status",
+          "key": "approvalStatus",
+          "status": false
+        },
+        {
+          "name": "Unit Price",
+          "key": "unitPrice",
+          "status": true
+        },
+        {
+          "name": "Unit Type",
+          "key": "unitType",
+          "status": false
+        },
+        {
+          "name": "Stock",
+          "key": "stock",
+          "status": true
+        },
+        {
+          "name": "Status",
+          "key": "status",
+          "status": false
+        },
+        {
+          "name": "Created At",
+          "key": "createdAt",
+          "status": true
+        },
+        {
+          "name": "Action",
+          "key": "",
+          "status": false
+        }
+      ]
+    }
+  ]
+}

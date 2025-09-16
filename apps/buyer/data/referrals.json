@@ -1,43 +1,41 @@
 {
-    "data": [
-      {
-        "label": "Active",
-        "search_value":"active",
-        "value": true
+  "data": [
+    {
+      "label": "Active",
+      "search_value": "active",
+      "value": true
     },
     {
-        "label": "Inactive",
-        "search_value":"inactive",
-        "value": false
+      "label": "Inactive",
+      "search_value": "inactive",
+      "value": false
     },
-      {
-        "options": [
-          "Disputed Status"
-        ]
-      },
-      {
-        "tableColumn": [
-          { 
-            "name": "Referral Id",
-            "key": "refId",
-            "status": true
-          },
-          { 
-            "name": "Name",
-            "key": "name",
-            "status": true
-          },
-          { 
-            "name": "Referral Date",
-            "key": "referralDate",
-            "status": false
-          },
-          { 
-            "name": "Status",
-            "key": "status",
-            "status": false
-          }
-        ]
-      }
-    ]
-  }
+    {
+      "options": ["Disputed Status"]
+    },
+    {
+      "tableColumn": [
+        {
+          "name": "Referral Id",
+          "key": "refId",
+          "status": true
+        },
+        {
+          "name": "Name",
+          "key": "name",
+          "status": true
+        },
+        {
+          "name": "Referral Date",
+          "key": "referralDate",
+          "status": false
+        },
+        {
+          "name": "Status",
+          "key": "status",
+          "status": false
+        }
+      ]
+    }
+  ]
+}

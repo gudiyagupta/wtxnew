@@ -34,7 +34,7 @@ const RFQ = () => {
       <Tabs options={options} updateState={updateOptions} />
       <div className="mt-5">
         <h2 className="table-title">Reviews</h2>
-        <div style={{ marginRight: "-10px"}}>
+        <div style={{ marginRight: '-10px' }}>
           <TableHeader
             isCalendar={false}
             customFilter

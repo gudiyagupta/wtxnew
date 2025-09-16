@@ -1,18 +1,18 @@
-import { Metadata } from "next";
-import ResetPassword from "./reset-password"
+import { Metadata } from 'next';
+import ResetPassword from './reset-password';
 
 export async function generateMetadata(): Promise<Metadata> {
-    return {
-      title: `Reset Password - WorldTradeX`,
-    }
-  }
-  
+  return {
+    title: `Reset Password - World TradeX`,
+  };
+}
+
 const Settings = () => {
   return (
     <>
-    <ResetPassword />
+      <ResetPassword />
     </>
-  )
-}
+  );
+};
 
-export default Settings
+export default Settings;

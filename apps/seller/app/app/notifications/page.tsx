@@ -56,7 +56,7 @@ const Notifications = () => {
       case 'PRODUCT':
         return '/app/product';
       default:
-        return window.location.href='/app/notifications';
+        return (window.location.href = '/app/notifications');
     }
   };
 

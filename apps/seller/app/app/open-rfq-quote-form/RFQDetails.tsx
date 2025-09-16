@@ -9,15 +9,19 @@ import article from '../../../assets/article.png';
 import galleryBlack from '../../../assets/galleryBlack.png';
 import pdfPic from '../../../assets/picture_as_pdf.png';
 import download from '../../../assets/Download.png';
+import parse from 'html-react-parser';
 import { Spinner } from '@wtx/shared/ui';
+import { useState } from 'react';
 
 interface RFQDetailsProps {
   rfqDetails?: RfqProps;
   attachments?: attachmentProps[];
   businessDetails?: businessProps;
+  setOpen: any;
 }
 
 const RFQDetails: React.FC<RFQDetailsProps> = ({
+  setOpen,
   rfqDetails,
   attachments,
   businessDetails,
@@ -99,75 +103,96 @@ const RFQDetails: React.FC<RFQDetailsProps> = ({
           </div>
         </div>
 
-        <div className="row">
+        {/* <div className="row">
           <h5 className="mb-2 mt-4">Additional Notes by Buyer</h5>
           <div className="col-md-12">
             <p className="tit-2-a">{rfqDetails?.detailRequirements}</p>
+          </div> */}
+        <div className="container-fluid mt-5">
+          <div className="row align-items-center">
+            <div className="col-md-12 col-xs-12">
+              <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
+                <h5 className="mb-2 mt-4">Additional Notes By Buyer</h5>
+                <button
+                  className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
+                  onClick={() => setOpen(true)}
+                  disabled={
+                    !rfqDetails?.detailRequirements ||
+                    rfqDetails?.detailRequirements?.length < 300
+                  }
+                >
+                  View on Full Screen
+                </button>
+              </div>
+              <div className="note-parse-html">
+                {(rfqDetails?.detailRequirements &&
+                  parse(rfqDetails?.detailRequirements)) ||
+                  'N/A'}
+              </div>
+            </div>
           </div>
+        </div>
 
-          {/* attachments */}
-          {attachments && attachments?.length > 0 ? (
-            <div className="rfq_attachents">
-              <p className="tit-7 ms-0">Attachments</p>
-              {attachments?.map((item: any, index: any) => {
-                const fileType = getFileType(item?.url);
-                return (
-                  <div
-                    key={index}
-                    className="col-lg-3 col-md-4 d-flex mt-2  col-9 cursor-pointer"
-                    onClick={() => handleDownload(item?.url)}
-                  >
-                    <div className="d-flex">
-                      {item?.type === 'image' ? (
-                        <img
-                          src={galleryBlack.src}
-                          className="rfq_images"
-                          alt="gallery"
-                        />
-                      ) : fileType === 'pdf' ? (
-                        <img
-                          src={pdfPic.src}
-                          className="rfq_images"
-                          alt="gallery"
-                        />
-                      ) : fileType === 'doc' ? (
-                        <img
-                          src={article.src}
-                          className="rfq_images"
-                          alt="gallery"
-                        />
-                      ) : item?.type === 'article' ? (
-                        <img
-                          src={article.src}
-                          className="rfq_images"
-                          alt="gallery"
-                        />
-                      ) : (
-                        <img
-                          src={galleryBlack.src}
-                          className="rfq_images"
-                          alt="gallery"
-                        />
-                      )}
-                    </div>
-                    <div className="d-flex justify-content-between">
-                      <p className="mb-0 ms-2 me-8 product_info">
-                        {item?.name}
-                      </p>
+        {/* attachments */}
+        {attachments && attachments?.length > 0 ? (
+          <div className="rfq_attachents">
+            <p className="tit-7 ms-0">Attachments</p>
+            {attachments?.map((item: any, index: any) => {
+              const fileType = getFileType(item?.url);
+              return (
+                <div
+                  key={index}
+                  className="col-lg-3 col-md-4 d-flex mt-2  col-9 cursor-pointer"
+                  onClick={() => handleDownload(item?.url)}
+                >
+                  <div className="d-flex">
+                    {item?.type === 'image' ? (
                       <img
-                        src={download.src}
-                        className="rfq_images "
+                        src={galleryBlack.src}
+                        className="rfq_images"
                         alt="gallery"
                       />
-                    </div>
+                    ) : fileType === 'pdf' ? (
+                      <img
+                        src={pdfPic.src}
+                        className="rfq_images"
+                        alt="gallery"
+                      />
+                    ) : fileType === 'doc' ? (
+                      <img
+                        src={article.src}
+                        className="rfq_images"
+                        alt="gallery"
+                      />
+                    ) : item?.type === 'article' ? (
+                      <img
+                        src={article.src}
+                        className="rfq_images"
+                        alt="gallery"
+                      />
+                    ) : (
+                      <img
+                        src={galleryBlack.src}
+                        className="rfq_images"
+                        alt="gallery"
+                      />
+                    )}
                   </div>
-                );
-              })}
-            </div>
-          ) : (
-            ''
-          )}
-        </div>
+                  <div className="d-flex justify-content-between">
+                    <p className="mb-0 ms-2 me-8 product_info">{item?.name}</p>
+                    <img
+                      src={download.src}
+                      className="rfq_images "
+                      alt="gallery"
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          ''
+        )}
 
         <h3 className="mb-2 mt-4">User Details</h3>
         <div className="row">
@@ -202,10 +227,10 @@ const RFQDetails: React.FC<RFQDetailsProps> = ({
               </div>
             </div>
 
-            {/* Joined WorldTradeX */}
+            {/* Joined World TradeX */}
             <div className="row">
               <div className="col-md-6 col-6">
-                <p className="tit-8">Joined WorldTradeX</p>
+                <p className="tit-8">Joined World TradeX</p>
               </div>
               <div className="col-md-6 col-6">
                 <p className="tit-2-a">

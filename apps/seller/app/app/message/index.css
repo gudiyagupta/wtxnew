@@ -1,37 +1,39 @@
 .btn-contained {
-    height: 40px;
-    padding: 8px 15px !important;
-    border-radius: 4px;
-    gap: 4px;
-    background-color: white;
-    border: 1px solid #183b59 !important;
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 16px;
-    letter-spacing: 0em;
-    color: #183b59;
+  height: 40px;
+  padding: 8px 15px !important;
+  border-radius: 4px;
+  gap: 4px;
+  background-color: white;
+  border: 1px solid #183b59 !important;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0em;
+  color: #183b59;
 }
 .btn-filled {
-    height: 40px;
-    width: auto;
-    padding: 8px 15px !important;
-    border-radius: 4px;
-    gap: 4px;
-    background-color: #183b59;
-    border: none;
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 16px;
-    letter-spacing: 0em;
-    color: white;
+  height: 40px;
+  width: auto;
+  padding: 8px 15px !important;
+  border-radius: 4px;
+  gap: 4px;
+  background-color: #183b59;
+  border: none;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0em;
+  color: white;
 }
-.chat-content-height, .chat-content-height1 {
-    height: calc(100vh - 410px);
+.chat-content-height,
+.chat-content-height1 {
+  height: calc(100vh - 410px);
 }
 
-.chat-content-height, .chat-fixed-height {
-    overflow: auto;
-    box-sizing: border-box;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+.chat-content-height,
+.chat-fixed-height {
+  overflow: auto;
+  box-sizing: border-box;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

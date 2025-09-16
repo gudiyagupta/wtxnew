@@ -1,17 +1,72 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
 import moment from 'moment';
 import toast from 'react-hot-toast';
 import { PPD_RFQ_OPEN_VIEW_SEND_QUOTE } from 'apps/ppd/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import { useQuery } from '@apollo/client';
+import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
+import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
+import { getKycStatus } from 'apps/ppd/utils';
 
 const OpenRFQ = (props: any) => {
   const router = useRouter();
   const apiData = props?.data?.hits?.hits || [];
   const currentDate = new Date();
-  
+  const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
+  const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
+    line1: '',
+    line2: ''
+  })
+  const userId =
+    typeof window !== 'undefined'
+      ? localStorage.getItem('userId') || ''
+      : ''
+
+  const { data: userData} = useQuery(GET_USER_DATA, {
+      variables: {
+        getUserId: userId,
+      },
+      skip: !userId,
+    });
+    
+  const ppdUserDetail = userData?.getUser?.data
+
+  const handleCheckOnboarding = () => {
+    const isOnboardingComplete = ppdUserDetail && ppdUserDetail?.onboardedStatus;
+    if (!isOnboardingComplete) {
+      SetShowOnboardingAlert(true)
+      setAlertText({
+        line1: 'Please complete your onboarding before sending a quoute.',
+        line2: 'To complete onboarding, please click Yes.'
+      })
+      return false
+    }
+    const rawKycFlag = getKycStatus(ppdUserDetail?.kyc ?? null)
+    const isKycDone = !rawKycFlag
+
+    if (!isKycDone) {
+      SetShowOnboardingAlert(true)
+      setAlertText({
+        line1: 'Please complete your KYB before sending a quoute.',
+        line2: 'To complete KYB, please click Yes.'
+      })
+      return false
+    }
+    const isBankAccountAdded = ppdUserDetail && ppdUserDetail?.isAccountAdded
+    if (!isBankAccountAdded) {
+      SetShowOnboardingAlert(true)
+      setAlertText({
+        line1: 'Please add your bank account before sending a quote.',
+        line2: 'To add bank account, please click Yes.'
+      })
+      return false
+    }
+    return true
+  }
+
   const newArray: {
     title: string;
     title_value: string;
@@ -26,11 +81,10 @@ const OpenRFQ = (props: any) => {
   apiData?.forEach((item: any, index: number) => {
     const newItem = {
       title: 'RFQ ID:',
-      image: `${
-        item?._source?.attachments?.[0]?.type === 'image'
-          ? item?._source?.attachments?.[0]?.url
-          : ''
-      }`,
+      image: `${item?._source?.attachments?.[0]?.type === 'image'
+        ? item?._source?.attachments?.[0]?.url
+        : ''
+        }`,
       title_value: item?._source?.id,
       id: item?._source?.id,
       subtitle1: `${item?._source?.productName}`,
@@ -54,18 +108,6 @@ const OpenRFQ = (props: any) => {
           key: 'Current Bids',
           value: item?._source?.currentBids?.toString(),
         },
-        // {
-        //   key: 'Pickup',
-        //   value: `${item.pickUpAddress?.city ?? 'City Name'}, ${
-        //     item.pickUpAddress?.state ?? 'State'
-        //   }`,
-        // },
-        // {
-        //   key: 'Delivery',
-        //   value: `${item?.deliveryAddress?.[0].city ?? 'City Name'}, ${
-        //     item?.deliveryAddress?.[0].state ?? 'State'
-        //   }`,
-        // },
         {
           key: 'Expected Delivery (Days)',
           value: item._source?.estimateTime,
@@ -75,20 +117,21 @@ const OpenRFQ = (props: any) => {
           value: moment(item._source?.createdAt).format('DD/MM/YYYY'),
         },
       ],
-      labels:[
-          {
-            name:
-              item?.expiryDate !== null &&
+      labels: [
+        {
+          name:
+
+            item?.expiryDate !== null &&
               currentDate > new Date(item?.expiryDate)
-                ? 'Expired'
-                : 'Active',
-            type:
-              item?.expiryDate !== null &&
+              ? 'Expired'
+              : 'Active',
+          type:
+            item?.expiryDate !== null &&
               currentDate > new Date(item?.expiryDate)
-                ? 'error'
-                : 'success',
-          },
-      ]
+              ? 'error'
+              : 'success',
+        },
+      ],
     };
     newArray.push(newItem);
   });
@@ -105,11 +148,13 @@ const OpenRFQ = (props: any) => {
                 index={index}
                 id={item.title_value}
                 onView={() => {
-                  window.location.href = `/app/rfq-details/open-rfq-${item.id}/`;
-                  trackMixpanelEvent(PPD_RFQ_OPEN_VIEW_SEND_QUOTE, {
-                    id: item?.id,
-                  });
-                  // router.push(`/app/rfq-details/open-rfq-${item.id}/`);
+                  const isAllowed: boolean = handleCheckOnboarding()
+                  if (isAllowed) {
+                    window.location.href = `/app/rfq-details/open-rfq-${item?.id}/`;
+                    trackMixpanelEvent(PPD_RFQ_OPEN_VIEW_SEND_QUOTE, {
+                      id: item?.id,
+                    });
+                  }
                 }}
               />
             ))}
@@ -123,6 +168,20 @@ const OpenRFQ = (props: any) => {
           </div>
         )}
       </div>
+      {/* onboarding alert modal */}
+      {showOnboardingAlert && (
+        <AlertWarningModal
+          handleAlert={() => {
+            SetShowOnboardingAlert(false);
+            window.location.href = '/app/profile';
+          }}
+          handleClose={() => {
+            SetShowOnboardingAlert(false);
+          }}
+          textLine1={alertText.line1}
+          textLine2={alertText.line2}
+        />
+      )}
     </div>
   );
 };

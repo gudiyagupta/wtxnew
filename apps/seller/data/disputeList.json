@@ -7,7 +7,7 @@
         "status": true
       },
       { 
-        "name": "Subject",
+        "name": "Issue Type",
         "key": "subject",
         "status": false
       },
@@ -33,5 +33,5 @@
       }
         ]
     }
-]
+  ]
 }

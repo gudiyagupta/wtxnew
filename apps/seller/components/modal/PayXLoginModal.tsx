@@ -1,62 +1,65 @@
-'use client'
+'use client';
 // third party
-import { Field, Formik } from "formik";
-import { useMutation } from "@apollo/client";
-import toast from "react-hot-toast";
+import { Field, Formik } from 'formik';
+import { useMutation } from '@apollo/client';
+import toast from 'react-hot-toast';
 // custom
-import { CustomInput } from "../customFields/customComponents";
-import PrimaryButton from "../buttons/PrimaryButton";
+import { CustomInput } from '../customFields/customComponents';
+import PrimaryButton from '../buttons/PrimaryButton';
 import validationSchema from '../../validations/loginValidation';
-import ModalHeader from "./ModalHeader";
+import ModalHeader from './ModalHeader';
 // api
 import { PAYX_LOGIN, VERIFYLINKPAYX } from "apps/seller/graphql/mutation/payx";
 import Cookies from "js-cookie";
 
 // props
 interface Props {
-    handleSuccessPayXLogin: () => void;
-    handleClose: () => void;
-    handleSuccessLinkPayx: () => void;
+  handleSuccessPayXLogin?: () => void;
+  handleClose?: () => void;
+  handleSuccessLinkPayx?: () => void;
 }
 
-const PayXLoginModal: React.FC<Props> = ({ handleSuccessPayXLogin, handleClose, handleSuccessLinkPayx }) => {
-    // api - payx login
-    const [payxloginAction] = useMutation(PAYX_LOGIN, {
-        context: { clientName: 'payx' }, 
-    });
-    // api - verify & link payx
-    const [verifyLinkPayxAction] = useMutation(VERIFYLINKPAYX)
+const PayXLoginModal: React.FC<Props> = ({
+  handleSuccessPayXLogin,
+  handleClose,
+  handleSuccessLinkPayx,
+}) => {
+  // api - payx login
+  const [payxloginAction] = useMutation(PAYX_LOGIN, {
+    context: { clientName: 'payx' },
+  });
+  // api - verify & link payx
+  const [verifyLinkPayxAction] = useMutation(VERIFYLINKPAYX);
 
-    // initial values for form
-    const initialValues = {
-        email: '',
-        password: '',
-    };
+  // initial values for form
+  const initialValues = {
+    email: '',
+    password: '',
+  };
 
-    // function to handle verify & link payx account
-    const handleLinkPayxAccount = async (values: any) => {
-        try {
-            const { data } = await verifyLinkPayxAction({
-                variables: {
-                    input: {
-                        refreshAccessToken: values?.refreshToken ?? '',
-                        refreshTokenExpiresIn: values?.refreshTokenExpiresIn ?? '',
-                        token: values?.token ?? '',
-                        tokenExpiredIn: values?.tokenExpiredIn ?? ''
-                    }
-                }
-            })
-            // handle success
-            if (data?.verifyAndLinkPayxAccount?.success) {
-                handleSuccessLinkPayx()
-            } else {
-                toast.error(data?.verifyAndLinkPayxAccount?.message);
-
-            }
-        } catch (error: any) {
-            toast.error(error?.message);
-        }
+  // function to handle verify & link payx account
+  const handleLinkPayxAccount = async (values: any) => {
+    try {
+      const { data } = await verifyLinkPayxAction({
+        variables: {
+          input: {
+            refreshAccessToken: values?.refreshToken ?? '',
+            refreshTokenExpiresIn: values?.refreshTokenExpiresIn ?? '',
+            token: values?.token ?? '',
+            tokenExpiredIn: values?.tokenExpiredIn ?? '',
+          },
+        },
+      });
+      // handle success
+      if (data?.verifyAndLinkPayxAccount?.success) {
+        handleSuccessLinkPayx();
+      } else {
+        toast.error(data?.verifyAndLinkPayxAccount?.message);
+      }
+    } catch (error: any) {
+      toast.error(error?.message);
     }
+  };
 
     // function to handle login
     const handlePayxLogin = async (values: any, resetForm: any) => {
@@ -89,70 +92,65 @@ const PayXLoginModal: React.FC<Props> = ({ handleSuccessPayXLogin, handleClose, 
             toast.error(err.message);
         }
     }
+  };
 
-    return (<>
-        <div>
-            <div
-                className="modal show d-block"
-                id="exampleModalCenter"
-                role="dialog"
-                aria-labelledby="exampleModalCenterTitle"
-                aria-hidden="true"
-            >
-                <div className="modal-dialog modal-dialog-centered" role="document">
-                    <div className="modal-content position-relative">
-                        <ModalHeader
-                            title="PayX Login"
-                            handleClose={handleClose}
-                        />
+  return (
+    <>
+      <div>
+        <div
+          className="modal show d-block"
+          id="exampleModalCenter"
+          role="dialog"
+          aria-labelledby="exampleModalCenterTitle"
+          aria-hidden="true"
+        >
+          <div className="modal-dialog modal-dialog-centered" role="document">
+            <div className="modal-content position-relative">
+              <ModalHeader title="PayX Login" handleClose={handleClose} />
 
-                        <Formik
-                            initialValues={initialValues}
-                            enableReinitialize
-                            validationSchema={validationSchema}
-                            onSubmit={(values, { resetForm }) => {
-                                handlePayxLogin(values, resetForm);
-                            }}
-                        >
-                            {({ values, errors, touched, handleChange, handleSubmit }) => (
-                                <form onSubmit={handleSubmit}>
+              <Formik
+                initialValues={initialValues}
+                enableReinitialize
+                validationSchema={validationSchema}
+                onSubmit={(values, { resetForm }) => {
+                  handlePayxLogin(values, resetForm);
+                }}
+              >
+                {({ values, errors, touched, handleChange, handleSubmit }) => (
+                  <form onSubmit={handleSubmit}>
+                    <div className="modal-body">
+                      {/* Email */}
+                      <Field
+                        component={CustomInput}
+                        label="Email"
+                        name="email"
+                        className="form-control mb-3"
+                        type="text"
+                        showLabel
+                      />
 
-                                    <div className="modal-body">
-                                        {/* Email */}
-                                        <Field
-                                            component={CustomInput}
-                                            label='Email'
-                                            name='email'
-                                            className='form-control mb-3'
-                                            type='text'
-                                            showLabel
-                                        />
+                      {/* subject */}
+                      <Field
+                        component={CustomInput}
+                        label="Password"
+                        name="password"
+                        className="form-control"
+                        type="password"
+                        showLabel
+                      />
 
-                                        {/* subject */}
-                                        <Field
-                                            component={CustomInput}
-                                            label='Password'
-                                            name='password'
-                                            className='form-control'
-                                            type='password'
-                                            showLabel
-                                        />
-
-                                        {/* PayX Login button */}
-                                        <PrimaryButton
-                                            btnText='Login'
-                                            isLoading={false}
-                                        />
-                                    </div>
-                                </form>
-                            )}
-                        </Formik>
+                      {/* PayX Login button */}
+                      <PrimaryButton btnText="Login" isLoading={false} />
                     </div>
-                </div>
+                  </form>
+                )}
+              </Formik>
             </div>
+          </div>
         </div>
-    </>)
-}
+      </div>
+    </>
+  );
+};
 
 export default PayXLoginModal;
-

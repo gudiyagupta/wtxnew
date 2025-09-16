@@ -1,39 +1,45 @@
 .step-indicator-container {
-    display: flex;
-    justify-content: center;
-    margin-top: 40px;
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
 }
 
 .step-indicator {
-    display: flex;
-    align-items: center;
+  display: flex;
+  align-items: center;
 }
 
 .step-circle {
-    width: 48px;
-    height: 48px;
-    border: 2px solid rgba(108, 195, 88, 1);
-    border-radius: 40px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: rgba(108, 195, 88, 1);
-    font-size: 1.5rem;
-    font-weight: 700;
+  width: 48px;
+  height: 48px;
+  border: 2px solid rgba(108, 195, 88, 1);
+  border-radius: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: rgba(108, 195, 88, 1);
+  font-size: 1.5rem;
+  font-weight: 700;
 }
 
 .step-line {
-    border-top: 2px dashed rgba(108, 195, 88, 1);
-    width: 370px;
-    height: 2px;
-    background-image: linear-gradient(to right, rgba(108, 195, 88, 1) 0%, rgba(108, 195, 88, 1) 50%, transparent 50%, transparent 100%);
-    background-size: 10px 2px;
-    background-repeat: repeat-x;
+  border-top: 2px dashed rgba(108, 195, 88, 1);
+  width: 370px;
+  height: 2px;
+  background-image: linear-gradient(
+    to right,
+    rgba(108, 195, 88, 1) 0%,
+    rgba(108, 195, 88, 1) 50%,
+    transparent 50%,
+    transparent 100%
+  );
+  background-size: 10px 2px;
+  background-repeat: repeat-x;
 }
 
 /* banner */
 
 .banner-start {
-    left: 35%;
+  left: 35%;
 }
 

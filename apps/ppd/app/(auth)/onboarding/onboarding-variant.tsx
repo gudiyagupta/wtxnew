@@ -266,8 +266,6 @@ export default function RegisterControl() {
           vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
         };
 
-      console.log(additionalCertificates.length);
-
       const body = {
         businessAssociationNumber: businessAssociationNumber,
         images: [
@@ -344,7 +342,6 @@ export default function RegisterControl() {
       }
       setLoading(false);
     } catch (err: any) {
-      console.log('data api error', err);
       toast.error(err?.message);
       setLoading(false);
     }

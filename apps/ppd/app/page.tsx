@@ -40,7 +40,7 @@ const Dashboard = () => {
             <span>The Future of Global B2B Commerce</span>
           </div>
           <h1 className="fs-1 text-white fw-bold mb-6">
-            WorldTradeX AI Assistant
+            World TradeX AI Assistant
           </h1>
           <p className="fs-4 text-white mb-6">
             Your intelligent guide to global trade, procurement, manufacturing,

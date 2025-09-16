@@ -10,9 +10,22 @@ const nextConfig = {
   nx: {
     // Set this to true if you would like to use SVGR
     // See: https://github.com/gregberge/svgr
-    svgr: false
+    svgr: false,
   },
-  reactStrictMode: false
+  reactStrictMode: false,
+  
+    webpack: (config, { isServer }) => {
+    // Only run this for client-side bundles.
+    if (!isServer) {
+      config.resolve = config.resolve || {};
+      config.resolve.fallback = {
+        ...(config.resolve.fallback || {}),
+        bufferutil: false,
+        'utf-8-validate': false,
+      };
+    }
+    return config;
+  },
 };
 
 const plugins = [

@@ -61,6 +61,7 @@ export const LOGIN_USER = gql`
       accessToken
       refreshToken
       idToken
+      deleteRequest
       success
       message
       onboardedStatus
@@ -166,3 +167,35 @@ export const FIND_USDA_ACTION = gql`
     }
   }
 `;
+
+// step wise onboarding
+export const STEP_WISE_ONBOARDING_ACTION = gql`
+  mutation StepWiseOnboarding($input: StepWiseOnboardingInput!) {
+    stepWiseOnboarding(input: $input) {
+      success
+      message
+      nextStep
+      currentStep
+      isCompleted
+    }
+  }
+`;
+
+export const REVOKE_USER=gql`
+mutation RevokeSSOConsent($consent: Boolean!) {
+  revokeSSOConsent(consent: $consent) {
+    success
+    message
+    data
+  }
+}
+`
+export const GET_CONSENT=gql`
+query GetConsent {
+  getConsent {
+    success
+    message
+    data
+  }
+}
+`

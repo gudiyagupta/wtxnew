@@ -3,17 +3,18 @@
     "name": "Platform",
     "items": [
       {
-        "name": "Why WorldTradeX",
+        "name": "Why World TradeX",
         "href": "/why"
       },
       {
-        "name": "How to sell on WorldTradeX",
+        "name": "How to sell on World TradeX",
         "href": "/how-to-sell"
-      },   
+      },
       {
         "name": "RFQ",
         "href": "/rfq"
       }
+
     ]
   },
   {
@@ -30,8 +31,11 @@
       {
         "name": "Global buy, global sell",
         "href": "/global-buy-global-sell"
+      },
+        {
+        "name": "Investor",
+        "href": "/investor"
       }
     ]
   }
-
 ]

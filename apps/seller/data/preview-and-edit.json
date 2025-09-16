@@ -1,58 +1,56 @@
 {
-    "data": [
-      {
-        "label": "Active",
-        "search_value":"active",
-        "value": true
+  "data": [
+    {
+      "label": "Active",
+      "search_value": "active",
+      "value": true
     },
     {
-        "label": "Inactive",
-        "search_value":"inactive",
-        "value": false
+      "label": "Inactive",
+      "search_value": "inactive",
+      "value": false
     },
-      {
-        "options": [
-          "Disputed Status"
-        ]
-      },
-      {
-        "tableColumn": [
-          { 
-            "name": "S.No",
-            "key": "sNo",
-            "status": true
-          },
-          { 
-            "name": "Product Name",
-            "key": "name",
-            "status": true
-          },
-          { 
-            "name": "Product SKU",
-            "key": "productSku",
-            "status": true
-          },
-          { 
-            "name": "Product Description",
-            "key": "description",
-            "status": true
-          },
-          { 
-            "name": "Actual Price",
-            "key": "actualPrice",
-            "status": false
-          },
-          { 
-            "name": "Discounted Price",
-            "key": "discountedPrice",
-            "status": false
-          },
-          { 
-            "name": "Actions",
-            "key": "",
-            "status": false
-          }
-        ]
-      }
-    ]
-  }
+    {
+      "options": ["Disputed Status"]
+    },
+    {
+      "tableColumn": [
+        {
+          "name": "S.No",
+          "key": "sNo",
+          "status": true
+        },
+        {
+          "name": "Product Name",
+          "key": "name",
+          "status": true
+        },
+        {
+          "name": "Product SKU",
+          "key": "productSku",
+          "status": true
+        },
+        {
+          "name": "Product Description",
+          "key": "description",
+          "status": true
+        },
+        {
+          "name": "Actual Price",
+          "key": "actualPrice",
+          "status": false
+        },
+        {
+          "name": "Discounted Price",
+          "key": "discountedPrice",
+          "status": false
+        },
+        {
+          "name": "Actions",
+          "key": "",
+          "status": false
+        }
+      ]
+    }
+  ]
+}

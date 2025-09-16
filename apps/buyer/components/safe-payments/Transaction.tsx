@@ -11,7 +11,7 @@ export const Transaction: React.FC = () => {
               Safe & Reliable Transactions
             </h2>
             <p className="mx-auto">
-              WorldTradeX ensures your payments are secure and hassle-free so
+              World TradeX ensures your payments are secure and hassle-free so
               you can focus on growing your business. Every transaction is
               encrypted and follows strict compliance standards to safeguard
               your funds.

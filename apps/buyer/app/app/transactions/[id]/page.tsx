@@ -140,14 +140,16 @@ export default function Id({ params }: Props) {
                     <div className="col-sm-4">
                       <strong>Amount:</strong>
                     </div>
-                    <PriceBreakDownCard orderType="primary"
-                       type="transaction"
+                    <PriceBreakDownCard
+                      orderType="primary"
+                      type="transaction"
                       IntegrityTracker={transactionDetail?.integrityTracker}
                       TrackerFee={transactionDetail?.trackerFee}
                       platformFee={transactionDetail?.fees}
                       trackerCost={transactionDetail?.trackerData?.trackerCost}
                       total={transactionDetail?.amount}
-                      orderAmoount={transactionDetail?.subTotal} />
+                      orderAmoount={transactionDetail?.subTotal}
+                    />
                     {/* <div className="col-sm-8">${transactionDetail?.amount}</div> */}
                   </div>
 

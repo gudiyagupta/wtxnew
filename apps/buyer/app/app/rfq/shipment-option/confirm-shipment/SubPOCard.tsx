@@ -49,7 +49,7 @@ const SubPOCard: React.FC<Props> = ({
               Add Additional Package Details
             </button>
           </div>
-          )}  
+        )}
       </div>
     </>
   );

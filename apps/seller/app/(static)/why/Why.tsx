@@ -1,15 +1,15 @@
-'use client'
+'use client';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 
 const Why = () => {
-  const searchParams = useSearchParams()
-  const platform = searchParams.get('platform')
-  const [hide, setHide] = useState(false)
+  const searchParams = useSearchParams();
+  const platform = searchParams.get('platform');
+  const [hide, setHide] = useState(false);
 
   useEffect(() => {
-    setHide(platform === 'flutter')
-  }, [platform])
+    setHide(platform === 'flutter');
+  }, [platform]);
 
   return (
     <section>
@@ -18,7 +18,7 @@ const Why = () => {
         <div className="pt-18 w-100 w-md-50 ps-3 ps-md-18 text-center text-md-start">
           <h2 className="text-white"> Why sell on WorldTradeX</h2>
           <p className="fw fs">
-            WorldTradeX makes ecommerce possible for sellers around the world,
+            World TradeX makes ecommerce possible for sellers around the world,
             connecting you with new customers and the tools necessary to do
             business on a global scale.
           </p>
@@ -61,9 +61,9 @@ const Why = () => {
         <div className="container">
           <div className="py-16">
             <div className="text-center d-flex flex-column gap-2 pb-10">
-              <h1 style={{ fontWeight: '500' }}>Grow with WorldTradeX</h1>
+              <h1 style={{ fontWeight: '500' }}>Grow with World TradeX</h1>
               <p className="fs-4 fw">
-                Why sellers around the world use WorldTradeX for wholesale
+                Why sellers around the world use World TradeX for wholesale
                 trade?
               </p>
             </div>

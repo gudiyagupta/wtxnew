@@ -1,9 +1,15 @@
-
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import FeatureCard from './ui/FeatureCard';
-import { Zap, Globe2, Wallet, RefreshCcw, ShieldCheck, Smartphone } from 'lucide-react';
+import {
+  Zap,
+  Globe2,
+  Wallet,
+  RefreshCcw,
+  ShieldCheck,
+  Smartphone,
+} from 'lucide-react';
 
 const FeaturesSection = () => {
   const [ref, inView] = useInView({
@@ -13,41 +19,47 @@ const FeaturesSection = () => {
 
   const features = [
     {
-      title: "Lightning-Fast Transfers",
-      description: "Experience instant money transfers within the PayX network with our cutting-edge P2P payment system.",
+      title: 'Lightning-Fast Transfers',
+      description:
+        'Experience instant money transfers within the PayX network with our cutting-edge P2P payment system.',
       icon: Zap,
-      colorClass: "text-white"
+      colorClass: 'text-white',
     },
     {
-      title: "Global Remittance",
-      description: "Send funds internationally with real-time exchange rates and complete transparency.",
+      title: 'Global Remittance',
+      description:
+        'Send funds internationally with real-time exchange rates and complete transparency.',
       icon: Globe2,
-      colorClass: "text-white"
+      colorClass: 'text-white',
     },
     {
-      title: "Smart Account Integration",
-      description: "Connect your bank accounts seamlessly with micro-deposit verification for hassle-free transactions.",
+      title: 'Smart Account Integration',
+      description:
+        'Connect your bank accounts seamlessly with micro-deposit verification for hassle-free transactions.',
       icon: Wallet,
-      colorClass: "text-white"
+      colorClass: 'text-white',
     },
     {
-      title: "Multi-Currency Support",
-      description: "Conduct transactions in various currencies with competitive exchange rates and zero hidden fees.",
+      title: 'Multi-Currency Support',
+      description:
+        'Conduct transactions in various currencies with competitive exchange rates and zero hidden fees.',
       icon: RefreshCcw,
-      colorClass: "text-white"
+      colorClass: 'text-white',
     },
     {
-      title: "Advanced Security",
-      description: "Protect your account with Two-Factor Authentication (2FA) and bank-level encryption.",
+      title: 'Advanced Security',
+      description:
+        'Protect your account with Two-Factor Authentication (2FA) and bank-level encryption.',
       icon: ShieldCheck,
-      colorClass: "text-white"
+      colorClass: 'text-white',
     },
     {
-      title: "Mobile-First Design",
-      description: "Manage your money on the go with our intuitive mobile application for iOS and Android.",
+      title: 'Mobile-First Design',
+      description:
+        'Manage your money on the go with our intuitive mobile application for iOS and Android.',
       icon: Smartphone,
-      colorClass: "text-white"
-    }
+      colorClass: 'text-white',
+    },
   ];
 
   return (
@@ -60,9 +72,12 @@ const FeaturesSection = () => {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">Powerful Features</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
+            Powerful Features
+          </h2>
           <p className="text-gray-400 text-lg md:max-w-2xl mx-auto">
-            PayX offers a comprehensive suite of features designed to make your payment experience seamless, secure, and effortless.
+            PayX offers a comprehensive suite of features designed to make your
+            payment experience seamless, secure, and effortless.
           </p>
         </motion.div>
 

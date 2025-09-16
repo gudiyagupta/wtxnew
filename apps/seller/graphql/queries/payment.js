@@ -14,65 +14,7 @@ export const GET_PAYMENT_DETAILS = gql`
     ) {
       success
       message
-        data {
-      id
-      amount
-      buyerId
-      createdAt
-      currency
-      paymentIntent
-      paymentIntentId
-      sendBy
-      status
-      transactionStatus
-      paymentBy
-      paymentFlow
-      updatedAt
-      userId
-      referenceId
-      image
-      orderNumber
-      payoutStatus
-      payOutData {
-        payoutDate
-        accountDetails
-        fullName
-        email
-        payoutTransactionId
-      }
-    }
-    }
-  }
-`;
-export const GET_PAYMENT_DETAILS_BY_ID = gql`
-query GetPaymentDetailsById($sellerId: ID!, $paymentId: ID!) {
-  getPaymentDetailsById(SellerId: $sellerId, paymentId: $paymentId) {
-    data {
-      order {
-        orderId
-        date
-        totalAmount
-        code
-      }
-      buyer {
-        address {
-          addressLine1
-          addressLine2
-          city
-          country
-          latitude
-          longitude
-          postalCode
-          state
-        }
-        email
-        fullName
-        phone
-        image
-        id
-        name
-      }
-      payment {
+      data {
         id
         amount
         buyerId
@@ -99,28 +41,86 @@ query GetPaymentDetailsById($sellerId: ID!, $paymentId: ID!) {
           payoutTransactionId
         }
       }
-      product {
-        name
-        image
-        price
-        quantity
-        total
+    }
+  }
+`;
+export const GET_PAYMENT_DETAILS_BY_ID = gql`
+  query GetPaymentDetailsById($sellerId: ID!, $paymentId: ID!) {
+    getPaymentDetailsById(SellerId: $sellerId, paymentId: $paymentId) {
+      data {
+        order {
+          orderId
+          date
+          totalAmount
+          code
+        }
+        buyer {
+          address {
+            addressLine1
+            addressLine2
+            city
+            country
+            latitude
+            longitude
+            postalCode
+            state
+          }
+          email
+          fullName
+          phone
+          image
+          id
+          name
+        }
+        payment {
+          id
+          amount
+          buyerId
+          createdAt
+          currency
+          paymentIntent
+          paymentIntentId
+          sendBy
+          status
+          transactionStatus
+          paymentBy
+          paymentFlow
+          updatedAt
+          userId
+          referenceId
+          image
+          orderNumber
+          payoutStatus
+          payOutData {
+            payoutDate
+            accountDetails
+            fullName
+            email
+            payoutTransactionId
+          }
+        }
+        product {
+          name
+          image
+          price
+          quantity
+          total
+        }
+      }
+      success
+      message
+    }
+  }
+`;
+export const GET_PLATFORM_FEE = gql`
+  query GetPlatFormFee {
+    getPlatFormFee {
+      success
+      message
+      data {
+        feeType
+        feeValue
       }
     }
-    success
-    message
   }
-}
-`
-export const GET_PLATFORM_FEE=gql`
-query GetPlatFormFee {
-  getPlatFormFee {
-    success
-    message
-    data {
-      feeType
-      feeValue
-    }
-  }
-}
-  `
+`;

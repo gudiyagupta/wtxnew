@@ -1,6 +1,6 @@
 'use client';
 
-import { TRANSX_URL } from "apps/buyer/constants/env";
+import { TRANSX_URL } from 'apps/buyer/constants/env';
 
 interface Props {
   isOpen: boolean;

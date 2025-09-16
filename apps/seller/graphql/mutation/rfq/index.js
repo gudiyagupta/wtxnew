@@ -2,8 +2,8 @@ import { gql } from '@apollo/client';
 
 // send quote - open RFQ
 export const OPEN_RFQ_SEND_QUOTE_FORM = gql`
-  mutation InsertOpenRFQQuote($rfqId: ID!,$sellerId: ID!, $input: RFQInput!) {
-    insertOpenRFQQuote(rfqId: $rfqId,sellerId: $sellerId, input: $input) {
+  mutation InsertOpenRFQQuote($rfqId: ID!, $sellerId: ID!, $input: RFQInput!) {
+    insertOpenRFQQuote(rfqId: $rfqId, sellerId: $sellerId, input: $input) {
       message
       success
       isBankAdded
@@ -13,8 +13,12 @@ export const OPEN_RFQ_SEND_QUOTE_FORM = gql`
 
 // send quote - invited RFQ
 export const INVITED_RFQ_SEND_QUOTE_FORM = gql`
-  mutation InsertInviteRFQQuote($rfqId: ID!,$sellerId: ID!, $input: RFQInput!) {
-    insertInviteRFQQuote(rfqId: $rfqId,sellerId: $sellerId, input: $input) {
+  mutation InsertInviteRFQQuote(
+    $rfqId: ID!
+    $sellerId: ID!
+    $input: RFQInput!
+  ) {
+    insertInviteRFQQuote(rfqId: $rfqId, sellerId: $sellerId, input: $input) {
       success
       message
       isBankAdded
@@ -24,11 +28,15 @@ export const INVITED_RFQ_SEND_QUOTE_FORM = gql`
 
 export const ONGOING_RFQ_SEND_QUOTE_FORM = gql`
   mutation InsertOngoingDiscussionRFQDetailsById(
-    $rfqId: ID!,
-    $input: RFQInput!,
+    $rfqId: ID!
+    $input: RFQInput!
     $sellerId: ID!
   ) {
-    insertOngoingDiscussionRFQDetailsById(rfqId: $rfqId,sellerId: $sellerId, input: $input) {
+    insertOngoingDiscussionRFQDetailsById(
+      rfqId: $rfqId
+      sellerId: $sellerId
+      input: $input
+    ) {
       success
       message
     }
@@ -41,7 +49,11 @@ export const ONGOING_RFQ_UPDATE = gql`
     $input: RFQInput!
     $sellerId: ID!
   ) {
-    insertOngoingDiscussionRFQDetailsById(rfqId: $rfqId,sellerId: $sellerId, input: $input) {
+    insertOngoingDiscussionRFQDetailsById(
+      rfqId: $rfqId
+      sellerId: $sellerId
+      input: $input
+    ) {
       success
       message
     }
@@ -64,10 +76,14 @@ export const GET_TOTAL_COST = gql`
 
 // add tracker order api
 
-export const ADD_ORDER_FOR_TRACKER = gql`mutation AddOrderForTracker($poId: String!, $input: TrackerRequirementInput!) {
-  addOrderForTracker(poId: $poId, input: $input) {
-    success
-    message
+export const ADD_ORDER_FOR_TRACKER = gql`
+  mutation AddOrderForTracker(
+    $poId: String!
+    $input: TrackerRequirementInput!
+  ) {
+    addOrderForTracker(poId: $poId, input: $input) {
+      success
+      message
+    }
   }
-}`
-
+`;

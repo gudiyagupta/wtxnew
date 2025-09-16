@@ -1,4 +1,4 @@
-'use client'
+'use client';
 import React, { useEffect, useState } from 'react';
 
 interface BottomBannerProps {
@@ -16,8 +16,6 @@ const BottomBanner: React.FC<BottomBannerProps> = ({
   buttonText,
   buttonLink,
 }) => {
- 
-
   return (
     <div className="position-relative">
       <div className="position-relative">

@@ -7,9 +7,7 @@ export const metadata: Metadata = {
 };
 
 function Live() {
-  return (
-    <h1 className='text-center my-5'>Coming Soon in 2024</h1>
-  );
+  return <h1 className="text-center my-5">Coming Soon in 2024</h1>;
 }
 
 export default Live;

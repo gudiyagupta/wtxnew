@@ -3,17 +3,17 @@ import { Metadata } from 'next';
 import Message from './index';
 
 export const metadata: Metadata = {
-    title: `Message - ${PAGE_TITLE}`,
-    description: '',
+  title: `Message - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const Dashboard = () => {
-    return (
-        <>
-            {/* <AdminPageHeader /> */}
-            <Message />
-        </>
-    )
-}
+  return (
+    <>
+      {/* <AdminPageHeader /> */}
+      <Message />
+    </>
+  );
+};
 
-export default Dashboard
+export default Dashboard;

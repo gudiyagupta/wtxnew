@@ -1,4 +1,4 @@
-'use client'
+'use client';
 import React, { useEffect, useState } from 'react';
 import FeatureCard from '../../../components/verified-supplier/ui/FeatureCard';
 import IndustryCategory from 'apps/buyer/components/verified-supplier/IndustryCategory';
@@ -12,8 +12,7 @@ import TrendingProducts from 'apps/buyer/components/verified-supplier/TrendingPr
 import Cookies from 'js-cookie';
 
 const VerifiedSupplier: React.FC = () => {
-
-   const [token, setToken] = useState('');
+  const [token, setToken] = useState('');
 
   useEffect(() => {
     const getLoggedUser = () => {
@@ -66,14 +65,15 @@ const VerifiedSupplier: React.FC = () => {
       <section className="mt-2">
         <OrderProcessSection />
       </section>
-      {!token && <BottomBanner
-        imageUrl={BOTTOM_BANNER}
-        heading="Ready to grow your agricultural business?"
-        description="Sign up today and start sourcing high-quality farm products from verified suppliers worldwide!"
-        buttonText="Sign Up Now"
-        buttonLink="/register"
-      />
-      }
+      {!token && (
+        <BottomBanner
+          imageUrl={BOTTOM_BANNER}
+          heading="Ready to grow your agricultural business?"
+          description="Sign up today and start sourcing high-quality farm products from verified suppliers worldwide!"
+          buttonText="Sign Up Now"
+          buttonLink="/register"
+        />
+      )}
     </>
   );
 };

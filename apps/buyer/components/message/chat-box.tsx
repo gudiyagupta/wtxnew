@@ -1,4 +1,4 @@
-'use client'
+'use client';
 import attachFile from '../../assets/fileAttach.png';
 import sendIcon from '../../assets/sendIcon.png';
 import mentionIcon from '../../assets/Mention.png';
@@ -35,14 +35,16 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   setOpenRFD,
   setMedia,
 }) => {
-
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setIsDropdownOpen(false);
       }
     }
@@ -179,14 +181,12 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         <button
           type="button"
           className="mic-button"
-          onClick={() => setIsDropdownOpen(prev => !prev)}
+          onClick={() => setIsDropdownOpen((prev) => !prev)}
         >
           <img className="mentionIcon" src={mentionIcon.src} alt="mention" />
         </button>
-          {isDropdownOpen && (
-          <ul
-            className="dropdown-menu show position-absolute mt-2 mention-button"
-          >
+        {isDropdownOpen && (
+          <ul className="dropdown-menu show position-absolute mt-2 mention-button">
             <li>
               <button
                 className="dropdown-item cursor-pointer"

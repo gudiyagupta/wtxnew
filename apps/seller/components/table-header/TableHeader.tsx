@@ -6,7 +6,7 @@ import Image from 'next/image';
 // img
 import Plus from './plus.png';
 import Filter from './filter.png';
-import SEARCHBAR_ICON from './Search.png'
+import SEARCHBAR_ICON from './Search.png';
 // css
 import 'react-datepicker/dist/react-datepicker.css';
 

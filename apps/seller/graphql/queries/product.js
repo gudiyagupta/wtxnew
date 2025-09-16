@@ -28,25 +28,31 @@ export const GET_FARM_DETAILS = gql`
 `;
 
 export const GET_PRODUCTS = gql`
-query GetProductsBySellerId($sellerId: ID!, $filter: ProductFilterInput) {
-  getProductsBySellerId(sellerId: $sellerId, filter: $filter) {
-    success
-    message
-    data {
-      id
-      image
-      productName
-      stock
-      unitPrice
-      unitType
-      createdAt
-      status
-      farmName
-      productCategoryName
-      productStatus
+  query GetProductsBySellerId($sellerId: ID!, $filter: ProductFilterInput) {
+    getProductsBySellerId(sellerId: $sellerId, filter: $filter) {
+      success
+      message
+      data {
+        id
+        image
+        productName
+        stock
+         isFutureHarvest
+      futureHarvestStatus
+      futureHarvestDateRange {
+        startDate
+        endDate
+      }
+        unitPrice
+        unitType
+        createdAt
+        status
+        farmName
+        productCategoryName
+        productStatus
+      }
     }
   }
-}
 `;
 
 export const GET_PRODUCT_CATEGORY = gql`
@@ -69,21 +75,21 @@ export const GET_PRODUCT_CATEGORY = gql`
 `;
 
 export const GET_PRODUCT_SUB_CATEGORIES = gql`
-query listProductSubCategories($categoryId: ID) {
-  listProductSubCategories(categoryId: $categoryId) {
-    data {
-      id
-      active
-      createdAt
-      image
-      name
-      productCategoryId
-      updatedAt 
+  query listProductSubCategories($categoryId: ID) {
+    listProductSubCategories(categoryId: $categoryId) {
+      data {
+        id
+        active
+        createdAt
+        image
+        name
+        productCategoryId
+        updatedAt
+      }
+      message
+      success
     }
-    message
-    success
   }
-}
 `;
 
 export const GET_STORAGE_DETAILS = gql`
@@ -112,6 +118,12 @@ export const GET_PRODUCT_DETAILS = gql`
   query GetProductDetailsById($sellerId: ID!, $productId: ID!) {
     getProductDetailsById(sellerId: $sellerId, productId: $productId) {
       data {
+      futureHarvestDateRange {
+        startDate
+        endDate
+      }
+      futureHarvestStatus
+      isFutureHarvest
         attributes {
           brand
           cultivationType
@@ -231,30 +243,31 @@ export const GET_SELLER_DETAIL_FOR_PRODUCT = gql`
     }
   }
 `;
-export const UPDATE_SELLER_PRODUCT_STATUS=gql`
-mutation UpdateProductStatus($productId: ID!, $status: Boolean) {
-  updateProductStatus(productId: $productId, Status: $status) {
-    success
-    message
+export const UPDATE_SELLER_PRODUCT_STATUS = gql`
+  mutation UpdateProductStatus($productId: ID!, $status: Boolean) {
+    updateProductStatus(productId: $productId, Status: $status) {
+      success
+      message
+    }
   }
-}
-`
+`;
 
 // get product list added by admin
 export const LIST_ADMIN_PRODUCT_NAMES = gql`
-query ListProductAddedByAdmin {
-  listProductAddedByAdmin {
-    data {
-      id
-      productName
-      categoryId
-      subCategoryId
-      categoryName
-      subCategoryName
-      addedBy
-      createdAt
+  query ListProductAddedByAdmin {
+    listProductAddedByAdmin {
+      data {
+        id
+        productName
+        categoryId
+        subCategoryId
+        categoryName
+        subCategoryName
+        addedBy
+        createdAt
+      }
+      success
+      message
     }
-    success
-    message
   }
-}`
+`;

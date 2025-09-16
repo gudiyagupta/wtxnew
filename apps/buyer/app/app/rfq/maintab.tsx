@@ -5,7 +5,11 @@ import Tabs from '../../../components/custom-tab/index';
 import RfqTabData from '.';
 import { GOX_TAB_ICON, PPD_TAB_ICON, SELLER_TAB_ICON } from 'apps/buyer/assets';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
-import { BUYER_RFQGOX_TABVIEW, BUYER_RFQPPD_TABVIEW, BUYER_RFQSELLER_TABVIEW } from 'apps/buyer/constants/mix_panel_constant';
+import {
+  BUYER_RFQGOX_TABVIEW,
+  BUYER_RFQPPD_TABVIEW,
+  BUYER_RFQSELLER_TABVIEW,
+} from 'apps/buyer/constants/mix_panel_constant';
 
 const MainTabRfq = () => {
   const [selectedMainTabIndex, setselectedMainTabIndex] = useState('0');
@@ -13,17 +17,17 @@ const MainTabRfq = () => {
     {
       name: 'Seller',
       status: false,
-      imgUrl: SELLER_TAB_ICON
+      imgUrl: SELLER_TAB_ICON,
     },
     {
       name: 'PPD',
       status: false,
-      imgUrl: PPD_TAB_ICON
+      imgUrl: PPD_TAB_ICON,
     },
     {
       name: 'GoX',
       status: false,
-      imgUrl: GOX_TAB_ICON
+      imgUrl: GOX_TAB_ICON,
     },
   ]);
 
@@ -32,13 +36,16 @@ const MainTabRfq = () => {
       if (index === index1) return { ...opt, status: true };
       else return { ...opt, status: false };
     });
-    const tabEvents = [BUYER_RFQSELLER_TABVIEW, BUYER_RFQPPD_TABVIEW, BUYER_RFQGOX_TABVIEW];
-      // Track Mixpanel event
-      trackMixpanelEvent(
-        tabEvents[index], {
-          tabName: options[index].name,
-          tabIndex: index
-        });
+    const tabEvents = [
+      BUYER_RFQSELLER_TABVIEW,
+      BUYER_RFQPPD_TABVIEW,
+      BUYER_RFQGOX_TABVIEW,
+    ];
+    // Track Mixpanel event
+    trackMixpanelEvent(tabEvents[index], {
+      tabName: options[index].name,
+      tabIndex: index,
+    });
     window.localStorage.setItem('rfqMainTabIndex', index.toString());
     setOptions(updatedStatus);
   };

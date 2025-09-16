@@ -80,9 +80,12 @@ export interface InvitedRfqProps {
   categoryName: string;
   subCategoryName: string;
   productUnitPrice: string;
-  isSampleOrder?: boolean
-  sampleDescription?: string
-  customizationDetails?: any
+  isSampleOrder?: boolean;
+  sampleDescription?: string;
+  customizationDetails?: any;
+   futureHarvestDateRange:any
+        futureHarvestStatus?:any
+        isFutureHarvest?:any
 }
 
 export interface Location {

@@ -52,7 +52,7 @@ function AuthControl() {
     );
   };
   useEffect(() => {
-    var addScript = document.createElement('script');
+    const addScript = document.createElement('script');
 
     addScript.setAttribute(
       'src',

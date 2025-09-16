@@ -66,7 +66,7 @@ const ContactUs = () => {
           <div className="row">
             <div className="col-12 col-md-8 col-lg-7">
               <h1 className="display-4 fw-bold text-white">
-                Get in Touch with WorldTradeX
+                Get in Touch with World TradeX
               </h1>
             </div>
           </div>

@@ -9,25 +9,31 @@ import {
   handleGlobalLogout,
 } from 'apps/seller/utils/functions';
 import { WTX_LOGO } from 'apps/seller/assets';
+import { usePathname } from 'next/navigation';
 import Cookies from 'js-cookie';
 
 export function PublicHeader() {
   const client = useApolloClient();
-
   const [loggedIn, setLoggedIn] = useState(false);
-
+  const pathname = usePathname();  
   async function checkAuth() {
-    try {
-      const token = Cookies.get('accessToken');
-      if (token) setLoggedIn(true);
-    } catch (error) {
-      console.log(error);
+  try {
+    const token = Cookies.get('accessToken');
+    const onboardedStatus = Cookies.get('onboardedStatus');
+    if (token && onboardedStatus === 'true') {
+      setLoggedIn(true);
+    } else {
+      setLoggedIn(false);
     }
+  } catch (error) {
+    setLoggedIn(false);
+    console.log(error);
   }
+}
 
   useEffect(() => {
     checkAuth();
-  }, []);
+  }, [pathname]);
 
   return (
     <div className="pt-sm-5 px-sm-4 px-lg-0 pt-lg-0 ">

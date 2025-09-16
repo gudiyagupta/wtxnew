@@ -23,7 +23,7 @@ import Cookies from 'js-cookie';
 // import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 
 const SellerController = () => {
-  const pathname=usePathname()
+  const pathname = usePathname();
   const router = useRouter();
   const [buyerId, setBuyerId] = useState('');
   const [list, setList] = useState<any>([]);
@@ -96,7 +96,7 @@ const SellerController = () => {
       // Auth.signOut()
       window.localStorage.clear();
       window.sessionStorage.clear();
-      clearAllCookies()
+      clearAllCookies();
       window.location.href = '/login';
     }
   };
@@ -121,7 +121,6 @@ const SellerController = () => {
         : '';
       return; // Exit the function to avoid making the API call
     }
-    console.log('indexedId', indexId);
     try {
       const { data } = await markNotificationAsRead({
         variables: {
@@ -323,7 +322,7 @@ const SellerController = () => {
                       style={{ cursor: 'pointer' }}
                       href="#"
                     >
-                      Explore WorldTradeX
+                      Explore World TradeX
                     </Link>
                   </li>
                   <li>

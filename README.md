@@ -1,6 +1,6 @@
-# WorldTradeX (WTX) – Monorepo
+# World TradeX (WTX) – Monorepo
 
-**WorldTradeX** (WTX) is a unified B2B trade platform streamlining global commerce between buyers, sellers, payment processors (PPD), and logistics providers (GoX). This monorepo houses all frontend applications (panels) and shared utilities using a scalable modular architecture.
+**World TradeX** (WTX) is a unified B2B trade platform streamlining global commerce between buyers, sellers, payment processors (PPD), and logistics providers (GoX). This monorepo houses all frontend applications (panels) and shared utilities using a scalable modular architecture.
 
 ---
 
@@ -173,3 +173,6 @@ wtx/
 - **Linting:** ESLint (`npm run lint`)
 - **Formatting:** Prettier (auto-formatted on commit via lint-staged)
 
+
+
+<!-- Security scan triggered at 2025-09-11 05:46:50 -->

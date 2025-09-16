@@ -57,7 +57,6 @@ const SendQuoteControl = (props: any) => {
         enableReinitialize
         validationSchema={sendQuoteValidation}
         onSubmit={(values) => {
-          console.log('values', values);
           toast.success('Request Changed!');
         }}
       >

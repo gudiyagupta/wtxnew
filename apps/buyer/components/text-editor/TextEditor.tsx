@@ -45,7 +45,7 @@ const TextEditor: React.FC<TextEditorProps> = ({
         showXPathInStatusbar: false,
         askBeforePasteFromWord: false,
         disablePlugins: ['speechRecognition'],
-         events: {
+        events: {
           error: () => false,
         },
       }}

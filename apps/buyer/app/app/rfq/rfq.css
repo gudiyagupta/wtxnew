@@ -1,11 +1,11 @@
-.custom-hover{
+.custom-hover {
   color: #5c6c75 !important;
 }
 .custom-hover:hover {
-    border-color: #5c6c75 !important;
-  }
+  border-color: #5c6c75 !important;
+}
 
-  /* Track (the filled bar) */
+/* Track (the filled bar) */
 .gray-slider .rc-slider-track {
   background-color: gray;
 }
@@ -29,6 +29,6 @@
   box-shadow: 0 0 5px lightgray;
   border: solid 2px lightgray;
 }
-.react-datepicker-popper{
+.react-datepicker-popper {
   z-index: 1000;
 }

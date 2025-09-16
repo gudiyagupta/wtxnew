@@ -3,12 +3,12 @@ import AiSource from './AiSource';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `AI Source - WorldTradeX`,
+    title: `AI Source - World TradeX`,
   };
 }
 
 const page = () => {
-  return <AiSource/>;
+  return <AiSource />;
 };
 
 export default page;

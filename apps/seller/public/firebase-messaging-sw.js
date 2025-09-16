@@ -68,8 +68,6 @@ self.addEventListener('push', (e) => {
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
-  // console.log('[firebase-messaging-sw.js] Received background message ', payload);
-
   const { title, body, image, icon, ...restPayload } = payload.data;
   const notificationOptions = {
     body,
@@ -103,10 +101,10 @@ self.addEventListener('notificationclick', (event) => {
   // redirection route
   if (event?.notification?.data && event?.notification?.data?.type) {
     self.clients.openWindow(
-      `${`https://devseller.worldtradex.com${getRedirectionRoute(
+      `${SELLER_URL}${getRedirectionRoute(
         event?.notification?.data?.type,
         event?.notification?.data?.typeId
-      )}`}`
+      )}`
     );
   }
 

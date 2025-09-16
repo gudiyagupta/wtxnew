@@ -88,7 +88,7 @@ const AcceptPoRequest = (props: any) => {
                         <p className="upload-text">Upload</p>
                       </label>
                     </div>
-                    <p className='text-danger-modal'>
+                    <p className="text-danger-modal">
                       Upload clear image of your signature with clear white
                       background
                     </p>

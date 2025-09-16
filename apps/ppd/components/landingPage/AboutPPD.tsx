@@ -12,7 +12,7 @@ const AboutPPD = () => {
             style={{ maxWidth: '800px' }}
           >
             Packers, Processors & Distributors (PPD) is the vital entity of
-            WorldTradeX that specializes in converting raw materials into
+            World TradeX that specializes in converting raw materials into
             finished goods in the food and agriculture sectors.
           </p>
         </div>
@@ -142,7 +142,7 @@ const AboutPPD = () => {
                   className="text-success me-2 flex-shrink-0"
                   size={22}
                 />
-                <p className="mb-2">Integrated with WorldTradeX ecosystem</p>
+                <p className="mb-2">Integrated with World TradeX ecosystem</p>
               </div>
             </div>
             <div className="col-md-6">

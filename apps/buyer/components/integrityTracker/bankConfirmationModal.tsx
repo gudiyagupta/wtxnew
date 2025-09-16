@@ -18,8 +18,7 @@ const BankConfirmationModal = (props: any) => {
           <div
             className="modal-content position-relative"
             style={{
-              height: '220px',
-              width: '550px',
+              height: '170px',
             }}
           >
             <div
@@ -27,18 +26,16 @@ const BankConfirmationModal = (props: any) => {
               style={{ right: '10px', top: '10px' }}
             ></div>
 
-            <p className="text-center mt-5">
+            <p className="text-center mt-5 px-10">
               {' '}
-              Please add your bank account before accepting
-              <br />
-              (RFQ). To adding bank account, please click yes.
+              Please add your bank account before accepting(RFQ). To adding bank account, please click yes.
             </p>
             <div
-              className="modal-body mb-9 mt-3"
+              className="modal-body mt-2 "
               style={{ marginTop: '', padding: '0px 30px' }}
             >
               <div
-                className="w-100 d-flex gap-4 mt-3"
+                className="w-100 d-flex gap-4 "
                 style={{ justifyContent: 'center' }}
               >
                 <button

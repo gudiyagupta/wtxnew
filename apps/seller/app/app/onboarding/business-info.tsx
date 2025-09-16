@@ -55,11 +55,9 @@ const BusinessInfo = (props: any) => {
         // newState[idx].medias.pop()
         newState.push(temp);
         toast.success('Uploaded');
-        console.log('upload', newState);
         setFieldValue('reg_certificate', newState);
         setIsLoading(false);
       } catch (error) {
-        console.log(error);
         setIsLoading(false);
         toast.error('Failed to upload ! Try again .');
       } finally {
@@ -401,6 +399,7 @@ const BusinessInfo = (props: any) => {
             <p className="text-danger">{errors?.business_name}</p>
           )}
       </div>
+
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
           <span className="form-label-custom">Registered Business Address</span>
@@ -653,6 +652,7 @@ const BusinessInfo = (props: any) => {
             <p className="text-danger">{errors?.reg_certificate}</p>
           )}
       </div>
+      {/* Business Registration Number */}
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
           <span className="form-label-custom me-1">

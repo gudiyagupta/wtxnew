@@ -27,9 +27,15 @@ import {
   BUYER_RFQSELLER_REJECTEDVIEW,
 } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { useQuery } from '@apollo/client';
+import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
+import useRfq from './useRfq';
+import WarningModal from 'apps/buyer/components/modal/WarningModal';
+import { getKycStatus } from 'apps/buyer/utils/functions';
 
 const RfqTabData = (props: any) => {
   const { TabType } = props;
+  const { buyerID } = useRfq();
 
   const [viewDetails, setViewDetails] = useState(false);
   const [RaisedsearchParam, setRisedSearchParam] = useState<string>('');
@@ -39,7 +45,10 @@ const RfqTabData = (props: any) => {
     useState<string>('');
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
   const [selectedAcceptedTab, setSelectedAcceptedTab] = useState('0');
-
+  const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
+    line1: '',
+    line2: ''
+  })
   const [options, setOptions] = useState([
     {
       name: 'Raised',
@@ -58,6 +67,44 @@ const RfqTabData = (props: any) => {
       status: false,
     },
   ]);
+
+  const [showOnboardingAlert, SetShowOnboardingAlert] =
+    useState<boolean>(false);
+
+  const { data } = useQuery(GET_PROFILE_INFO, {
+    variables: {
+      getBuyerId: buyerID,
+    },
+    skip: !buyerID,
+  });
+
+  const buyerData = data?.getBuyer?.data;
+
+  // function to check onboarding status
+  const handleCheckOnboarding = () => {
+    const isOnboardingComplete = buyerData && buyerData?.onboardedStatus;
+    if (!isOnboardingComplete) {
+      SetShowOnboardingAlert(true)
+      setAlertText({
+        line1: 'Please complete your onboarding before sending a quote.',
+        line2: 'To complete onboarding, please click Yes.'
+      })
+      return false
+    }
+    const rawKycFlag = getKycStatus(buyerData?.kyc ?? null)
+    const isKycDone = !rawKycFlag
+
+    if (!isKycDone) {
+      SetShowOnboardingAlert(true)
+      setAlertText({
+        line1: 'Please complete your KYC before sending a quote.',
+        line2: 'To complete KYC, please click Yes.'
+      })
+      return false
+    }
+    return true
+  }
+
   const trackTabView = (index: number, updatedStatus: any) => {
     let eventName = '';
 
@@ -143,23 +190,23 @@ const RfqTabData = (props: any) => {
                 selctedTabIndex === '0'
                   ? RaisedsearchParam
                   : selctedTabIndex === '1'
-                  ? OngoingsearchParam
-                  : selctedTabIndex === '2'
-                  ? SellerAccepredsearchParam
-                  : selctedTabIndex === '3'
-                  ? CancelsearchParam
-                  : ''
+                    ? OngoingsearchParam
+                    : selctedTabIndex === '2'
+                      ? SellerAccepredsearchParam
+                      : selctedTabIndex === '3'
+                        ? CancelsearchParam
+                        : ''
               }
               onChange={(e: any) => {
                 selctedTabIndex === '0'
                   ? setRisedSearchParam(e.target.value)
                   : selctedTabIndex === '1'
-                  ? setOngoingSearchParam(e.target.value)
-                  : selctedTabIndex === '2'
-                  ? setSellerAccepredSearchParam(e.target.value)
-                  : selctedTabIndex === '3'
-                  ? setCancelSearchParam(e.target.value)
-                  : '';
+                    ? setOngoingSearchParam(e.target.value)
+                    : selctedTabIndex === '2'
+                      ? setSellerAccepredSearchParam(e.target.value)
+                      : selctedTabIndex === '3'
+                        ? setCancelSearchParam(e.target.value)
+                        : '';
               }}
             />
           </div>
@@ -167,12 +214,14 @@ const RfqTabData = (props: any) => {
             <div className="d-flex gap-2">
               <button
                 onClick={() => {
+                  const isAllowed: boolean = handleCheckOnboarding();
+                  if (!isAllowed) return;
                   {
                     TabType === 'Seller'
                       ? (window.location.href = '/app/rfq/raise-open-rfq')
                       : TabType === 'PPD'
-                      ? (window.location.href = '/app/rfq/raise-rfq-ppd')
-                      : (window.location.href = '/app/rfq/raise-rfq-transx');
+                        ? (window.location.href = '/app/rfq/raise-rfq-ppd')
+                        : (window.location.href = '/app/rfq/raise-rfq-transx');
                   }
                   let eventName = '';
 
@@ -191,15 +240,18 @@ const RfqTabData = (props: any) => {
                 {TabType === 'PPD'
                   ? 'Raise Open PPD RFQ'
                   : TabType === 'TransX'
-                  ? 'Raise Open GoX RFQ'
-                  : 'Raise Open RFQ'}
+                    ? 'Raise Open GoX RFQ'
+                    : 'Raise Open RFQ'}
               </button>
               {TabType === 'TransX' && (
                 <button
                   className="btn-filled width-160px"
                   onClick={() => {
-                    window.location.href = '/app/rfq/shipment-option';
-                    trackMixpanelEvent(BUYER_RFQGOX_RAISEARRANGELOGISTICS);
+                    const isAllowed: boolean = handleCheckOnboarding();
+                    if (isAllowed) {
+                      window.location.href = '/app/rfq/shipment-option';
+                      trackMixpanelEvent(BUYER_RFQGOX_RAISEARRANGELOGISTICS);
+                    }
                   }}
                 >
                   Arrange Logistics
@@ -237,6 +289,21 @@ const RfqTabData = (props: any) => {
           <CancelledRFQ
             CancelSearchParam={CancelsearchParam}
             TabType={TabType}
+          />
+        )}
+
+        {/* onboarding alert modal */}
+        {showOnboardingAlert && (
+          <WarningModal
+            handleAlert={() => {
+              SetShowOnboardingAlert(false);
+              window.location.href = '/app/profile';
+            }}
+            handleClose={() => {
+              SetShowOnboardingAlert(false);
+            }}
+            textLine1={alertText.line1}
+            textLine2={alertText.line2}
           />
         )}
       </div>

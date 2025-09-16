@@ -14,6 +14,7 @@ import {
   ApolloProvider,
   HttpLink,
   ApolloLink,
+  Operation
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
@@ -24,13 +25,14 @@ import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
 import mixpanel from 'mixpanel-browser';
 
 import { clearAllCookies, MixpanelUserReset, trackMixpanelEvent } from '../utils';
-import { GRAPHQL_DEV_URL, GRAPHQL_PROD_URL, MIX_PANEL_TOKEN } from '../constants/env';
+import { GRAPHQL_DEV_URL, GRAPHQL_PROD_URL, MIX_PANEL_TOKEN, PUBLIC_GDPR_URL } from '../constants/env';
+
 
 // Function to handle logout
 let hasLoggedOut = false;
 
 // Logout function that only runs once
-export const logout = () => {
+function logout() {
   if (hasLoggedOut) return;
   hasLoggedOut = true;
   localStorage.clear();
@@ -41,25 +43,25 @@ export const logout = () => {
   MixpanelUserReset();
   // Remove session/token
   Cookies.remove('accessToken');
+  Cookies.remove('onboardedStatus');
   toast.error('Session Timeout! Please Login.');
   localStorage.clear();
 
   // Redirect to login after a short delay
   // Perform logout actions: clear tokens, reset local state, etc.
   setTimeout(() => {
-  window.location.href = '/login';
+    window.location.href = '/login';
   }, 1000);
 };
 // Create an error link to handle authentication errors
- const errorLink = onError(({ graphQLErrors, networkError }) => {
+const errorLink = onError(({ graphQLErrors, networkError }) => {
   if (graphQLErrors) {
     for (const { message, extensions, locations, path } of graphQLErrors) {
-
       // Handle unauthenticated session
       if (extensions?.code === 'UNAUTHENTICATED') {
         logout();
         break;
-      } 
+      }
     }
   }
 });
@@ -69,6 +71,31 @@ const wsLink = new GraphQLWsLink(
     url: 'wss://dev-seller-api.worldtradex.com/graphql',
   })
 );
+
+
+
+// function getGraphQLEndpoint(pathname?: string, hasToken?: boolean) {
+//   const isDev = process.env.NODE_ENV === 'development';
+
+//   if (hasToken) {
+//     // logged in → always main endpoint
+//     return isDev
+//       ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+//       : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
+//   }
+
+//   if (pathname?.startsWith('/seller-storefront/')) {
+//     // not logged in but storefront route
+//     return isDev
+//       ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
+//       : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_PROD;
+//   }
+
+//   // fallback → main endpoint
+//   return isDev
+//     ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+//     : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD;
+// }
 
 const authLink = setContext((_, { headers }) => {
   const accessToken = Cookies.get('accessToken');
@@ -82,13 +109,16 @@ const authLink = setContext((_, { headers }) => {
   };
 });
 
+// const httpLink = new HttpLink({
+//   uri: getGraphQLEndpoint()
+// });
+
 const httpLink = new HttpLink({
   uri:
     process.env.NODE_ENV === 'development'
       ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
       : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
 });
-
 // Create Upload Link (Supports File Uploads)
 const uploadLink = createUploadLink({
   uri:
@@ -104,6 +134,13 @@ const plaidLink = new HttpLink({
 
 const payxLink = new HttpLink({
   uri: process.env.NEXT_PUBLIC_PAYX_URL,
+});
+const gdpRLink = new HttpLink({
+  uri: PUBLIC_GDPR_URL,
+});
+
+const storefrontLink = new HttpLink({
+  uri:process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
 });
 
 // Determine which link to use
@@ -122,25 +159,31 @@ const link = ApolloLink.split(
     ApolloLink.split(
       (operation) => operation.getContext().clientName === 'plaid',
       plaidLink,
+        ApolloLink.split(
+        (operation) => operation.getContext().clientName === 'gdpr',
+        gdpRLink,
       ApolloLink.split(
-        ({ query }) => {
-          const definition = getMainDefinition(query);
-          return (
-            definition.kind === 'OperationDefinition' &&
-            definition.operation === 'mutation' &&
-            query.definitions.some(
-              (def: any) =>
-                'name' in def &&
-                (def.name?.value.toLowerCase().includes('upload') ||
-                  def.name?.value.toLowerCase().includes('validate'))
-            )
-          );
-        },
-        uploadLink, // Use uploadLink for file uploads
-        httpLink // Default to normal HTTP link
-      )
-    )
-  )
+        (operation) => operation.getContext().clientName === 'sellerStorefront',
+        storefrontLink,
+        ApolloLink.split(
+          ({ query }) => {
+            const definition = getMainDefinition(query);
+            return (
+              definition.kind === 'OperationDefinition' &&
+              definition.operation === 'mutation' &&
+              query.definitions.some(
+                (def: any) =>
+                  'name' in def &&
+                  (def.name?.value.toLowerCase().includes('upload') ||
+                    def.name?.value.toLowerCase().includes('validate'))
+              )
+            );
+          },
+          uploadLink, // Use uploadLink for file uploads
+          httpLink // Default to normal HTTP link
+        )
+      ))
+  ))
 );
 
 const client = new ApolloClient({
@@ -160,6 +203,7 @@ import { TRACK_LOGOUT } from '../constants';
 import Cookies from 'js-cookie';
 import AppTopBanner from '../components/app-promo/AppTopBanner';
 import AppEngagementModal from '../components/app-promo/AppEngagementModal';
+import Script from 'next/script';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -175,6 +219,7 @@ export default function RootLayout({
 }) {
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
   const pathname = usePathname();
+  const isStorefront = pathname?.startsWith('/seller-storefront');
 
   const pathNameArray = [
     '/',
@@ -196,6 +241,16 @@ export default function RootLayout({
     // 'secure_cookie': true,
     // cookie_expiration: 90
   });
+
+//  useEffect(() => {
+//   if (typeof window !== 'undefined') {
+//     const token = window.localStorage.getItem('accessToken');
+//     if (token && isTokenValid(token)) {
+//     } else {
+//       logout();
+//     }
+//   }
+// }, [pathname]);
 
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
@@ -219,49 +274,74 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-             <meta
-          name="description"
-          content="WorldTradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
-        />
-        <meta name="robots" content="noindex, nofollow" />
-        <link
-          href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
-          rel="stylesheet"
-        />
-        <link
-          rel="stylesheet"
-          href="https://cdn.worldtradex.com/css/theme.min.css"
-        />
-        <link
-          rel="stylesheet"
-          href="https://cdn.worldtradex.com/css/custom.css"
-        />
-        <link
-          rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
-        />
-        <link
-          rel="stylesheet"
-          href="https://cdn.worldtradex.com/css/feather-icons.css"
-        />
+        {!isStorefront && (
+          <>
+            <link
+              href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
+              rel="stylesheet"
+            />
+            <link
+              rel="stylesheet"
+              href="https://cdn.worldtradex.com/css/theme.min.css"
+            />
+            <link
+              rel="stylesheet"
+              href="https://cdn.worldtradex.com/css/custom.css"
+            />
+            <link
+              rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+            />
+            <link
+              rel="stylesheet"
+              href="https://cdn.worldtradex.com/css/feather-icons.css"
+            />
+            <meta
+              name="description"
+              content="World TradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
+            />
+            <meta name="robots" content="noindex, nofollow" />
+            <link
+              href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
+              rel="stylesheet"
+            />
+            <link
+              rel="stylesheet"
+              href="https://cdn.worldtradex.com/css/theme.min.css"
+            />
+            <link
+              rel="stylesheet"
+              href="https://cdn.worldtradex.com/css/custom.css"
+            />
+            <link
+              rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+            />
+            <link
+              rel="stylesheet"
+              href="https://cdn.worldtradex.com/css/feather-icons.css"
+            />
 
-        <script
-          src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
-          integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
-          crossOrigin="anonymous"
-        ></script>
-        <script
-          src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
-          integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
-          crossOrigin="anonymous"
-        ></script>
-        <script
-          src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js"
-          integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh"
-          crossOrigin="anonymous"
-        ></script>
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
-        <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places"></script>
+            <Script
+              src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
+              integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
+              crossOrigin="anonymous"
+              strategy="afterInteractive"
+            ></Script>
+            <script
+              src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
+              integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
+              crossOrigin="anonymous"
+            ></script>
+            <script
+              src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js"
+              integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh"
+              crossOrigin="anonymous"
+            ></script>
+            <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+            <Script src={`https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places`} strategy="afterInteractive"
+            ></Script>
+          </>)}
       </head>
       <body>
         <ApolloProvider client={client}>

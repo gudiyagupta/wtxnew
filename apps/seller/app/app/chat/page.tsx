@@ -4,15 +4,15 @@ import ChatController from './chat-controller';
 import Message from '.';
 
 export const metadata: Metadata = {
-    title: `Chat - ${PAGE_TITLE}`,
-    description: '',
+  title: `Chat - ${PAGE_TITLE}`,
+  description: '',
 };
 
 export default function Page() {
-    return (
-        <>
-            {/* <ChatController /> */}
-            <Message />
-        </>
-    )
+  return (
+    <>
+      {/* <ChatController /> */}
+      <Message />
+    </>
+  );
 }

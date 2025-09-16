@@ -3,14 +3,12 @@ import { Metadata } from 'next';
 import LoginControl from './index';
 
 export const metadata: Metadata = {
-  title: `WorldTradeX - ${PAGE_TITLE}`,
+  title: `World TradeX - ${PAGE_TITLE}`,
   description: '',
 };
 
 const LoginPage = () => {
-  return (
-    <LoginControl />
-  );
-}
+  return <LoginControl />;
+};
 
 export default LoginPage;

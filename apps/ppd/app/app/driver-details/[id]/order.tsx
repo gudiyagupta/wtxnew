@@ -19,7 +19,7 @@ const Orders = () => {
     type: string;
     id: string;
     image: string;
-    isFilterType:boolean;
+    isFilterType: boolean;
     items: {
       key: string;
       value: string;
@@ -86,7 +86,12 @@ const Orders = () => {
         },
         {
           key: 'Delivery Date',
-          value: item?.orderStatus==='DELIVERED' ? moment(item?.changeLog[item?.changeLog?.length + 1]).format('MM/DD/YYYY') : 'Inprogress',
+          value:
+            item?.orderStatus === 'DELIVERED'
+              ? moment(item?.changeLog[item?.changeLog?.length + 1]).format(
+                  'MM/DD/YYYY'
+                )
+              : 'Inprogress',
         },
       ],
     };
@@ -97,15 +102,19 @@ const Orders = () => {
     <div>
       {newArray?.length > 0 ? (
         <>
-          {newArray?.sort((a:any,b:any)=> b.isFilterType  - a.isFilterType)?.map((item: any, index: number) => (
-            <RFQCard
-              data={item}
-              type="orders"
-              key={index}
-              index={index}
-              onView={() => router.push(`/app/rfq-details/applied-${item?.id}`)}
-            />
-          ))}
+          {newArray
+            ?.sort((a: any, b: any) => b.isFilterType - a.isFilterType)
+            ?.map((item: any, index: number) => (
+              <RFQCard
+                data={item}
+                type="orders"
+                key={index}
+                index={index}
+                onView={() =>
+                  router.push(`/app/rfq-details/applied-${item?.id}`)
+                }
+              />
+            ))}
         </>
       ) : (
         <div className="text-center py-3">

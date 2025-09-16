@@ -2,12 +2,12 @@ import { Metadata } from 'next';
 import OrderHistoryTab from '.';
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `My Orders - WorldTradeX`,
+    title: `My Orders - World TradeX`,
   };
 }
 
 const page = () => {
-  return <OrderHistoryTab/>;
+  return <OrderHistoryTab />;
 };
 
 export default page;

@@ -39,7 +39,7 @@ const SafeguardProcess: React.FC = () => {
           How We Safeguard Your Agricultural Purchases
         </h2>
         <p className="text-secondary fs-5 fw-semibold mt-3">
-          WorldTradeX Protection simplifies and secures global agricultural
+          World TradeX Protection simplifies and secures global agricultural
           trade. Here’s how it works:
         </p>
       </div>

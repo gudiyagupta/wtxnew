@@ -7,13 +7,15 @@ import { toast } from 'react-hot-toast';
 import ReactCountryFlag from 'react-country-flag';
 import { usePlaidLink } from 'react-plaid-link';
 import Cookies from 'js-cookie';
-// Static 
+// Static
 import { Spinner } from '@wtx/shared/ui';
 import OtpPage from '../../../components/modal/otp-modal';
 import UpdateEmailModal from '../../../components/modal/update-email-modal';
 import BankListModal from '../../../components/modal/bank-list-modal';
 import {
+  clearAllCookies,
   formatDate,
+  formattedAddress,
   getKycStatus,
   GetVerificationStatus,
   handleRequestKyc,
@@ -37,6 +39,10 @@ import {
 import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
 // css
 import 'react-toastify/dist/ReactToastify.css';
+import ManageAccountModal from 'apps/buyer/components/modal/gdpr/ManageAccountModal';
+import DeleteAccountModal from 'apps/buyer/components/modal/gdpr/DeleteAccountModal';
+import { GDPR_DELETE_USER } from 'apps/buyer/graphql/queries/gdpr';
+import { MixpanelUserReset } from 'apps/buyer/utils/mixPanel';
 
 const BuyerProfile = () => {
   const [updateBuyer] = useMutation(UPDATE_BUYER);
@@ -50,10 +56,13 @@ const BuyerProfile = () => {
   const [bankList, setBankList] = useState([]);
   const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
   const [payxloading, setpayxLoading] = useState(false);
+  const [manageAccount, setManageAccount] = useState(false);
+  const [deleteAccount, setdeleteAccount] = useState(false);
 
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [SignIn] = useMutation(LOGIN_PAYX_USER, {
     context: { clientName: 'payx' }, // Set the endpoint context
   });
@@ -68,9 +77,9 @@ const BuyerProfile = () => {
     variables: {
       getBuyerId: buyerId,
     },
-    skip: !buyerId
+    skip: !buyerId,
   });
-  
+
   const [imgUrl, setImgUrl] = useState('');
   const [updatedEmail, setUpdatedEmail] = useState('');
   const buyerData = data?.getBuyer?.data;
@@ -89,7 +98,9 @@ const BuyerProfile = () => {
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
-
+  const [CreateGDPRDeleteRequest] = useMutation(GDPR_DELETE_USER, {
+    context: { clientName: 'gdpr' },
+  });
   const {
     loading: bankLoader,
     data: bankListData,
@@ -122,6 +133,37 @@ const BuyerProfile = () => {
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
+  const handledeleteAction = async () => {
+    setIsLoading(true)
+    try {
+      const { data } = await CreateGDPRDeleteRequest({
+        variables: {
+          input: {
+            userId: buyerId,
+            userType: 'Buyer',
+          },
+        },
+      });
+      if (data?.createGDPRDeleteRequest?.success) {
+        toast.success(data.createGDPRDeleteRequest.message);
+        setdeleteAccount(false);
+        setManageAccount(false);
+        localStorage.clear();
+        sessionStorage.clear();
+        clearAllCookies();
+        MixpanelUserReset();
+        window.location.href="/login"
+        setIsLoading(false)
+      } else {
+        toast.error(data?.createGDPRDeleteRequest?.message);
+        setdeleteAccount(false);
+        setManageAccount(false);
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Something went wrong');
+    }
+    setIsLoading(false)
+  };
   // Plaid logic starts here
 
   const config = {
@@ -172,9 +214,9 @@ const BuyerProfile = () => {
         const mappedCountries = result?.data?.map((country: any) => ({
           name: country.name,
           label: country.name,
-          code:country.iso2
+          code: country.iso2,
         }));
-        setCountrieesList(mappedCountries)
+        setCountrieesList(mappedCountries);
       })
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
@@ -201,7 +243,7 @@ const BuyerProfile = () => {
     setOpen(true);
   };
   const handleAddBankClick = () => {
-    setAddBankModal(true);  // Open the modal  
+    setAddBankModal(true); // Open the modal
   };
 
   const successHandler = (email: any) => {
@@ -217,8 +259,7 @@ const BuyerProfile = () => {
     if (e.target.files) {
       const file = e.target.files[0];
       const stored = await Storage.put(
-        `WTX-${Math.random().toString(36).substring(2, 15)}.${
-          file.name.split('.')[1]
+        `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
         }`,
         file,
         { contentType: file.type }
@@ -320,18 +361,29 @@ const BuyerProfile = () => {
     toast.success('Bank account linked successfully');
     setOpenPayXBankList(false);
   };
-  
+
   return (
     <Spinner show={loading}>
       <div className="container mt-5">
         <div className="row mt-5 md-mt-0">
           <div className="col-lg-12 col-12 p-0">
             {/* card */}
+
             {/* card body */}
             <div className="mt-5 md-mt-0">
               {/* <h2>Buyer Profile</h2> */}
               <div className="mb-4 d-flex position-relative profile-card card pb-5">
             <div className="button-group d-flex justify-content-end gap-2 position-absolute m-0 me-4 end-0 flex-wrap flex-md-nowrap">
+                {getKycStatus(buyerData?.kyc) === false && (
+                    <button
+                      type="submit"
+                      onClick={() => {
+                        setManageAccount(true);
+                      }}
+                      className="btn-filled"
+                    >
+                      Manage Account
+                    </button>)}
   {getKycStatus(buyerData?.kyc) === false && (
     <button
       type="submit"
@@ -431,7 +483,7 @@ const BuyerProfile = () => {
                     <h4
                       className="h5 ms-2 font-size-22 no-t no-translate"
                       style={{ width: '80%' }}
-                        translate="no"
+                      translate="no"
                     >
                       {buyerData?.fullName}
                     </h4>
@@ -451,27 +503,31 @@ const BuyerProfile = () => {
                       </span>
                     </h4>
                     <h4 className="h5 ms-2 font-size-12 text-grey mb-1 mt-5">
-                      Joined WorldTradeX in{' '}
+                      Joined World TradeX in{' '}
                       {formatDate(buyerData?.createdAt, 'YYYY')}
                     </h4>
-                    <h4 className="h5 ms-2 font-size-12 text-grey mt-0">
-                      Main Products
-                    </h4>
-                    <div>
-                      {buyerData?.categories?.map((item: any) => {
-                        return (
-                          item !== '' && (
-                            <button
-                              key={item}
-                              className="basic-button mt-2"
-                              style={{ marginLeft: '10px' }}
-                            >
-                              {item}
-                            </button>
-                          )
-                        );
-                      })}
-                    </div>
+                    {buyerData?.categories?.length > 0 && (
+                      <>
+                        <h4 className="h5 ms-2 font-size-12 text-grey mt-0">
+                          Main Products
+                        </h4>
+                        <div>
+                          {buyerData?.categories?.map((item: any) => {
+                            return (
+                              item !== '' && (
+                                <button
+                                  key={item}
+                                  className="basic-button mt-2"
+                                  style={{ marginLeft: '10px' }}
+                                >
+                                  {item}
+                                </button>
+                              )
+                            );
+                          })}
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
                 <div className="container max-width-none mt-5">
@@ -492,14 +548,6 @@ const BuyerProfile = () => {
                                   ? updatedEmail
                                   : buyerData?.email || 'N/A'}
                               </p>
-                              {/* <button
-                                type="submit"
-                                disabled
-                                onClick={() => setOpen(true)}
-                                className="btn-contained h-30 d-none d-sm-block cursor-not" 
-                              >
-                                Change Email
-                              </button> */}
                             </div>
                           </div>
                         </div>
@@ -515,123 +563,137 @@ const BuyerProfile = () => {
                             </div>
                           </div>
                         </div>
-                        {/* <button
-                          type="submit"
-                          disabled
-                          onClick={() => setOpen(true)}
-                          className="btn-absol d-block d-sm-none btn-mob-absol btn-save top-10 ms-n5 cursor-not "
-                        >
-                          Change Email
-                        </button> */}
                       </div>
                     </div>
                   </div>
                 </div>
-                <div className="container max-width-none mt-5">
-                  <div className="row">
-                    <div className="col-lg-8">
-                      <div className="w-100">
-                        <h2 className="table-title1 mt-n-15 p-0">
-                          {GetVerificationStatus(buyerData?.businessType)}{' '}
-                          Status
-                        </h2>
+                {/* buyer can't see Kyc Status till onboarding isn't done */}
+                {buyerData?.onboardedStatus && (
+                  <div className="container max-width-none mt-5">
+                    <div className="row">
+                      <div className="col-lg-8">
+                        <div className="w-100">
+                          <h2 className="table-title1 mt-n-15 p-0">
+                            {GetVerificationStatus(buyerData?.businessType)}{' '}
+                            Status
+                          </h2>
 
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-4">
-                              <p className="tit-8 mt-2">
-                                {GetVerificationStatus(buyerData?.businessType)}{' '}
-                                Status
-                              </p>
-                            </div>
-                            <div className="col-4">
-                              <p className="tit-7 mt-2">
-                                {KycStatus(buyerData?.kyc?.status)}
-                              </p>
-                            </div>
-                            {getKycStatus(buyerData?.kyc) && (
+                          <div className="d-flex align-items-center info-item1">
+                            <div className="row w-100">
                               <div className="col-4">
-                                <button
-                                  className="btn-filled width-100px"
-                                  onClick={() => {
-                                    handleRequestKyc(RequestKYC);
-                                  }}
-                                >
-                                  Verify Profile
-                                </button>
+                                <p className="tit-8 mt-2">
+                                  {GetVerificationStatus(
+                                    buyerData?.businessType
+                                  )}{' '}
+                                  Status
+                                </p>
                               </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <h2 className="table-title1 mt-n-15 p-0 ms-0 mt-5">
-                  Company Information
-                </h2>
-                <div className="container max-width-none">
-                  <div className="row">
-                    <div className="col-lg-8">
-                      <div className="w-100">
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-4">
-                              <p className="tit-8">Company Name</p>
-                            </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                {buyerData?.businessName || 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-4">
-                              <p className="tit-8">User Type</p>
-                            </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                {buyerData?.businessType || 'N/A'}{' '}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-4">
-                              <p className="tit-8">Business Description</p>
-                            </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                {buyerData?.businessDescription || 'N/A'}{' '}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-4">
-                              <p className="tit-8">Business Address</p>
-                            </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                {` ${buyerData?.address?.addressLine1 ?? ''} ${
-                                  buyerData?.address?.addressLine2 ?? ''
-                                }, ${buyerData?.address?.city ?? ''}, ${
-                                  buyerData?.address?.state ?? ''
-                                }, ${buyerData?.address?.zipCode ?? ''}, ${
-                                  buyerData?.address?.country ?? ''
-                                }`}
-                              </p>
+                              <div className="col-4">
+                                <p className="tit-7 mt-2">
+                                  {KycStatus(buyerData?.kyc?.status)}
+                                </p>
+                              </div>
+                              {getKycStatus(buyerData?.kyc) && (
+                                <div className="col-4">
+                                  <button
+                                    className="btn-filled width-100px"
+                                    onClick={() => {
+                                      handleRequestKyc(RequestKYC);
+                                    }}
+                                  >
+                                    Verify Profile
+                                  </button>
+                                </div>
+                              )}
                             </div>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                )}
+                {buyerData?.onboardedStatus && (
+                  <>
+                    <h2 className="table-title1 mt-n-15 p-0 ms-0 mt-5">
+                      Company Information
+                    </h2>
+                    <div className="container max-width-none">
+                      <div className="row">
+                        <div className="col-lg-8">
+                          <div className="w-100">
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">Company Name</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">
+                                    {buyerData?.businessName || 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">User Type</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">
+                                    {buyerData?.businessType === 'Other' ? buyerData?.otherBusinessType || 'N/A' : buyerData?.businessType || 'N/A'}{' '}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">Business Description</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">
+                                    {buyerData?.businessDescription || 'N/A'}{' '}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">Business Address</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">
+                                    {formattedAddress(buyerData?.address)}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+                {!buyerData?.onboardedStatus && (
+                  <div className="align-items-center bg-light-danger border-0 d-flex justify-content-between mt-10 p-4 rounded">
+                    <div>
+                      <h5 className="fw-bold mb-1">Onboarding Incomplete</h5>
+                      <p className="mb-0 small text-muted">
+                        You must complete your buyer Onboarding and KYC/KYB to access RFQ/PO and other WTX platform features.
+                      </p>
+                    </div>
+                    <button
+                      type="submit"
+                      onClick={() => {
+                        window.location.href = '/onboarding';
+                      }}
+                      className="bg-danger border-0 btn-danger p-2 rounded text-light"
+                    >
+                      Complete Onboarding
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -696,7 +758,7 @@ const BuyerProfile = () => {
             setSelectedBank={setSelectedBank}
           />
         )}
-           {openChangePassword && (
+        {openChangePassword && (
           <ForgotPassword
             onClose={() => setOpenChangePassword(false)}
             email={buyerData?.email}
@@ -710,6 +772,24 @@ const BuyerProfile = () => {
             refetchUserDetails={getprofile}
           />
         )}
+        {manageAccount && (
+          <ManageAccountModal
+            successHandler={() => setdeleteAccount(true)}
+            requestHandler={() => (window.location.href = '/app/data-request')}
+            handleClose={() => setManageAccount(false)}
+          />
+        )}
+        <DeleteAccountModal
+          show={deleteAccount}
+          onClose={() => {
+            setdeleteAccount(false);
+            setManageAccount(false);
+          }}
+          isloading={isLoading}
+          onConfirmDelete={() => {
+            handledeleteAction();
+          }}
+        />
       </div>
     </Spinner>
   );

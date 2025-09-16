@@ -1,13 +1,17 @@
 /* eslint-disable*/
 'use client';
 import { Storage } from 'aws-amplify';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { KeyboardEventHandler, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import Select from 'react-select';
 import { Formik } from 'formik';
 import CreatableSelect from 'react-select/creatable';
 import { useMutation, useQuery, useLazyQuery } from '@apollo/client';
+import DatePicker from 'react-datepicker';
+import { DATEPICKER_ICON } from 'apps/seller/assets';
+import 'react-datepicker/dist/react-datepicker.css';
+import moment from 'moment';
 // custom
 import AddFarm from '../../../../components/modal/add-farm';
 import { Spinner } from '@wtx/shared/ui';
@@ -22,6 +26,7 @@ import {
   LIST_ADMIN_PRODUCT_NAMES,
 } from '../../../../graphql/queries/product';
 import {
+  CHECK_PRODUCT_DUPLICATION,
   CREATE_PRODUCT,
   PRODUCT_REQUEST_ACTION,
   UPDATE_PRODCUT,
@@ -33,6 +38,7 @@ import { Category, farm, Option, subCategory } from '../interface';
 import { trackMixpanelEvent, unitsDropdownOption } from 'apps/seller/utils';
 import SampleProductComponent from './SampleProductComponent';
 import {
+  SELLER_AI_PRODUCT_URL,
   TRACK_PRODUCT_CREATED,
   TRACK_PRODUCT_REQUEST_CUSTOM_PRODUCT,
   TRACK_PRODUCT_UPDATED,
@@ -40,6 +46,8 @@ import {
 import TextEditor from 'apps/seller/components/text-editor/TextEditor';
 import Cookies from 'js-cookie';
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
+import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import ProductAIUploadModal from 'apps/seller/components/ProductModal/productAiUpload';
 
 const components = {
   DropdownIndicator: null,
@@ -52,6 +60,7 @@ const createOption = (label: string) => ({
 
 const CreateProductLayout = () => {
   const { id } = useParams();
+  const searchParams = useSearchParams();
   const router = useRouter();
   const fileref = useRef<any>(null);
   const VideoRef = useRef<any>(null);
@@ -59,6 +68,7 @@ const CreateProductLayout = () => {
   // api
   const [createProduct, { loading: createProductLoading }] =
     useMutation(CREATE_PRODUCT);
+  const [checkProductDuplication] = useMutation(CHECK_PRODUCT_DUPLICATION);
   const [updateProduct, { loading: updateProductLoading }] =
     useMutation(UPDATE_PRODCUT);
   const [productRequestAction, { loading: productRequestLoading }] =
@@ -67,11 +77,29 @@ const CreateProductLayout = () => {
   const { data: adminProductListData } = useQuery(LIST_ADMIN_PRODUCT_NAMES);
 
   const [loading, setLoading] = useState(id ? true : false);
+  const [AIData,setAIData]=useState<any>([])
+  const [continueModal,setContinueModal]=useState<any>(false)
   const [spinner, showSpinner] = useState<boolean>(false);
   const [showKybPopup, setShowKybPopup] = useState(false);
   const [adminProductNamesList, setAdminProductNamesList] = useState<any>([
     { id: '', label: 'Other', value: 'Other' },
   ]);
+  const [dateRange, setDateRange] = useState<{
+    fromDate: Date | null;
+    toDate: Date | null;
+  }>({
+    fromDate: null,
+    toDate: null,
+  });
+
+  // formatted date range for payload
+  const [formattedDateRange, setFormattedDateRange] = useState<{
+    fromDate: string | null;
+    toDate: string | null;
+  }>({
+    fromDate: null,
+    toDate: null,
+  });
 
   const [currentSellerId, setCurrentSellerId] = useState<any>(null);
   const [showFarmModal, setShowFarmModal] = useState(false);
@@ -81,16 +109,21 @@ const CreateProductLayout = () => {
   const [productStatus, setProductStatus] = useState<string>('');
   const [buttonText, setButtonText] = useState<string>('');
   const [disableForm, setDisableForm] = useState<boolean>(false);
-
+ const [AIDescriptionLoading, setAidescriptionloading] = useState<boolean>(false);
   const [categoryList, setCategoryList] = useState<Category[]>([]);
   const [subCategoryList, setSubCategoryList] = useState<subCategory[]>([]);
   const [storageList, setStorageList] = useState<Storage[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedSubCategory, setSelectedSubCategory] = useState('');
+  const [matchProductId,setMatchProductId]=useState('')
   const [selectedFarmName, setSelectedFarmName] = useState('');
   const [selectedUnitType, setSelectedUnitType] = useState('');
+  const [showaiUploadModal,setShowAiUploadModal]=useState(false)
   const [selectedStorageType, setSelectedStorageType] = useState('');
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
+  const [showOnboardingAlert, SetShowOnboardingAlert] =
+    useState<boolean>(false);
+  const ModeType = searchParams.get('mode');
   const [cities, setCities] = useState<any>([]);
   const [error, setError] = useState({
     manufacturerDate: '',
@@ -124,6 +157,10 @@ const CreateProductLayout = () => {
     sampleUnit: '', // unit type
     sampleQuantityMax: '', // int
     sampleDescription: '', // string
+    listingType: 'current',
+    // harvestStatus: '',
+    futureStartDate: null, // required for future
+    futureEndDate: null,
   });
 
   const [medias, setMedias] = useState([]);
@@ -240,7 +277,6 @@ const CreateProductLayout = () => {
       handleAdminProducts();
     }
   }, [adminProductListData]);
-
   useEffect(() => {
     // productStatus === 'accepted'
     if (productStatus === 'pending') {
@@ -586,7 +622,8 @@ const CreateProductLayout = () => {
           image: formData?.productImage,
           images: formData?.imageVideos,
         },
-        tradeInfo: {
+        tradeInfo: 
+        {
           documents: formData?.certificates ? formData?.certificates : '',
           unitPrice: Number(parseFloat(formData?.actualPrice).toFixed(2)),
           discountedPrice: Number(
@@ -616,68 +653,98 @@ const CreateProductLayout = () => {
             sampleDescription: formData?.sampleDescription,
           }),
         },
+        ...(formData?.listingType === 'future'
+          ? {
+              isFutureHarvest: true,
+              futureHarvestStatus: 'pending',
+              futureHarvestDateRange: {
+                startDate: dateRange.fromDate,
+                endDate: dateRange.toDate,
+              },
+            }
+          : {
+              isFutureHarvest: formData?.listingType === 'future',
+            }),
       };
 
-      // product request
-      if (requestApproval) {
-        const { data } = await productRequestAction({
-          variables: {
-            input: input,
-          },
-        });
+      const { data } = await checkProductDuplication({
+        variables: {
+          input: input,
+          sellerId: currentSellerId,
+        },
+      });
 
-        // track mixpanel event
-        trackMixpanelEvent(TRACK_PRODUCT_REQUEST_CUSTOM_PRODUCT, {
-          success: data?.createProductRequest?.success,
-        });
-        // handle response
-        if (data?.createProductRequest?.success) {
-          toast.success(data?.createProductRequest?.message);
-          handleRedirectToProductList();
-        } else {
-          toast.error(data?.createProductRequest?.message);
-        }
-      } else if (id) {
-        // update product
-        const { data } = await updateProduct({
-          variables: {
-            input: input,
-            productId: id,
-          },
-        });
+      // handle response
+      if (data?.checkProductDuplication?.success) {
+        if (requestApproval) {
+          const { data } = await productRequestAction({
+            variables: {
+              input: input,
+            },
+          });
 
-        // track mixpanel event
-        trackMixpanelEvent(TRACK_PRODUCT_UPDATED, {
-          success: data?.updateProduct?.success,
-        });
-        // handle response
-        if (data?.updateProduct?.success) {
-          toast.success(data?.updateProduct?.message);
-          handleRedirectToProductList();
+          // track mixpanel event
+          trackMixpanelEvent(TRACK_PRODUCT_REQUEST_CUSTOM_PRODUCT, {
+            success: data?.createProductRequest?.success,
+          });
+          // handle response
+          if (data?.createProductRequest?.success) {
+            toast.success(data?.createProductRequest?.message);
+            handleRedirectToProductList();
+          } else {
+            toast.error(data?.createProductRequest?.message);
+          }
+        } else if (id) {
+          // update product
+          const { data } = await updateProduct({
+            variables: {
+              input: input,
+              productId: id,
+            },
+          });
+
+          // track mixpanel event
+          trackMixpanelEvent(TRACK_PRODUCT_UPDATED, {
+            success: data?.updateProduct?.success,
+          });
+          // handle response
+          if (data?.updateProduct?.success) {
+            toast.success(data?.updateProduct?.message);
+            handleRedirectToProductList();
+          } else {
+            toast.error(data?.updateProduct?.message);
+          }
         } else {
-          toast.error(data?.updateProduct?.message);
+          // create product
+          const { data } = await createProduct({
+            variables: {
+              input: input,
+              sellerId: currentSellerId,
+            },
+          });
+          // track mixpanel event
+          trackMixpanelEvent(TRACK_PRODUCT_CREATED, {
+            success: data?.createProduct?.success,
+          });
+          // handle response
+          if (data?.createProduct?.success) {
+            toast.success(data?.createProduct?.message);
+            handleRedirectToProductList();
+          } else {
+            toast.error(data?.createProduct?.message);
+          }
         }
-      } else {
-        // create product
-        const { data } = await createProduct({
-          variables: {
-            input: input,
-            sellerId: currentSellerId,
-          },
-        });
-        // track mixpanel event
-        trackMixpanelEvent(TRACK_PRODUCT_CREATED, {
-          success: data?.createProduct?.success,
-        });
-        // handle response
-        if (data?.createProduct?.success) {
-          toast.success(data?.createProduct?.message);
-          handleRedirectToProductList();
-        } else {
-          toast.error(data?.createProduct?.message);
-        }
+      } 
+      else if (!data?.checkProductDuplication?.success &&data?.checkProductDuplication?.data){
+        setContinueModal(true)
+        setMatchProductId(data?.checkProductDuplication?.data?.id)
+      }
+       else {
+        toast.error(data?.checkProductDuplication?.message);
       }
     } catch (err: any) {
+      // product request
+
       toast.dismiss(toastId);
       toast.error(err?.networkError?.result?.errors?.[0]?.message);
       console.log(err);
@@ -790,6 +857,12 @@ const CreateProductLayout = () => {
       setSelectedAdminProduct(dropdownData);
     }
   }, [getProductDetails]);
+  useEffect(()=>{
+    if(ModeType==='ai' && AIData){
+    setLoading(true);
+     getAIProductData()
+    }
+  },[ModeType,AIData])
 
   useEffect(() => {
     if (getProductDetails && getProductDetails.getProductDetailsById) {
@@ -821,10 +894,27 @@ const CreateProductLayout = () => {
   }, [getProductDetails]);
   // Showing the status of kyc/kyb to user
   useEffect(() => {
-    if (sellerData && getKycStatus(sellerData?.kyc)) {
+    if (!sellerData) return;
+
+    if (!sellerData.onboardedStatus) {
+      SetShowOnboardingAlert(true);
+      setShowKybPopup(false);
+      return;
+    }
+    if (
+      sellerData &&
+      getKycStatus(sellerData?.kyc) &&
+      sellerData?.onboardedStatus
+    ) {
+      SetShowOnboardingAlert(false);
       setShowKybPopup(true);
     }
   }, [sellerData]);
+useEffect(()=>{
+  if(ModeType==="ai"){
+    setShowAiUploadModal(true)
+  }
+},[ModeType])
   const getProductData = () => {
     showSpinner(true);
     try {
@@ -853,6 +943,12 @@ const CreateProductLayout = () => {
         sampleUnit: res?.sampleUnit || '',
         sampleQuantityMax: res?.sampleQuantityMax || '',
         sampleDescription: res?.sampleDescription || '',
+        listingType: res?.isFutureHarvest ? 'future' : 'current',
+        // harvestStatus: res?.futureHarvestStatus || '',
+      });
+      setDateRange({
+        fromDate: res?.futureHarvestDateRange?.startDate,
+        toDate: res?.futureHarvestDateRange?.endDate,
       });
 
       const updatedAttributes = attributes.map((attribute) => {
@@ -873,6 +969,43 @@ const CreateProductLayout = () => {
       });
       setAttributes(updatedAttributes);
       handleUpdateKeyboard(res.keywords);
+      showSpinner(false);
+    } catch (error) {
+      console.log(error);
+      showSpinner(false);
+      setLoading(false);
+    } finally {
+      setLoading(false);
+    }
+  };
+  const getAIProductData = () => {
+    showSpinner(true);
+    try {
+      const res = AIData;
+      setFormData({
+        ...formData,
+        productName: res?.product_name,
+        category: res?.productCategoryId || '',
+        subCategory: res?.productSubCategoryId || '',
+        farmName: res?.farmId,
+        productImage: res?.image,
+        minQuantity: res?.minimum_quantity,
+        unit: res?.units,
+        imageVideos: res?.images ? res?.images : [],
+        description: res?.product_description,
+        unitType: res?.unitType,
+        availableQuantity: res?.available_quantity
+,
+        actualPrice: res?.unitPrice,
+        discountedPrice: res?.discountedPrice,
+        certificates: res?.documents ? res?.documents : [],
+        minDuration: res?.pickupTime?.minimum,
+        maxDuration: res?.pickupTime?.maximum,
+       
+      });
+
+     
+      handleUpdateKeyboard(res.product_keywords);
       showSpinner(false);
     } catch (error) {
       console.log(error);
@@ -972,6 +1105,48 @@ const CreateProductLayout = () => {
       subCategory: matchedProduct?.subCategoryId || '',
     }));
   };
+const handleGenerateDescription= async () => {
+  try {
+    setAidescriptionloading(true);
+ 
+    const payload = {
+      product_name: formData?.productName ,
+      category: formData?.category ,
+      description: formData?.description ,
+      // trade_info: formData?.trade_info || "Export quality, bulk orders accepted",
+      // logistics_info: formData?.logistics_info || "Delivered in temperature-controlled packaging",
+      // product_details: formData?.product_details || "Golden yellow, naturally ripened, sweet taste",
+    };
+
+    const res = await fetch(
+      `${SELLER_AI_PRODUCT_URL}generate-description`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      }
+    );
+
+    if (!res.ok) {
+      throw new Error(`API error: ${res.status}`);
+    }
+
+    const data = await res.json();
+    if (data?.product_description) {
+      setFormData((prev: any) => ({
+        ...prev,
+        description: data.product_description,
+      }));
+    }
+  } catch (error) {
+    console.error("Error generating description:", error);
+    alert("Failed to generate description. Please try again.");
+  } finally {
+    setAidescriptionloading(false);
+  }
+};
 
   return (
     <>
@@ -998,9 +1173,10 @@ const CreateProductLayout = () => {
                   values,
                   errors,
                   touched,
-                  setFieldValue,
+                 
                   handleChange,
                   handleSubmit,
+                  setFieldValue,
                 }) => {
                   return (
                     <form onSubmit={handleSubmit}>
@@ -1009,6 +1185,228 @@ const CreateProductLayout = () => {
                           <div className="card p-5 product-card">
                             <div className="row">
                               <h4 className="mb-4">Product Information</h4>
+                              <div className="col-lg-12">
+                                <div className="form-group pb-3">
+                                  <label className="form-label">
+                                    Select Listing{' '}
+                                    <span className="text-danger">*</span>
+                                  </label>
+                                  <select
+                                    className="form-select"
+                                    aria-label="Default select example"
+                                    value={formData.listingType}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        listingType: e.target.value,
+                                      }));
+                                    }}
+                                  >
+                                    <option value="current">
+                                      Current Listing
+                                    </option>
+                                    <option value="future">
+                                      Future Listing
+                                    </option>
+                                  </select>
+                                  {errors.listingType &&
+                                    touched.listingType && (
+                                      <p className="text-danger">
+                                        {errors.listingType}
+                                      </p>
+                                    )}
+                                </div>
+                              </div>
+
+                              {/* Show checkbox only if Future Listing */}
+                              {/* {formData.listingType === 'future' && (
+                                <>
+                                  <div>
+                                    <label className="form-label">
+                                      Select Status Type{' '}
+                                      <span className="text-danger">*</span>
+                                    </label>
+                                  </div>
+
+                                  <div className="col-lg-6">
+                                    <div className="form-check mb-3">
+                                      <input
+                                        type="radio"
+                                        className="form-check-input"
+                                        id="harvested"
+                                        name="harvestStatus"
+                                        value="harvested"
+                                        checked={
+                                          formData.harvestStatus === 'harvested'
+                                        }
+                                        disabled={id !== undefined}
+                                        onChange={(e) =>
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            harvestStatus: e.target.value,
+                                          }))
+                                        }
+                                      />
+                                      <label
+                                        className="form-check-label"
+                                        htmlFor="harvested"
+                                      >
+                                        Harvested
+                                      </label>
+                                    </div>
+                                  </div>
+
+                                  <div className="col-lg-6">
+                                    <div className="form-check mb-3">
+                                      <input
+                                        type="radio"
+                                        className="form-check-input"
+                                        id="pending"
+                                        name="harvestStatus"
+                                        value="pending"
+                                        checked={
+                                          formData.harvestStatus === 'pending'
+                                        }
+                                        disabled={id !== undefined}
+                                        onChange={(e) =>
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            harvestStatus: e.target.value,
+                                          }))
+                                        }
+                                      />
+                                      <label
+                                        className="form-check-label"
+                                        htmlFor="notHarvested"
+                                      >
+                                        Not Harvested
+                                      </label>
+                                    </div>
+                                  </div>
+                                  {errors.harvestStatus &&
+                                    touched.harvestStatus && (
+                                      <p className="text-danger">
+                                        {errors.harvestStatus}
+                                      </p>
+                                    )}
+                                </>
+                              )} */}
+
+                              {/* Show future date only if harvested checkbox is checked */}
+                              {formData.listingType === 'future' && (
+                                <>
+                                  <label className="form-label">
+                                    Select Ready Date Range{' '}
+                                    <span className="text-danger">*</span>
+                                  </label>
+                                  <div className="row mb-2">
+                                    {/* Start Date */}
+                                    <div className="col-lg-6">
+                                      <DatePicker
+                                        selected={dateRange.fromDate}
+                                        onChange={(date: Date) => {
+                                          if (!date) return;
+                                          const formatted = moment(date)
+                                            .startOf('day')
+                                            .toISOString();
+
+                                          setDateRange((prev) => ({
+                                            ...prev,
+                                            fromDate: date,
+                                          }));
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            futureStartDate: formatted,
+                                          }));
+                                        }}
+                                        placeholderText="From"
+                                        className="form-control"
+                                        dateFormat="yyyy-MM-dd"
+                                        minDate={moment().add(1, "day").toDate()}
+                                        icon={
+                                          <img
+                                            src={DATEPICKER_ICON?.src}
+                                            alt="datePicker"
+                                            className="cursor-pointer"
+                                          />
+                                        }
+                                        toggleCalendarOnIconClick
+                                        showIcon
+                                      />
+                                      {errors.futureStartDate &&
+                                        touched.futureStartDate && (
+                                          <p className="text-danger">
+                                            {errors.futureStartDate}
+                                          </p>
+                                        )}
+                                    </div>
+
+                                    {/* End Date */}
+                                    <div className="col-lg-6">
+                                      <DatePicker
+                                        selected={dateRange.toDate}
+                                        onChange={(date: Date) => {
+                                          if (!date) return;
+                                          const diffDays = moment(date).diff(
+                                            moment(dateRange.fromDate),
+                                            'days'
+                                          );
+                                          if (diffDays > 30) {
+                                            alert(
+                                              'You can only select up to 30 days from start date'
+                                            );
+                                            return;
+                                          }
+
+                                          const formatted = moment(date)
+                                            .endOf('day')
+                                            .toISOString();
+
+                                          setDateRange((prev) => ({
+                                            ...prev,
+                                            toDate: date,
+                                          }));
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            futureEndDate: formatted,
+                                          }));
+                                        }}
+                                        placeholderText="To"
+                                        className="form-control"
+                                        dateFormat="yyyy-MM-dd"
+                                        minDate={
+                                          dateRange?.fromDate || undefined
+                                        }
+                                        maxDate={
+                                          dateRange?.fromDate
+                                            ? moment(dateRange.fromDate)
+                                                .add(30, 'days')
+                                                .toDate()
+                                            : undefined
+                                        }
+                                        icon={
+                                          <img
+                                            src={DATEPICKER_ICON.src}
+                                            alt="datePicker"
+                                            className="cursor-pointer"
+                                          />
+                                        }
+                                        toggleCalendarOnIconClick
+                                        showIcon
+                                      />
+                                      {errors.futureEndDate &&
+                                        touched.futureEndDate && (
+                                          <p className="text-danger">
+                                            {errors.futureEndDate}
+                                          </p>
+                                        )}
+                                    </div>
+                                  </div>
+                                </>
+                              )}
+                            </div>
+
+                            <div className="row mt-1">
                               {/* product name dropdown */}
                               {/* productStatus !== 'accepted' && */}
                               {productStatus !== 'pending' && (
@@ -1259,6 +1657,16 @@ const CreateProductLayout = () => {
                                         {errors.description}
                                       </p>
                                     )}
+                      <div className="d-flex justify-content-end mt-3">
+          <button
+            type="button"
+             className="btn btn-dark"
+            onClick={handleGenerateDescription}
+            disabled={AIDescriptionLoading}
+          >
+            {AIDescriptionLoading ? "Generating..." : "Generate Description using AI"}
+          </button>
+        </div>
                                 </div>
                               </div>
                             </div>
@@ -2137,6 +2545,43 @@ const CreateProductLayout = () => {
           countriesAndStates={countriesAndStates}
           setCities={setCities}
           fetchCity={fetchCity}
+        />
+      )}
+         <ProductAIUploadModal
+              show={showaiUploadModal}
+              onHide={() => {
+                setShowAiUploadModal(false);
+              }}
+              onSuccess={(data)=>{
+               setAIData(data)
+              }}
+
+            />
+      
+      {showOnboardingAlert && (
+        <AlertWarningModal
+          handleAlert={() => {
+            SetShowOnboardingAlert(false);
+            window.location.href = '/app/profile';
+          }}
+          handleClose={() => {
+            SetShowOnboardingAlert(false);
+          }}
+          textLine1="Please complete your onboarding before listing product."
+          textLine2="To complete onboarding, please click yes."
+        />
+      )}
+        {continueModal && (
+        <AlertWarningModal
+          handleAlert={() => {
+             setContinueModal(false);
+            window.location.href = `/app/product/edit/${matchProductId}`;
+          }}
+          handleClose={() => {
+            setContinueModal(false);
+          }}
+          textLine1="You already have a listing for this product."
+          textLine2="Do you want to edit the existing listing, please click yes."
         />
       )}
       {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}

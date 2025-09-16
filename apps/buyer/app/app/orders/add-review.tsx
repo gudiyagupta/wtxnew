@@ -66,7 +66,6 @@ const AddReview: React.FC<AddReviewProps> = ({
     setFieldValue: any
   ) => {
     if (e.target.files && e.target.files[0]) {
-      console.log('files', e.target.files[0]);
       if (e.target.files[0].size === 0) {
         toast.error('File is empty.');
         return;
@@ -91,7 +90,7 @@ const AddReview: React.FC<AddReviewProps> = ({
         toast.error('File type not supported');
         return;
       }
-    
+
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);
@@ -114,7 +113,6 @@ const AddReview: React.FC<AddReviewProps> = ({
         temp.url = ImageUrl;
         // newState[idx].medias.pop()
         newState.push(temp);
-        console.log('aa', newState);
 
         toast.success('Uploaded');
 
@@ -233,7 +231,12 @@ const AddReview: React.FC<AddReviewProps> = ({
                         htmlFor="validationTextarea"
                         className="form-label"
                       >
-                        Rate Product
+                        {PoType === 'Seller'
+                          ? 'Rate Product'
+                          : PoType === 'Transx'
+                          ? 'Rate Delivery'
+                          : 'Rate Order'}
+
                         <span className="form-label-required"> *</span>
                       </label>
                       <div>{renderStars()}</div>

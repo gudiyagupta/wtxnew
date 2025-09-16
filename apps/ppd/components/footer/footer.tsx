@@ -93,6 +93,7 @@ function Footer() {
                     />
                   </a>
                 </li>
+                
               </ul>
             </div>
           </div>
@@ -102,7 +103,7 @@ function Footer() {
             <div className="flex-column align-items-center">
               © {new Date().getFullYear()}{' '}
               <Link href="/" className="text-primary">
-                WorldTradeX
+                World TradeX
               </Link>
               . All rights reserved.
             </div>

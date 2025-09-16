@@ -129,10 +129,10 @@ const SecondaryList = () => {
     indexOfFirstItem,
     indexOfLastItem
   );
-    useEffect(()=>{
-    trackMixpanelEvent(BUYER_ORDER_HISTORY_VIEW_SECONDARY_ORDER_LIST)
-    },[])
-  
+  useEffect(() => {
+    trackMixpanelEvent(BUYER_ORDER_HISTORY_VIEW_SECONDARY_ORDER_LIST);
+  }, []);
+
   return (
     <>
       <Spinner show={loading}>
@@ -155,9 +155,12 @@ const SecondaryList = () => {
                   SearchValue={SecondaryOrderSearch}
                   onChange={(e: any) => {
                     SetSecondaryOrderSearch(e.target.value);
-                     trackMixpanelEvent(BUYER_ORDER_HISTORY_SEARCH_SECONDARY_ORDER_LIST,{
-                                          searchKeyword:e.target.value
-                                        })
+                    trackMixpanelEvent(
+                      BUYER_ORDER_HISTORY_SEARCH_SECONDARY_ORDER_LIST,
+                      {
+                        searchKeyword: e.target.value,
+                      }
+                    );
                   }}
                 />
               </div>

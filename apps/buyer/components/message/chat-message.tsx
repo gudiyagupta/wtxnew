@@ -74,11 +74,9 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
     commonMessages[date] = messagesByDate[date];
   });
   const handleRFqRedirection = (item: any) => {
-    console.log('item', item);
     const QuoteIdData = rfqdata?.mentionRFQ?.items?.filter(
       (fd: any) => fd?.id === item?.id
     );
-    console.log('QuoteIdData', QuoteIdData);
     if (item?.type === 'Open' || item?.type === 'Invited') {
       if (QuoteIdData?.length !== 0)
         router.push(

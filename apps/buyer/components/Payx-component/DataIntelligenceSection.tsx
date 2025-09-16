@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { Card, CardContent } from './ui/card';
+import { LEVERAGING } from 'apps/buyer/assets';
 
 const DataIntelligenceSection = () => {
   const [ref, inView] = useInView({
@@ -90,7 +91,7 @@ const DataIntelligenceSection = () => {
           >
             <motion.img
               variants={itemVariants}
-              src="/data/payx/transaction.png"
+              src={LEVERAGING.src}
               alt="Transaction Explorer interface showing product data"
               className="w-full h-auto"
             />

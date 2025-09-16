@@ -5,9 +5,8 @@ import React from 'react';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import Cookies from 'js-cookie';
 
-
 const Sidebar = () => {
-    const [loggedIn, setLoggedIn] = useState<string | null>(null);
+  const [loggedIn, setLoggedIn] = useState<string | null>(null);
   const pathname = usePathname();
 
   // Function to check if user is logged in
@@ -20,8 +19,6 @@ const Sidebar = () => {
   };
 
   useEffect(() => {
-    console.log('Component mounted or pathname changed'); // Debugging log
-
     // Check login status when component mounts or pathname changes
     checkLoginStatus();
 
@@ -37,10 +34,11 @@ const Sidebar = () => {
       window.removeEventListener('storage', handleStorageChange);
     };
   }, [pathname]);
-  
+
   return (
-    <><div>
-    {/* <nav className="navbar navbar-expand-lg navbar-glass">
+    <>
+      <div>
+        {/* <nav className="navbar navbar-expand-lg navbar-glass">
       <div className="container-fluid">
         <div className="d-flex justify-content-between align-items-center w-100">
           <div className="d-flex align-items-center">
@@ -66,10 +64,10 @@ const Sidebar = () => {
         </div>
       </div>
     </nav> */}
-          {/* <SellerController /> */}
+        {/* <SellerController /> */}
 
-    <div className="main-wrapper overflow-x-hidden">
-      {/* <nav className="navbar-vertical-nav d-none d-xl-block ">
+        <div className="main-wrapper overflow-x-hidden">
+          {/* <nav className="navbar-vertical-nav d-none d-xl-block ">
         <div className="navbar-vertical">
           <div className="px-4 py-5">
             <Link href="/" className="navbar-brand">
@@ -130,91 +128,64 @@ const Sidebar = () => {
       </nav>
       */}
 
-      <nav
-        className="navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac"
-        tabIndex={-1}
-        id="offcanvasExample"
-      >
-        <div className="navbar-vertical">
-          <div className="px-4 py-5 d-flex justify-content-between align-items-center">
-            <Link href="/" className="navbar-brand">
-              <img src="../assets/images/logo/freshcart-logo.svg" alt="" />
-            </Link>
-            <button
-              type="button"
-              className="btn-close"
-              data-bs-dismiss="offcanvas"
-              aria-label="Close"
-            ></button>
-          </div>
-          <div
-            className="navbar-vertical-content flex-grow-1 simplebar-scrollable-y"
-            data-simplebar="init"
+          <nav
+            className="navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac"
+            tabIndex={-1}
+            id="offcanvasExample"
           >
-            <div className="simplebar-wrapper" style={{ margin: '0px' }}>
-              <div className="simplebar-height-auto-observer-wrapper">
-                <div className="simplebar-height-auto-observer"></div>
+            <div className="navbar-vertical">
+              <div className="px-4 py-5 d-flex justify-content-between align-items-center">
+                <Link href="/" className="navbar-brand">
+                  <img src="../assets/images/logo/freshcart-logo.svg" alt="" />
+                </Link>
+                <button
+                  type="button"
+                  className="btn-close"
+                  data-bs-dismiss="offcanvas"
+                  aria-label="Close"
+                ></button>
               </div>
               <div className="simplebar-mask">
                 <div
-                  className="simplebar-offset"
-                  style={{ right: '0px', bottom: '0px' }}
+                  className="simplebar-track simplebar-horizontal"
+                  style={{ visibility: 'hidden' }}
                 >
                   <div
-                    className="simplebar-content-wrapper"
-                    tabIndex={0}
-                    role="region"
-                    aria-label="scrollable content"
-                    style={{ height: '100%', overflow: 'hidden scroll' }}
-                  >
-                    <AdminMenu />
-                  </div>
+                    className="simplebar-scrollbar"
+                    style={{ width: '0px', display: 'none' }}
+                  ></div>
+                </div>
+                <div
+                  className="simplebar-track simplebar-vertical"
+                  style={{ visibility: 'visible' }}
+                >
+                  <div
+                    className="simplebar-scrollbar"
+                    style={{
+                      height: '782px',
+                      transform: 'translate3d(0px, 0px, 0px)',
+                      display: 'block',
+                    }}
+                  ></div>
                 </div>
               </div>
-              <div
-                className="simplebar-placeholder"
-                style={{ width: '279px', height: '1014px' }}
-              ></div>
             </div>
-            <div
-              className="simplebar-track simplebar-horizontal"
-              style={{ visibility: 'hidden' }}
-            >
-              <div
-                className="simplebar-scrollbar"
-                style={{ width: '0px', display: 'none' }}
-              ></div>
-            </div>
-            <div
-              className="simplebar-track simplebar-vertical"
-              style={{ visibility: 'visible' }}
-            >
-              <div
-                className="simplebar-scrollbar"
-                style={{
-                  height: '782px',
-                  transform: 'translate3d(0px, 0px, 0px)',
-                  display: 'block',
-                }}
-              ></div>
-            </div>
-          </div>
+          </nav>
+          <main
+            className={
+              pathname.includes('/orders') || pathname.includes('/dashboard')
+                ? `w-100 ${pathname.includes('/orders') ? 'bg-grey' : ''}`
+                : 'w-100 '
+            }
+          >
+            <section className="container-fluid back-content ">
+              {/* {children} */}
+            </section>
+          </main>
         </div>
-      </nav>
-      <main
-        className={
-          pathname.includes('/orders') || pathname.includes('/dashboard')
-            ? `w-100 ${pathname.includes('/orders') ? 'bg-grey' : '' }`
-            : 'w-100 '
-        }
-      >
-        <section className="container-fluid back-content ">
-          {/* {children} */}
-        </section>
-      </main>
-    </div>
-  </div></>
-  )
-}
+      </div>
+    </>
+  );
+};
 
-export default Sidebar
+export default Sidebar;

@@ -1,73 +1,71 @@
 {
-    "data": [
-      {
-        "label": "Active",
-        "search_value":"active",
-        "value": true
+  "data": [
+    {
+      "label": "Active",
+      "search_value": "active",
+      "value": true
     },
     {
-        "label": "Inactive",
-        "search_value":"inactive",
-        "value": false
+      "label": "Inactive",
+      "search_value": "inactive",
+      "value": false
     },
-      {
-        "options": [
-          "Disputed Status"
-        ]
-      },
-      {
-        "tableColumn": [
-          { 
-            "name": "Order Type",
-            "key": "orderType",
-            "status": true
-          },
-          { 
-            "name": "Order Raised To",
-            "key": "orderRaised",
-            "status": true
-          },
-          { 
-            "name": "Business Name",
-            "key": "businessName",
-            "status": true
-          },
-          { 
-            "name": "PO ID",
-            "key": "PoId",
-            "status": true
-          },
-          { 
-            "name": "Product Name",
-            "key": "productName",
-            "status": true
-          },
-          { 
-            "name": "Transported By",
-            "key": "transportedBy",
-            "status": true
-          },
-          { 
-            "name": "Total Amount",
-            "key": "totalAmount",
-            "status": true
-          },
-          { 
-            "name": "Created At",
-            "key": "createdAt",
-            "status": true
-          },
-          { 
-            "name": "Status",
-            "key": "status",
-            "status": false
-          },
-          { 
-            "name": "Action",
-            "key": "",
-            "status": false
-          }
-        ]
-      }
-    ]
-  }
+    {
+      "options": ["Disputed Status"]
+    },
+    {
+      "tableColumn": [
+        {
+          "name": "Order Type",
+          "key": "orderType",
+          "status": true
+        },
+        {
+          "name": "Order Raised To",
+          "key": "orderRaised",
+          "status": true
+        },
+        {
+          "name": "Business Name",
+          "key": "businessName",
+          "status": true
+        },
+        {
+          "name": "PO ID",
+          "key": "PoId",
+          "status": true
+        },
+        {
+          "name": "Product Name",
+          "key": "productName",
+          "status": true
+        },
+        {
+          "name": "Transported By",
+          "key": "transportedBy",
+          "status": true
+        },
+        {
+          "name": "Total Amount",
+          "key": "totalAmount",
+          "status": true
+        },
+        {
+          "name": "Created At",
+          "key": "createdAt",
+          "status": true
+        },
+        {
+          "name": "Status",
+          "key": "status",
+          "status": false
+        },
+        {
+          "name": "Action",
+          "key": "",
+          "status": false
+        }
+      ]
+    }
+  ]
+}

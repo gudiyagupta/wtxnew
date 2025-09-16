@@ -287,9 +287,8 @@ const AcceptedRfqViewQuote = (props: any) => {
     if (
       item?.trackerData &&
       (item?.trackerData?.isPayed === true ||
-        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated'||
-         item?.trackerData?.trackerOrderStatus === 'Payment_initiated'
-      )
+        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated' ||
+        item?.trackerData?.trackerOrderStatus === 'Payment_initiated')
     ) {
       setOpenViewDetailsModal(true);
       return;
@@ -476,8 +475,8 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     rfqDetails?.trackerData?.isPayed === true ||
                                     rfqDetails?.trackerData
                                       ?.trackerOrderStatus ===
-                                      'Payment_Initiated'||
-                                       rfqDetails?.trackerData
+                                      'Payment_Initiated' ||
+                                    rfqDetails?.trackerData
                                       ?.trackerOrderStatus ===
                                       'Payment_initiated'
                                       ? 'btn_green'
@@ -492,10 +491,10 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     ? 'Tracker Order Placed'
                                     : rfqDetails?.trackerData
                                         ?.trackerOrderStatus ===
-                                      'Payment_Initiated'||
-                                       rfqDetails?.trackerData
+                                        'Payment_Initiated' ||
+                                      rfqDetails?.trackerData
                                         ?.trackerOrderStatus ===
-                                      'Payment_initiated'
+                                        'Payment_initiated'
                                     ? 'Tracker Payment Initiated'
                                     : 'Place Tracker Order'}
                                 </button>
@@ -602,6 +601,18 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   </p>
                                 </div>
                               </div>
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Listing Type</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-1">
+                                    {rfqDetails?.isFutureHarvest
+                                      ? 'Future Listing'
+                                      : 'Current Listing'}
+                                  </p>
+                                </div>
+                              </div>
                             </div>
 
                             <div className="col-12 col-md-6 col-lg-5">
@@ -700,6 +711,21 @@ const AcceptedRfqViewQuote = (props: any) => {
                                       : 'No'}
                                   </p>
                                 </div>
+                                {rfqDetails?.isFutureHarvest && (
+                                  <div className="row">
+                                    <div className="col-md-6 col-6">
+                                      <p className="tit-8">Status Type</p>
+                                    </div>
+                                    <div className="col-md-6 col-6">
+                                      <p className="tit-1">
+                                        {rfqDetails?.futureHarvestStatus ===
+                                        'harvested'
+                                          ? 'Harvested'
+                                          : 'Not Harvested'}
+                                      </p>
+                                    </div>
+                                  </div>
+                                )}
                               </div>
                             </div>
                           </div>
@@ -807,7 +833,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                               </div>
                               <div className="row">
                                 <div className="col-md-6 col-6">
-                                  <p className="tit-8">Joined WorldTradeX</p>
+                                  <p className="tit-8">Joined World TradeX</p>
                                 </div>
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">

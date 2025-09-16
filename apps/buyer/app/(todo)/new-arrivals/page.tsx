@@ -39,6 +39,7 @@ export default function TopRanking(props: any) {
   const [page, setPage] = useState<number>(0);
   const [hasMore, setHasMore] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(false);
+  const [activeTabIndex, setActiveTabIndex] = useState(0);
   const observer = useRef<IntersectionObserver>();
 
   const { data: productCategories } = useQuery<CategoryData>(
@@ -52,56 +53,56 @@ export default function TopRanking(props: any) {
     }
   );
   const shouldClause = useMemo(() => {
-  const search = subcategorySearch?.trim();
-  if (!search) return [];
+    const search = subcategorySearch?.trim();
+    if (!search) return [];
 
-  return [
-    {
-      query_string: {
-        query: `*${search}*`,
-        fields: ['name', 'id'],
-        default_operator: 'AND',
-      },
-    },
-  ];
-}, [subcategorySearch]);
- 
-  const fetchProducts = async (reset = false) => {
-  setLoading(true);
-  try {
-    const mustConditions: any[] = [{ match: { active: true } }];
-
-    if (selectedCategory) {
-      mustConditions.push({ match: { productCategoryId: selectedCategory } });
-    }
-
-    const body: any = {
-      query: {
-        bool: {
-          must: mustConditions,
-          ...(shouldClause.length > 0 && {
-            should: shouldClause,
-            minimum_should_match: 1,
-          }),
+    return [
+      {
+        query_string: {
+          query: `*${search}*`,
+          fields: ['name', 'id'],
+          default_operator: 'AND',
         },
       },
-      from: reset ? 0 : page * (props?.limit || 10),
-      size: props?.limit || 10,
-      sort: [{ createdAt: { order: 'desc' } }],
-    };
+    ];
+  }, [subcategorySearch]);
 
-    const res = await elasticSearchRequest(body);
-    const hits = res?.hits?.hits || [];
-    const newItems = hits.map((h: any) => ({ key: h._id, ...h._source }));
+  const fetchProducts = async (reset = false) => {
+    setLoading(true);
+    try {
+      const mustConditions: any[] = [{ match: { active: true } }];
 
-    setListData(prev => (reset ? newItems : [...prev, ...newItems]));
-    setHasMore(hits.length === (props?.limit || 10));
-  } catch (err) {
-    console.error(err);
-  } finally {
-    setLoading(false);
-  }
-};
+      if (selectedCategory) {
+        mustConditions.push({ match: { productCategoryId: selectedCategory } });
+      }
+
+      const body: any = {
+        query: {
+          bool: {
+            must: mustConditions,
+            ...(shouldClause.length > 0 && {
+              should: shouldClause,
+              minimum_should_match: 1,
+            }),
+          },
+        },
+        from: reset ? 0 : page * (props?.limit || 10),
+        size: props?.limit || 10,
+        sort: [{ createdAt: { order: 'desc' } }],
+      };
+
+      const res = await elasticSearchRequest(body);
+      const hits = res?.hits?.hits || [];
+      const newItems = hits.map((h: any) => ({ key: h._id, ...h._source }));
+
+      setListData((prev) => (reset ? newItems : [...prev, ...newItems]));
+      setHasMore(hits.length === (props?.limit || 10));
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     fetchProducts(true);
@@ -133,6 +134,7 @@ export default function TopRanking(props: any) {
   }, [productCategories]);
 
   const updateOptions = (index: number) => {
+    setActiveTabIndex(index);
     const updatedStatus = options.map((opt: Category, index1: number) => {
       if (index === index1) {
         setSelectedCategory(opt.id || '');
@@ -146,9 +148,9 @@ export default function TopRanking(props: any) {
     (node: any) => {
       if (loading) return;
       if (observer.current) observer.current.disconnect();
-      observer.current = new IntersectionObserver(entries => {
+      observer.current = new IntersectionObserver((entries) => {
         if (entries[0].isIntersecting && hasMore) {
-          setPage(prev => prev + 1);
+          setPage((prev) => prev + 1);
         }
       });
       if (node) observer.current.observe(node);
@@ -191,12 +193,12 @@ export default function TopRanking(props: any) {
           </div>
         </div>
         <div className="overflow-hidden t-scroll">
-          <Tabs options={options} updateState={updateOptions} />
+          <Tabs options={options} updateState={updateOptions} activeIndex={activeTabIndex}/>
         </div>
         <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
           <div className="row p-0">
             {listData?.map((item: Product, index: number) => {
-              if (listData?.length === index + 1) {
+              if (listData?.length === index + 1 && hasMore) {
                 return (
                   <div ref={lastElementRef} key={item.key}>
                     <ProductCard1
@@ -221,7 +223,7 @@ export default function TopRanking(props: any) {
           </div>
         </div>
         {loading && <Loader />}
-        {!loading && !listData?.length && <NoDataFound  type="Data"/>}
+        {!loading && !listData?.length && <NoDataFound type="Data" />}
       </div>
     </>
   );

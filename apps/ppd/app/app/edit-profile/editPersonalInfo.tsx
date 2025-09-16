@@ -10,7 +10,11 @@ const EditPersonalInfo = (props: any) => {
 
   // Id document Upload
   const handleChangeProfile = async (e: any) => {
-    if (e.target.files && e.target.files[0] && isValidImageFileUploaded(e?.target?.files[0],'1')) {
+    if (
+      e.target.files &&
+      e.target.files[0] &&
+      isValidImageFileUploaded(e?.target?.files[0], '1')
+    ) {
       const toastId = toast.loading('Uploading...');
       try {
         e.preventDefault();
@@ -31,8 +35,8 @@ const EditPersonalInfo = (props: any) => {
       } finally {
         toast.dismiss(toastId);
       }
-    }else{
-      toast.error("Uploaded file is not supported. Please upload again.")
+    } else {
+      toast.error('Uploaded file is not supported. Please upload again.');
     }
   };
 
@@ -73,9 +77,8 @@ const EditPersonalInfo = (props: any) => {
 
   return (
     <div>
-  
       <h3 className="info-title">Company representative information</h3>
-    
+
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
           <span className="form-label-custom">Identity Document</span>
@@ -161,7 +164,7 @@ const EditPersonalInfo = (props: any) => {
           className="form-control custom-input"
           name="id_document_number"
           onChange={handleChange}
-            value={values.id_document_number}
+          value={values.id_document_number}
         />
         {errors.id_document_number &&
           touched.id_document_number &&

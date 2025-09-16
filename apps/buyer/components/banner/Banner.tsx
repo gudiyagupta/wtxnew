@@ -1,4 +1,7 @@
 import React from 'react';
+'use client'
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 interface BannerProps {
   imageUrl: { src: string };
   text: string;
@@ -6,8 +9,16 @@ interface BannerProps {
 }
 
 const Banner: React.FC<BannerProps> = ({ imageUrl, text, description }) => {
+  const searchParams = useSearchParams();
+  const platform = searchParams.get('platform');
+    const [hide, setHide] = useState(false);
+  
+    useEffect(() => {
+      setHide(platform === 'flutter');
+    }, [platform]);
+
   return (
-    <div className="position-relative text-white mt-18 mt-md-16">
+    <div className={`position-relative text-white ${!hide ? 'mt-18 mt-md-16' : ''}`}>
       {/* Banner Image */}
       <img
         src={imageUrl.src}
@@ -27,3 +38,4 @@ const Banner: React.FC<BannerProps> = ({ imageUrl, text, description }) => {
 };
 
 export default Banner;
+

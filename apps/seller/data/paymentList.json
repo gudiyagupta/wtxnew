@@ -1,73 +1,73 @@
 {
-    "data": [
+  "data": [
+    {
+      "label": "Initiated",
+      "search_value": "initiated",
+      "value": "INITIATED"
+    },
+    {
+      "label": "Processing",
+      "search_value": "processing",
+      "value": "PROCESSING"
+    },
+    {
+      "label": "In Escrow",
+      "search_value": "in escrow",
+      "value": "IN_ESCROW"
+    },
+    {
+      "label": "Failed",
+      "search_value": "failed",
+      "value": "FAILED"
+    },
+    {
+      "label": "Succeeded",
+      "search_value": "succeeded",
+      "value": "SUCCEEDED"
+    },
+    {
+      "options": [
+        "All",
+        "Initiated",
+        "Processing",
+        "In Escrow",
+        "Failed",
+        "Succeeded"
+      ]
+    },
+    {
+      "tableColumn": [
         {
-            "label": "Initiated",
-            "search_value": "initiated",
-            "value": "INITIATED"
-        },     
-        {
-            "label": "Processing",
-            "search_value": "processing",
-            "value": "PROCESSING"
+          "name": "Order Number",
+          "key": "orderNumber",
+          "status": false
         },
         {
-            "label": "In Escrow",
-            "search_value": "in escrow",
-            "value": "IN_ESCROW"
+          "name": "Amount",
+          "key": "amount",
+          "status": true
         },
         {
-            "label": "Failed",
-            "search_value": "failed",
-            "value": "FAILED"
+          "name": "Currency",
+          "key": "currency",
+          "status": true
         },
         {
-            "label": "Succeeded",
-            "search_value": "succeeded",
-            "value": "SUCCEEDED"
+          "name": "Payment Status",
+          "key": "status",
+          "status": false
         },
         {
-            "options": [
-                "All",
-                "Initiated",
-                "Processing",
-                "In Escrow",
-                "Failed",
-                "Succeeded"
-            ]
+          "name": "Created On",
+          "key": "createdAt",
+          "status": true
         },
         {
-            "tableColumn": [
-          { 
-            "name": "Order Number",
-            "key": "orderNumber",
-            "status": false
-          },
-          { 
-            "name": "Amount",
-            "key": "amount",
-            "status": true
-          },
-          { 
-            "name": "Currency",
-            "key": "currency",
-            "status": true
-          },
-          { 
-            "name": "Payment Status",
-            "key": "status",
-            "status": false
-          },
-          { 
-            "name": "Created On",
-            "key": "createdAt",
-            "status": true
-          },
-          { 
-            "name": "Action",
-            "key": "action",
-            "status": true
-          }
-            ]
+          "name": "Action",
+          "key": "action",
+          "status": true
         }
-    ]
+      ]
+    }
+  ]
 }

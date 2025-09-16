@@ -87,14 +87,20 @@
 // };
 import { NextRequest, NextResponse } from 'next/server';
 
-const guestRoutes = ['/login', '/register', '/user-selection', '/switch-to-ppd'];
+const guestRoutes = [
+  '/login',
+  '/register',
+  '/user-selection',
+  '/switch-to-ppd',
+];
 const hybridRoutes = ['/onboarding', '/'];
 
 export function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const token = request.cookies.get('accessToken')?.value;
-  
-  const onboardStatus = request.cookies.get('onboardedStatus')?.value === 'true';
+
+  const onboardStatus =
+    request.cookies.get('onboardedStatus')?.value === 'true';
 
   // Allow hybrid routes unconditionally
   if (hybridRoutes.includes(path)) {

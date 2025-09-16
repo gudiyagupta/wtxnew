@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
-
+import PhoneInput from 'react-phone-number-input';
 // Static imports
 import validationSchema from '../../../validations/onboardingValidation';
 import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
@@ -14,9 +14,6 @@ import {
 } from '../../../graphql/queries';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
-import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
-import { useDispatch } from 'react-redux';
-import { handleRequestKyc } from 'apps/buyer/utils/functions';
 import Cookies from 'js-cookie';
 import Tooltip from 'apps/buyer/components/tooltip/DynamicTooltip';
 interface CountryState {
@@ -38,7 +35,6 @@ export default function RegisterControl() {
   ];
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [onboardingUser] = useMutation(ONBOARDING_USER);
-  const [RequestKYC] = useMutation(REQUEST_KYC);
   const [loading, setLoading] = useState(false);
   const [buyerId, setBuyerId] = useState<any>('');
   const [fcmCalled, setFCMCalled] = useState(false);
@@ -290,6 +286,7 @@ export default function RegisterControl() {
     business_type: '',
     description: '',
     name: '',
+    mobileNumber: '',
     categories: [],
     markets: [],
     other_reason: '',
@@ -302,7 +299,7 @@ export default function RegisterControl() {
       zipCode: '',
     },
   });
-
+  console.log('initailvalues', initialValues);
   useEffect(() => {
     if (buyerData?.getBuyer?.data?.businessName) {
       setInitialValues({
@@ -344,6 +341,7 @@ export default function RegisterControl() {
       const {
         business_type,
         description,
+        mobileNumber,
         name,
         categories,
         markets,
@@ -356,6 +354,9 @@ export default function RegisterControl() {
           input: {
             businessName: name,
             businessDescription: description,
+            ...(buyerData?.isSocialSignedUp && {
+              phone: mobileNumber,
+            }),
             businessType: business_type,
             mainMarket: markets,
             categories: categories.length ? categories : '',
@@ -384,6 +385,21 @@ export default function RegisterControl() {
       setLoading(false);
     }
   };
+  const isFormFilled = (values: typeof initialValues): boolean => {
+    const isAddressFilled = Object.values(values.address).some(
+      (val) => val !== ''
+    );
+    return (
+      values.business_type !== '' ||
+      values.description !== '' ||
+      values.name !== '' ||
+      values.mobileNumber !== '' ||
+      values.other_reason !== '' ||
+      values.categories.length > 0 ||
+      values.markets.length > 0 ||
+      isAddressFilled
+    );
+  };
 
   return (
     <>
@@ -410,7 +426,6 @@ export default function RegisterControl() {
                 validationSchema={validationSchema}
                 onSubmit={(values) => {
                   submitForm(values);
-                  // toast.success("Profile Created Successfully!")
                 }}
               >
                 {({
@@ -420,10 +435,9 @@ export default function RegisterControl() {
                   handleChange,
                   handleBlur,
                   handleSubmit,
-                  isSubmitting,
+
                   setFieldValue,
-                  isValid,
-                  dirty,
+
                   /* and other goodies */
                 }) => {
                   useEffect(() => {
@@ -789,96 +803,105 @@ export default function RegisterControl() {
                           )}
                       </div>
 
-                      {values.business_type === 'Other' && (
-                        <div className="mb-3">
-                          <input
-                            type="text"
-                            id="description"
-                            required
-                            className="form-control custom-input"
-                            placeholder="Enter business type"
-                            name="other_reason"
-                            onChange={handleChange}
-                            // onBlur={handleBlur}
-                            value={values.other_reason}
-                          />
-                          {errors.other_reason &&
-                            touched.other_reason &&
-                            errors.other_reason && (
-                              <p className="text-danger">
-                                {errors?.other_reason}
-                              </p>
-                            )}
-                        </div>
-                      )}
-
-                      <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">
-                            Categories of Interest
-                          </span>
-                          {/* <span className="form-label-required">*</span> */}
-                        </label>
-                        <div className="d-flex flex-wrap justify-content-start">
-                          {categories?.map((category: any, index: any) => {
-                            return (
-                              <button
-                                key={index}
-                                className={`btn-outline-secondary mb-2 me-2 chip-btn ${selectedCategories.includes(category?.id)
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="email">
+                        <span className="form-label-custom">
+                          Categories of Interest
+                        </span>
+                      </label>
+                      <div className="d-flex flex-wrap justify-content-start">
+                        {categories?.map((category: any, index: any) => {
+                          return (
+                            <button
+                              key={index}
+                              className={`btn-outline-secondary mb-2 me-2 chip-btn ${selectedCategories.includes(category?.id)
                                   ? 'chip-btn-selected'
                                   : ''
-                                  }`}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  !loading &&
-                                    handleSelectCategories(
-                                      category?.id,
-                                      setFieldValue
-                                    );
-                                }}
-                              >
-                                {category?.name}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        {errors.categories &&
-                          touched.categories &&
-                          errors.categories && (
-                            <p className="text-danger">{errors?.categories}</p>
-                          )}
+                                }`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                !loading &&
+                                  handleSelectCategories(
+                                    category?.id,
+                                    setFieldValue
+                                  );
+                              }}
+                            >
+                              {category?.name}
+                            </button>
+                          );
+                        })}
                       </div>
-
-                      <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">Main Market</span>
-                          <span className="form-label-required">*</span>
-                        </label>
-                        <div className="d-flex flex-wrap justify-content-start">
-                          {markets?.map((market: any, index: any) => {
-                            return (
-                              <button
-                                key={index}
-                                className={`btn-outline-secondary mb-2 me-2 chip-btn ${selectedMarkets.includes(market)
-                                  ? 'chip-btn-selected'
-                                  : ''
-                                  }`}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  !loading &&
-                                    handleSelectMarkets(market, setFieldValue);
-                                }}
-                              >
-                                {market}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        {errors.markets && touched.markets && errors.markets && (
-                          <p className="text-danger">{errors?.markets}</p>
+                      {errors.categories &&
+                        touched.categories &&
+                        errors.categories && (
+                          <p className="text-danger">{errors?.categories}</p>
                         )}
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="email">
+                        <span className="form-label-custom">Main Market</span>
+                        <span className="form-label-required">*</span>
+                      </label>
+                      <div className="d-flex flex-wrap justify-content-start">
+                        {markets?.map((market: any, index: any) => {
+                          return (
+                            <button
+                              key={index}
+                              className={`btn-outline-secondary mb-2 me-2 chip-btn ${selectedMarkets.includes(market)
+                                  ? 'chip-btn-selected'
+                                  : ''
+                                }`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                !loading &&
+                                  handleSelectMarkets(market, setFieldValue);
+                              }}
+                            >
+                              {market}
+                            </button>
+                          );
+                        })}
                       </div>
-                      <div className="d-grid gap-2">
+                      {errors.markets && touched.markets && errors.markets && (
+                        <p className="text-danger">{errors?.markets}</p>
+                      )}
+                    </div>
+                    <div className="d-flex gap-2">
+                      {/* skip button */}
+                      <button
+                        type="button"
+                        disabled={loading || isFormFilled(values)}
+                        className="mb-10 mt-6 w-50 rounded-1 bg-white"
+                        onClick={() => {
+                          setFCMCalled(true);
+                          window.location.href = '/app/dashboard';
+                        }}
+                      >
+                        Skip & Complete Later
+                      </button>
+                      {/* complete button */}
+                      <button
+                        type="submit"
+                        disabled={loading}
+                        className="btn-custom mb-10 mt-6 w-50"
+                      >
+                        {!loading ? (
+                          'Complete'
+                        ) : (
+                          <>
+                            <span
+                              className="spinner-border spinner-border-sm loader-btn"
+                              role="status"
+                              aria-hidden="true"
+                            ></span>
+                            <span className="sr-only"> Loading...</span>
+                          </>
+                        )}
+                        </button>
+                      </div>
+                      {/* <div className="d-grid gap-2">
                         <button
                           type="submit"
                           disabled={loading}
@@ -897,7 +920,7 @@ export default function RegisterControl() {
                             </>
                           )}
                         </button>
-                      </div>
+                      </div> */}
                     </form>)
                 }
                 }

@@ -132,23 +132,19 @@ const Filters = (props: any) => {
                             id="inlineRadio1"
                             checked={
                               SelectCancelledFilter?.postedOn?.startDate ===
-                              isoDateToday?.startDate &&
+                                isoDateToday?.startDate &&
                               SelectCancelledFilter?.postedOn?.endDate ===
-                              isoDateToday?.endDate
+                                isoDateToday?.endDate
                             }
                             onChange={() => {
                               setSelectCancelledFilter({
                                 ...SelectCancelledFilter,
                                 postedOn: isoDateToday,
                               });
-                           
+
                               setCancelledCustomSelected(false);
                               SetShowCancelFIlter(false);
                             }}
-                          
-                          
-                             
-                          
                           />
                           <label
                             className="form-check-label-1"
@@ -273,7 +269,9 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate = moment(e).startOf("day").toISOString();
+                                      const formattedDate = moment(e)
+                                        .startOf('day')
+                                        .toISOString();
                                       setSelectCancelledFilter({
                                         ...SelectCancelledFilter,
                                         postedOn: {
@@ -317,7 +315,9 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                       const formattedDate = moment(e).endOf("day").toISOString();
+                                      const formattedDate = moment(e)
+                                        .endOf('day')
+                                        .toISOString();
                                       setSelectCancelledFilter({
                                         ...SelectCancelledFilter,
                                         postedOn: {
@@ -352,27 +352,37 @@ const Filters = (props: any) => {
                       sort: 'NEW_TO_OLD',
                       status: 'Cancelled',
                       createdFor:
-      TabType === 'Seller'
-        ? 'Seller'
-        : TabType === 'PPD'
-        ? 'PPD'
-        : TabType === 'TransX'
-        ? 'Transx'
-        : '',
-        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
+                        TabType === 'Seller'
+                          ? 'Seller'
+                          : TabType === 'PPD'
+                          ? 'PPD'
+                          : TabType === 'TransX'
+                          ? 'Transx'
+                          : '',
+                      type:
+                        TabType === 'Seller'
+                          ? undefined
+                          : TabType === 'PPD'
+                          ? 'Open'
+                          : undefined,
                     });
                     setSelectCancelledFilter({
                       sort: 'NEW_TO_OLD',
                       status: 'Cancelled',
                       createdFor:
-                      TabType === 'Seller'
-                        ? 'Seller'
-                        : TabType === 'PPD'
-                        ? 'PPD'
-                        : TabType === 'TransX'
-                        ? 'Transx'
-                        : '',
-                        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
+                        TabType === 'Seller'
+                          ? 'Seller'
+                          : TabType === 'PPD'
+                          ? 'PPD'
+                          : TabType === 'TransX'
+                          ? 'Transx'
+                          : '',
+                      type:
+                        TabType === 'Seller'
+                          ? undefined
+                          : TabType === 'PPD'
+                          ? 'Open'
+                          : undefined,
                     });
                   }}
                 >

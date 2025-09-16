@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
 import { Formik } from 'formik';
+import parse from 'html-react-parser';
 // import article from '../../../../assets/article.png';
 // import galleryBlack from '../../../../assets/galleryBlack.png';
 // import pdfPic from '../../../../assets/picture_as_pdf.png';
@@ -30,6 +31,7 @@ import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidati
 import { formatDate, getFileType } from 'apps/seller/utils/functions';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 import { trackMixpanelEvent } from 'apps/seller/utils';
+import Filters from '../../../../components/modal/view-full-screen';
 import { TRACK_ONGOING_RFQ_QUOTE_UPDATE } from 'apps/seller/constants';
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import { RecommendedDimensions } from 'apps/seller/components';
@@ -116,6 +118,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     useState<businessAddressProps>();
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
   const [bankList, setBankList] = useState([]);
+  const [open, setOpen] = useState<boolean>(false);
 
   const [formData, setFormData] = useState({
     category: '',
@@ -820,8 +823,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 {rfqDetails?.integrityTracker === true
                                   ? 'Yes'
                                   : rfqDetails?.integrityTracker === false
-                                  ? 'No'
-                                  : 'N/A'}
+                                    ? 'No'
+                                    : 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -860,17 +863,17 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               {/* price */}
                               <div className="row">
                                 <div className="col-md-6 col-6">
-                                  <p className="tit-8">Estimated Price</p>
+                                  <p className="tit-8">Expected Price</p>
                                 </div>
 
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
                                     {rfqDetails?.productUnitPrice &&
-                                    rfqDetails?.quantity
+                                      rfqDetails?.quantity
                                       ? `$${(
-                                          rfqDetails?.productUnitPrice *
-                                          rfqDetails?.quantity
-                                        ).toFixed(2)}`
+                                        rfqDetails?.productUnitPrice *
+                                        rfqDetails?.quantity
+                                      ).toFixed(2)}`
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -878,7 +881,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               {/* hsn */}
                               <div className="row">
                                 <div className="col-md-6 col-6">
-                                  <p className="tit-8">HSN Code</p>
+                                  <p className="tit-8">HS Code</p>
                                 </div>
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
@@ -910,20 +913,52 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       </div>
 
                       {rfqDetails?.sampleDescription ||
-                      rfqDetails?.additionalNotes ? (
+                        rfqDetails?.additionalNotes ? (
                         <div className="row">
                           <h5 className="mb-2 mt-4">
                             {rfqDetails?.isSampleOrder
                               ? 'Customization Details'
-                              : 'Additional Notes by Buyer'}
+                              : ''}
                           </h5>
-                          <div className="col-md-12">
-                            <p className="">
-                              {rfqDetails?.isSampleOrder
-                                ? rfqDetails?.sampleDescription
-                                : rfqDetails?.additionalNotes}
-                            </p>
-                          </div>
+                          {rfqDetails?.isSampleOrder ? (
+                            <div className="col-md-12">
+                              <p className="">
+                                {rfqDetails?.isSampleOrder
+                                  ? rfqDetails?.sampleDescription
+                                  : ''}
+                              </p>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="container-fluid mt-5">
+                                <div className="row align-items-center">
+                                  <div className="col-md-12 col-xs-12">
+                                    <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
+                                      <h5 className="mb-2 mt-4">
+                                        Additional Notes By Buyer
+                                      </h5>
+                                      <button
+                                        className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
+                                        onClick={() => setOpen(true)}
+                                        disabled={
+                                          !rfqDetails?.additionalNotes ||
+                                          rfqDetails?.additionalNotes?.length <
+                                          300
+                                        }
+                                      >
+                                        View on Full Screen
+                                      </button>
+                                    </div>
+                                    <div className="note-parse-html">
+                                      {(rfqDetails?.additionalNotes &&
+                                        parse(rfqDetails?.additionalNotes)) ||
+                                        'N/A'}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </>
+                          )}
                         </div>
                       ) : (
                         ''
@@ -1083,8 +1118,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                       {businessDetails?.name
                                         ? businessDetails?.name
                                         : businessDetails?.fullName
-                                        ? businessDetails?.fullName
-                                        : 'N/A'}
+                                          ? businessDetails?.fullName
+                                          : 'N/A'}
                                     </p>
                                   </div>
                                 </div>
@@ -1102,16 +1137,16 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 </div>
                                 <div className="row">
                                   <div className="col-md-6 col-6">
-                                    <p className="tit-8">Joined WorldTradeX</p>
+                                    <p className="tit-8">Joined World TradeX</p>
                                   </div>
                                   <div className="col-md-6 col-6">
                                     <p className="tit-2-a">
                                       {' '}
                                       {businessDetails?.createdAt
                                         ? formatDate(
-                                            businessDetails?.createdAt,
-                                            'YYYY'
-                                          )
+                                          businessDetails?.createdAt,
+                                          'YYYY'
+                                        )
                                         : 'N/A'}
                                     </p>
                                   </div>
@@ -1855,9 +1890,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               </div>
                             </div>
                             <div
-                              className={`row mt-8 mb-15 submit_quote_btn ${
-                                isUpdating ? 'd-block' : 'd-none'
-                              }`}
+                              className={`row mt-8 mb-15 submit_quote_btn ${isUpdating ? 'd-block' : 'd-none'
+                                }`}
                             >
                               <div className="col-12 col-12 p-0">
                                 <button
@@ -1885,6 +1919,13 @@ const OngoingRfqSumbitQuote = (props: any) => {
                           </form>
                         )}
                       </Formik>
+                      {open && (
+                        <Filters
+                          onClose={() => setOpen(false)}
+                          content={rfqDetails?.additionalNotes}
+                          isParse
+                        />
+                      )}
                     </div>
                   </div>
                 </Spinner>

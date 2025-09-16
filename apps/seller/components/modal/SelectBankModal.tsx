@@ -1,9 +1,9 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import CloseIcon from '../../assets/Close.png'
+import CloseIcon from '../../assets/Close.png';
 import { Spinner } from '@wtx/shared/ui';
 // css
-import './index.css'
+import './index.css';
 
 const SelectBankModal = (props: any) => {
   const {
@@ -17,7 +17,7 @@ const SelectBankModal = (props: any) => {
     handlePlaidPayment,
   } = props;
 
-  // list to store bank list 
+  // list to store bank list
   const [tempList, setTempList] = useState([]);
 
   // set bank list
@@ -25,11 +25,6 @@ const SelectBankModal = (props: any) => {
     setTempList(banks);
   }, [banks]);
 
-  // useEffect(()=>{
-  //   if(selectedBank){
-  //     console.log("🎈 selectedBank ",selectedBank)
-  //   }
-  // },[selectedBank])
   return (
     <Spinner show={loading}>
       <div
@@ -110,33 +105,33 @@ const SelectBankModal = (props: any) => {
                 </div>
               </div>
             )}
-                {/* add bank account */}
-                <span
-                  onClick={() => addBank()}
-                  className="text-info p-0 m-0 cursor-pointer"
-                >
-                  <img
-                    className="add-icon border-0"
-                    src="https://cdn4.iconfinder.com/data/icons/social-messaging-ui-color-and-shapes-3/177800/142-512.png"
-                    alt="add"
-                  />
-                  Add Bank Account
-                </span>
-                {/* continue button */}
-                <div className="w-100 d-flex justify-content-center mb-3 px-4">
-                  <button
-                    onClick={() => {
-                      // successHandler();
-                      handlePlaidPayment();
-                      onClose();
-                    }}
-                    disabled={!selectedBank}
-                    className="btn-internal-submit-button mb-4 mt-4"
-                    data-dismiss="modal"
-                  >
-                    Continue
-                  </button>
-                </div>
+            {/* add bank account */}
+            <span
+              onClick={() => addBank()}
+              className="text-info p-0 m-0 cursor-pointer"
+            >
+              <img
+                className="add-icon border-0"
+                src="https://cdn4.iconfinder.com/data/icons/social-messaging-ui-color-and-shapes-3/177800/142-512.png"
+                alt="add"
+              />
+              Add Bank Account
+            </span>
+            {/* continue button */}
+            <div className="w-100 d-flex justify-content-center mb-3 px-4">
+              <button
+                onClick={() => {
+                  // successHandler();
+                  handlePlaidPayment();
+                  onClose();
+                }}
+                disabled={!selectedBank}
+                className="btn-internal-submit-button mb-4 mt-4"
+                data-dismiss="modal"
+              >
+                Continue
+              </button>
+            </div>
           </div>
         </div>
       </div>

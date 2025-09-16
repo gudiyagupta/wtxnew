@@ -7,10 +7,12 @@ import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
+import parse from 'html-react-parser';
 
 // static imports
 import backButton from '../../../../assets/Chevron-left.png';
 import trash from '../../../../assets/trash.png';
+import Filters from '../../../../components/modal/view-full-screen';
 import {
   GET_TOTAL_COST,
   INVITED_RFQ_SEND_QUOTE_FORM,
@@ -44,6 +46,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [rfqStatus, setRfqStatus] = useState('');
   const [rfqDetails, setRfqDetails] = useState<InvitedRfqProps>();
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
+  const [open, setOpen] = useState<boolean>(false);
 
   // send invite RFQ quote
   const { data: openRfqData, loading: invitedListLoading } = useQuery(
@@ -55,6 +58,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     }
   );
   const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData;
+  console.log('matchedItem', matchedItem);
   const [sendForm] = useMutation(INVITED_RFQ_SEND_QUOTE_FORM);
   // get total cost
   const [getTotalCost] = useMutation(GET_TOTAL_COST);
@@ -383,38 +387,38 @@ const InvitedRfqSumbitQuote = (props: any) => {
     try {
       setShowSpinner(true);
 
-      if (matchedItem?.farmLocation?.country) {
-        // get states
-        handleCountryChange(matchedItem?.farmLocation?.country);
-        // get cities
-        if (matchedItem?.farmLocation?.state) {
-          getCities(
-            matchedItem?.farmLocation?.state,
-            matchedItem?.farmLocation?.country
-          );
-        }
-
-        setRfqDetails(matchedItem);
-        setBusinessDetails(matchedItem?.buyerData);
-        setRfqStatus(matchedItem?.status);
-        setProductId(matchedItem?.productId);
-        setFormData({
-          ...formData,
-          product: matchedItem?.productId,
-          hsnCode: matchedItem?.HSNCode,
-          addressLine1: matchedItem?.farmLocation?.addressLine1,
-          addressLine2: matchedItem?.farmLocation?.addressLine2,
-          country: matchedItem?.farmLocation?.country,
-          city: matchedItem?.farmLocation?.city,
-          state: matchedItem?.farmLocation?.state,
-          zipCode: matchedItem?.farmLocation?.zipCode,
-          // noOfPallets: '',
-          // BoxesPerPallet: '',
-          // TrackerPerPallet: '',
-          // TrackersRequired: '',
-        });
-        setShowSpinner(false);
+      // if (matchedItem?.farmLocation?.country) {
+      // get states
+      handleCountryChange(matchedItem?.farmLocation?.country);
+      // get cities
+      if (matchedItem?.farmLocation?.state) {
+        getCities(
+          matchedItem?.farmLocation?.state,
+          matchedItem?.farmLocation?.country
+        );
       }
+
+      setRfqDetails(matchedItem);
+      setBusinessDetails(matchedItem?.buyerData);
+      setRfqStatus(matchedItem?.status);
+      setProductId(matchedItem?.productId);
+      setFormData({
+        ...formData,
+        product: matchedItem?.productId,
+        hsnCode: matchedItem?.HSNCode,
+        addressLine1: matchedItem?.farmLocation?.addressLine1,
+        addressLine2: matchedItem?.farmLocation?.addressLine2,
+        country: matchedItem?.farmLocation?.country,
+        city: matchedItem?.farmLocation?.city,
+        state: matchedItem?.farmLocation?.state,
+        zipCode: matchedItem?.farmLocation?.zipCode,
+        // noOfPallets: '',
+        // BoxesPerPallet: '',
+        // TrackerPerPallet: '',
+        // TrackersRequired: '',
+      });
+      setShowSpinner(false);
+      // }
     } catch (error) {
       setShowSpinner(false);
     } finally {
@@ -526,7 +530,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
       let state: any;
       let country: any;
       google.maps.event.addListener(autocomplete, 'place_changed', async () => {
-        console.log('called listener');
         const place = autocomplete.getPlace();
         let address: any = place.address_components;
         let newAdd: any = [];
@@ -699,7 +702,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
       }));
     }
   }, [formData?.noOfPallets, formData?.TrackerPerPallet]);
-
+  console.log('rfqDetails', rfqDetails);
   return (
     <section className="">
       <div className="container">
@@ -806,14 +809,40 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 {rfqDetails?.integrityTracker === false
                                   ? 'No'
                                   : rfqDetails?.integrityTracker === true
-                                  ? 'Yes'
-                                  : 'N/A'}
+                                    ? 'Yes'
+                                    : 'N/A'}
                               </p>
                             </div>
                           </div>
+                          {rfqDetails?.isFutureHarvest && (
+                            <div className="row">
+                              <div className="col-md-6 col-6">
+                                <p className="tit-8">Status Type</p>
+                              </div>
+                              <div className="col-md-6 col-6">
+                                <p className="tit-1">
+                                  {rfqDetails?.futureHarvestStatus
+                                    ? rfqDetails?.futureHarvestStatus
+                                    : 'N/A'}
+                                </p>
+                              </div>
+                            </div>
+                          )}
                         </div>
 
                         <div className="col-12 col-md-6 col-lg-5">
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Listing Type</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-1">
+                                {rfqDetails?.isFutureHarvest
+                                  ? 'Future Listing'
+                                  : 'Current Listing'}
+                              </p>
+                            </div>
+                          </div>
                           <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8">RFQ Raised Date</p>
@@ -847,16 +876,16 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <p className="tit-2-a">
                                 {rfqDetails?.productUnitPrice
                                   ? `$${(
-                                      parseFloat(rfqDetails?.productUnitPrice) *
-                                      parseInt(rfqDetails?.quantity)
-                                    ).toFixed(2)}`
+                                    parseFloat(rfqDetails?.productUnitPrice) *
+                                    parseInt(rfqDetails?.quantity)
+                                  ).toFixed(2)}`
                                   : 'N/A'}
                               </p>
                             </div>
                           </div>
                           <div className="row">
                             <div className="col-md-6 col-6">
-                              <p className="tit-8">HSN Code</p>
+                              <p className="tit-8">HS Code</p>
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
@@ -880,23 +909,71 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               </p>
                             </div>
                           </div>
+                          {rfqDetails?.isFutureHarvest && (
+                            <div className="row">
+                              <div className="col-md-6 col-6">
+                                <p className="tit-8">Ready Date Range</p>
+                              </div>
+                              <div className="col-md-6 col-6">
+                                <p className="tit-1">
+                                  {
+                                    rfqDetails?.futureHarvestDateRange
+                                      ? `${moment(rfqDetails?.futureHarvestDateRange?.startDate).format("DD/MM/YYYY")} - ${moment(rfqDetails?.futureHarvestDateRange?.endDate).format("DD/MM/YYYY")}`
+                                      : ""
+                                  }
+                                </p>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                       {rfqDetails?.sampleDescription ||
-                      rfqDetails?.additionalNotes ? (
+                        rfqDetails?.additionalNotes ? (
                         <div className="row">
                           <h5 className="mb-2 mt-4">
                             {rfqDetails?.isSampleOrder
                               ? 'Customization Details'
-                              : 'Additional Notes by Buyer'}
+                              : ''}
                           </h5>
-                          <div className="col-md-12">
-                            <p className="">
-                              {rfqDetails?.isSampleOrder
-                                ? rfqDetails?.sampleDescription
-                                : rfqDetails?.additionalNotes}
-                            </p>
-                          </div>
+                          {rfqDetails?.isSampleOrder ? (
+                            <div className="col-md-12">
+                              <p className="">
+                                {rfqDetails?.isSampleOrder
+                                  ? rfqDetails?.sampleDescription
+                                  : ''}
+                              </p>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="container-fluid mt-5">
+                                <div className="row align-items-center">
+                                  <div className="col-md-12 col-xs-12">
+                                    <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
+                                      <h5 className="mb-2 mt-4">
+                                        Additional Notes By Buyer
+                                      </h5>
+                                      <button
+                                        className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
+                                        onClick={() => setOpen(true)}
+                                        disabled={
+                                          !rfqDetails?.additionalNotes ||
+                                          rfqDetails?.additionalNotes?.length <
+                                          300
+                                        }
+                                      >
+                                        View on Full Screen
+                                      </button>
+                                    </div>
+                                    <div className="note-parse-html">
+                                      {(rfqDetails?.additionalNotes &&
+                                        parse(rfqDetails?.additionalNotes)) ||
+                                        'N/A'}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </>
+                          )}
                         </div>
                       ) : (
                         ''
@@ -965,8 +1042,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 {businessDetails?.fullName
                                   ? businessDetails?.fullName
                                   : businessDetails?.name
-                                  ? businessDetails?.name
-                                  : 'N/A'}
+                                    ? businessDetails?.name
+                                    : 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -984,15 +1061,15 @@ const InvitedRfqSumbitQuote = (props: any) => {
                           </div>
                           <div className="row">
                             <div className="col-md-6 col-6">
-                              <p className="tit-8">Joined WorldTradeX</p>
+                              <p className="tit-8">Joined World TradeX</p>
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
                                 {' '}
                                 {businessDetails?.createdAt
                                   ? moment(businessDetails?.createdAt).format(
-                                      'YYYY'
-                                    )
+                                    'YYYY'
+                                  )
                                   : 'N/A'}
                               </p>
                             </div>
@@ -1516,6 +1593,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     min={1}
                                     step={1}
                                     value={formData.TrackersRequired}
+                                    disabled={true}
                                     onKeyDown={(event) => {
                                       if (
                                         event.key === '.' ||
@@ -1540,8 +1618,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     Total Cost $ ={' '}
                                     {formData?.trackerCost
                                       ? parseFloat(
-                                          formData?.trackerCost
-                                        ).toFixed(2)
+                                        formData?.trackerCost
+                                      ).toFixed(2)
                                       : '0.00'}
                                   </div>
                                 </div>
@@ -1658,6 +1736,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
                   {showBankConfirmation && (
                     <BankConfirmationModal
                       onClose={() => setShoBankConfimation(false)}
+                    />
+                  )}
+                  {open && (
+                    <Filters
+                      onClose={() => setOpen(false)}
+                      content={rfqDetails?.additionalNotes}
+                      isParse
                     />
                   )}
                 </Spinner>

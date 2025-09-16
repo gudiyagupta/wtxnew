@@ -82,7 +82,6 @@ const OtpPage = ({
     }
     try {
       setLoading(true);
-      // console.log("otp", otp);
       const { data } = await verifyOtp({
         variables: {
           input: {

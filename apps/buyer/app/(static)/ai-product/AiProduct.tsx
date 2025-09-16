@@ -34,10 +34,21 @@ const getLoggedUser = () => typeof window !== 'undefined' ? Cookies.get('accessT
   setLoading(false);
 }, [AiData]);
 
+  useEffect(() => {
+    const token = getLoggedUser();
+    const source = token
+      ? AiData
+      : JSON.parse(sessionStorage.getItem('LocalAiData') || '[]');
+    if (source?.length > 0) setChatHistory(source);
+    setLoading(false);
+  }, [AiData]);
 
   useEffect(() => {
     if (latestRef?.current) {
-      latestRef?.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      latestRef?.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
     }
   }, [chatHistory, isPending]);
 
@@ -45,56 +56,56 @@ const getLoggedUser = () => typeof window !== 'undefined' ? Cookies.get('accessT
     GetAiHistory();
   }, []);
 
-const handleSearch = async (e: React.FormEvent) => {
-  e.preventDefault();
-  const query = searchInput.trim();
-  if (!query) return;
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const query = searchInput.trim();
+    if (!query) return;
 
-  setSearchInput('');
-  const tempMessage = {
-    query,
-    response: [],
-    source: 'elasticsearch',
-    loading: true,
-  };
-  setChatHistory((prev) => [...prev, tempMessage]);
-  setIsPending(true);
-
-  try {
-    const result = await fetchAiQuery(query, dispatch);
-    if (result?.source !== 'elasticsearch') {
-      router.push('/ai-business-research');
-      return;
-    }
-
-    const formattedResult = {
+    setSearchInput('');
+    const tempMessage = {
       query,
-      response: result?.hits?.hits ?? [],
-      source: result?.source,
-      SessionId: result?.sessionId,
-      intent: result?.intent,
+      response: [],
+      source: 'elasticsearch',
+      loading: true,
     };
+    setChatHistory((prev) => [...prev, tempMessage]);
+    setIsPending(true);
 
-    setChatHistory((prev) => {
-      const updated = [...prev];
-      updated[updated?.length - 1] = formattedResult;
-      return updated;
-    });
-  } catch (err) {
-    setChatHistory((prev) => {
-      const updated = [...prev];
-      updated[updated?.length - 1] = {
+    try {
+      const result = await fetchAiQuery(query, dispatch);
+      if (result?.source !== 'elasticsearch') {
+        router.push('/ai-business-research');
+        return;
+      }
+
+      const formattedResult = {
         query,
-        response: [],
-        source: 'elasticsearch',
-        error: true,
+        response: result?.hits?.hits ?? [],
+        source: result?.source,
+        SessionId: result?.sessionId,
+        intent: result?.intent,
       };
-      return updated;
-    });
-  } finally {
-    setIsPending(false);
-  }
-};
+
+      setChatHistory((prev) => {
+        const updated = [...prev];
+        updated[updated?.length - 1] = formattedResult;
+        return updated;
+      });
+    } catch (err) {
+      setChatHistory((prev) => {
+        const updated = [...prev];
+        updated[updated?.length - 1] = {
+          query,
+          response: [],
+          source: 'elasticsearch',
+          error: true,
+        };
+        return updated;
+      });
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   const navigateToBusinessSearch = () => router.push('/ai-business-research');
 
@@ -132,18 +143,30 @@ const handleSearch = async (e: React.FormEvent) => {
               const isLast = idx === chatHistory?.length - 1;
               if (item?.loading) {
                 return (
-                  <div key={idx} className="my-4" ref={isLast ? latestRef : null}>
+                  <div
+                    key={idx}
+                    className="my-4"
+                    ref={isLast ? latestRef : null}
+                  >
                     <h2>{item?.query}</h2>
-                    <div className="text-muted research-content">Finding products...</div>
+                    <div className="text-muted research-content">
+                      Finding products...
+                    </div>
                   </div>
                 );
               }
 
-               if (item?.error) {
+              if (item?.error) {
                 return (
-                  <div key={idx} className="my-4" ref={isLast ? latestRef : null}>
+                  <div
+                    key={idx}
+                    className="my-4"
+                    ref={isLast ? latestRef : null}
+                  >
                     <h2>{item?.query}</h2>
-                    <div className="text-danger">Something went wrong. Please try again.</div>
+                    <div className="text-danger">
+                      Something went wrong. Please try again.
+                    </div>
                   </div>
                 );
               }
@@ -151,7 +174,11 @@ const handleSearch = async (e: React.FormEvent) => {
               if (item?.source !== 'elasticsearch') return null;
 
               return (
-                <div key={idx} ref={isLast ? latestRef : null} className='d-flex flex-wrap gap-5'>
+                <div
+                  key={idx}
+                  ref={isLast ? latestRef : null}
+                  className="d-flex flex-wrap gap-5"
+                >
                   <h2 className="w-100 my-4">{item?.query}</h2>
                   {item?.response?.map((prod: any, prodIdx: number) => (
                     <div
@@ -160,15 +187,12 @@ const handleSearch = async (e: React.FormEvent) => {
                       onClick={() => router.push(`/product/${prod?._id}`)}
                     >
                       <img
-                        src={
-                          prod?._source?.image ||
-                          NO_IMG_ICON
-                        }
+                        src={prod?._source?.image || NO_IMG_ICON}
                         alt="Product"
                         className="product-img-2"
                         onError={(e) => {
                           (e.currentTarget as HTMLImageElement).src =
-                            NO_IMG_ICON
+                            NO_IMG_ICON;
                         }}
                       />
                       <div className="product-details">
@@ -208,5 +232,3 @@ const handleSearch = async (e: React.FormEvent) => {
 };
 
 export default AiProduct;
-
-

@@ -24,8 +24,8 @@ const PoModal = (props: any) => {
     setPoValue(selectedOption);
     setPoid(selectedOption?.value);
   };
-  
-  const options = OrderList?.map((option: any) => ({    
+
+  const options = OrderList?.map((option: any) => ({
     value: option.id,
     label: `${option?.item?.name} ${option?.id}`,
   }));
@@ -43,7 +43,7 @@ const PoModal = (props: any) => {
       });
       if (data?.connectToPPDOrder?.success) {
         // setLoading(false);
-        
+
         toast.success('Sub PO connected successfully');
         setTimeout(() => {
           window.location.reload();
@@ -99,13 +99,13 @@ const PoModal = (props: any) => {
           <div
             className="modal-content position-relative"
             style={{
-              height: '270px',
+              height: '225px',
               width: '450px',
             }}
           >
             <div
               className="position-absolute"
-              style={{ right: '10px', top: '10px' }}
+              style={{ right: '10px', top: '15px' }}
             >
               <img
                 src={CloseIcon?.src}
@@ -121,25 +121,24 @@ const PoModal = (props: any) => {
             <h5 className="text-center mt-5"> Connect Sub PO</h5>
 
             <div
-              className="modal-body mb-9 mt-5"
-              style={{ marginTop: '', padding: '0px 20px' }}
+              className="connect-po-modal-body my-3 px-5"
             >
-              <div className="d-flex align-content-center gap-9">
+              <div className="d-flex align-content-center justify-content-between gap-9">
                 <div>
                   <h2 className="table-title1 p-0">Want to procure this ?</h2>
                 </div>
                 <div>
                   <button
-                    style={{ marginLeft: '16px' }}
                     onClick={() => {
                       window.location.href = `/search-page/${productName}`;
                     }}
+                    className='btn btn-outline-dark btn-sm'
                   >
                     Create New PO
                   </button>
                 </div>
               </div>
-              <div className="d-flex align-content-center gap-4 mt-4">
+              <div className="d-flex align-content-center justify-content-between gap-4 mt-4">
                 <div>
                   <h2 className="table-title1 p-0">Have confirmed the PO ?</h2>
                 </div>
@@ -153,7 +152,7 @@ const PoModal = (props: any) => {
                     />
                   ) : (
                     <button
-                      style={{ marginLeft: '10px' }}
+                      className='btn btn-outline-dark btn-sm'
                       onClick={() => {
                         setShowSelect(true);
                       }}

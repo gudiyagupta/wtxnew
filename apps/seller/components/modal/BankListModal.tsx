@@ -9,7 +9,7 @@ import ConfirmationModal from './confirmation-modal';
 // api
 import { DELETE_BANK_ACCOUNT } from 'apps/seller/graphql/mutation/plaid';
 // css
-import './index.css'
+import './index.css';
 
 const BankListModal = (props: any) => {
   const [tempList, setTempList] = useState([]);
@@ -44,7 +44,6 @@ const BankListModal = (props: any) => {
     setTempList(props?.banks);
   }, [props?.banks]);
 
-
   return (
     <Spinner show={props?.loading}>
       <div
@@ -57,11 +56,7 @@ const BankListModal = (props: any) => {
       >
         <div className="modal-dialog modal-dialog-centered" role="document">
           <div className="modal-content position-relative">
-
-            <ModalHeader
-              title="Bank Accounts"
-              handleClose={props.onClose}
-            />
+            <ModalHeader title="Bank Accounts" handleClose={props.onClose} />
 
             <div className="modal-body modal-fixed-container p-5 py-0 mt-5">
               {tempList?.length === 0 ? (
@@ -81,7 +76,6 @@ const BankListModal = (props: any) => {
                       }}
                       className="d-flex align-items-center mb-2 bank-card justify-content-between p-3"
                     >
-
                       <div className="d-flex flex-column prod-detail1 position-relative h-100">
                         <p className="tit-3 mb-0">
                           {item.name
@@ -124,7 +118,7 @@ const BankListModal = (props: any) => {
                 <button
                   onClick={() => {
                     props?.addBank && props?.addBank();
-                    props?.handleLinkAccount && props?.handleLinkAccount()
+                    props?.handleLinkAccount && props?.handleLinkAccount();
                   }}
                   className="btn-internal-submit-button mb-4 mt-4"
                   data-dismiss="modal"

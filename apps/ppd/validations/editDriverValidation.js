@@ -1,4 +1,3 @@
-
 /* eslint-disable no-useless-escape */
 import * as yup from 'yup';
 import {
@@ -37,7 +36,7 @@ const editDriverValidation = yup.object({
     .min(8, PHONE_VALID)
     .max(13, PHONE_VALID)
     .required(PHONE_REQUIRED),
- 
+
   date_of_birth: yup.string().required(DATE_OF_BIRTH_REQUIRED),
   vehicle_type: yup
     .array()

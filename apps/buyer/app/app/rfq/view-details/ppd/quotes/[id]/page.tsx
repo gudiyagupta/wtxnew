@@ -84,11 +84,15 @@ export default function Id({ params }: Props) {
                     .toString(),
                   index: 1,
                 },
-                {
-                  key: 'Product Rating: ',
-                  value: Math.floor(item?.averageRating) || 0,
-                  index: 2,
-                },
+                ...(item?.averageRating > 0
+                  ? [
+                      {
+                        key: 'Order Rating: ',
+                        value: Math.floor(item?.averageRating),
+                        index: 2,
+                      },
+                    ]
+                  : ''),
                 {
                   key: 'Overall Estimated Amount: ',
                   value: formatDecimalPrice(item?.overallPrice) || 'N/A',
@@ -123,9 +127,9 @@ export default function Id({ params }: Props) {
                   name: 'View Quote',
                   handler: () => {
                     window.location.href = `/app/rfq/view-details/ppd/ppdquote/${RfqId}/${item?.id}`;
-                    trackMixpanelEvent(BUYER_RFQPPD_ONGOINGVIEWQUOTE,{
-                      quoteid:item?.id
-                    })
+                    trackMixpanelEvent(BUYER_RFQPPD_ONGOINGVIEWQUOTE, {
+                      quoteid: item?.id,
+                    });
                   },
                 },
               ],
@@ -254,7 +258,6 @@ export default function Id({ params }: Props) {
               searchPlaceholder="Search By Name ,Id"
             />
           </div>
-
         </div>
 
         <div className="d-flex justify-content-between detail-top-box2 ms-2">
@@ -288,6 +291,7 @@ export default function Id({ params }: Props) {
               showPriceRange
               isQuoteList
               showUpdateType
+              type="Ppd"
             />
           </div>
           <div

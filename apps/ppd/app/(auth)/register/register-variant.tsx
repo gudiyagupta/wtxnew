@@ -27,6 +27,7 @@ import {
   PPD_AUTH_REGISTER,
   PPD_AUTH_SOCIAL_REGISTER,
 } from 'apps/ppd/constants/mix_panel_constant';
+import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 
 export default function RegisterControl() {
   const [signupUser] = useMutation(SIGNUP_USER, {
@@ -54,7 +55,7 @@ export default function RegisterControl() {
   const [accessToken, setAccessToken] = useState('');
 
   const [initialValues, setInitialValues] = useState({
-    business_name: '',
+    // business_name: '',
     country: 'US',
     email: socialData?.email || '',
     password: '',
@@ -63,7 +64,8 @@ export default function RegisterControl() {
     tc: false,
     isMobileVerified: true,
     mobileNumber: socialData?.phoneNumber || undefined,
-    website_url: '',
+    ssoConsent: false
+    // website_url: '',
   });
 
   useEffect(() => {
@@ -118,17 +120,18 @@ export default function RegisterControl() {
         password,
         country,
         mobileNumber,
-        business_name,
-        website_url,
+        // business_name,
+        // website_url,
       } = values;
       const body = {
         fullName: name,
         phone: mobileNumber,
-        businessName: business_name,
+        ssoConsent: values?.ssoConsent,
+        // businessName: business_name,
         email,
         password,
         country,
-        ...(website_url && website_url.trim() !== "" && { companywebsite: website_url }),
+        // ...(website_url && website_url.trim() !== "" && { companywebsite: website_url }),
       };
       if (isSocial) {
         const body = {
@@ -136,9 +139,9 @@ export default function RegisterControl() {
           phone: values.mobileNumber,
           email: values.email,
           accessToken: values?.socialToken,
-          businessName: values.business_name,
+          // businessName: values.business_name,
           country: values.country,
-          companywebsite: values.website_url,
+          // companywebsite: values.website_url,
         };
         const { data } = await socialSignupUser({
           variables: {
@@ -150,7 +153,7 @@ export default function RegisterControl() {
           phone: values.mobileNumber,
           email: values.email,
           accessToken: values?.socialToken,
-          businessName: values.business_name,
+          // businessName: values.business_name,
           country: values.country,
           status: data?.socialSignUp?.success,
         });
@@ -186,13 +189,12 @@ export default function RegisterControl() {
           clearUserData();
           window.location.href = '/onboarding';
         } else {
-          toast.success('Otp sent successfully!');
+          toast.success('OTP sent successfully!');
           setLoading(false);
           setShowVerification(true);
           setInitialValues(values);
         }
-      } 
-      else {
+      } else {
         const { data } = await signupUser({
           variables: {
             input: body,
@@ -201,7 +203,7 @@ export default function RegisterControl() {
         MixPanelRegister({
           fullName: name,
           phone: mobileNumber,
-          businessName: business_name,
+          // businessName: business_name,
           email: email,
           country: country,
           status: data?.ppdSignup?.success,
@@ -212,14 +214,13 @@ export default function RegisterControl() {
           toast.error(data?.ppdSignup?.message);
           setLoading(false);
         } else {
-          toast.success('Otp sent successfully!');
+          toast.success('OTP sent successfully!');
           setLoading(false);
           setShowVerification(true);
           setInitialValues(values);
         }
       }
     } catch (err: any) {
-      console.log('data api error', err);
       toast.error(err?.message);
       setLoading(false);
     }
@@ -228,7 +229,7 @@ export default function RegisterControl() {
   return (
     <div
       className="col-12 col-md-12 col-xl-12 sign_up_container p-4"
-      //   style={{ height: 'auto' }}
+    //   style={{ height: 'auto' }}
     >
       <div
         className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
@@ -248,8 +249,6 @@ export default function RegisterControl() {
               }
               onSubmit={(values, { setSubmitting }) => {
                 submitForm(values);
-                console.log('values', values);
-                // router.push('/onboarding');
               }}
             >
               {({
@@ -266,6 +265,7 @@ export default function RegisterControl() {
                 /* and other goodies */
               }) => (
                 <form onSubmit={handleSubmit}>
+                  {/* Country */}
                   <div className="mb-3 position-relative">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Country</span>
@@ -294,6 +294,7 @@ export default function RegisterControl() {
                     )}
                   </div>
 
+                  {/* Email Address */}
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Email Address</span>
@@ -313,6 +314,8 @@ export default function RegisterControl() {
                       <p className="text-danger">{errors?.email as string}</p>
                     )}
                   </div>
+
+                  {/* password */}
                   {!isSocial && (
                     <>
                       <div className="mb-3">
@@ -342,9 +345,8 @@ export default function RegisterControl() {
                             id="addon-wrapping"
                           >
                             <i
-                              className={`feather-icon icon-${
-                                !show?.new ? 'eye-off' : 'eye'
-                              } me-2`}
+                              className={`feather-icon icon-${!show?.new ? 'eye-off' : 'eye'
+                                } me-2`}
                             ></i>
                           </span>
                         </div>
@@ -382,9 +384,8 @@ export default function RegisterControl() {
                             id="addon-wrapping"
                           >
                             <i
-                              className={`feather-icon icon-${
-                                !show?.old ? 'eye-off' : 'eye'
-                              } me-2`}
+                              className={`feather-icon icon-${!show?.old ? 'eye-off' : 'eye'
+                                } me-2`}
                             ></i>
                           </span>
                         </div>
@@ -399,7 +400,8 @@ export default function RegisterControl() {
                     </>
                   )}
 
-                  <div className="mb-3">
+                  {/* Business Name */}
+                  {/* <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Business Name</span>
                       <span className="form-label-required">*</span>
@@ -419,8 +421,9 @@ export default function RegisterControl() {
                       errors.business_name && (
                         <p className="text-danger">{errors?.business_name}</p>
                       )}
-                  </div>
+                  </div> */}
 
+                  {/* Full Name */}
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Full Name</span>
@@ -440,6 +443,7 @@ export default function RegisterControl() {
                     )}
                   </div>
 
+                  {/* Phone Number */}
                   <div className="mb-4 col-lg-12 d-flex custom-pinput">
                     <div className="w-100">
                       <label className="form-label-custom" htmlFor="email">
@@ -467,7 +471,8 @@ export default function RegisterControl() {
                     </div>
                   </div>
 
-                  <div className="mb-3">
+                  {/* Website URL */}
+                  {/* <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Website URL</span>
                     </label>
@@ -486,23 +491,42 @@ export default function RegisterControl() {
                       errors.website_url && (
                         <p className="text-danger">{errors?.website_url}</p>
                       )}
-                  </div>
+                  </div> */}
                   {values.email && !values.isMobileVerified && (
                     <div className="w-100 mb-4">
-                      {/* <ReactSliderVerify
-                        ref={ref}
-                        successTips="Email Verified"
-                        tips="Please slide to verify"
-                        onSuccess={() => {
-                          setShowVerification(true)
-                          console.log("aa", values);
-                          
-                          setInitialValues(values)
-                        }}
-                      /> */}
+
                     </div>
                   )}
-
+                  {/* Data Sharing Consent */}
+                  <div className="form-check">
+                    <input
+                      className="form-check-input"
+                      type="checkbox"
+                      id="ssoConsent"
+                      name="ssoConsent"
+                      checked={values.ssoConsent}
+                      onChange={handleChange}
+                    />
+                    <label
+                      className="form-check-label fw-semibold fs-6"
+                      htmlFor="dataSharingConsent"
+                    >
+                      <span className="fs-6 me-1">I agree to data sharing across World TradeX platforms</span>
+                      <Tooltip>  
+                        <p className="mb-3 fs-6 text-secondary">
+                        I authorize <strong>World TradeX</strong> to securely use this account across all its
+                        services to streamline login and onboarding, in accordance with the{' '}
+                        <span className="checkbox-label">
+                          <a href="/privacy-policy" target="_blank" className="checkbox-label">
+                            Privacy Policy
+                          </a>
+                          .
+                        </span>
+                      </p>
+                      </Tooltip>
+                      {/* <span className="text-danger">*</span> */}
+                    </label>
+                  </div>
                   <div className="form-check custom-check mb-4 w-auto">
                     <input
                       className="form-check-input"
@@ -511,21 +535,28 @@ export default function RegisterControl() {
                       name="tc"
                       checked={values.tc}
                       onChange={(e) => {
-                        console.log(e, 'handleChange called');
                         handleChange(e);
                       }}
-                      // onBlur={handleBlur}
+                    // onBlur={handleBlur}
                     />
-                    <label className="form-check-label ps-3" htmlFor="tc">
+                    <label className="form-check-label" htmlFor="tc">
                       <div className="row">
                         <p className="checkbox-label1 m-0">
                           {' '}
                           I agree to{' '}
-                          <a href="/terms" target="_blank" className="checkbox-label">
+                          <a
+                            href="/terms"
+                            target="_blank"
+                            className="checkbox-label"
+                          >
                             Terms & Services{' '}
                           </a>
                           and{' '}
-                          <a href="/privacy-policy" target="_blank" className="checkbox-label">
+                          <a
+                            href="/privacy-policy"
+                            target="_blank"
+                            className="checkbox-label"
+                          >
                             Privacy Policy{' '}
                           </a>{' '}
                         </p>

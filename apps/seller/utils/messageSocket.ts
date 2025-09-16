@@ -17,8 +17,8 @@ const messageInitiatesocket = (callback: any) => {
     transports: ['websocket'], // Set transport to WebSocket
     path: `/${NameSpace}`, // Set the WebSocket path
     auth: {
-     token, // Send token via auth
-      },
+      token, // Send token via auth
+    },
     rejectUnauthorized: false,
   }).on('connect', () => {
     callback();
@@ -26,5 +26,4 @@ const messageInitiatesocket = (callback: any) => {
 };
 // Listener Constant Based On different Usecases
 
-
-export {  Messagesocket, messageInitiatesocket };
+export { Messagesocket, messageInitiatesocket };

@@ -13,10 +13,7 @@ const AuthModal = (props: any) => {
         aria-labelledby="exampleModalCenterTitle"
         aria-hidden="true"
       >
-        <div
-          className="modal-dialog modal-dialog-centered"
-          role="document"
-        >
+        <div className="modal-dialog modal-dialog-centered" role="document">
           <div
             className="modal-content position-relative"
             style={{
@@ -27,8 +24,7 @@ const AuthModal = (props: any) => {
             <div
               className="position-absolute"
               style={{ right: '10px', top: '10px' }}
-            >
-            </div>
+            ></div>
 
             <p className="text-center mt-5">
               {' '}
@@ -36,17 +32,12 @@ const AuthModal = (props: any) => {
               <br />
               Please log in or sign up to proceed.
             </p>
-            <div
-              className="modal-body"
-            >
+            <div className="modal-body">
               <div
                 className="w-100 d-flex gap-4 "
                 style={{ justifyContent: 'center' }}
               >
-                <button
-                  className="btn-internal-4 w-25"
-                  onClick={props.onClose}
-                >
+                <button className="btn-internal-4 w-25" onClick={props.onClose}>
                   No
                 </button>
                 <button

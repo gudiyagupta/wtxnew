@@ -10,15 +10,25 @@ import Cookies from 'js-cookie';
 
 // Static imports
 import OtpPage from '../../../components/modal/otp';
-import { LOGIN_USER, SEND_OTP, SOCIAL_SIGNIN_USER } from '../../../graphql/mutation/auth';
+import {
+  LOGIN_USER,
+  SEND_OTP,
+  SOCIAL_SIGNIN_USER,
+} from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/loginValidation';
 import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
 import { clearUserData } from 'apps/ppd/utils';
-import { MixpanelUserIdentity, trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
-import { PPD_AUTH_GOOGLE_SIGN_IN, PPD_AUTH_SIGN_IN } from 'apps/ppd/constants/mix_panel_constant';
+import {
+  MixpanelUserIdentity,
+  trackMixpanelEvent,
+} from 'apps/ppd/utils/mixPanel';
+import {
+  PPD_AUTH_GOOGLE_SIGN_IN,
+  PPD_AUTH_SIGN_IN,
+} from 'apps/ppd/constants/mix_panel_constant';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -64,7 +74,7 @@ export default function RegisterControl() {
       });
       if (!data?.socialLogin?.success) {
         toast.error(data?.socialLogin?.message);
-        clearUserData()
+        clearUserData();
       } else {
         setFCMCalled(true);
         toast.success('Logged in Successfully');
@@ -129,7 +139,6 @@ export default function RegisterControl() {
   const backToSignup = () => {
     setShowVerification(false);
   };
-  // console.log('ii', initialValues);
 
   const successHandler = () => {
     // setShowVerification(false);
@@ -148,7 +157,7 @@ export default function RegisterControl() {
     });
     if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
     else {
-      toast.success('Otp sent succesfully!');
+      toast.success('OTP sent succesfully!');
       setShowVerification(true);
       setInitialValues(values);
     }
@@ -208,7 +217,7 @@ export default function RegisterControl() {
         if (data?.ppdSignin?.isEmailVerified === false) {
           setShowVerification(true);
           setInitialValues({ email: email, password: '' })
-          // showOtpModal(values);
+       
         } else toast.error(data?.ppdSignin?.message);
         setLoading(false);
       }
@@ -341,7 +350,6 @@ export default function RegisterControl() {
                           signInWithPopup(auth, provider)
                             .then((data: any) => {
                               setAccessToken(data.user.accessToken);
-                              // console.log("data from firebase", data);
                               verifySignInWithSocials(data.user.accessToken);
                             })
                             .catch((err) => console.log('err', err));
@@ -367,7 +375,6 @@ export default function RegisterControl() {
                             .then((data: any) => {
                               setAccessToken(data.user.accessToken);
                               verifySignInWithSocials(data.user.accessToken);
-
                             })
                             .catch((error) => {
                               console.log(error.message);

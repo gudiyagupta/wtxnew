@@ -21,25 +21,10 @@ function AuthControl() {
     checkAuth();
   }, []);
 
-  // const getCurrentUser = async () => {
-  //   try {
-  //     const user = await Auth.currentAuthenticatedUser()
-  //     if (user?.attributes?.sub) {
-  //       setCurrentUser(user?.attributes)
-  //     }
-  //   } catch (error) {
-  //     console.log(error)
-  //   }
-  // }
-
   async function checkAuth() {
     try {
       const token = Cookies.get('accessToken');
       if (token) setLoggedIn(true);
-
-      // else{
-      //   window.location.href = "/login"
-      // }
     } catch (error) {
       console.log(error);
     }

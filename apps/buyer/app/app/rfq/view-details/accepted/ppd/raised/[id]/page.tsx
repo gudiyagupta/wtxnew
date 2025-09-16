@@ -105,7 +105,7 @@ export default function Id({ params }: Props) {
                           image: item?.ppdImage?.image,
                         })
                       );
-                      window.location.href='/app/message'
+                      window.location.href = '/app/message';
                       // GTI
                       // routerr.push('/app/message');
                     } else {
@@ -117,7 +117,7 @@ export default function Id({ params }: Props) {
                   type: 'outlined',
                   name: 'View Quote',
                   handler: () => {
-                    window.location.href=  `/app/rfq/view-details/accepted/ppd/quote/${RfqId}/${item?.id}`
+                    window.location.href = `/app/rfq/view-details/accepted/ppd/quote/${RfqId}/${item?.id}`;
                     // GTI
                     // routerr.push(
                     //   `/app/rfq/view-details/accepted/ppd/quote/${RfqId}/${item?.id}`
@@ -195,7 +195,7 @@ export default function Id({ params }: Props) {
                           image: item?.ppdImage?.image,
                         })
                       );
-                      window.location.href='/app/message'
+                      window.location.href = '/app/message';
                       // GTI
                       // routerr.push('/app/message');
                     } else {
@@ -207,7 +207,7 @@ export default function Id({ params }: Props) {
                   type: 'outlined',
                   name: 'View Quote',
                   handler: () => {
-                    window.location.href= `/app/rfq/view-details/accepted/ppd/quote/${RfqId}/${item?.id}`
+                    window.location.href = `/app/rfq/view-details/accepted/ppd/quote/${RfqId}/${item?.id}`;
                     // GTI
                     // routerr.push(
                     //   `/app/rfq/view-details/accepted/ppd/quote/${RfqId}/${item?.id}`
@@ -274,12 +274,11 @@ export default function Id({ params }: Props) {
             <div className="d-flex justify-content-between detail-top-box2 ms-2">
               <div
                 className="d-flex align-items-center cursor-pointer back-arrow-container mt-2"
-                onClick={() =>{
-                  window.location.href='/app/rfq'
-// GTI
+                onClick={() => {
+                  window.location.href = '/app/rfq';
+                  // GTI
                   // routerr.push('/app/rfq')}
-                }
-                }
+                }}
               >
                 <i
                   className="fa fa-angle-left back-arrow"
@@ -302,9 +301,9 @@ export default function Id({ params }: Props) {
                     type="open"
                     supportLogo={true}
                     key={item}
-                    onView={() =>{
-                      window.location.href='/app/rfq-details/open-rfq'
-                    } }
+                    onView={() => {
+                      window.location.href = '/app/rfq-details/open-rfq';
+                    }}
                     // GTI
                     // routerr.push('/app/rfq-details/open-rfq')}
                   />

@@ -136,12 +136,12 @@ export default function RegisterControl() {
     // track mixpanel event
     trackMixpanelEvent(TRACK_RESEND_OTP, {
       email: values.email,
-      success: data?.resendOtp?.success
+      success: data?.resendOtp?.success,
     });
 
     if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
     else {
-      toast.success('Otp sent successfully!');
+      toast.success('OTP sent successfully!');
       setShowVerification(true);
       setInitialValues(values);
     }
@@ -199,6 +199,10 @@ export default function RegisterControl() {
         });
         localStorage.setItem('userName', data?.sellerSignin?.userName);
         localStorage.setItem('email', data?.sellerSignin?.email);
+       if(data?.sellerSignin?.deleteRequest){
+          window.location.href="/account-reactivate"
+          return;
+        }
         if (data?.sellerSignin?.onboardedStatus) {
           router.push('/app/dashboard');
         } else {

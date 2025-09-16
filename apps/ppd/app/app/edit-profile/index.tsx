@@ -45,7 +45,7 @@ const EditProfileControl = () => {
     data: userData,
     loading: userLoading,
     error: userError,
-    refetch
+    refetch,
   } = useQuery(GET_USER_DATA, {
     variables: {
       getUserId: userId,
@@ -121,13 +121,12 @@ const EditProfileControl = () => {
         toast.error(data?.ppdSignup?.message);
         setLoading(false);
       } else {
-        toast.success('Otp sent succesfully!');
+        toast.success('OTP sent succesfully!');
         setLoading(false);
         setShowVerification(true);
         setInitialValues(values);
       }
     } catch (err: any) {
-      console.log('data api error', err);
       toast.error(err?.message);
       setLoading(false);
     }
@@ -247,10 +246,13 @@ const EditProfileControl = () => {
                             <select
                               className="form-control"
                               name="country"
-                              onChange={(e)=>{handleChange(e);setInitialValues((prev)=>({
-                                ...prev,
-                                country:e.target.value
-                              }))}}
+                              onChange={(e) => {
+                                handleChange(e);
+                                setInitialValues((prev) => ({
+                                  ...prev,
+                                  country: e.target.value,
+                                }));
+                              }}
                               value={values.country}
                             >
                               <option value="">Select</option>
@@ -279,10 +281,13 @@ const EditProfileControl = () => {
                               id="name"
                               className="form-control custom-input"
                               name="name"
-                              onChange={(e)=>{handleChange(e);setInitialValues((prev)=>({
-                                ...prev,
-                                name:e.target.value
-                              }))}}
+                              onChange={(e) => {
+                                handleChange(e);
+                                setInitialValues((prev) => ({
+                                  ...prev,
+                                  name: e.target.value,
+                                }));
+                              }}
                               value={values.name}
                             />
                           </div>
@@ -324,10 +329,13 @@ const EditProfileControl = () => {
                               defaultCountry="US"
                               placeholder="Eg. 9999065439"
                               value={values.mobileNumber}
-                              onChange={(e)=>{setFieldValue('mobileNumber', e);setInitialValues((prev:any)=>({
-                                ...prev,
-                                mobileNumber:e
-                              }))}}
+                              onChange={(e) => {
+                                setFieldValue('mobileNumber', e);
+                                setInitialValues((prev: any) => ({
+                                  ...prev,
+                                  mobileNumber: e,
+                                }));
+                              }}
                             />
                             {errors.mobileNumber &&
                               touched.mobileNumber &&
@@ -432,7 +440,11 @@ const EditProfileControl = () => {
                 )}
               </>
             ) : page === 2 ? (
-              <SecondStep data={userData?.getUser?.data} initialValues={initialValues} refetch={refetch}/>
+              <SecondStep
+                data={userData?.getUser?.data}
+                initialValues={initialValues}
+                refetch={refetch}
+              />
             ) : (
               ''
             )}

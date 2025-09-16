@@ -22,7 +22,7 @@ const useLearnMore = () => {
       iconSrc: SHIPPING_ICON,
       title: 'Reliable Shipping & Logistics',
       description:
-        "With WorldTradeX Logistics, track your shipments in real-time and enjoy our On-Time Delivery Guarantee—get compensated if delivery deadlines aren't met.",
+        "With World TradeX Logistics, track your shipments in real-time and enjoy our On-Time Delivery Guarantee—get compensated if delivery deadlines aren't met.",
     },
   ];
 
@@ -38,11 +38,11 @@ const useLearnMore = () => {
       iconSrc: CLAIM_ICON,
       title: 'Claiming Process',
       description:
-        'WorldTradeX directly reviews your claim, saving you time and effort in resolving disputes.',
+        'World TradeX directly reviews your claim, saving you time and effort in resolving disputes.',
     },
   ];
 
-  // data - WorldTradeX Logistics
+  // data - World TradeX Logistics
   const logisticsData = [
     {
       iconSrc: TAILORED_SOLUTION,
@@ -77,7 +77,7 @@ const useLearnMore = () => {
       {
         // iconSrc: PRICING,
         number: '02',
-        title: 'Pay Securely on WorldTradeX',
+        title: 'Pay Securely on World TradeX',
         description:
           'Either select "Buy Now" for ready-to-ship items or negotiate custom orders.',
       },
@@ -93,7 +93,7 @@ const useLearnMore = () => {
 
   const shippingSolutionData = {
     title: 'Explore Shipping Solutions',
-    type:"shipping",
+    type: 'shipping',
     helpCards: [
       // {
       //   iconSrc:
@@ -111,14 +111,14 @@ const useLearnMore = () => {
           'https://cdn.builder.io/api/v1/image/assets/d46e4fd8dd794490be3f09a0e5fce590/54a4789e9204e619d6530916d47954bc868fc683?placeholderIfAbsent=true',
         title: 'Customer Service',
         linkText: 'Get Assistance',
-        redirection:"/app/disputes"
+        redirection: '/app/disputes',
       },
       {
         iconSrc:
           'https://cdn.builder.io/api/v1/image/assets/d46e4fd8dd794490be3f09a0e5fce590/a7d8632cb2ad1b57fcd84d0ae338076f38060b50?placeholderIfAbsent=true',
         title: 'Video Tutorials',
         linkText: 'Learn How to Order',
-        redirection:"/app/training"
+        redirection: '/app/training',
       },
     ],
   };

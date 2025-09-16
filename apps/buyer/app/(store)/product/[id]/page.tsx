@@ -33,6 +33,7 @@ import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_REQUEST_FOR_QUATATION } from 'apps/buyer/constants/mix_panel_constant';
 import Cookies from 'js-cookie';
+import CountTimer from 'apps/buyer/components/timer/timer';
 
 interface Props {
   params: { id: string };
@@ -231,14 +232,14 @@ export default function Id(props: Props) {
                 />
 
                 <p className="text-decoration-underline mb-0 ms-2 fs-6">
-                  {product?.seller?.registrationInformation?.businessName ||
+                  {product?.seller?.step1Data?.registeredBusinessName ||
                     'N/A'}
                 </p>
-                {product?.seller?.verified && (
+                {/* {product?.seller?.kyc?.status === 'verification.accepted' && (
                   <span className="verified-Circle d-inline-block ms-2">
                     <p className="mb-0 fw-bold">Verified</p>
                   </span>
-                )}
+                )} */}
               </div>
               <ReactImageGallery
                 thumbnailPosition={isMediumScreen ? 'left' : 'bottom'}
@@ -250,11 +251,24 @@ export default function Id(props: Props) {
             </div>
             <div className="col-lg-4 col-md-6 col-sm-12">
               <div className="d-flex flex-column gap-5 mt-6 mt-md-0 ps-lg-10">
+                 
                 <div className="card shadow-sm p-4">
+
                   <small>
                     Minimum order quantity: {product?.minQuantity || '0'}{' '}
                     {product?.unitType}
                   </small>
+                   <small>
+                    Product Type: {product?.isFutureHarvest?"Future Listing":"Current Listing" }{' '}
+                 
+                  </small>
+                  {
+                    product?.isFutureHarvest &&
+                   <small>
+                    Product Status: {product?.futureHarvestStatus==="harvested"?"Harvested":"Not Harvested" }{' '}
+                 
+                  </small>
+                  }
                   {product?.discountedPrice ? (
                     <h3 className="d-flex align-items-center">
                       <span className="text-strike-through font-size-16">
@@ -350,6 +364,14 @@ export default function Id(props: Props) {
                     </div> */}
                   </div>
                 </div>
+                 {product?.isFutureHarvest && (
+                  <CountTimer
+                    productype="main"
+                    endTime={product?.futureHarvestDateRange?.endDate}
+                    startTime={
+                     product?.futureHarvestDateRange?.startDate
+                    }
+                  />)}
                 {/* sample product detail */}
                 {product?.sampleAvailability && (
                   <SampleProduct productData={product} />
@@ -463,7 +485,7 @@ export default function Id(props: Props) {
                         {data?.custom
                           ? data.name === 'Category'
                             ? product?.productCategory?.name
-                            : product?.productSubCategory?.name                    
+                            : product?.productSubCategory?.name
                           : product?.attributes[`${data.key}`] || 'N/A'}
                       </td>
                     </tr>
@@ -688,11 +710,11 @@ export default function Id(props: Props) {
                     <td colSpan={3}>Farm Name</td>
                     <td>
                       {product?.farm?.farmName || 'N/A'}
-                      {product?.seller?.verified && (
+                      {/* {product?.seller.kyc?.status === 'verification.accepted' && (
                         <span className="verified-Circle d-inline-block ms-2">
                           <p className="mb-0 fw-bold">Verified</p>
                         </span>
-                      )}
+                      )} */}
                     </td>
                     <td>
                       <div>
@@ -715,15 +737,13 @@ export default function Id(props: Props) {
                   <tr className="w-100">
                     <td colSpan={2}>Phone Number</td>
                     <td colSpan={10}>
-                      {product?.seller?.additionalBusinessInformation
-                        ?.businessPhone || 'N/A'}
+                      {product?.seller?.step2Data?.businessPhoneNumber || 'N/A'}
                     </td>
                   </tr>
                   <tr>
                     <td colSpan={2}>Email</td>
                     <td colSpan={10}>
-                      {product?.seller?.additionalBusinessInformation
-                        ?.businessEmailId || 'N/A'}
+                      {product?.seller?.step2Data?.businessEmailId || 'N/A'}
                     </td>
                   </tr>
                 </tbody>
@@ -731,7 +751,7 @@ export default function Id(props: Props) {
 
               <h4>About Business</h4>
               <p>
-                {product?.seller?.additionalBusinessInformation?.aboutCompany ||
+                {product?.seller?.step2Data?.aboutCompany ||
                   'N/A'}
               </p>
             </div>

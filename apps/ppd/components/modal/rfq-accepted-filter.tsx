@@ -45,7 +45,7 @@ const RFQAcceptedFilter = (props: any) => {
   const handleReset = (resetForm: () => void) => {
     resetForm(); // Reset the form using Formik's resetForm function
     props.setAcceptedFormData({
-      sortBy: "NEW_TO_OLD",
+      sortBy: 'NEW_TO_OLD',
       deliveryDate: null,
       customFromDate: null,
       customToDate: null,
@@ -54,10 +54,18 @@ const RFQAcceptedFilter = (props: any) => {
   return (
     <Formik
       initialValues={{
-        sortBy: props.acceptedFormData ? props.acceptedFormData.sortby : "NEW_TO_OLD",
-        deliveryDate: props.acceptedFormData ? props.acceptedFormData.deliveryDate :'',
-        customFromDate: props.acceptedFormData ? props.acceptedFormData.customFromDate :null,
-        customToDate: props.acceptedFormData ? props.acceptedFormData.customToDate :null,
+        sortBy: props.acceptedFormData
+          ? props.acceptedFormData.sortby
+          : 'NEW_TO_OLD',
+        deliveryDate: props.acceptedFormData
+          ? props.acceptedFormData.deliveryDate
+          : '',
+        customFromDate: props.acceptedFormData
+          ? props.acceptedFormData.customFromDate
+          : null,
+        customToDate: props.acceptedFormData
+          ? props.acceptedFormData.customToDate
+          : null,
       }}
       // validationSchema={validationSchema}
       enableReinitialize
@@ -105,7 +113,7 @@ const RFQAcceptedFilter = (props: any) => {
                         <div className="mb-4">
                           <h2 className="sort-title">Sort By</h2>
                           <div className="d-flex flex-column">
-                          <div className="form-check form-check-inline mt-2">
+                            <div className="form-check form-check-inline mt-2">
                               <Field
                                 className="form-check-input"
                                 type="radio"
@@ -134,7 +142,7 @@ const RFQAcceptedFilter = (props: any) => {
                                 Oldest To Latest
                               </label>
                             </div>
-                           
+
                             <ErrorMessage
                               name="sortBy"
                               component="div"
@@ -254,7 +262,9 @@ const RFQAcceptedFilter = (props: any) => {
                                               moment(date).format('MM/DD/YYYY')
                                             )
                                           }
-                                          minDate={moment(values.customFromDate).toDate()}
+                                          minDate={moment(
+                                            values.customFromDate
+                                          ).toDate()}
                                           placeholderText="To"
                                           className="form-control"
                                           showIcon

@@ -28,6 +28,7 @@ import {
   SOCIAL_SIGNUP_USER,
   FIND_USDA_ACTION,
 } from '../../../graphql/mutation/auth';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 // css
 // import 'react-slider-verify/dist/index.css';
 
@@ -60,6 +61,7 @@ export default function RegisterControl() {
     login_option: '',
     entityName: '',
     entityAddress: '',
+    ssoConsent: false
   });
 
   const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */
@@ -146,7 +148,8 @@ export default function RegisterControl() {
     const body = {
       fullName: values?.name,
       email: values?.email,
-      businessName: values?.business_name,
+      ...(values?.business_name ? { businessName: values.business_name } : {}),
+      // businessName: values?.business_name,
       phone: values?.mobileNumber,
       country: values?.country,
       accessToken: values?.socialToken,
@@ -156,7 +159,7 @@ export default function RegisterControl() {
         input: body,
       },
     });
-    // track signup event 
+    // track signup event
     trackMixpanelEvent(TRACK_AUTH_SIGNUP, {
       via: isSocial?.provider,
       email: values?.email,
@@ -205,10 +208,12 @@ export default function RegisterControl() {
       fullName: values?.name,
       email: values?.email,
       password: values?.password,
-      businessName: loginViaUSDA ? values?.entityName : values?.business_name,
+      // businessName: loginViaUSDA ? values?.entityName : values?.business_name,
       phoneNo: values?.mobileNumber,
       country: values?.country,
+      ssoConsent: values?.ssoConsent,
       usdaSignUp: loginViaUSDA,
+
       ...(loginViaUSDA && {
         registrationInformation: {
           businessName: values?.entityName,
@@ -228,7 +233,7 @@ export default function RegisterControl() {
       },
     });
 
-    // track signup event 
+    // track signup event
     trackMixpanelEvent(TRACK_AUTH_SIGNUP, {
       via: loginViaUSDA ? 'USDA' : 'Email',
       email: values?.email,
@@ -278,7 +283,6 @@ export default function RegisterControl() {
         handleUserSignup(values);
       }
     } catch (err: any) {
-      console.log('signup error', err);
       toast.error(err?.message);
       setLoading(false);
     }
@@ -568,7 +572,7 @@ export default function RegisterControl() {
                   ) : (
                     <>
                       {/* Business Name */}
-                      <div className="mb-3">
+                      {/* <div className="mb-3">
                         <label className="form-label-custom" htmlFor="email">
                           <span className="form-label-custom">
                             Business Name
@@ -591,7 +595,7 @@ export default function RegisterControl() {
                               {errors?.business_name}
                             </p>
                           )}
-                      </div>
+                      </div> */}
                     </>
                   )}
 
@@ -644,20 +648,38 @@ export default function RegisterControl() {
                     </div>
                   </div>
                   {values.email && !values.isMobileVerified && (
-                    <div className="w-100 mb-4">
-                      {/* <ReactSliderVerify
-                        ref={ref}
-                        successTips="Email Verified"
-                        tips="Please slide to verify"
-                        onSuccess={() => {
-                          setShowVerification(true)
-                          console.log("aa", values);
-                          
-                          setInitialValues(values)
-                        }}
-                      /> */}
-                    </div>
+                    <div className="w-100 mb-4"></div>
                   )}
+                  {/* Data Sharing Consent */}
+                  <div className="form-check">
+                    <input
+                      className="form-check-input"
+                      type="checkbox"
+                      id="ssoConsent"
+                      name="ssoConsent"
+                      checked={values.ssoConsent}
+                      onChange={handleChange}
+                    />
+                    <label
+                      className="form-check-label fw-semibold fs-6"
+                      htmlFor="dataSharingConsent"
+                    >
+                      <span className="fs-6 me-1">I agree to data sharing across World TradeX platforms</span>
+                      <Tooltip>
+                        <p className="mb-3 fs-6 text-secondary">
+                          I authorize <strong>World TradeX</strong> to securely use this account across all its
+                          services to streamline login and onboarding, in accordance with the{' '}
+                          <span className="checkbox-label">
+                            <a href="/privacy-policy" target="_blank" className="checkbox-label">
+                              Privacy Policy
+                            </a>
+                            .
+                          </span>
+                        </p>
+                      </Tooltip>
+                      {/* <span className="text-danger">*</span> */}
+                    </label>
+                  </div>
                   <div className="form-check custom-check w-auto mb-4">
                     <input
                       className="form-check-input"
@@ -675,11 +697,19 @@ export default function RegisterControl() {
                       <p className="checkbox-label1 m-0 p-0">
                         {' '}
                         I agree to{' '}
-                        <a href="/terms" target="_blank" className="checkbox-label">
+                        <a
+                          href="/terms"
+                          target="_blank"
+                          className="checkbox-label"
+                        >
                           Terms & Services{' '}
                         </a>
                         and{' '}
-                        <a href="/privacy-policy" target="_blank" className="checkbox-label">
+                        <a
+                          href="/privacy-policy"
+                          target="_blank"
+                          className="checkbox-label"
+                        >
                           Privacy Policy{' '}
                         </a>{' '}
                       </p>
@@ -690,6 +720,8 @@ export default function RegisterControl() {
                       Please agree to the above terms and conditions
                     </p>
                   )}
+
+
                   <div className="d-grid gap-2">
                     <button
                       type="submit"

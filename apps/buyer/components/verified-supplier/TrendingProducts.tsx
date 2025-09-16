@@ -9,7 +9,6 @@ const TrendingProducts: React.FC = () => {
       isCallFromHome: true,
     },
   });
-  console.log('listTopRankings', listTopRankings);
 
   if (loading) {
     return <div className="text-center fs-2 my-4">Loading...</div>;
@@ -27,9 +26,13 @@ const TrendingProducts: React.FC = () => {
       <div className="row mt-3">
         {listTopRankings?.topRankingProducts?.items?.flatMap((item: any) =>
           item?.products?.map((product: any, index: number) => (
-            <div key={product.id || index} className="col-md-4 col-sm-6 mb-4" onClick={()=>{
-              window.location.href=`/product/${product?.id}`
-            }}>
+            <div
+              key={product.id || index}
+              className="col-md-4 col-sm-6 mb-4"
+              onClick={() => {
+                window.location.href = `/product/${product?.id}`;
+              }}
+            >
               <div className="card border rounded cursor-pointer">
                 <img
                   src={product.image}

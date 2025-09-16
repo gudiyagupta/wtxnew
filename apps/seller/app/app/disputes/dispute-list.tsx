@@ -13,6 +13,8 @@ import PaginatedItems from 'apps/seller/components/pagination/pagination';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { CREATE_CLIENT_API } from 'apps/seller/graphql/mutation/disputes';
 import { LIST_TICKET_API } from 'apps/seller/graphql/queries/disputes';
+import TableHeader from 'apps/seller/components/table-header/TableHeader';
+import FilterModal from 'apps/seller/components/modal/DisputeFilter';
 
 const DisputeList = () => {
   // states
@@ -21,15 +23,25 @@ const DisputeList = () => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [clientCreated, setClientCreated] = useState<boolean>(false);
   const [ticketList, setTicketList] = useState<any>([]);
+  const [optimisticTickets, setOptimisticTickets] = useState<any[]>([]);
   // pagination
-  const [sortingParam, setSortingParam] = useState<any>('desc');
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10); // Set the number of items per page
-
+  const [open, setOpen] = useState<boolean>(false);
+  const [filters, setFilters] = useState<{ subject: string | null; status: string | null }>({
+    subject: null,
+    status: null,
+  });
+  const [sortingParam, setSortingParam] = useState<'asc' | 'desc' | null>('desc');
   const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = ticketList
-    ? ticketList!.slice(indexOfFirstItem, indexOfLastItem)
+  const mergedList = [
+    ...optimisticTickets,
+    ...ticketList.filter((t: any) => !optimisticTickets.some((o: any) => o.id === t.id)),
+  ];
+
+  const currentItems = mergedList
+    ? mergedList!.slice(indexOfFirstItem, indexOfLastItem)
     : [];
 
   // api - create client
@@ -51,6 +63,10 @@ const DisputeList = () => {
   } = useQuery(LIST_TICKET_API, {
     variables: {
       sortOrder: sortingParam,
+      filters: {
+        ...(filters.subject ? { subject: filters.subject } : {}),
+        ...(filters.status ? { status: filters.status } : {}),
+      },
     },
     skip: !clientCreated,
     fetchPolicy: 'network-only',
@@ -66,11 +82,6 @@ const DisputeList = () => {
     typeof window !== 'undefined' && localStorage.getItem('userName') !== 'null'
       ? localStorage.getItem('userName')
       : null;
-
-  // function to handle sorting in list
-  const sortTable = () => {
-    setSortingParam(sortingParam === 'desc' ? 'asc' : 'desc');
-  };
 
   // function to handle request modal
   const handleOpenRequestModal = () => {
@@ -136,9 +147,14 @@ const DisputeList = () => {
   useEffect(() => {
     if (
       ticketListData?.listTicket?.data &&
-      ticketListData?.listTicket?.data?.tickets?.length
+      ticketListData?.listTicket?.data?.results?.length
     ) {
-      setTicketList(ticketListData?.listTicket?.data?.tickets);
+      const serverTickets = ticketListData?.listTicket?.data?.results;
+      setTicketList(serverTickets);
+      // reconcile optimistic ones that now exist on server (by id)
+      setOptimisticTickets((prev) => prev.filter((ot) => !serverTickets.some((st: any) => st.id === ot.id)));
+    } else {
+      setTicketList([])
     }
   }, [ticketListData]);
 
@@ -146,17 +162,25 @@ const DisputeList = () => {
     <>
       <div>
         {/* page title */}
-        <div className="d-flex justify-content-between mb-5 align-items-center">
+        <div className="d-flex justify-content-between align-items-center mt-5">
           <div>
             <h2>Disputes</h2>
           </div>
-          <button className="btn btn-dark" onClick={handleOpenRequestModal}>
-            Create New Support Ticket
-          </button>
+          <div className='d-flex align-items-center'>
+            <button className="btn btn-dark text-nowrap" onClick={handleOpenRequestModal}>
+              Create New Support Ticket
+            </button>
+            <TableHeader
+              isCalendar={false}
+              customFilter
+              onFilter={() => {
+                setOpen(!open);
+              }}
+            />
+          </div>
         </div>
-        {/* request list */}
       </div>
-      <div className="row ">
+      <div className="row mt-2">
         <div className="col-xl-12 col-12 mb-5">
           <div className="card h-100 card-lg py-3 disputes-card">
             <Spinner show={ticketListLoading}>
@@ -171,11 +195,9 @@ const DisputeList = () => {
                           <th key={column?.name}>
                             <span>{column?.name}</span>
                             <span
-                              className={`${
-                                !column?.status && 'd-none'
-                              } cursor-pointer`}
+                              className={`${!column?.status && 'd-none'
+                                } cursor-pointer`}
                               style={{ marginLeft: '5px' }}
-                              onClick={sortTable}
                             >
                               <i className="fa fa-fw fa-sort"></i>
                             </span>
@@ -255,8 +277,26 @@ const DisputeList = () => {
       {openCreateRequestModal && (
         <CreateRequestModal
           userEmail={userEmail as string}
-          handleSuccess={refetchTicketList}
+          handleSuccess={(newTicket: any) => {
+            // put at top as optimistic ticket
+            setOptimisticTickets((prev) => [{ ...newTicket, _optimistic: true }, ...prev]);
+            // refetch to pick up server copy when ready
+            refetchTicketList();
+          }}
           handleClose={() => setOpenCreateRequestModal(false)}
+        />
+      )}
+      {open && (
+        <FilterModal
+          onClose={() => {
+            setOpen(false);
+          }} currentFilters={filters}
+          currentSort={sortingParam}
+          onApply={(newFilters, newSort) => {
+            setFilters(newFilters);
+            setSortingParam(newSort);
+            setOpen(false);
+          }}
         />
       )}
     </>

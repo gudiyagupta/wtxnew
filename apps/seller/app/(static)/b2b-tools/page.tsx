@@ -32,7 +32,7 @@ const Tools = () => {
     {
       title: 'Suitable Pricing',
       content:
-        'WorldTradeX pricing is designed to support businesses of all sizes. From emerging farmers to global exporters, we offer value-driven packages tailored for your success.',
+        'World TradeX pricing is designed to support businesses of all sizes. From emerging farmers to global exporters, we offer value-driven packages tailored for your success.',
       isOpen: false,
     },
     // {
@@ -62,7 +62,7 @@ const Tools = () => {
     //   isOpen: false,
     // },
     // {
-    //   title: 'WorldTradeX Supplier app',
+    //   title: 'World TradeX Supplier app',
     //   content: null,
     //   isOpen: false,
     // },
@@ -88,7 +88,7 @@ const Tools = () => {
     {
       title: 'Sitewide promotions',
       description:
-        'Participate in WorldTradeX-sponsored campaigns to enjoy increased traffic and buyer interest.',
+        'Participate in World TradeX-sponsored campaigns to enjoy increased traffic and buyer interest.',
     },
   ];
 
@@ -128,7 +128,7 @@ const Tools = () => {
         <ToolsCard
           title="Create Products"
           heading="Bring your agricultural catalog online to attract more customers"
-          description="A robust online product offering is essential for driving ecommerce sales. Set up a product list within the WorldTradeX marketplace to reach global buyers and optimize product listings for maximum exposure."
+          description="A robust online product offering is essential for driving ecommerce sales. Set up a product list within the World TradeX marketplace to reach global buyers and optimize product listings for maximum exposure."
           items={storefrontItems}
           imageSrc="https://cdn.builder.io/api/v1/image/assets/TEMP/94f2588dc7ccbd25c434788690c726a84789f179"
           imageAlt="Laptop"

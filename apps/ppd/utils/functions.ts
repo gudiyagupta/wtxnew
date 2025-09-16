@@ -1,77 +1,79 @@
-import { ApolloClient } from "@apollo/client";
-import toast from "react-hot-toast";
-import Cookies from "js-cookie";
-import moment from "moment";
-import axios from "axios";
+import { ApolloClient } from '@apollo/client';
+import toast from 'react-hot-toast';
+import Cookies from 'js-cookie';
+import moment from 'moment';
+import axios from 'axios';
 import parse from 'html-react-parser';
 import DOMPurify from 'dompurify';
 // custom
-import { signOut } from "firebase/auth";
-import { auth } from "../firebase";
-import { LOGOUTFCMTOEKN } from "../graphql/mutation/auth";
-import { ELASTIC_SEARCH_URL, ELASTIC_USER_NAME, ELASTIC_USER_PASSWORD } from "../constants/env";
+import { signOut } from 'firebase/auth';
+import { auth } from '../firebase';
+import { LOGOUTFCMTOEKN } from '../graphql/mutation/auth';
+import {
+  ELASTIC_SEARCH_URL,
+  ELASTIC_USER_NAME,
+  ELASTIC_USER_PASSWORD,
+} from '../constants/env';
 
-export const clearUserData = async () =>{
-    try {
-      // Clear Realtime Database data
-     await signOut(auth)
-  
-      console.log("User logout from social firebase");
-    } catch (error) {
-      console.error("Error clearing user data or storage:", error);
-    }
+export const clearUserData = async () => {
+  try {
+    // Clear Realtime Database data
+    await signOut(auth);
+  } catch (error) {
+    console.error('Error clearing user data or storage:', error);
   }
+};
 
 export const handleDeleteFCM = async (client: ApolloClient<any>) => {
-    const id = Cookies.get('FcmTokenId');
-  
-    if (!id) {
-      return;
+  const id = Cookies.get('FcmTokenId');
+
+  if (!id) {
+    return;
+  }
+  // api call - delete fcm token
+  const data = await client.mutate({
+    mutation: LOGOUTFCMTOEKN,
+    variables: { deleteUserDeviceId: id },
+  });
+};
+
+// fucntion to handle logout
+export const handleGlobalLogout = () => {
+  try {
+    toast.success('Logout Success!');
+    localStorage.clear();
+    clearUserData();
+    Cookies.remove('accessToken');
+    Cookies.remove('googtrans');
+
+    window.location.href = '/login';
+  } catch (err: any) {
+    console.log(err);
+    toast.error(err.message);
+  }
+};
+
+export const formatChatDate = (date: any) => {
+  const today = moment().format('YYYY-MM-DD');
+  const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
+  if (date === today) {
+    return 'Today';
+  } else if (date === yesterday) {
+    return 'Yesterday';
+  } else {
+    return moment(date).format('YYYY-MM-DD');
+  }
+};
+// Function to find common dates
+export const findCommonDates = (messagesByDate: any) => {
+  const commonDates = [];
+  for (const date in messagesByDate) {
+    if (messagesByDate[date].length >= 1) {
+      commonDates.push(date);
     }
-    // api call - delete fcm token
-    const  data  = await client.mutate({
-      mutation: LOGOUTFCMTOEKN,
-      variables: { deleteUserDeviceId: id },
-    });
-  };
-  
-  // fucntion to handle logout 
-  export const handleGlobalLogout = () => {
-    try {
-      toast.success('Logout Success!');
-      localStorage.clear();
-      clearUserData();
-      Cookies.remove('accessToken');
-      Cookies.remove('googtrans');
-      
-      window.location.href = '/login';
-    } catch (err: any) {
-      console.log(err);
-      toast.error(err.message);
-    }
-  };
-  
-   export  const formatChatDate = (date: any) => {
-    const today = moment().format('YYYY-MM-DD');
-    const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
-    if (date === today) {
-      return 'Today';
-    } else if (date === yesterday) {
-      return 'Yesterday';
-    } else {
-      return moment(date).format('YYYY-MM-DD');
-    }
-  };
-   // Function to find common dates
-  export const findCommonDates = (messagesByDate: any) => {
-    const commonDates = [];
-    for (const date in messagesByDate) {
-      if (messagesByDate[date].length >= 1) {
-        commonDates.push(date);
-      }
-    }
-    return commonDates;
-  };
+  }
+  return commonDates;
+};
 
 // ai queries
 export const fetchAiQuery = async (user_query: string) => {
@@ -79,8 +81,7 @@ export const fetchAiQuery = async (user_query: string) => {
   const sessionId = typeof window !== "undefined" ? sessionStorage.getItem("SessionId") : "";
   const body: Record<string, any> = { user_query };
   if (sessionId) body.sessionId = sessionId;
-  console.log(authToken);
-  
+
   const headers: Record<string, string> = {};
   if (authToken) headers.token = authToken;
 
@@ -89,12 +90,10 @@ export const fetchAiQuery = async (user_query: string) => {
     body,
     { headers }
   );
-  
+
   // Store sessionId for subsequent queries
-  if (response?.data?.session_id
-    && !sessionId) {
-    sessionStorage.setItem("SessionId", response.data.session_id
-    );
+  if (response?.data?.session_id && !sessionId) {
+    sessionStorage.setItem('SessionId', response.data.session_id);
   }
 
   return response.data;
@@ -112,13 +111,14 @@ export const GetAiHistory = async () => {
   );
 
   // map to preserve the order of chats
-  const mappedData = response.data?.items?.map((item: any, idx: number) => ({
-    id: item.id || `${item.source}-${idx}`,
-    text: item.message,
-    sender: item.source === null || item.source === 'user' ? 'user' : 'ai',
-    response: item.source === 'gpt' ? item.message : undefined,
-    source: item.source,
-  })) || [];
+  const mappedData =
+    response.data?.items?.map((item: any, idx: number) => ({
+      id: item.id || `${item.source}-${idx}`,
+      text: item.message,
+      sender: item.source === null || item.source === 'user' ? 'user' : 'ai',
+      response: item.source === 'gpt' ? item.message : undefined,
+      source: item.source,
+    })) || [];
 
   return mappedData;
 };
@@ -145,13 +145,13 @@ export const elasticSearchRequest = async (body: any) => {
   return response.data;
 };
 
-export const parseHtmlString = (content:string) => {
-  if(!content) return 'N/A'
+export const parseHtmlString = (content: string) => {
+  if (!content) return 'N/A';
   const sanitized = DOMPurify.sanitize(content);
   return parse(sanitized);
-}
+};
 
-// format message date 
+// format message date
 export const formatmesssageDate = (dateValue: any): string => {
   if (!dateValue) return 'N/A';
 
@@ -172,10 +172,10 @@ export const formatmesssageDate = (dateValue: any): string => {
   }
 
   if (next5Days.includes(messageDate.format('YYYY-MM-DD'))) {
-    return messageDate.format('dddd'); 
+    return messageDate.format('dddd');
   }
 
-  return messageDate.format('MM/DD/YYYY'); 
+  return messageDate.format('MM/DD/YYYY');
 };
 
 // format Address
@@ -183,14 +183,21 @@ export const formattedAddress = (addressVal: any): string => {
   if (!addressVal) return 'N/A';
 
   const addr = [
+    addressVal?.addressLine,
     addressVal?.addressLine1,
     addressVal?.addressLine2,
     addressVal?.city,
     addressVal?.state,
+    addressVal?.provinceState,
     addressVal?.country,
   ];
 
-  const postalCodes = [addressVal?.zipCode, addressVal?.pinCode];
+  const postalCodes = [
+    addressVal?.zipCode,
+    addressVal?.pinCode,
+    addressVal?.postalCode,
+    addressVal?.zipPostalCode,
+  ];
 
   const formattedAddr = addr.filter(Boolean).join(', ');
 
@@ -199,6 +206,13 @@ export const formattedAddress = (addressVal: any): string => {
   return [formattedAddr, formattedPostal].filter(Boolean).join(' - ');
 };
 
+export function slugify(name: string | undefined) {
+  return name?.trim().replace(/\s+/g, "-"); 
+}
+
+export function deslugify(slug: string) {
+  return slug?.replace(/-/g, " ");
+}
 export const clearAllCookies = () => {
   const cookies = document.cookie.split(';');
 

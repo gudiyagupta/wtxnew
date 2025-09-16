@@ -3,8 +3,8 @@ const useOrder = () => {
   const OrderValueCard = (label: string, value: any) => {
     return (
       <div className="row">
-        <div className="col-5">{label}:</div>
-        <div className="col-5">{value ? value : 'N/A'}</div>
+        <div className="col-4">{label}:</div>
+        <div className="col-8">{value ? value : 'N/A'}</div>
       </div>
     );
   };

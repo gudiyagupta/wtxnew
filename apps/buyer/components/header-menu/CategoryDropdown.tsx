@@ -113,7 +113,7 @@ export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
               className="subcategory-dropdown show"
               style={{
                 // top: `${subCategoryPosition.top}px`,
-                top:'50px',
+                top: '50px',
                 position: 'absolute',
               }}
             >
@@ -125,14 +125,12 @@ export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
                     (subcategory: any) => (
                       <li key={subcategory.id}>
                         <a
-                        onClick={()=>{
-                        //   trackMixpanelEvent(BUYER_PRODUCT_SUB_CATEGORY_VIEW,{
-                        //     sub_category_id:subcategory.id
-                        // })
-                        window.location.href=`/sub-category/${subcategory.id}`
-                        }
-                            
-                        }
+                          onClick={() => {
+                            //   trackMixpanelEvent(BUYER_PRODUCT_SUB_CATEGORY_VIEW,{
+                            //     sub_category_id:subcategory.id
+                            // })
+                            window.location.href = `/sub-category/${subcategory.id}`;
+                          }}
                           href="#"
                           className="dropdown-item text-wrap"
                         >

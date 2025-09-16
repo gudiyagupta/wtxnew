@@ -1,10 +1,9 @@
-
-import Onboarding from 'apps/seller/app/(auth)/onboarding/onboarding-control'
+import OnboardingPage from 'apps/seller/app/(auth)/onboarding/OnboardingPage';
 
 export default function page() {
   return (
     <>
-        <Onboarding/>
+      <OnboardingPage />
     </>
-  )
+  );
 }

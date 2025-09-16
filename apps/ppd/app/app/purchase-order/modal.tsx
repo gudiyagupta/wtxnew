@@ -24,7 +24,9 @@ const PurchaseOrderControl = () => {
         <p onClick={() => setCancelPoOrder(true)}>Cancel Order</p>
         <p onClick={() => setViewReason(true)}>View Reason</p>
         <p onClick={() => setCancelPoRequest(true)}>Cancel PO Request</p>
-        <p onClick={() => router.push('/app/purchase-order/previous-version')}>Previous Versions</p>
+        <p onClick={() => router.push('/app/purchase-order/previous-version')}>
+          Previous Versions
+        </p>
       </div>
       {acceptPo && <AcceptPoRequest onClose={() => setAcceptPo(false)} />}
       {cancelPoOrder && (

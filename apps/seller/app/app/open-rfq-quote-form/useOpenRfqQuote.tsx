@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 
-import { GET_TOTAL_COST, OPEN_RFQ_SEND_QUOTE_FORM } from 'apps/seller/graphql/mutation/rfq';
+import {
+  GET_TOTAL_COST,
+  OPEN_RFQ_SEND_QUOTE_FORM,
+} from 'apps/seller/graphql/mutation/rfq';
 import { GET_OPEN_RFQ_LIST } from 'apps/seller/graphql/queries/rfq';
 import {
   GET_FARM_DETAILS,
@@ -16,22 +19,19 @@ const useOpenRfqQuote = () => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [productId, setProductId] = useState('');
 
-
-
   // send quote - open RFQ
-  const [sendForm] = useMutation(OPEN_RFQ_SEND_QUOTE_FORM);
+  const [sendForm, {loading: sendFormLoading}] = useMutation(OPEN_RFQ_SEND_QUOTE_FORM);
 
   // get total cost
-  const [getTotalCost] = useMutation(GET_TOTAL_COST)
-
+  const [getTotalCost] = useMutation(GET_TOTAL_COST);
 
   // GetProductsBySellerId
   const { data: getProductData } = useQuery(GET_PRODUCTS, {
     variables: {
       sellerId: currentSeller,
       filter: {
-        status : 'active'
-      }
+        status: 'active',
+      },
     },
     skip: !currentSeller,
   });
@@ -39,16 +39,14 @@ const useOpenRfqQuote = () => {
   const productListData = getProductData?.getProductsBySellerId?.data;
 
   // GetProductDetailsById
-  const { data: productDetailData, loading: productDetailDataLoading } = useQuery(
-    GET_PRODUCT_DETAILS,
-    {
+  const { data: productDetailData, loading: productDetailDataLoading } =
+    useQuery(GET_PRODUCT_DETAILS, {
       variables: {
         sellerId: currentSeller,
         productId: productId,
       },
       skip: !currentSeller || !productId,
-    }
-  );
+    });
 
   // category
   const { data: categoryData } = useQuery(GET_PRODUCT_CATEGORY, {
@@ -59,7 +57,7 @@ const useOpenRfqQuote = () => {
     skip: !currentSeller || !productId,
   });
 
-  // sub category 
+  // sub category
   const { data: subCategoryData } = useQuery(GET_PRODUCT_SUB_CATEGORIES, {
     variables: {
       sellerId: currentSeller,
@@ -77,11 +75,8 @@ const useOpenRfqQuote = () => {
     skip: !currentSeller,
   });
 
-  
   // fetch plaid details
-  const {
-    data: bankListData,
-  } = useQuery(FETCH_PLAID_DETAILS, {
+  const { data: bankListData } = useQuery(FETCH_PLAID_DETAILS, {
     variables: {
       userType: 'SELLER',
     },
@@ -102,7 +97,8 @@ const useOpenRfqQuote = () => {
     categoryData,
     subCategoryData,
     _farmData,
-    bankListData
+    bankListData,
+    sendFormLoading
   };
 };
 

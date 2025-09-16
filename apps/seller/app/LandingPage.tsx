@@ -10,6 +10,7 @@ import SearchBar from '../components/aisearchBar/SearchBar';
 import ChatbotButton from '../components/chatbotButton/ChatbotButton';
 import { BUYER_URL } from '../constants';
 import Cookies from 'js-cookie';
+
 const LandingPage = () => {
   const [token, setToken] = useState<string | null>(null);
   const searchParams = useSearchParams();
@@ -128,7 +129,7 @@ const LandingPage = () => {
                 <div className="py-3">
                   <div className="text-center pt-lg-7 px-lg-15 pb-lg-7">
                     <h1>
-                      WorldTradeX is a leading ecommerce platform that helps
+                      World TradeX is a leading ecommerce platform that helps
                       SMEs go global
                     </h1>
                   </div>

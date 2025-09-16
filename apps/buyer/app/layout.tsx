@@ -12,6 +12,8 @@ import { getMainDefinition } from '@apollo/client/utilities';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws';
 import { useRouter } from 'next/navigation';
+import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
+
 // Static imports
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
@@ -55,12 +57,29 @@ const httpLink = new HttpLink({
       : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
 });
 
+// Upload Link for file uploads
+const uploadLink = createUploadLink({
+  uri:
+    process.env.NODE_ENV === 'development'
+      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
+  headers: {
+    'keep-alive': 'true',
+  },
+});
+
+
 const plaidLink = new HttpLink({
   uri: process.env.NEXT_PUBLIC_PLAID_URL,
 });
 const payxLink = new HttpLink({
   uri: 'https://dev-payx-api.worldtradex.com/graphql',
 });
+const gdpRLink = new HttpLink({
+  uri: PUBLIC_GDPR_URL,
+  // uri:'https://c97e97939ab4.ngrok-free.app/graphql'
+});
+
 const link = ApolloLink.split(
   ({ query }) => {
     const definition = getMainDefinition(query);
@@ -76,9 +95,29 @@ const link = ApolloLink.split(
     ApolloLink.split(
       (operation) => operation.getContext().clientName === 'payx',
       payxLink,
-      httpLink
+       ApolloLink.split(
+    (operation) => operation.getContext().clientName === 'gdpr',
+    gdpRLink,
+      ApolloLink.split(
+        ({ query }) => {
+          const definition = getMainDefinition(query);
+          return (
+            definition.kind === 'OperationDefinition' &&
+            definition.operation === 'mutation' &&
+            query.definitions.some(
+              (def: any) =>
+                'name' in def &&
+                (def.name?.value.toLowerCase().includes('upload') ||
+                  def.name?.value.toLowerCase().includes('generate'))
+            )
+          );
+        },
+        uploadLink, // Use uploadLink for file uploads
+        httpLink // Default to normal HTTP link
+      )
     )
   )
+)
 );
 
 import '@aws-amplify/ui-react/styles.css';
@@ -95,8 +134,8 @@ import mixpanel from 'mixpanel-browser';
 import { MixpanelUserReset } from '../utils/mixPanel';
 import { clearAllCookies } from '../utils/functions';
 import Script from 'next/script';
-import { Bot, X } from 'lucide-react';
 import AppEngagementModal from '../components/app-promo/AppEngagementModal';
+import { PUBLIC_GDPR_URL } from '../constants/env';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -139,7 +178,7 @@ export default function RootLayout({
     Cookies.remove('refreshAccessToken');
     Cookies.remove('accessToken');
     MixpanelUserReset();
-    // clearAllCookies();
+    clearAllCookies();
     localStorage.clear();
     MixpanelUserReset();
     // Redirect to login after a short delay

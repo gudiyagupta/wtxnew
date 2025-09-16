@@ -98,7 +98,10 @@ const RejectedRfq = (props: any) => {
       const hits = data?.hits?.hits || [];
       const total = data?.hits?.total?.value || 0;
 
-      const formatted = formatRFQList(hits.map((hit: any) => hit._source),id);
+      const formatted = formatRFQList(
+        hits.map((hit: any) => hit._source),
+        id
+      );
       setRfqList(formatted);
       setTotalPages(Math.ceil(total / PAGE_SIZE));
       setCurrentPage(page);
@@ -108,7 +111,7 @@ const RejectedRfq = (props: any) => {
       setIsLoading(false);
     }
   };
-  const formatRFQList = (list: any[],id:string) =>
+  const formatRFQList = (list: any[], id: string) =>
     list.map((item: any) => ({
       id: `${item?.id}`,
       title: 'RFQ ID:',
@@ -119,7 +122,7 @@ const RejectedRfq = (props: any) => {
       subtitle2: 'Quantity Ordered: ',
       subtitle2_value: `${item?.quantity} ${item?.unit}`,
       subtitle3: 'Amount:',
-      resonData:item?.cancelUsersObject,
+      resonData: item?.cancelUsersObject,
       subtitle3_value: item?.cancelUsersObject?.[id]?.overallPrice
         ? ` $${item?.cancelUsersObject?.[id]?.overallPrice?.toFixed(2)}`
         : ' N/A',
@@ -147,7 +150,9 @@ const RejectedRfq = (props: any) => {
       features: [
         {
           key: 'Expected Ready for pick up',
-          value: item?.cancelUsersObject?.[id]?.estimateTime ? `${item?.cancelUsersObject?.[id]?.estimateTime} days` : 'N/A',
+          value: item?.cancelUsersObject?.[id]?.estimateTime
+            ? `${item?.cancelUsersObject?.[id]?.estimateTime} days`
+            : 'N/A',
         },
         {
           key: 'RFQ Posted On',
@@ -222,7 +227,9 @@ const RejectedRfq = (props: any) => {
       </div>
 
       {/* view details popup */}
-      {open && <ViewDetailsModal detail={detail} setOpen={setOpen}  userId={userId}/>}
+      {open && (
+        <ViewDetailsModal detail={detail} setOpen={setOpen} userId={userId} />
+      )}
     </>
   );
 };

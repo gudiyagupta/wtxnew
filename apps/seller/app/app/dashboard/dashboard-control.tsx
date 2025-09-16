@@ -5,28 +5,36 @@ import { useEffect, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
 import Linechart from 'libs/shared/ui/src/lib/line-chart/chart';
-// import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
-import Link from 'next/link';
+
 
 import { GET_SELLER_DASHBOARD } from '../../../graphql/queries/review';
 import { formatDate, getKycStatus } from 'apps/seller/utils/functions';
-import { useSocketHook } from 'apps/seller/utils/useSocketHook';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 import Cookies from 'js-cookie';
+import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import ProductChooseModeModal from 'apps/seller/components/ProductModal/productChooseMode';
+
 
 const DashboardControl = () => {
   // storing sellerId
   const [currentSeller, setCurrentSeller] = useState<any>();
+  const [ssoProfileOpen, setSSoProfileOpen] = useState(false);
   const currentYear = new Date().getFullYear();
-  const [showAddressPopUp, setShowAddressPopup] = useState(false);
-
+  const [showOnboardingAlert, SetShowOnboardingAlert] =
+    useState<boolean>(false);
+      const [showCreationModal, setShoeCreationModal] = useState<boolean>(false);
+  const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
+    line1: '',
+    line2: '',
+  });
   useEffect(() => {
     const getToken = Cookies.get('userId');
     if (getToken) {
       setCurrentSeller(getToken);
     }
   }, []);
+
 
   // api call - dashboard data
   const { loading, data: DashboardData } = useQuery(GET_SELLER_DASHBOARD, {
@@ -69,18 +77,44 @@ const DashboardControl = () => {
     ];
     return months?.indexOf(a[0]) - months?.indexOf(b[0]);
   });
-  useEffect(() => {
-    if (SellerDetail && getKycStatus(SellerDetail.kyc)) {
-      setShowAddressPopup(true);
+
+  const handleCheckOnboarding = () => {
+    const isOnboardingComplete = SellerDetail && SellerDetail?.onboardedStatus;
+
+    if (!isOnboardingComplete) {
+      SetShowOnboardingAlert(true);
+      setAlertText({
+        line1: 'Please complete your onboarding.',
+        line2: 'To complete onboarding, please click Yes.',
+      });
+      return false;
     }
+    const rawKycFlag = getKycStatus(SellerDetail?.kyc ?? null);
+    const isKycDone = !rawKycFlag;
+
+    if (!isKycDone) {
+      SetShowOnboardingAlert(true);
+      setAlertText({
+        line1: 'Please complete your KYB.',
+        line2: 'To complete KYB, please click Yes.',
+      });
+      return false;
+    }
+    return true;
+  };
+
+  useEffect(() => {
+    if (!SellerDetail) return;
+    handleCheckOnboarding();
   }, [SellerDetail]);
+
   // Extract only the values into a new array
   const valuesArray = dataArray?.map((entry: any) => entry[1]);
   // Given object
 
   const labels = PieChartData ? Object.keys(PieChartData) : [];
   const dataSet = PieChartData ? Object.values(PieChartData) : [];
-  
+
   // The desired object
   const PieDataResult: any = {
     dataSet,
@@ -128,9 +162,19 @@ const DashboardControl = () => {
           <div className="card-body p-lg-12">
             <h1>Welcome back!</h1>
             <p>The Leading E-commerce Platform for Trade</p>
-            <Link href="/app/product/create" className="btn btn-primary mb-2">
+            <button
+              className="btn btn-primary mb-2"
+              onClick={(e) => {
+                e.preventDefault();
+                const isAllowed: boolean = handleCheckOnboarding();
+                if (isAllowed) {
+                  setShoeCreationModal(true)
+                  // window.location.href = '/app/product/create';
+                }
+              }}
+            >
               Create Product
-            </Link>
+            </button>
           </div>
         </div>
 
@@ -347,11 +391,30 @@ const DashboardControl = () => {
             </div>
           </div>
           {/* </Spinner> */}
-          {showAddressPopUp && (
+          {/* {showAddressPopUp && (
             <AddressModal
               onClose={() => setShowAddressPopup(false)}
               buyerData={SellerDetail}
               title={true}
+            />
+          )} */}
+         <ProductChooseModeModal
+        show={showCreationModal}
+        onClose={() => {
+          setShoeCreationModal(false);
+        }}
+      />
+          {showOnboardingAlert && (
+            <AlertWarningModal
+              handleAlert={() => {
+                SetShowOnboardingAlert(false);
+                window.location.href = '/app/profile';
+              }}
+              handleClose={() => {
+                SetShowOnboardingAlert(false);
+              }}
+              textLine1={alertText.line1}
+              textLine2={alertText.line2}
             />
           )}
         </div>

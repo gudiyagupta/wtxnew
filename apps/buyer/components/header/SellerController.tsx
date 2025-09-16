@@ -43,7 +43,11 @@ const SellerController = () => {
   const Messagesocket = useMessageSocketHook(); // Always call the hook
 
   useEffect(() => {
-    if (pathname !== '/app/message' && data?.unreadCount?.total !== undefined && !socketUnreadActive) {
+    if (
+      pathname !== '/app/message' &&
+      data?.unreadCount?.total !== undefined &&
+      !socketUnreadActive
+    ) {
       setUnreadCount(data.unreadCount.total);
     }
   }, [pathname, data, socketUnreadActive]);
@@ -112,7 +116,6 @@ const SellerController = () => {
       },
     });
 
-    console.log('data', data);
     if (data) {
       // Auth.signOut()
       window.localStorage.clear();
@@ -132,17 +135,16 @@ const SellerController = () => {
       type === 'CHAT'
         ? router.push('app/message')
         : type === 'RFQ'
-          ? router.push('app/rfq')
-          : type === 'PAYMENT'
-            ? router.push('app/transactions')
-            : type === 'ORDER'
-              ? router.push(`app/orders/track-order/${typeId}`)
-              : type === 'QUOTE'
-                ? router.push('app/rfq')
-                : '';
+        ? router.push('app/rfq')
+        : type === 'PAYMENT'
+        ? router.push('app/transactions')
+        : type === 'ORDER'
+        ? router.push(`app/orders/track-order/${typeId}`)
+        : type === 'QUOTE'
+        ? router.push('app/rfq')
+        : '';
       return; // Exit the function to avoid making the API call
     }
-    console.log('indexedId', indexId);
     try {
       const { data } = await markNotificationAsRead({
         variables: {
@@ -153,14 +155,14 @@ const SellerController = () => {
         type === 'CHAT'
           ? router.push('app/message')
           : type === 'RFQ'
-            ? router.push('app/rfq')
-            : type === 'PAYMENT'
-              ? router.push('app/transactions')
-              : type === 'ORDER'
-                ? router.push(`app/orders/track-order/${typeId}`)
-                : type === 'QUOTE'
-                  ? router.push('app/rfq')
-                  : '';
+          ? router.push('app/rfq')
+          : type === 'PAYMENT'
+          ? router.push('app/transactions')
+          : type === 'ORDER'
+          ? router.push(`app/orders/track-order/${typeId}`)
+          : type === 'QUOTE'
+          ? router.push('app/rfq')
+          : '';
       } else {
         toast.error(data?.markNotificationAsRead?.message);
       }
@@ -230,8 +232,9 @@ const SellerController = () => {
             >
               {/* navbar icon */}
               <div
-                className={`d-flex align-items-center display_navbar ${pathname.includes('/app') ? 'd-block' : 'd-none'
-                  }`}
+                className={`d-flex align-items-center display_navbar ${
+                  pathname.includes('/app') ? 'd-block' : 'd-none'
+                }`}
               >
                 <button
                   className="text-inherit d-block d-xl-none me-4 btn btn-link p-0"

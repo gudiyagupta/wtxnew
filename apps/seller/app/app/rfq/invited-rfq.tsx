@@ -10,10 +10,13 @@ import CustomPaginatedItems from 'apps/seller/components/pagination/customPagina
 import { TRACK_RFQ_INVITED_TAB_VIEW } from 'apps/seller/constants';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import Cookies from 'js-cookie';
+import { GET_ONBOARDING_PROGRESS } from 'apps/seller/graphql/queries/profile';
+import { useQuery } from '@apollo/client';
+import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 
 const PAGE_SIZE = 5;
 
-const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
+const InvitedRfq = ({ invitedSearchParam, invitedfilterr }: any) => {
   const [isLoading, setIsLoading] = useState(false);
   const [rfqList, setRfqList] = useState<any[]>([]);
   const [userId, setUserId] = useState<string>('');
@@ -21,26 +24,34 @@ const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
   const [totalPages, setTotalPages] = useState(1);
   const debouncedSearchTerm = useDebounce(invitedSearchParam, 1000); // 1s delay
   const currentDate = new Date();
-      const shouldClause = useMemo(() => {
-      if (!debouncedSearchTerm) return [];
-  
-      return [
-        {
-          query_string: {
-            query: `*${debouncedSearchTerm}*`,
-            fields: ['productName', 'id'],
-            default_operator: 'AND',
-          },
+
+  const [showOnboardingAlert, SetShowOnboardingAlert] =
+    useState<boolean>(false);
+
+  const { data: onboardingProgressData } = useQuery(GET_ONBOARDING_PROGRESS, {
+    fetchPolicy: 'network-only',
+  });
+
+  const shouldClause = useMemo(() => {
+    if (!debouncedSearchTerm) return [];
+
+    return [
+      {
+        query_string: {
+          query: `*${debouncedSearchTerm}*`,
+          fields: ['productName', 'id'],
+          default_operator: 'AND',
         },
-      ];
-    }, [debouncedSearchTerm]);
+      },
+    ];
+  }, [debouncedSearchTerm]);
   useEffect(() => {
     const id = Cookies.get('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchInvitedRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_INVITED_TAB_VIEW);
-  }, [debouncedSearchTerm,invitedfilterr]);
+  }, [debouncedSearchTerm, invitedfilterr]);
 
   const fetchInvitedRFQs = async (id: string, page: number) => {
     setIsLoading(true);
@@ -52,13 +63,13 @@ const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
           must: [
             { terms: { status: ['Raised', 'Ongoing_Discussion'] } },
             { term: { __typename: 'InvitedRFQ' } },
-              {
+            {
               term: {
                 sellerId: id,
               },
             },
-            
-                {
+
+            {
               range: {
                 createdAt: {
                   gte: invitedfilterr?.postedOn?.startDate,
@@ -75,7 +86,7 @@ const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
       },
       from,
       size: PAGE_SIZE,
-          sort: [
+      sort: [
         {
           createdAt: {
             order: invitedfilterr?.sortBy,
@@ -146,25 +157,39 @@ const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
             : 'N/A',
         },
       ],
-      labels:[
-          {
-            name:
-              item?.expiryDate !== null &&
-              currentDate > new Date(item?.expiryDate)
-                ? 'Expired'
-                : 'Active',
-            type:
-              item?.expiryDate !== null &&
-              currentDate > new Date(item?.expiryDate)
-                ? 'error'
-                : 'success',
-          },
-      ]
+      labels: [
+        {
+          name:
+            item?.expiryDate !== null &&
+            currentDate > new Date(item?.expiryDate)
+              ? 'Expired'
+              : 'Active',
+          type:
+            item?.expiryDate !== null &&
+            currentDate > new Date(item?.expiryDate)
+              ? 'error'
+              : 'success',
+        },
+      ],
     }));
 
   const handlePageChange = (page: number) => {
     if (page !== currentPage && userId) {
       fetchInvitedRFQs(userId, page);
+    }
+  };
+
+  // function to check onboarding status
+  const handleCheckOnboarding = () => {
+    if (
+      // onboardingProgressData.getOnboardingProgress.step1Completed
+      onboardingProgressData?.getOnboardingProgress?.step1Completed &&
+      onboardingProgressData?.getOnboardingProgress?.step2Completed &&
+      onboardingProgressData?.getOnboardingProgress?.step3Completed
+    ) {
+      return true;
+    } else {
+      return false;
     }
   };
 
@@ -180,12 +205,14 @@ const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
                   type="invited-rfq"
                   key={item}
                   index={index}
-                  onSendQuote={
-                    () =>
-                      (window.location.href = `/app/invited-rfq-submit-quote/${item.id}`)
-                    // GTI
-                    // routerr.push(`/app/invited-rfq-submit-quote/${item.id}`)
-                  }
+                  onSendQuote={() => {
+                    const isOnboarded: boolean = handleCheckOnboarding();
+                    if (!isOnboarded) {
+                      SetShowOnboardingAlert(true);
+                    } else {
+                      window.location.href = `/app/invited-rfq-submit-quote/${item?.id}`;
+                    }
+                  }}
                 />
               ))}
               <CustomPaginatedItems
@@ -204,6 +231,21 @@ const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
           )}
         </Spinner>
       </div>
+      {/* onboarding alert modal */}
+      {showOnboardingAlert && (
+        <AlertWarningModal
+          handleAlert={() => {
+            SetShowOnboardingAlert(false);
+            window.location.href = '/app/profile';
+          }}
+          handleClose={() => {
+            SetShowOnboardingAlert(false);
+          }}
+          textLine1="Please complete your onboarding before sending
+quote."
+          textLine2="To complete onboarding, please click yes."
+        />
+      )}
     </div>
   );
 };

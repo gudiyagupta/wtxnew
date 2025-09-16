@@ -1,4 +1,4 @@
-'use client'; 
+'use client';
 import React from 'react';
 import Image from 'next/image';
 
@@ -6,9 +6,9 @@ import CloseIcon from '../../assets/Close.png';
 interface CancelProps {
   detail?: any;
   setOpen: any;
-  userId:any
+  userId: any;
 }
-const DetailsModal: React.FC<CancelProps> = ({ detail, setOpen,userId }) => {
+const DetailsModal: React.FC<CancelProps> = ({ detail, setOpen, userId }) => {
   return (
     <div>
       <div

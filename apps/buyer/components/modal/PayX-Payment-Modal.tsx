@@ -50,15 +50,17 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
             />
           </div>
           <div className="d-flex flex-column align-items-center gap-6 mt-4">
-                <Clock  height="60"  width="70"/>
-                <h4 className="modal-title mb-2 fs-2">Coming Soon</h4>
-                <button className="btn btn-dark px-10 py-3" onClick={()=>{
-                     window.location.href="/app/rfq"
-               }}
-               >
-                  Back to Home
-                </button>
-              </div>
+            <Clock height="60" width="70" />
+            <h4 className="modal-title mb-2 fs-2">Coming Soon</h4>
+            <button
+              className="btn btn-dark px-10 py-3"
+              onClick={() => {
+                window.location.href = '/app/rfq';
+              }}
+            >
+              Back to Home
+            </button>
+          </div>
           {/* {paymentStatus === 'pending' ? (
             <>
               <h4 className="modal-title mb-2">Complete the Payment</h4>

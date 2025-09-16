@@ -1,9 +1,9 @@
 .order_details_modal {
-    width: 340px !important;
-  }
-  .order_details_modal_height {
-    height: 530px !important;
-  }
-  .opacity-90 {
-    opacity: 90%;
-  }
+  width: 340px !important;
+}
+.order_details_modal_height {
+  height: 530px !important;
+}
+.opacity-90 {
+  opacity: 90%;
+}

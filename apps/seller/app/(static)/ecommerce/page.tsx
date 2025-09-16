@@ -15,7 +15,7 @@ const Ecommerce = () => {
     {
       title: 'Low Investment, High ROI',
       description:
-        'The cost of joining WorldTradeX is far lower than attending multiple trade shows but with significantly higher reach and return on investment.',
+        'The cost of joining World TradeX is far lower than attending multiple trade shows but with significantly higher reach and return on investment.',
       imageUrl: '/data/t2.png',
     },
     // {
@@ -59,7 +59,7 @@ const Ecommerce = () => {
         'https://cdn.builder.io/api/v1/image/assets/fd19377228a342939433510ed6be2aed/d56f951255f482beef82d0d05e2f4b9479502d5c?placeholderIfAbsent=true',
       title: 'Save Money',
       description:
-        'Cut down on costly trade shows and physical marketing efforts. Instead, invest in an ecommerce marketplace like WorldTradeX to reach a broader audience at a fraction of the cost.',
+        'Cut down on costly trade shows and physical marketing efforts. Instead, invest in an ecommerce marketplace like World TradeX to reach a broader audience at a fraction of the cost.',
     },
     {
       imageUrl:
@@ -82,7 +82,7 @@ const Ecommerce = () => {
         title1="Go digital with B2B"
         title2="ecommerce"
         imageUrl="/data/b2b-hero.png"
-        description="The agricultural B2B landscape has changed significantly in recent years, especially with the decline of traditional trade shows and in-person events. WorldTradeX offers wholesale distributors, manufacturers, and traders an easy, cost-effective way to scale their agricultural business online. Sell to a global network of B2B buyers anytime, from anywhere."
+        description="The agricultural B2B landscape has changed significantly in recent years, especially with the decline of traditional trade shows and in-person events. World TradeX offers wholesale distributors, manufacturers, and traders an easy, cost-effective way to scale their agricultural business online. Sell to a global network of B2B buyers anytime, from anywhere."
       />
       <section className=" py-8" style={{ backgroundColor: '#F2F9FF' }}>
         <div className="container py-4">
@@ -91,11 +91,11 @@ const Ecommerce = () => {
               <div className="text-center mb-5">
                 <h1 className="fw-bold mb-3">
                   Digitize Your Agricultural Business: Growing B2B Sales on
-                  WorldTradeX is Easy
+                  World TradeX is Easy
                 </h1>
                 <p className="text-secondary fw-semibold">
                   Explore digital solutions to tap into one of the largest bases
-                  of business buyers and accelerate your sales on WorldTradeX.
+                  of business buyers and accelerate your sales on World TradeX.
                 </p>
               </div>
 
@@ -160,11 +160,11 @@ const Ecommerce = () => {
       </section>
       <TradeSection
         sections={sectionsData}
-        title="Why Choose WorldTradeX for B2B Agricultural Ecommerce?"
+        title="Why Choose World TradeX for B2B Agricultural Ecommerce?"
       />
       <CtaSection
         title="Ready to Grow Your Agricultural Business?"
-        description=" Join WorldTradeX today and expand your reach with powerful B2B
+        description=" Join World TradeX today and expand your reach with powerful B2B
               tools tailored for the agricultural industry."
       />
     </>

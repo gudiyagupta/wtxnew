@@ -1,4 +1,3 @@
-
 // custom
 import CloseIcon from '../../assets/Close.png';
 

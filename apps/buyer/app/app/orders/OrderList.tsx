@@ -1,103 +1,97 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
-import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
-
-// Static imports
 import productListData from '../../../data/buyer-order.json';
 import { GET_ORDERS } from '../../../graphql/queries';
 import TableHeader from '../../../components/table-header/TableHeader';
 import Filters from '../../../components/modal/buyer-order-filter';
-import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_ORDER_HISTORY_PRIMARY_ORDER_ADD_REVIEW, BUYER_ORDER_HISTORY_SEARCH_PRIMARY_ORDER_LIST, BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_DETAIL, BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_LIST } from 'apps/buyer/constants/mix_panel_constant';
 import Cookies from 'js-cookie';
+import CustomPagination from '../../../components/pagination/CustomPagination';
+import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 
 const OrderList = () => {
-  const router = useRouter();
   const [orders, setOrders] = useState<any[]>([]);
   const [userId, setUserId] = useState('');
-  const [itemOffset, setItemOffset] = useState<number>(0);
-  const [itemsPerPage] = useState(10); // Set the number of items per page
-  const [OrderSearch, SetOrderSearch] = useState<string>('');
-  const [SearchLoading, setsearchloading] = useState<boolean>(true);
+
+  const [currentPage, setCurrentPage] = useState(0);
+  const pageSize = 10;
+
+  const [OrderSearch, setOrderSearch] = useState<string>('');
+  const [SearchLoading, setSearchLoading] = useState<boolean>(true);
   const [open, setOpen] = useState(false);
-  const [orderFIlter, SetOrderFilter] = useState<any>({
-    asc: false,
-  });
+
+  const [orderFilter, setOrderFilter] = useState<any>({ asc: false });
   const [SelectOrderFilter, setSelectOrderFilter] = useState<any>({
     asc: false,
+    orderStatus: [],
   });
-  const [OrderCustomSelected, selectorderCustomSelected] = useState(false);
+  const [OrderCustomSelected, selectOrderCustomSelected] = useState(false);
+
+  // Debounced search value (2-second debounce)
+  const debouncedSearch = useDebounce(OrderSearch, 2000);
 
   useEffect(() => {
     // Fetch userid
     const userid = Cookies.get('userId') || '';
-    SetOrderFilter({ ...SelectOrderFilter, buyerId: userid });
+    setOrderFilter({ ...SelectOrderFilter, buyerId: userid });
     setUserId(userid);
   }, []);
-  const { data, loading } = useQuery(GET_ORDERS, {
+
+  // UseQuery initialized without dynamic variables to avoid auto refetch on every immediate search change
+  const { data, loading, refetch } = useQuery(GET_ORDERS, {
     variables: {
-      input: orderFIlter,
+      input: {
+        ...orderFilter,
+        limit: pageSize,
+        skip: 0,
+        search: null,
+        asc: orderFilter.asc ?? null,
+      },
     },
     fetchPolicy: 'network-only',
-    skip: !userId, // Skip query execution until userId is set
-    onCompleted: () => {
-      setsearchloading(false);
-    },
+    skip: !userId,
+    onCompleted: () => setSearchLoading(false),
   });
 
-  const getData = data?.searchOrders?.items;
-  const getOrderList = () => {
-    setsearchloading(true);
-    try {
-      if (getData) {
-        if (OrderSearch === '') {
-          setsearchloading(false);
-          setOrders(getData);
-        } else {
-          const filtered = getData?.filter((product: any) => {
-            const searchTerm = OrderSearch.toLowerCase();
-
-            const matchesName = product.item?.name
-              .toLowerCase()
-              .includes(searchTerm);
-            const matchesSellerName =
-              product?.poType === 'Seller'
-                ? product?.seller?.businessName
-                    .toLowerCase()
-                    .includes(searchTerm)
-                : product?.poType === 'Ppd'
-                ? product?.ppd?.businessName.toLowerCase().includes(searchTerm)
-                : '';
-
-            const matchesPOID = product.id?.toLowerCase().includes(searchTerm);
-            return matchesName || matchesSellerName || matchesPOID;
-          });
-
-          setsearchloading(false);
-          setOrders(filtered);
-        }
-      }
-    } catch (error) {
-      console.log(error);
-      setsearchloading(false);
-    }
-  };
+  // Update orders in local state whenever data changes
   useEffect(() => {
-    if (getData) {
-      const timer = setTimeout(() => {
-        getOrderList();
-      }, 250);
-      return () => clearTimeout(timer);
+    if (data?.searchOrders?.items) {
+      setOrders(data.searchOrders.items);
     }
-  }, [OrderSearch, orderFIlter, getData]);
-  useEffect(()=>{
-  trackMixpanelEvent(BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_LIST)
-  },[])
+  }, [data]);
+
+  useEffect(() => {
+    if (!loading) {
+      setSearchLoading(false);
+    }
+  }, [loading, data]);
+
+
+  // Track initial page view once
+  useEffect(() => {
+    trackMixpanelEvent(BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_LIST);
+  }, []);
+
+  // Effect to fire refetch only after debounce delay; this triggers actual API calls with search params
+  useEffect(() => {
+    if (!userId) return; // Wait for userId before firing
+    setSearchLoading(true);
+    setCurrentPage(0);
+    refetch({
+      input: {
+        ...orderFilter,
+        limit: pageSize,
+        skip: 0,
+        search: debouncedSearch || null,
+        asc: orderFilter.asc ?? null,
+      },
+    });
+  }, [debouncedSearch, orderFilter, refetch, userId]);
 
   const getOrderStatus = (value: any) => {
     switch (value) {
@@ -133,9 +127,25 @@ const OrderList = () => {
         return;
     }
   };
-  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = orders.slice(indexOfFirstItem, indexOfLastItem);
+
+  const totalRecords = data?.searchOrders?.pagination?.totalCount || 0;
+
+  // Handle page changes from pagination component 
+  const handlePageChange = (selected: number) => {
+    if (selected === currentPage) return;
+    setCurrentPage(selected);
+    setSearchLoading(true);
+    refetch({
+      input: {
+        ...orderFilter,
+        limit: pageSize,
+        skip: selected * pageSize,
+        search: debouncedSearch || null,
+        asc: orderFilter.asc ?? null,
+      },
+    });
+  };
+
   return (
     <>
       <Spinner show={loading || SearchLoading}>
@@ -151,119 +161,78 @@ const OrderList = () => {
                   isCalendar={false}
                   customFilter
                   statusOptions={['Filter 1']}
-                  onFilter={() => {
-                    setOpen(!open);
-                  }}
+                  onFilter={() => setOpen(!open)}
                   searchPlaceholder="Search By name ,id"
                   SearchValue={OrderSearch}
                   onChange={(e: any) => {
-                    SetOrderSearch(e.target.value);
-                    trackMixpanelEvent(BUYER_ORDER_HISTORY_SEARCH_PRIMARY_ORDER_LIST,{
-                      searchKeyword:e.target.value
-                    })
+                    setOrderSearch(e.target.value);
+                    trackMixpanelEvent(BUYER_ORDER_HISTORY_SEARCH_PRIMARY_ORDER_LIST, {
+                      searchKeyword: e.target.value,
+                    });
                   }}
                 />
               </div>
             </div>
-
             <hr />
-
             <div className="card-body p-0 pb-4">
-              <div className="table-responsive">
+              <div className="table-responsive mb-4">
                 <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
-                  <thead className="">
+                  <thead>
                     <tr>
-                      {productListData?.data[
-                        productListData?.data?.length - 1
-                      ].tableColumn?.map((column: any) => (
+                      {productListData?.data[productListData?.data?.length - 1]?.tableColumn?.map((column: any) => (
                         <th key={column?.name} style={{ width: '5%' }}>
                           <span>{column?.name}</span>
-                          <span
-                            className={`${
-                              !column?.status && 'd-none'
-                            } cursor-pointer ml-5`}
-
-                            // onClick={() => sortTable(column?.key)}
-                          >
-                            {/* <i className="fa fa-fw fa-sort"></i> */}
-                          </span>
                         </th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
-                    {currentItems?.length !== 0 ? (
-                      currentItems?.map((product: any) => {
-                        return (
-                          <tr
-                            key={product?.id}
-                            // /* onClick={() => routerr.push(`/app/product/${product?.id}`)} */"
-                          >
-                            {/* order type */}
-                            <td>
-                              {product?.poType === 'Seller'
-                                ? 'Sub PO'
-                                : 'Main PO'}
-                            </td>
-                            {/* Order Raised To */}
-                            <td>
-                              {product?.logisticsBy === 'ThirdParty'
-                                ? 'Third Party'
-                                : product?.poType === 'Transx'
+                    {orders?.length > 0 ? (
+                      orders.map((product: any) => (
+                        <tr key={product?.id}>
+                          <td>{product?.poType === 'Seller' ? 'Sub PO' : 'Main PO'}</td>
+                          <td>
+                            {product?.logisticsBy === 'ThirdParty'
+                              ? 'Third Party'
+                              : product?.poType === 'Transx'
                                 ? 'GoX'
                                 : product?.poType}
-                            </td>
-                            {/* Business Name */}
-                            <td>
-                              {product?.poType === 'Seller'
-                                ? product?.seller?.businessName
-                                : product?.poType === 'Ppd'
+                          </td>
+                          <td>
+                            {product?.poType === 'Seller'
+                              ? product?.seller?.businessName
+                              : product?.poType === 'Ppd'
                                 ? product?.ppd?.businessName
                                 : product?.poType === 'Transx'
-                                ? product?.transx?.businessName
-                                : 'N/A'}
-                            </td>
-                            {/* PO ID */}
-                            <td>{product?.id || 'N/A'}</td>
-                            {/* Product Name */}
-                            <td className="text-truncate">
-                              {(product?.item?.name || product?.productName) ??
-                                'N/A'}
-                            </td>
-                            {/* Transported By */} 
-                            <td>
-                              {product?.logisticsBy === 'ThirdParty'
-                                ? 'Third Party'
-                                : product?.transXOrderType === null
+                                  ? product?.transx?.businessName
+                                  : 'N/A'}
+                          </td>
+                          <td>{product?.id || 'N/A'}</td>
+                          <td className="text-truncate">{product?.item?.name || product?.productName || 'N/A'}</td>
+                          <td>
+                            {product?.logisticsBy === 'ThirdParty'
+                              ? 'Third Party'
+                              : product?.transXOrderType === null
                                 ? 'Action Needed'
                                 : product?.transportedBy}
-                            </td>
-                            {/* Total Amount */}
-                            <td> {formatDecimalPrice(product?.total)}</td>
-                            {/* Created At */}
-                            <td>{moment(product?.createdAt).format('lll')}</td>
-                            {/* Status */}
-                            <td>
-                              {getOrderStatus(product?.orderStatus)?.name}
-                            </td>
-                            {/* Action */}
-                            <td
-                              className="link_button view-link cursor-pointer"
-                              onClick={() => {
-                                window.location.href = `/app/orders/${product?.id}?PoType=${product?.poType}`;
-                                 trackMixpanelEvent(BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_DETAIL,{
-                      orderId:product?.id,
-                      orderType:product?.poType
-                    })
-                                // GTI
-                                // routerr.push(`/app/orders/${product?.id}`);
-                              }}
-                            >
-                              View
-                            </td>
-                          </tr>
-                        );
-                      })
+                          </td>
+                          <td>{formatDecimalPrice(product?.total)}</td>
+                          <td>{moment(product?.createdAt).format('lll')}</td>
+                          <td>{getOrderStatus(product?.orderStatus)?.name}</td>
+                          <td
+                            className="link_button view-link cursor-pointer"
+                            onClick={() => {
+                              window.location.href = `/app/orders/${product?.id}?PoType=${product?.poType}`;
+                              trackMixpanelEvent(BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_DETAIL, {
+                                orderId: product?.id,
+                                orderType: product?.poType,
+                              });
+                            }}
+                          >
+                            View
+                          </td>
+                        </tr>
+                      ))
                     ) : (
                       <tr className="text-center py-3">
                         <td colSpan={9}>
@@ -277,21 +246,25 @@ const OrderList = () => {
                   </tbody>
                 </table>
               </div>
+              {totalRecords > 0 && (
+                <CustomPagination
+                  totalItems={totalRecords}
+                  currentPage={currentPage}
+                  pageSize={pageSize}
+                  onPageChange={handlePageChange}
+                />
+              )}
             </div>
           </div>
         </div>
-        <PaginatedItems
-          itemsPerPage={itemsPerPage}
-          items={orders}
-          setItemOffset={setItemOffset}
-        />
       </Spinner>
+
       {open && (
         <Filters
           userId={userId}
           OrderCustomSelected={OrderCustomSelected}
-          selectorderCustomSelected={selectorderCustomSelected}
-          SetOrderFilter={SetOrderFilter}
+          selectorderCustomSelected={selectOrderCustomSelected}
+          SetOrderFilter={setOrderFilter}
           SelectOrderFilter={SelectOrderFilter}
           setSelectOrderFilter={setSelectOrderFilter}
           onClose={() => setOpen(false)}
@@ -302,3 +275,6 @@ const OrderList = () => {
 };
 
 export default OrderList;
+
+
+

@@ -14,6 +14,13 @@ import {
   GET_TICKET_API,
 } from 'apps/buyer/graphql/mutation/disputes';
 
+interface Attachment {
+  id: string;
+  name: string;
+  type: string;
+  url: string;
+}
+
 const DetailPage = () => {
   // get ticket id from route
   const { id } = useParams();
@@ -48,17 +55,16 @@ const DetailPage = () => {
     }
   };
 
-  // adding current message to the previous messages
-  const handleReplySubmit = async (replyContent: string) => {
+  const handleReplySubmit = async (replyContent: string, uploads: string[]) => {
     try {
       const { data } = await addCommentAction({
         variables: {
           ticketId: id,
           comment: replyContent,
+          uploads: uploads,
         },
       });
 
-      // handle response
       if (data?.addComment?.success) {
         toast.success(data?.addComment?.message);
         setTicketDetails(data?.addComment?.data);
@@ -71,6 +77,7 @@ const DetailPage = () => {
       console.log(err?.message);
     }
   };
+
 
   // check for ticket id
   useEffect(() => {
@@ -85,62 +92,59 @@ const DetailPage = () => {
 
   return (
     <>
-    
-   <Spinner show={getTicketLoading}>
-  <div className="dispute-back-content p-3 mt-5">
-    {/* Back button */}
-    <div className="mb-2 d-flex justify-content-end">
-      <button
-        className="btn btn-dark mt-2"
-        onClick={() => {
-          window.location.href = "/app/disputes";
-        }}
-      >
-        Back
-      </button>
-    </div>
-
-    <div className="col-xl-12 col-12 mb-5">
-      {/* ticket details */}
-      <div className="d-flex flex-wrap flex-md-nowrap justify-content-between align-items-start py-3 gap-2 ticket-header">
-        <h5 className="mb-0">Ticket ID : {ticketDetails?.id}</h5>
-        <h5 className="mb-0 text-truncate-container flex-grow-1 text-break">
-          Subject : {ticketDetails?.subject}
-        </h5>
-        <h5 className="mb-0">Status : {capitalizeString(ticketDetails?.status)}</h5>
-      </div>
-
-      {/* comments */}
-      {ticketDetails?.comments?.length &&
-        ticketDetails?.comments?.map((item: any, index: number) => (
-          <DisputeMessageCard
-            key={item?.id}
-            from={item?.via?.channel}
-            content={item?.html_body}
-            creationTime={item?.created_at}
-            attachments={item?.attachments}
-          />
-        ))}
-
-      {/* reply on ticket if not solved yet */}
-      {ticketDetails?.status !== "solved" && (
-        <button className="btn btn-dark mt-3 w-100 w-md-auto" onClick={openReplyModal}>
-          Reply
-        </button>
-      )}
-    </div>
-
-    {/* reply modal */}
-    {showReplyModal && (
-      <ReplyModal
-        isLoading={addCommentLoading}
-        onClose={() => setShowReplyModal(false)}
-        onSubmit={(replyContent: string) => handleReplySubmit(replyContent)}
-      />
-    )}
-  </div>
-</Spinner>
-
+      <Spinner show={getTicketLoading}>
+        <div className="mt-2">
+          <div className="d-flex justify-content-start">
+            <button
+              className="btn btn-dark btn-sm"
+              onClick={() => {
+                window.location.href = '/app/disputes';
+              }}
+            >
+              Back
+            </button>
+          </div>
+            <div className="d-flex flex-column justify-content-between pt-2">
+              <h6>Ticket ID : {ticketDetails?.id}</h6>
+              <h6>
+                Subject : {ticketDetails?.subject}
+              </h6>
+              <h6>Status : {capitalizeString(ticketDetails?.status)}</h6>
+            </div>
+          <div className="col-xl-12 col-12 max-h-60vh dispute-back-content p-4 rounded">
+            {/* ticket details */}
+            {/* comments */}
+            {ticketDetails?.comments?.length &&
+              ticketDetails?.comments?.map((item: any, index: number) => (
+                <DisputeMessageCard
+                  key={item?.id}
+                  from={item?.via?.channel}
+                  content={item?.html_body}
+                  creationTime={item?.created_at}
+                  attachments={item?.attachments}
+                />
+              ))}
+            {/* reply on ticket if not solved yet */}
+          </div>
+            {ticketDetails?.status !== 'solved' && (
+              <div className="d-flex justify-content-center mt-2">
+                <button className="btn btn-dark" onClick={openReplyModal}>
+                  Reply
+                </button>
+              </div>
+            )}
+          {/* reply modal */}
+          {showReplyModal && (
+            <ReplyModal
+              isLoading={addCommentLoading}
+              onClose={() => setShowReplyModal(false)}
+              onSubmit={(replyContent: string, uploads: string[]) =>
+                handleReplySubmit(replyContent, uploads)
+              }
+            />
+          )}
+        </div>
+      </Spinner>
     </>
   );
 };

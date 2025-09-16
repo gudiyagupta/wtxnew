@@ -15,8 +15,9 @@ import {
 import { handleNameBlur, positionDropdownValues } from 'apps/seller/utils/functions';
 import Cookies from 'js-cookie';
 
+
 const EditProfile = () => {
-  const router = useRouter()
+  const router = useRouter();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [profile, SetProfile] = useState('');
@@ -46,7 +47,11 @@ const EditProfile = () => {
     }
   }, []);
 
-  const { loading, data,refetch:fetchUserDetails } = useQuery(GET_USER_DETAILS, {
+  const {
+    loading,
+    data,
+    refetch: fetchUserDetails,
+  } = useQuery(GET_USER_DETAILS, {
     variables: {
       sellerId: currentSeller,
     },
@@ -82,10 +87,9 @@ const EditProfile = () => {
       setInitialValues({
         email: SellerDetail?.email,
         fullName: SellerDetail?.fullName,
-        position: SellerDetail?.aboutYouInformation
-        ?.position
-        ? SellerDetail?.aboutYouInformation?.position
-        : SellerDetail?.representativeInformation?.position,
+        position: SellerDetail?.aboutYouInformation?.position
+          ? SellerDetail?.aboutYouInformation?.position
+          : SellerDetail?.representativeInformation?.position,
         identityDocumentNo: SellerDetail?.aboutYouInformation
           ?.identityDocumentNo
           ? SellerDetail?.aboutYouInformation?.identityDocumentNo
@@ -390,7 +394,7 @@ const EditProfile = () => {
       if (!data?.updateSellerDetailsById?.success)
         toast.error(data?.updateSellerDetailsById?.message);
       else {
-        fetchUserDetails()
+        fetchUserDetails();
         toast.success('Profile Updated Successfully');
         setTimeout(() => {
           router.push('/app/profile');
@@ -398,7 +402,6 @@ const EditProfile = () => {
       }
       setIsLoading(false);
     } catch (err: any) {
-      console.log('data api error', err);
       toast.error(err?.message);
       setIsLoading(false);
     }
@@ -536,7 +539,9 @@ const EditProfile = () => {
                                   className="form-control custom-input"
                                   name="fullName"
                                   onChange={handleChange}
-                                  onBlur={(e) => handleNameBlur(e, setFieldValue)}
+                                  onBlur={(e) =>
+                                    handleNameBlur(e, setFieldValue)
+                                  }
                                   value={values?.fullName || ''}
                                 />
                                 {errors.fullName &&
@@ -1335,7 +1340,8 @@ const EditProfile = () => {
                                             }
                                           ></i>
                                         </div>
-                                      </>)  : (
+                                      </>
+                                    ) : (
                                       <div
                                         key={index}
                                         className="mx-2 position-relative "

@@ -1,7 +1,12 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { GoogleMap, useLoadScript, Marker, Polyline } from '@react-google-maps/api';
+import {
+  GoogleMap,
+  useLoadScript,
+  Marker,
+  Polyline,
+} from '@react-google-maps/api';
 import { Line } from 'react-chartjs-2';
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
@@ -74,7 +79,6 @@ const TrackOrder = () => {
     if (socket) {
       if (trackDataId !== 'AllSummary') {
         socket.on('successfullySubscribe', (data) => {
-          console.log('Subscription successful:', data);
         });
         socket.on('liveTrackerData', (data) => {
           settrackData((prevData: any) => ({
@@ -90,16 +94,13 @@ const TrackOrder = () => {
             humidity: [...prevData?.humidity, data?.humidity], // Merge humidity data
           }));
 
-          console.log('Live Tracker Data:', data);
         });
 
         socket.emit('getTrackerData', { trackerId: trackDataId });
       } else {
         socket.on('successfullySubscribeToSummarize', (data) => {
-          console.log('successfullySubscribeToSummarize successful:', data);
         });
         socket.on('liveCommonTrackerData', (data) => {
-          console.log('liveCommonTrackerData', data);
           settrackData((prevData: any) => ({
             ...prevData, // Keep the existing fields
             updatedAt: data?.updatedAt, // Update only specific fields with new data
@@ -117,10 +118,8 @@ const TrackOrder = () => {
         socket.emit('getAllTrackerData', { orderId: id });
       }
       socket.on('successfullySubscribeToLocationUpdate', (data) => {
-        console.log('successfullySubscribeToLocationUpdate successful:', data);
       });
       socket.on('UpdatedLocations', (data) => {
-        console.log('UpdatedLocations', data);
         settrackData((prevData: any) => ({
           ...prevData, // Keep the existing fields
 
@@ -173,7 +172,6 @@ const TrackOrder = () => {
 
       const result = await response.json();
       if (result) {
-        console.log('result from Order Id', result);
         setloading(false);
         settrackData(result?.data);
       }
@@ -198,7 +196,6 @@ const TrackOrder = () => {
 
       const result = await response.json();
       if (result) {
-        console.log('result from TrackerId', result);
         setloading(false);
         settrackData(result?.data);
       }
@@ -207,7 +204,6 @@ const TrackOrder = () => {
       console.error('Error:', error);
     }
   };
-  console.log('trackerID', trackerId);
   useEffect(() => {
     if (trackDataId === 'AllSummary') {
       getDataByOrderId();
@@ -217,7 +213,7 @@ const TrackOrder = () => {
   }, [trackDataId, token]);
   const TrackOrderDetail = trackData;
   const LiveTempData = trackData?.liveTemperature;
-  const LastTransmittedData:any =
+  const LastTransmittedData: any =
     TrackOrderDetail?.liveTemperature?.length > 0 &&
     moment(
       TrackOrderDetail?.liveTemperature?.sort((a: any, b: any) => {
@@ -274,15 +270,15 @@ const TrackOrder = () => {
     labels:
       TrackOrderDetail?.liveTemperature?.length > 0
         ? TrackOrderDetail?.liveTemperature
-            ?.sort((a: any, b: any) => {
-              return (
-                new Date(b.timeStamp).getTime() -
-                new Date(a.timeStamp).getTime()
-              );
-            })
-            ?.map((item: any) => {
-              return moment(item?.timeStamp)?.format('MM/DD/YY HH mm');
-            })
+          ?.sort((a: any, b: any) => {
+            return (
+              new Date(b.timeStamp).getTime() -
+              new Date(a.timeStamp).getTime()
+            );
+          })
+          ?.map((item: any) => {
+            return moment(item?.timeStamp)?.format('MM/DD/YY HH mm');
+          })
         : [],
     datasets: [
       {
@@ -293,15 +289,15 @@ const TrackOrder = () => {
         data:
           TrackOrderDetail?.liveTemperature?.length > 0
             ? TrackOrderDetail?.liveTemperature
-                ?.sort((a: any, b: any) => {
-                  return (
-                    new Date(b.timeStamp).getTime() -
-                    new Date(a.timeStamp).getTime()
-                  );
-                })
-                ?.map((item: any) => {
-                  return +item?.temp?.split(' ')[0];
-                })
+              ?.sort((a: any, b: any) => {
+                return (
+                  new Date(b.timeStamp).getTime() -
+                  new Date(a.timeStamp).getTime()
+                );
+              })
+              ?.map((item: any) => {
+                return +item?.temp?.split(' ')[0];
+              })
             : [],
       },
     ],
@@ -426,46 +422,52 @@ const TrackOrder = () => {
   // Filter out records with duplicate timestamps based on minute precision
   const uniqueRecords: TemperatureRecord[] = TrackOrderDetail?.liveTemperature
     ? TrackOrderDetail?.liveTemperature?.reduce(
-        (acc: TemperatureRecord[], current: TemperatureRecord) => {
-          const truncatedCurrent = truncateToMinute(current?.timeStamp);
-          const exists = acc?.some(
-            (item) => truncateToMinute(item?.timeStamp) === truncatedCurrent
-          );
-          if (!exists) {
-            return [...acc, current];
-          }
-          return acc;
-        },
-        []
-      )
+      (acc: TemperatureRecord[], current: TemperatureRecord) => {
+        const truncatedCurrent = truncateToMinute(current?.timeStamp);
+        const exists = acc?.some(
+          (item) => truncateToMinute(item?.timeStamp) === truncatedCurrent
+        );
+        if (!exists) {
+          return [...acc, current];
+        }
+        return acc;
+      },
+      []
+    )
     : [];
-    const humidityRecords: HumidityRecord[] = TrackOrderDetail?.humidity || [];
-    const BatteryRecords: BatteryRecord[] = TrackOrderDetail?.battery || [];
+  const humidityRecords: HumidityRecord[] = TrackOrderDetail?.humidity || [];
+  const BatteryRecords: BatteryRecord[] = TrackOrderDetail?.battery || [];
 
-const combinedRecords = uniqueRecords.map((tempRecord) => {
-  const truncatedTempTime = truncateToMinute(tempRecord?.timeStamp);
-  
-  // Find the matching humidity record
-  const matchingHumidityRecord = humidityRecords?.find(
-    (humidityRecord) =>
-      truncateToMinute(humidityRecord?.createdAt) === truncatedTempTime
-  );
-  const matchingBattingRecord = BatteryRecords?.find(
-    (batteryRecord) =>
-      truncateToMinute(batteryRecord?.createdAt) === truncatedTempTime
-  );
+  const combinedRecords = uniqueRecords.map((tempRecord) => {
+    const truncatedTempTime = truncateToMinute(tempRecord?.timeStamp);
 
-  // If matching humidity is found, add it to the temperature record
-  return {
-    ...tempRecord,
-    humidity: matchingHumidityRecord ? matchingHumidityRecord.humidity : undefined,
-    battery: matchingBattingRecord ? matchingBattingRecord.battery : undefined,
-  };
-});
+    // Find the matching humidity record
+    const matchingHumidityRecord = humidityRecords?.find(
+      (humidityRecord) =>
+        truncateToMinute(humidityRecord?.createdAt) === truncatedTempTime
+    );
+    const matchingBattingRecord = BatteryRecords?.find(
+      (batteryRecord) =>
+        truncateToMinute(batteryRecord?.createdAt) === truncatedTempTime
+    );
+
+    // If matching humidity is found, add it to the temperature record
+    return {
+      ...tempRecord,
+      humidity: matchingHumidityRecord
+        ? matchingHumidityRecord.humidity
+        : undefined,
+      battery: matchingBattingRecord
+        ? matchingBattingRecord.battery
+        : undefined,
+    };
+  });
   const handleTrackerChange = (selectedOption: any) => {
     setTackerId(selectedOption);
     setTrackDataId(selectedOption?.value);
   };
+
+
   return (
   <Spinner show={loading || !isLoaded}>
   <div className="container mt-4 mb-4 track-order-detail bg-white">

@@ -6,9 +6,7 @@ export const metadata: Metadata = {
   description: '',
 };
 function BuyerHelp() {
-  return (
-    <h1 className='text-center my-5'>Coming Soon in 2024</h1>
-  );
+  return <h1 className="text-center my-5">Coming Soon in 2024</h1>;
 }
 
 export default BuyerHelp;

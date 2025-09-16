@@ -29,11 +29,11 @@ const listOrderValidationSchema = Yup.object({
   // productType:Yup.string()
   // .min(1, 'Product Type must be at least 1 characters')
   // .max(150, 'Product Type must not exceed 50 characters')
-  // .matches(/^[a-zA-Z0-9]/, 'Product Type must start with a letter or number'), 
+  // .matches(/^[a-zA-Z0-9]/, 'Product Type must start with a letter or number'),
   // variety:Yup.string()
   // .min(1, 'Variety must be at least 1 characters')
   // .max(150, 'Variety must not exceed 50 characters')
-  // .matches(/^[a-zA-Z0-9]/, 'Variety must start with a letter or number'), 
+  // .matches(/^[a-zA-Z0-9]/, 'Variety must start with a letter or number'),
 });
 
 export default listOrderValidationSchema;

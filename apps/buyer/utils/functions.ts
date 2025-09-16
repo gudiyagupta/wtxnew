@@ -61,8 +61,6 @@ export const clearUserData = async () => {
   try {
     // Clear Realtime Database data
     await signOut(auth);
-
-    console.log('User logout from social firebase');
   } catch (error) {
     console.error('Error clearing user data or storage:', error);
   }
@@ -311,10 +309,8 @@ export const decryptAES256CBC = async (body: string) => {
     );
     let decrypted = decipher.update(body, 'hex', 'utf8');
     decrypted += decipher.final('utf8');
-    console.log('descryption success', decrypted);
     return decrypted;
   } catch (error: any) {
-    console.log('descryption error', error);
     console.error('Decryption failed:', error.message);
     return null;
   }
@@ -370,7 +366,6 @@ export const GetAiHistory = async (dispatch?: any) => {
             matchedResponse?.source === 'dynamodb'
           ) {
             const parsed = JSON.parse(matchedResponse.message);
-            console.log('parsed', parsed);
             response = parsed.response;
           } else if (
             matchedResponse?.intent === 'Gox' &&
@@ -429,7 +424,6 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
     if (response?.data?.sessionId && !SessionId) {
       sessionStorage.setItem('SessionId', response.data.sessionId);
     }
-    console.log('response', response?.data);
     const data = {
       query:
         response?.data?.source === 'elasticsearch'
@@ -446,7 +440,6 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
       SessionId: response?.data?.sessionId,
       intent: response?.data?.intent,
     };
-    console.log('data', data);
     if (authToken) {
       dispatch({
         type: SET_AI_LOCAL_DATA,
@@ -541,23 +534,31 @@ export const clearAllCookies = () => {
 };
 
 // handleDownload function to download file
- export const handleDownload = async (url:string,name?:string) => {
-  const imageUrl = url || "https://example.com/image.jpg"; // Replace with your image URL
+export const handleDownload = async (url: string, name?: string) => {
+  const imageUrl = url || 'https://example.com/image.jpg'; // Replace with your image URL
   try {
-    const response = await fetch(imageUrl, { mode: "cors" }); // or 'no-cors' if necessary
+    const response = await fetch(imageUrl, { mode: 'cors' }); // or 'no-cors' if necessary
     const blob = await response.blob();
- 
+
     const blobUrl = window.URL.createObjectURL(blob);
-    const link = document.createElement("a");
+    const link = document.createElement('a');
     link.href = blobUrl;
-    link.download =name || "my-image.jpg"; // Desired file name
+    link.download = name || 'my-image.jpg'; // Desired file name
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
- 
+
     // Cleanup
     window.URL.revokeObjectURL(blobUrl);
   } catch (error) {
-    console.error("Failed to download image:", error);
+    console.error('Failed to download image:', error);
   }
 };
+
+export function slugify(name: string | undefined) {
+  return name?.trim().replace(/\s+/g, "-"); 
+}
+
+export function deslugify(slug: string) {
+  return slug?.replace(/-/g, " ");
+}

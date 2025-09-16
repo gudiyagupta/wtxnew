@@ -25,8 +25,8 @@ import useOpenRfqQuote from '../useOpenRfqQuote';
 import RFQDetails from '../RFQDetails';
 import AddressComponent from '../AddressComponent';
 import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants';
-import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
 import { trackMixpanelEvent } from 'apps/seller/utils';
+import Filters from '../../../../components/modal/view-full-screen';
 import { TRACK_OPEN_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import { RecommendedDimensions } from 'apps/seller/components';
@@ -34,7 +34,6 @@ import { RecommendedDimensions } from 'apps/seller/components';
 import { GET_SELLER_RFQ_DETAIL } from 'apps/seller/graphql/queries/rfq';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import Cookies from 'js-cookie';
-
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -52,6 +51,7 @@ const RfqOpenSendQuote = (props: any) => {
     _farmData,
     getTotalCost,
     bankListData,
+    sendFormLoading
   } = useOpenRfqQuote();
 
   const [productList, setProductList] = useState<Product[]>();
@@ -78,51 +78,17 @@ const RfqOpenSendQuote = (props: any) => {
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
   const router = useRouter();
+  const [open, setOpen] = useState<boolean>(false);
   const [bankList, setBankList] = useState([]);
   // open rfq list
-  const { data: openRfqData,loading:openrfqloading } = useQuery(GET_SELLER_RFQ_DETAIL, {
-    variables: { rfqId: id, rfqType: 'Open' },
-  });
-  const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData
-  //   const {
-  //   loading:sellerloading,
-  //   data:sellerdata,
-  //   refetch: refetchSellerDetails,
-  // } = useQuery(GET_USER_DETAILS, {
-  //   variables: {
-  //     sellerId: currentSeller,
-  //   },
-  //   skip: !currentSeller,
-  // });
-  //  const SellerDetail = sellerdata?.getSellerDetailsById?.data;
-  //  console.log("SellerDetail",SellerDetail)
-  //  useEffect(()=>{
-  //   if(!SellerDetail?.isAccountAdded){
-  //     console.log("click")
-  //     setShoBankConfimation(true)
-  //   }
-  //  },[SellerDetail])
-const {
-  loading: sellerloading,
-  data: sellerdata,
-  refetch: refetchSellerDetails,
-} = useQuery(GET_USER_DETAILS, {
-  variables: {
-    sellerId: currentSeller,
-  },
-  skip: !currentSeller,
-});
+  const { data: openRfqData, loading: openrfqloading } = useQuery(
+    GET_SELLER_RFQ_DETAIL,
+    {
+      variables: { rfqId: id, rfqType: 'Open' },
+    }
+  );
+  const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData;
 
-const SellerDetail = sellerdata?.getSellerDetailsById?.data;
-
-
-useEffect(() => {
-  // Show popup if isAccountAdded is NOT true (false, null, undefined)
-  if (SellerDetail && SellerDetail?.isAccountAdded !== true && !hasShownPopup) {
-    setShoBankConfimation(true);
-    setHasShownPopup(true);
-  }
-}, [SellerDetail, hasShownPopup]);
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
@@ -293,7 +259,6 @@ useEffect(() => {
       let state: any;
       let country: any;
       google.maps.event.addListener(autocomplete, 'place_changed', async () => {
-        console.log('called listener');
         const place = autocomplete.getPlace();
         let address: any = place.address_components;
         let newAdd: any = [];
@@ -796,11 +761,20 @@ useEffect(() => {
                   <div className="row mb-3">
                     <div className="mt-2">
                       {/* RFQ details */}
-                      {rfqDetails ? (<RFQDetails
-                        rfqDetails={rfqDetails}
-                        attachments={attachments}
-                        businessDetails={businessDetails}
-                      />) : <><span className='text-center'>No RFQ details available</span></>}
+                      {rfqDetails ? (
+                        <RFQDetails
+                          setOpen={setOpen}
+                          rfqDetails={rfqDetails}
+                          attachments={attachments}
+                          businessDetails={businessDetails}
+                        />
+                      ) : (
+                        <>
+                          <span className="text-center">
+                            No RFQ details available
+                          </span>
+                        </>
+                      )}
                       <Formik
                         initialValues={formData}
                         enableReinitialize
@@ -816,251 +790,256 @@ useEffect(() => {
                           handleSubmit,
                         }) => (
                           <>
-                          <form onSubmit={handleSubmit}>
-                            <h3 className="mb-2 mt-4">
-                              Enter details for Quote
-                            </h3>
+                            <form onSubmit={handleSubmit}>
+                              <h3 className="mb-2 mt-4">
+                                Enter details for Quote
+                              </h3>
 
-                            <div className="row">
-                              <div className="col-12 col-md-6 col-lg-5 mt-3">
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">
-                                      Select Product
-                                      <span className="text-danger">*</span>
-                                    </label>
-                                    <Select
-                                      name='product'
-                                      placeholder="Select Product"
-                                      options={productList}
-                                      onChange={(e:any) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          product: e?.id,
-                                        }));
-                                        setProductId(e?.id);
-                                      }}
-                                      
-                                    />
-                                    {errors.product && touched.product && (
-                                      <p className="text-danger">
-                                        {errors.product}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">Category</label>
-                                    <input
-                                      type="text"
-                                      id="category"
-                                      className="form-control custom-input"
-                                      name="category"
-                                      value={
-                                        selectedCategory ? selectedCategory : ''
-                                      }
-                                      // disabled={selectedCategory ? true : false}
-                                      disabled
-                                    />
-                                    {errors.category && touched.category && (
-                                      <p className="text-danger">
-                                        {errors.category}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">
-                                      Sub-Category
-                                    </label>
-                                    <input
-                                      type="text"
-                                      id="subCategory"
-                                      className="form-control custom-input"
-                                      name="subCategory"
-                                      value={
-                                        selectedSubCategory
-                                          ? selectedSubCategory
-                                          : ''
-                                      }
-                                      // disabled={
-                                      //   selectedSubCategory ? true : false
-                                      // }
-                                      disabled
-                                    />
-                                    {errors.subCategory &&
-                                      touched.subCategory && (
-                                        <p className="text-danger">
-                                          {errors.subCategory}
-                                        </p>
-                                      )}
-                                  </div>
-                                </div>
-
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">HS Code</label>
-                                    <input
-                                      type="text"
-                                      id="hsnCode"
-                                      className="form-control custom-input"
-                                      name="hsnCode"
-                                      value={
-                                        hsnCode !== '' ||
-                                        hsnCode !== null ||
-                                        hsnCode !== undefined
-                                          ? formData?.hsnCode
-                                          : hsnCode
-                                      }
-                                      disabled={
-                                        hsnCode !== '' ||
-                                        hsnCode !== null ||
-                                        hsnCode !== undefined
-                                          ? true
-                                          : false
-                                      }
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          hsnCode: e.target.value,
-                                        }));
-                                      }}
-                                      onWheel={(e) => e.currentTarget.blur()}
-                                    />
-                                    {errors.hsnCode && touched.hsnCode && (
-                                      <p className="text-danger">
-                                        {errors.hsnCode}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">
-                                      Product Quote Price ($)
-                                      <span className="text-danger">*</span>
-                                    </label>
-                                    <input
-                                      type="number"
-                                      id="productQuotePrice"
-                                      className="form-control custom-input"
-                                      name="productQuotePrice"
-                                      value={formData?.productQuotePrice}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          productQuotePrice: e.target.value,
-                                        }));
-                                      }}
-                                      onBlur={handleBlur}
-                                      onWheel={(e) => e.currentTarget.blur()}
-                                    />
-                                    {errors.productQuotePrice &&
-                                      touched.productQuotePrice && (
-                                        <p className="text-danger">
-                                          {errors.productQuotePrice}
-                                        </p>
-                                      )}
-                                  </div>
-                                </div>
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">
-                                      Estimated Preparation Time (Days)
-                                      <span className="text-danger">*</span>
-                                    </label>
-                                    <input
-                                      type="number"
-                                      id="estimatedPreparationTime"
-                                      className="form-control custom-input"
-                                      name="estimatedPreparationTime"
-                                      min={0}
-                                      max={999}
-                                      value={formData?.estimatedPreparationTime}
-                                      onChange={(e) => {
-                                        if (e?.target?.value?.length <= 3) {
+                              <div className="row">
+                                <div className="col-12 col-md-6 col-lg-5 mt-3">
+                                  <div className="row mb-2">
+                                    <div className="col-md-12">
+                                      <label className="tit-2-a">
+                                        Select Product
+                                        <span className="text-danger">*</span>
+                                      </label>
+                                      <Select
+                                        name="product"
+                                        placeholder="Select Product"
+                                        options={productList}
+                                        onChange={(e: any) => {
                                           setFormData((prev: any) => ({
                                             ...prev,
-                                            estimatedPreparationTime:
+                                            product: e?.id,
+                                          }));
+                                          setProductId(e?.id);
+                                        }}
+                                      />
+                                      {errors.product && touched.product && (
+                                        <p className="text-danger">
+                                          {errors.product}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div className="row mb-2">
+                                    <div className="col-md-12">
+                                      <label className="tit-2-a">
+                                        Category
+                                      </label>
+                                      <input
+                                        type="text"
+                                        id="category"
+                                        className="form-control custom-input"
+                                        name="category"
+                                        value={
+                                          selectedCategory
+                                            ? selectedCategory
+                                            : ''
+                                        }
+                                        // disabled={selectedCategory ? true : false}
+                                        disabled
+                                      />
+                                      {errors.category && touched.category && (
+                                        <p className="text-danger">
+                                          {errors.category}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div className="row mb-2">
+                                    <div className="col-md-12">
+                                      <label className="tit-2-a">
+                                        Sub-Category
+                                      </label>
+                                      <input
+                                        type="text"
+                                        id="subCategory"
+                                        className="form-control custom-input"
+                                        name="subCategory"
+                                        value={
+                                          selectedSubCategory
+                                            ? selectedSubCategory
+                                            : ''
+                                        }
+                                        // disabled={
+                                        //   selectedSubCategory ? true : false
+                                        // }
+                                        disabled
+                                      />
+                                      {errors.subCategory &&
+                                        touched.subCategory && (
+                                          <p className="text-danger">
+                                            {errors.subCategory}
+                                          </p>
+                                        )}
+                                    </div>
+                                  </div>
+
+                                  <div className="row mb-2">
+                                    <div className="col-md-12">
+                                      <label className="tit-2-a">HS Code</label>
+                                      <input
+                                        type="text"
+                                        id="hsnCode"
+                                        className="form-control custom-input"
+                                        name="hsnCode"
+                                        value={
+                                          hsnCode !== '' ||
+                                          hsnCode !== null ||
+                                          hsnCode !== undefined
+                                            ? formData?.hsnCode
+                                            : hsnCode
+                                        }
+                                        disabled={
+                                          hsnCode !== '' ||
+                                          hsnCode !== null ||
+                                          hsnCode !== undefined
+                                            ? true
+                                            : false
+                                        }
+                                        onChange={(e) => {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            hsnCode: e.target.value,
+                                          }));
+                                        }}
+                                        onWheel={(e) => e.currentTarget.blur()}
+                                      />
+                                      {errors.hsnCode && touched.hsnCode && (
+                                        <p className="text-danger">
+                                          {errors.hsnCode}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  <div className="row mb-2">
+                                    <div className="col-md-12">
+                                      <label className="tit-2-a">
+                                        Product Quote Price ($)
+                                        <span className="text-danger">*</span>
+                                      </label>
+                                      <input
+                                        type="number"
+                                        id="productQuotePrice"
+                                        className="form-control custom-input"
+                                        name="productQuotePrice"
+                                        value={formData?.productQuotePrice}
+                                        onChange={(e) => {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            productQuotePrice: e.target.value,
+                                          }));
+                                        }}
+                                        onBlur={handleBlur}
+                                        onWheel={(e) => e.currentTarget.blur()}
+                                      />
+                                      {errors.productQuotePrice &&
+                                        touched.productQuotePrice && (
+                                          <p className="text-danger">
+                                            {errors.productQuotePrice}
+                                          </p>
+                                        )}
+                                    </div>
+                                  </div>
+                                  <div className="row mb-2">
+                                    <div className="col-md-12">
+                                      <label className="tit-2-a">
+                                        Estimated Preparation Time (Days)
+                                        <span className="text-danger">*</span>
+                                      </label>
+                                      <input
+                                        type="number"
+                                        id="estimatedPreparationTime"
+                                        className="form-control custom-input"
+                                        name="estimatedPreparationTime"
+                                        min={0}
+                                        max={999}
+                                        value={
+                                          formData?.estimatedPreparationTime
+                                        }
+                                        onChange={(e) => {
+                                          if (e?.target?.value?.length <= 3) {
+                                            setFormData((prev: any) => ({
+                                              ...prev,
+                                              estimatedPreparationTime:
+                                                e.target.value,
+                                            }));
+                                          }
+                                        }}
+                                        onKeyDown={(event) => {
+                                          if (
+                                            event.key == '.' ||
+                                            event.key === '-'
+                                          ) {
+                                            event.preventDefault();
+                                          }
+                                        }}
+                                        onWheel={(e) => e.currentTarget.blur()}
+                                      />
+                                      {errors.estimatedPreparationTime &&
+                                        touched.estimatedPreparationTime && (
+                                          <p className="text-danger">
+                                            {errors.estimatedPreparationTime}
+                                          </p>
+                                        )}
+                                    </div>
+                                  </div>
+
+                                  <div className="row mb-2">
+                                    <div className="col-md-12">
+                                      <label className="tit-2-a">
+                                        {' '}
+                                        Overall Estimated Invoice amount ($)
+                                        <span className="text-danger">*</span>
+                                      </label>
+                                      <input
+                                        type="number"
+                                        id="estimatedInvoiceAmount"
+                                        className="form-control custom-input"
+                                        name="estimatedInvoiceAmount"
+                                        value={formData?.estimatedInvoiceAmount}
+                                        onChange={(e) => {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            estimatedInvoiceAmount:
                                               e.target.value,
                                           }));
-                                        }
-                                      }}
-                                      onKeyDown={(event) => {
-                                        if (
-                                          event.key == '.' ||
-                                          event.key === '-'
-                                        ) {
-                                          event.preventDefault();
-                                        }
-                                      }}
-                                      onWheel={(e) => e.currentTarget.blur()}
-                                    />
-                                    {errors.estimatedPreparationTime &&
-                                      touched.estimatedPreparationTime && (
-                                        <p className="text-danger">
-                                          {errors.estimatedPreparationTime}
-                                        </p>
-                                      )}
-                                  </div>
-                                </div>
-
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">
-                                      {' '}
-                                      Overall Estimated Invoice amount ($)
-                                      <span className="text-danger">*</span>
-                                    </label>
-                                    <input
-                                      type="number"
-                                      id="estimatedInvoiceAmount"
-                                      className="form-control custom-input"
-                                      name="estimatedInvoiceAmount"
-                                      value={formData?.estimatedInvoiceAmount}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          estimatedInvoiceAmount:
-                                            e.target.value,
-                                        }));
-                                      }}
-                                      onBlur={handleBlur}
-                                      onWheel={(e) => e.currentTarget.blur()}
-                                    />
-                                    {errors.estimatedInvoiceAmount &&
-                                      touched.estimatedInvoiceAmount && (
-                                        <p className="text-danger">
-                                          {errors.estimatedInvoiceAmount}
-                                        </p>
-                                      )}
+                                        }}
+                                        onBlur={handleBlur}
+                                        onWheel={(e) => e.currentTarget.blur()}
+                                      />
+                                      {errors.estimatedInvoiceAmount &&
+                                        touched.estimatedInvoiceAmount && (
+                                          <p className="text-danger">
+                                            {errors.estimatedInvoiceAmount}
+                                          </p>
+                                        )}
+                                    </div>
                                   </div>
                                 </div>
                               </div>
-                            </div>
 
-                            {/* Pickup Address */}
-                            <h3 className="mb-2 mt-4">Pickup Address</h3>
-                            <div className="row">
-                              <div className="col-12 col-md-6 col-lg-5 mt-3">
-                                {/* address component */}
-                                <AddressComponent
-                                  values={values}
-                                  errors={errors}
-                                  touched={touched}
-                                  handleChange={handleChange}
-                                  handleCountryChange={handleCountryChange}
-                                  countriesAndStates={countriesAndStates}
-                                  getCities={getCities}
-                                  setFormData={setFormData}
-                                  states={states}
-                                  cities={cities}
-                                />
+                              {/* Pickup Address */}
+                              <h3 className="mb-2 mt-4">Pickup Address</h3>
+                              <div className="row">
+                                <div className="col-12 col-md-6 col-lg-5 mt-3">
+                                  {/* address component */}
+                                  <AddressComponent
+                                    values={values}
+                                    errors={errors}
+                                    touched={touched}
+                                    handleChange={handleChange}
+                                    handleCountryChange={handleCountryChange}
+                                    countriesAndStates={countriesAndStates}
+                                    getCities={getCities}
+                                    setFormData={setFormData}
+                                    states={states}
+                                    cities={cities}
+                                  />
+                                </div>
                               </div>
-                            </div>
 
                             {/* Package dimension/weight */}
                            <div className="row">
@@ -1411,118 +1390,92 @@ useEffect(() => {
 </div>
 
 
-                            {/* Additional Notes */}
-                            <div className="row">
-                              <h5 className="mb-2 mt-4">
-                                Additional Notes
-                                <span className="text-danger">*</span>
-                              </h5>
-                              <div className="col-md-12">
-                                <div className="notes_descp">
-                                  <textarea
-                                    className="form-control description"
-                                    name="additionalNotes"
-                                    value={formData?.additionalNotes}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        additionalNotes: e.target.value,
-                                      }));
-                                    }}
-                                    onBlur={(e) => {
-                                      handleBlur(e);
-                                    }}
-                                  ></textarea>
-                                  {errors.additionalNotes &&
-                                    touched.additionalNotes && (
+                              {/* Further Negotiation Possible */}
+                              <div className="row">
+                                <h5 className="mb-2 mt-4">
+                                  {' '}
+                                  Further Negotiation Possible
+                                  <span className="text-danger">*</span>
+                                </h5>
+                                <div className="col-12">
+                                  <div className="col-md-3 mt-3">
+                                    <label>
+                                      <input
+                                        type="radio"
+                                        value="Yes"
+                                        checked={
+                                          formData.furtherNegotiationPossible ===
+                                          'Yes'
+                                        }
+                                        onChange={
+                                          handleFurtherNegotiationChange
+                                        }
+                                        className="mx-1"
+                                        name="furtherNegotiationPossible"
+                                      />
+                                      Yes
+                                    </label>
+                                    <label className="ms-10">
+                                      <input
+                                        type="radio"
+                                        value="No"
+                                        name="furtherNegotiationPossible"
+                                        checked={
+                                          formData.furtherNegotiationPossible ===
+                                          'No'
+                                        }
+                                        onChange={
+                                          handleFurtherNegotiationChange
+                                        }
+                                        className="mx-1"
+                                      />
+                                      No
+                                    </label>
+                                  </div>
+                                  {errors.furtherNegotiationPossible &&
+                                    touched.furtherNegotiationPossible && (
                                       <p className="text-danger">
-                                        {errors.additionalNotes}
+                                        {errors.furtherNegotiationPossible}
                                       </p>
                                     )}
                                 </div>
                               </div>
-                            </div>
 
-                            {/* Further Negotiation Possible */}
-                            <div className="row">
-                              <h5 className="mb-2 mt-4">
-                                {' '}
-                                Further Negotiation Possible
-                                <span className="text-danger">*</span>
-                              </h5>
-                              <div className="col-12">
-                                <div className="col-md-3 mt-3">
-                                  <label>
-                                    <input
-                                      type="radio"
-                                      value="Yes"
-                                      checked={
-                                        formData.furtherNegotiationPossible ===
-                                        'Yes'
-                                      }
-                                      onChange={handleFurtherNegotiationChange}
-                                      className="mx-1"
-                                      name="furtherNegotiationPossible"
-                                    />
-                                    Yes
-                                  </label>
-                                  <label className="ms-10">
-                                    <input
-                                      type="radio"
-                                      value="No"
-                                      name="furtherNegotiationPossible"
-                                      checked={
-                                        formData.furtherNegotiationPossible ===
-                                        'No'
-                                      }
-                                      onChange={handleFurtherNegotiationChange}
-                                      className="mx-1"
-                                    />
-                                    No
-                                  </label>
+                              {/* Submit Quote */}
+                              <div className="row mt-8 mb-15 submit_quote_btn">
+                                <div className="col-12 col-12 p-0">
+                                  <button
+                                    className="btn btn-submit"
+                                    disabled={loading || sendFormLoading}
+                                    type="submit"
+                                  >
+                                    {!loading || !sendFormLoading ? (
+                                      'Submit Quote'
+                                    ) : (
+                                      <>
+                                        <span
+                                          className="spinner-border spinner-border-sm loader-btn"
+                                          role="status"
+                                          aria-hidden="true"
+                                        ></span>
+                                        <span className="sr-only">
+                                          Loading...
+                                        </span>
+                                      </>
+                                    )}
+                                  </button>
                                 </div>
-                                {errors.furtherNegotiationPossible &&
-                                  touched.furtherNegotiationPossible && (
-                                    <p className="text-danger">
-                                      {errors.furtherNegotiationPossible}
-                                    </p>
-                                  )}
                               </div>
-                            </div>
-
-                            {/* Submit Quote */}
-                            <div className="row mt-8 mb-15 submit_quote_btn">
-                              <div className="col-12 col-12 p-0">
-                                <button
-                                  className="btn btn-submit"
-                                  disabled={loading}
-                                  type="submit"
-                                >
-                                  {!loading ? (
-                                    'Submit Quote'
-                                  ) : (
-                                    <>
-                                      <span
-                                        className="spinner-border spinner-border-sm loader-btn"
-                                        role="status"
-                                        aria-hidden="true"
-                                      ></span>
-                                      <span className="sr-only">
-                                        Loading...
-                                      </span>
-                                    </>
-                                  )}
-                                </button>
-                              </div>
-                            </div>
-                          </form>
+                            </form>
                           </>
                         )}
                       </Formik>
                     </div>
-                    {showBankConfirmation && (
-                      <BankConfirmationModal
-                        onClose={() => setShoBankConfimation(false)}
+                    {open && (
+                      <Filters
+                        onClose={() => setOpen(false)}
+                        content={rfqDetails?.detailRequirements}
+                        isParse
                       />
                     )}
                   </div>

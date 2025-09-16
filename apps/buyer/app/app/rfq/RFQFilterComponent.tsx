@@ -34,7 +34,8 @@ interface RFQFilterComponentProps {
   TabType?: string;
   filterProps: RFQFilterProps;
   setFilterProps: React.Dispatch<React.SetStateAction<RFQFilterProps>>;
-  setCurrentPage?: React.Dispatch<React.SetStateAction<number>>
+  setCurrentPage?: React.Dispatch<React.SetStateAction<number>>;
+  type?: string;
 }
 
 const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
@@ -47,9 +48,10 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
   dateLabel = 'Posted On',
   status = '',
   TabType = '',
+  type,
   filterProps,
   setFilterProps,
-  setCurrentPage
+  setCurrentPage,
 }) => {
   const {
     options,
@@ -329,7 +331,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
         <div className="mt-3">
           <label className="fw-bold text-black mb-2">Update Type</label>
           {updateTypeOptions?.map((option, index) => (
-            <div key={index} className='d-flex'>
+            <div key={index} className="d-flex">
               <input
                 className="form-check-input me-2"
                 type="radio"
@@ -380,9 +382,9 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
           <div className="d-flex flex-wrap gap-2 mb-2 mt-2">
             <input
               type="number"
-              placeholder='min'
+              placeholder="min"
               className="form-control"
-              style={{ width:"100px", minWidth: "100px", flex: "1 1 auto" }}
+              style={{ width: '100px', minWidth: '100px', flex: '1 1 auto' }}
               value={priceRangeValue[0]}
               min={0}
               max={priceRangeValue[1]}
@@ -393,9 +395,9 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
             />
             <input
               type="number"
-              placeholder='max'
+              placeholder="max"
               className="form-control"
-              style={{ width:"100px", minWidth: "100px", flex: "1 1 auto" }}
+              style={{ width: '100px', minWidth: '100px', flex: '1 1 auto' }}
               value={priceRangeValue[1]}
               min={priceRangeValue[0]}
               max={100000}
@@ -411,7 +413,13 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
       {/* rating */}
       {showRating && (
         <div className="mt-3">
-          <h2 className="sort-title">Product Rating</h2>
+          <h2 className="sort-title">
+            {type === 'Transx'
+              ? 'Delivery Rating'
+              : type === 'Ppd'
+              ? 'Order Rating'
+              : 'Product Rating'}
+          </h2>
           <div className="d-flex flex-column">
             {/* All Ratings option */}
             <div className="d-flex">
@@ -455,13 +463,13 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
                 />
 
                 {/* rating star */}
-                <div className='d-flex w-100'>
-                <Star key={index} rating={star} maxRating={5} />
-                {/* label with the rating number */}
-                <label htmlFor={`rating-${star}`} className="me-1 ms-1">
-                  {star === 5 ? '(5.0)' : `(${star}.0 & up)`}
-                </label>
-                  </div>
+                <div className="d-flex w-100">
+                  <Star key={index} rating={star} maxRating={5} />
+                  {/* label with the rating number */}
+                  <label htmlFor={`rating-${star}`} className="me-1 ms-1">
+                    {star === 5 ? '(5.0)' : `(${star}.0 & up)`}
+                  </label>
+                </div>
               </div>
             ))}
           </div>
@@ -474,7 +482,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
           type="button"
           className="p-1 rounded-2 text-bg-white text-black-50 w-100 border custom-hover"
           onClick={() => {
-            if(setCurrentPage) setCurrentPage(0)
+            if (setCurrentPage) setCurrentPage(0);
             setSelectedOption('');
             setDateRange({ fromDate: null, toDate: null });
             setFormattedDateRange({ fromDate: null, toDate: null });
