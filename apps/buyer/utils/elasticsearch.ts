@@ -141,14 +141,44 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
   const searchTerms: any[] = [];
   const filterTerms: any[] = [];
 
-  // Add fuzzy search for main query
+  // Add enhanced search with wildcard and keywords matching
   if (searchQuery && searchQuery.trim()) {
     searchTerms.push({
-      match: {
-        searchableName: {
-          query: searchQuery,
-          fuzziness: "AUTO"
-        }
+      bool: {
+        should: [
+          {
+            bool: {
+              must: [
+                {
+                  wildcard: {
+                    name: `*${searchQuery.toLowerCase()}*`
+                  }
+                }
+              ],
+              boost: 100
+            }
+          },
+          {
+            match: {
+              keywords: {
+                query: searchQuery,
+                operator: "or",
+                boost: 1
+              }
+            }
+          },
+          // Keep the original fuzzy search as a fallback option
+          {
+            match: {
+              searchableName: {
+                query: searchQuery,
+                fuzziness: "AUTO",
+                boost: 0.5
+              }
+            }
+          }
+        ],
+        minimum_should_match: 1
       }
     });
   }
