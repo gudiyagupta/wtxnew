@@ -62,7 +62,7 @@ const PayXLoginModal: React.FC<Props> = ({
   };
 
     // function to handle login
-    const handlePayxLogin = async (values: any, resetForm: any) => {
+  const handlePayxLogin = async (values: any, resetForm: any) => {
         const userID = Cookies.get('userId') || '';
         const jwtToken = Cookies.get('accessToken') || '';
         try {
@@ -92,7 +92,6 @@ const PayXLoginModal: React.FC<Props> = ({
             toast.error(err.message);
         }
     }
-  };
 
   return (
     <>

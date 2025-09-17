@@ -66,7 +66,8 @@ const OtpPage = ({ backButton, title, email }: IProps) => {
 
       if (!data?.signupOtpVerify?.success) {
         toast.error(data?.signupOtpVerify?.message);
-      } else {
+      }
+       else {
         toast.success('Otp verified succesfully!');
         localStorage.setItem('accessToken', data?.signupOtpVerify?.accessToken);
         Cookies.set('accessToken', data?.signupOtpVerify?.accessToken, {
@@ -118,12 +119,8 @@ const OtpPage = ({ backButton, title, email }: IProps) => {
             }
           }
         setLoading(false);
-      }catch(err:any){
-        console.log(err);
-        toast.error(err.message);
-        setLoading(false);
-      }
-      setLoading(false);
+    
+        }
     } catch (err: any) {
       console.log(err);
       toast.error(err.message);

@@ -11,6 +11,7 @@ const RFQCard = (props: any) => {
     type,
     key,
     onSendQuote,
+    onCacelQuote,
     onSendMessage,
     handlePlaceTrackOrder,
     index,
@@ -258,6 +259,13 @@ const RFQCard = (props: any) => {
         )}
         {type === 'on-going-rfq' && (
           <div className="h-50 d-flex justify-content-end">
+              <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onCacelQuote}
+            >
+              Cancel Quote
+            </button>
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
@@ -393,6 +401,13 @@ const RFQCard = (props: any) => {
         )}
         {type === 'on-going-rfq' && (
           <div className="h-50 d-flex justify-content-end mt-2">
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onCacelQuote}
+            >
+              Cancel Quote
+            </button>
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}

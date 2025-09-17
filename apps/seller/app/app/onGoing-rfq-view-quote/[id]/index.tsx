@@ -36,6 +36,8 @@ import { TRACK_ONGOING_RFQ_QUOTE_UPDATE } from 'apps/seller/constants';
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import { RecommendedDimensions } from 'apps/seller/components';
 import Cookies from 'js-cookie';
+import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
+import CancelQuoteModal from 'apps/seller/components/modal/cancel-quote-modal';
 // import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
@@ -150,6 +152,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
   const [selectedProduct, setSelectedProduct] = useState('');
   const [selectedProductId, setSelectedProductId] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
+  const [openconfirmation,setOpenConfirmation]=useState(false)
+  const [openCancel,setOpenCancel]=useState(false)
+  const [QuoteId,setQuoteId]=useState('')
   const [selectedSubCategoryId, setSelectedSubCategoryId] = useState('');
   const [productList, setProductList] = useState<any>();
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -676,12 +681,23 @@ const OngoingRfqSumbitQuote = (props: any) => {
                           Ongoing RFQ
                         </h5>
                       </div>
-                      {productInfo?.getProductByQuoteID?.data?.changeRequest
+                      <div className='d-flex gap-2'>
+ <button
+                            className="btn btn-submit btn-update-quote mb-1"
+                           
+                           
+                            onClick={()=>{
+ setOpenConfirmation(true)
+                            }}
+                          >
+                            Cancel Quote
+                          </button>
+                             {productInfo?.getProductByQuoteID?.data?.changeRequest
                         ?.length > 0 &&
                         productInfo?.getProductByQuoteID?.data
                           ?.furtherNegotiationPossible && (
                           <button
-                            className="btn btn-submit mb-1"
+                            className="btn btn-submit btn-update-quote mb-1"
                             disabled={loading}
                             type="submit"
                             onClick={handleIsUpdating}
@@ -689,6 +705,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                             {!isUpdating ? 'Update Quote' : 'Cancel'}
                           </button>
                         )}
+                      </div>
+                       
+                   
                     </div>
                   </div>
                   <div className="row mb-3">
@@ -1926,6 +1945,30 @@ const OngoingRfqSumbitQuote = (props: any) => {
                           isParse
                         />
                       )}
+                        {openconfirmation && (
+            <ConfirmationModal
+              title="Cancel Quote"
+              subtitle="Are you sure you want to cancel this quote?"
+              btnName1="Yes"
+              btnName2="No"
+              onClose={() => setOpenConfirmation(false)}
+              successHandler={() => {
+                setOpenCancel(true)              
+              }}
+            />
+          )}
+          {
+            openCancel &&
+            <CancelQuoteModal
+            quoteId={rfqDetails?.quoteId}
+          
+           type="detail"
+            onClose={() => {setOpenCancel(false)
+                setOpenConfirmation(false);
+            }}
+           
+            />
+          }
                     </div>
                   </div>
                 </Spinner>
