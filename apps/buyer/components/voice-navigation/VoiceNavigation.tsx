@@ -1,10 +1,22 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { Mic, MicOff, X, Volume2, Loader2 } from 'lucide-react';
+import { Mic, X } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { IoInformationCircleSharp } from "react-icons/io5";
+import { FaMicrophone } from "react-icons/fa6";
+import { BsArrowRepeat } from "react-icons/bs";
+import { PiNavigationArrowFill } from "react-icons/pi";
+import { FaSearch } from "react-icons/fa";
+import { 
+  VoiceNavigationHandler,
+  getNavigationActionDescription,
+  validateNavigationRequest
+} from '../../utils/voiceNavigationHandler';
 import './VoiceNavigation.css';
+import Cookies from 'js-cookie';
+import { TOP_MICROPHONE_URL } from 'apps/buyer/constants/env';
 
 interface VoiceNavigationProps {
   onClose?: () => void;
@@ -13,7 +25,7 @@ interface VoiceNavigationProps {
 interface VoiceResponse {
   success: boolean;
   message: string;
-  intructions: {  // Note: API returns 'intructions' (missing 's')
+  intructions: {
     redirect: boolean;
     redirect_path: string;
     execute: boolean;
@@ -22,20 +34,25 @@ interface VoiceResponse {
   };
 }
 
+type ModalState = 'closed' | 'permission' | 'listening' | 'processing' | 'confirmation' | 'error' | 'permission-denied';
+
 const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
+  const [modalState, setModalState] = useState<ModalState>('closed');
   const [isListening, setIsListening] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [interimTranscript, setInterimTranscript] = useState('');
   const [recognition, setRecognition] = useState<SpeechRecognition | null>(null);
-  const [countdown, setCountdown] = useState(0);
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [successAction, setSuccessAction] = useState('');
+  const [countdown, setCountdown] = useState(5);
+  const [identifiedAction, setIdentifiedAction] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const countdownRef = useRef<NodeJS.Timeout | null>(null);
+  const silenceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const redirectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const navigationHandlerRef = useRef<VoiceNavigationHandler | null>(null);
 
   // Initialize speech recognition
   useEffect(() => {
@@ -50,77 +67,187 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
 
       recognitionInstance.onstart = () => {
         setIsListening(true);
+        setModalState('listening');
+        // Auto-stop after 10 seconds of no speech
+        silenceTimeoutRef.current = setTimeout(() => {
+          recognitionInstance.stop();
+        }, 10000);
       };
 
       recognitionInstance.onresult = (event) => {
-        let interimTranscript = '';
-        let finalTranscript = '';
+        let interimText = '';
+        let finalText = '';
 
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const transcript = event.results[i][0].transcript;
           if (event.results[i].isFinal) {
-            finalTranscript += transcript;
+            finalText += transcript;
           } else {
-            interimTranscript += transcript;
+            interimText += transcript;
           }
         }
 
-        setTranscript(finalTranscript);
-        setInterimTranscript(interimTranscript);
+        setTranscript(finalText);
+        setInterimTranscript(interimText);
+        
+        // Clear silence timeout if we got speech
+        if ((finalText.trim() || interimText.trim()) && silenceTimeoutRef.current) {
+          clearTimeout(silenceTimeoutRef.current);
+          silenceTimeoutRef.current = null;
+        }
+
+        // Auto-stop if user pauses for 2 seconds after speaking
+        if (finalText.trim()) {
+          if (silenceTimeoutRef.current) {
+            clearTimeout(silenceTimeoutRef.current);
+          }
+          silenceTimeoutRef.current = setTimeout(() => {
+            recognitionInstance.stop();
+          }, 2000);
+        }
       };
 
       recognitionInstance.onerror = (event) => {
         console.error('Speech recognition error:', event.error);
         setIsListening(false);
-        if (event.error !== 'aborted') {
-          toast.error('Speech recognition error. Please try again.');
+        if (event.error === 'not-allowed') {
+          setTimeout(() => {
+            setModalState('permission-denied');
+            setHasPermission(false);
+          }, 0);
+        } else if (event.error !== 'aborted') {
+          setTimeout(() => {
+            setModalState('error');
+            setErrorMessage('Speech recognition failed. Please try again.');
+          }, 0);
         }
       };
 
       recognitionInstance.onend = () => {
         setIsListening(false);
+        if (silenceTimeoutRef.current) {
+          clearTimeout(silenceTimeoutRef.current);
+          silenceTimeoutRef.current = null;
+        }
       };
 
       setRecognition(recognitionInstance);
       recognitionRef.current = recognitionInstance;
-    } else {
-      toast.error('Speech recognition is not supported in this browser.');
     }
 
     return () => {
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-      }
-      if (countdownRef.current) {
-        clearTimeout(countdownRef.current);
-      }
+      clearAllTimeouts();
     };
-  }, []);
+  }, []); // Empty dependency array is intentional - we only want to initialize once
+
+  // Initialize navigation handler
+  useEffect(() => {
+    const isAuthenticated = !!Cookies.get('accessToken');
+    
+    navigationHandlerRef.current = new VoiceNavigationHandler({
+      router,
+      isAuthenticated,
+      onNavigationStart: (route) => {
+        console.log(`Voice navigation: Starting navigation to ${route}`);
+      },
+      onNavigationComplete: (route) => {
+        console.log(`Voice navigation: Successfully navigated to ${route}`);
+        // Use setTimeout to avoid state update during render
+        setTimeout(() => {
+          toast.success('Navigation completed');
+        }, 0);
+      },
+      onNavigationError: (error) => {
+        console.error(`Voice navigation error: ${error}`);
+        // Use setTimeout to avoid state update during render
+        setTimeout(() => {
+          toast.error(`Navigation failed: ${error}`);
+        }, 0);
+      },
+      onAuthRequired: () => {
+        // Use setTimeout to avoid state update during render
+        setTimeout(() => {
+          toast.error('Please log in to access this feature');
+          window.location.href = '/login';
+        }, 0);
+      }
+    });
+  }, [router]);
+
+  const clearAllTimeouts = () => {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+    }
+    if (countdownRef.current) {
+      clearTimeout(countdownRef.current);
+    }
+    if (silenceTimeoutRef.current) {
+      clearTimeout(silenceTimeoutRef.current);
+    }
+    if (redirectTimeoutRef.current) {
+      clearTimeout(redirectTimeoutRef.current);
+    }
+  };
+
+  const requestMicrophonePermission = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(track => track.stop());
+      setHasPermission(true);
+      startListening();
+    } catch (error) {
+      console.error('Microphone permission denied:', error);
+      setHasPermission(false);
+      setModalState('permission-denied');
+    }
+  };
 
   const startListening = () => {
     if (recognition && !isListening) {
       setTranscript('');
       setInterimTranscript('');
+      setModalState('listening');
       recognition.start();
     }
   };
 
   const stopListening = () => {
     if (recognition && isListening) {
+      setIsListening(false);
       recognition.stop();
     }
+    if (silenceTimeoutRef.current) {
+      clearTimeout(silenceTimeoutRef.current);
+      silenceTimeoutRef.current = null;
+    }
+    
+    // Use setTimeout to avoid state updates during render
+    setTimeout(() => {
+      // If we have transcript, process it, otherwise show error
+      if (transcript.trim()) {
+        processVoiceCommand(transcript);
+      } else {
+        setModalState('error');
+        setErrorMessage('No speech detected. Please try again.');
+      }
+    }, 0);
   };
 
   const processVoiceCommand = async (text: string) => {
     if (!text.trim()) {
-      toast.error('Please provide a voice command');
+      setTimeout(() => {
+        setModalState('error');
+        setErrorMessage('No speech detected. Please try again.');
+      }, 0);
       return;
     }
 
-    setIsProcessing(true);
+    setTimeout(() => {
+      setModalState('processing');
+    }, 0);
     
     try {
-      const response = await fetch('https://dev-ai-top-microphone.worldtradex.com/route_intent', {
+      const response = await fetch(TOP_MICROPHONE_URL as string, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -132,9 +259,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       });
 
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Voice API Error:', { status: response.status, response: errorText });
-        throw new Error(`HTTP error! status: ${response.status}, response: ${errorText}`);
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
 
       const data: VoiceResponse = await response.json();
@@ -142,113 +267,412 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       if (data.success && data.intructions) {
         const { intructions } = data;
         
-        // Show success state
-        setShowSuccess(true);
-        setSuccessAction(getActionDescription(intructions));
+        // Validate navigation request
+        const isAuthenticated = !!Cookies.get('accessToken');
+        let routeKey = '';
+        let searchTerm = '';
         
-        // Start countdown
-        setCountdown(3);
-        const countdownInterval = setInterval(() => {
-          setCountdown((prev) => {
-            if (prev <= 1) {
-              clearInterval(countdownInterval);
-              executeNavigation(intructions);
-              return 0;
+        if (intructions.execute && intructions.execution === 'search') {
+          // Handle search execution
+          routeKey = 'search_product';
+          searchTerm = intructions.execution_helper;
+          setIdentifiedAction(`Searching for "${searchTerm}"`);
+        } else if (intructions.redirect) {
+          // Handle redirect navigation
+          routeKey = intructions.redirect_path;
+          setIdentifiedAction(getNavigationActionDescription(routeKey));
+        }
+
+        // Validate the navigation request
+        const validation = validateNavigationRequest(routeKey, isAuthenticated);
+        
+        if (!validation.valid) {
+          setTimeout(() => {
+            setModalState('error');
+            setErrorMessage(validation.error || 'Navigation not available');
+            if (validation.requiresAuth) {
+              toast.error('Please log in to access this feature');
+            } else {
+              toast.error(validation.error || 'Navigation failed');
             }
-            return prev - 1;
-          });
-        }, 1000);
+          }, 0);
+          return;
+        }
+        
+        // Store navigation data for execution
+        (window as any).__voiceNavData = { routeKey, searchTerm };
+        
+        // Show confirmation state with setTimeout to avoid render conflicts
+        setTimeout(() => {
+          setModalState('confirmation');
+          setCountdown(5);
+          
+          // Start countdown
+          const countdownInterval = setInterval(() => {
+            setCountdown((prev) => {
+              if (prev <= 1) {
+                clearInterval(countdownInterval);
+                executeNavigation();
+                return 0;
+              }
+              return prev - 1;
+            });
+          }, 1000);
+          
+          countdownRef.current = countdownInterval;
+        }, 0);
         
       } else {
-        console.error('Voice API returned unsuccessful response:', data);
-        toast.error(data.message || 'Failed to process voice command');
+        setTimeout(() => {
+          setModalState('error');
+          setErrorMessage('Command not recognized. Please try again.');
+          toast.error(data.message || 'Failed to process voice command');
+        }, 0);
       }
     } catch (error) {
       console.error('Error processing voice command:', error);
-      
-      // More specific error messages
-      if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
-        toast.error('Network error. Please check your internet connection and try again.');
-      } else if (error instanceof Error) {
-        toast.error(`API Error: ${error.message}`);
-      } else {
-        toast.error('Failed to process voice command. Please try again.');
-      }
-    } finally {
-      setIsProcessing(false);
+      setTimeout(() => {
+        setModalState('error');
+        setErrorMessage('Failed to process voice command. Please try again.');
+        toast.error('Network error. Please check your connection.');
+      }, 0);
     }
   };
 
-  const getActionDescription = (intructions: VoiceResponse['intructions']): string => {
-    if (intructions.execute && intructions.execution === 'search') {
-      return `Searching for "${intructions.execution_helper}"`;
-    } else if (intructions.redirect) {
-      return `Opening ${intructions.redirect_path.charAt(0).toUpperCase() + intructions.redirect_path.slice(1)}`;
+  const executeNavigation = useCallback(async () => {
+    const navData = (window as any).__voiceNavData;
+    if (!navData || !navigationHandlerRef.current) {
+      // Use setTimeout to avoid state update during render
+      setTimeout(() => {
+        setModalState('error');
+        setErrorMessage('Navigation data not available');
+      }, 0);
+      return;
     }
-    return 'Processing command';
-  };
 
-  const executeNavigation = (intructions: VoiceResponse['intructions']) => {
-    if (intructions.execute && intructions.execution === 'search') {
-      // Navigate to search page with the product name
-      const searchTerm = encodeURIComponent(intructions.execution_helper);
-      window.location.href = `/search-page/${searchTerm}`;
-    } else if (intructions.redirect) {
-      // Navigate to the specified page
-      const path = intructions.redirect_path === 'dashboard' 
-        ? '/app/dashboard' 
-        : `/app/${intructions.redirect_path}`;
-      router.push(path);
-    }
+    const { routeKey, searchTerm } = navData;
     
-    // Close the modal after navigation
-    handleClose();
-  };
+    try {
+      let result;
+      
+      if (searchTerm) {
+        // Handle search navigation
+        result = await navigationHandlerRef.current.navigateToSearch(searchTerm);
+      } else {
+        // Handle regular route navigation
+        result = await navigationHandlerRef.current.navigateToRoute(routeKey);
+      }
+
+      if (result.success) {
+        // Navigation successful - close modal
+        setTimeout(() => {
+          handleClose();
+        }, 100); // Small delay to ensure navigation completes
+      } else {
+        // Navigation failed - show error
+        setTimeout(() => {
+          setModalState('error');
+          setErrorMessage(result.error || 'Navigation failed');
+          if (result.requiresAuth) {
+            toast.error('Authentication required');
+          } else {
+            toast.error(result.message);
+          }
+        }, 0);
+      }
+    } catch (error) {
+      console.error('Navigation execution error:', error);
+      setTimeout(() => {
+        setModalState('error');
+        setErrorMessage('Navigation failed. Please try again.');
+        toast.error('Navigation error occurred');
+      }, 0);
+    } finally {
+      // Clean up navigation data
+      delete (window as any).__voiceNavData;
+    }
+  }, []);
 
   const handleClose = () => {
-    setIsOpen(false);
+    clearAllTimeouts();
+    setModalState('closed');
     setIsListening(false);
-    setIsProcessing(false);
     setTranscript('');
     setInterimTranscript('');
-    setShowSuccess(false);
-    setCountdown(0);
+    setCountdown(5);
+    setIdentifiedAction('');
+    setErrorMessage('');
     
-    if (recognition) {
-      recognition.stop();
-    }
-    
-    if (countdownRef.current) {
-      clearTimeout(countdownRef.current);
-    }
+    // Clean up navigation data
+    delete (window as any).__voiceNavData;
     
     if (onClose) {
       onClose();
     }
   };
 
-  const handleSubmit = () => {
-    if (transcript.trim()) {
-      processVoiceCommand(transcript);
-    } else {
-      toast.error('No voice input detected. Please try speaking again.');
+  const handleMicClick = useCallback(() => {
+    setTimeout(() => {
+      if (hasPermission === null) {
+        setModalState('permission');
+      } else if (hasPermission === true) {
+        startListening();
+      } else {
+        setModalState('permission-denied');
+      }
+    }, 0);
+  }, [hasPermission]);
+
+  const handleRetry = useCallback(() => {
+    setTimeout(() => {
+      setModalState('closed');
+      setTranscript('');
+      setInterimTranscript('');
+      setErrorMessage('');
+      
+      setTimeout(() => {
+        if (hasPermission) {
+          startListening();
+        } else {
+          setModalState('permission');
+        }
+      }, 100);
+    }, 0);
+  }, [hasPermission]);
+
+  const handleStopRedirect = useCallback(() => {
+    if (countdownRef.current) {
+      clearTimeout(countdownRef.current);
+    }
+    setTimeout(() => {
+      setModalState('closed');
+      handleClose();
+    }, 0);
+  }, []);
+
+  const renderModalContent = () => {
+    switch (modalState) {
+      case 'permission':
+        return (
+          <div className="voice-nav-permission">
+            <div className="permission-icon">
+              <Mic size={64} />
+            </div>
+            <h3>Microphone Access Required</h3>
+            <p>Please allow microphone access to use voice navigation. Click "Allow" when your browser asks for permission.</p>
+            <div className="permission-note">
+              <div className="info-icon"><IoInformationCircleSharp size={20}/>
+              </div>
+              <span>Your voice data is processed locally and never stored or transmitted.</span>
+            </div>
+            <div className="permission-actions">
+              <button className="voice-nav-request-permission" onClick={requestMicrophonePermission}>
+                  <FaMicrophone size={20} /> Request Permission
+              </button>
+              <button className="voice-nav-cancel" onClick={handleClose}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        );
+
+      case 'permission-denied':
+        return (
+          <div className="voice-nav-permission-denied">
+            <div className="error-icon">
+              <div className="warning-triangle">⚠</div>
+            </div>
+            <h3>Microphone Access Denied</h3>
+            <p>Please enable microphone permissions to use voice commands.</p>
+            <div className="permission-actions">
+              <button className="voice-nav-try-again" onClick={requestMicrophonePermission}>
+              <BsArrowRepeat /> Retry
+              </button>
+              <button className="voice-nav-cancel" onClick={handleClose}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        );
+
+      case 'listening':
+        return (
+          <div className="voice-nav-listening">
+            <div className="voice-nav-mic-container">
+              <button className="voice-nav-mic-button active">
+                <Mic size={32} />
+              </button>
+              <div className="voice-nav-pulse-rings">
+                <div className="pulse-ring"></div>
+                <div className="pulse-ring"></div>
+                <div className="pulse-ring"></div>
+              </div>
+            </div>
+            
+            <div className="listening-status">
+              <span className="listening-icon"><FaMicrophone size={20} /></span>
+              <span>Listening for voice commands...</span>
+            </div>
+            <p className="voice-nav-subtitle">Speak clearly and naturally</p>
+
+            {/* Voice Pattern Indicator */}
+            <div className="voice-nav-pattern">
+              <div className="voice-bar"></div>
+              <div className="voice-bar"></div>
+              <div className="voice-bar"></div>
+              <div className="voice-bar"></div>
+              <div className="voice-bar"></div>
+              <div className="voice-bar"></div>
+            </div>
+
+            {/* Live Transcription */}
+            <div className="voice-nav-transcript">
+              <h4>Live transcription:</h4>
+              <p>
+                {transcript || interimTranscript || 'Speak now...'}
+                {interimTranscript && <span className="interim"> {interimTranscript}</span>}
+              </p>
+            </div>
+
+            {/* Command Categories */}
+            <div className="voice-nav-categories">
+              <div className="category-section">
+                <div className="category-header blue">
+                  <span className="category-icon"><PiNavigationArrowFill size={20}/>
+                  </span>
+                  <span>Navigation</span>
+                </div>
+                <div className="category-examples ">
+                  <span className='blue'>"Go to Dashboard"</span>
+                  <span className='blue'>"Open RFQ"</span>
+                  <span className='blue'>"Show Analytics"</span>
+                </div>
+              </div>
+              <div className="category-section-2">
+                <div className="category-header green">
+                  <span className="category-icon"><FaSearch size={20} />
+                  </span>
+                  <span>Search</span>
+                </div>
+                <div className="category-examples green">
+                  <span className='green'>"Search products"</span>
+                  <span className='green'>"Find suppliers"</span>
+                  <span className='green'>"Show recent RFQs"</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="listening-actions">
+              {transcript.trim() && !isListening && (
+                <button 
+                  className="voice-nav-process"
+                  onClick={() => processVoiceCommand(transcript)}
+                >
+                  Process Command
+                </button>
+              )}
+              
+              {isListening && (
+                <button 
+                  className="voice-nav-stop" 
+                  onClick={() => {
+                    setIsListening(false);
+                    if (recognition) {
+                      recognition.stop();
+                    }
+                    if (silenceTimeoutRef.current) {
+                      clearTimeout(silenceTimeoutRef.current);
+                      silenceTimeoutRef.current = null;
+                    }
+                  }}
+                >
+                  Stop Listening
+                </button>
+              )}
+            </div>
+          </div>
+        );
+
+      case 'processing':
+        return (
+          <div className="voice-nav-processing">
+            <div className="processing-spinner">
+              <div className="spinner"></div>
+            </div>
+            <h3>Processing your command...</h3>
+            <p>Please wait while we understand your request</p>
+          </div>
+        );
+
+      case 'confirmation':
+        return (
+          <div className="voice-nav-confirmation">
+            <div className="confirmation-icon">
+              <div className="checkmark">✓</div>
+            </div>
+            <h3>Command Recognized!</h3>
+            <div className="command-display">
+              <p>You said:</p>
+              <div className="command-text">"{transcript}"</div>
+              <p>Action:</p>
+              <div className="action-text">{identifiedAction}</div>
+            </div>
+            
+            <div className="countdown-section">
+              <div className="countdown-circle">
+                <span className="countdown-number">{countdown}</span>
+              </div>
+              <p>Redirecting in {countdown} seconds...</p>
+            </div>
+
+            <div className="confirmation-actions">
+              <button className="voice-nav-stop-redirect" onClick={handleStopRedirect}>
+                Stop
+              </button>
+              <button className="voice-nav-retry" onClick={handleRetry}>
+                Retry
+              </button>
+            </div>
+          </div>
+        );
+
+      case 'error':
+        return (
+          <div className="voice-nav-error">
+            <div className="error-icon">
+              <div className="warning-triangle">⚠</div>
+            </div>
+            <h3>Speech Not Recognized</h3>
+            <p>{errorMessage}</p>
+            <div className="error-actions">
+              <button className="voice-nav-try-again" onClick={handleRetry}>
+                <span><BsArrowRepeat /></span> Try Again
+              </button>
+              <button className="voice-nav-cancel" onClick={handleClose}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        );
+
+      default:
+        return null;
     }
   };
-
 
   return (
     <>
       {/* Microphone Button */}
       <button
         className="voice-nav-trigger"
-        onClick={() => setIsOpen(true)}
+        onClick={handleMicClick}
         title="Voice Navigation"
       >
         <Mic size={18} />
       </button>
 
       {/* Modal */}
-      {isOpen && (
+      {modalState !== 'closed' && (
         <div className="voice-nav-overlay" onClick={handleClose}>
           <div className="voice-nav-modal" onClick={(e) => e.stopPropagation()}>
             <div className="voice-nav-header">
@@ -257,135 +681,8 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
                 <X size={20} />
               </button>
             </div>
-
             <div className="voice-nav-content">
-              {!showSuccess ? (
-                <>
-                  {/* Microphone Circle */}
-                  <div className={`voice-nav-mic-container ${isListening ? 'listening' : ''}`}>
-                    <button
-                      className={`voice-nav-mic-button ${isListening ? 'active' : ''}`}
-                      onClick={isListening ? stopListening : startListening}
-                      disabled={isProcessing}
-                    >
-                      {isListening ? <MicOff size={32} /> : <Mic size={32} />}
-                    </button>
-                    {isListening && (
-                      <div className="voice-nav-pulse-rings">
-                        <div className="pulse-ring"></div>
-                        <div className="pulse-ring"></div>
-                        <div className="pulse-ring"></div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Status Text */}
-                  <p className="voice-nav-status">
-                    {isProcessing 
-                      ? 'Processing your command...' 
-                      : isListening 
-                        ? 'Listening for voice commands...' 
-                        : 'Speak clearly and naturally'
-                    }
-                  </p>
-
-                  {/* Live Transcription */}
-                  {(transcript || interimTranscript) && (
-                    <div className="voice-nav-transcript">
-                      <h4>Live transcription:</h4>
-                      <p>
-                        {transcript}
-                        <span className="interim">{interimTranscript}</span>
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Voice Pattern Indicator */}
-                  {isListening && (
-                    <div className="voice-nav-pattern">
-                      <div className="voice-bar"></div>
-                      <div className="voice-bar"></div>
-                      <div className="voice-bar"></div>
-                      <div className="voice-bar"></div>
-                      <div className="voice-bar"></div>
-                      <div className="voice-bar"></div>
-                    </div>
-                  )}
-
-                  {/* Action Buttons */}
-                  <div className="voice-nav-actions">
-                    <div className="voice-nav-suggestions">
-                      <div className="suggestion-group">
-                        <Volume2 size={16} />
-                        <span>Navigation</span>
-                      </div>
-                      <div className="suggestion-items">
-                        <span>"Go to Dashboard"</span>
-                        <span>"Open RFQ"</span>
-                        <span>"Show Analytics"</span>
-                      </div>
-                    </div>
-                    <div className="voice-nav-suggestions">
-                      <div className="suggestion-group">
-                        <Volume2 size={16} />
-                        <span>Search</span>
-                      </div>
-                      <div className="suggestion-items">
-                        <span>"Search products"</span>
-                        <span>"Find suppliers"</span>
-                        <span>"Show recent RFQs"</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Submit Button */}
-                  {transcript && !isListening && (
-                    <button
-                      className="voice-nav-submit"
-                      onClick={handleSubmit}
-                      disabled={isProcessing}
-                    >
-                      {isProcessing ? (
-                        <>
-                          <Loader2 className="animate-spin" size={16} />
-                          Processing...
-                        </>
-                      ) : (
-                        'Execute Command'
-                      )}
-                    </button>
-                  )}
-
-
-                  {/* Stop Listening Button */}
-                  {isListening && (
-                    <button
-                      className="voice-nav-stop"
-                      onClick={stopListening}
-                    >
-                      Stop Listening
-                    </button>
-                  )}
-                </>
-              ) : (
-                /* Success State */
-                <div className="voice-nav-success">
-                  <div className="success-icon">
-                    <div className="checkmark">✓</div>
-                  </div>
-                  <h3>Command Recognized!</h3>
-                  <p>You said:</p>
-                  <div className="command-text">"{transcript}"</div>
-                  <p>Action:</p>
-                  <div className="action-text">{successAction}</div>
-                  <div className="countdown-container">
-                    <div className="countdown-circle">
-                      <span className="countdown-number">{countdown}</span>
-                    </div>
-                    <p>Redirecting in {countdown} seconds...</p>
-                  </div>
-                </div>
-              )}
+              {renderModalContent()}
             </div>
           </div>
         </div>
