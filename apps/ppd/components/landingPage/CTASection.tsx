@@ -18,7 +18,7 @@ const CTASection = () => {
           style={{ maxWidth: '800px' }}
         >
           Join WorldTradeX PPD network and access our global manufacturing
-          capabilities for your foods and agriculture needs.
+          capabilities for your food and agriculture needs.
         </p>
 
         <div className="d-flex flex-column flex-sm-row justify-content-center gap-3">
