@@ -21,6 +21,7 @@ import { BUYER_PREFERRED_LANGUAGE } from 'apps/buyer/constants/mix_panel_constan
 import ProfileDropdown from '../profileMenu/profileMenu';
 import { clearAllCookies } from 'apps/buyer/utils/functions';
 import NotificationDropdown from '../profileMenu/notificationMenu';
+import VoiceNavigation from '../voice-navigation/VoiceNavigation';
 
 const SellerController = () => {
   const router = useRouter();
@@ -264,6 +265,11 @@ const SellerController = () => {
                 {/* google translate */}
                 <li>
                   <div id="google_translate_element"></div>{' '}
+                </li>
+
+                {/* voice navigation */}
+                <li className="ms-3">
+                  <VoiceNavigation />
                 </li>
 
                 {/* notifications */}
