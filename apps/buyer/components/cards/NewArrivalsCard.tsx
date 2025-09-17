@@ -54,7 +54,7 @@ export const NewArrivalsCard: React.FC<NewArrivalsCardProps> = ({
       
       <div className="card-content" style={{ backgroundColor: cardColor }}>
         <h3 className="card-title">{title}</h3>
-        {/* <p className="card-category">{category}</p> */}
+        <p className="card-category">{category}</p>
         
         <div className="price-section">
           <span className="current-price">${currentPrice}</span>
