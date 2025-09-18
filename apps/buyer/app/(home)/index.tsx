@@ -184,17 +184,17 @@ export default function Home() {
                 <img src={FOOTER_COVER.src} alt="" className="w-100 rounded" />
               </div>
               <div className="position-absolute top-50 new-bottom-banner-css translate-middle d-flex text-start flex-column gap-md-4 w-75 w-md-auto">
-                <h1 className="text-white fw-bold responsive-heading">
+                <h1 className="my-1 text-white fw-bold responsive-heading">
                   Ready to get started
                 </h1>
-                <p className="text-white fs-6 responsive-para px-md-0">
+                <p className="my-1 text-white fs-6 responsive-para px-md-0">
                   Explore from millions of products from trusted suppliers by
                   signing up today
                 </p>
                 {!buyerId && (<div>
                   <a
                     href="/register"
-                    className="btn btn-light py-1 py-md-3 px-5 px-md-14 text-dark"
+                    className="btn btn-light btn-sm py-1 py-md-3 px-5 px-md-14 text-dark"
                   >
                     Create an Account
                   </a>
