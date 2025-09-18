@@ -101,3 +101,11 @@ query GetRequestByToken($requestToken: String!) {
   }
 }
 `
+export const CANCEL_QUOTE=gql`
+mutation CancelQuote($input: RejectQuoteInput) {
+  cancelQuote(input: $input) {
+    success
+    message
+  }
+}
+`

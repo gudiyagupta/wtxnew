@@ -36,6 +36,8 @@ import {
 } from 'apps/ppd/constants/mix_panel_constant';
 import { formattedAddress } from 'apps/ppd/utils/functions';
 import Cookies from 'js-cookie';
+import ConfirmationModal from 'apps/ppd/components/modal/confirmation-modal';
+import CancelQuoteModal from 'apps/ppd/components/modal/cancel-quote-modal';
 interface Dimension {
   name: string;
 }
@@ -67,6 +69,9 @@ const RFQDetails = (props: any) => {
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [showKybPopup, setShowKybPopup] = useState(false);
+    const [openconfirmation,setOpenConfirmation]=useState(false)
+   const [openCancel,setOpenCancel]=useState(false)
+    const [QuoteId,setQuoteId]=useState('')
   const [overAllPriceOpenRFQ, setOverallPriceOpenRFQ] = useState<any>('');
   const [estimateTimeOpenRFQ, setEstimateTimeOpenRFQ] = useState<any>('');
   const [UpdatedEstimateTime, setUpdatedEstimateTime] = useState<any>(0);
@@ -506,6 +511,14 @@ const RFQDetails = (props: any) => {
                   <p className="m-0 add_package_div_css me-3">
                     Current Bid: {data?.getRfqViewDetail?.data?.currentBids}
                   </p>
+                   <button
+                        className="btn-assign btn-sm me-3"
+                        onClick={()=>{
+                         setOpenConfirmation(true)
+                        }}
+                      >
+                        Cancel Quote
+                      </button>
                   {data?.getRfqViewDetail?.data?.changeRequest !== null &&
                     data?.getRfqViewDetail?.data
                       ?.furtherNegotiationPossible && (
@@ -2426,6 +2439,27 @@ const RFQDetails = (props: any) => {
           isParse
         />
       )}
+       {openconfirmation && (
+            <ConfirmationModal
+              title="Cancel Quote"
+              subtitle="Are you sure you want to cancel this quote?"
+              btnName1="Yes"
+              btnName2="No"
+              onClose={() => setOpenConfirmation(false)}
+              successHandler={() => {
+                setOpenCancel(true)              
+              }}
+            />
+          )}
+          {
+            openCancel &&
+            <CancelQuoteModal
+            quoteId=  {data?.getRfqViewDetail?.data?.quoteId}
+          
+           
+            onClose={() => {setOpenCancel(false)
+                setOpenConfirmation(false);
+            }}/>}
 
       {open1 && (
         <Filters

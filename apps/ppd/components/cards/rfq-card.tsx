@@ -11,6 +11,7 @@ const RFQCard = (props: any) => {
     onReject,
     data,
     type,
+    onCacelQuote,
     onSendReminder,
     onMakePayment,
     onCancel,
@@ -241,9 +242,15 @@ const RFQCard = (props: any) => {
         {type === 'invite' && (
           <div className="d-flex justify-content-between">
             <p className="change-request-text">{data?.change_request}</p>
+            <div className='d-flex gap-3'>
+
+             <button className="btn-internal-1" onClick={onCacelQuote}>
+              Cancel Quote
+            </button>
             <button className="btn-internal-1" onClick={onView}>
               View Quote
             </button>
+            </div>
           </div>
         )}
         {/* {type === 'invite' && (
@@ -670,9 +677,15 @@ const RFQCard = (props: any) => {
         {type === 'invite' && (
           <div className="d-flex justify-content-between">
             <p className="change-request-text">{data?.change_request}</p>
+<div className='d-flex gap-3'>
+
+             <button className="btn-internal-1" onClick={onCacelQuote}>
+              Cancel Quote
+            </button>
             <button className="btn-internal-1" onClick={onView}>
               View Quote
             </button>
+            </div>
           </div>
         )}
 

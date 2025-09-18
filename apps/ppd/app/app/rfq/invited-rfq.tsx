@@ -9,10 +9,15 @@ import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
 import { useQuery } from '@apollo/client';
 import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
+import ConfirmationModal from 'apps/ppd/components/modal/confirmation-modal';
+import CancelQuoteModal from 'apps/ppd/components/modal/cancel-quote-modal';
 
 const InvitedRFQ = (props: any) => {
   const apiData = props?.data?.hits?.hits;
   const [rejectRfq, setRejectRfq] = useState(false);
+    const [openconfirmation,setOpenConfirmation]=useState(false)
+   const [openCancel,setOpenCancel]=useState(false)
+    const [QuoteId,setQuoteId]=useState('')
   const router = useRouter();
 
   const [showOnboardingAlert, SetShowOnboardingAlert] =
@@ -39,6 +44,7 @@ const InvitedRFQ = (props: any) => {
     title_value: string;
     subtitle1: string;
     subtitle2: string;
+    quoteId:string;
     subtitle2_value: string;
     items: { key: string; value: string }[];
     features: { key: string; value: any }[];
@@ -50,6 +56,7 @@ const InvitedRFQ = (props: any) => {
       image: `${item?._source?.attachments?.[0]?.url ?? ''}`,
       title_value: item?._source?.id,
       subtitle1: `${item?._source?.productName}`,
+      quoteId:item?._source?.quoteId,
       subtitle2: 'RFQ Posted By: ',
       subtitle2_value: `${item?._source?.buyerName}`,
       change_request: `${item?._source?.changeRequest?.[0]?.message ?? ''}`,
@@ -99,6 +106,10 @@ const InvitedRFQ = (props: any) => {
                 data={item}
                 key={index}
                 type="invite"
+                onCacelQuote={()=>{
+                    setOpenConfirmation(true)
+                    setQuoteId(item?.quoteId)
+                  }}
                 onView={() => {
                   const isOnboarded: boolean = handleCheckOnboarding();
                   if (!isOnboarded) {
@@ -140,6 +151,28 @@ const InvitedRFQ = (props: any) => {
             textLine2="To complete onboarding, please click yes."
           />
         )}
+         {openconfirmation && (
+            <ConfirmationModal
+              title="Cancel Quote"
+              subtitle="Are you sure you want to cancel this quote?"
+              btnName1="Yes"
+              btnName2="No"
+              onClose={() => setOpenConfirmation(false)}
+              successHandler={() => {
+                setOpenCancel(true)              
+              }}
+            />
+          )}
+          {
+            openCancel &&
+           <CancelQuoteModal
+            quoteId={QuoteId}
+          
+           
+            onClose={() => {setOpenCancel(false)
+                setOpenConfirmation(false);
+            }}/>
+          }
       </div>
     </div>
   );
