@@ -13,6 +13,7 @@ import PaginatedItems from 'apps/ppd/components/pagination/pagination';
 import { CREATE_CLIENT_API } from 'apps/ppd/graphql/mutation/disputes';
 import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
 import { LIST_TICKET_API } from 'apps/ppd/graphql/queries/disputes';
+import Cookies from 'js-cookie';
 
 const DisputeList = () => {
   // states
@@ -111,7 +112,7 @@ const DisputeList = () => {
 
   // token to get user details
   useEffect(() => {
-    const getToken = window?.localStorage?.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
