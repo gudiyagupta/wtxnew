@@ -114,7 +114,7 @@ export default function TopRanking(props: any) {
   }, [page]);
 
   useEffect(() => {
-    if (productCategories?.listProductCategories?.items.length) {
+    if (productCategories?.listProductCategories?.items?.length) {
       const categories = productCategories.listProductCategories.items.map(
         (item: any) => ({
           name: item?.name,

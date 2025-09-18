@@ -41,3 +41,5 @@ export const GOOGLE_PLAY_STORE_URL =
 export const PUBLIC_INVESTOR_CMS_URL=`${process.env.NEXT_PUBLIC_SOCKET_URL}/api/cms/`;
 export const PUBLIC_GDPR_URL=process.env?.NEXT_PUBLIC_GDPR_BASE_URL
 export const PUBLIC_AI_TOP_MATCH=process.env?.NEXT_PUBLIC_AI_TOP_MATCH
+// TOP MICROPHONE
+export const TOP_MICROPHONE_URL = process.env.NEXT_PUBLIC_AI_VOICE_NAVIGATION_URL;
