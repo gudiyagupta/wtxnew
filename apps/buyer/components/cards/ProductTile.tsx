@@ -83,7 +83,7 @@ export const ProductTile: React.FC<ProductTileProps> = ({
           )}
           
           <div className="tile-title-row">
-            <div className="fs-4 text-white fw-semibold">{title}</div>
+            <div className="fs-4 text-white mb-3 fw-semibold">{title}</div>
           </div>
           {/* Arrow moved to right bottom */}
           <div className="position-absolute" style={{ bottom: '10px', right: '10px' }}>
