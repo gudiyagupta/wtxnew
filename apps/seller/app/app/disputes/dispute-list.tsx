@@ -13,6 +13,7 @@ import PaginatedItems from 'apps/seller/components/pagination/pagination';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { CREATE_CLIENT_API } from 'apps/seller/graphql/mutation/disputes';
 import { LIST_TICKET_API } from 'apps/seller/graphql/queries/disputes';
+import Cookies from 'js-cookie';
 
 const DisputeList = () => {
   // states
@@ -42,7 +43,6 @@ const DisputeList = () => {
     },
     skip: !currentSeller,
   });
-
   // api - get tickets list
   const {
     data: ticketListData,
@@ -111,7 +111,7 @@ const DisputeList = () => {
 
   // token to get user details
   useEffect(() => {
-    const getToken = window?.localStorage?.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
