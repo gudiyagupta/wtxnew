@@ -13,7 +13,8 @@ import { FaSearch } from "react-icons/fa";
 import { 
   VoiceNavigationHandler,
   getNavigationActionDescription,
-  validateNavigationRequest
+  validateNavigationRequest,
+  type NavigationResult
 } from '../../utils/voiceNavigationHandler';
 import './VoiceNavigation.css';
 import Cookies from 'js-cookie';
@@ -381,8 +382,8 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
     const { routeKey, searchTerm } = navData;
 
     try {
-      let result;
-
+      let result: NavigationResult;
+      
       if (searchTerm) {
         // Handle search navigation
         result = await navigationHandlerRef.current.navigateToSearch(searchTerm);
