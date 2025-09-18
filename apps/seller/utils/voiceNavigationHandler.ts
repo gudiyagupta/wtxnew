@@ -1,6 +1,6 @@
 /**
- * Voice Navigation Handler
- * Professional navigation system for voice-controlled routing
+ * Seller Voice Navigation Handler
+ * Professional navigation system for seller voice-controlled routing
  */
 
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context';
@@ -21,7 +21,6 @@ export interface NavigationResult {
   error?: string;
 }
 
-
 export interface NavigationOptions {
   router?: AppRouterInstance; // Made optional since we use window.location.href
   isAuthenticated?: boolean;
@@ -32,7 +31,7 @@ export interface NavigationOptions {
 }
 
 /**
- * Professional Voice Navigation Handler Class
+ *Seller Voice Navigation Handler Class
  */
 export class VoiceNavigationHandler {
   private router?: AppRouterInstance;
@@ -75,7 +74,7 @@ export class VoiceNavigationHandler {
       }
 
       const routeConfig = getRouteConfig(routeKey)!;
-
+      
       // Check authentication requirements
       if (routeConfig.requiresAuth && !this.isAuthenticated) {
         const error = 'Authentication required for this route';
@@ -88,47 +87,47 @@ export class VoiceNavigationHandler {
         };
       }
 
-       // Build the final route path
-       let finalPath = routeConfig.path;
+      // Build the final route path
+      let finalPath = routeConfig.path;
+      
+      // Handle search routes with search terms
+      if (routeKey === 'search_product' && searchTerm) {
+        finalPath = `/search-page/${encodeURIComponent(searchTerm)}`;
+      } else if (routeKey === 'products' && searchTerm) {
+        finalPath = `/search-page/${encodeURIComponent(searchTerm)}`;
+      }
 
-       // Handle search routes with search terms
-       if (routeKey === 'search_product' && searchTerm) {
-         finalPath = `/search-page/${encodeURIComponent(searchTerm)}`;
-       } else if (routeKey === 'products' && searchTerm) {
-         finalPath = `/search-page/${encodeURIComponent(searchTerm)}`;
-       }
+      // Handle RFQ tab index for localStorage (seller uses only rfqIndex)
+      if (routeConfig.category === 'rfq') {
+        const tabConfig = getRFQTabConfig(routeKey);
+        if (tabConfig) {
+          // Set RFQ tab index using the professional mapping system
+          const success = setRFQTabIndices(routeKey);
+          if (success) {
+            console.log(`Seller Voice Navigation: Set RFQ tab for ${routeKey} - ${tabConfig.description}`);
+          }
+        }
+      }
 
-       // Handle RFQ tab indices for localStorage using professional mapping
-       if (routeConfig.category === 'rfq') {
-         const tabConfig = getRFQTabConfig(routeKey);
-         if (tabConfig) {
-           // Set RFQ tab indices using the professional mapping system
-           const success = setRFQTabIndices(routeKey);
-           if (success) {
-             console.log(`Voice Navigation: Set RFQ tabs for ${routeKey} - ${tabConfig.description}`);
-           }
-         }
-       }
+      // Notify navigation start
+      this.callbacks.onNavigationStart?.(finalPath);
 
-       // Notify navigation start
-       this.callbacks.onNavigationStart?.(finalPath);
+      // Perform navigation using window.location.href for reliable page transitions
+      window.location.href = finalPath;
 
-       // Perform navigation using window.location.href for reliable page transitions
-       window.location.href = finalPath;
+      // Note: onNavigationComplete won't be called since page will reload
+      // This is intentional for voice navigation to ensure clean state
 
-       // Note: onNavigationComplete won't be called since page will reload
-       // This is intentional for voice navigation to ensure clean state
-
-      return {
-        success: true,
-        message: `Successfully navigated to ${getRouteDescription(routeKey)}`,
-        route: finalPath
-      };
+     return {
+       success: true,
+       message: `Successfully navigated to ${getRouteDescription(routeKey)}`,
+       route: finalPath
+     };
 
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Navigation failed';
       this.callbacks.onNavigationError?.(errorMessage);
-
+      
       return {
         success: false,
         message: errorMessage,
@@ -157,7 +156,7 @@ export class VoiceNavigationHandler {
 
     try {
       this.callbacks.onNavigationStart?.(searchPath);
-
+      
       // Use window.location for search to ensure proper page load
       window.location.href = searchPath;
 
@@ -171,7 +170,7 @@ export class VoiceNavigationHandler {
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Search navigation failed';
       this.callbacks.onNavigationError?.(errorMessage);
-
+      
       return {
         success: false,
         message: errorMessage,
@@ -268,7 +267,7 @@ export const getNavigationActionDescription = (routeKey: string, searchTerm?: st
   }
 
   const description = getRouteDescription(routeKey);
-
+  
   if (searchTerm && (routeKey === 'search_product' || routeKey === 'products')) {
     return `Searching for "${searchTerm}"`;
   }

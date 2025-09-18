@@ -4,12 +4,12 @@
  */
 
 export interface RouteConfig {
-    path: string;
-    requiresAuth?: boolean;
-    params?: string[];
-    description: string;
-    category: 'common' | 'buyer' | 'rfq';
-  }
+  path: string;
+  requiresAuth?: boolean;
+  params?: string[];
+  description: string;
+  category: 'common' | 'seller' | 'rfq';
+}
   
   /**
    * Comprehensive route mapping for voice navigation
@@ -67,21 +67,21 @@ export interface RouteConfig {
     },
   
     notification: {
-      path: '/app/notification',
+      path: '/app/notifications',
       requiresAuth: true,
       description: 'Notifications center',
       category: 'common'
     },
   
     ai_assistant: {
-      path: '/ai-source',
+      path: '/',
       requiresAuth: false,
       description: 'AI Assistant',
       category: 'common'
     },
   
     orders: {
-      path: '/app/orders',
+      path: '/app/order',
       requiresAuth: true,
       description: 'Orders management',
       category: 'common'
@@ -108,190 +108,65 @@ export interface RouteConfig {
       category: 'common'
     },
   
-    // ===== BUYER-SPECIFIC ROUTES =====
-    browsing_history: {
-      path: '/browsing-history',
-      requiresAuth: true,
-      description: 'Product browsing history',
-      category: 'buyer'
-    },
+  // ===== SELLER-SPECIFIC ROUTES =====
+  payments: {
+    path: '/app/payment',
+    requiresAuth: true,
+    description: 'Payment management',
+    category: 'seller'
+  },
   
-    new_arrivals: {
-      path: '/new-arrivals',
-      requiresAuth: false,
-      description: 'New product arrivals',
-      category: 'buyer'
-    },
+  reviews: {
+    path: '/app/review',
+    requiresAuth: true,
+    description: 'Customer reviews',
+    category: 'seller'
+  },
   
-    top_ranking: {
-      path: '/top-ranking',
-      requiresAuth: false,
-      description: 'Top ranking products',
-      category: 'buyer'
-    },
+  rfq_open: {
+    path: '/app/rfq',
+    requiresAuth: true,
+    description: 'Open RFQs',
+    category: 'rfq'
+  },
   
-    search_product: {
-      path: '/app/search-page',
-      requiresAuth: false,
-      description: 'Product search',
-      category: 'buyer'
-    },
+  rfq_invited: {
+    path: '/app/rfq',
+    requiresAuth: true,
+    description: 'Invited RFQs',
+    category: 'rfq'
+  },
   
-    secondary_market: {
-      path: '/secondary-market',
-      requiresAuth: true,
-      description: 'Secondary market',
-      category: 'buyer'
-    },
+  rfq_on_going_discussion: {
+    path: '/app/rfq',
+    requiresAuth: true,
+    description: 'On-Going Discussion RFQs',
+    category: 'rfq'
+  },
   
-    // ===== BUYER RFQ ROUTES =====
-    // All RFQ routes redirect to /app/rfq with appropriate tab indices
+  rfq_accepted: {
+    path: '/app/rfq',
+    requiresAuth: true,
+    description: 'Accepted RFQs',
+    category: 'rfq'
+  },
   
-    // ===== BUYER RFQ ROUTES =====
-    // All RFQ routes redirect to /app/rfq with tab indices managed by rfqTabMapping
-  
-    rfq_seller: {
-      path: '/app/rfq',
-      requiresAuth: true,
-      description: 'Seller RFQs overview',
-      category: 'rfq'
-    },
-  
-    rfq_seller_raised: {
-      path: '/app/rfq',
-      requiresAuth: true,
-      description: 'Raised seller RFQs',
-      category: 'rfq'
-    },
-  
-    rfq_seller_ongoing: {
-      path: '/app/rfq',
-      requiresAuth: true,
-      description: 'Ongoing seller RFQs',
-      category: 'rfq'
-    },
-  
-    rfq_seller_accepted: {
-      path: '/app/rfq',
-      requiresAuth: true,
-      description: 'Accepted seller RFQs',
-      category: 'rfq'
-    },
-  
-    rfq_seller_cancelled: {
-      path: '/app/rfq',
-      requiresAuth: true,
-      description: 'Cancelled seller RFQs',
-      category: 'rfq'
-    },
-  
-    rfq_ppd: {
-      path: '/app/rfq',
-      requiresAuth: true,
-      description: 'PPD RFQs overview',
-      category: 'rfq'
-    },
-  
-    rfq_ppd_raised: {
-      path: '/app/rfq',
-      requiresAuth: true,
-      description: 'Raised PPD RFQs',
-      category: 'rfq'
-    },
-  
-    rfq_ppd_ongoing: {
-      path: '/app/rfq',
-      requiresAuth: true,
-      description: 'Ongoing PPD RFQs',
-      category: 'rfq'
-    },
-  
-    rfq_ppd_accepted: {
-      path: '/app/rfq',
-      requiresAuth: true,
-      description: 'Accepted PPD RFQs',
-      category: 'rfq'
-    },
-  
-    rfq_ppd_cancelled: {
-      path: '/app/rfq',
-      requiresAuth: true,
-      description: 'Cancelled PPD RFQs',
-      category: 'rfq'
-    },
-  
-    rfq_gox: {
-      path: '/app/rfq',
-      requiresAuth: true,
-      description: 'GOX RFQs overview',
-      category: 'rfq'
-    },
-  
-    rfq_gox_raised: {
-      path: '/app/rfq',
-      requiresAuth: true,
-      description: 'Raised GOX RFQs',
-      category: 'rfq'
-    },
-  
-    rfq_gox_ongoing: {
-      path: '/app/rfq',
-      requiresAuth: true,
-      description: 'Ongoing GOX RFQs',
-      category: 'rfq'
-    },
-  
-    rfq_gox_accepted: {
-      path: '/app/rfq',
-      requiresAuth: true,
-      description: 'Accepted GOX RFQs',
-      category: 'rfq'
-    },
-  
-    rfq_gox_cancelled: {
-      path: '/app/rfq',
-      requiresAuth: true,
-      description: 'Cancelled GOX RFQs',
-      category: 'rfq'
-    },
-  
-    raise_rfq_seller: {
-      path: '/app/rfq/raise-open-rfq',
-      requiresAuth: true,
-      description: 'Create seller RFQ',
-      category: 'rfq'
-    },
-  
-    raise_rfq_ppd: {
-      path: '/app/rfq/raise-rfq-ppd',
-      requiresAuth: true,
-      description: 'Create PPD RFQ',
-      category: 'rfq'
-    },
-  
-    raise_rfq_transx: {
-      path: '/app/rfq/raise-rfq-transx',
-      requiresAuth: true,
-      description: 'Create TransX RFQ',
-      category: 'rfq'
-    },
-  
-    rfq_shipment_option: {
-      path: '/app/rfq/shipment-option',
-      requiresAuth: true,
-      description: 'RFQ shipment options',
-      category: 'rfq'
-    }
+  rfq_rejected: {
+    path: '/app/rfq',
+    requiresAuth: true,
+    description: 'Rejected RFQs',
+    category: 'rfq'
+  }
   };
   
-  /**
-   * Route categories for organized navigation
-   */
-  export const ROUTE_CATEGORIES = {
-    common: 'Common Navigation',
-    buyer: 'Buyer Features',
-    rfq: 'RFQ Management'
-  } as const;
+/**
+ * Route categories for organized navigation
+ */
+export const ROUTE_CATEGORIES = {
+  common: 'Common Navigation',
+  seller: 'Seller Features',
+  rfq: 'RFQ Management'
+} as const;
   
   /**
    * Get route configuration by key

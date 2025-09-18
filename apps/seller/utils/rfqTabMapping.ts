@@ -4,11 +4,10 @@
  */
 
 export interface RFQTabConfig {
-    rfqMainTabIndex: number;
-    rfqTabIndex: number;
+    rfqIndex: number;  // Seller panel only uses rfqIndex, not rfqMainTabIndex
     description: string;
     category: 'seller' | 'ppd' | 'gox' | 'general';
-    status?: 'raised' | 'ongoing' | 'accepted' | 'cancelled';
+    status?: 'open' | 'invited' | 'ongoing' | 'accepted' | 'rejected';
   }
   
   /**
@@ -18,131 +17,47 @@ export interface RFQTabConfig {
   export const RFQ_TAB_MAPPING: Record<string, RFQTabConfig> = {
     // Main RFQ Dashboard
     rfq_dashboard: {
-      rfqMainTabIndex: 0,
-      rfqTabIndex: 0,
+      rfqIndex: 0,
       description: 'Main RFQ Dashboard',
       category: 'general'
     },
   
     // ===== SELLER RFQ ROUTES =====
-    rfq_seller: {
-      rfqMainTabIndex: 0,
-      rfqTabIndex: 0,
-      description: 'Seller RFQs - All',
-      category: 'seller'
-    },
-  
-    rfq_seller_raised: {
-      rfqMainTabIndex: 0,
-      rfqTabIndex: 0,
-      description: 'Seller RFQs - Raised',
+    // Based on the image: Open RFQ, Invited RFQ, On-Going Discussion, Accepted, Rejected
+    rfq_open: {
+      rfqIndex: 0,
+      description: 'Open RFQs',
       category: 'seller',
-      status: 'raised'
+      status: 'open'
     },
   
-    rfq_seller_ongoing: {
-      rfqMainTabIndex: 0,
-      rfqTabIndex: 1,
-      description: 'Seller RFQs - Ongoing',
+    rfq_invited: {
+      rfqIndex: 1,
+      description: 'Invited RFQs',
+      category: 'seller',
+      status: 'invited'
+    },
+  
+    rfq_on_going_discussion: {
+      rfqIndex: 2,
+      description: 'On-Going Discussion RFQs',
       category: 'seller',
       status: 'ongoing'
     },
   
-    rfq_seller_accepted: {
-      rfqMainTabIndex: 0,
-      rfqTabIndex: 2,
-      description: 'Seller RFQs - Accepted',
+    rfq_accepted: {
+      rfqIndex: 3,
+      description: 'Accepted RFQs',
       category: 'seller',
       status: 'accepted'
     },
   
-    rfq_seller_cancelled: {
-      rfqMainTabIndex: 0,
-      rfqTabIndex: 3,
-      description: 'Seller RFQs - Cancelled',
+    rfq_rejected: {
+      rfqIndex: 4,
+      description: 'Rejected RFQs',
       category: 'seller',
-      status: 'cancelled'
-    },
-  
-    // ===== PPD RFQ ROUTES =====
-    rfq_ppd: {
-      rfqMainTabIndex: 1,
-      rfqTabIndex: 0,
-      description: 'PPD RFQs - All',
-      category: 'ppd'
-    },
-  
-    rfq_ppd_raised: {
-      rfqMainTabIndex: 1,
-      rfqTabIndex: 0,
-      description: 'PPD RFQs - Raised',
-      category: 'ppd',
-      status: 'raised'
-    },
-  
-    rfq_ppd_ongoing: {
-      rfqMainTabIndex: 1,
-      rfqTabIndex: 1,
-      description: 'PPD RFQs - Ongoing',
-      category: 'ppd',
-      status: 'ongoing'
-    },
-  
-    rfq_ppd_accepted: {
-      rfqMainTabIndex: 1,
-      rfqTabIndex: 2,
-      description: 'PPD RFQs - Accepted',
-      category: 'ppd',
-      status: 'accepted'
-    },
-  
-    rfq_ppd_cancelled: {
-      rfqMainTabIndex: 1,
-      rfqTabIndex: 3,
-      description: 'PPD RFQs - Cancelled',
-      category: 'ppd',
-      status: 'cancelled'
-    },
-  
-    // ===== GOX RFQ ROUTES =====
-    rfq_gox: {
-      rfqMainTabIndex: 2,
-      rfqTabIndex: 0,
-      description: 'GOX RFQs - All',
-      category: 'gox'
-    },
-  
-    rfq_gox_raised: {
-      rfqMainTabIndex: 2,
-      rfqTabIndex: 0,
-      description: 'GOX RFQs - Raised',
-      category: 'gox',
-      status: 'raised'
-    },
-  
-    rfq_gox_ongoing: {
-      rfqMainTabIndex: 2,
-      rfqTabIndex: 1,
-      description: 'GOX RFQs - Ongoing',
-      category: 'gox',
-      status: 'ongoing'
-    },
-  
-    rfq_gox_accepted: {
-      rfqMainTabIndex: 2,
-      rfqTabIndex: 2,
-      description: 'GOX RFQs - Accepted',
-      category: 'gox',
-      status: 'accepted'
-    },
-  
-    rfq_gox_cancelled: {
-      rfqMainTabIndex: 2,
-      rfqTabIndex: 3,
-      description: 'GOX RFQs - Cancelled',
-      category: 'gox',
-      status: 'cancelled'
-    },
+      status: 'rejected'
+    }
   };
   
   /**
@@ -155,9 +70,9 @@ export interface RFQTabConfig {
   };
   
   /**
-   * Set RFQ tab indices in localStorage
+   * Set RFQ tab index in localStorage (Seller panel only uses rfqIndex)
    * @param routeKey - Route key from voice command
-   * @returns Boolean indicating if tab indices were set
+   * @returns Boolean indicating if tab index was set
    */
   export const setRFQTabIndices = (routeKey: string): boolean => {
     const config = getRFQTabConfig(routeKey);
@@ -166,32 +81,29 @@ export interface RFQTabConfig {
       return false;
     }
   
-    // Set both indices in localStorage
-    localStorage.setItem('rfqMainTabIndex', config.rfqMainTabIndex.toString());
-    localStorage.setItem('rfqTabIndex', config.rfqTabIndex.toString());
+    // Set rfqIndex in localStorage for seller panel
+    localStorage.setItem('rfqIndex', config.rfqIndex.toString());
   
-    console.log(`RFQ Tab Navigation: Set MainTab=${config.rfqMainTabIndex}, Tab=${config.rfqTabIndex} for ${routeKey}`);
+    console.log(`RFQ Tab Navigation: Set rfqIndex=${config.rfqIndex} for ${routeKey} (${config.description})`);
   
     return true;
   };
   
   /**
-   * Get current RFQ tab indices from localStorage
-   * @returns Current tab indices
+   * Get current RFQ tab index from localStorage
+   * @returns Current tab index
    */
-  export const getCurrentRFQTabIndices = (): { mainTab: number; tab: number } => {
-    const mainTab = parseInt(localStorage.getItem('rfqMainTabIndex') || '0', 10);
-    const tab = parseInt(localStorage.getItem('rfqTabIndex') || '0', 10);
+  export const getCurrentRFQTabIndices = (): { rfqIndex: number } => {
+    const rfqIndex = parseInt(localStorage.getItem('rfqIndex') || '0', 10);
   
-    return { mainTab, tab };
+    return { rfqIndex };
   };
   
   /**
-   * Reset RFQ tab indices to default
+   * Reset RFQ tab index to default
    */
   export const resetRFQTabIndices = (): void => {
-    localStorage.setItem('rfqMainTabIndex', '0');
-    localStorage.setItem('rfqTabIndex', '0');
+    localStorage.setItem('rfqIndex', '0');
   };
   
   /**
