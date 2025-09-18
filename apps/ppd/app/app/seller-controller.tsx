@@ -24,6 +24,7 @@ import {
 import { MARK_AS_READ_MUTATION } from 'apps/ppd/graphql/mutation/query';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 import { PPD_PREFERRED_LANGUAGE } from 'apps/ppd/constants/mix_panel_constant';
+import VoiceNavigation from 'apps/ppd/components/voice-navigation';
 
 const SellerController = () => {
   const pathname = usePathname();
@@ -163,6 +164,10 @@ const SellerController = () => {
         {/* google translate */}
         <li>
           <div id="google_translate_element"></div>{' '}
+        </li>
+
+        <li className="ms-3">
+          <VoiceNavigation />
         </li>
 
         <li className="dropdown ms-4">

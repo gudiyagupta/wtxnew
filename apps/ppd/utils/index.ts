@@ -8,3 +8,26 @@ export * from './socket';
 export * from './useMessageSocketHook';
 export * from './useSocketHook';
 export * from './utils';
+
+
+// Route configuration
+export * from './voiceNavigationRoutes';
+
+// Navigation handler
+export * from './voiceNavigationHandler';
+
+// Re-export commonly used functions for convenience
+export {
+  getRouteConfig,
+  isValidRoute,
+  getRouteDescription,
+  VOICE_NAVIGATION_ROUTES
+} from './voiceNavigationRoutes';
+
+export {
+  VoiceNavigationHandler,
+  createVoiceNavigationHandler,
+  navigateVoiceRoute,
+  getNavigationActionDescription,
+  validateNavigationRequest
+} from './voiceNavigationHandler';
