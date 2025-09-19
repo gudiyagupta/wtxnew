@@ -46,6 +46,7 @@ import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 import RFQDetails from 'apps/buyer/app/app/rfq/view-details';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import Cookies from 'js-cookie';
+import AiMatchBreakdown from 'apps/buyer/components/cards/AiMatchBreakdown';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -1092,6 +1093,10 @@ export default function Id({ params }: Props) {
                       </div>
                     </div>
                   </div>
+                    <div className='container  row mt-2 mb-2'>
+                  
+                  <AiMatchBreakdown/>
+                                    </div>
                   <div className="mb-3">
                     <label
                       htmlFor="textarea-input"

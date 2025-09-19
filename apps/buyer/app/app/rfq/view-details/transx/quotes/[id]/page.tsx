@@ -61,6 +61,7 @@ export default function Id({ params }: Props) {
                 ? 'New Quote Received'
                 : '',
               image: item?.productImage,
+              matchScore:"best",
               productId: item?.productId,
               title: 'Quote ID: ',
               title_value: `${item?.id}` || 'N/A',
@@ -164,6 +165,7 @@ export default function Id({ params }: Props) {
               image: item?.productImage,
               productId: item?.productId,
               title: 'Quote ID: ',
+              matchScore:'best',
               title_value: ` ${item?.id}` || 'N/A',
               items: [
                 {

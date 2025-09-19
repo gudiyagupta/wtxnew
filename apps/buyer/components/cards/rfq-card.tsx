@@ -3,6 +3,7 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 
 import Star from '../star/star';
+import MatchLabel from './BestMatch';
 
 const RFQCard = (props: any) => {
   const { data, supportLogo } = props;
@@ -47,6 +48,7 @@ const RFQCard = (props: any) => {
                 {data?.title_value ? data?.title_value : '#xxxxxx'}
               </span>
             </p>
+
             <div className="ms-5">
               {data?.labels?.map((item2: any) => {
                 switch (item2.type) {
@@ -86,6 +88,10 @@ const RFQCard = (props: any) => {
               })}
             </div>
           </div>
+          {
+            data?.matchScore &&
+          <MatchLabel type={data?.matchScore} text="Best Match"/>
+          }
           {data?.subtitle1 && (
             <p className="tit-3 mb-0">
               {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}

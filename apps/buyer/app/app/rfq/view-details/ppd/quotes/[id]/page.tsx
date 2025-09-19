@@ -62,6 +62,7 @@ export default function Id({ params }: Props) {
                 : '',
               image: 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
               productId: item?.productId,
+              matchScore:"second",
               title: 'Quote ID: ',
               title_value: `${item?.id}` || 'N/A',
               items: [
@@ -156,6 +157,7 @@ export default function Id({ params }: Props) {
               image: 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
               productId: item?.productId,
               title: 'Quote ID: ',
+                matchScore:"second",
               title_value: `${item?.id}` || 'N/A',
               items: [
                 {

@@ -45,6 +45,7 @@ import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import Cookies from 'js-cookie';
+import AiMatchBreakdown from 'apps/buyer/components/cards/AiMatchBreakdown';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -791,7 +792,10 @@ export default function Id({ params }: Props) {
                       );
                     }
                   )}
+  <div className='container  row mt-2 mb-2'>
 
+<AiMatchBreakdown/>
+                  </div>
                   <div className="mb-5 mt-5">
                     <label
                       htmlFor="textarea-input"

@@ -62,6 +62,7 @@ export default function Id({ params }: Props) {
               image: item?.productImage,
               productId: item?.productId,
               title: 'Quote ID: ',
+                matchScore:"second",
               title_value: ` ${item?.id}` || 'N/A',
               items: [
                 {
@@ -162,6 +163,7 @@ export default function Id({ params }: Props) {
               productId: item?.productId,
               title: 'Quote ID: ',
               title_value: ` ${item?.id}` || 'N/A',
+                matchScore:"second",
               items: [
                 {
                   key: 'Sent By: ',
