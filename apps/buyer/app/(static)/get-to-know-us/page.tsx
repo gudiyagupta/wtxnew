@@ -95,7 +95,7 @@ const GetToKnowUs = () => {
                   Build Confidence, Grow Trust by Verified Supplier on
                   WorldTradeX
                 </h1>
-                <p className="lead fw-semibold" style={{ color: '#D2D2D2' }}>
+                <p className="fw-semibold" style={{ color: '#D2D2D2', fontSize: '0.8rem' }}>
                   Verified Supplier is WorldTradeX's exclusive membership tier
                   for top-quality agricultural suppliers. We offer on-site
                   verification services through a trusted third-party inspection

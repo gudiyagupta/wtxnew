@@ -74,8 +74,8 @@
 }
 
 .category-icon {
-    width: 140px;
-    height: 140px;
+    width: 150px;
+    height: 150px;
     border: 2px dashed black;
     border-radius: 50%;
     display: flex;
@@ -237,7 +237,7 @@
     max-width: 100%;
     flex-direction: column;
     height: 78px;
-    left: 91px;
+    left: 80px;
 }
 
 .process-step.step-1 {
