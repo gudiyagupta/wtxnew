@@ -1,12 +1,46 @@
 'use client';
 import React, { useEffect, useState } from 'react';
+import { useQuery } from '@apollo/client';
 import { NewArrivalsCard } from '../cards/NewArrivalsCard';
 import { elasticSearchRequest } from 'apps/buyer/utils/functions';
+import { LIST_PRODUCT_CATEGORIES } from '../../graphql/queries/index';
 import { FiArrowUpRight } from "react-icons/fi";
 
 export default function NewArrivalProducts(props: any) {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+
+  // Fetch categories for mapping IDs to names
+  const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
+    variables: {
+      input: {
+        filter: {
+          // active: true,
+        },
+      },
+    },
+  });
+
+  // Helper function to get category name by ID
+  const getCategoryName = (categoryId: string) => {
+    const categories = productCategories?.listProductCategories?.items || [];
+    const category = categories.find((cat: any) => cat.id === categoryId);
+    return category?.name;
+  };
+
+  // Helper function to get subcategory name by ID
+  const getSubCategoryName = (subCategoryId: string) => {
+    const categories = productCategories?.listProductCategories?.items || [];
+    for (const category of categories) {
+      const subCategory = category.productSubCategories?.find(
+        (subCat: any) => subCat.id === subCategoryId
+      );
+      if (subCategory) {
+        return subCategory.name;
+      }
+    }
+    return null;
+  };
 
   useEffect(() => {
     const fetchElasticProducts = async () => {
@@ -78,23 +112,28 @@ export default function NewArrivalProducts(props: any) {
                   ?.map((p: any, index: number) => {
                     // Define different background colors for each card
                     const cardColors = [
-                      '#fff5f5', // Light red/pink
-                      '#f0f8ff', // Light blue
-                      '#f0fff0', // Light green
-                      '#fff8dc', // Light yellow/cream
-                      '#f5f0ff', // Light purple
-                      '#fff0f5', // Light pink
-                      '#f0ffff', // Light cyan
-                      '#f5fff5'  // Light mint
+                      '#FADCDC',
+                      '#F5E8F3', 
+                      '#E6F4E8', 
+                      '#F0F0F0', 
                     ];
                     
+                    // Get category and subcategory names
+                    const categoryName = getCategoryName(p.productCategoryId);
+                    const subCategoryName = getSubCategoryName(p.productSubCategoryId);
+                    
+                    // Build category display string
+                    const categoryDisplay = categoryName && subCategoryName 
+                      ? `${categoryName}, ${subCategoryName}` 
+                      : categoryName || subCategoryName || undefined;
+
                     return (
                       <div key={p.id} className="col-lg-3 col-md-6 col-12 mb-4">
                         <NewArrivalsCard
                           id={p.id}
                           image={p.image}
                           title={p.name}
-                          // category={p?.categoryName || 'Vegetables, Tomatoes'}
+                          category={categoryDisplay}
                           currentPrice={p?.discountedPrice}
                           originalPrice={p?.unitPrice}
                           minOrder={p.minQuantity ? `Min. order - ${p.minQuantity}` : ''}
