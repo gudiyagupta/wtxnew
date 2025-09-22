@@ -291,6 +291,7 @@ export const SEND_QUOTE_BY_PPD = gql`
     sendQuotation(input: $input) {
       errors
       message
+      quoteId
       success
       isBankAdded
     }
@@ -302,6 +303,7 @@ export const UPDATE_QUOTE_BY_PPD = gql`
       success
       message
       errors
+      quoteId
       isBankAdded
     }
   }

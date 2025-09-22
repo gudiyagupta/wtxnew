@@ -38,6 +38,7 @@ import { formattedAddress } from 'apps/ppd/utils/functions';
 import Cookies from 'js-cookie';
 import ConfirmationModal from 'apps/ppd/components/modal/confirmation-modal';
 import CancelQuoteModal from 'apps/ppd/components/modal/cancel-quote-modal';
+import { AddPpdQuoteRecommendation } from 'apps/ppd/utils/axiosClient';
 interface Dimension {
   name: string;
 }
@@ -236,7 +237,12 @@ const RFQDetails = (props: any) => {
       });
       if (successRfq?.updateQuotation?.success) {
         toast.success('Quote Updated Successfully');
-        window.location.href = '/app/rfq';
+           AddPpdQuoteRecommendation({
+            rfqId:     data?.getRfqViewDetail?.data?.id,
+            quoteId: data?.sendQuotation?.quoteId,
+           rfqType: "Ppd"
+        })
+       
       } else {
         if (!successRfq?.updateQuotation?.success) {
           toast.error(successRfq?.updateQuotation?.message);
@@ -321,7 +327,11 @@ const RFQDetails = (props: any) => {
       });
       if (successRfq?.sendQuotation?.success) {
         toast.success('Quote Sent Successfully');
-        window.location.href = '/app/rfq';
+         AddPpdQuoteRecommendation({
+            rfqId:     data?.getRfqViewDetail?.data?.id,
+            quoteId: data?.sendQuotation?.quoteId,
+           rfqType: "Ppd"
+        })
       } else {
        
             toast.error(successRfq?.sendQuotation?.message);

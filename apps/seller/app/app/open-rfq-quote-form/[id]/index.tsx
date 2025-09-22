@@ -34,6 +34,7 @@ import { RecommendedDimensions } from 'apps/seller/components';
 import { GET_SELLER_RFQ_DETAIL } from 'apps/seller/graphql/queries/rfq';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import Cookies from 'js-cookie';
+import { AddSellerQuoteRecommendation } from 'apps/seller/utils/axiosClient';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -469,7 +470,7 @@ const RfqOpenSendQuote = (props: any) => {
     }
     return true;
   };
-
+console.log("formdata",formData)
   // function to handle submit open RFQ send quote form
   const onSubmit = async (values: any) => {
     setTrackerDetailsError('');
@@ -581,9 +582,11 @@ const RfqOpenSendQuote = (props: any) => {
         }
       } else {
         toast.success(data?.insertOpenRFQQuote?.message);
-        setTimeout(() => {
-          window.location.href = '/app/rfq';
-        }, 1000);
+        AddSellerQuoteRecommendation({
+            rfqId: id,
+            quoteId: data?.insertOpenRFQQuote?.quoteId,
+           rfqType: 'Seller'
+        })
       }
       setLoading(false);
     } catch (err: any) {
@@ -1389,7 +1392,31 @@ const RfqOpenSendQuote = (props: any) => {
   )}
 </div>
 
-
+ <div className="row">
+                              <h5 className="mb-2 mt-4">Additional Notes</h5>
+                              <div className="col-md-12">
+                                <div className="notes_descp">
+                                  <textarea
+                                    className="form-control description"
+                                    name="additionalNotes"
+                                    value={formData?.additionalNotes}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        additionalNotes: e.target.value,
+                                      }));
+                                    }}
+                                   
+                                  ></textarea>
+                                  {errors.additionalNotes &&
+                                    touched.additionalNotes && (
+                                      <p className="text-danger">
+                                        {errors.additionalNotes}
+                                      </p>
+                                    )}
+                                </div>
+                              </div>
+                            </div>
                               {/* Further Negotiation Possible */}
                               <div className="row">
                                 <h5 className="mb-2 mt-4">

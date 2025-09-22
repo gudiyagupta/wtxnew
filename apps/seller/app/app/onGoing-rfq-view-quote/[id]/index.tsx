@@ -38,6 +38,7 @@ import { RecommendedDimensions } from 'apps/seller/components';
 import Cookies from 'js-cookie';
 import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
 import CancelQuoteModal from 'apps/seller/components/modal/cancel-quote-modal';
+import { AddSellerQuoteRecommendation } from 'apps/seller/utils/axiosClient';
 // import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
@@ -522,9 +523,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
           setIsUpdating(false);
           toast.success(data?.insertOngoingDiscussionRFQDetailsById?.message);
         }
-        setTimeout(() => {
-          window.location.href = '/app/rfq';
-        }, 1000);
+         AddSellerQuoteRecommendation({
+                    rfqId: id,
+                    quoteId: data?.insertOngoingDiscussionRFQDetailsById?.quoteId,
+                   rfqType: 'Seller'
+                })
         setLoading(false);
       }
     } catch (err: any) {
