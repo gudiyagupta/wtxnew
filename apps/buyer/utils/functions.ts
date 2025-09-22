@@ -562,3 +562,18 @@ export function slugify(name: string | undefined) {
 export function deslugify(slug: string) {
   return slug?.replace(/-/g, " ");
 }
+export const  getMatchScore=(rank: number,totalMatch:number)=> {
+  switch (rank) {
+    case 1:
+      return { score: "best", text: "Best Match" };
+    case 2:
+      return { score: "second", text: "Second Match" };
+    case 3:
+      return { score: "third", text: "Third Match" };
+    case 0:
+          return { score: "defaultScore", text: `${totalMatch?totalMatch:0}% Match` };
+    default:
+      return { score: "defaultScore", text: `${totalMatch?totalMatch:0}% Match` };
+  }
+}
+

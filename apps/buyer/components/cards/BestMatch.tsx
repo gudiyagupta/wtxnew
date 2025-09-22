@@ -16,7 +16,7 @@ const MatchLabel: React.FC<LabelProps> = ({ type, text }) => {
       case "third":
         return "badge-third";
       default:
-        return "badge-default";
+        return "bg-danger";
     }
   };
 

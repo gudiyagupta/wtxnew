@@ -1095,7 +1095,18 @@ export default function Id({ params }: Props) {
                   </div>
                     <div className='container  row mt-2 mb-2'>
                   
-                  <AiMatchBreakdown/>
+
+
+<AiMatchBreakdown
+  type="seller"
+  scores={{
+    productScore: QuoteDetail?.productScore,
+    deliveryScore: QuoteDetail?.deliveryScore,
+    priceScore: QuoteDetail?.priceScore,
+    totalScore: QuoteDetail?.totalScore,
+  }}
+/>
+
                                     </div>
                   <div className="mb-3">
                     <label
