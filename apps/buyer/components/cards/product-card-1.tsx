@@ -1,7 +1,7 @@
 import { BUYER_PRODUCT_VIEWED } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
-import mixpanel from 'mixpanel-browser';
 import React from 'react';
+import "./prod-card.css"
 
 export const ProductCard1 = (props: any) => {
   const { item, limit, category, subCategory } = props;
@@ -57,11 +57,26 @@ export const ProductCard1 = (props: any) => {
                   <span className="ms-2 fw-bold">${item?.discountedPrice && item?.discountedPrice}</span>
                 </p> */}
               {/* ) : ( */}
-                <p className="card-1-label">
+                   <div className="price-section">
+  {item?.discountedPrice > 0 ? (
+    <>
+      <span className="current-price">${item?.discountedPrice}</span>
+      {item?.unitPrice && (
+        <span className="original-price">${item?.unitPrice}</span>
+      )}
+    </>
+  ) : (
+    item?.unitPrice && (
+      <span className="current-price">${item?.unitPrice}</span>
+    )
+  )}
+  <span className="price-unit">Per {item?.unitType}</span>
+</div>
+                {/* <p className="card-1-label">
                   {item?.unitPrice
                     ? `Price: $${item?.unitPrice}`
                     : 'Price: N/A'}
-                </p>
+                </p> */}
               {/* )}  */}
 
               <p className="mb-0 font-size-14">
