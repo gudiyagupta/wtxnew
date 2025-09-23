@@ -74,7 +74,7 @@ export default function RegisterControl() {
   };
 
   const getEntityAddress = (selectedOption: any) => {
-    return `${selectedOption?.address}, ${selectedOption?.city}, ${selectedOption?.stateCode} - ${selectedOption?.zipCode}`;
+    return `${selectedOption?.streetLine1}, ${selectedOption?.city}, ${selectedOption?.state} - ${selectedOption?.zipcode}`;
   };
 
   // login via USDA
