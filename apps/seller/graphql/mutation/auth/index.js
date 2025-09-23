@@ -162,6 +162,7 @@ export const FIND_USDA_ACTION = gql`
         city
         stateCode
         zipCode
+        sellerId
       }
     }
   }

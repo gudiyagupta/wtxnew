@@ -57,7 +57,7 @@ export const NewArrivalsCard: React.FC<NewArrivalsCardProps> = ({
         <p className="card-category">{category}</p>
         
         <div className="price-section">
-          <span className="current-price">${currentPrice}</span>
+          <span className="current-price">${currentPrice===0?originalPrice:currentPrice}</span>
           {originalPrice && (
             <span className="original-price">${originalPrice}</span>
           )}

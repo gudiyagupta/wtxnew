@@ -198,6 +198,7 @@ export default function RegisterControl() {
       setInitialValues(values);
     }
   };
+  console.log("selectedEntityData",selectedEntityData)
 
   // function to handle normal & usda signup
   const handleUserSignup = async (values: any) => {
@@ -219,7 +220,12 @@ export default function RegisterControl() {
           zipcode: selectedEntityData?.zipCode ?? '',
         },
       }),
-    };
+        ...(loginViaUSDA && {
+       sellerId:selectedEntityData?.sellerId }
+        
+      
+        ),
+      }
 
     // call signup api
     const { data } = await signupUser({

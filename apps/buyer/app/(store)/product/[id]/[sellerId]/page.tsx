@@ -38,8 +38,8 @@ export default function Id(props: Props) {
           No Result Found
         </div>
       ) : (
-        <div className="container-fluid">
-          <div key={product?.id}>
+        <div className="container-fluid detail-margin">
+          <div key={product?.id} >
             <div className="row mx-auto mb-2 mt-2">
               <div className="col-lg-8 mx-auto">
                 <div
@@ -61,7 +61,7 @@ export default function Id(props: Props) {
                   <div className="col-md-8">
                     <div className="mb-8 mb-md-0 text-center text-md-start">
                       <div className="d-flex align-items-center">
-                        <h1 className="mb-6">
+                        <h1 className="mb-3">
                           {product?.seller?.registrationInformation
                             ?.businessName || ''}
                         </h1>
@@ -81,7 +81,7 @@ export default function Id(props: Props) {
                             ?.aboutCompany
                         }{' '}
                       </p>
-                      <div className="row mt-3">
+                      <div className="row mt-2">
                         <div className="col-lg-5">
                           <p className="mb-0 lead">
                             {' '}
@@ -144,12 +144,13 @@ export default function Id(props: Props) {
                     </div>
                   </div>
                 </div>
-                <div className="row mt-n8">
+                <div className="row mt-3">
+                    <h2>Business Address</h2>
                   {product?.seller?.registrationInformation?.country && (
                     <div className="col-lg-6">
-                      <div className="card p-6 card-product">
+                      <div className="card p-4">
                         <div className="">
-                          <h2 className="mb-1 h5">Business Address: </h2>
+                          {/* <h2 className="mb-1 h5">Business Address: </h2> */}
                         </div>
                         <p>
                           {` ${
@@ -201,30 +202,38 @@ export default function Id(props: Props) {
                 </div>
 
                 {/* Static Data */}
-                <div className="row mt-10">
+                <div className="row mt-3">
                   <h2>Farms</h2>
                   {product?.seller?.farms?.map((item: any) => (
                     <div className="col-lg-6 mt-2" key={item?.id}>
-                      <div className="card p-6 card-product1">
-                        <div className="mt-4">
+                      <div className="card p-4 ">
+                        <div className="mt-1">
                           <p className="mb-0 lead">{item?.farmName}</p>
-                          <p className="mb-0 lead">
-                            {' '}
-                            {item?.location?.addressLine1}
-                          </p>
-                          <p className="mb-0 lead">
-                            {' '}
-                            {item?.location?.addressLine2},{' '}
-                            {item?.location?.city},{item?.location?.state},{' '}
-                            {item?.location?.country}
-                          </p>
+                            <p>
+                          {` ${
+                           item?.location?.addressLine1??
+                            ''
+                          } , ${
+                           item?.location?.addressLine2 ?? ''
+                          }, ${
+                           item?.location?.city ??
+                            ''
+                          }, ${
+                            item?.location?.state??
+                            ''
+                          },  ${
+                           item?.location?.country ??
+                            ''
+                          }`}
+                        </p>
+                        
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <div className="mt-5">
+                <div className="mt-2">
                 {product?.seller?.images?.length>0 && (
                     <h2>Attachments</h2>
                   )}
