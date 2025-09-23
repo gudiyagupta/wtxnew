@@ -214,10 +214,10 @@ export default function RegisterControl() {
         registrationInformation: {
           businessName: values?.entityName,
           country: values?.country,
-          state: selectedEntityData?.stateCode ?? '',
+          state: selectedEntityData?.state ?? '',
           city: selectedEntityData?.city ?? '',
-          street: selectedEntityData?.address ?? '',
-          zipcode: selectedEntityData?.zipCode ?? '',
+          street: selectedEntityData?.streetLine1  ?? '',
+          zipcode: selectedEntityData?.zipcode ?? '',
         },
       }),
         ...(loginViaUSDA && {
