@@ -7,6 +7,7 @@ export const ProductCard1 = (props: any) => {
   const { item, limit, category, subCategory } = props;
   return (
     <div
+    ref={props?.prodref}
       className={`${
         limit === 5 ? 'col-xl-2-3' : 'col-xl-3'
       } col-lg-4 col-md-6 col-12 mb-4 m-0 p-1`}
