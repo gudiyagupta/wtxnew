@@ -56,13 +56,22 @@ export const NewArrivalsCard: React.FC<NewArrivalsCardProps> = ({
         <h3 className="card-title">{title}</h3>
         <p className="card-category">{category}</p>
         
-        <div className="price-section">
-          <span className="current-price">${currentPrice}</span>
-          {originalPrice && (
-            <span className="original-price">${originalPrice}</span>
-          )}
-          <span className="price-unit">Per {unitType}</span>
-        </div>
+     <div className="price-section">
+  {currentPrice > 0 ? (
+    <>
+      <span className="current-price">${currentPrice}</span>
+      {originalPrice && (
+        <span className="original-price">${originalPrice}</span>
+      )}
+    </>
+  ) : (
+    originalPrice && (
+      <span className="current-price">${originalPrice}</span>
+    )
+  )}
+  <span className="price-unit">Per {unitType}</span>
+</div>
+
         
         <div className="card-footer">
           <span className="min-order">{minOrder}</span>
