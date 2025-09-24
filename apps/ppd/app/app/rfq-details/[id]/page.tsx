@@ -239,7 +239,7 @@ const RFQDetails = (props: any) => {
         toast.success('Quote Updated Successfully');
            AddPpdQuoteRecommendation({
             rfqId:     data?.getRfqViewDetail?.data?.id,
-            quoteId: data?.sendQuotation?.quoteId,
+            quoteId: successRfq?.updateQuotation?.quoteId,
            rfqType: "Ppd"
         })
        
@@ -329,7 +329,7 @@ const RFQDetails = (props: any) => {
         toast.success('Quote Sent Successfully');
          AddPpdQuoteRecommendation({
             rfqId:     data?.getRfqViewDetail?.data?.id,
-            quoteId: data?.sendQuotation?.quoteId,
+            quoteId: successRfq?.sendQuotation?.quoteId,
            rfqType: "Ppd"
         })
       } else {
