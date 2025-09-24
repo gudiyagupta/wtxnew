@@ -14,9 +14,9 @@ import Cookies from "js-cookie";
 
 // props
 interface Props {
-  handleSuccessPayXLogin?: () => void;
-  handleClose?: () => void;
-  handleSuccessLinkPayx?: () => void;
+  handleSuccessPayXLogin?:any;
+  handleClose?: any
+  handleSuccessLinkPayx?: any;
 }
 
 const PayXLoginModal: React.FC<Props> = ({
