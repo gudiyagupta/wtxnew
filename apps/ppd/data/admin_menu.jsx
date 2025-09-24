@@ -31,7 +31,7 @@ const items = [
     href: '/app/order-history',
   },
   {
-    name: 'Training Managment',
+    name: 'Training Resources',
     iconBlack: rfqBlack,
     iconWhite: rfqWhite,
     href: '/app/training',

@@ -115,6 +115,21 @@ const RFQDashboard = () => {
     if (getToken) {
       setcurrentSeller(getToken);
     }
+
+    // Read rfqIndex from localStorage for voice navigation
+    const savedRfqIndex = window.localStorage.getItem('rfqIndex');
+    if (savedRfqIndex) {
+      const index = parseInt(savedRfqIndex, 10);
+      if (index >= 0 && index < options.length) {
+        setSelctedTabIndex(index.toString());
+        // Update options to reflect the correct tab
+        const updatedOptions = options.map((opt, idx) => ({
+          ...opt,
+          status: idx === index
+        }));
+        setOptions(updatedOptions);
+      }
+    }
   }, []);
 
   // reset search param of unselected tabs

@@ -289,3 +289,12 @@ export const GET_SELLER_PRODUCT_OF_STOREFRONT = gql`
   }
 }
 `
+export const CHECK_PRODUCT_STOCK = gql`
+ query CheckProductStock($productId: String!, $newQuoteQuantity: Int!) {
+  checkProductStock(productId: $productId, newQuoteQuantity: $newQuoteQuantity) {
+    success
+    message
+    warning
+  }
+}
+`

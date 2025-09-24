@@ -1,6 +1,6 @@
 /* eslint-disable*/
 'use client';
-import { useQuery } from '@apollo/client';
+import { useQuery, useMutation } from '@apollo/client';
 import { useEffect, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
@@ -10,8 +10,12 @@ import Linechart from 'libs/shared/ui/src/lib/line-chart/chart';
 import { GET_SELLER_DASHBOARD } from '../../../graphql/queries/review';
 import { formatDate, getKycStatus } from 'apps/seller/utils/functions';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import { UPDATE_STOCK } from 'apps/seller/graphql/mutation';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import ProductChooseModeModal from 'apps/seller/components/ProductModal/productChooseMode';
+import UpdateStockModal from 'apps/seller/components/modal/UpdateStockModal';
+import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
+import toast from 'react-hot-toast';
 
 
 const DashboardControl = () => {
@@ -26,6 +30,21 @@ const DashboardControl = () => {
     line1: '',
     line2: '',
   });
+  
+  // Stock management state
+  const [showUpdateStockModal, setShowUpdateStockModal] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const [newStockQuantity, setNewStockQuantity] = useState(0);
+  const [isUpdatingStock, setIsUpdatingStock] = useState(false);
+  
+  // Pagination state for stock alerts
+  const [currentStockPage, setCurrentStockPage] = useState(1);
+  const [stockItemsPerPage] = useState(5);
+  
+  // Handle stock page change
+  const handleStockPageChange = (page: number) => {
+    setCurrentStockPage(page);
+  };
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
     if (getToken) {
@@ -35,7 +54,7 @@ const DashboardControl = () => {
 
 
   // api call - dashboard data
-  const { loading, data: DashboardData } = useQuery(GET_SELLER_DASHBOARD, {
+  const { loading, data: DashboardData, refetch: refetchDashboard } = useQuery(GET_SELLER_DASHBOARD, {
     variables: {
       sellerId: currentSeller,
     },
@@ -50,12 +69,24 @@ const DashboardControl = () => {
       skip: !currentSeller,
     }
   );
+
+  // Update stock mutation
+  const [updateStockMutation] = useMutation(UPDATE_STOCK);
   const SellerDetail = sellerData?.getSellerDetailsById?.data;
   const DashboardDetail: any =
     DashboardData?.getDashboardDataBySellerId?.data?.[0];
   const LineData = DashboardDetail?.ordersPerYearAndMonth?.[currentYear];
   const PieChartData = DashboardDetail?.orderByStatus;
   const dataArray = LineData && Object?.entries(LineData);
+
+  // Get stock alerts from API data
+  const stockAlerts = DashboardDetail?.stockAlerts || [];
+  
+  // Pagination logic for stock alerts
+  const totalStockPages = Math.ceil(stockAlerts.length / stockItemsPerPage);
+  const startIndex = (currentStockPage - 1) * stockItemsPerPage;
+  const endIndex = startIndex + stockItemsPerPage;
+  const currentStockAlerts = stockAlerts.slice(startIndex, endIndex);
 
   // Sort array by month order
   dataArray?.sort((a: any, b: any) => {
@@ -142,6 +173,77 @@ const DashboardControl = () => {
       default:
         return 'bg-light-primary';
     }
+  };
+
+  const getStockStatusColor = (alertType: string) => {
+    switch (alertType) {
+      case 'IN_STOCK':
+        return 'bg-light-success';
+      case 'LOW_STOCK':
+        return 'bg-light-warning';
+      case 'OUT_OF_STOCK':
+        return 'bg-light-danger';
+      default:
+        return 'bg-light-primary';
+    }
+  };
+
+
+  const handleUpdateStock = (product: any) => {
+    setSelectedProduct(product);
+    setNewStockQuantity(product.currentStock);
+    setShowUpdateStockModal(true);
+  };
+
+  const handleStockUpdate = async () => {
+    if (!selectedProduct || newStockQuantity < 0) {
+      console.error('Invalid product or stock quantity');
+      return;
+    }
+
+    setIsUpdatingStock(true);
+    
+    try {
+      const result = await updateStockMutation({
+        variables: {
+          productId: selectedProduct.productId,
+          stock: newStockQuantity,
+        },
+      });
+
+      if (result.data?.updateProductStock?.success) {        
+        // Show success message
+        toast.success(result.data.updateProductStock.message);
+        
+        // Refetch dashboard data to get updated stock information
+        try {
+          await refetchDashboard();
+        } catch (refetchError) {
+          console.error('Error refetching dashboard data:', refetchError);
+          // Don't show error to user as the stock update was successful
+        }
+        
+        // Close the modal
+        setShowUpdateStockModal(false);
+        setSelectedProduct(null);
+        setNewStockQuantity(0);
+      } else {
+        toast.error(result.data?.updateProductStock?.message);
+      }
+    } catch (error:any) {
+      toast.error('Error updating stock:', error.message);
+    } finally {
+      setIsUpdatingStock(false);
+      setShowUpdateStockModal(false);
+      setSelectedProduct(null);
+      setNewStockQuantity(0);
+    }
+  };
+
+  const handleCloseUpdateModal = () => {
+    setShowUpdateStockModal(false);
+    setSelectedProduct(null);
+    setNewStockQuantity(0);
   };
   return (
     <Spinner show={loading}>
@@ -388,6 +490,95 @@ const DashboardControl = () => {
               </div>
             </div>
           </div>
+
+          {/* Stock Overview Table */}
+          <div className="row">
+            <div className="col-xl-12 col-lg-12 col-md-12 col-12 mb-6">
+              <div className="card h-100 card-lg">
+                {/* heading */}
+                <div className="p-6">
+                  <div className="d-flex justify-content-between align-items-center">
+                    <h3 className="mb-0 fs-5">Stock Overview</h3>
+                    <div className="d-flex align-items-center">
+                      <span className="badge bg-light-primary text-dark-primary me-2">
+                        {stockAlerts.length} Products
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="card-body p-0">
+                  {/* table */}
+                  <div className="table-responsive">
+                    <table className="table table-centered table-striped table-borderless text-nowrap table-hover">
+                      <thead className="bg-primary-subtle">
+                        <tr>
+                          <th scope="col">Product</th>
+                          <th scope="col">Category</th>
+                          <th scope="col">Current Stock</th>
+                          <th scope="col">MOQ</th>
+                          <th scope="col">Price per Unit</th>
+                          <th scope="col">Status</th>
+                          <th scope="col">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {currentStockAlerts?.length > 0 ? (
+                          currentStockAlerts?.map((alert: any, index: any) => {
+                            const stockStatusColor = getStockStatusColor(alert.alertType);
+                            return (
+                              <tr key={index}>
+                                <td className="fw-semibold">{alert.productName}</td>
+                                <td>{alert.categoryName}</td>
+                                <td>
+                                {alert.availableStock} {alert.unitType}
+                                </td>
+                                <td>{alert.minOrderQuantity} {alert.unitType}</td>
+                                <td>${alert.price}/{alert.unitType}</td>
+                                <td>
+                                  <span className={`badge ${stockStatusColor} text-dark-primary`}>
+                                    {alert.alertType}
+                                  </span>
+                                </td>
+                                <td>
+                                  <button
+                                    className="btn btn-outline-primary btn-sm"
+                                    onClick={() => handleUpdateStock(alert)}
+                                  >
+                                    Update Stock
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })
+                        ) : (
+                          <tr className="text-center py-3">
+                            <td colSpan={7}>
+                              <h3 className="m-0 text-muted py-4">
+                                <i className="fa fa-warning me-2" />
+                                No Stock Alerts Available
+                              </h3>
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                  
+                  {/* Pagination for Stock Alerts */}
+                  {stockAlerts.length > stockItemsPerPage && (
+                    <div className="d-flex justify-content-center p-4">
+                      <CustomPaginatedItems
+                        currentPage={currentStockPage}
+                        totalPages={totalStockPages}
+                        handlePageChange={handleStockPageChange}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* </Spinner> */}
           {/* {showAddressPopUp && (
             <AddressModal
@@ -415,6 +606,17 @@ const DashboardControl = () => {
               textLine2={alertText.line2}
             />
           )}
+
+          {/* Update Stock Modal */}
+          <UpdateStockModal
+            show={showUpdateStockModal}
+            product={selectedProduct}
+            newStockQuantity={newStockQuantity}
+            onStockQuantityChange={setNewStockQuantity}
+            onUpdate={handleStockUpdate}
+            onClose={handleCloseUpdateModal}
+            isLoading={isUpdatingStock}
+          />
         </div>
       </section>
     </Spinner>
