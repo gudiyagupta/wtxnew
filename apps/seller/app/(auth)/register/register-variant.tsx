@@ -40,7 +40,7 @@ export default function RegisterControl() {
   const [fcmCalled, setFCMCalled] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loginViaUSDA, setLoginViaUSDA] = useState<boolean>(false);
-
+  const [loadingEntity, setLoadingENtity] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
   const [show, setShow] = useState({
     old: false,
@@ -84,6 +84,7 @@ export default function RegisterControl() {
   // api - find USDA entity address based on entity name
   const [findUSDAAction] = useLazyQuery(FIND_USDA_ACTION, {
     onCompleted: (data) => {
+      setLoadingENtity(false);
       if (data?.findUSDA?.success) {
         // mapping the result of searched entityName
         const mappedOptions = data?.findUSDA?.data?.length
@@ -95,7 +96,9 @@ export default function RegisterControl() {
           : [];
         // update entityName options
         setEntityNameOptions(mappedOptions);
+            setLoadingENtity(false);
       } else {
+        setLoadingENtity(false);
         toast.error(data?.findUSDA?.message);
       }
     },
@@ -530,7 +533,8 @@ export default function RegisterControl() {
                             handleSelectChange(e, setFieldValue);
                           }}
                           options={entityNameOptions}
-                          isLoading={loading}
+                         isLoading={loadingEntity}  // <-- true when API in progress
+                         loadingMessage={() => "Searching..."} // <-- custom loading text
                           value={
                             (entityNameOptions?.length > 0 &&
                               entityNameOptions?.find(
