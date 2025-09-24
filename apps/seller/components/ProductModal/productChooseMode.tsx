@@ -12,7 +12,7 @@ export default function ProductChooseModeModal({ show, onClose }: Props) {
   return (
     <Modal show={show} onHide={onClose} centered size="lg">
       <Modal.Header closeButton>
-        <Modal.Title>Select Product Mode</Modal.Title>
+        <Modal.Title className='mt-2'>Select Product Mode</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         <h5 className="text-center fw-bold mb-4">
@@ -57,7 +57,7 @@ export default function ProductChooseModeModal({ show, onClose }: Props) {
               <p><Check size={16} color="green" className="me-1" /> Complete control over details</p>
               <p><Check size={16} color="green" className="me-1" /> Custom product descriptions</p>
               <p><Check size={16} color="green" className="me-1" /> Perfect for unique products</p>
-              <p><Check size={16} color="green" className="me-1" /> AI assisted description available</p>
+              <p><Check size={16} color="green" className="me-1" /> AI assisted descriptions available</p>
             </div>
 
             <div className="d-grid">

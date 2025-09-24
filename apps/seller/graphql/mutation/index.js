@@ -270,3 +270,13 @@ export const TOGGLE_STOREFRONT = gql`
   }
 }
 `
+
+export const UPDATE_STOCK = gql`
+ mutation UpdateProductStock($productId: ID!, $stock: Int!) {
+  updateProductStock(productId: $productId, stock: $stock) {
+    success
+    message
+    data
+  }
+}
+`

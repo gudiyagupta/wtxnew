@@ -354,7 +354,7 @@ export default function RootLayout({
           ) : (
             children
           )}
-          <Toaster />
+          <Toaster containerStyle={{ zIndex: 9999999999 }}/>
         </ApolloProvider>
       </body>
     </html>

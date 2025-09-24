@@ -386,17 +386,17 @@ export default function OrderDetails({ params }: any) {
           orderDetails?.orderStatus === 'PROCESSING' ||
           orderDetails?.orderStatus === 'DELIVERED' ||
           orderDetails?.orderStatus === 'READY_FOR_PICKUP_PPD') && (
-          <button
-            className="btn btn-outline-dark sub_button mx-4"
-            onClick={() => {
-              window.location.href = `/app/order/track-order/${id}`;
-              // GTI
-              // routerr.push(`/app/order/track-order/${id}`);
-            }}
-          >
-            Track your order
-          </button>
-        )}
+            <button
+              className="btn btn-outline-dark sub_button mx-4"
+              onClick={() => {
+                window.location.href = `/app/order/track-order/${id}`;
+                // GTI
+                // routerr.push(`/app/order/track-order/${id}`);
+              }}
+            >
+              Track your order
+            </button>
+          )}
 
         <button
           className="btn btn-dark"
@@ -425,19 +425,18 @@ export default function OrderDetails({ params }: any) {
                       </div>
                       <div>
                         <span
-                          className={`${
-                            orderStatusData?.data?.find(
-                              (data: any) =>
-                                data?.orderStatus ===
-                                  orderDetails?.orderStatus && data?.order_css
-                            )?.order_css
-                          } ms-2 mb-6`}
+                          className={`${orderStatusData?.data?.find(
+                            (data: any) =>
+                              data?.orderStatus ===
+                              orderDetails?.orderStatus && data?.order_css
+                          )?.order_css
+                            } ms-2 mb-6`}
                         >
                           {
                             orderStatusData?.data?.find(
                               (data: any) =>
                                 data?.orderStatus ===
-                                  orderDetails?.orderStatus && data?.order_css
+                                orderDetails?.orderStatus && data?.order_css
                             )?.search_value
                           }
                         </span>
@@ -488,31 +487,31 @@ export default function OrderDetails({ params }: any) {
                       {/* Message Button */}
                       {orderDetails?.orderStatus ===
                         'READY_FOR_PICKUP_SELLER' && (
-                        <button
-                          className="btn btn-outline-dark sub_button pb-2 mb-2"
-                          onClick={() => {
-                            if (orderDetails?.buyerId) {
-                              localStorage.setItem(
-                                'mDetails',
-                                JSON.stringify({
-                                  buyerId: orderDetails?.buyerId,
-                                  name: orderDetails?.buyer?.fullName,
-                                  image: orderDetails?.item?.buyerImage,
-                                })
-                              );
-                              router.push('/app/message');
-                              // track mixpanel event
-                              trackMixpanelEvent(
-                                TRACK_ORDER_DETAILS_MESSAGE_CLICKED
-                              );
-                            } else {
-                              toast.error('Buyer ID not found');
-                            }
-                          }}
-                        >
-                          Message for Pickup Seller
-                        </button>
-                      )}
+                          <button
+                            className="btn btn-outline-dark sub_button pb-2 mb-2"
+                            onClick={() => {
+                              if (orderDetails?.buyerId) {
+                                localStorage.setItem(
+                                  'mDetails',
+                                  JSON.stringify({
+                                    buyerId: orderDetails?.buyerId,
+                                    name: orderDetails?.buyer?.fullName,
+                                    image: orderDetails?.item?.buyerImage,
+                                  })
+                                );
+                                router.push('/app/message');
+                                // track mixpanel event
+                                trackMixpanelEvent(
+                                  TRACK_ORDER_DETAILS_MESSAGE_CLICKED
+                                );
+                              } else {
+                                toast.error('Buyer ID not found');
+                              }
+                            }}
+                          >
+                            Message for Pickup Seller
+                          </button>
+                        )}
 
                       {OrderData?.trackerData &&
                         OrderData?.trackerData?.isPayed === true && (
@@ -666,7 +665,7 @@ export default function OrderDetails({ params }: any) {
                                         orderDetails?.shipmentDetails
                                           ?.labelDownload?.pdf
                                           ? orderDetails?.shipmentDetails
-                                              ?.labelDownload?.pdf
+                                            ?.labelDownload?.pdf
                                           : ''
                                       }
                                       className="fs-6 order-history-link"
@@ -731,11 +730,11 @@ export default function OrderDetails({ params }: any) {
                         {orderDetails?.nftDetails?.nftHolder === 'PPD_Driver'
                           ? 'PPD Driver'
                           : orderDetails?.nftDetails?.nftHolder ===
-                              'TRANSX_DRIVER' ||
+                            'TRANSX_DRIVER' ||
                             orderDetails?.nftDetails?.nftHolder ===
-                              'TRANSX_Driver'
-                          ? 'GOX Driver'
-                          : orderDetails?.nftDetails?.nftHolder || 'N/A'}
+                            'TRANSX_Driver'
+                            ? 'GOX Driver'
+                            : orderDetails?.nftDetails?.nftHolder || 'N/A'}
                       </h6>
                     </div>
 
@@ -744,11 +743,10 @@ export default function OrderDetails({ params }: any) {
                       OrderData?.trackerData?.isPayed === true && (
                         <div className="col-4">
                           <button
-                            className={`btn ${
-                              OrderData?.trackerList?.length
+                            className={`btn ${OrderData?.trackerList?.length
                                 ? 'btn-primary'
                                 : 'btn-danger'
-                            } pb-2 mb-2`}
+                              } pb-2 mb-2`}
                             onClick={() => {
                               // open assigned tracker details popup
                               if (OrderData?.trackerList?.length) {
@@ -868,6 +866,32 @@ export default function OrderDetails({ params }: any) {
                               (orderItems?.price ?? 0)
                             )?.toFixed(2)}
                           </td>
+                        </tr>
+                        <tr>
+                          <td className="border-bottom-0 pb-2">
+                            {orderDetails?.orderStatus ===
+                              'READY_FOR_PICKUP_SELLER' && (
+                                <button
+                                  className="btn btn-secondary"
+                                  disabled={loading}
+                                  onClick={() => generateQrCodeHandler()}
+                                >
+                                  {!loading ? (
+                                    'Show QR for Pickup'
+                                  ) : (
+                                    <>
+                                      <span
+                                        className="spinner-border spinner-border-sm loader-btn"
+                                        role="status"
+                                        aria-hidden="true"
+                                      ></span>
+                                      <span className="sr-only"> Loading...</span>
+                                    </>
+                                  )}
+                                </button>
+                              )}
+                          </td>
+                          <td className="border-bottom-0 pb-2" />
                         </tr>
                       </tbody>
                     </table>
