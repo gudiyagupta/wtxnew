@@ -33,3 +33,6 @@ export const ELASTIC_USER_PASSWORD = process.env.NEXT_PUBLIC_USER_PASSWORD;
 export const PUBLIC_INVESTOR_CMS_URL=`${process.env.NEXT_PUBLIC_SOCKET_URL}/api/cms/`;
 export const PUBLIC_GDPR_URL=process.env?.NEXT_PUBLIC_GDPR_BASE_URL
 export const PPD_AI_QUOTE_RECOMMENDATION=process.env.NEXT_PUBLIC_AI_QUOTE_RECOMMENDATION
+
+// top microphone
+export const TOP_MICROPHONE_URL = process.env.NEXT_PUBLIC_AI_VOICE_NAVIGATION_URL;

@@ -69,25 +69,39 @@ export const GET_REVIEW_BY_PRODUCT_ID = gql`
 `;
 
 export const GET_SELLER_DASHBOARD = gql`
-  query GetDashboardDataBySellerId($sellerId: ID!) {
-    getDashboardDataBySellerId(sellerId: $sellerId) {
-      success
-      message
-      data {
-        totalOrders
-        totalCustomers
-        ordersPerYearAndMonth
-        orderByStatus
-        recentOrders {
-          orderNumber
-          buyerName
-          createdAt
-          updatedAt
-          total
-          orderStatus
-        }
-        totalEarnings
+ query GetDashboardDataBySellerId($sellerId: ID!) {
+  getDashboardDataBySellerId(sellerId: $sellerId) {
+    data {
+      totalOrders
+      totalCustomers
+      ordersPerYearAndMonth
+      orderByStatus
+      recentOrders {
+        orderNumber
+        buyerName
+        createdAt
+        updatedAt
+        total
+        orderStatus
+      }
+      totalEarnings
+      stockAlerts {
+        _id
+        productId
+        productName
+        categoryName
+        price
+        minOrderQuantity
+        availableStock
+        sellerId
+        alertType
+        unitType
+        createdAt
+        updatedAt
       }
     }
+    success
+    message
   }
+}
 `;

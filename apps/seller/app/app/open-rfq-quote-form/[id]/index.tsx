@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
-import { useQuery } from '@apollo/client';
+import { useQuery, useLazyQuery } from '@apollo/client';
 import Select from 'react-select';
 // custom
 import backButton from '../../../../assets/Chevron-left.png';
@@ -35,6 +35,8 @@ import { GET_SELLER_RFQ_DETAIL } from 'apps/seller/graphql/queries/rfq';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import Cookies from 'js-cookie';
 import { AddSellerQuoteRecommendation } from 'apps/seller/utils/axiosClient';
+import { CHECK_PRODUCT_STOCK } from 'apps/seller/graphql/queries';
+import StockWarningModal from '../../../../components/modal/StockWarningModal';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -81,6 +83,11 @@ const RfqOpenSendQuote = (props: any) => {
   const router = useRouter();
   const [open, setOpen] = useState<boolean>(false);
   const [bankList, setBankList] = useState([]);
+  
+  // Stock verification state
+  const [showStockWarning, setShowStockWarning] = useState(false);
+  const [stockWarningMessage, setStockWarningMessage] = useState('');
+  const [pendingQuoteData, setPendingQuoteData] = useState<any>(null);
   // open rfq list
   const { data: openRfqData, loading: openrfqloading } = useQuery(
     GET_SELLER_RFQ_DETAIL,
@@ -88,6 +95,9 @@ const RfqOpenSendQuote = (props: any) => {
       variables: { rfqId: id, rfqType: 'Open' },
     }
   );
+
+  // Stock verification query
+  const [checkProductStock] = useLazyQuery(CHECK_PRODUCT_STOCK);
   const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData;
 
   useEffect(() => {
@@ -507,66 +517,114 @@ console.log("formdata",formData)
     //   return;
     // }
 
+    // Prepare quote data for stock verification
+    const newPackageDimensions = packages.map((obj) => ({
+      length: parseFloat(obj.dimension.length),
+      height: parseFloat(obj.dimension.height),
+      width: parseFloat(obj.dimension.width),
+      measurementUnit: obj.dimension.unit,
+      weight: parseFloat(obj.weight.noOfboxes),
+      unit: obj.weight.unit,
+      boxCount: parseFloat(obj.numberOfBoxes),
+    }));
+
+    const input: any = {
+      productId: productId,
+      categoryId: selectedCategoryId,
+      subCategoryId: selectedSubCategoryId,
+      productQuotePrice: parseFloat(values.productQuotePrice),
+      estimateTime: [parseInt(values.estimatedPreparationTime)],
+      HSNCode: values.hsnCode,
+      overallPrice: parseFloat(values.estimatedInvoiceAmount),
+      pickUpAddress: {
+        zipCode: values.zipCode,
+        state: values.state,
+        country: values.country,
+        city: values.city,
+        addressLine2: values.addressLine2,
+        addressLine1: values.addressLine1,
+      },
+      additionalNotes: values.additionalNotes,
+      furtherNegotiationPossible:
+        values.furtherNegotiationPossible === 'Yes' ? true : false,
+      packageDimensions: newPackageDimensions,
+    };
+
+    // check if integrityTracker is true or any tracker data is provided
+    const filledAnyTrackerData =
+      values?.noOfPallets ||
+      values?.BoxesPerPallet ||
+      values?.TrackerPerPallet ||
+      values?.TrackersRequired ||
+      formData?.trackerCost;
+
+    if (rfqDetails?.integrityTracker === true || filledAnyTrackerData) {
+      input.trackerData = {
+        pallets: parseFloat(values?.noOfPallets),
+        boxesPerPallet: parseFloat(values?.BoxesPerPallet),
+        trackerPerPallet: parseFloat(values?.TrackerPerPallet),
+        trackerRequired: parseFloat(values?.TrackersRequired),
+        trackerCost: parseFloat(formData?.trackerCost),
+      };
+    }
+
+    // Store the quote data for later submission
+    setPendingQuoteData({
+      rfqId: id,
+      input: input,
+      sellerId: currentSeller,
+    });
+
+    // Check stock before submitting quote
+    setLoading(true);
+    const stockCheckToastId = toast.loading('Checking stock...');
+    
+    try {
+      const stockCheckResult = await checkProductStock({
+        variables: {
+          productId: productId,
+          newQuoteQuantity: parseFloat(rfqDetails?.quantity || '0'), // Send the quantity from RFQ details
+        },
+      });
+
+      toast.dismiss(stockCheckToastId);
+      setLoading(false);
+
+      // Debug logging
+      console.log('Stock check result:', stockCheckResult.data?.checkProductStock);
+
+      if (stockCheckResult.data?.checkProductStock?.success === false) {
+        toast.error(stockCheckResult.data?.checkProductStock?.message);
+        return;
+      }
+
+      if (stockCheckResult.data?.checkProductStock?.warning === true) {
+        console.log('Warning detected, showing modal');
+        setStockWarningMessage(stockCheckResult.data?.checkProductStock?.message);
+        setShowStockWarning(true);
+        return;
+      }
+
+      // If stock check passes, proceed with quote submission
+      await submitQuote();
+    } catch (error: any) {
+      toast.dismiss(stockCheckToastId);
+      setLoading(false);
+      toast.error('Error checking stock: ' + error.message);
+      return;
+    }
+  };
+
+  // Function to actually submit the quote
+  const submitQuote = async () => {
+    if (!pendingQuoteData) return;
+
     setLoading(true);
     const toastId = toast.loading('Loading...');
     try {
-      const newPackageDimensions = packages.map((obj) => ({
-        length: parseFloat(obj.dimension.length),
-        height: parseFloat(obj.dimension.height),
-        width: parseFloat(obj.dimension.width),
-        measurementUnit: obj.dimension.unit,
-        weight: parseFloat(obj.weight.noOfboxes),
-        unit: obj.weight.unit,
-        boxCount: parseFloat(obj.numberOfBoxes),
-      }));
-
-      const input: any = {
-        productId: productId,
-        categoryId: selectedCategoryId,
-        subCategoryId: selectedSubCategoryId,
-        productQuotePrice: parseFloat(values.productQuotePrice),
-        estimateTime: [parseInt(values.estimatedPreparationTime)],
-        HSNCode: values.hsnCode,
-        overallPrice: parseFloat(values.estimatedInvoiceAmount),
-        pickUpAddress: {
-          zipCode: values.zipCode,
-          state: values.state,
-          country: values.country,
-          city: values.city,
-          addressLine2: values.addressLine2,
-          addressLine1: values.addressLine1,
-        },
-        additionalNotes: values.additionalNotes,
-        furtherNegotiationPossible:
-          values.furtherNegotiationPossible === 'Yes' ? true : false,
-        packageDimensions: newPackageDimensions,
-      };
-
-      // check if integrityTracker is true or any tracker data is provided
-      const filledAnyTrackerData =
-        values?.noOfPallets ||
-        values?.BoxesPerPallet ||
-        values?.TrackerPerPallet ||
-        values?.TrackersRequired ||
-        formData?.trackerCost;
-
-      if (rfqDetails?.integrityTracker === true || filledAnyTrackerData) {
-        input.trackerData = {
-          pallets: parseFloat(values?.noOfPallets),
-          boxesPerPallet: parseFloat(values?.BoxesPerPallet),
-          trackerPerPallet: parseFloat(values?.TrackerPerPallet),
-          trackerRequired: parseFloat(values?.TrackersRequired),
-          trackerCost: parseFloat(formData?.trackerCost),
-        };
-      }
-
       // api calling - send open RFQ quote
       const { data } = await sendForm({
-        variables: {
-          rfqId: id,
-          input: input,
-          sellerId: currentSeller,
-        },
+        variables: pendingQuoteData,
       });
 
       // track mixpanel event
@@ -575,12 +633,14 @@ console.log("formdata",formData)
       });
 
       if (data?.insertOpenRFQQuote?.success === false) {
+        toast.dismiss(toastId);
         if (!data?.insertOpenRFQQuote?.isBankAdded) {
           setShoBankConfimation(true);
         } else {
           toast.error(data?.insertOpenRFQQuote?.message);
         }
       } else {
+        toast.dismiss(toastId);
         toast.success(data?.insertOpenRFQQuote?.message);
         AddSellerQuoteRecommendation({
             rfqId: id,
@@ -591,15 +651,22 @@ console.log("formdata",formData)
       setLoading(false);
     } catch (err: any) {
       toast.dismiss(toastId);
-      toast.error(err?.networkError?.result?.errors?.[0]?.message);
-      console.log(err);
+      toast.error(err?.message || 'Something went wrong!');
       setLoading(false);
-    } finally {
-      {
-        toast.dismiss(toastId);
-        setLoading(false);
-      }
     }
+  };
+
+  // Handler for stock warning modal cancel
+  const handleStockWarningCancel = () => {
+    setShowStockWarning(false);
+    setStockWarningMessage('');
+    setPendingQuoteData(null);
+  };
+
+  // Handler for stock warning modal proceed
+  const handleStockWarningProceed = async () => {
+    setShowStockWarning(false);
+    await submitQuote();
   };
 
   useEffect(() => {
@@ -1511,6 +1578,15 @@ console.log("formdata",formData)
             </div>
           </div>
         </div>
+        
+        {/* Stock Warning Modal */}
+        <StockWarningModal
+          show={showStockWarning}
+          message={stockWarningMessage}
+          onCancel={handleStockWarningCancel}
+          onProceed={handleStockWarningProceed}
+          isLoading={loading}
+        />
       </div>
     </section>
   );

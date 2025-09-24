@@ -126,7 +126,7 @@ export default function RegisterControl() {
       const body = {
         fullName: name,
         phone: mobileNumber,
-        ssoConsent: values?.ssoConsent,
+        ...(values?.ssoConsent && { ssoConsent: values?.ssoConsent }),
         // businessName: business_name,
         email,
         password,

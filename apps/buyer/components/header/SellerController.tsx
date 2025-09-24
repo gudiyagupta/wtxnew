@@ -22,6 +22,7 @@ import ProfileDropdown from '../profileMenu/profileMenu';
 import { clearAllCookies } from 'apps/buyer/utils/functions';
 import NotificationDropdown from '../profileMenu/notificationMenu';
 import { Globe } from 'lucide-react';
+import VoiceNavigation from '../voice-navigation/VoiceNavigation';
 
 const SellerController = () => {
   const router = useRouter();
@@ -271,6 +272,11 @@ const SellerController = () => {
                     <Globe size={16} className="text-dark" />
                     <div id="google_translate_element"></div>
                   </div>
+                </li>
+
+                {/* voice navigation */}
+                <li className="ms-3">
+                  <VoiceNavigation />
                 </li>
 
                 {/* notifications */}

@@ -211,8 +211,10 @@ export default function RegisterControl() {
       // businessName: loginViaUSDA ? values?.entityName : values?.business_name,
       phoneNo: values?.mobileNumber,
       country: values?.country,
-      ssoConsent: values?.ssoConsent,
       usdaSignUp: loginViaUSDA,
+
+      // Only include ssoConsent if it's actually checked
+      ...(values?.ssoConsent && { ssoConsent: values?.ssoConsent }),
 
       ...(loginViaUSDA && {
         registrationInformation: {

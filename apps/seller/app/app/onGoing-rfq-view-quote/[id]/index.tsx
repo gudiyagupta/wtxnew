@@ -43,6 +43,11 @@ import { AddSellerQuoteRecommendation } from 'apps/seller/utils/axiosClient';
 
 interface RfqProps {
   id: string;
+  isFutureHarvest: boolean;
+  futureHarvestDateRange:{
+    startDate: string;
+    endDate: string;
+  };
   productName: string;
   createdAt: string;
   updateAt: string;
@@ -926,6 +931,33 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     {formData?.estimatedPreparationTime
                                       ? formData?.estimatedPreparationTime
                                       : 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">
+                                    Product Type
+                                  </p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-1">
+                                    {' '}
+                                    {rfqDetails?.isFutureHarvest === true 
+                                      ? 'Future Listing' : rfqDetails?.isFutureHarvest === false ? 'Current Listing' : 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">
+                                    Harvested Date Range
+                                  </p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-1">
+                                    {' '}
+                                    {rfqDetails?.futureHarvestDateRange?.startDate && rfqDetails?.futureHarvestDateRange?.endDate ? `${rfqDetails?.futureHarvestDateRange?.startDate} - ${rfqDetails?.futureHarvestDateRange?.endDate}` : 'N/A'}
                                   </p>
                                 </div>
                               </div>

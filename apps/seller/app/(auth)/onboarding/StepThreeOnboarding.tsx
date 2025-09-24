@@ -289,7 +289,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                         <div className="mb-3">
                           <button
                             type="button"
-                            className="btn btn-link p-0  text-decoration-none"
+                            className="btn btn-dark btn-sm px-2 py-1  text-decoration-none"
                             onClick={() => push({ additionalCertificateName: '', additionalCertifications: [] })}
                           >
                             + Add another certificate

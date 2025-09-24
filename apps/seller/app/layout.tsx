@@ -358,7 +358,9 @@ export default function RootLayout({
           )} */}
           {children}
           {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
-          <Toaster />
+          {/* <Toaster />
+          )} */}
+          <Toaster containerStyle={{ zIndex: 9999999999 }}/>
         </ApolloProvider>
       </body>
     </html>

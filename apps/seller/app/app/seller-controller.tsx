@@ -23,6 +23,7 @@ import { GET_NOTIFICATION_LIST } from 'apps/seller/graphql/queries/notifications
 import { MARK_AS_READ_NOTIFICATION } from 'apps/seller/graphql/mutation/notifications';
 import { GET_USER_DETAILS } from '../../graphql/queries/profile';
 import { GET_MSG_UNREAD_COUNT } from 'apps/seller/graphql/queries';
+import VoiceNavigation from 'apps/seller/components/voice-navigation';
 
 const SellerController = () => {
   const router = useRouter();
@@ -263,6 +264,9 @@ const SellerController = () => {
           <div id="google_translate_element"></div>{' '}
         </li>
         {/* notification */}
+        <li className="ms-3">
+          <VoiceNavigation />
+        </li>
         <li className="dropdown ms-4">
           <a
             href=""
