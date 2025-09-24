@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { Mic, X } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -47,20 +48,28 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
   const [countdown, setCountdown] = useState(5);
   const [identifiedAction, setIdentifiedAction] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
-  
+  const [hasPermission, setHasPermission] = useState<boolean | null>(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem('voiceNavPermission');
+      return stored ? stored === 'true' : null;
+    }
+    return null;
+  });
+  const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
+
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const countdownRef = useRef<NodeJS.Timeout | null>(null);
   const silenceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const redirectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const navigationHandlerRef = useRef<VoiceNavigationHandler | null>(null);
+  const currentTranscriptRef = useRef<string>('');
 
   // Initialize speech recognition
   useEffect(() => {
     if (typeof window !== 'undefined' && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       const recognitionInstance = new SpeechRecognition();
-      
+
       recognitionInstance.continuous = true;
       recognitionInstance.interimResults = true;
       recognitionInstance.lang = 'en-US';
@@ -88,16 +97,22 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
           }
         }
 
+        // Update transcript state for display
         setTranscript(finalText);
         setInterimTranscript(interimText);
         
+        // Update the ref with current transcript for processing
+        if (finalText.trim()) {
+          currentTranscriptRef.current = finalText.trim();
+        }
+
         // Clear silence timeout if we got speech
         if ((finalText.trim() || interimText.trim()) && silenceTimeoutRef.current) {
           clearTimeout(silenceTimeoutRef.current);
           silenceTimeoutRef.current = null;
         }
 
-        // Auto-stop if user pauses for 2 seconds after speaking
+        // Auto-stop if user pauses for 3 seconds after speaking
         if (finalText.trim()) {
           if (silenceTimeoutRef.current) {
             clearTimeout(silenceTimeoutRef.current);
@@ -130,6 +145,18 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
           clearTimeout(silenceTimeoutRef.current);
           silenceTimeoutRef.current = null;
         }
+        
+        // Auto-process command when recognition ends
+        setTimeout(() => {
+          // Use the ref to get the current transcript value
+          const currentTranscript = currentTranscriptRef.current;
+          if (currentTranscript) {
+            processVoiceCommand(currentTranscript);
+          } else {
+            setModalState('error');
+            setErrorMessage('No speech detected. Please try again.');
+          }
+        }, 100);
       };
 
       setRecognition(recognitionInstance);
@@ -141,10 +168,36 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
     };
   }, []); // Empty dependency array is intentional - we only want to initialize once
 
+  // Initialize portal container
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      // Create or get portal container
+      let container = document.getElementById('voice-nav-portal');
+      if (!container) {
+        container = document.createElement('div');
+        container.id = 'voice-nav-portal';
+        container.style.position = 'fixed';
+        container.style.top = '0';
+        container.style.left = '0';
+        container.style.zIndex = '999999';
+        document.body.appendChild(container);
+      }
+      setPortalContainer(container);
+    }
+
+    return () => {
+      // Clean up portal container on unmount
+      const container = document.getElementById('voice-nav-portal');
+      if (container && container.children.length === 0) {
+        document.body.removeChild(container);
+      }
+    };
+  }, []);
+
   // Initialize navigation handler
   useEffect(() => {
     const isAuthenticated = !!Cookies.get('accessToken');
-    
+
     navigationHandlerRef.current = new VoiceNavigationHandler({
       router,
       isAuthenticated,
@@ -190,25 +243,146 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
     }
   };
 
+  const recreateRecognition = () => {
+    if (typeof window !== 'undefined' && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognitionInstance = new SpeechRecognition();
+
+      recognitionInstance.continuous = true;
+      recognitionInstance.interimResults = true;
+      recognitionInstance.lang = 'en-US';
+      recognitionInstance.maxAlternatives = 1;
+
+      recognitionInstance.onstart = () => {
+        setIsListening(true);
+        setModalState('listening');
+        // Auto-stop after 10 seconds of no speech
+        silenceTimeoutRef.current = setTimeout(() => {
+          recognitionInstance.stop();
+        }, 10000);
+      };
+
+      recognitionInstance.onresult = (event) => {
+        let interimText = '';
+        let finalText = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalText += transcript;
+          } else {
+            interimText += transcript;
+          }
+        }
+
+        // Update transcript state for display
+        setTranscript(finalText);
+        setInterimTranscript(interimText);
+        
+        // Update the ref with current transcript for processing
+        if (finalText.trim()) {
+          currentTranscriptRef.current = finalText.trim();
+        }
+
+        // Clear silence timeout if we got speech
+        if ((finalText.trim() || interimText.trim()) && silenceTimeoutRef.current) {
+          clearTimeout(silenceTimeoutRef.current);
+          silenceTimeoutRef.current = null;
+        }
+
+        // Auto-stop if user pauses for 3 seconds after speaking
+        if (finalText.trim()) {
+          if (silenceTimeoutRef.current) {
+            clearTimeout(silenceTimeoutRef.current);
+          }
+          silenceTimeoutRef.current = setTimeout(() => {
+            recognitionInstance.stop();
+          }, 2000);
+        }
+      };
+
+      recognitionInstance.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        setIsListening(false);
+        if (event.error === 'not-allowed') {
+          setTimeout(() => {
+            setModalState('permission-denied');
+            setHasPermission(false);
+          }, 0);
+        } else if (event.error !== 'aborted') {
+          setTimeout(() => {
+            setModalState('error');
+            setErrorMessage('Speech recognition failed. Please try again.');
+          }, 0);
+        }
+      };
+
+      recognitionInstance.onend = () => {
+        setIsListening(false);
+        if (silenceTimeoutRef.current) {
+          clearTimeout(silenceTimeoutRef.current);
+          silenceTimeoutRef.current = null;
+        }
+        
+        // Auto-process command when recognition ends
+        setTimeout(() => {
+          // Use the ref to get the current transcript value
+          const currentTranscript = currentTranscriptRef.current;
+          if (currentTranscript) {
+            processVoiceCommand(currentTranscript);
+          } else {
+            setModalState('error');
+            setErrorMessage('No speech detected. Please try again.');
+          }
+        }, 100);
+      };
+
+      setRecognition(recognitionInstance);
+      recognitionRef.current = recognitionInstance;
+      return recognitionInstance;
+    }
+    return null;
+  };
+
   const requestMicrophonePermission = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.getTracks().forEach(track => track.stop());
       setHasPermission(true);
+      // Store permission in localStorage
+      localStorage.setItem('voiceNavPermission', 'true');
       startListening();
     } catch (error) {
       console.error('Microphone permission denied:', error);
       setHasPermission(false);
+      // Store denied permission in localStorage
+      localStorage.setItem('voiceNavPermission', 'false');
       setModalState('permission-denied');
     }
   };
 
   const startListening = () => {
-    if (recognition && !isListening) {
+    if (!isListening) {
+      // Reset transcript state for new session
       setTranscript('');
       setInterimTranscript('');
+      currentTranscriptRef.current = '';
       setModalState('listening');
-      recognition.start();
+      
+      // Recreate recognition instance for clean restart
+      const newRecognition = recreateRecognition();
+      if (newRecognition) {
+        try {
+          newRecognition.start();
+        } catch (error) {
+          console.error('Error starting recognition:', error);
+          setModalState('error');
+          setErrorMessage('Failed to start voice recognition. Please try again.');
+        }
+      } else {
+        setModalState('error');
+        setErrorMessage('Speech recognition not supported in this browser.');
+      }
     }
   };
 
@@ -221,7 +395,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       clearTimeout(silenceTimeoutRef.current);
       silenceTimeoutRef.current = null;
     }
-    
+
     // Use setTimeout to avoid state updates during render
     setTimeout(() => {
       // If we have transcript, process it, otherwise show error
@@ -246,7 +420,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
     setTimeout(() => {
       setModalState('processing');
     }, 0);
-    
+
     try {
       const response = await fetch(TOP_MICROPHONE_URL as string, {
         method: 'POST',
@@ -264,15 +438,15 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       }
 
       const data: VoiceResponse = await response.json();
-      
+
       if (data.success && data.intructions) {
         const { intructions } = data;
-        
+
         // Validate navigation request
         const isAuthenticated = !!Cookies.get('accessToken');
         let routeKey = '';
         let searchTerm = '';
-        
+
         if (intructions.execute && intructions.execution === 'search') {
           // Handle search execution
           routeKey = 'search_product';
@@ -286,7 +460,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
 
         // Validate the navigation request
         const validation = validateNavigationRequest(routeKey, isAuthenticated);
-        
+
         if (!validation.valid) {
           setTimeout(() => {
             setModalState('error');
@@ -299,15 +473,15 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
           }, 0);
           return;
         }
-        
+
         // Store navigation data for execution
         (window as any).__voiceNavData = { routeKey, searchTerm };
-        
+
         // Show confirmation state with setTimeout to avoid render conflicts
         setTimeout(() => {
           setModalState('confirmation');
           setCountdown(5);
-          
+
           // Start countdown
           const countdownInterval = setInterval(() => {
             setCountdown((prev) => {
@@ -319,10 +493,10 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
               return prev - 1;
             });
           }, 1000);
-          
+
           countdownRef.current = countdownInterval;
         }, 0);
-        
+
       } else {
         setTimeout(() => {
           setModalState('error');
@@ -352,7 +526,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
     }
 
     const { routeKey, searchTerm } = navData;
-    
+
     try {
       let result: NavigationResult;
       
@@ -400,13 +574,14 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
     setIsListening(false);
     setTranscript('');
     setInterimTranscript('');
+    currentTranscriptRef.current = '';
     setCountdown(5);
     setIdentifiedAction('');
     setErrorMessage('');
-    
+
     // Clean up navigation data
     delete (window as any).__voiceNavData;
-    
+
     if (onClose) {
       onClose();
     }
@@ -414,9 +589,13 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
 
   const handleMicClick = useCallback(() => {
     setTimeout(() => {
-      if (hasPermission === null) {
+      // Check localStorage for permission state
+      const storedPermission = localStorage.getItem('voiceNavPermission');
+      const permissionState = storedPermission ? storedPermission === 'true' : null;
+      
+      if (permissionState === null) {
         setModalState('permission');
-      } else if (hasPermission === true) {
+      } else if (permissionState === true) {
         startListening();
       } else {
         setModalState('permission-denied');
@@ -429,15 +608,28 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       setModalState('closed');
       setTranscript('');
       setInterimTranscript('');
+      currentTranscriptRef.current = '';
       setErrorMessage('');
-      
+      setIsListening(false);
+
+      // Clear any existing recognition
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+
       setTimeout(() => {
-        if (hasPermission) {
+        // Check localStorage for permission state
+        const storedPermission = localStorage.getItem('voiceNavPermission');
+        const permissionState = storedPermission ? storedPermission === 'true' : null;
+        
+        if (permissionState === true) {
           startListening();
+        } else if (permissionState === false) {
+          setModalState('permission-denied');
         } else {
           setModalState('permission');
         }
-      }, 100);
+      }, 200);
     }, 0);
   }, [hasPermission]);
 
@@ -449,6 +641,12 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       setModalState('closed');
       handleClose();
     }, 0);
+  }, []);
+
+  const clearPermissionState = useCallback(() => {
+    localStorage.removeItem('voiceNavPermission');
+    setHasPermission(null);
+    setModalState('permission');
   }, []);
 
   const renderModalContent = () => {
@@ -489,6 +687,9 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
               <button className="voice-nav-try-again" onClick={requestMicrophonePermission}>
               <BsArrowRepeat /> Retry
               </button>
+              <button className="voice-nav-cancel" onClick={clearPermissionState}>
+                Reset Permissions
+              </button>
               <button className="voice-nav-cancel" onClick={handleClose}>
                 Cancel
               </button>
@@ -509,7 +710,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
                 <div className="pulse-ring"></div>
               </div>
             </div>
-            
+
             <div className="listening-status">
               <span className="listening-icon"><FaMicrophone size={20} /></span>
               <span>Listening for voice commands...</span>
@@ -546,7 +747,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
                 <div className="category-examples ">
                   <span className='blue'>"Go to Dashboard"</span>
                   <span className='blue'>"Open RFQ"</span>
-                  <span className='blue'>"Show Analytics"</span>
+                  {/* <span className='blue'>"Show Analytics"</span> */}
                 </div>
               </div>
               <div className="category-section-2">
@@ -557,40 +758,12 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
                 </div>
                 <div className="category-examples green">
                   <span className='green'>"Search products"</span>
-                  <span className='green'>"Find suppliers"</span>
+                  {/* <span className='green'>"Find suppliers"</span> */}
                   <span className='green'>"Show recent RFQs"</span>
                 </div>
               </div>
             </div>
 
-            <div className="listening-actions">
-              {transcript.trim() && !isListening && (
-                <button 
-                  className="voice-nav-process"
-                  onClick={() => processVoiceCommand(transcript)}
-                >
-                  Process Command
-                </button>
-              )}
-              
-              {isListening && (
-                <button 
-                  className="voice-nav-stop" 
-                  onClick={() => {
-                    setIsListening(false);
-                    if (recognition) {
-                      recognition.stop();
-                    }
-                    if (silenceTimeoutRef.current) {
-                      clearTimeout(silenceTimeoutRef.current);
-                      silenceTimeoutRef.current = null;
-                    }
-                  }}
-                >
-                  Stop Listening
-                </button>
-              )}
-            </div>
           </div>
         );
 
@@ -618,7 +791,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
               <p>Action:</p>
               <div className="action-text">{identifiedAction}</div>
             </div>
-            
+
             <div className="countdown-section">
               <div className="countdown-circle">
                 <span className="countdown-number">{countdown}</span>
@@ -629,9 +802,6 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
             <div className="confirmation-actions">
               <button className="voice-nav-stop-redirect" onClick={handleStopRedirect}>
                 Stop
-              </button>
-              <button className="voice-nav-retry" onClick={handleRetry}>
-                Retry
               </button>
             </div>
           </div>
@@ -672,8 +842,8 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
         <Mic size={18} />
       </button>
 
-      {/* Modal */}
-      {modalState !== 'closed' && (
+      {/* Modal using Portal */}
+      {modalState !== 'closed' && portalContainer && createPortal(
         <div className="voice-nav-overlay" onClick={handleClose}>
           <div className="voice-nav-modal" onClick={(e) => e.stopPropagation()}>
             <div className="voice-nav-header">
@@ -686,7 +856,8 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
               {renderModalContent()}
             </div>
           </div>
-        </div>
+        </div>,
+        portalContainer
       )}
     </>
   );
