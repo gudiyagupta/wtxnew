@@ -26,6 +26,7 @@ import {
 import { MENTION_PO, MENTION_RFQ } from '../../../graphql/queries/index';
 // css
 import './index.css';
+import Cookies from 'js-cookie';
 
 const Message = () => {
   const router = useRouter();
@@ -312,7 +313,7 @@ const Message = () => {
 
   // Create chat Socket Emit
   const createChatHandler = async () => {
-    const mySellerId = localStorage.getItem('userId');
+    const mySellerId = Cookies.get('userId');
     return new Promise<string | undefined>((resolve, reject) => {
       const CreateChatBody = {
         sellerId: mySellerId,
@@ -430,8 +431,8 @@ const Message = () => {
       {!loading && chatList?.length > 0 ? (
         <div className="container">
           <div className="row h-100">
-            <div className="col-sm-12 col-md-12 mt-5 h-100">
-              <div className="card chat-fixed-height p-0 pe-2">
+            <div className="col-sm-12 col-md-12 mt-1 mt-md-5 h-100">
+              <div className="card chat-fixed-height p-0 pe-2 chat-card mb-4 mb-md-0">
                 <div className="card-body">
                   <div className="container-fluid h-100">
                     <div className="row h-100">

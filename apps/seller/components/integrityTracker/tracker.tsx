@@ -7,7 +7,7 @@ const IntegrityTracker = (props: any) => {
     <div>
       <div
         className="modal show d-block"
-        style={{ background: ' #00000080' }}
+        style={{ background: '#00000080' }}
         id="exampleModalCenter"
         role="dialog"
         aria-labelledby="exampleModalCenterTitle"
@@ -18,11 +18,8 @@ const IntegrityTracker = (props: any) => {
           role="document"
         >
           <div
-            className="modal-content position-relative"
-            style={{
-              height: '550px',
-              width: '480px',
-            }}
+            className="modal-content position-relative w-100"
+            style={{ maxWidth: '480px' }} // limit width on desktop
           >
             <div
               className="position-absolute"
@@ -36,16 +33,13 @@ const IntegrityTracker = (props: any) => {
               />
             </div>
 
-            <h5 className="text-center tracker-header mt-5">
-              {' '}
+            <h5 className="text-center tracker-header mt-4">
               Are you sure you want to continue
               <br />
               without an Integrity Tracker ?
             </h5>
-            <div
-              className="modal-body mb-9 mt-6"
-              style={{ marginTop: '', padding: '0px 30px' }}
-            >
+
+            <div className="modal-body mb-4 mt-3 px-3">
               <div>
                 <p className="form-label-custom me-2">
                   The Integrity Tracker is a World TradeX temperature and
@@ -65,7 +59,7 @@ const IntegrityTracker = (props: any) => {
                   unexpected changes to prevent potential issues.
                 </p>
                 <p className="form-label-custom me-2 m-0">
-                  <b>Comprehensive Logs</b>:: Access detailed logs for auditing
+                  <b>Comprehensive Logs</b>: Access detailed logs for auditing
                   and compliance.
                 </p>
                 <p className="form-label-custom me-2 mb-2 mt-2">
@@ -74,15 +68,16 @@ const IntegrityTracker = (props: any) => {
                 </p>
               </div>
 
-              <div
-                className="w-100 d-flex gap-4 mt-3"
-                style={{ justifyContent: 'center' }}
-              >
-                <button className="btn-internal-4 mb-2 w-25" onClick={onClose}>
+              {/* Buttons - responsive */}
+              <div className="d-flex justify-content-center gap-3 flex-column flex-sm-row mt-3">
+                <button
+                  className="btn-internal-4 mb-2 w-100 w-sm-25"
+                  onClick={onClose}
+                >
                   Yes
                 </button>
                 <button
-                  className="btn-internal-5 mb-2 w-25"
+                  className="btn-internal-5 mb-2 w-100 w-sm-25"
                   onClick={() => {
                     handleAddIntegrity();
                     onClose();

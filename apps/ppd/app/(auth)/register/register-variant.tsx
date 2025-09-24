@@ -131,7 +131,7 @@ export default function RegisterControl() {
         email,
         password,
         country,
-        // companywebsite: website_url,
+        // ...(website_url && website_url.trim() !== "" && { companywebsite: website_url }),
       };
       if (isSocial) {
         const body = {
@@ -163,20 +163,28 @@ export default function RegisterControl() {
           setLoading(false);
           return;
         } else if (data?.socialSignUp?.isEmailVerified === true) {
-          localStorage.setItem('userId', data?.socialSignUp?.userId);
           localStorage.setItem('userName', data?.socialSignUp?.userName);
           localStorage.setItem('email', data?.socialSignUp?.email);
-          localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
+          Cookies.set('userId', data?.socialSignUp?.userId, {
+            expires: 1,
+            secure: true,
+          });
           Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
             expires: 1,
             secure: true,
           });
-          localStorage.setItem('idToken', data?.socialSignUp?.idToken);
-          Cookies.set('onboardedStatus', data?.socialSignUp?.onboardedStatus);
-          localStorage.setItem(
-            'refreshToken',
-            data?.socialSignUp?.refreshToken
-          );
+          Cookies.set('idToken', data?.socialSignUp?.idToken, {
+            expires: 1,
+            secure: true,
+          });
+          Cookies.set('onboardedStatus',   data?.socialSignUp?.onboardedStatus, {
+            expires: 1,
+            secure: true,
+          });
+          Cookies.set('refreshToken',data?.socialSignUp?.refreshToken, {
+              expires: 1,
+              secure: true,
+          });
           setFCMCalled(true);
           clearUserData();
           window.location.href = '/onboarding';

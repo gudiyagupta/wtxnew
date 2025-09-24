@@ -80,12 +80,7 @@
 // };
 import { NextRequest, NextResponse } from 'next/server';
 
-const guestRoutes = [
-  '/login',
-  '/register',
-  '/user-selection',
-  '/switch-to-seller',
-];
+const guestRoutes = ['/login', '/register', '/user-selection', '/switch-to-seller', '/update-password'];
 const hybridRoutes = ['/onboarding', '/'];
 
 export function middleware(request: NextRequest) {
@@ -114,8 +109,8 @@ export function middleware(request: NextRequest) {
   }
 
   // If token exists but user is not onboarded
-  if (!onboardStatus) {
-    return NextResponse.redirect(new URL('/login', request.url)); // force login even if user tries to go back
+  if (token && !onboardStatus) {
+    return NextResponse.redirect(new URL('/onboarding', request.url)); // force login even if user tries to go back
   }
 
   // Default allow

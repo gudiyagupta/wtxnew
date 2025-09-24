@@ -23,6 +23,7 @@ import ChatSidebarSearch from 'apps/ppd/components/message/chat-sidebar-search';
 import ChatBox from 'apps/ppd/components/message/chat-box';
 import ChatComponent from 'apps/ppd/components/message/chat-message';
 import ChatNotFound from 'apps/ppd/components/message/chat-not-found';
+import Cookies from 'js-cookie';
 
 const Message = () => {
   const router = useRouter();
@@ -305,7 +306,7 @@ const Message = () => {
   };
 
   const createChatHandler = async () => {
-    const myBuyerId = localStorage.getItem('userId');
+    const myBuyerId = Cookies.get('userId');
 
     return new Promise<string | undefined>((resolve, reject) => {
       const CreateChatBody = {
@@ -426,7 +427,7 @@ const Message = () => {
         <div className="container">
           <div className="row h-100">
             <div className="col-sm-12 col-md-12 mt-5 h-100">
-              <div className="card chat-fixed-height p-0 pe-2">
+              <div className="card chat-fixed-height chat-card p-0 pe-2">
                 <div className="card-body">
                   <div className="container-fluid h-100">
                     <div className="row h-100">

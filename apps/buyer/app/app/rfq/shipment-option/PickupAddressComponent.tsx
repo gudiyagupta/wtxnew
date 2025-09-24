@@ -136,8 +136,7 @@ const PickupAddressComponent: React.FC<Props> = ({
 
   return (
     <>
-      <div className="mt-5">
-        <div className="row  w-50">
+        <div className="row w-100 w-md-50 mt-5">
           <h5>
             Pick Up Address <span className="form-label-required">*</span>
           </h5>
@@ -304,7 +303,6 @@ const PickupAddressComponent: React.FC<Props> = ({
             )}
           </div>
         </div>
-      </div>
     </>
   );
 };

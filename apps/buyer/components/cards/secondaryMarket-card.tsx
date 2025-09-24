@@ -22,14 +22,12 @@ export const SecondaryMarketCard = (props: any) => {
           });
           window.location.href = `/productdetailpage?id=${item?.id}`;
         }}
-        // href="#"
-        className="custom-card-link"
       >
-        <div className="custom-card position-relative">
+        <div className="custom-card overflow-hidden position-relative">
           {item?.orderType === 'AUCTION' ? (
             <span className="badge bg-danger position-absolute">AUCTION</span>
           ) : (
-            <span className="badge bg-danger position-absolute">
+            <span className="nft-card-badge position-absolute">
               Fixed Price
             </span>
           )}
@@ -48,29 +46,34 @@ export const SecondaryMarketCard = (props: any) => {
             </span>
           )}
           <div className="custom-card-body">
-            <div className="custom-card-image">
+            <div className="custom-card-image nft-card-container">
               <NFTCard
                 id={item?.id}
                 name={item?.productName}
                 quantity={item?.poDetails?.item?.quantity}
                 unit={item?.poDetails?.item?.unit}
               />
+              
+              {/* Hover Overlay */}
+              <div className="nft-hover-overlay">
+                <div className="overlay-content">
+                  <div className="overlay-product-name">
+                    {item?.productName || 'Mango pudding'}
+                  </div>
+                  <div className="overlay-quantity">
+                    QTY: {item?.poDetails?.item?.quantity || '5'} {item?.poDetails?.item?.unit || 'kilograms'}
+                  </div>
+                  <div className="overlay-price-section">
+                    <div className="overlay-price">
+                      ${item?.fixedPriceDetails?.price || '5'}
+                    </div>
+                    <div className="overlay-expand-icon">
+                      <i className="bi bi-arrow-up-right"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="custom-card-details">
-              <p className="custom-card-title">{item?.productName || 'N/A'}</p>,
-              <p className="custom-card-weight">
-                {item?.poDetails?.item?.quantity} {item?.poDetails?.item?.unit}
-              </p>
-            </div>
-            <p className="custom-card-price">
-              {item?.orderType === 'AUCTION'
-                ? `Highest Bid: $${
-                    item.highestBid === '0'
-                      ? item?.auctionDetails?.startingBid
-                      : item?.highestBid
-                  }`
-                : `Price: $${item?.fixedPriceDetails?.price}`}
-            </p>
           </div>
         </div>
       </a>

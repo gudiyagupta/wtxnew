@@ -1,0 +1,44 @@
+@media (max-width: 767px) {
+  /* Ensure containers fit screen */
+  .container,
+  .container-fluid,
+  .row {
+    max-width: 100% !important;
+  }
+    .hero-img {
+    max-height: 300px !important;
+  }
+  .chat-window {
+    left: 20px !important;
+    top: 167px !important;
+  }
+    #google_translate_element {
+    width: 125px!important;
+  }
+  .res-hright{
+    height:180px!important;
+  }
+   .disputes-card {
+  width: 370px !important;
+  }
+  .chat-card {
+    width: 345px !important;
+  }
+  .mic-button {
+    right: 90px !important;
+    height: 20px !important;
+    z-index: 0 !important;
+  }
+  .chatbox-mobile {
+    height: 40px !important;
+    padding: 12px !important;
+  }
+}
+@media (max-width: 376px) {
+  .disputes-card{
+    width:350px!important;
+  }
+    .chat-card {
+    width: 330px !important;
+  }
+}

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 
 import CloseIcon from '../../assets/Close.png';
 import { GET_TOTAL_COST } from 'apps/seller/graphql/mutation/rfq';

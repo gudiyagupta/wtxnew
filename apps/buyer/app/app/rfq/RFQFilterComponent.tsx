@@ -156,7 +156,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
   }, [showPriceRange, debouncedPriceRange]);
 
   return (
-    <div>
+    <div className='d-flex flex-row flex-wrap flex-md-column justify-content-between'>
       {/* Sort by */}
       <div>
         <label className="fw-bold text-black mb-2">Sort by</label>

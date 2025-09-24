@@ -4,9 +4,11 @@
   "license": "MIT",
   "scripts": {
     "postinstall": "mkdir -p .nx",
+    "start:buyer": "npx nx serve buyer",
+    "start:seller": "npx nx serve seller",
+    "start:ppd": "npx nx serve ppd",
     "build:tailwind-seller": "npx tailwindcss -c ./apps/seller/app/(static)/seller-storefront/tailwind.config.js -i ./apps/seller/app/(static)/seller-storefront/tailwind.css -o ./apps/seller/app/(static)/seller-storefront/seller-storefront.tailwind.min.css --minify",
     "build:tailwind-storefront-ppd": "npx tailwindcss -c ./apps/ppd/app/(static)/storefront/tailwind.config.js -i ./apps/ppd/app/(static)/storefront/tailwind.css -o ./apps/ppd/app/(static)/storefront/storefront.tailwind.min.css --minify"
-
   },
   "private": true,
   "dependencies": {

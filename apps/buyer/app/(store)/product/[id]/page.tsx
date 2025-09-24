@@ -21,6 +21,7 @@ import Loading from '../../category/loading';
 import AuthModal from 'apps/buyer/components/integrityTracker/authModal';
 import useProduct from '../useProduct';
 import SampleProduct from './SampleProduct';
+import parse from 'html-react-parser';
 // API
 import { GET_PRODUCT } from '../../../../graphql/queries';
 // css
@@ -31,6 +32,7 @@ import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_REQUEST_FOR_QUATATION } from 'apps/buyer/constants/mix_panel_constant';
+import Cookies from 'js-cookie';
 import CountTimer from 'apps/buyer/components/timer/timer';
 
 interface Props {
@@ -66,8 +68,8 @@ export default function Id(props: Props) {
 
   const handleClose = () => setShow(false);
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('accessToken') || '';
-    const buyerId = window.localStorage.getItem('userId') || '';
+    const userID = Cookies.get('accessToken') || '';
+    const buyerId = Cookies.get('userId') || '';
     setBuyerToken(userID);
     setBuyerId(buyerId);
   };
@@ -210,7 +212,7 @@ export default function Id(props: Props) {
   return (
     <>
       {!loading ? (
-        <div className="container max-width-none p-sm-10 mt-15">
+        <div className="container max-width-none p-sm-10 mt-16 mt-md-15">
           <div className="row">
             <h5 className="mb-1 mt-3">{product?.name || 'N/A'} </h5>
             <div className="mb-2">
@@ -466,8 +468,11 @@ export default function Id(props: Props) {
                 activeTab === 'product-tab' ? 'active show' : ''
               }`}
             >
+
               <div className="my-4">
-                <p className="mb-0">{product?.description} </p>
+                {product?.description &&
+                <p className="mb-0">{parse(product?.description)} </p>
+}
                 <div></div>
               </div>
 

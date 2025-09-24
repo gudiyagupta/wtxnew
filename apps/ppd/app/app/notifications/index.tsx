@@ -51,7 +51,7 @@ const Notification = () => {
     <div className="container mt-5">
       <div className="row">
         <div className="col">
-          <div className="card p-0 ">
+          <div className="card p-0 chat-card  ">
             <div className="border-bottom text-end">
               {list?.length && (
                 <button className="bg-transparent border-0 " type="button">

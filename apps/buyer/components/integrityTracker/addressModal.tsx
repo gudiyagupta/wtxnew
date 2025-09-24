@@ -27,8 +27,8 @@ const AddressModal = (props: any) => {
           <div
             className="modal-content position-relative"
             style={{
-              height: '170px',
-              width: '550px',
+              height: '210px',
+              // width: '550px',
             }}
           >
             <div
@@ -61,7 +61,10 @@ const AddressModal = (props: any) => {
               </>
             )}
 
-            <div className="modal-body">
+            <div
+              className="modal-body  mt-3"
+              style={{ marginTop: '', padding: '0px 30px' }}
+            >
               <div
                 className="w-100 d-flex gap-4"
                 style={{ justifyContent: 'center' }}

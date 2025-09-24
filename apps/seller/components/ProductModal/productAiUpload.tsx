@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal, ProgressBar } from 'react-bootstrap';
 import { Camera, Loader2, Upload, X } from 'lucide-react';
-import { toast } from 'react-toastify';
+// import { toast } from 'react-toastify';
+import toast from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 import './productCreation.css';
 import { SELLER_AI_PRODUCT_URL } from 'apps/seller/constants';
@@ -31,7 +32,16 @@ export default function ProductAIUploadModal({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
+const MAX_FILE_SIZE_MB = 5;
 
+const validateFileSize = (f: File) => {
+  if (f.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+    console.log("click")
+    toast.error(`File size too large. Max allowed is ${MAX_FILE_SIZE_MB} MB.`);
+    return false;
+  }
+  return true;
+};
   // clean object URL
   useEffect(() => {
     if (file) {
@@ -57,7 +67,7 @@ export default function ProductAIUploadModal({
 
   const onPickFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
-    if (f) {
+    if (f &&  validateFileSize(f)) {
       setFile(f);
       setStep('ai-preview');
     }
@@ -66,7 +76,7 @@ export default function ProductAIUploadModal({
   const onDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     const f = e.dataTransfer.files?.[0];
-    if (f) {
+    if (f &&  validateFileSize(f)) {
       setFile(f);
       setStep('ai-preview');
     }
@@ -151,7 +161,7 @@ export default function ProductAIUploadModal({
       setStream(mediaStream);
     } catch (err) {
       console.error('Camera access denied:', err);
-      alert('Camera not accessible. Please allow camera permissions.');
+      // alert('Camera not accessible. Please allow camera permissions.');
     }
   };
 
@@ -179,9 +189,11 @@ export default function ProductAIUploadModal({
     canvasRef.current.toBlob((blob) => {
       if (blob) {
         const file = new File([blob], 'captured.jpg', { type: 'image/jpeg' });
+         if (validateFileSize(file)) {
         setFile(file);
         setStep('ai-preview');
-        stopCamera();
+      }
+      stopCamera();
       }
     }, 'image/jpeg');
   };

@@ -149,7 +149,7 @@ const UserProfile = () => {
   };
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
@@ -378,7 +378,7 @@ const UserProfile = () => {
           response?.switchToPPDProfile?.generateAuthToken;
 
         // delete fcm token
-        const id = localStorage.getItem('FcmTokenId');
+        const id = Cookies.get('FcmTokenId');
 
         await deleteFCMToken({
           variables: {
@@ -696,413 +696,89 @@ const UserProfile = () => {
                               Update Password
                             </button>
 
-                            {getKycStatus(SellerDetail?.kyc) === false && (
-                              <button
-                                type="submit"
-                                onClick={handleAddBankClick}
-                                className="btn-add cursor-pointer ms-0"
-                              >
-                                {SellerDetail?.isAccountAdded
-                                  ? 'Edit Bank'
-                                  : 'Add bank'}
-                              </button>
-                            )}
-                            <button
-                              className="btn-add cursor-pointer ms-0"
-                              type="button"
-                              onClick={() => {
-                                router.push('/app/edit-profile');
-                              }}
-                            >
-                              Edit
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+  {/* Buttons */}
+  
+</div>
 
-                  <div className="row py-0 px-5">
-                    <div className="col-lg-2 col-md-3 d-none d-md-block">
-                      <img
-                        src={
-                          SellerDetail?.image
-                            ? SellerDetail?.image
-                            : 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
-                        }
-                        className="user_profile_img"
-                        alt="..."
-                        data-aos="fade-up"
-                        data-aos-delay="100"
-                      />
-                    </div>
-                    <div className="col-12 col-md-6 col-lg-5">
-                      <h5>Personal Details</h5>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-4">
-                          <p className="tit-8">Full Name</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-6">
-                          <p className="tit-2-a">
-                            {SellerDetail?.fullName || 'N/A'}
-                            {SellerDetail?.userStatus === 'VERIFIED' && (
-                              <img
-                                src={verifiedTag.src}
-                                className="img-fluid ms-2"
-                                alt="..."
-                                data-aos="fade-up"
-                                data-aos-delay="100"
-                              />
-                            )}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-4">
-                          <p className="tit-8">Email ID</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-6">
-                          <p className="tit-2-a">
-                            {SellerDetail?.email || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-4">
-                          <p className="tit-8">Position</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-6">
-                          <p className="tit-2-a">
-                            {SellerDetail?.aboutYouInformation?.position
-                              ? SellerDetail?.aboutYouInformation?.position
-                              : SellerDetail?.representativeInformation
-                                  ?.position || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-4">
-                          <p className="tit-8">Registered On</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-6">
-                          <p className="tit-2-a">
-                            {formatDate(SellerDetail?.createdAt)}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-4">
-                          <p className="tit-8">Identity Number</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-6">
-                          {SellerDetail?.aboutYouInformation?.identityDocumentNo
-                            ? SellerDetail?.aboutYouInformation
-                                ?.identityDocumentNo
-                            : SellerDetail?.representativeInformation
-                                ?.identityDocumentNo || 'N/A'}
-                        </div>
-                      </div>
-                      <div className="row">
-                        {IdDocument?.length > 0 && (
-                          <>
-                            <div className="col-md-6 col-6 col-lg-4 mt-3">
-                              <p className="tit-8">Identity Document</p>
-                            </div>
-                            <div className="col-md-6 col-6 col-lg-6">
-                              <div className="d-flex gap-3">
-                                {IdDocument?.map((item: any, index: any) => {
-                                  return (
-                                    <>
-                                      {item?.type === 'image' ? (
-                                        <div
-                                          className="h-100  image-container1 d-flex rfq-details2 cursor-pointer"
-                                          key={index}
-                                          onClick={() => handleShow(item?.url)}
-                                        >
-                                          <div className="d-block">
-                                            <img
-                                              src={item.url}
-                                              alt={item?.desc}
-                                              style={{
-                                                height: '80px',
-                                                width: 'auto',
-                                              }}
-                                            />
-                                          </div>
-                                        </div>
-                                      ) : item?.type === 'application' ? (
-                                        <div className="h-100  image-container1 d-flex rfq-details2">
-                                          <div className="d-block">
-                                            <a href={item?.url} target="_blank">
-                                              <img
-                                                alt="docx"
-                                                src={
-                                                  'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                                }
-                                                style={{
-                                                  height: '80px',
-                                                  width: '80px',
-                                                }}
-                                              />
-                                            </a>
-                                          </div>
-                                        </div>
-                                      ) : (
-                                        ''
-                                      )}
-                                    </>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                      <div className="row mt-3">
-                        <div className="col-md-6 col-6 col-lg-4">
-                          <p className="tit-8">KYB Status</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-6">
-                          <p className="tit-2-a mt-1">
-                            {KycStatus(SellerDetail?.kyc?.status)}
-                          </p>
-                        </div>
                       </div>
                     </div>
-                    <div className="col-12 col-md-6 col-lg-5 ps-2">
-                      <h5>Business Details</h5>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">
-                            {SellerDetail?.usdaSignUp
-                              ? 'Entity Name'
-                              : 'Business Name'}
-                          </p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-2-a">
-                            {SellerDetail?.businessName || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">USDA (FSA) Farm Number</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-2-a">
-                            {SellerDetail?.usdaNumber || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">
-                            {SellerDetail?.usdaSignUp
-                              ? 'Entity Address'
-                              : 'Registered Address'}
-                          </p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-2-a">
-                            {SellerDetail?.registrationInformation?.street},
-                            {SellerDetail?.registrationInformation?.city},
-                            {SellerDetail?.registrationInformation?.state},
-                            {SellerDetail?.registrationInformation?.country},
-                            {SellerDetail?.registrationInformation?.zipcode}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">Type Of Business</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-2-a">
-                            {SellerDetail?.additionalBusinessInformation
-                              ?.typeOfBusiness || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">Type of Industry</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-1">
-                            {SellerDetail?.additionalBusinessInformation
-                              ?.typeOfIndustry || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">Business Email</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-1">
-                            {SellerDetail?.additionalBusinessInformation
-                              ?.businessEmailId || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">Business Contact Number</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-1">
-                            {SellerDetail?.additionalBusinessInformation
-                              ?.businessPhone || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="row">
-                        <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">Company Website</p>
-                        </div>
-                        <div className="col-md-6 col-6 col-lg-6">
-                          <p className="tit-1">
-                            {SellerDetail?.additionalBusinessInformation
-                              ?.companyWebsite || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
+
+                  
                   </div>
                   
-                  {/* farm details */}
-                  {/*<div className="row py-5 px-5 mb-7">
-                          <div className="col-md-12">
-                            <div className="row">
-                               <div className="col-lg-6 col-md-8">
-                                <div className="d-flex justify-content-between">
-                                  <h4>Farms Details</h4>
-                                  <button
-                                    className="btn-internal-1 btn_internal_1a"
-                                    onClick={() => {
-                                      if (
-                                        SellerDetail?.kyc?.status ===
-                                        'verification.accepted'
-                                      ) {
-                                        setShowFarmModal(true);
-                                      } else {
-                                        toast.error(
-                                          'Please verify your KYB first'
-                                        );
-                                      }
-                                    >
-                                      <div className="d-block">
-                                        <p className=" tit-1 mb-1">
-                                          {item?.farmName}
-                                        </p>
-                                        <p className="farm_info tit-1 mb-1">
-                                          {item?.farmNumber}
-                                        </p>
-                                        <p className=" tit-1 mb-0">
-                                          {formattedAddress(item?.location)}
-                                        </p>
-                                      </div>
-                                    </div>
-                                  </div>
-                                )}
-                              </div> */}
-
-                  {/* <div className="col-lg-5 col-md-8 bank_info">
-                          <div className="d-flex justify-content-between">
-                            <h4>Bank Details</h4>
-                            <button
-                              className="btn-internal-1"
-                              onClick={() => {
-                                setOpenBankListModal(true);
-                              }}
-                            >
-                              Update
-                            </button>
-                          </div>
-                          <div>
-                            <div className="mt-2">
-                              <label className="tit-1">Bank Name</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={bankDetailsData?.bankName}
-                                disabled
-                              />
-                            </div>
-                            <div className="mt-2">
-                              <label className="tit-1">
-                                Account Holder Name
-                              </label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={bankDetailsData?.accountHolderName}
-                                disabled
-                              />
-                            </div>
-                            <div className="mt-2">
-                              <label className="tit-1">Account Number</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={
-                                  bankDetailsData?.accountNumber
-                                    ? `**** **** ${bankDetailsData?.accountNumber}`
-                                    : ''
-                                }
-                                disabled
-                              />
-                            </div>
-                          </div>
-                        </div> 
-                              <div className="col-md-1"></div>
-                            </div>
-                          </div>
-                        </div>*/}
-                </div>
-              </div>
-            </div>
+                
+              
+           
           </div>
-        </div>
-        {showFarmModal && (
-          <AddSellerFarm
-            onClose={handleCloseModal}
-            setShowFarmModal={setShowFarmModal}
-            cities={cities}
-            countriesAndStates={countriesAndStates}
-            setCities={setCities}
-          />
-        )}
-        {openChangePassword && (
-          <ForgotPassword
-            onClose={() => setOpenChangePassword(false)}
-            email={SellerDetail?.email}
+          {showFarmModal && (
+            <AddSellerFarm
+              onClose={handleCloseModal}
+              setShowFarmModal={setShowFarmModal}
+              cities={cities}
+              countriesAndStates={countriesAndStates}
+              setCities={setCities}
+            />
+          )}
+          {openChangePassword && (
+            <ForgotPassword
+              onClose={() => setOpenChangePassword(false)}
+              email={SellerDetail?.email}
+            />
+          )}
+
+          {openBankListModal && (
+            <BankListModal
+              banks={bankList}
+              loading={bankLoader}
+              addBank={() => {
+                setOpenBankListModal(false);
+                setExistingModal(true);
+                ready && fetchToken.length && openPlaid();
+              }}
+              onClose={() => {
+                setOpenBankListModal(false);
+                setExistingModal(false);
+              }}
+              successHandler={() => {
+                // refetchBankList();
+                setOpenBankListModal(false);
+              }}
+              selectedBank={selectedBank}
+              setSelectedBank={setSelectedBank}
+            />
+          )}
+        </section>
+        {reviewImage !== undefined ||
+          (reviewImage !== null && (
+            <Modal size="lg" centered show={show} onHide={handleClose}>
+              <Modal.Header closeButton></Modal.Header>
+              <Modal.Body className="mb-3">
+                <div className="text-center">
+                  <img src={reviewImage} alt="review_img" width={400} />
+                </div>
+              </Modal.Body>
+            </Modal>
+          ))}
+
+        {/* payX login */}
+        {openPayXLoginModal && (
+          <PayXLoginModal
+            handleSuccessPayXLogin={handleSuccessPayXLogin}
+            handleClose={() => setOpenPayXLoginModal(false)}
+            handleSuccessLinkPayx={handleSuccessLinkPayx}
           />
         )}
 
-        {openBankListModal && (
+        {/* payX bank-list */}
+        {openPayXBankList && (
           <BankListModal
-            banks={bankList}
-            loading={bankLoader}
-            addBank={() => {
-              setOpenBankListModal(false);
-              setExistingModal(true);
-              ready && fetchToken.length && openPlaid();
-            }}
-            onClose={() => {
-              setOpenBankListModal(false);
-              setExistingModal(false);
-            }}
-            successHandler={() => {
-              // refetchBankList();
-              setOpenBankListModal(false);
-            }}
-            selectedBank={selectedBank}
-            setSelectedBank={setSelectedBank}
+            banks={[]}
+            btnText="Link Bank Account"
+            handleLinkAccount={handleLinkAccount}
+            onClose={() => setOpenPayXBankList(false)}
           />
         )}
-      </section>
+     
       {reviewImage !== undefined ||
         (reviewImage !== null && (
           <Modal size="lg" centered show={show} onHide={handleClose}>
@@ -1116,13 +792,13 @@ const UserProfile = () => {
         ))}
 
       {/* payX login */}
-      {openPayXLoginModal && (
+      {/* {openPayXLoginModal && (
         <PayXLoginModal
           handleSuccessPayXLogin={handleSuccessPayXLogin}
           handleClose={() => setOpenPayXLoginModal(false)}
           handleSuccessLinkPayx={handleSuccessLinkPayx}
         />
-      )}
+      )} */}
 
       <RevokeConsentModal
         show={openConsentModal}
@@ -1168,6 +844,7 @@ const UserProfile = () => {
           }}
         />
       {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
+      
     </Spinner>
   );
 };

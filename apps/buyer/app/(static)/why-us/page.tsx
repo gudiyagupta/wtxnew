@@ -1,8 +1,8 @@
 import { StepCard } from 'apps/buyer/components/cards/step-card';
 import { StepHeader } from 'apps/buyer/components/cards/step-header';
 import { TipCard } from 'apps/buyer/components/cards/tip-card';
-import { WHY_US_COVER } from 'apps/buyer/assets';
 import Banner from 'apps/buyer/components/banner/Banner';
+import { WHY_US_COVER } from 'apps/buyer/assets';
 
 const WhyUs = () => {
   return (
@@ -17,7 +17,7 @@ const WhyUs = () => {
       />
       <div className="py-5">
         <StepHeader
-          title="Just follow these 5 steps and you're good to go"
+          title="Just follow these 4 steps and you're good to go"
           subtitle="Here's a detailed explanation of all these steps"
         />
 

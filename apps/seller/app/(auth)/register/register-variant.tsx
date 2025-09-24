@@ -171,17 +171,28 @@ export default function RegisterControl() {
       setLoading(false);
       return;
     } else if (data?.socialSignUp?.isEmailVerified === true) {
-      localStorage.setItem('userId', data?.socialSignUp?.userId);
       localStorage.setItem('userName', data?.socialSignUp?.userName);
       localStorage.setItem('email', data?.socialSignUp?.email);
-      localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
+      Cookies.set('userId', data?.socialSignUp?.userId, {
+        expires: 1,
+        secure: true,
+      });
       Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
         expires: 1,
         secure: true,
       });
-      localStorage.setItem('idToken', data?.socialSignUp?.idToken);
-      Cookies.set('onboardedStatus', data?.socialSignUp?.onboardedStatus);
-      localStorage.setItem('refreshToken', data?.socialSignUp?.refreshToken);
+      Cookies.set('idToken', data?.socialSignUp?.idToken, {
+        expires: 1,
+        secure: true,
+      });
+      Cookies.set('onboardedStatus', data?.socialSignUp?.onboardedStatus, {
+        expires: 1,
+        secure: true,
+      });
+      Cookies.set('refreshToken', data?.socialSignUp?.refreshToken, {
+        expires: 1,
+        secure: true,
+      });
       setFCMCalled(true);
       clearUserData();
       window.location.href = '/onboarding';
@@ -235,9 +246,30 @@ export default function RegisterControl() {
       toast.error(data?.sellerSignup?.message);
       setLoading(false);
     } else {
-      // toast.success(data?.sellerSignup?.message);
+      toast.success(data?.sellerSignup?.message);
+      localStorage.setItem('userName', data?.sellerSignup?.userName);
+      localStorage.setItem('email', data?.sellerSignup?.email);
+      Cookies.set('userId', data?.sellerSignup?.userId, {
+        expires: 1,
+        secure: true,
+      });
+      Cookies.set('accessToken', data?.sellerSignup?.accessToken, {
+        expires: 1,
+        secure: true,
+      });
+      Cookies.set('idToken', data?.sellerSignup?.idToken, {
+        expires: 1,
+        secure: true,
+      });
+      Cookies.set('onboardedStatus', data?.sellerSignup?.onboardedStatus, {
+        expires: 1,
+        secure: true,
+      });
+      Cookies.set('refreshToken', data?.sellerSignup?.refreshToken, {
+        expires: 1,
+        secure: true,
+      });
       // showOtpModal(values)
-      toast.success('OTP sent successfully!');
       setShowVerification(true);
       setInitialValues(values);
       setLoading(false);
@@ -272,6 +304,10 @@ export default function RegisterControl() {
 
   useEffect(() => {
     clearUserData();
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   return (
@@ -723,10 +759,7 @@ export default function RegisterControl() {
                             try {
                               signInWithPopup(auth, provider)
                                 .then((data: any) => {
-                                  setIsSocial({
-                                    social: true,
-                                    provider: 'Google',
-                                  });
+                                  setIsSocial({ social: true, provider: 'Google' });
                                   setAccessToken(data.user.accessToken);
                                 })
                                 .catch((err) => console.log('err', err));
@@ -749,10 +782,7 @@ export default function RegisterControl() {
                               e.preventDefault();
                               signInWithPopup(auth, appleProvider)
                                 .then((data: any) => {
-                                  setIsSocial({
-                                    social: true,
-                                    provider: 'Apple',
-                                  });
+                                  setIsSocial({ social: true, provider: 'Apple' });
                                   setAccessToken(data.user.accessToken);
                                 })
                                 .catch((error) => {

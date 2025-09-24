@@ -71,21 +71,28 @@ export default function RegisterControl() {
       } else {
         setFCMCalled(true);
         toast.success('Logged in Successfully');
-        localStorage.setItem('userId', data?.socialLogin?.userId);
         localStorage.setItem('userName', data?.socialLogin?.userName);
         localStorage.setItem('email', data?.socialLogin?.email);
-        localStorage.setItem('accessToken', data?.socialLogin?.accessToken);
+        Cookies.set('userId', data?.socialLogin?.userId, {
+          expires: 1,
+          secure: true,
+        });
         Cookies.set('accessToken', data?.socialLogin?.accessToken, {
           expires: 1,
           secure: true,
         });
-        localStorage.setItem('idToken', data?.socialLogin?.idToken);
-        localStorage.setItem('refreshToken', data?.socialLogin?.refreshToken);
-        Cookies.set('onboardedStatus', data?.socialLogin?.onboardedStatus);
-        localStorage.setItem(
-          'onboardedStatus',
-          data?.socialLogin?.onboardedStatus
-        );
+        Cookies.set('idToken', data?.socialLogin?.idToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('refreshToken', data?.socialLogin?.refreshToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('onboardedStatus', data?.socialLogin?.onboardedStatus, {
+          expires: 1,
+          secure: true,
+        });
         if (data?.socialLogin?.onboardedStatus === 'false') {
           window.location.href = '/onboarding';
         } else {
@@ -154,18 +161,28 @@ export default function RegisterControl() {
       if (data?.buyerSignin?.success) {
         setFCMCalled(true);
         toast.success('Logged in Successfully');
-        localStorage.setItem('accessToken', data?.buyerSignin?.accessToken);
-        localStorage.setItem('idToken', data?.buyerSignin?.idToken);
-        localStorage.setItem('refreshToken', data?.buyerSignin?.refreshToken);
-        localStorage.setItem('userId', data?.buyerSignin?.userId);
         localStorage.setItem('userName', data?.buyerSignin?.userName);
         localStorage.setItem('email', data?.buyerSignin?.email);
-        localStorage.setItem(
-          'onboardedStatus',
-          data?.buyerSignin?.onboardedStatus
-        );
-        Cookies.set('accessToken', data?.buyerSignin?.accessTokens);
-        Cookies.set('onboardedStatus', data?.buyerSignin?.onboardedStatus);
+        Cookies.set('idToken', data?.buyerSignin?.idToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('refreshToken', data?.buyerSignin?.refreshToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('userId', data?.buyerSignin?.userId, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('accessToken', data?.buyerSignin?.accessToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('onboardedStatus', data?.buyerSignin?.onboardedStatus, {
+          expires: 1,
+          secure: true,
+        });
         trackMixpanelEvent(BUYER_SIGN_IN);
         MixpanelUserIdentity(data?.buyerSignin?.userId);
         if(data?.buyerSignin?.deleteRequest){
@@ -387,7 +404,7 @@ export default function RegisterControl() {
                           {' '}
                           Don't have an account?{' '}
                           <a
-                            onClick={() => router.push('/user-selection')}
+                            onClick={() => window.location.href = '/user-selection'}
                             className="checkbox-label"
                           >
                             Sign Up{' '}

@@ -11,6 +11,9 @@ import { useRouter } from 'next/navigation';
 import { TRACK_RFQ_ONGOING_TAB_VIEW } from 'apps/seller/constants';
 import { toast } from 'react-toastify';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
+import Cookies from 'js-cookie';
+import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
+import CancelQuoteModal from 'apps/seller/components/modal/cancel-quote-modal';
 
 const PAGE_SIZE = 5;
 
@@ -19,7 +22,10 @@ const OnGoingRfq = ({ OngoingsearchParam, Ongoingfilter }: any) => {
   const [isLoading, setIsLoading] = useState(false);
   const [rfqList, setRfqList] = useState<any[]>([]);
   const [userId, setUserId] = useState<string>('');
+  const [QuoteId,setQuoteId]=useState('')
   const [currentPage, setCurrentPage] = useState(1);
+  const [openconfirmation,setOpenConfirmation]=useState(false)
+   const [openCancel,setOpenCancel]=useState(false)
   const [totalPages, setTotalPages] = useState(1);
   const debouncedSearchTerm = useDebounce(OngoingsearchParam, 1000); // 1s delay
   const shouldClause = useMemo(() => {
@@ -37,7 +43,7 @@ const OnGoingRfq = ({ OngoingsearchParam, Ongoingfilter }: any) => {
   }, [debouncedSearchTerm]);
 
   useEffect(() => {
-    const id = localStorage.getItem('userId') || '';
+    const id = Cookies.get('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchOngoingRFQs(id, 1); // page 1 on mount
@@ -112,6 +118,8 @@ const OnGoingRfq = ({ OngoingsearchParam, Ongoingfilter }: any) => {
       buyerName: item?.buyerName,
       type: item?.__typename,
       buyerImage: item?.buyerData?.image,
+      quoteId:item?.quoteId,
+
       id: `${item.id}`,
       title: 'RFQ ID:',
       image:
@@ -177,7 +185,6 @@ const OnGoingRfq = ({ OngoingsearchParam, Ongoingfilter }: any) => {
       fetchOngoingRFQs(userId, page);
     }
   };
-
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
@@ -190,6 +197,10 @@ const OnGoingRfq = ({ OngoingsearchParam, Ongoingfilter }: any) => {
                   type="on-going-rfq"
                   key={item?.id}
                   index={index}
+                  onCacelQuote={()=>{
+                    setOpenConfirmation(true)
+                    setQuoteId(item?.quoteId)
+                  }}
                   onSendQuote={
                     () =>
                       (window.location.href = `/app/onGoing-rfq-view-quote/${item.id}?type=${item?.type}`)
@@ -228,7 +239,32 @@ const OnGoingRfq = ({ OngoingsearchParam, Ongoingfilter }: any) => {
             </div>
           )}
         </Spinner>
+        
       </div>
+        {openconfirmation && (
+            <ConfirmationModal
+              title="Cancel Quote"
+              subtitle="Are you sure you want to cancel this quote?"
+              btnName1="Yes"
+              btnName2="No"
+              onClose={() => setOpenConfirmation(false)}
+              successHandler={() => {
+                setOpenCancel(true)              
+              }}
+            />
+          )}
+          {
+            openCancel &&
+            <CancelQuoteModal
+            quoteId={QuoteId}
+          
+           
+            onClose={() => {setOpenCancel(false)
+                setOpenConfirmation(false);
+            }}
+           
+            />
+          }
     </div>
   );
 };

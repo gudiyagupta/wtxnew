@@ -182,7 +182,7 @@ const DisputeList = () => {
       </div>
       <div className="row mt-2">
         <div className="col-xl-12 col-12 mb-5">
-          <div className="card h-100 card-lg py-3">
+          <div className="card h-100 card-lg py-3 disputes-card">
             <Spinner show={ticketListLoading}>
               <div className="card-body pt-2">
                 <div className="table-responsive">

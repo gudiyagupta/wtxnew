@@ -13,7 +13,7 @@ export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
         onClick={onToggle}
         className={`btn ${
           isOpen ? 'btn-dark' : 'text-dark'
-        } dropdown-toggle fw-normal px-2 py-1 fs-6`}
+        } dropdown-toggle fw-bold px-2 py-1 fs-6`}
         type="button"
         data-bs-toggle="dropdown"
         aria-expanded={isOpen ? 'true' : 'false'}

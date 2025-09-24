@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import { FORGOT_PASSWORD } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/emailValidation';
 import { useState, useEffect } from 'react';
+import Cookies from 'js-cookie';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -18,7 +19,7 @@ export default function RegisterControl() {
   });
 
   const validateAuth = () => {
-    const loggedIn = window.localStorage.getItem('accessToken');
+    const loggedIn = Cookies.get("accessToken")
     return loggedIn;
   };
 

@@ -9,13 +9,14 @@ import PrimaryButton from '../buttons/PrimaryButton';
 import validationSchema from '../../validations/loginValidation';
 import ModalHeader from './ModalHeader';
 // api
-import { PAYX_LOGIN, VERIFYLINKPAYX } from 'apps/seller/graphql/mutation/payx';
+import { PAYX_LOGIN, VERIFYLINKPAYX } from "apps/seller/graphql/mutation/payx";
+import Cookies from "js-cookie";
 
 // props
 interface Props {
-  handleSuccessPayXLogin: () => void;
-  handleClose: () => void;
-  handleSuccessLinkPayx: () => void;
+  handleSuccessPayXLogin?: () => void;
+  handleClose?: () => void;
+  handleSuccessLinkPayx?: () => void;
 }
 
 const PayXLoginModal: React.FC<Props> = ({
@@ -60,37 +61,37 @@ const PayXLoginModal: React.FC<Props> = ({
     }
   };
 
-  // function to handle login
+    // function to handle login
   const handlePayxLogin = async (values: any, resetForm: any) => {
-    const userID = window.localStorage.getItem('userId') || '';
-    const jwtToken = window.localStorage.getItem('accessToken') || '';
-    try {
-      // api call - login
-      const { data } = await payxloginAction({
-        variables: {
-          input: {
-            email: values?.email,
-            password: values?.password,
-            grantType: 'PASSWORD',
-            platformType: 'wtx',
-            wtxJwtToken: jwtToken,
-            wtxUserId: userID,
-          },
-        },
-      });
-      // handle success
-      if (data?.signIn?.status === 'success') {
-        toast.success(data?.signIn?.message);
-        resetForm();
-        handleSuccessPayXLogin();
-        handleLinkPayxAccount(data?.signIn);
-      } else {
-        toast.error(data?.signIn?.message);
-      }
-    } catch (err: any) {
-      toast.error(err.message);
+        const userID = Cookies.get('userId') || '';
+        const jwtToken = Cookies.get('accessToken') || '';
+        try {
+            // api call - login
+            const { data } = await payxloginAction({
+                variables: {
+                    input: {
+                        email: values?.email,
+                        password: values?.password,
+                        grantType: 'PASSWORD',
+                        platformType: 'wtx',
+                        wtxJwtToken: jwtToken,
+                        wtxUserId: userID
+                    }
+                },
+            });
+            // handle success 
+            if (data?.signIn?.status === 'success') {
+                toast.success(data?.signIn?.message)
+                resetForm()
+                handleSuccessPayXLogin()
+                handleLinkPayxAccount(data?.signIn)
+            } else {
+                toast.error(data?.signIn?.message);
+            }
+        } catch (err: any) {
+            toast.error(err.message);
+        }
     }
-  };
 
   return (
     <>

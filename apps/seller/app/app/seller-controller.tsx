@@ -39,7 +39,7 @@ const SellerController = () => {
   const [socketUnreadActive, setSocketUnreadActive] = useState(false);
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
@@ -174,9 +174,11 @@ const SellerController = () => {
       console.log(err);
     }
   };
-
   const googleTranslateElementInit = () => {
+    const isLangCookie = Cookies.get('googtrans');
+    if(!isLangCookie){
     Cookies.set('googtrans', '/en/en');
+    }
     trackMixpanelEvent(TRACK_PREFERRED_LANGUAGE);
     // @ts-ignore
     new window.google.translate.TranslateElement(
@@ -213,6 +215,46 @@ const SellerController = () => {
     // clear timeout on unmount
     return () => clearTimeout(hideTranslateWidget);
   }, []);
+
+
+  // const googleTranslateElementInit = () => {
+  //   Cookies.set('googtrans', '/en/en');
+  //   trackMixpanelEvent(TRACK_PREFERRED_LANGUAGE);
+  //   // @ts-ignore
+  //   new window.google.translate.TranslateElement(
+  //     {
+  //       // pageLanguage: "en",
+  //       autoDisplay: false,
+  //     },
+  //     'google_translate_element'
+  //   );
+  // };
+
+  // useEffect(() => {
+  //   var addScript = document.createElement('script');
+
+  //   addScript.setAttribute(
+  //     'src',
+  //     '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
+  //   );
+  //   document.body.appendChild(addScript);
+
+  //   // @ts-ignore
+  //   window.googleTranslateElementInit = googleTranslateElementInit;
+
+  //   // hide default Google Translate widget after 2 seconds
+  //   const hideTranslateWidget = setTimeout(() => {
+  //     const skipTranslateDiv =
+  //       document.getElementsByClassName('skiptranslate')[0];
+  //     if (skipTranslateDiv) {
+  //       // @ts-ignore
+  //       skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
+  //     }
+  //   }, 2000);
+
+  //   // clear timeout on unmount
+  //   return () => clearTimeout(hideTranslateWidget);
+  // }, []);
 
   return (
     <div>
@@ -356,7 +398,7 @@ const SellerController = () => {
               />
             ) : (
               <img
-                src="https://wtx-cdn.s3.amazonaws.com/img/profile.png"
+                src="https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png"
                 width={200}
                 alt=""
                 className="avatar avatar-md rounded-circle"

@@ -5,7 +5,7 @@ interface PaginatedItemsProps {
   handlePageChange: (page: number) => void;
   totalPages: number;
   currentPage: number;
-}
+} 
 
 const CustomPaginatedItems: React.FC<PaginatedItemsProps> = ({
   currentPage,
@@ -42,60 +42,57 @@ const CustomPaginatedItems: React.FC<PaginatedItemsProps> = ({
   };
 
   return (
-    <div className="my-4 p-4">
-      <ul className="custom-pagination d-flex flex-wrap gap-1">
-        {/* Prev Button */}
-        <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
+  <div className="my-4 p-4">
+  <ul className="custom-pagination pagination d-flex flex-wrap justify-content-center gap-1">
+    {/* Prev Button */}
+    <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
+      <a
+        className="page-link"
+        onClick={() => currentPage > 1 && handlePageChange(currentPage - 1)}
+        style={{ cursor: currentPage === 1 ? 'not-allowed' : 'pointer' }}
+      >
+        « Previous
+      </a>
+    </li>
+
+    {/* Page Numbers */}
+    {getPageNumbers().map((page, index) => (
+      <li
+        key={index}
+        className={`page-item ${page === currentPage ? 'selected' : ''} ${
+          page === '...' ? 'disabled' : ''
+        }`}
+      >
+        {page === '...' ? (
+          <span className="page-link">...</span>
+        ) : (
           <a
             className="page-link"
-            onClick={() => currentPage > 1 && handlePageChange(currentPage - 1)}
-            style={{ cursor: currentPage === 1 ? 'not-allowed' : 'pointer' }}
+            onClick={() => handlePageChange(Number(page))}
           >
-            « Previous
+            {page}
           </a>
-        </li>
+        )}
+      </li>
+    ))}
 
-        {/* Page Numbers */}
-        {getPageNumbers().map((page, index) => (
-          <li
-            key={index}
-            className={`page-item ${page === currentPage ? 'selected' : ''} ${
-              page === '...' ? 'disabled' : ''
-            }`}
-          >
-            {page === '...' ? (
-              <span className="page-link">...</span>
-            ) : (
-              <a
-                className="page-link"
-                onClick={() => handlePageChange(Number(page))}
-              >
-                {page}
-              </a>
-            )}
-          </li>
-        ))}
+    {/* Next Button */}
+    <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
+      <a
+        className="page-link"
+        onClick={() =>
+          currentPage < totalPages && handlePageChange(currentPage + 1)
+        }
+        style={{
+          cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+        }}
+      >
+        Next »
+      </a>
+    </li>
+  </ul>
+</div>
 
-        {/* Next Button */}
-        <li
-          className={`page-item ${
-            currentPage === totalPages ? 'disabled' : ''
-          }`}
-        >
-          <a
-            className="page-link"
-            onClick={() =>
-              currentPage < totalPages && handlePageChange(currentPage + 1)
-            }
-            style={{
-              cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
-            }}
-          >
-            Next »
-          </a>
-        </li>
-      </ul>
-    </div>
   );
 };
 

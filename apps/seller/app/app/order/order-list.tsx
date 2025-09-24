@@ -19,6 +19,7 @@ import { formatDate, removeEmptyKeys } from 'apps/seller/utils/functions';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
 import { TRACK_ORDER_SEARCH, TRACK_ORDER_FILTER } from 'apps/seller/constants';
 import { trackMixpanelEvent } from 'apps/seller/utils';
+import Cookies from 'js-cookie';
 
 interface buyerProps {
   name: string;
@@ -57,7 +58,7 @@ function OrderList() {
   const { getfilterValue } = useOrder();
   const sellerID =
     typeof window !== 'undefined'
-      ? window?.localStorage?.getItem('userId')
+      ? Cookies?.get('userId')
       : null;
   const [currentSeller, setcurrentSeller] = useState<any>(sellerID);
   const [keyName, setKeyName] = useState('');
@@ -217,7 +218,7 @@ function OrderList() {
   return (
     <div className="row ">
       <div className="col-xl-12 col-12 mb-5">
-        <div className="card h-100 card-lg py-3">
+        <div className="card h-100 disputes-card card-lg py-3">
           <TableHeader
             dropdown={true}
             statusOptions={

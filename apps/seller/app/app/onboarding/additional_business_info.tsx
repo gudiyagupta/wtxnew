@@ -1,3 +1,4 @@
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import PhoneInputWithCountrySelect from 'react-phone-number-input';
@@ -33,8 +34,7 @@ const AdditionalBusinessInfo = (props: any) => {
         // setIsLoading(true);
         const file = e.target.files[0];
         const result: any = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
           }`,
           file,
           { contentType: file.type }
@@ -103,8 +103,7 @@ const AdditionalBusinessInfo = (props: any) => {
         e.preventDefault();
         const file = e.target.files[0];
         const result: any = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
           }`,
           file,
           { contentType: file.type }
@@ -157,8 +156,7 @@ const AdditionalBusinessInfo = (props: any) => {
         e.preventDefault();
         const file = e.target.files[0];
         const result: any = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
           }`,
           file,
           { contentType: file.type }
@@ -191,14 +189,23 @@ const AdditionalBusinessInfo = (props: any) => {
           <span className="form-label-custom">Type of Business</span>
           <span className="form-label-required">*</span>
         </label>
-        <input
-          type="text"
+        <select
           id="business_type"
           className="form-control custom-input"
           name="business_type"
           onChange={handleChange}
           value={values.business_type}
-        />
+        >
+          <option value="">Select Type</option>
+          <option value="Sole Proprietorship">Sole Proprietorship</option>
+          <option value="Partnership">Partnership</option>
+          <option value="Corporation">Corporation</option>
+          <option value="Limited Liability Company (LLC)">
+            Limited Liability Company (LLC)
+          </option>
+          <option value="Cooperative">Cooperative</option>
+          <option value="Other">Other</option>
+        </select>
         {errors.business_type &&
           touched.business_type &&
           errors.business_type && (
@@ -210,14 +217,36 @@ const AdditionalBusinessInfo = (props: any) => {
           <span className="form-label-custom">Type of Industry</span>
           <span className="form-label-required">*</span>
         </label>
-        <input
-          type="text"
+        <select
           id="industry_type"
           className="form-control custom-input"
           name="industry_type"
           onChange={handleChange}
           value={values.industry_type}
-        />
+        >
+          <option value="">Select Industry</option>
+          <option value="Crop Farming">Crop Farming</option>
+          <option value="Livestock & Dairy">Livestock & Dairy</option>
+          <option value="Poultry & Eggs">Poultry & Eggs</option>
+          <option value="Fisheries & Aquaculture">Fisheries & Aquaculture</option>
+          <option value="Forestry & Timber">Forestry & Timber</option>
+          <option value="Fruits & Vegetables">Fruits & Vegetables</option>
+          <option value="Grains, Pulses & Oilseeds">Grains, Pulses & Oilseeds</option>
+          <option value="Nuts & Seeds">Nuts & Seeds</option>
+          <option value="Spices & Herbs">Spices & Herbs</option>
+          <option value="Flowers & Plants">Flowers & Plants</option>
+          <option value="Food Processing">Food Processing</option>
+          <option value="Dairy Products">Dairy Products</option>
+          <option value="Beverages">Beverages</option>
+          <option value="Packaged Foods & Snacks">Packaged Foods & Snacks</option>
+          <option value="Condiments & Sauces">Condiments & Sauces</option>
+          <option value="Export / Import Trader">Export / Import Trader</option>
+          <option value="Wholesale Distribution">Wholesale Distribution</option>
+          <option value="Cooperative / Collective">Cooperative / Collective</option>
+          <option value="Organic / Certified Farming">Organic / Certified Farming</option>
+          <option value="Agri-Tech / Input Supplier">Agri-Tech / Input Supplier</option>
+          <option value="Other">Other</option>
+        </select>
         {errors.industry_type &&
           touched.industry_type &&
           errors.industry_type && (
@@ -281,14 +310,15 @@ const AdditionalBusinessInfo = (props: any) => {
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">About Company</span>
+          <span className="form-label-custom">About your business</span>
           <span className="form-label-required">*</span>
+          <Tooltip>Briefly describe what your business does, the products you sell, and your main market focus (e.g., farmer growing organic vegetables, dairy producer supplying local markets, or exporter of grains).</Tooltip>
         </label>
-        <input
-          type="text"
+        <textarea
           id="company_description"
           className="form-control custom-input"
           name="company_description"
+          rows={4}
           onChange={handleChange}
           value={values.company_description}
         />
@@ -491,6 +521,7 @@ const AdditionalBusinessInfo = (props: any) => {
             <label className="form-label-custom" htmlFor="name">
               <span className="form-label-custom">Certificate Number</span>
               {/* <span className="form-label-required">*</span> */}
+              <Tooltip>Enter the unique number shown on your uploaded certificate.</Tooltip>
             </label>
             <input
               type="text"

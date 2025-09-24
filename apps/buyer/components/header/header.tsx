@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import SellerController from './SellerController';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import AuthControl from '../auth-control/auth-control';
 import { usePathname } from 'next/navigation';
 import Sidebar from '../sidebar/Sidebar';
@@ -8,22 +8,25 @@ import SearchProduct from '../search-producet/search-product-variant';
 import HeaderMenu from '../header-menu/HeaderMenu';
 import wtxlogo from '../../assets/wtx-logo.png';
 import GlobalLaunchBanner from './launchheader';
+import Cookies from 'js-cookie';
+import AppTopBanner from '../app-promo/AppTopBanner';
 import FcmTokenComp from '../firebaseForeground/firebaseForeground';
-
 function Header() {
-  const [loggedIn, setLoggedIn] = useState<string | null>(null);
+ const [loggedIn, setLoggedIn] = useState<boolean>(false);
   const [fcmCalled, setFCMCalled] = useState(false);
   
   const pathname = usePathname();
+  const [showBanner, setShowBanner] = useState(true);
+  const [bannerHeight, setBannerHeight] = useState(0);
+  const bannerRef = useRef<HTMLDivElement | null>(null);
 
   // Function to check if user is logged in
   const checkLoginStatus = () => {
-    if (typeof window !== 'undefined') {
-      const token = window.localStorage.getItem('accessToken');
-
-      setLoggedIn(token);
-    }
-  };
+  if (typeof window !== "undefined") {
+    const token = Cookies.get("accessToken"); 
+    setLoggedIn(!!token); 
+  }
+};
 
   useEffect(() => {
     // Check login status when component mounts or pathname changes
@@ -31,14 +34,45 @@ function Header() {
 
     // Listener for storage changes
     const handleStorageChange = () => {
-      const token = window.localStorage.getItem('accessToken');
-      setLoggedIn(token);
+      const token = Cookies.get('accessToken');
+      setLoggedIn(!!token);
     };
 
     window.addEventListener('storage', handleStorageChange);
 
     return () => {
       window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [pathname]);
+
+  useEffect(() => {
+    // Track combined height of AppTopBanner + (optional) GlobalLaunchBanner dynamically on all routes
+    const el = bannerRef.current;
+    const measure = () => {
+      if (el) setBannerHeight(el.offsetHeight || 0);
+    };
+
+    // Initial measure and initial scroll state
+    measure();
+    setShowBanner(typeof window !== 'undefined' ? window.scrollY === 0 : true);
+
+    // ResizeObserver to capture content/visibility changes (e.g., mobile banner mounts later)
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof window !== 'undefined' && (window as any).ResizeObserver && el) {
+      resizeObserver = new (window as any).ResizeObserver(() => measure());
+      resizeObserver?.observe(el);
+    }
+
+    const handleResize = () => measure();
+    const handleScroll = () => setShowBanner(window.scrollY === 0);
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleResize);
+      if (el) resizeObserver?.unobserve(el);
     };
   }, [pathname]);
 
@@ -61,27 +95,38 @@ function Header() {
     <div>
       {/* Sidebar */}
       {pathname.includes('/app') && <Sidebar />}
-
-      <div className="border-bottom common_navbar">
-        {pathname === '/' && <GlobalLaunchBanner />}
+      
+      <div
+        className="border-bottom common_navbar transition-banner"
+        style={{
+          transform: showBanner ? 'translateY(0)' : `translateY(-${bannerHeight}px)`,
+          transition: 'transform 0.3s ease-in-out',
+        }}
+      >
+       
+        <div ref={bannerRef}>
+          {/* Mobile-only app banner at very top */}
+          <AppTopBanner />
+          {/* Global launch banner only on home, below app banner */}
+          {pathname === "/" && <GlobalLaunchBanner />}
+        </div>
         <header
-          className={`${
-            ShowHeaderMenu(pathname) ? 'pt-lg-4' : 'py-lg-4'
-          } pt-4 border-bottom border-bottom-lg-0`}
+          className={`${ShowHeaderMenu(pathname) ? 'pt-lg-3' : 'py-3'
+            }  border-bottom border-bottom-lg-0 ${pathname === '/' ? 'new-header-css' : ''}`}
         >
           <div className="container-fluid">
             <div
-              className={`d-flex align-items-center gx-3 ${
-                !pathname.includes('/app') ? ' justify-content-end' : ''
-              }`}
+              className={`d-flex align-items-center gx-3 ${!pathname.includes('/app') ? ' justify-content-end' : ''
+                }`}
             >
               <div>
                 <div
-                  className={`align-items-center ${
-                    pathname.includes('/app') ? 'wtx_logo' : ''
-                  }`}
+                  className={`align-items-center ${pathname.includes('/app') ? 'wtx_logo' : ''
+                    }`}
                 >
-                  <Link className="navbar-brand d-none d-md-block" href="/">
+                  <Link href='' className="navbar-brand d-none d-md-block" onClick={()=>{
+                    window.location.href="/"
+                  }}>
                     <img
                       src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
                       alt="WTX Logo"
@@ -89,7 +134,10 @@ function Header() {
                       onClick={() => setFCMCalled(true)}
                     />
                   </Link>
-                  <Link className="d-block d-md-none" href="/">
+                  <Link className="d-block d-md-none" href="" 
+                  onClick={()=>{
+                    window.location.href="/"
+                  }}>
                     <img
                       src={wtxlogo.src}
                       alt="WTX Logo"
@@ -113,9 +161,9 @@ function Header() {
               </div>
             </div>
           </div>
-          <div className={`d-block d-md-none px-3 mt-2`}>
+          {pathname !== '/' && (<div className={`d-block d-md-none px-3 mt-2 mb-2`}>
             <SearchProduct />
-          </div>
+          </div>)}
           {/* {!pathname.includes('/app') && !pathname.includes('/onboarding') && (
             <HeaderMenu />
           )} */}

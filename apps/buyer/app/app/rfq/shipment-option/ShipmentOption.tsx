@@ -18,6 +18,7 @@ import { SAVE_SHIPMENT_API } from 'apps/buyer/graphql/mutation/shipment';
 import { GET_SHIPMENT_BY_ID } from 'apps/buyer/graphql/queries/shipment';
 import { SET_CHOOSE_SHIPMENT_DATA } from 'apps/buyer/app/(store)/constant';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
+import Cookies from 'js-cookie';
 
 // Screen 1
 const ShipmentOption = () => {
@@ -62,7 +63,7 @@ const ShipmentOption = () => {
     useMutation(SAVE_SHIPMENT_API);
 
   useEffect(() => {
-    const userid = window.localStorage.getItem('userId') || '';
+    const userid = Cookies.get('userId') || '';
     SetOrderFilter({ ...orderFIlter, buyerId: userid });
     SetSellerOrderFilter({ ...SellerOrderFIlter, buyerId: userid });
     SetUserId(userid);
@@ -942,15 +943,15 @@ const ShipmentOption = () => {
                   )}
 
                   {/* Delivery Data */}
-                  <div className="row">
-                    <div className="col-12 col-md-12 col-lg-12 mt-3">
+                  <div className="row ">
+                    <div className="col-12 mt-3">
                       <div className="row mb-2">
                         <div className="">
                           <h5 className="mt-5">
                             Delivery Data{' '}
                             <span className="form-label-required">*</span>
                           </h5>
-                          <div>
+                          <div className=''>
                             {deliveryData?.map((data, index) => (
                               <DeliveryDataComponent
                                 key={index}

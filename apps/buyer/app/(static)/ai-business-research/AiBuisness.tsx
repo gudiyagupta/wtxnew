@@ -13,6 +13,7 @@ import PackageDetailCard from 'apps/buyer/components/buisnessCard/PackageDetailC
 // css
 import '../ai-product/productStyle.css';
 import './businessResearch.css';
+import Cookies from 'js-cookie';
 
 type ChatItem = {
   query: string;
@@ -36,10 +37,7 @@ const AiBuisness = () => {
     (item: any) => item?.source === 'gpt'
   );
 
-  const getToken = () =>
-    typeof window !== 'undefined'
-      ? localStorage.getItem('accessToken') || ''
-      : '';
+  const getToken = () => typeof window !== 'undefined' ? Cookies.get('accessToken') || '' : '';
 
   useEffect(() => {
     const token = getToken();
@@ -117,7 +115,7 @@ const AiBuisness = () => {
   }
 
   return (
-    <div className="mt-14 container py-4">
+    <div className="mt-16 mt-md-14 container py-4">
       <div className="search-tabs">
         <div className="search-tab" onClick={goToProduct}>
           <Package size={20} /> Product search

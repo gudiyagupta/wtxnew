@@ -329,7 +329,7 @@ export const getFileType = (url: string): FileType => {
   return 'unknown';
 };
 export const GetAiHistory = async (dispatch?: any) => {
-  const authToken: any = localStorage.getItem('accessToken');
+  const authToken: any = Cookies.get('accessToken');
   try {
     const response = await axios.get(
       `${process.env.NEXT_PUBLIC_SOCKET_URL}/ai-chats`,
@@ -405,7 +405,7 @@ export const GetAiHistory = async (dispatch?: any) => {
 };
 
 export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
-  const authToken: any = localStorage.getItem('accessToken');
+  const authToken: any = Cookies.get('accessToken');
   const SessionId: any = sessionStorage.getItem('SessionId');
   const body = {
     sessionId: SessionId ? SessionId : undefined,
@@ -562,3 +562,18 @@ export function slugify(name: string | undefined) {
 export function deslugify(slug: string) {
   return slug?.replace(/-/g, " ");
 }
+export const  getMatchScore=(rank: number,totalMatch:number)=> {
+  switch (rank) {
+    case 1:
+      return { score: "best", text: "Best Match" };
+    case 2:
+      return { score: "second", text: "Second Match" };
+    case 3:
+      return { score: "third", text: "Third Match" };
+    case 0:
+          return { score: "defaultScore", text: `${totalMatch?totalMatch:0}% Match` };
+    default:
+      return { score: "defaultScore", text: `${totalMatch?totalMatch:0}% Match` };
+  }
+}
+

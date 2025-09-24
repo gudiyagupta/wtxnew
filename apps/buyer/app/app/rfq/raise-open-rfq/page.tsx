@@ -23,6 +23,7 @@ import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankCo
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_RFQSELLER_RAISEDRFQ } from 'apps/buyer/constants/mix_panel_constant';
 import { PROHIBITED_CHARS_REGEX } from 'apps/buyer/constants/regex';
+import Cookies from 'js-cookie';
 import axios from "axios";
 import { PUBLIC_AI_TOP_MATCH } from 'apps/buyer/constants/env';
 
@@ -43,8 +44,8 @@ const ViewRaisedDetails = () => {
   const [error, setError] = useState('');
 
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
-     const Token = window.localStorage.getItem('accessToken') || '';
+    const userID = Cookies.get('userId') || '';
+     const Token = window.Cookies.get('accessToken') || '';
     setBuyerId(userID);
     setToken(Token)
   };
@@ -223,7 +224,7 @@ const ViewRaisedDetails = () => {
   };
   return (
     <>
-      <div className="table-tabs rounded rf-det-container position-relative">
+      <div className="table-tabs rounded rf-det-container position-relative mt-10 mt-md-0">
         <div className="d-flex justify-content-between detail-top-box2 ms-2">
           <div
             className="d-flex align-items-center cursor-pointer back-arrow-container mt-1"

@@ -9,6 +9,7 @@ import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import { TRACK_RFQ_INVITED_TAB_VIEW } from 'apps/seller/constants';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
+import Cookies from 'js-cookie';
 import { GET_ONBOARDING_PROGRESS } from 'apps/seller/graphql/queries/profile';
 import { useQuery } from '@apollo/client';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
@@ -45,7 +46,7 @@ const InvitedRfq = ({ invitedSearchParam, invitedfilterr }: any) => {
     ];
   }, [debouncedSearchTerm]);
   useEffect(() => {
-    const id = localStorage.getItem('userId') || '';
+    const id = Cookies.get('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchInvitedRFQs(id, 1); // page 1 on mount

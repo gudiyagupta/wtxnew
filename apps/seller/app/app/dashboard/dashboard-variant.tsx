@@ -2,12 +2,13 @@
 
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Cookies from 'js-cookie';
 
 const Dashboard = () => {
   const router = useRouter();
 
   const validateAuth = () => {
-    const loggedIn = localStorage.getItem('accessToken');
+    const loggedIn = Cookies.get("accessToken")
     return loggedIn;
   };
 

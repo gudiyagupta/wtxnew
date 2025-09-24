@@ -10,6 +10,7 @@ import PhoneInput, { PhoneNumber } from 'react-phone-number-input';
 import { GET_PROFILE_INFO, UPDATE_BUYER } from '../../../graphql/queries';
 import { useMutation, useQuery } from '@apollo/client';
 import { jwtDecode } from 'jwt-decode';
+import Cookies from 'js-cookie';
 
 const MyProfile = () => {
   const [spinner, setSpinner] = useState(true);
@@ -28,7 +29,7 @@ const MyProfile = () => {
   const [userDetails, setUserDetails] = useState<any>(null);
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setUserDetails(getToken);
     }

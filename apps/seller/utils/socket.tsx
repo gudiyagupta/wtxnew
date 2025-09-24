@@ -15,7 +15,7 @@ const payxSocketURL = PAYX_SOCKET_URL as string;
 let socket: Socket | undefined = undefined;
 
 const initiateSocket = (type: string, callback: any) => {
-  const token = localStorage.getItem('accessToken') as string;
+  const token = Cookies.get('accessToken') as string;
   const payxRefreshToken = Cookies.get('payxRefreshToken') as string;
 
   let socketURL: string = '';

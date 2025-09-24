@@ -7,14 +7,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import SearchProduct from '../search-producet/search-product-variant';
-import {
-  MixpanelUserReset,
-  trackMixpanelEvent,
-} from 'apps/buyer/utils/mixPanel';
-import {
-  BUYER_LOGOUT,
-  BUYER_PREFERRED_LANGUAGE,
-} from 'apps/buyer/constants/mix_panel_constant';
+import { MixpanelUserReset, trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_LOGOUT, BUYER_PREFERRED_LANGUAGE } from 'apps/buyer/constants/mix_panel_constant';
+import { Globe } from 'lucide-react';
+import { AiOutlineUser } from "react-icons/ai";
+
 
 function AuthControl() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -29,7 +26,7 @@ function AuthControl() {
 
   async function checkAuth() {
     try {
-      const token = window.localStorage.getItem('accessToken');
+      const token = Cookies.get('accessToken');
       if (token) setLoggedIn(true);
 
       // else{
@@ -40,8 +37,11 @@ function AuthControl() {
     }
   }
   const googleTranslateElementInit = () => {
+    const isLangCookie = Cookies.get('googtrans');
+    if(!isLangCookie){
     Cookies.set('googtrans', '/en/en');
-    trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE);
+    }
+       trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE)
     // @ts-ignore
     new window.google.translate.TranslateElement(
       {
@@ -110,10 +110,9 @@ function AuthControl() {
 
   const handleLogout = async () => {
     clearUserData();
-    clearAllCookies();
-    trackMixpanelEvent(BUYER_LOGOUT);
-    MixpanelUserReset();
-
+    clearAllCookies()
+    trackMixpanelEvent(BUYER_LOGOUT)
+    MixpanelUserReset()
     localStorage.clear();
     // await Auth.signOut();
     window.location.href = '/login';
@@ -151,23 +150,33 @@ function AuthControl() {
         <>
           {/* {!pathname.includes('/onboarding') && ( */}
           <>
-            <div className="d-flex align-items-center justify-content-end justify-content-lg-between">
-              <div className="d-none d-md-block ms-4 w-50 ms-lg-18 px-2">
+            <div className="d-flex align-items-center justify-content-end ">
+              {pathname !== '/' && <div className="d-none d-md-block ms-4 w-50 ms-lg-18 px-2">
                 <SearchProduct />
-              </div>
-              <div className="d-flex align-items-center">
-                <div className="mx-1">
-                  <div id="google_translate_element"></div>{' '}
+              </div>}
+              <div className="d-flex align-items-center gap-3">
+                {/* Language Selector */}
+                <div className="d-flex align-items-center gap-2">
+                  <Globe size={16} className="text-black" />
+                  <div id="google_translate_element"></div>
+                  {/* <span className="fw-bold text-black text-uppercase">ENG</span> */}
                 </div>
 
-                <Link className="btn btn-dark me-2 text-nowrap" href="/login">
-                  Sign In
+                {/* Sign In */}
+                <Link 
+                  className="d-flex align-items-center fw-bold gap-1 text-black text-nowrap text-decoration-none" 
+                  href="/login"
+                >
+                  <AiOutlineUser size={16} />
+                  <span>Sign In</span>
                 </Link>
+
+                {/* Create Account Button */}
                 <Link
-                  className="btn btn-outline-dark text-nowrap"
+                  className="btn btn-dark text-nowrap fw-bold"
                   href="/user-selection"
                 >
-                  Sign Up
+                  Create an Account
                 </Link>
               </div>
             </div>

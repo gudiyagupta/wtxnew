@@ -67,9 +67,10 @@ export default function RegisterControl() {
           input: { token: body },
         },
       });
-      MixpanelUserIdentity(data?.socialLogin?.userId);
+      MixpanelUserIdentity(data?.socialLogin?.userId)
       trackMixpanelEvent(PPD_AUTH_GOOGLE_SIGN_IN, {
         status: data?.socialLogin?.success,
+
       });
       if (!data?.socialLogin?.success) {
         toast.error(data?.socialLogin?.message);
@@ -77,21 +78,28 @@ export default function RegisterControl() {
       } else {
         setFCMCalled(true);
         toast.success('Logged in Successfully');
-        localStorage.setItem('userId', data?.socialLogin?.userId);
         localStorage.setItem('userName', data?.socialLogin?.userName);
         localStorage.setItem('email', data?.socialLogin?.email);
-        localStorage.setItem('accessToken', data?.socialLogin?.accessToken);
+        Cookies.set('userId', data?.socialLogin?.userId, {
+          expires: 1,
+          secure: true,
+        });
         Cookies.set('accessToken', data?.socialLogin?.accessToken, {
           expires: 1,
           secure: true,
         });
-        localStorage.setItem('idToken', data?.socialLogin?.idToken);
-        localStorage.setItem('refreshToken', data?.socialLogin?.refreshToken);
-        Cookies.set('onboardedStatus', data?.socialLogin?.onboardedStatus);
-        localStorage.setItem(
-          'onboardedStatus',
-          data?.socialLogin?.onboardedStatus
-        );
+        Cookies.set('idToken', data?.socialLogin?.idToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('refreshToken', data?.socialLogin?.refreshToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('onboardedStatus', data?.socialLogin?.onboardedStatus, {
+          expires: 1,
+          secure: true,
+        });
         if (data?.socialLogin?.onboardedStatus === false)
           window.location.href = '/onboarding';
         else router.push('/app/dashboard');
@@ -109,7 +117,7 @@ export default function RegisterControl() {
   // }, [data]);
 
   const validateAuth = () => {
-    const loggedIn = localStorage.getItem('accessToken');
+    const loggedIn = Cookies.get('accessToken');
     return loggedIn;
   };
 
@@ -169,7 +177,7 @@ export default function RegisterControl() {
           },
         },
       });
-      MixpanelUserIdentity(data?.ppdSignin?.userId);
+      MixpanelUserIdentity(data?.ppdSignin?.userId)
       trackMixpanelEvent(PPD_AUTH_SIGN_IN, {
         status: data?.ppdSignin?.success,
         email: email,
@@ -177,25 +185,28 @@ export default function RegisterControl() {
       if (data?.ppdSignin?.success) {
         setFCMCalled(true);
         toast.success('Logged in Successfully');
+        localStorage.setItem('userName', data?.ppdSignin?.userName);
+        localStorage.setItem('email', data?.ppdSignin?.email);
+        Cookies.set('userId', data?.ppdSignin?.userId, {
+          expires: 1,
+          secure: true,
+        });
         Cookies.set('accessToken', data?.ppdSignin?.accessToken, {
           expires: 1,
           secure: true,
         });
-        localStorage.setItem('userId', data?.ppdSignin?.userId);
-        localStorage.setItem('userName', data?.ppdSignin?.userName);
-        localStorage.setItem('email', data?.ppdSignin?.email);
-        localStorage.setItem('accessToken', data?.ppdSignin?.accessToken);
-        localStorage.setItem('idToken', data?.ppdSignin?.idToken);
-        localStorage.setItem('refreshToken', data?.ppdSignin?.refreshToken);
-        Cookies.set('onboardedStatus', data?.ppdSignin?.onboardedStatus);
-        localStorage.setItem(
-          'onboardedStatus',
-          data?.ppdSignin?.onboardedStatus
-        );
-            if(data?.ppdSignin?.deleteRequest){
-          window.location.href="/account-reactivate"
-          return;
-        }
+        Cookies.set('idToken', data?.ppdSignin?.idToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('refreshToken', data?.ppdSignin?.refreshToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('onboardedStatus', data?.ppdSignin?.onboardedStatus, {
+          expires: 1,
+          secure: true,
+        });
         if (data?.ppdSignin?.onboardedStatus) {
           window.location.href = '/app/dashboard';
         } else {
@@ -205,8 +216,8 @@ export default function RegisterControl() {
       } else {
         if (data?.ppdSignin?.isEmailVerified === false) {
           setShowVerification(true);
-          setInitialValues({ email: email, password: '' });
-          // showOtpModal(values);
+          setInitialValues({ email: email, password: '' })
+       
         } else toast.error(data?.ppdSignin?.message);
         setLoading(false);
       }
@@ -289,9 +300,8 @@ export default function RegisterControl() {
                         id="addon-wrapping"
                       >
                         <i
-                          className={`feather-icon icon-${
-                            !show?.new ? 'eye-off' : 'eye'
-                          } me-2`}
+                          className={`feather-icon icon-${!show?.new ? 'eye-off' : 'eye'
+                            } me-2`}
                         ></i>
                       </span>
                     </div>

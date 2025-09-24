@@ -1,6 +1,7 @@
+import React from 'react';
 'use client'
 import { useSearchParams } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 interface BannerProps {
   imageUrl: { src: string };
   text: string;

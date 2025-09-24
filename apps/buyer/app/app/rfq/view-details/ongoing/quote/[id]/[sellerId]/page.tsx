@@ -45,6 +45,8 @@ import {
 import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 import RFQDetails from 'apps/buyer/app/app/rfq/view-details';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import Cookies from 'js-cookie';
+import AiMatchBreakdown from 'apps/buyer/components/cards/AiMatchBreakdown';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -84,7 +86,7 @@ export default function Id({ params }: Props) {
   const QuoteId: any = params.id;
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
   const getUserId = () => {
-    const UserId = window.localStorage.getItem('userId') || '';
+    const UserId = Cookies.get('userId') || '';
     return UserId;
   };
 
@@ -497,8 +499,8 @@ export default function Id({ params }: Props) {
   return (
     <>
       <Spinner show={dataLoader}>
-        <div className="table-tabs rounded rf-det-container position-relative">
-          <div className="d-flex flex-column flex-sm-row justify-content-between detail-top-box2 ms-2 mt-1">
+        <div className="table-tabs rounded rf-det-container position-relative mt-10 mt-md-0">
+          <div className="d-flex flex-column flex-sm-row justify-content-between detail-top-box2 ms-2">
             <div
               className="d-flex align-items-center cursor-pointer back-arrow-container"
               onClick={() => router.back()}
@@ -514,7 +516,7 @@ export default function Id({ params }: Props) {
               ></i>
               <h5 className="back-button m-0">View Details</h5>
             </div>
-            <div className="d-flex mt-5 mt-sm-0">
+            <div className="d-flex mt-2 mt-sm-0">
               <button
                 className="btn-relative me-2 bg-accept mt-1"
                 onClick={() => {
@@ -1091,6 +1093,21 @@ export default function Id({ params }: Props) {
                       </div>
                     </div>
                   </div>
+                    <div className='container  row mt-2 mb-2'>
+                  
+
+
+<AiMatchBreakdown
+  type="seller"
+  scores={{
+    productScore: QuoteDetail?.productScore,
+    deliveryScore: QuoteDetail?.deliveryScore,
+    priceScore: QuoteDetail?.priceScore,
+    totalScore: QuoteDetail?.totalScore,
+  }}
+/>
+
+                                    </div>
                   <div className="mb-3">
                     <label
                       htmlFor="textarea-input"

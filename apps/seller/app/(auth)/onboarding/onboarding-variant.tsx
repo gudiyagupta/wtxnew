@@ -113,7 +113,7 @@ export default function RegisterControl() {
   });
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
@@ -316,7 +316,7 @@ export default function RegisterControl() {
           typeOfIndustry: industry_type,
           businessEmailId: business_email,
           businessPhone: business_phone.toString(),
-          companyWebsite: company_website,
+          ...(company_website && company_website.trim() !== "" && { companyWebsite: company_website }),
           aboutCompany: company_description,
           additionalCertificate: additionalCertificates,
           certificateNo: additionalCertificateNumbers,
@@ -351,11 +351,13 @@ export default function RegisterControl() {
       else {
         setFCMCalled(true);
         refetchSellerDetails();
-        // Cookies.set('onboardedStatus', 'true');
-        // window.localStorage.setItem('onboardedStatus', 'true');
+        Cookies.set('onboardedStatus', 'true', {
+          expires: 1,
+          secure: true,
+        });
         toast.success(data?.sellerOnboarding?.message);
+       window.location.href = '/app/dashboard';
         // handleRequestKyc(RequestKYC);
-        router.push('/app/dashboard');
       }
       setLoading(false);
     } catch (err: any) {

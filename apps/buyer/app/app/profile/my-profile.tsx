@@ -90,8 +90,8 @@ const BuyerProfile = () => {
   const [countriesList, setCountrieesList] = useState<any>([]);
 
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
-    const token = window.localStorage.getItem('accessToken') || '';
+    const userID = Cookies.get('userId') || '';
+    const token = Cookies.get('accessToken') || '';
     setBuyerId(userID);
     setbuyerToken(token);
   };
@@ -365,16 +365,16 @@ const BuyerProfile = () => {
   return (
     <Spinner show={loading}>
       <div className="container mt-5">
-        <div className="row">
+        <div className="row mt-5 md-mt-0">
           <div className="col-lg-12 col-12 p-0">
             {/* card */}
 
             {/* card body */}
-            <div className="">
+            <div className="mt-5 md-mt-0">
               {/* <h2>Buyer Profile</h2> */}
               <div className="mb-4 d-flex position-relative profile-card card pb-5">
-                <div className="d-flex justify-content-end gap-2 position-absolute m-0 me-4 end-0">
-                  {getKycStatus(buyerData?.kyc) === false && (
+            <div className="button-group d-flex justify-content-end gap-2 position-absolute m-0 me-4 end-0 flex-wrap flex-md-nowrap">
+                {getKycStatus(buyerData?.kyc) === false && (
                     <button
                       type="submit"
                       onClick={() => {
@@ -384,45 +384,43 @@ const BuyerProfile = () => {
                     >
                       Manage Account
                     </button>)}
-                  {getKycStatus(buyerData?.kyc) === false && (
-                    <button
-                      type="submit"
-                      onClick={handleAddBankClick}
-                      className="btn-filled"
-                    >
-                      {buyerData?.isAccountAdded ? 'Edit Bank' : 'Add bank'}
-                    </button>
-                  )}
-                  {getKycStatus(buyerData?.kyc) === false && buyerData?.onboardedStatus && (
-                    <button
-                      type="submit"
-                      onClick={handlePayXModal}
-                      className="btn-filled"
-                    >
-                      {payXButtonText}
-                    </button>)}
+  {getKycStatus(buyerData?.kyc) === false && (
+    <button
+      type="submit"
+      onClick={handleAddBankClick}
+      className="btn-filled"
+    >
+      {buyerData?.isAccountAdded ? "Edit Bank" : "Add bank"}
+    </button>
+  )}
 
-                  {/* buyer can't edit profile till onboarding isn't done */}
-                  {buyerData?.onboardedStatus && (
-                    <button
-                      type="submit"
-                      onClick={() => {
-                        window.location.href = '/app/profile/edit/company-info';
-                      }}
-                      className="btn-filled"
-                    >
-                      Edit Profile
-                    </button>
-                  )}
-                  {/* </button> */}
-                  <button
-                    className="btn-filled"
-                    onClick={() => setOpenChangePassword(true)}
-                  >
-                    Change Password
-                  </button>
-                </div>
-                <div className="d-flex align-items-start">
+  <button
+    type="submit"
+    onClick={handlePayXModal}
+    className="btn-filled"
+  >
+    {payXButtonText}
+  </button>
+
+  <button
+    className="btn-filled"
+    onClick={() => setOpenChangePassword(true)}
+  >
+    Change Password
+  </button>
+
+  <button
+    type="submit"
+    onClick={() => {
+      window.location.href = "/app/profile/edit/company-info";
+    }}
+    className="btn-filled"
+  >
+    Edit Profile
+  </button>
+</div>
+
+                <div className="d-flex align-items-start mt-10 md-mt-0">
                   <div className="position-relative">
                     {buyerData?.image || imgUrl.length ? (
                       <img

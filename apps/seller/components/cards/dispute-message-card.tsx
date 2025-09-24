@@ -197,49 +197,51 @@ const DisputeMessageCard: React.FC<MessageCardProps> = ({
   creationTime,
   attachments = [],
 }) => {
-  // get details from local storage
   const userEmail =
-    typeof window !== 'undefined'
-      ? window?.localStorage?.getItem('email')
+    typeof window !== "undefined"
+      ? window?.localStorage?.getItem("email")
       : null;
+
   return (
-    <div
-      className="d-flex"
-      style={{ justifyContent: from === 'api' ? 'flex-end' : 'flex-start' }}
-    >
-      <div className={`message-block ${from === 'api' ? 'user' : 'admin'}`}>
-        {/* Header */}
-        <div className="message-header">
-          {/* <div className="d-flex gap-2">
-            <strong>{from === 'api' ? 'To:' : 'From:'}</strong>
-            <p>Support Team</p>
-          </div> */}
-          {/* {from === 'api' && (
-            <div className="d-flex gap-2">
-              <strong>From: </strong>
-              <p>{userEmail}</p>
-            </div>
-          )} */}
-          <div className="d-flex gap-2">
-            <p>{formatDate(creationTime)}</p>
-          </div>
+    <div className={`message-block ${from === "api" ? "admin" : "user"}`}>
+      <div className="message-header row gx-2 gy-1">
+        {/* To / From */}
+        <div className="col-12 col-md-auto d-flex gap-2 align-items-center">
+          <strong>{from === "api" ? "To:" : "From:"}</strong>
+          <p className="mb-0 text-break">Support Team</p>
         </div>
 
-        {/* Content */}
-        <div className='text-overflow-wrapper'>{parseHtmlString(content)}</div>
-
-        {/* Attachments */}
-        {attachments.length > 0 && (
-          <div className="attachments">
-            {attachments.map((attachment, index) => (
-              <div key={index}>{RenderMedia(attachment)}</div>
-            ))}
+        {/* From email (only if api) */}
+        {from === "api" && (
+          <div className="col-12 col-md-auto d-flex gap-2 align-items-center">
+            <strong>From:</strong>
+            <p className="mb-0 text-break">{userEmail}</p>
           </div>
         )}
+
+        {/* Date */}
+        <div className="col-12 col-md-auto d-flex gap-2 align-items-center">
+          <p className="mb-0 text-muted small">{formatDate(creationTime)}</p>
+        </div>
       </div>
+
+      {/* message content */}
+      <div className="message-body mt-1">
+        {parseHtmlString(content)}
+      </div>
+
+      {/* attachments */}
+      {attachments.length > 0 && (
+        <div className="attachments mt-2 d-flex flex-wrap gap-2">
+          {attachments.map((attachment, index) => (
+            <div key={index}>{RenderMedia(attachment)}</div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
+
 
 export default DisputeMessageCard;
 

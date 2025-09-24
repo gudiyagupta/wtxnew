@@ -50,6 +50,7 @@ import { socket } from '../../../../../utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import { AlertTriangle } from 'lucide-react';
 import TrackerNotAssinged from 'apps/buyer/components/integrityTracker/trackerNotFound';
+import Cookies from 'js-cookie';
 const TrackOrder = () => {
   Chart.register(CategoryScale);
   const router = useRouter();
@@ -70,7 +71,8 @@ const TrackOrder = () => {
   const [isloading, setisloading] = useState<boolean>(false);
   Chart.register(CategoryScale);
   const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
-  const token = window.localStorage.getItem('accessToken');
+  const token = Cookies.get('accessToken');
+
   // Called the custom Socket Hook
   useSocketHook(pathName);
   useEffect(() => {
@@ -304,7 +306,7 @@ const TrackOrder = () => {
   };
 
   const mapContainerStyle = {
-    width: '300px',
+    // width: '300px',
     height: '420px',
   };
   const { isLoaded, loadError } = useLoadScript({
@@ -510,7 +512,7 @@ const TrackOrder = () => {
 
   return (
     <Spinner show={loading || !isLoaded}>
-      <div className="container mt-4 mb-4 track-order-detail bg-white">
+      <div className="container mt-9 mt-md-4 mb-4 track-order-detail bg-white">
         <div className="h-100 pb-10">
           <div className="d-flex justify-content-between detail-top-box2 ms-2 px-3">
             <div
@@ -547,9 +549,9 @@ const TrackOrder = () => {
             </div>
           </div>
 
-          <div className="graph-map-card">
-            <div className="row">
-              <div className="col-5">
+          {/* <div className="graph-map-card"> */}
+            <div className="d-flex flex-column flex-md-row justify-content-center align-items-center justify-content-md-between">
+              <div className="col-8 col-md-5">
                 <div className="ps-3 mt-4 mb-4">
                   {(TrackOrderDetail?.transXOrderType === 'Transx_Pickup' ||
                     (TrackOrderDetail?.transXOrderType === 'Transx_Delivery' &&
@@ -599,6 +601,8 @@ const TrackOrder = () => {
                         </div>
                       </div>
                     )}
+
+
                   {/* <GoogleMap
                     mapContainerStyle={mapContainerStyle}
                     zoom={10}
@@ -691,7 +695,7 @@ const TrackOrder = () => {
                   )}
                 </div>
               </div>
-              <div className="col-7">
+              <div className="col-8 col-md-5">
                 {(TrackOrderDetail?.transXOrderType === 'Transx_Pickup' ||
                   (TrackOrderDetail?.transXOrderType === 'Transx_Delivery' &&
                     TrackOrderDetail?.transxPo?.isBST)) &&
@@ -799,7 +803,7 @@ const TrackOrder = () => {
                 )}
               </div>
             </div>
-          </div>
+          {/* </div> */}
           {TrackOrderDetail?.integrityTracker && (
             <>
               <div className="card-body p-0 pb-4 mt-3">

@@ -7,13 +7,6 @@ import { TestimonialSection } from 'apps/seller/components/testimonial/Testimoni
 
 const WholesaleBusiness = () => {
   const sectionsData = [
-    // {
-    //   title: 'Analytics and harvest forecasting tools',
-    //   description:
-    //     'Making decisions about crop selection and market timing can be challenging. World TradeX provides tools that offer market insights and help you optimize production based on seasonal trends and global demand patterns.',
-    //   subtext: 'Learn more about features and tools',
-    //   imageUrl: '/data/w1.png',
-    // },
     {
       title: 'Request for Quotation (RFQ) marketplace',
       description:
@@ -50,7 +43,6 @@ const WholesaleBusiness = () => {
       bulletPoints: [
         'Create a digital storefront for your farm products and gain global visibility - no technical expertise is required.',
         'Set minimum order quantities (MOQs) and seasonal pricing structures for your agricultural products.',
-        // 'Utilize smart posting and API integration to effortlessly list harvests and automatically optimize for maximum visibility.',
         'Monitor and manage customer inquiries, and track leads and orders all from a single dashboard.',
       ],
     },
@@ -59,10 +51,10 @@ const WholesaleBusiness = () => {
       bulletPoints: [
         'World TradeX takes as low as 0% commission from most countries. Keep more of your earnings compared to other agricultural marketplaces.',
         "We understand the critical nature of farmer-buyer relationships. That's why you maintain complete ownership. Access detailed data on potential buyers, including contact information to negotiate order specifications and delivery terms.",
-        // 'Become a premium agricultural supplier and get your farm business verified, building greater trust with potential buyers.',
       ],
     },
   ];
+
   return (
     <>
       <HeroSection
@@ -71,19 +63,16 @@ const WholesaleBusiness = () => {
         imageUrl="/data/w-hero.png"
         description="The agricultural industry is rapidly changing digital transformation. Retailers and food processors have recognized the value of sourcing produce and farm supplies online. These businesses now turn to the internet to find agricultural wholesalers and distributors. Agricultural suppliers face a clear choice: adopt a digital approach to wholesaling or miss significant opportunities to expand their business."
       />
-      {/* <ExplorerSection
-        title="Boost your agribusiness: enabling B2B agricultural sales on World TradeX is simple"
-        description="Explore digital pathways to connect with one of the largest networks of agricultural buyers and accelerate your sales on World TradeX."
-      /> */}
       <section className="py-5 mt-8 bg-white">
         <div className="container">
-          <div className="row justify-content-center text-center mb-5">
+          {/* Heading */}
+          <div className="row justify-content-center text-center mb-5 px-2 px-md-0">
             <div className="col-lg-10">
-              <h2 className="fw-bold text-dark mb-3">
-                Why choose World TradeX for agricultural wholesale distribution
+              <h2 className="fw-bold text-dark mb-3 fs-4 fs-md-2">
+                Why choose WorldTradeX for agricultural wholesale distribution
               </h2>
               <p
-                className="text-secondary mx-auto"
+                className="text-secondary mx-auto fs-6 fs-md-5"
                 style={{ maxWidth: '800px' }}
               >
                 Whether you're a farmer looking to distribute your harvest or an
@@ -93,30 +82,25 @@ const WholesaleBusiness = () => {
             </div>
           </div>
 
-          <div className="row g-4">
-            <div className="row mb-4 justify-content-center">
-              {features.slice(0, 2).map((feature, index) => (
-                <div key={index} className="col-md-6 mb-4">
-                  <FeatureCard {...feature} />
-                </div>
-              ))}
-            </div>
-            <div className="row justify-content-center mb-4">
-              {features.slice(2, 4).map((feature, index) => (
-                <div key={index} className="col-md-6 mb-4">
-                  <FeatureCard {...feature} />
-                </div>
-              ))}
-            </div>
+          {/* Features */}
+          <div className="row g-3 g-md-4">
+            {features.map((feature, index) => (
+              <div
+                key={index}
+                className="col-12 col-md-6 mb-3 mb-md-4 d-flex"
+              >
+                <FeatureCard {...feature} />
+              </div>
+            ))}
           </div>
         </div>
       </section>
+
       <TradeSection
         sections={sectionsData}
         title="Innovative digital tools that transform the agricultural wholesale experience"
         description="World TradeX is equipped with all the digital tools necessary for success as an online agricultural wholesaler."
       />
-      {/* <TestimonialSection title="Hear from successful worldtradex.com sellers" /> */}
 
       <CtaSection
         title="Are You Prepared to Expand Your Farming Enterprise?"

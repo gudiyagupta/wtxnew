@@ -16,7 +16,6 @@ export enum ProductType {
   COMMODITY = "COMMODITY",
 }
 
-
 export type ModelProductCategoryConditionInput = {
   productType?: ModelProductTypeInput | null,
   name?: ModelStringInput | null,

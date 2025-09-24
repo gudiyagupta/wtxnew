@@ -25,7 +25,7 @@ export const clearUserData = async () => {
 };
 
 export const handleDeleteFCM = async (client: ApolloClient<any>) => {
-  const id = localStorage.getItem('FcmTokenId');
+  const id = Cookies.get('FcmTokenId');
 
   if (!id) {
     return;
@@ -77,10 +77,8 @@ export const findCommonDates = (messagesByDate: any) => {
 
 // ai queries
 export const fetchAiQuery = async (user_query: string) => {
-  const authToken =
-    typeof window !== 'undefined' ? localStorage.getItem('accessToken') : '';
-  const sessionId =
-    typeof window !== 'undefined' ? sessionStorage.getItem('SessionId') : '';
+  const authToken = typeof window !== "undefined" ? Cookies.get("accessToken") : "";
+  const sessionId = typeof window !== "undefined" ? sessionStorage.getItem("SessionId") : "";
   const body: Record<string, any> = { user_query };
   if (sessionId) body.sessionId = sessionId;
 
@@ -102,8 +100,7 @@ export const fetchAiQuery = async (user_query: string) => {
 };
 
 export const GetAiHistory = async () => {
-  const authToken =
-    typeof window !== 'undefined' ? localStorage.getItem('accessToken') : '';
+  const authToken = typeof window !== "undefined" ? Cookies.get("accessToken") : "";
   const response = await axios.get(
     `${process.env.NEXT_PUBLIC_SOCKET_URL}/ai-chats`,
     {

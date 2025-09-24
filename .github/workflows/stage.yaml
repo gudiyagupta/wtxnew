@@ -1,0 +1,13 @@
+name: Deploy to Vercel (staging)
+on:
+  push:
+    branches: [ "staging" ]
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Vercel Deploy Hook
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_STAGING }}
+        run: curl -s -X POST "$HOOK"

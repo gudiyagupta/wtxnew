@@ -1,6 +1,7 @@
 // utils/axiosClient.ts
 import axios from 'axios';
-import { PUBLIC_INVESTOR_CMS_URL } from '../constants/env';
+import { PPD_AI_QUOTE_RECOMMENDATION, PUBLIC_INVESTOR_CMS_URL } from '../constants/env';
+import toast from 'react-hot-toast';
 
 
 const CMS_BASE_URL = PUBLIC_INVESTOR_CMS_URL;
@@ -23,3 +24,30 @@ export const fetchCMSData = async <T>(endpoint: string, params?: Record<string, 
     );
   }
 };
+
+const API_URL =
+  `${PPD_AI_QUOTE_RECOMMENDATION}ppd/quoteRecommendation`;
+
+interface QuoteRecommendationPayload {
+  rfqId: string;
+  quoteId: string;
+  rfqType: string;
+}
+
+export async function AddPpdQuoteRecommendation(
+  payload: QuoteRecommendationPayload
+) {
+  try {
+    const response = await axios.post(API_URL, payload, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+      setTimeout(() => {
+             window.location.href = '/app/rfq';
+        }, 1000);
+  } catch (error: any) {
+    toast.error(error.response?.data || error.message);
+    throw error;
+  }
+}

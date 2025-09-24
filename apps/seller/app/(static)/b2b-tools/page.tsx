@@ -172,37 +172,33 @@ const Tools = () => {
           itemType="feature"
         />
       </section>
-      <section className="container py-14 ">
-        <h5 className="text-center fw-bold">Order Management</h5>
-        <h1 className="text-center fw-bold mt-4">
-          Manage every step in one place
-        </h1>
-        <p className="text-center mt-4 px-18">
-          Give your customers extra value by giving them what they require in a
-          single space. Utilize on-platform tools for a seamless process for you
-          and your buyers.
-        </p>
-        <div className="row g-4 w-100 mt-8 justify-content-center">
-          <div className="col-12 col-md-4">
-            <FeatureCard
-              title="Protection"
-              description="Accept customer payments through World TradeX "
-            />
-          </div>
-          <div className="col-12 col-md-4">
-            <FeatureCard
-              title="Payments"
-              description="Facilitate secure transactions through financing services, bank transfer. Transfer funds into your personal account with minimal or no commission fees, depending on your country."
-            />
-          </div>
-          {/* <div className="col-12 col-md-4">
-            <FeatureCard
-              title="Payments"
-              description="Utilize adaptable shipping templates that allow for the usage of World TradeX Shipping or your preferred logistics provider for quotations and fulfillment."
-            />
-          </div> */}
-        </div>
-      </section>
+   <section className="container py-5">
+  <h5 className="text-center fw-bold">Order Management</h5>
+  <h1 className="text-center fw-bold mt-4">
+    Manage every step in one place
+  </h1>
+  <p className="text-center mt-4 px-3 px-md-5">
+    Give your customers extra value by giving them what they require in a
+    single space. Utilize on-platform tools for a seamless process for you
+    and your buyers.
+  </p>
+
+  <div className="row g-4 w-100 mt-5 justify-content-center">
+    <div className="col-12 col-md-4">
+      <FeatureCard
+        title="Protection"
+        description="Accept customer payments through WorldTradeX "
+      />
+    </div>
+    <div className="col-12 col-md-4">
+      <FeatureCard
+        title="Payments"
+        description="Facilitate secure transactions through financing services, bank transfer. Transfer funds into your personal account with minimal or no commission fees, depending on your country."
+      />
+    </div>
+  </div>
+</section>
+
     </>
   );
 };

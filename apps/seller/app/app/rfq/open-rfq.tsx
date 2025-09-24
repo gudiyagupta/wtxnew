@@ -12,6 +12,7 @@ import CustomPaginatedItems from 'apps/seller/components/pagination/customPagina
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import { Spinner } from '@wtx/shared/ui';
 import { WTX_LOGO } from 'apps/seller/assets';
+import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import { GET_ONBOARDING_PROGRESS, GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 
@@ -189,7 +190,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
       ],
     }));
   useEffect(() => {
-    const id = localStorage.getItem('userId') || '';
+    const id = Cookies.get('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchOpenRFQs(id, 1); // page 1 on mount

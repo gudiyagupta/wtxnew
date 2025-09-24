@@ -1,9 +1,10 @@
 'use client';
 import Image from 'next/image';
 import { useRef, useState } from 'react';
-import styles from './Tooltip.module.css';
-import { usePathname } from 'next/navigation';
+import styles from './Tooltip.module.css'; 
 import { ALERT_ICON } from 'apps/ppd/assets';
+import { usePathname } from 'next/navigation';
+
 
 const Tooltip = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
@@ -26,8 +27,10 @@ const Tooltip = ({ children }: { children: React.ReactNode }) => {
   const handleMouseLeave = () => {
     setShowTooltip(false);
   };
+
   const isOnOnboarding = typeof pathname === 'string' && pathname.startsWith('/onboarding');
   const tooltipWidth = isOnOnboarding ? 300 : 400;
+
   return (
     <div
       className={styles.tooltipContainer}
@@ -46,7 +49,7 @@ const Tooltip = ({ children }: { children: React.ReactNode }) => {
         {children}
       </div>
       <span ref={iconRef} className="cursor-pointer">
-        <Image src={ALERT_ICON} height={20} width={20} alt="help" />
+        <Image src={ALERT_ICON} height={24} width={24} alt="help" />
       </span>
     </div>
   );

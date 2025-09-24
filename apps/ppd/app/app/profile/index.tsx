@@ -93,7 +93,7 @@ const ProfileControl = () => {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      setUserId(window.localStorage.getItem('userId'));
+      setUserId(Cookies.get('userId') ?? null);
     }
   }, []);
 
@@ -133,7 +133,7 @@ const ProfileControl = () => {
       if (response?.switchToSellerProfile?.generateAuthToken) {
         const generateAuthToken = response?.switchToSellerProfile?.generateAuthToken;
         // delete fcm token
-        const id = localStorage.getItem('FcmTokenId');
+        const id = Cookies.get('FcmTokenId');
 
         await deleteFCMToken({
           variables: {
@@ -463,7 +463,7 @@ const ProfileControl = () => {
           )}
         </div>
       </div>
-      <div className="table-tabs rounded profile mt-3 mx-5">
+      <div className="table-tabs rounded profile mt-3 mx-5 ">
         <div className="position-relative w-100">
           <Tabs options={options} updateState={updateOptions} />
         </div>
@@ -493,7 +493,7 @@ const ProfileControl = () => {
                             <p className="tit-8">Email Address</p>
                           </div>
                           <div className="col-8">
-                            <p className="tit-7">
+                            <p className="tit-7 text-break text-md-nowrap">
                               {data?.getUser?.data?.email}
                             </p>
                           </div>
@@ -566,7 +566,7 @@ const ProfileControl = () => {
                             <p className="tit-8">Business Email Address</p>
                           </div>
                           <div className="col-6">
-                            <p className="tit-7">
+                            <p className="tit-7 text-break text-md-nowrap">
                               {
                                 data?.getUser?.data?.representativeInformation
                                   ?.email
@@ -655,7 +655,7 @@ const ProfileControl = () => {
                                 <p className="tit-8">Business Email Address</p>
                               </div>
                               <div className="col-6">
-                                <p className="tit-7">
+                                <p className="tit-7 text-break text-md-nowrap">
                                   {
                                     data?.getUser?.data?.aboutYouInformation
                                       ?.email
@@ -748,7 +748,7 @@ const ProfileControl = () => {
                             <p className="tit-8">Business Email ID</p>
                           </div>
                           <div className="col-8">
-                            <p className="tit-7">
+                            <p className="tit-7 text-break text-md-nowrap">
                               {
                                 data?.getUser?.data
                                   ?.additionalBusinessInformation

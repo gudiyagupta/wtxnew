@@ -20,10 +20,19 @@ export const FIREBASR_VAPID_KEY = process.env.NEXT_PUBLIC_FIREBASR_VAPID_KEY;
 
 // elastic search
 export const ELASTIC_SEARCH_URL = `${process.env.NEXT_PUBLIC_ELASTIC_SEARCH_BASE_URL}`;
+export const APPLE_STORE_URL = process.env.NEXT_PUBLIC_APPLE_STORE_URL
+export const GOOGLE_PLAY_STORE_URL = process.env.NEXT_PUBLIC_GOOGLE_PLAY_STORE_URL
+
+export const IOS_SCHEME = process.env.NEXT_PUBLIC_IOS_SCHEME 
+export const IOS_OPEN_URL = process.env.NEXT_PUBLIC_IOS_OPEN_URL
+export const ANDROID_PACKAGE_NAME = process.env.NEXT_PUBLIC_ANDROID_PACKAGE_NAME 
+export const ANDROID_SCHEME = process.env.NEXT_PUBLIC_ANDROID_SCHEME 
+export const ANDROID_INTENT_URL = process.env.NEXT_PUBLIC_ANDROID_INTENT_URL
 export const ELASTIC_USER_NAME = process.env.NEXT_PUBLIC_USER_NAME;
 export const ELASTIC_USER_PASSWORD = process.env.NEXT_PUBLIC_USER_PASSWORD;
 export const PUBLIC_INVESTOR_CMS_URL=`${process.env.NEXT_PUBLIC_SOCKET_URL}/api/cms/`;
 export const PUBLIC_GDPR_URL=process.env?.NEXT_PUBLIC_GDPR_BASE_URL
+export const PPD_AI_QUOTE_RECOMMENDATION=process.env.NEXT_PUBLIC_AI_QUOTE_RECOMMENDATION
 
 // top microphone
 export const TOP_MICROPHONE_URL = process.env.NEXT_PUBLIC_AI_VOICE_NAVIGATION_URL;

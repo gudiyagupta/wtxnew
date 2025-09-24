@@ -28,6 +28,7 @@ import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './(store)/store';
+import '../components/chatbot-button/chatbotbutton.css';
 
 // Function to handle logout
 
@@ -38,8 +39,8 @@ const wsLink = new GraphQLWsLink(
 );
 
 const authLink = setContext((_, { headers }) => {
-  const accessToken = window.localStorage.getItem('accessToken');
-  const idToken = window.localStorage.getItem('idToken');
+  const accessToken = Cookies.get('accessToken');
+  const idToken = Cookies.get('idToken');
   return {
     headers: {
       ...headers,
@@ -132,8 +133,9 @@ import SearchBar from '../components/searchbar/SearchBar';
 import mixpanel from 'mixpanel-browser';
 import { MixpanelUserReset } from '../utils/mixPanel';
 import { clearAllCookies } from '../utils/functions';
-import { PUBLIC_GDPR_URL } from '../constants/env';
 import Script from 'next/script';
+import AppEngagementModal from '../components/app-promo/AppEngagementModal';
+import { PUBLIC_GDPR_URL } from '../constants/env';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -151,7 +153,9 @@ export default function RootLayout({
   const router = useRouter(); // Get router instance
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
   const searchParams = useSearchParams();
+  const [initialDelayDone, setInitialDelayDone] = useState(false);
   const platform = searchParams.get('platform');
+  const [showSearch, setShowSearch] = useState(false);
   const [hide, setHide] = useState(false);
 
   useEffect(() => {
@@ -170,7 +174,9 @@ export default function RootLayout({
     sessionStorage.clear();
 
     clearAllCookies();
-
+    Cookies.remove("onboardedStatus");
+    Cookies.remove('refreshAccessToken');
+    Cookies.remove('accessToken');
     MixpanelUserReset();
     clearAllCookies();
     localStorage.clear();
@@ -235,14 +241,23 @@ export default function RootLayout({
     }
   }, [pathname]);
 
+  useEffect(() => {
+    setInitialDelayDone(false);
+    const timer = window.setTimeout(() => {
+      setInitialDelayDone(true);
+    }, 2000);
+  
+    return () => clearTimeout(timer);
+  }, [pathname]);
+
   return (
     <html lang="en">
       <head>
-         <meta
+          <meta
           name="description"
-          content="World TradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
+          content="WorldTradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
         />
-         <meta name="robots" content="noindex, nofollow" />
+        <meta name="robots" content="noindex, nofollow" />
         <link
           href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
           rel="stylesheet"
@@ -283,19 +298,24 @@ export default function RootLayout({
           rel="stylesheet"
         ></link>
 
-        <script
+        {/* <script
           src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
           integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
           crossOrigin="anonymous"
           defer
-        ></script>
+        ></script> */}
+        <Script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+        />
         <script
           src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
           integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
           crossOrigin="anonymous"
         ></script>
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
-        {/* <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places"></script> */}
         <Script
           src={`https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&libraries=places`}
           strategy="afterInteractive"
@@ -320,25 +340,29 @@ export default function RootLayout({
             }
           >
             <ApolloProvider client={client}>
-              <>
-                {!hide && <Header />}
-                {width < 800 &&
-                  !['/', '/register', '/onboarding', '/terms', '/privacy-policy', '/why-us', '/safe-and-easy-payments'].includes(pathname) && (
-                    <div className="mobile-warning">
-                      For the best experience with [World Trade X], download our
-                      mobile app and enjoy seamless browsing and enhanced
-                      features!
-                    </div>
+              {/* Show loader overlay until initialDelayDone is true */}
+              {!initialDelayDone ? (
+                <div
+                  className="d-flex justify-content-center align-items-lg-center"
+                  style={{ height: '30rem' }}
+                >
+                  <div className="spinner-border primary" role="status"></div>
+                </div>
+              ) : (
+                <>
+                  {!hide && <Header />}
+                  <main className={`${pathname.includes('/app') ? 'mt-18 mt-sm-15' : `${pathname === '/' ? 'mt-10 mt-sm-0' : 'mt-18 mt-sm-0'}`}`}>
+                    {children}
+                  </main>
+                  {/* App engagement modal - mobile web only */}
+                  {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
+                  <Toaster containerStyle={{ zIndex: 9999999999 }} />
+                  {!pathname.includes('/app') && !hide && <Footer />}
+                  {!pathname.includes('/ai') && pathname !== '/' && (
+                    <div className="ai-search-bar mb-5">{!hide && <SearchBar />}</div>
                   )}
-                <main className={`${pathname.includes('/app') ? 'mt-15' : ''}`}>
-                  {children}
-                </main>
-                <Toaster containerStyle={{ zIndex: 9999999999 }} />
-                {!pathname.includes('/app') && !hide && <Footer />}
-                {!pathname.includes('/ai') && pathname !== '/' && (
-                  <div className="ai-search-bar">{!hide && <SearchBar />}</div>
-                )}
-              </>
+                </>
+              )}
             </ApolloProvider>
           </PersistGate>
         </Provider>

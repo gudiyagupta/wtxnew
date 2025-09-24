@@ -44,6 +44,7 @@ const DeliveryDataComponent: React.FC<DeliveryDataProps> = ({
   return (
     <div key={index}>
       {/* addressLine1 */}
+    <div className='w-100 w-md-50 '>
       <div className="mb-3 ">
         <input
           type="text"
@@ -131,7 +132,7 @@ const DeliveryDataComponent: React.FC<DeliveryDataProps> = ({
           }
         />
       </div>
-
+    </div>
       {/* Package Dimensions Inputs */}
       <div className="row align-items-center mb-3 dimensions_section position-relative">
         <div className="col-md-6">

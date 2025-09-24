@@ -36,3 +36,12 @@ export const CREATE_DIRECT_PAYMENT = gql`
     }
   }
 `;
+
+export const CANCEL_QUOTE=gql`
+mutation CancelQuote($input: RejectQuoteInput) {
+  cancelQuote(input: $input) {
+    success
+    message
+  }
+}
+`
