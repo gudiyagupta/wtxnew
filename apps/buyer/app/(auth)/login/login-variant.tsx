@@ -231,7 +231,7 @@ export default function RegisterControl() {
   };
 
   return (
-    <div className="col-12 col-md-12 col-xl-12 sign_up_container p-4 mt-15">
+    <div className="col-12 col-md-12 col-xl-12 sign_up_container p-4 mt-12">
       <div
         className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}
