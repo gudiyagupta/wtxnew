@@ -20,6 +20,8 @@ export { default as EXCEL_ICON } from './xls.png';
 export { default as EXPERTIES } from './expertise.jpg'
 export { default as LEVERAGING } from './leveraging.jpg'
 export { default as NO_PROFILE_IMAGE } from './no_profile.jpg';
+export { default as NO_IMAGE_AVAILABLE_ICON } from './no-picture-available-icon.png';
+
 
 export const XLS_ICON =
   'https://cdn-icons-png.flaticon.com/512/2991/2991101.png';

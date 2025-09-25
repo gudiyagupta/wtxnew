@@ -589,6 +589,8 @@ export default function ProductDetailsPage() {
           <div className="tab-content mt-3">
             {/* Product Details Tab */}
             {activeTab === 'product-details' && (
+            <>
+            <h6 className="mt-2">{SecondaryProductDetail?.description}</h6>
               <div className="tab-pane fade show active">
                 <h6 className="mt-2">{SecondaryProductDetail?.description}</h6>
                 <table className="table">
@@ -650,6 +652,7 @@ export default function ProductDetailsPage() {
                 </table>
                
               </div>
+            </>
             )}
 
             {/* Buyer Info Tab */}

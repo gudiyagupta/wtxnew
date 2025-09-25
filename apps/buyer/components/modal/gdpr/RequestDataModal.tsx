@@ -33,7 +33,7 @@ const DataRequestModal: React.FC<Props> = ({ show, handleClose }) => {
           <p className="text-muted mb-4">You're almost done…</p>
 
           <p className="text-muted" style={{ fontSize: '0.95rem' }}>
-            At World Trade X, safeguarding your data and privacy is one of our
+            At World TradeX, safeguarding your data and privacy is one of our
             core commitments. To complete your request, we've sent a
             verification link to your registered email. Please click the link to
             confirm your request.

@@ -156,6 +156,13 @@ export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
     description: 'Seller RFQs overview',
     category: 'rfq'
   },
+
+  rfq_open:{
+    path: '/app/rfq',
+    requiresAuth: true,
+    description: 'Open RFQs overview',
+    category: 'rfq'
+  },
   
   rfq_seller_raised: {
     path: '/app/rfq',

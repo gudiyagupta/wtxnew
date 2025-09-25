@@ -20,7 +20,7 @@ const IntegrityTracker = (props: any) => {
           <div
             className="modal-content position-relative"
             style={{
-              height: '616px',
+              height: '550px',
               width: '480px',
             }}
           >
@@ -43,7 +43,7 @@ const IntegrityTracker = (props: any) => {
               without an Integrity Tracker ?
             </h5>
             <div
-              className="modal-body mb-9 mt-6"
+              className="modal-body mt-6"
               style={{ marginTop: '', padding: '0px 30px' }}
             >
               <div>

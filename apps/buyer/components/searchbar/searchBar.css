@@ -25,6 +25,7 @@ height: 56px;
   border-radius: 50px;
   border: none;
   font-size: 1rem;
+  color: black;
   transition: width 260ms ease, padding 200ms ease, opacity 200ms ease;
   outline: none;
   opacity: 0;

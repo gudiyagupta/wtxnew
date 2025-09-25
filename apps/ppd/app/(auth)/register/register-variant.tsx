@@ -540,7 +540,7 @@ export default function RegisterControl() {
                     // onBlur={handleBlur}
                     />
                     <label className="form-check-label" htmlFor="tc">
-                      <div className="row">
+                      {/* <div className="row"> */}
                         <p className="checkbox-label1 m-0">
                           {' '}
                           I agree to{' '}
@@ -560,7 +560,7 @@ export default function RegisterControl() {
                             Privacy Policy{' '}
                           </a>{' '}
                         </p>
-                      </div>
+                      {/* </div> */}
                     </label>
                   </div>
                   {errors.tc && touched.tc && errors.tc && (
