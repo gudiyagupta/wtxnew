@@ -45,7 +45,7 @@ const ViewRaisedDetails = () => {
 
   const getBuyerID = () => {
     const userID = Cookies.get('userId') || '';
-     const Token = window.Cookies.get('accessToken') || '';
+     const Token = Cookies.get('accessToken') || '';
     setBuyerId(userID);
     setToken(Token)
   };
