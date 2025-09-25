@@ -90,7 +90,7 @@ const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
         </div>
 
         <p className="text-muted mb-4">
-          You can {sellerDetails?.ssoConsent === true ? 'revoke' : sellerDetails?.ssoConsent === false ? 're-grant' : sellerDetails?.ssoConsent === null ? 'grant' : ''} consent at any time in the future.
+          You can {sellerDetails?.ssoConsent === true ? 're-grant' : sellerDetails?.ssoConsent === false ? 'revoke' : sellerDetails?.ssoConsent === null ? 'revoke' : ''} consent at any time in the future.
         </p>
 
         {/* Buttons */}

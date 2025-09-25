@@ -64,6 +64,7 @@ export default function Id({ params }: Props) {
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [DirectOpen, setDirectOpen] = useState(false);
   const [amount, setamount] = useState('');
+  const [apiSuccess, setApiSuccess] = useState(false);
   const [bankList, setBankList] = useState([]);
   const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [transferLoader, setTranferLoader] = useState(false);
@@ -323,13 +324,10 @@ export default function Id({ params }: Props) {
         setIsComponentVisible(true);
 
         setCardMove(false);
+        setApiSuccess(true);
 
-        setShowNFTCard(true);
+        // setShowNFTCard(true);
         window.localStorage.setItem('rfqTabIndex', '2');
-        setTimeout(() => {
-          window.location.href = '/app/rfq';
-        }, 6000);
-        // setCountdown(5);
 
         toast.success(data?.acceptRFQ?.message);
 
@@ -611,7 +609,7 @@ export default function Id({ params }: Props) {
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
                             <div className="col-4">
-                              <p className="tit-8">Listing Type</p>
+                              <p className="tit-8">Product Type</p>
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
@@ -1386,13 +1384,15 @@ export default function Id({ params }: Props) {
         {isComponentVisible && (
           <MovingCard
             PoIDData={PoIDData}
+            showNFTCard={showNFTCard}
             OngoingInviteDetail={OngoingInviteDetail}
             isCardMove={isCardMove}
             countdown={countdown}
             showRedirectButton={showRedirectButton}
             redirectToRFQ={redirectToRFQ}
-            showNFTCard={showNFTCard}
             setCountdown={setCountdown}
+            apiSuccess={apiSuccess}
+            setShowNFTCard={setShowNFTCard}
           />
         )}
       </Spinner>

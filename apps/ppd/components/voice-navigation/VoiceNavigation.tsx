@@ -501,7 +501,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
         setTimeout(() => {
           setModalState('error');
           setErrorMessage('Command not recognized. Please try again.');
-          toast.error(data.message || 'Failed to process voice command');
+          // toast.error(data.message || 'Failed to process voice command');
         }, 0);
       }
     } catch (error) {
@@ -509,7 +509,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       setTimeout(() => {
         setModalState('error');
         setErrorMessage('Failed to process voice command. Please try again.');
-        toast.error('Network error. Please check your connection.');
+        // toast.error('Network error. Please check your connection.');
       }, 0);
     }
   };
@@ -844,8 +844,8 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
 
       {/* Modal using Portal */}
       {modalState !== 'closed' && portalContainer && createPortal(
-        <div className="voice-nav-overlay" onClick={handleClose}>
-          <div className="voice-nav-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="voice-nav-overlay">
+          <div className="voice-nav-modal">
             <div className="voice-nav-header">
               <h3 className="voice-nav-title">Voice Navigation</h3>
               <button className="voice-nav-close" onClick={handleClose}>

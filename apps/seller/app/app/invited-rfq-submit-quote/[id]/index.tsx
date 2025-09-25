@@ -900,7 +900,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                         <div className="col-12 col-md-6 col-lg-5">
                           <div className="row">
                             <div className="col-md-6 col-6">
-                              <p className="tit-8">Listing Type</p>
+                              <p className="tit-8">Product Type</p>
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-1">

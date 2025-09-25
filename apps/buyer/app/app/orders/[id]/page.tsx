@@ -707,7 +707,7 @@ export default function Id({ params }: Props) {
                           <span>Product</span>
                         </th>
                         <th>
-                          <span>Listing Type</span>
+                          <span>Product Type</span>
                         </th>
                         {order?.isFutureHarvest && <th>Status</th>}
                         {order?.isFutureHarvest && <th>Ready Date Range</th>}
@@ -1607,7 +1607,7 @@ export default function Id({ params }: Props) {
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
                             <div className="col-4">
-                              <p className="tit-8">Listing Type</p>
+                              <p className="tit-8">Product Type</p>
                             </div>
                             <div className="col-8">
                               <p className="tit-7">

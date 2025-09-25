@@ -229,7 +229,7 @@ export default function Id({ params }: Props) {
                 <>
                   <div className="col-xl-2-3 p-0 m-0">
                     <div className="">
-                      <h2 className="table-title1 p-0">Listing Type</h2>
+                      <h2 className="table-title1 p-0">Product Type</h2>
                       <p className="tit-8 m-0">
                         {Accepted_Seller_Deytail?.isFutureHarvest
                           ? 'Future Listing'

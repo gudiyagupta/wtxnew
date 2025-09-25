@@ -781,7 +781,7 @@ export default function OrderDetails({ params }: any) {
                       <thead className="bg-light">
                         <tr>
                           <th>Products</th>
-                          <th>Listing Type</th>
+                          <th>Product Type</th>
                           {orderDetails?.isFutureHarvest && <th>Status</th>}
                           {orderDetails?.isFutureHarvest && (
                             <th>Ready Date Range</th>

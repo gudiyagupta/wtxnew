@@ -27,11 +27,11 @@ const SsoProfileModal = (props: any) => {
             <>
               <p className="text-center mt-5">
                 {' '}
-                We found an existing account with the same credentials on
-                <br />
-                World TradeX. Would you like us to use your existing
-                <br />
-                information to help you set up your profile on this platform?.
+                “You already have a WorldTradeX account. Would you like to
+                 <br/> 
+                 use your existing details to speed up your onboarding on 
+                 <br/>
+                 this platform?”
               </p>
             </>
 

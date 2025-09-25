@@ -32,6 +32,7 @@ import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_REQUEST_FOR_QUATATION } from 'apps/buyer/constants/mix_panel_constant';
 import CountTimer from 'apps/buyer/components/timer/timer';
+import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
 
 interface Props {
   params: { id: string };
@@ -133,7 +134,7 @@ export default function Id(props: Props) {
             embedUrl: item?.url,
             onError: (e: any) => {
               e.target.src =
-                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                NO_IMAGE_AVAILABLE_ICON;
               e.target.onerror = null;
             },
           }))
@@ -144,7 +145,7 @@ export default function Id(props: Props) {
             thumbnail: product?.image,
             onError: (e: any) => {
               e.target.src =
-                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                NO_IMAGE_AVAILABLE_ICON;
               e.target.onerror = null;
             },
           },
@@ -152,9 +153,9 @@ export default function Id(props: Props) {
       : [
           {
             original:
-              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
+              NO_IMAGE_AVAILABLE_ICON,
             thumbnail:
-              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
+              NO_IMAGE_AVAILABLE_ICON,
           },
         ];
 

@@ -602,7 +602,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                               </div>
                               <div className="row">
                                 <div className="col-md-6 col-6">
-                                  <p className="tit-8">Listing Type</p>
+                                  <p className="tit-8">Product Type</p>
                                 </div>
                                 <div className="col-md-6 col-6">
                                   <p className="tit-1">

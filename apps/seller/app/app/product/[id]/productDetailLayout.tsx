@@ -419,7 +419,7 @@ const ProductDetailLayout = () => {
               <h5>Product Specification</h5>
               <div className=" col-12 flex-grow-1">
                 <h6 className="mt-3">
-                  Listing Type:{' '}
+                  Product Type:{' '}
                   {productDetailData?.getProductDetailsById?.data
                     ?.isFutureHarvest
                     ? 'Future Listing'

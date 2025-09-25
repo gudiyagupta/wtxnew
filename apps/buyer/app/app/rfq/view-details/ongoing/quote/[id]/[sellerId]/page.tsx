@@ -417,7 +417,7 @@ export default function Id({ params }: Props) {
         // Instead of showing NFT card immediately, start animation process
         setCardMove(false);
         setApiSuccess(true); // <-- NEW STATE to trigger animation in child
-        // setShowNFTCard(true); // ❌ REMOVE this direct call
+        // setShowNFTCard(true); // REMOVE this direct call
 
         window.localStorage.setItem('rfqTabIndex', '2');
 
@@ -630,7 +630,7 @@ export default function Id({ params }: Props) {
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
                             <div className="col-4">
-                              <p className="tit-8">Listing Type</p>
+                              <p className="tit-8">Product Type</p>
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
