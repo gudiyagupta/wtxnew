@@ -89,40 +89,33 @@ const DisputeMessageCard: React.FC<MessageCardProps> = ({
       ? window?.localStorage?.getItem('email')
       : null;
   return (
-    <div
-      className="d-flex"
-      style={{ justifyContent: from === 'api' ? 'flex-end' : 'flex-start' }}
-    >
-      <div className={`message-block ${from === 'api' ? 'user' : 'admin'}`}>
-        {/* Header */}
-        <div className="message-header">
-          {/* <div className="d-flex gap-2">
-            <strong>{from === 'api' ? 'To:' : 'From:'}</strong>
-            <p>Support Team</p>
-          </div> */}
-          {/* {from === 'api' && (
-            <div className="d-flex gap-2">
-              <strong>From: </strong>
-              <p>{userEmail}</p>
-            </div>
-          )} */}
-          <div className="d-flex gap-2">
-            <p>{formatDate(creationTime)}</p>
-          </div>
+    <div className={`message-block ${from === 'api' ? 'admin' : 'user'}`}>
+      <div className="message-header row gx-2 gy-1">
+        <div className="col-12 col-md-auto d-flex gap-2 align-items-center">
+          <strong>{from === 'api' ? 'To:' : 'From:'}</strong>
+         <p className="mb-0 text-break">Support Team</p>
         </div>
-
-        {/* Content */}
-        <div className='text-overflow-wrapper'>{parseHtmlString(content)}</div>
-
-        {/* Attachments */}
-        {attachments.length > 0 && (
-          <div className="attachments">
-            {attachments.map((attachment, index) => (
-              <div key={index}>{RenderMedia(attachment)}</div>
-            ))}
+        {from === 'api' && (
+       <div className="col-12 col-md-auto d-flex gap-2 align-items-center">
+            <strong>From: </strong>
+            <p className="mb-0 text-break">{userEmail}</p>
           </div>
         )}
+        <div className="col-12 col-md-auto d-flex gap-2 align-items-center">
+          <p className="mb-0 text-muted small">{formatDate(creationTime)}</p>
+        </div>
       </div>
+       <div className="message-body mt-1">
+        {parseHtmlString(content)}
+      </div>
+     
+      {attachments.length > 0 && (
+            <div className="attachments mt-2 d-flex flex-wrap gap-2">
+          {attachments.map((attachment, index) => (
+            <div key={index}>{RenderMedia(attachment)}</div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

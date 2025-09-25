@@ -27,6 +27,7 @@ import RecommendedDimensions from 'apps/buyer/components/RecommendedDimensions';
 import { getKycStatus } from 'apps/buyer/utils/functions';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import Tooltip from 'apps/buyer/components/tooltip/DynamicTooltip';
+import Cookies from 'js-cookie';
 interface Dimension {
   length: string;
   width: string;
@@ -74,7 +75,7 @@ const RaiseRFQ = () => {
   });
   const Rfq_Ppd_Quote_Detail = data?.getPPDRFQDetails?.data;
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
+    const userID = Cookies.get('userId') || '';
     setBuyerId(userID);
   };
   const { data: profileData } = useQuery(GET_PROFILE_INFO, {
@@ -344,7 +345,7 @@ const RaiseRFQ = () => {
 
   return (
     <Spinner show={detailsLoader}>
-      <div className="table-tabs rounded rf-det-container position-relative mt-2">
+      <div className="table-tabs rounded rf-det-container position-relative mt-10 mt-md-2">
         <div className="d-flex justify-content-between detail-top-box2 ms-2">
           <div
             className="d-flex align-items-center cursor-pointer back-arrow-container"

@@ -2570,6 +2570,14 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
           id
           productId
           productName
+            rank
+        productScore
+        deliveryScore
+        priceScore
+        totalScore
+        quantityScore
+        notesScore
+        estimateTimeScore
           productQuotePrice
           HSNCode
           categoryId
@@ -2660,6 +2668,11 @@ export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`
       items {
         id
         sellerName
+         rank
+      productScore
+      deliveryScore
+      priceScore
+      totalScore
         sellerId
         sellerImage {
           image
@@ -3088,6 +3101,14 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
         quote {
           estimateTime
           overallPrice
+          rank
+        productScore
+        deliveryScore
+        priceScore
+        totalScore
+        quantityScore
+        notesScore
+        estimateTimeScore
           additionalNotes
           ppdName
           ppdId
@@ -3190,6 +3211,13 @@ export const GET_RFQ_TRANSX_DETAIL = gql`
           overallPrice
           additionalNotes
           ppdName
+          deliveryScore
+        priceScore
+        totalScore
+        quantityScore
+        notesScore
+        estimateTimeScore
+        productScore
           estimatedTime
           ppdId
           ppdImage {

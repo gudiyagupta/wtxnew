@@ -1,0 +1,41 @@
+[
+  {
+    "title": "Customer Support",
+    "links": [
+      { "text": "Help Center", "url": "/contact-us" }
+    ]
+  },
+  {
+    "title": "Trade Assurance",
+    "links": [
+      { "text": "Safe and Easy Payments", "url": "/safe-and-easy-payments" },
+      { "text": "On-Time Shipping", "url": "https://stage-wtx-gox-web.vercel.app" }
+    ]
+  },
+  {
+    "links": [
+    { "text": "Privacy Policy", "url": "/privacy-policy" },
+      { "text": "Terms and Conditions", "url": "/terms" }
+    ]
+  },
+  {
+    "title": "Source on World TradeX",
+    "links": [
+      { "text": "World TradeX Logistics", "url": "https://stage-wtx-gox-web.vercel.app" }
+    ]
+  },
+  {
+    "title": "Sell on World TradeX",
+    "links": [
+      { "text": "Become a Verified Supplier", "url": "/verified-supplier" },
+      { "text": "Partnerships", "url": "/contact-us" }
+    ]
+  },
+  {
+    "title": "Get to Know Us",
+    "links": [
+      { "text": "About World TradeX", "url": "/get-to-know-us" }
+ 
+    ]
+  }
+]

@@ -9,11 +9,8 @@ import TableHeader from '../../../components/table-header/TableHeader';
 import Filters from '../../../components/modal/buyer-order-filter';
 import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
-import {
-  BUYER_ORDER_HISTORY_SEARCH_PRIMARY_ORDER_LIST,
-  BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_DETAIL,
-  BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_LIST,
-} from 'apps/buyer/constants/mix_panel_constant';
+import { BUYER_ORDER_HISTORY_PRIMARY_ORDER_ADD_REVIEW, BUYER_ORDER_HISTORY_SEARCH_PRIMARY_ORDER_LIST, BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_DETAIL, BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_LIST } from 'apps/buyer/constants/mix_panel_constant';
+import Cookies from 'js-cookie';
 import CustomPagination from '../../../components/pagination/CustomPagination';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 
@@ -39,8 +36,9 @@ const OrderList = () => {
   const debouncedSearch = useDebounce(OrderSearch, 2000);
 
   useEffect(() => {
-    const userid = window.localStorage.getItem('userId') || '';
-    setOrderFilter((prev: any) => ({ ...prev, buyerId: userid }));
+    // Fetch userid
+    const userid = Cookies.get('userId') || '';
+    setOrderFilter({ ...SelectOrderFilter, buyerId: userid });
     setUserId(userid);
   }, []);
 
@@ -157,7 +155,8 @@ const OrderList = () => {
               <div>
                 <div className="tb-title">Primary Orders</div>
               </div>
-              <div className="w-100 w-sm-75">
+
+              <div className="w-50">
                 <TableHeader
                   isCalendar={false}
                   customFilter

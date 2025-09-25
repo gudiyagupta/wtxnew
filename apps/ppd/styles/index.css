@@ -3334,6 +3334,8 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 /* pagination */
 .custom-pagination {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 20px;
   list-style: none;
   padding: 0;
   justify-content: center;
@@ -3578,6 +3580,37 @@ body {
   z-index: 1034 !important;
 }
 
+/* Floating container */
+.floating-search-container {
+  z-index: 9999 !important; /* always above */
+}
+
+/* Expanded search bar box */
+.ai-search-bar-box {
+  background: white !important;
+  /* width: 90vw !important; */
+  max-width: 400px !important;
+  /* margin-bottom: 30px !important; */
+  padding: 1rem !important;
+  padding-top: 2.5rem !important; /* space for X */
+  border-radius: 0.5rem !important;
+}
+
+/* Close button (X) */
+.search-close-btn {
+  background: transparent !important;
+  border: none !important;
+  z-index: 10 !important;
+  cursor: pointer !important;
+}
+
+@media (max-width: 600px) {
+  .mobile-redirection-popup{
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1035 !important;
+  }
+}
 .max-h-60vh {
   max-height: 70vh;
   overflow-y: auto;

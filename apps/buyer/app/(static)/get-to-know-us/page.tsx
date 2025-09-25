@@ -290,7 +290,7 @@ const GetToKnowUs = () => {
                     on World TradeX!
                   </p>
                 </div>
-                <a href={SELLER_URL}>
+                <a href={`${SELLER_URL}`}>
                   <button
                     className="btn btn-light btn-lg fw-semibold px-4 rounded-3 text-capitalize"
                     style={{ color: '#253D4E', transition: 'all 0.3s ease' }}

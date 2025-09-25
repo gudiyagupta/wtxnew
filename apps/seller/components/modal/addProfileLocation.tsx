@@ -14,10 +14,11 @@ import {
 } from '@react-google-maps/api';
 import { ADD_NEW_FARM } from '../../graphql/mutation/product';
 import addFarmValidation from '../../validations/addFarmValidation';
+import Cookies from 'js-cookie';
 
 const mapContainerStyle = {
-  width: '467px',
-  height: '300px',
+  width: '100%',
+  height: '400px', // default height for desktop
 };
 const center = {
   lat: 7.2905715, // default latitude
@@ -50,7 +51,7 @@ const AddFarm = (props: any) => {
   });
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }

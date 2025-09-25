@@ -5,6 +5,7 @@ import styles from './Tooltip.module.css';
 import { usePathname } from 'next/navigation';
 import { ALERT_ICON } from 'apps/seller/assets';
 
+
 const Tooltip = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const [showTooltip, setShowTooltip] = useState(false);

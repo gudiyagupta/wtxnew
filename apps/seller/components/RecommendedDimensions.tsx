@@ -20,39 +20,46 @@ const packageData = [
 
 const RecommendedDimensions = () => {
   return (
-    <>
-      <div>
-        <div>
-          <h5>Package Requirements</h5>
+    <div>
+      <h5>Package Requirements</h5>
 
-          <p className="fs-6 fw-normal">
-            {' '}
-            Please ensure your package meets the minimum size guidelines for its
-            weight. These checks help maintain balance, safety, and proper
-            processing.
-          </p>
+      <p className="fs-6 fw-normal">
+        Please ensure your package meets the minimum size guidelines for its
+        weight. These checks help maintain balance, safety, and proper
+        processing.
+      </p>
 
-          <div className="table-responsive custom_scrollbar overflow-y-auto maxH200 fs-6 fw-normal">
-            <table className="table table-bordered ">
-              <thead>
-                <tr className="align-middle">
-                  <th>Weight Range</th>
-                  <th>Recommended Dimensions (Min - Max)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {packageData?.map((item, index) => (
-                  <tr key={index}>
-                    <td>{item?.weight}</td>
-                    <td>{item?.dimension}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+      {/* Responsive Table Wrapper */}
+      <div className="table-responsive custom_scrollbar overflow-y-auto maxH200 fs-6 fw-normal">
+        <table className="table table-bordered text-nowrap">
+          <thead>
+            <tr className="align-middle">
+              <th>Weight Range</th>
+              <th>Recommended Dimensions (Min - Max)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {packageData?.map((item, index) => (
+              <tr key={index}>
+                <td className="text-break">{item?.weight}</td>
+                <td className="text-break">{item?.dimension}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </>
+
+      <style jsx>{`
+        /* Mobile-only tweaks */
+        @media (max-width: 576px) {
+          .table th,
+          .table td {
+            font-size: 0.85rem; /* slightly smaller text */
+            white-space: normal; /* allow wrapping */
+          }
+        }
+      `}</style>
+    </div>
   );
 };
 

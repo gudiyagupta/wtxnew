@@ -1,5 +1,7 @@
-export const DOC_ICON =
-  'https://cdn-icons-png.flaticon.com/512/3997/3997559.png';
+export const DOC_ICON = 'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
+
+export { default as ALERT_ICON } from './alert.png'
+export { default as WTX_LOGO } from './wtx-logo.png';
 export const PDF_ICON =
   'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png';
 export const XLS_ICON =
@@ -14,5 +16,4 @@ export const FALLBACK_PROFILE_ICON =
 
 export { default as BACK_ARROW_ICON } from './back_arrow_icon.png';
 export { default as EXCEL_ICON } from './xls.png';
-export { default as ALERT_ICON } from './alert.png';
 

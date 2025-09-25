@@ -50,6 +50,8 @@ import {
 } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import Cookies from 'js-cookie';
+import AiMatchBreakdown from 'apps/buyer/components/cards/AiMatchBreakdown';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -218,7 +220,7 @@ export default function Id({ params }: Props) {
 
   // Plaid logic starts here
   const getUserId = () => {
-    const UserId = window.localStorage.getItem('userId') || '';
+    const UserId = Cookies.get('userId') || '';
     return UserId;
   };
   const config = {
@@ -789,7 +791,18 @@ export default function Id({ params }: Props) {
                       </div>
                     </div>
                   </div>
+                  <div className='container  row mt-2 mb-2'>
 
+<AiMatchBreakdown
+  type="gox"
+  scores={{
+    estimateTimeScore: QuoteDetail?.estimateTimeScore,
+    priceScore: QuoteDetail?.priceScore,
+    totalScore: QuoteDetail?.totalScore,
+    notesScore:QuoteDetail?.notesScore
+  }}
+/>
+                  </div>
                   {QuoteDetail?.additionalRequiredProduct && (
                     <div className="row">
                       <div className="col-12 col-md-12 col-lg-12 ">

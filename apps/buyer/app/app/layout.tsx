@@ -3,6 +3,9 @@ import Link from 'next/link';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import { usePathname } from 'next/navigation';
 import SearchBar from 'apps/buyer/components/searchbar/SearchBar';
+import { Bot, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import '../../components/chatbot-button/chatbotbutton.css';
 // import PublicHeader from '../../components/public-header/public-header';
 export default function RootLayout({
   children,
@@ -10,6 +13,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [showSearch, setShowSearch] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    // Detect screen size once and on resize
+    const checkMobile = () => setIsMobile(window.innerWidth < 768); // bootstrap md breakpoint
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
   return (
     <>
       {/* <PublicHeader /> */}
@@ -43,7 +56,8 @@ export default function RootLayout({
         </nav> */}
 
         <div className="main-wrapper overflow-x-hidden">
-          <nav className="navbar-vertical-nav d-none d-xl-block ">
+          <nav className="navbar-vertical-nav d-none d-xl-block" id="offcanvasExample"
+            aria-labelledby="offcanvasExampleLabel">
             <div className="navbar-vertical">
               <div className="px-4 py-5">
                 <Link href="/" className="navbar-brand">
@@ -177,20 +191,19 @@ export default function RootLayout({
           <main
             className={
               pathname.includes('/orders') || pathname.includes('/dashboard')
-                ? `w-100 overflow-x-scroll ${
-                    pathname.includes('/orders') ? 'bg-grey' : ''
-                  }`
+                ? `w-100 overflow-x-scroll ${pathname.includes('/orders') ? 'bg-grey' : ''
+                }`
                 : 'w-100 '
             }
           >
             <section className="container-fluid back-content">
               {children}
             </section>
-            {pathname !== '/' && (
-              <div className="ai-search-bar">
+             {/* {pathname !== '/' && (
+              <div className="ai-search-bar mb-5">
                 <SearchBar />
               </div>
-            )}
+            )} */}
           </main>
         </div>
       </div>

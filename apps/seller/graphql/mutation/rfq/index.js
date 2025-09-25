@@ -7,6 +7,7 @@ export const OPEN_RFQ_SEND_QUOTE_FORM = gql`
       message
       success
       isBankAdded
+        quoteId
     }
   }
 `;
@@ -56,6 +57,7 @@ export const ONGOING_RFQ_UPDATE = gql`
     ) {
       success
       message
+      quoteId
     }
   }
 `;

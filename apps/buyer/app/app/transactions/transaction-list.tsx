@@ -72,35 +72,41 @@ const TransactionList = () => {
     <>
       <Spinner show={loading}>
         <>
-          <div className="row mb-5 mt-5">
-            <div className="col-6">
-              <h2>Transaction History</h2>
-            </div>
-            <div className="col-6">
-              <select
-                className="form-select w-50 ms-auto"
-                value={selectFilter}
-                onChange={(e) => {
-                  setSelectFilter(e.target.value);
-                  trackMixpanelEvent(BUYER_TRANSACTION_HISTORY_FILTER, {
-                    filterKeyword: e.target.value,
-                  });
-                }}
-              >
-                <option value="">All</option>
-                <option value="INITIATED">Initiated</option>
-                <option value="IN_ESCROW"> In Escrow</option>
-                <option value="PROCESSING">Processing</option>
-                <option value="PAID">Paid</option>
-                <option value="REFUNDED">Refunded</option>
-                <option value="FAILED">Failed</option>
-              </select>
-            </div>
-          </div>
+       <div className="row mb-5 mt-10 mt-md-5 align-items-center">
+  {/* Title */}
+  <div className="col-12 col-md-6 mb-3 mb-md-0">
+    <h2 className="text-center text-md-start">Transaction History</h2>
+  </div>
+
+  {/* Dropdown */}
+  <div className="col-12 col-md-6 d-flex justify-content-center justify-content-md-end">
+    <select
+      className="form-select w-75 w-md-50"
+      value={selectFilter}
+      onChange={(e) => {
+        setSelectFilter(e.target.value);
+        trackMixpanelEvent(BUYER_TRANSACTION_HISTORY_FILTER, {
+          filterKeyword: e.target.value,
+        });
+      }}
+    >
+      <option value="">All</option>
+      <option value="INITIATED">Initiated</option>
+      <option value="IN_ESCROW">In Escrow</option>
+      <option value="PROCESSING">Processing</option>
+      <option value="PAID">Paid</option>
+      <option value="REFUNDED">Refunded</option>
+      <option value="FAILED">Failed</option>
+    </select>
+  </div>
+</div>
+
 
           {loading ? (
             <h2>Loading...</h2>
           ) : (
+                    <div className="table-responsive">
+                
             <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
               <thead>
                 <tr>
@@ -161,6 +167,7 @@ const TransactionList = () => {
                 </tr>
               )}
             </table>
+            </div>
           )}
         </>
         <PaginatedItems

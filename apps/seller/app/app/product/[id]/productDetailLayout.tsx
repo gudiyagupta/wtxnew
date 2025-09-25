@@ -4,6 +4,7 @@ import Star from '../../../../components/star/star';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
+import parse from 'html-react-parser';
 import {
   GET_PRODUCT_DETAILS,
   GET_PRODUCT_REVIEWS,
@@ -29,6 +30,7 @@ import {
 } from 'apps/seller/constants';
 // css
 import '../product.css';
+import Cookies from 'js-cookie';
 import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
 import { UPDATE_PRODUCT_HARVEST_STATUS } from 'apps/seller/graphql/queries/order';
 import moment from 'moment';
@@ -37,7 +39,7 @@ interface Product {
   active?: boolean | null;
   productName?: string | null;
   attributes?: string | null;
-  description?: string | null;
+  description?: any;
   image?: string | null;
   images?: string | null;
   listPrice?: number | null;
@@ -125,7 +127,7 @@ const ProductDetailLayout = () => {
   const Id = params.id;
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setCurrentSellerId(getToken);
     }
@@ -332,7 +334,7 @@ const ProductDetailLayout = () => {
       </div>
       <Spinner show={isLoading || loading}>
         <div className="d-lg-flex pb-1">
-          <div className="card col">
+          <div className="card col p-5 p-md-0">
             <div className="card-body ">
               <div className="row align-items-center">
                 <div className="col-md-4 col-12">
@@ -350,16 +352,19 @@ const ProductDetailLayout = () => {
                   <h4 className="mt-3">
                     {product?.productName ? product?.productName : ''}
                   </h4>
+                  {/* {
+                    product?.description  &&
+                  
                   <p>
                     {showAll
-                      ? product?.description
-                      : (product?.description || '').substring(0, 200)}{' '}
+                      ? parse(product?.description)
+                      : parse( product?.description.substring(0, 200))}{' '}
                     <span
                       className="cursor-pointer"
                       onClick={() => setShowAll(!showAll)}
                     >
                       {product?.description &&
-                      product?.description.length > 200 ? (
+                    product?.description?.length > 200 ? (
                         showAll ? (
                           <b> Show Less</b>
                         ) : (
@@ -370,6 +375,7 @@ const ProductDetailLayout = () => {
                       )}
                     </span>
                   </p>
+} */}
                   <h4 className="mt-3">
                     Price:{' '}
                     {product?.discountedPrice ? (
@@ -417,6 +423,7 @@ const ProductDetailLayout = () => {
           {tab == 'details' ? (
             <div className="ms-1 mt-5 px-4">
               <h5>Product Specification</h5>
+               <p>{product?.description && parse(product?.description)||'M/A'}</p>
               <div className=" col-12 flex-grow-1">
                 <h6 className="mt-3">
                   Product Type:{' '}
@@ -436,6 +443,7 @@ const ProductDetailLayout = () => {
                       }
                     </h6>
 
+             
                     <h6 className="mt-3">
                       Ready Data Range:{' '}
                       {`${moment(
@@ -449,22 +457,22 @@ const ProductDetailLayout = () => {
                   </>
                 )}
               </div>
-              <p>{product?.description}</p>
+           
               <>
                 <div className="row">
-                  <div className="col-5">
+                  <div className=" col-md-5">
                     <h5 className="mt-5">Key Specifications</h5>
                     {Array.isArray(attributes) ? (
                       attributes?.map((data: Attribute, i: number) => (
                         <div className="d-flex w-100" key={i}>
-                          <ul className="list-group rounded-0 w-50">
+                          <ul className="list-group rounded-0 w-100 w-md-50">
                             {data?.name && (
                               <li className="list-group-item list-group-item-secondary border-right-0">
                                 {data.name}
                               </li>
                             )}
                           </ul>
-                          <ul className="list-group rounded-0 w-50">
+                          <ul className="list-group rounded-0 w-100 w-md-50">
                             {data?.value && (
                               <li className="list-group-item border-left-0">
                                 {data.value}
@@ -477,7 +485,7 @@ const ProductDetailLayout = () => {
                       <>
                         <div>
                           <div className="d-flex w-100">
-                            <ul className="list-group rounded-0 w-50">
+                            <ul className="list-group rounded-0 w-100 w-md-50">
                               {Object.keys(attributes || {}).map(
                                 (key, index) => (
                                   <li
@@ -489,7 +497,7 @@ const ProductDetailLayout = () => {
                                 )
                               )}
                             </ul>
-                            <ul className="list-group rounded-0 w-50">
+                            <ul className="list-group rounded-0 w-100 w-md-50">
                               {Object.entries(attributes || {}).map(
                                 ([key, value], index) => {
                                   let displayValue = value;
@@ -559,7 +567,7 @@ const ProductDetailLayout = () => {
                   )}
 
                   {/* reviews */}
-                  <div className="col-5">
+                  <div className="col-7 col-md-5">
                     <h5 className="mt-5">Reviews</h5>
                     {sellerRating && sellerRating?.length > 0 ? (
                       <div

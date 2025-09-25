@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 
 const BusinessInfo = (props: any) => {
   const {
@@ -350,7 +351,8 @@ const BusinessInfo = (props: any) => {
       <h3 className="info-title">Business Information</h3>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">USDA (FSA) Farm Number</span>
+          <span className="form-label-custom me-1">USDA (FSA) Farm Number</span>
+          <Tooltip>For U.S. farmers only. Enter your USDA Farm Service Agency number. Sellers outside the U.S. can leave this blank.</Tooltip>
           {/* <span className="form-label-required">*</span> */}
         </label>
         <input
@@ -542,10 +544,11 @@ const BusinessInfo = (props: any) => {
       {/* Business Registration Certificate */}
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">
+          <span className="form-label-custom me-1">
             Business Registration Certificate
-          </span>
           <span className="form-label-required">*</span>
+            <Tooltip>Upload your official business registration document. For international sellers, provide the equivalent certificate used in your country.</Tooltip>
+          </span>
         </label>
         <h5 className="title-disclaimer">
           Please upload up to three scanned documents or high resolution as
@@ -652,8 +655,9 @@ const BusinessInfo = (props: any) => {
       {/* Business Registration Number */}
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">
-            Business Registration Number
+          <span className="form-label-custom me-1">
+            Business Registration Number <span className="form-label-required">*</span>
+            <Tooltip>Enter the number shown on your official business registration certificate. If your country does not issue a registration number, provide your equivalent identifier.</Tooltip>
           </span>
         </label>
         <input
@@ -679,8 +683,8 @@ const BusinessInfo = (props: any) => {
           services by the local tax authorities. If you are a VAT/GST registered
           company/person in your jurisdiction, please select "Yes" and provide
           your VAT/GST registration number and VAT/GST certificate for your
-          record. If you are only an income taxpayer and haven't registered
-          VAT/GST in yourjurisdiction, or no VAT/GST is levied in your
+          record. If you are only an income tax payer and haven't registered
+          VAT/GST in your jurisdiction, or no VAT/GST is levied in your
           jurisdiction, please select "No".
         </h5>
       </div>

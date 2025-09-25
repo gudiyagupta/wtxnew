@@ -205,7 +205,7 @@ const SearchPage = (props: any) => {
   }, [searchValue, resetClick, currentPage, minRating, minPrice, maxPrice, minOrder, selectedCountries, listingType, productType]);
   return (
     <div className="container-fluid ps-10 pe-10 mt-16">
-      <div className="row mt-3">
+      <div className="row mt-17 mt-md-3">
         {/* Filter Section */}
         <div className="col-md-3">
           <h3 className="mb-3 filter-title">Filters</h3>

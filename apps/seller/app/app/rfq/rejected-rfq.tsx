@@ -14,6 +14,8 @@ import {
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
+import Cookies from 'js-cookie';
+import { WTX_LOGO } from 'apps/seller/assets';
 const PAGE_SIZE = 5;
 const RejectedRfq = (props: any) => {
   const { Rejectedfilter, cancelsearchParam } = props;
@@ -43,7 +45,7 @@ const RejectedRfq = (props: any) => {
 
   // map updated list
   useEffect(() => {
-    const id = localStorage.getItem('userId') || '';
+    const id = Cookies.get('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchOngoingRFQs(id, 1); // page 1 on mount
@@ -114,7 +116,11 @@ const RejectedRfq = (props: any) => {
     list.map((item: any) => ({
       id: `${item?.id}`,
       title: 'RFQ ID:',
-      image: `${item?.productImage ?? ''}`,
+image: item?.openRFQ
+  ? (item?.attachments?.[0]?.type === 'image'
+      ? item?.attachments?.[0]?.url
+      : WTX_LOGO)
+  : (item?.productImage ?? ''),
       title_value: `${item?.id}`,
       btn_value: item?.openRFQ ? 'Open' : 'Invited',
       subtitle1: `${item?.productName}`,

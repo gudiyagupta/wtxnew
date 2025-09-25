@@ -18,6 +18,7 @@ import SubOrderDetails from 'apps/buyer/components/suborderDetail/page';
 import SellerShipmentDetail from 'apps/buyer/components/sellerShip/SellerShipDetail';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
+import Cookies from 'js-cookie';
 type Props = {
   params: { id: string };
 };
@@ -58,7 +59,7 @@ export default function Id({ params }: Props) {
     variables: { poId: poId },
   });
   useEffect(() => {
-    const userid = window.localStorage.getItem('userId') || '';
+    const userid = Cookies.get('userId') || '';
     SetOrderFilter({ ...orderFIlter, buyerId: userid });
     setUserId(userid);
   }, []);

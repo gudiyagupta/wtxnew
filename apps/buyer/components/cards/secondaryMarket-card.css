@@ -1,40 +1,89 @@
-.custom-card-link {
-  text-decoration: none;
-  color: inherit;
-}
-
-.custom-card {
-  width: 295px;
-  height: 450px;
-  border: 1px solid #ddd;
-  /* box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); */
-  overflow: hidden;
-  transition: transform 0.3s ease;
-}
-
 .custom-card:hover {
   transform: translateY(-5px);
 }
 
 .custom-card-body {
-  /* background: #f9f9f9; */
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  text-align: center;
-  padding: 15px;
+    /* background: #f9f9f9; */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    text-align: center;
 }
 
 .custom-card-image {
-  padding-top: 20px;
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.nft-card-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.nft-hover-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 10;
+}
+
+.custom-card:hover .nft-hover-overlay {
+    opacity: 1;
+}
+
+.overlay-content {
+    text-align: left;
+    color: white;
+    margin-top: 230px;
+    padding: 15px;
+    width: 100%;
+}
+
+.overlay-product-name {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: white;
+}
+
+.overlay-quantity {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 16px;
+}
+
+.overlay-price-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.overlay-price {
+    font-size: 24px;
+    font-weight: bold;
+    color: white;
+}
+
+.overlay-expand-icon {
+    color: white;
+    font-size: 16px;
+    opacity: 0.8;
 }
 
 .custom-card-details {
@@ -59,17 +108,20 @@
   font-weight: bold;
   margin: 5px 0;
 }
-.badge {
-  padding: 5px 10px;
-  font-size: 12px;
-  font-weight: bold;
-  position: absolute;
-  transform: rotate(-45deg);
-  /* This rotates the badge */
-  top: 55px;
-  left: 20px;
-  transform-origin: left center;
-  /* This ensures the rotation happens from the left center */
+.nft-card-badge {
+    padding: 2px 20px;
+    font-size: 12px;
+    font-weight: bold;
+    position: absolute;
+    transform: rotate(-45deg);
+    /* This rotates the badge */
+    top: 60px;
+    left: 0px;
+    color: black;
+    background-color: #ffdb43;
+    z-index: 1;
+    transform-origin: left center;
+    /* This ensures the rotation happens from the left center */
 }
 .badge-2 {
   border: 2px solid darkturquoise;

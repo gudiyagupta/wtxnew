@@ -9,26 +9,12 @@ export const metadata: Metadata = {
 function AfterSalesProtection() {
   return (
     <>
-      <div className="position-relative">
-        <img
-          src="https://s.alicdn.com/@img/imgextra/i2/O1CN01fJft1c1NhIxG9CPQf_!!6000000001601-0-tps-3840-800.jpg"
-          className="w-100"
-        />
-        <div
-          className="position-absolute"
-          style={{ top: '35%', left: '26%', transform: 'translate(-40%, -2%)' }}
-        >
-          <h3 className="text-white">
-            <img
-              src="https://cdn.worldtradex.com/img/trade-assurance-fill.png"
-              width={50}
-            />
-            Trade Assurance
-          </h3>
-          <h1 className="text-white">After-sales protections</h1>
-          <h5 className="text-white">
-            Additional services and support for eligible products
-          </h5>
+      <div className='position-relative mt-16 mt-md-14'>
+        <img src='https://s.alicdn.com/@img/imgextra/i2/O1CN01fJft1c1NhIxG9CPQf_!!6000000001601-0-tps-3840-800.jpg' className='w-100' />
+        <div className='position-absolute ' style={{ top: '30%', left: '26%', transform: 'translate(-40%, -2%)' }}>
+          <h3 className='text-white ms-4'><img src='https://cdn.worldtradex.com/img/trade-assurance-fill.png' width={50} />Trade Assurance</h3>
+          <h1 className='text-white d-none d-md-block'>After-sales protections</h1>
+          <h5 className='text-white d-none d-md-block'>Additional services and support for eligible products</h5>
         </div>
       </div>
       <div className="container-fluid mt-8">
@@ -102,16 +88,13 @@ function AfterSalesProtection() {
           </div>
         </div>
       </div>
-      <div className="container-fluid bg-dark mt-12">
-        <div className="container text-center py-12">
-          <div className="row">
-            <div className="col-lg-3">
-              <div className="card p-8" style={{ minHeight: '220px' }}>
-                <div className="text-center">
-                  <img
-                    src="https://cdn.worldtradex.com/img/Terms-Conditions.png"
-                    width={70}
-                  />
+      <div className='container-fluid bg-dark mt-12'>
+        <div className='container text-center py-12'>
+          <div className='row gap-2'>
+            <div className='col-lg-3'>
+              <div className='card p-8' style={{ minHeight: '220px' }}>
+                <div className='text-center'>
+                  <img src='https://cdn.worldtradex.com/img/Terms-Conditions.png' width={70} />
                 </div>
                 <h3 className="mt-5">Terms & Conditions</h3>
                 <a href="/" className="text-primary">

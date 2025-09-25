@@ -11,6 +11,7 @@ const RFQCard = (props: any) => {
     type,
     key,
     onSendQuote,
+    onCacelQuote,
     onSendMessage,
     handlePlaceTrackOrder,
     index,
@@ -258,6 +259,13 @@ const RFQCard = (props: any) => {
         )}
         {type === 'on-going-rfq' && (
           <div className="h-50 d-flex justify-content-end">
+              <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onCacelQuote}
+            >
+              Cancel Quote
+            </button>
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
@@ -350,7 +358,7 @@ const RFQCard = (props: any) => {
         </div>
       </div>
       {/* Mobile View */}
-      <div className="d-lg-none mt-5 col-md-12 col-lg-12 d-flex flex-column justify-space-between position-relative right-grid1">
+      <div className="d-lg-none mt-5 col-md-12 col-lg-12 d-flex flex-column justify-space-between position-relative right-grid1 px-3 px-md-0">
         <div className="w-100">
           {data?.features?.map((item: any) => (
             <div key={item.key} className="d-flex align-items-center info-item">
@@ -374,7 +382,7 @@ const RFQCard = (props: any) => {
           </div>
         )}
         {type === 'invited-rfq' && (
-          <div className="h-50 d-flex justify-content-end">
+          <div className="h-50 d-flex justify-content-end ">
             <button
               className="btn-internal-2"
               style={{ marginRight: '10px' }}
@@ -382,17 +390,24 @@ const RFQCard = (props: any) => {
             >
               Send Quote
             </button>
-            <button
+            {/* <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
               onClick={onReject}
             >
               Message
-            </button>
+            </button> */}
           </div>
         )}
         {type === 'on-going-rfq' && (
-          <div className="h-50 d-flex justify-content-end">
+          <div className="h-50 d-flex justify-content-end mt-2">
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onCacelQuote}
+            >
+              Cancel Quote
+            </button>
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
@@ -412,7 +427,7 @@ const RFQCard = (props: any) => {
           </div>
         )}
         {type === 'accepted-rfq' && (
-          <div className="h-50 d-flex justify-content-end">
+          <div className="h-50 d-flex justify-content-end mt-2 mt-md-0 px-2 px-md-0 ">
             {data?.orderStatus === 'OPEN' && (
               <button
                 className={`btn-track-order ${

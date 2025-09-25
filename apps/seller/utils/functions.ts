@@ -35,7 +35,15 @@ export const removeEmptyKeys = (obj: any) => {
     )
   );
 };
+export const clearAllCookies = () => {
+  const cookies = document.cookie.split(';');
 
+  for (const cookie of cookies) {
+    const eqPos = cookie.indexOf('=');
+    const name = eqPos > -1 ? cookie.slice(0, eqPos) : cookie;
+    document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+  }
+};
 // function to handle download
 export const handleDownload = async (url: string, name?: string) => {
   const imageUrl = url || 'https://example.com/image.jpg'; // Replace with your image URL
@@ -142,7 +150,7 @@ export const clearUserData = async () => {
 };
 
 export const handleDeleteFCM = async (client: ApolloClient<any>) => {
-  const id = localStorage.getItem('FcmTokenId');
+  const id = Cookies.get('FcmTokenId');
 
   if (!id) {
     return;
@@ -163,11 +171,8 @@ export const handleGlobalLogout = () => {
     toast.success('Logout Success!');
     localStorage.clear();
     clearUserData();
-    Cookies.remove('accessToken');
-    Cookies.remove('googtrans');
-    Cookies.remove('payxRefreshToken');
-    Cookies.remove('iv');
-    Cookies.remove('payxAccountId');
+    clearAllCookies()
+   
 
     window.location.href = '/login';
   } catch (err: any) {
@@ -327,10 +332,8 @@ export const formattedAddress = (addressVal: any): string => {
 
 // ai queries
 export const fetchAiQuery = async (query: string) => {
-  const authToken =
-    typeof window !== 'undefined' ? localStorage.getItem('accessToken') : '';
-  const sessionId =
-    typeof window !== 'undefined' ? sessionStorage.getItem('SessionId') : '';
+  const authToken = typeof window !== "undefined" ? Cookies.get("accessToken") : "";
+  const sessionId = typeof window !== "undefined" ? sessionStorage.getItem("SessionId") : "";
   const body: Record<string, any> = { query };
   if (sessionId) body.sessionId = sessionId;
   const headers: Record<string, string> = {};
@@ -351,8 +354,7 @@ export const fetchAiQuery = async (query: string) => {
 };
 
 export const GetAiHistory = async () => {
-  const authToken =
-    typeof window !== 'undefined' ? localStorage.getItem('accessToken') : '';
+  const authToken = typeof window !== "undefined" ? Cookies.get("accessToken") : "";
   const response = await axios.get(
     `${process.env.NEXT_PUBLIC_SOCKET_URL}/ai-chats`,
     {
@@ -392,12 +394,3 @@ export function deslugify(slug: string) {
   return slug?.replace(/-/g, " ");
 }
 
-export const clearAllCookies = () => {
-  const cookies = document.cookie.split(';');
-
-  for (const cookie of cookies) {
-    const eqPos = cookie.indexOf('=');
-    const name = eqPos > -1 ? cookie.slice(0, eqPos) : cookie;
-    document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
-  }
-};

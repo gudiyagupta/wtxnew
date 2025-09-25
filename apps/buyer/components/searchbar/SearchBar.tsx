@@ -1,42 +1,111 @@
-'use client';
-import React, { useState } from 'react';
-import { Send } from 'lucide-react';
-import './searchBar.css';
-import dynamic from 'next/dynamic';
-import { usePathname } from 'next/navigation';
+'use client'
+import React, { useEffect, useRef, useState } from 'react'
+import { Send } from 'lucide-react'
+import dynamic from 'next/dynamic'
+import { usePathname } from 'next/navigation'
+import './searchBar.css'
+import Cookies from 'js-cookie'
 
-const ChatWindow = dynamic(() => import('./ChatWindow'), { ssr: false });
+const ChatWindow = dynamic(() => import('./ChatWindow'), { ssr: false })
+
 interface SearchBarProps {
-  id?: string;
+  id?: string
 }
 
 const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
-  const pathname = usePathname();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isChatOpen, setIsChatOpen] = useState(false);
+  const pathname = usePathname() || '/'
+  const isHome = pathname === '/'
+  // collapsible on all pages except home
+  const isCollapsible = !isHome
+
+  const [searchQuery, setSearchQuery] = useState('')
+  const [isChatOpen, setIsChatOpen] = useState(false)
+  const [isExpanded, setIsExpanded] = useState(!isCollapsible)
+
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const inputRef = useRef<HTMLInputElement | null>(null)
+
+  const getLoggedUser = () =>
+    typeof window !== 'undefined' ? Cookies.get('accessToken') || '' : ''
+  useEffect(() => {
+    setIsExpanded(!isCollapsible)
+  }, [pathname])
+
+  useEffect(() => {
+    if (isExpanded) {
+      setTimeout(() => inputRef.current?.focus(), 60)
+    }
+  }, [isExpanded])
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (!containerRef.current) return
+      if (containerRef.current.contains(e.target as Node)) return
+      if (!isCollapsible) return
+      if (isChatOpen) return
+      if (!searchQuery) setIsExpanded(false)
+    }
+    document.addEventListener('mousedown', onDocClick)
+    return () => document.removeEventListener('mousedown', onDocClick)
+  }, [searchQuery, isChatOpen, isCollapsible])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isCollapsible) {
+        setIsExpanded(false)
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [isCollapsible])
 
   const handleSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      setIsChatOpen(true);
+    e.preventDefault()
+    const q = searchQuery.trim()
+    if (!q) {
+      setIsExpanded(true)
+      inputRef.current?.focus()
+      return
     }
-  };
-  const getLoggedUser = () => {
-    return window.localStorage.getItem('accessToken') || '';
-  };
+    if (isCollapsible) {
+      setIsExpanded(false)
+    }
+    setIsChatOpen(true)
+  }
+
+  const handleContainerClick = () => {
+    if (!isCollapsible) {
+      setIsExpanded(true)
+      return
+    }
+    if (!isChatOpen) setIsExpanded(true)
+  }
+
   const handleCloseChatWindow = () => {
-    if (getLoggedUser()) {
-      setIsChatOpen(false);
-    } else {
-      setIsChatOpen(false);
-      sessionStorage.clear();
-    }
-  };
+    setIsChatOpen(false)
+    if (!getLoggedUser()) sessionStorage.clear()
+    setSearchQuery('')
+    if (isCollapsible) setIsExpanded(false)
+    else setIsExpanded(true) 
+  }
+
   return (
     <>
-      <div id={id} className="search-container-2 bg-white">
-        <form onSubmit={handleSearch}>
+      <div
+        id={id}
+        ref={containerRef}
+        className={`search-container-2 bg-white ${isExpanded ? 'expanded' : ''}`}
+        onClick={handleContainerClick}
+        role="search"
+        aria-label="Ask AI search"
+      >
+        <form
+          onSubmit={handleSearch}
+          style={{ display: 'flex', alignItems: 'center', width: '100%' , color: 'black'}}
+          onClick={(e) => e.stopPropagation()} 
+        >
           <input
+            ref={inputRef}
             type="text"
             value={searchQuery}
             className="search-input-2"
@@ -46,11 +115,16 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
             translate="no"
             disabled={isChatOpen}
           />
-          <button type="submit" className="search-btn">
-            <Send className="ms-1" size={16} />
+          <button
+            type="submit"
+            className="search-btn"
+            aria-label="Send query"
+          >
+            <Send size={16} />
           </button>
         </form>
       </div>
+
       {isChatOpen && (
         <ChatWindow
           initialMessage={searchQuery}
@@ -59,7 +133,8 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
         />
       )}
     </>
-  );
-};
+  )
+}
 
-export default SearchBar;
+export default SearchBar
+

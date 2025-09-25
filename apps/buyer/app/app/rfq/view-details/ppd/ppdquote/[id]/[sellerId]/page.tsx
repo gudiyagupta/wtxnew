@@ -44,6 +44,8 @@ import {
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import Cookies from 'js-cookie';
+import AiMatchBreakdown from 'apps/buyer/components/cards/AiMatchBreakdown';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -74,7 +76,7 @@ export default function Id({ params }: Props) {
   const [acceptRFQPPD] = useMutation(ACCEPT_PPD_RFQ);
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
   const getUserId = () => {
-    const UserId = window.localStorage.getItem('userId') || '';
+    const UserId = Cookies.get('userId') || '';
     return UserId;
   };
   const RfqId: any = params.sellerId;
@@ -790,7 +792,20 @@ export default function Id({ params }: Props) {
                       );
                     }
                   )}
+  <div className='container  row mt-2 mb-2'>
 
+<AiMatchBreakdown
+  type="ppd"
+  scores={{
+    productScore: QuoteDetail?.productScore,
+    deliveryScore: QuoteDetail?.deliveryScore,
+    priceScore: QuoteDetail?.priceScore,
+    totalScore: QuoteDetail?.totalScore,
+    quantityScore:QuoteDetail?.quantityScore,
+    notesScore:QuoteDetail?.notesScore
+  }}
+/>
+                  </div>
                   <div className="mb-5 mt-5">
                     <label
                       htmlFor="textarea-input"

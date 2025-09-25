@@ -120,7 +120,10 @@ const SellerController = () => {
     }
   };
   const googleTranslateElementInit = () => {
+    const isLangCookie = Cookies.get('googtrans');
+    if(!isLangCookie){
     Cookies.set('googtrans', '/en/en');
+    }
     // @ts-ignore
     new window.google.translate.TranslateElement(
       {
@@ -159,7 +162,7 @@ const SellerController = () => {
   const NotificationCount = notificationData?.listNotifications?.unreadCount;
   return (
     <div>
-      <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
+      <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0 px-2 px-md-0">
         {/* <p className='mt-3'>Welcome, {user?.name}</p> */}
         {/* google translate */}
         <li>
@@ -272,7 +275,7 @@ const SellerController = () => {
             </div>
           </div>
         </li>
-        <li className="dropdown ms-4">
+        <li className="dropdown ms-2 ms-md-4 ">
           <a
             href="#"
             role="button"

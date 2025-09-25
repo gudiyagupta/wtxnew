@@ -9,13 +9,14 @@ import Banner from 'apps/buyer/components/banner/Banner';
 import { BOTTOM_BANNER, VERIFIED_SUPPLIER_BANNER } from 'apps/buyer/assets';
 import BottomBanner from 'apps/buyer/components/banner/BottomBaner';
 import TrendingProducts from 'apps/buyer/components/verified-supplier/TrendingProducts';
+import Cookies from 'js-cookie';
 
 const VerifiedSupplier: React.FC = () => {
   const [token, setToken] = useState('');
 
   useEffect(() => {
     const getLoggedUser = () => {
-      return window.localStorage.getItem('accessToken') || '';
+      return Cookies.get('accessToken') || '';
     };
     setToken(getLoggedUser());
   }, []);

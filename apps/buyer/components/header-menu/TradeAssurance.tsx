@@ -14,7 +14,7 @@ export function TradeAssurance({ isOpen, onToggle }: TradeAssuranceProps) {
         onClick={onToggle}
         className={`btn ${
           isOpen ? 'btn-dark' : 'text-dark'
-        } dropdown-toggle fw-normal fs-6 px-2 py-1`}
+        } dropdown-toggle fw-bold fs-6 px-2 py-1`}
         type="button"
         data-bs-toggle="dropdown"
         aria-expanded={isOpen ? 'true' : 'false'}
@@ -70,7 +70,7 @@ export function TradeAssurance({ isOpen, onToggle }: TradeAssuranceProps) {
 
                 <div className="col-12">
                   <a
-                    href={TRANSX_URL}
+                    href={`${TRANSX_URL}`}
                     className="text-decoration-none cursor pointer"
                   >
                     <div className="card bg-light mb-2">

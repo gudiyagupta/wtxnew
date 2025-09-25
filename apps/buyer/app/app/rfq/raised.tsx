@@ -354,9 +354,9 @@ const RaisedRFQ = (props: any) => {
   return (
     <>
       <div>
-        <div className="row container rfq-container1 p-0 m-0">
+        <div className="d-flex flex-column flex-md-row p-0 m-0">
           {/* raised RFQ filters */}
-          <div className="col-2 pt-5 border-end">
+          <div className="col-12 col-md-2 pt-5 border-left-bottom">
             <RFQFilterComponent
               filterProps={raisedRFQFilter}
               setFilterProps={setRaisedRFQFilter}
@@ -368,7 +368,7 @@ const RaisedRFQ = (props: any) => {
             />
           </div>
           <div
-            className={`col-10 mb-5 ${
+            className={`col-12 col-md-9 ms-md-8 mb-5 ${
               raisedListData && raisedListData?.length > 0
                 ? ' overflow-scroll'
                 : ''

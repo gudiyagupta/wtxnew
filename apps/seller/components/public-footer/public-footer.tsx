@@ -8,17 +8,17 @@ export function PublicFooter() {
       <>
         <footer className="footer dark-mode footer-background">
           <div className="container pt-lg-4 pb-2 text-white">
-            <div className="d-lg-flex justify-content-around">
-              <div className="col-4">
-                <div className="d-flex align-items-center gap-2">
-                  {/* <h1 className="text-white">World TradeX</h1> */}
+            {/* Keep desktop flex but stack on mobile */}
+            <div className="d-block d-lg-flex justify-content-around text-center text-lg-start">
+              
+              {/* Logo + Tagline */}
+              <div className="mb-4 mb-lg-0">
+                <div className="d-flex align-items-center gap-2 justify-content-center justify-content-lg-start">
                   <Link className="navbar-brand" href="/">
                     <img
                       src={WTX_LOGO}
                       alt="wtx-logo-public-footer"
-                      style={{
-                        filter: 'invert(1)',
-                      }}
+                      style={{ filter: 'invert(1)' }}
                       width={200}
                     />
                   </Link>
@@ -29,31 +29,31 @@ export function PublicFooter() {
                     Reach millions of B2B buyers globally
                   </h3>
                 </div>
-                <hr />
-                {/* <div className="d-flex gap-4 fs-3 text-white">
-                  <i className="bi bi-facebook"></i>
-                  <i className="bi bi-instagram"></i>
-                  <i className="bi bi-linkedin"></i>
-                  <i className="bi bi-buildings"></i>
-                </div> */}
-                <div className="fs-7">World TradeX Seller App</div>
+                <hr className="d-none d-lg-block" />
+                <div className="fs-7">WorldTradeX Seller App</div>
               </div>
 
+              {/* Dynamic Menus */}
               {items.map((menu: any, index: number) => (
-                <div className="d-flex flex-column gap-3" key={index}>
+                <div
+                  className="mb-4 mb-lg-0 d-flex flex-column gap-2"
+                  key={index}
+                >
                   {menu.href ? (
-                    <a className="nav-link" href={menu.href}>
-                      <h4 className="text-white">{menu.name}</h4>
+                    <a className="nav-link p-0" href={menu.href}>
+                      <h5 className="text-white">{menu.name}</h5>
                     </a>
                   ) : (
-                    <h4 className="text-white">{menu.name}</h4>
+                    <h5 className="text-white">{menu.name}</h5>
                   )}
 
-                  {menu?.items?.map((subMenu: any, index: number) => (
-                    <a className="nav-link" href={subMenu?.href} key={index}>
-                      <span className="cursor-pointer" key={index}>
-                        {subMenu?.name}
-                      </span>
+                  {menu?.items?.map((subMenu: any, subIndex: number) => (
+                    <a
+                      className="nav-link p-0"
+                      href={subMenu?.href}
+                      key={subIndex}
+                    >
+                      <span className="cursor-pointer">{subMenu?.name}</span>
                     </a>
                   ))}
                 </div>
@@ -62,9 +62,10 @@ export function PublicFooter() {
           </div>
         </footer>
 
-        <div className="py-4 text-center">
-          <div className="row align-items-center grid-center">
-            <div className="flex-column align-items-center text-secondary">
+        {/* Bottom Copyright */}
+        <div className="py-4 text-center border-top">
+          <div className="row justify-content-center">
+            <div className="col-auto text-secondary">
               © {new Date().getFullYear()}{' '}
               <Link href="/" className="text-primary">
                 World TradeX

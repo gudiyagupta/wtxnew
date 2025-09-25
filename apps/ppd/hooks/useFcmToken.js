@@ -5,6 +5,7 @@ import { useMutation } from '@apollo/client';
 import { FIREBASR_VAPID_KEY } from '../constants/env';
 import { CREATE_PUSH_NOTIFICATION } from '../graphql/mutation/query';
 import { firebaseApp } from '../firebase';
+import Cookies from 'js-cookie';
 
 const useFcmToken = () => {
   const [token, setToken] = useState('');
@@ -27,8 +28,11 @@ const useFcmToken = () => {
 
   useEffect(() => {
     const retrieveToken = async () => {
-      const UUID = create_UUID();
-      localStorage.setItem('FcmTokenId', UUID);
+      const UUID = create_UUID()
+      Cookies.set("FcmTokenId",UUID, {
+        expires: 1,
+        secure: true,
+      })
       try {
         if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
           const messaging = getMessaging(firebaseApp);
@@ -41,16 +45,16 @@ const useFcmToken = () => {
             const currentToken = await getToken(messaging, {
               vapidKey: FIREBASR_VAPID_KEY, // Replace with your Firebase project's VAPID key
             });
-            const id = localStorage.getItem('FcmTokenId');
+            const id = Cookies.get("FcmTokenId")
             const { data } = await createPushNotification({
               variables: {
                 input: {
-                  userId: localStorage.getItem('userId'),
-                  type: 'WEB',
-                  token: currentToken,
-                  app: 'PPD',
-                  id: id,
-                },
+                  "userId": Cookies.get('userId'),
+                  "type": 'WEB',
+                  "token": currentToken,
+                  "app": 'PPD',
+                  "id": id,
+                }
               },
             });
 

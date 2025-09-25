@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import React from 'react';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
+import Cookies from 'js-cookie';
 
 const Sidebar = () => {
   const [loggedIn, setLoggedIn] = useState<string | null>(null);
@@ -11,9 +12,9 @@ const Sidebar = () => {
   // Function to check if user is logged in
   const checkLoginStatus = () => {
     if (typeof window !== 'undefined') {
-      const token = window.localStorage.getItem('accessToken');
+      const token = Cookies.get('accessToken');
 
-      setLoggedIn(token);
+      setLoggedIn(token || null);
     }
   };
 
@@ -23,8 +24,8 @@ const Sidebar = () => {
 
     // Listener for storage changes
     const handleStorageChange = () => {
-      const token = window.localStorage.getItem('accessToken');
-      setLoggedIn(token);
+      const token = Cookies.get('accessToken');
+      setLoggedIn(token || null);
     };
 
     window.addEventListener('storage', handleStorageChange);
@@ -144,35 +145,7 @@ const Sidebar = () => {
                   aria-label="Close"
                 ></button>
               </div>
-              <div
-                className="navbar-vertical-content flex-grow-1 simplebar-scrollable-y"
-                data-simplebar="init"
-              >
-                <div className="simplebar-wrapper" style={{ margin: '0px' }}>
-                  <div className="simplebar-height-auto-observer-wrapper">
-                    <div className="simplebar-height-auto-observer"></div>
-                  </div>
-                  <div className="simplebar-mask mt-8">
-                    <div
-                      className="simplebar-offset"
-                      style={{ right: '0px', bottom: '0px' }}
-                    >
-                      <div
-                        className="simplebar-content-wrapper"
-                        tabIndex={0}
-                        role="region"
-                        aria-label="scrollable content"
-                        style={{ height: '100%', overflow: 'hidden scroll' }}
-                      >
-                        <AdminMenu />
-                      </div>
-                    </div>
-                  </div>
-                  <div
-                    className="simplebar-placeholder"
-                    style={{ width: '279px', height: '1014px' }}
-                  ></div>
-                </div>
+              <div className="simplebar-mask">
                 <div
                   className="simplebar-track simplebar-horizontal"
                   style={{ visibility: 'hidden' }}

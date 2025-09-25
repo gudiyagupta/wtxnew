@@ -311,7 +311,7 @@ const OngoingRFQ = (props: any) => {
     <>
       <div>
         <div className="row container rfq-container1 p-0 m-0">
-          <div className="col-2 pt-5 border-end">
+          <div className="col-12 col-md-2 pt-5  border-left-bottom">
             {/* RFQ filters */}
             <RFQFilterComponent
               filterProps={OngoingRFQFilter}
@@ -323,7 +323,7 @@ const OngoingRFQ = (props: any) => {
             />
           </div>
           <div
-            className={`col-10 ${
+            className={`col-12 col-md-9 ms-md-8 ${
               OngoingListData && OngoingListData?.length > 0
                 ? 'vh-100 overflow-scroll'
                 : ''

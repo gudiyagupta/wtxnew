@@ -12,10 +12,9 @@ import {
   GET_USER_DETAILS,
   UPDATE_SELLER_PROFILE,
 } from '../../../graphql/queries/profile';
-import {
-  handleNameBlur,
-  positionDropdownValues,
-} from 'apps/seller/utils/functions';
+import { handleNameBlur, positionDropdownValues } from 'apps/seller/utils/functions';
+import Cookies from 'js-cookie';
+
 
 const EditProfile = () => {
   const router = useRouter();
@@ -42,7 +41,7 @@ const EditProfile = () => {
   });
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
@@ -729,144 +728,115 @@ const EditProfile = () => {
                                   </p>
                                 )}
                             </div>
-                            <div className="col-md-6 px-5 user_info">
-                              <h5>Business Details</h5>
-                              <div className="row">
-                                <div className="">
-                                  <div className="d-flex  mt-2">
-                                    <span className="tit-8 col-4">
-                                      {SellerDetail?.usdaSignUp
-                                        ? 'Entity Name'
-                                        : 'Business Name'}
-                                    </span>
-                                    <span className="tit-1-a me-12 ms-2">
-                                      {SellerDetail?.businessName || 'N/A'}
-                                    </span>
-                                  </div>
-                                  <div className="d-flex  mt-2">
-                                    <span className="tit-8 col-4">
-                                      USDA (FSA) Farm Number
-                                      {/* <br /> */}
-                                    </span>
-                                    <span className="tit-1-a me-12 ms-2">
-                                      {SellerDetail?.usdaNumber || 'N/A'}
-                                    </span>
-                                  </div>
-                                  <div className="d-flex mt-2">
-                                    <span className="tit-8 col-4">
-                                      {SellerDetail?.usdaSignUp
-                                        ? 'Entity Address'
-                                        : 'Registered Address'}
-                                    </span>
-                                    <span className="tit-1-a ms-2">
-                                      {
-                                        SellerDetail?.registrationInformation
-                                          ?.street
-                                      }
-                                      ,{' '}
-                                      {
-                                        SellerDetail?.registrationInformation
-                                          ?.city
-                                      }
-                                      ,{' '}
-                                      {
-                                        SellerDetail?.registrationInformation
-                                          ?.state
-                                      }
-                                      ,{' '}
-                                      {
-                                        SellerDetail?.registrationInformation
-                                          ?.country
-                                      }
-                                      {' - '}
-                                      {
-                                        SellerDetail?.registrationInformation
-                                          ?.zipcode
-                                      }
-                                    </span>
-                                  </div>
-                                  <div className="d-flex  mt-2">
-                                    <span className="tit-8 col-4 ">
-                                      Type Of Business
-                                    </span>
-                                    <span className="tit-1-a  ms-2">
-                                      {SellerDetail
-                                        ?.additionalBusinessInformation
-                                        ?.typeOfBusiness || 'N/A'}
-                                    </span>
-                                  </div>
-                                  <div className="d-flex  mt-2">
-                                    <span className="tit-8 col-4 ">
-                                      Type of Industry
-                                    </span>
-                                    <span className="tit-1-a ms-2">
-                                      {SellerDetail
-                                        ?.additionalBusinessInformation
-                                        ?.typeOfIndustry || 'N/A'}
-                                    </span>
-                                  </div>
-                                  <div className="mt-2">
-                                    <span className="tit-8">
-                                      Business Email
-                                    </span>
-                                    <input
-                                      type="text"
-                                      className="form-control custom-input"
-                                      name="businessEmailId"
-                                      onChange={handleChange}
-                                      value={values?.businessEmailId || ''}
-                                    />
-                                    {errors.businessEmailId &&
-                                      touched.businessEmailId &&
-                                      errors.businessEmailId && (
-                                        <p className="text-danger">
-                                          {errors?.businessEmailId}
-                                        </p>
-                                      )}
-                                  </div>
-                                  <div className="mt-2">
-                                    <span className="tit-8">
-                                      Business Contact Number
-                                    </span>
-                                    <PhoneInputWithCountrySelect
-                                      name="business_phone"
-                                      defaultCountry="US"
-                                      placeholder="Eg. 9999065439"
-                                      value={values.businessPhone}
-                                      onChange={(e: any) =>
-                                        setFieldValue('businessPhone', e)
-                                      }
-                                    />
-                                    {errors.businessPhone &&
-                                      touched.businessPhone &&
-                                      errors.businessPhone && (
-                                        <p className="text-danger">
-                                          {errors?.businessPhone}
-                                        </p>
-                                      )}
-                                  </div>
-                                  <div className="mt-2">
-                                    <span className="tit-8">
-                                      Company Website
-                                    </span>
-                                    <input
-                                      type="text"
-                                      className="form-control custom-input"
-                                      name="website"
-                                      onChange={handleChange}
-                                      value={values?.website || ''}
-                                    />
-                                    {errors.website &&
-                                      touched.website &&
-                                      errors.website && (
-                                        <p className="text-danger">
-                                          {errors?.website}
-                                        </p>
-                                      )}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
+                         <div className="col-md-6 px-3 px-md-5 user_info">
+  <h5>Business Details</h5>
+  <div className="row gy-3">
+    <div className="col-12">
+
+      {/* Entity / Business Name */}
+      <div className="row">
+        <div className="col-12 col-md-4 tit-8">
+          {SellerDetail?.usdaSignUp ? 'Entity Name' : 'Business Name'}
+        </div>
+        <div className="col-12 col-md-8 tit-1-a">
+          {SellerDetail?.businessName || 'N/A'}
+        </div>
+      </div>
+
+      {/* USDA Number */}
+      <div className="row mt-2">
+        <div className="col-12 col-md-4 tit-8">
+          USDA (FSA) Farm Number
+        </div>
+        <div className="col-12 col-md-8 tit-1-a">
+          {SellerDetail?.usdaNumber || 'N/A'}
+        </div>
+      </div>
+
+      {/* Entity / Registered Address */}
+      <div className="row mt-2">
+        <div className="col-12 col-md-4 tit-8">
+          {SellerDetail?.usdaSignUp ? 'Entity Address' : 'Registered Address'}
+        </div>
+        <div className="col-12 col-md-8 tit-1-a">
+          {SellerDetail?.registrationInformation?.street},{' '}
+          {SellerDetail?.registrationInformation?.city},{' '}
+          {SellerDetail?.registrationInformation?.state},{' '}
+          {SellerDetail?.registrationInformation?.country} -{' '}
+          {SellerDetail?.registrationInformation?.zipcode}
+        </div>
+      </div>
+
+      {/* Type Of Business */}
+      <div className="row mt-2">
+        <div className="col-12 col-md-4 tit-8">Type Of Business</div>
+        <div className="col-12 col-md-8 tit-1-a">
+          {SellerDetail?.additionalBusinessInformation?.typeOfBusiness || 'N/A'}
+        </div>
+      </div>
+
+      {/* Type Of Industry */}
+      <div className="row mt-2">
+        <div className="col-12 col-md-4 tit-8">Type of Industry</div>
+        <div className="col-12 col-md-8 tit-1-a">
+          {SellerDetail?.additionalBusinessInformation?.typeOfIndustry || 'N/A'}
+        </div>
+      </div>
+
+      {/* Business Email */}
+      <div className="row mt-3">
+        <div className="col-12 tit-8">Business Email</div>
+        <div className="col-12">
+          <input
+            type="text"
+            className="form-control custom-input"
+            name="businessEmailId"
+            onChange={handleChange}
+            value={values?.businessEmailId || ''}
+          />
+          {errors.businessEmailId && touched.businessEmailId && (
+            <p className="text-danger">{errors?.businessEmailId}</p>
+          )}
+        </div>
+      </div>
+
+      {/* Business Phone */}
+      <div className="row mt-3">
+        <div className="col-12 tit-8">Business Contact Number</div>
+        <div className="col-12">
+          <PhoneInputWithCountrySelect
+            name="business_phone"
+            defaultCountry="US"
+            placeholder="Eg. 9999065439"
+            value={values.businessPhone}
+            onChange={(e: any) => setFieldValue('businessPhone', e)}
+          />
+          {errors.businessPhone && touched.businessPhone && (
+            <p className="text-danger">{errors?.businessPhone}</p>
+          )}
+        </div>
+      </div>
+
+      {/* Website */}
+      <div className="row mt-3">
+        <div className="col-12 tit-8">Company Website</div>
+        <div className="col-12">
+          <input
+            type="text"
+            className="form-control custom-input"
+            name="website"
+            onChange={handleChange}
+            value={values?.website || ''}
+          />
+          {errors.website && touched.website && (
+            <p className="text-danger">{errors?.website}</p>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
                           </div>
                           <div className="row py-5 px-5">
                             <div className="col-md-12">

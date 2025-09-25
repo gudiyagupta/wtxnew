@@ -22,6 +22,7 @@ import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_QUATATAION_RAISED } from 'apps/buyer/constants/mix_panel_constant';
 import { Storage } from 'aws-amplify';
 import requestProductQuoteValidationSchema from 'apps/buyer/validations/requestProductQuoteValidation';
+import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/buyer/components/modal/AlertWarningModal';
 
 const RequestForQuotation = (props: any) => {
@@ -42,7 +43,7 @@ const RequestForQuotation = (props: any) => {
   const [openTracker, setOpenTracker] = useState(false);
   const [showOnboardingAlert, setShowOnboardingAlert] = useState(false);
   const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
+    const userID = Cookies.get('userId') || '';
     setBuyerId(userID);
   };
   const { data: profileData } = useQuery(GET_PROFILE_INFO, {

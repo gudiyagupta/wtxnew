@@ -3,6 +3,8 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 
 import Star from '../star/star';
+import MatchLabel from './BestMatch';
+import Tooltip from '../tooltip/DynamicTooltip';
 
 const RFQCard = (props: any) => {
   const { data, supportLogo } = props;
@@ -47,6 +49,7 @@ const RFQCard = (props: any) => {
                 {data?.title_value ? data?.title_value : '#xxxxxx'}
               </span>
             </p>
+
             <div className="ms-5">
               {data?.labels?.map((item2: any) => {
                 switch (item2.type) {
@@ -86,6 +89,21 @@ const RFQCard = (props: any) => {
               })}
             </div>
           </div>
+        {
+  data?.matchScore?.score && (
+    <div className="d-flex align-items-center gap-1">
+      <MatchLabel
+        type={data?.matchScore?.score}
+        text={data?.matchScore?.text}
+      />
+      {["best", "second", "third"].includes(data.matchScore.score) && (
+        <Tooltip>
+          {data.matchScore.text}
+        </Tooltip>
+      )}
+    </div>
+  )
+}
           {data?.subtitle1 && (
             <p className="tit-3 mb-0">
               {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}

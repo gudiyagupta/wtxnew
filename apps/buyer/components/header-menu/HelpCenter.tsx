@@ -13,7 +13,7 @@ export function HelpCenter({ isOpen, onToggle }: HelpCenterProps) {
         onClick={onToggle}
         className={`btn ${
           isOpen ? 'btn-dark' : 'text-dark'
-        } dropdown-toggle px-2 py-1 fw-normal fs-6`}
+        } dropdown-toggle px-2 py-1 fw-bold fs-6`}
         type="button"
         data-bs-toggle="dropdown"
         aria-expanded={isOpen ? 'true' : 'false'}

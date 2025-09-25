@@ -43,6 +43,9 @@ import {
   TRACK_PRODUCT_REQUEST_CUSTOM_PRODUCT,
   TRACK_PRODUCT_UPDATED,
 } from 'apps/seller/constants';
+import TextEditor from 'apps/seller/components/text-editor/TextEditor';
+import Cookies from 'js-cookie';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import ProductAIUploadModal from 'apps/seller/components/ProductModal/productAiUpload';
 
@@ -858,6 +861,13 @@ const CreateProductLayout = () => {
     if(ModeType==='ai' && AIData){
     setLoading(true);
      getAIProductData()
+    const setProductName = AIData;
+      const dropdownData = {
+        id: setProductName?.id,
+        label: setProductName?.productName,
+        value: setProductName?.productName,
+      };
+      setSelectedAdminProduct(dropdownData);
     }
   },[ModeType,AIData])
 
@@ -981,28 +991,79 @@ useEffect(()=>{
       const res = AIData;
       setFormData({
         ...formData,
-        productName: res?.product_name,
-        category: res?.productCategoryId || '',
-        subCategory: res?.productSubCategoryId || '',
+        productName: res?.productName,
+        category: res.categoryId|| '',
+        subCategory: res?.subCategoryId || '',
         farmName: res?.farmId,
-        productImage: res?.image,
-        minQuantity: res?.minimum_quantity,
-        unit: res?.units,
+        productImage: res?.product_cover_image,
+        minQuantity: res?.min_quantity,
+        unit: res?.unitPrice,
         imageVideos: res?.images ? res?.images : [],
         description: res?.product_description,
-        unitType: res?.unitType,
-        availableQuantity: res?.available_quantity
-,
-        actualPrice: res?.unitPrice,
-        discountedPrice: res?.discountedPrice,
-        certificates: res?.documents ? res?.documents : [],
-        minDuration: res?.pickupTime?.minimum,
-        maxDuration: res?.pickupTime?.maximum,
-       
+        unitType: res?.units,
+        availableQuantity: res?.available_quantity,
+        actualPrice: res?.actual_price,
+        discountedPrice: res?.discounted_price,
       });
+      setSelectedUnitType(res?.units);
+    
+ if(res.id==='null'){
 
-     
+        setSelectedAdminProduct({ id: '', label: 'Other', value: 'Other' });
+          setRequestApproval(true);
+      }
+      else{
+         setSelectedCategory(res?.categoryId);
+        setSelectedSubCategory(res?.subCategoryId);
+       if (res?.categoryId) {
+        handleGetSubCategoryList(res?.categoryId);
+      }
+      }
+     // mapping of frontend label -> API response key
+const apiKeyMap: Record<string, string> = {
+  manufacturerDate: "manufactured_date",
+  expiryDate: "expiry_date",
+  sku: "sku",
+  brand: "brand",
+  storageTypeId: "storage_type",
+  shelfLife: "shelf_life",
+  placeOfOrigin: "place_of_origin",
+  productType: "product_type",
+  cultivationType: "cultivation_type",
+  variety: "variety",
+  packing: "packing_type",
+  hsnCode: "hscode",
+  customAttributes: "attributes", // special case
+  value: "attributes", // special case
+};
+
+const updatedAttributes = attributes.map((attribute) => {
+  const apiKey = apiKeyMap[attribute.label];
+
+
+  if (!apiKey) return attribute; // no mapping → return as-is
+
+  // Handle nested attributes (dynamic key/values)
+  if (apiKey === "attributes") {
+    return {
+      ...attribute,
+      value: Object.entries(res.attributes || {})
+        .map(([key, val]) => `${key}: ${val}`)
+        .join(", "), // e.g. "color: Red, grade: A, size: Medium"
+    };
+  }
+
+  return {
+    ...attribute,
+    value: res[apiKey] ?? attribute.value,
+  };
+});
+
+setAttributes(updatedAttributes);
+
       handleUpdateKeyboard(res.product_keywords);
+     
+   
       showSpinner(false);
     } catch (error) {
       console.log(error);
@@ -1012,9 +1073,36 @@ useEffect(()=>{
       setLoading(false);
     }
   };
+  // useEffect(() => {
+  //   if(ModeType==='ai' && AIData) {
+  //     const productDetails = AIData;
+  //     setProductStatus(productDetails?.productStatus);
+  //     setSelectedCategory(productDetails?.categoryId);
+  //     setSelectedSubCategory(productDetails?.subCategoryId);
+  //     setSelectedFarmName(productDetails?.farmId);
+  //     setSelectedUnitType(productDetails?.units);
+  //     setSelectedStorageType(productDetails?.attributes?.storageTypeId);
 
+  //     if (productDetails?.categoryId) {
+  //       handleGetSubCategoryList(productDetails?.categoryId);
+  //     }
+  //     if (productDetails?.id === null) {
+  //       setSelectedAdminProduct({ id: '', label: 'Other', value: 'Other' });
+  //       setRequestApproval(true);
+  //     } else if (productDetails?.id) {
+  //       setRequestApproval(true);
+  //       const temp = adminProductNamesList?.length
+  //         ? adminProductNamesList?.filter(
+  //             (item: any) =>
+  //               item?.productName === productDetails?.productName
+  //           )
+  //         : [];
+  //       setSelectedAdminProduct(temp);
+  //     }
+  //   }
+  // }, [AIData,ModeType]);
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setCurrentSellerId(getToken);
     }
@@ -1139,12 +1227,13 @@ const handleGenerateDescription= async () => {
     }
   } catch (error) {
     console.error("Error generating description:", error);
-    alert("Failed to generate description. Please try again.");
+    toast.error('Error generating description')
+    // alert("Failed to generate description. Please try again.");
   } finally {
     setAidescriptionloading(false);
   }
 };
-
+console.log("AIDATA",AIData)
   return (
     <>
       <Spinner show={spinner}>
@@ -1170,6 +1259,7 @@ const handleGenerateDescription= async () => {
                   values,
                   errors,
                   touched,
+                 
                   handleChange,
                   handleSubmit,
                   setFieldValue,
@@ -1178,7 +1268,7 @@ const handleGenerateDescription= async () => {
                     <form onSubmit={handleSubmit}>
                       <div className="row">
                         <div className="col-lg-7">
-                          <div className="card p-5">
+                          <div className="card p-5 product-card">
                             <div className="row">
                               <h4 className="mb-4">Product Information</h4>
                               <div className="col-lg-12">
@@ -1609,11 +1699,33 @@ const handleGenerateDescription= async () => {
 
                               <div className="col-lg-12">
                                 <div className="form-group pb-3">
-                                  <label className="form-label">
-                                    Product Description{' '}
-                                    <span className="text-danger">*</span>
+                                  <label
+                                    className="form-label-custom"
+                                    htmlFor="name"
+                                  >
+                                    <span className="form-label-custom me-1">
+                                      Product Description
+                                    </span>
+                                    <span className="text-danger">*{' '}</span>
+                                    <Tooltip>
+                                      Add detailed, formatted product info
+                                      (grade, variety, specs, certifications).
+                                      Max 5000 chars.
+                                    </Tooltip>
                                   </label>
-                                  <textarea
+                                  <TextEditor
+                                    defaultContent={values?.description}
+                                    type="product"
+                                    onChange={(val: string) => {
+                                      setFieldValue('description', val);
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        description: val,
+                                      }));
+                                    }}
+                                  />
+
+                                  {/* <textarea
                                     className="form-control "
                                     name="description"
                                     value={formData?.description}
@@ -1624,7 +1736,7 @@ const handleGenerateDescription= async () => {
                                       }));
                                     }}
                                     disabled={disableForm}
-                                  ></textarea>
+                                  ></textarea> */}
                                   {errors.description &&
                                     touched.description && (
                                       <p className="text-danger">
@@ -2203,7 +2315,7 @@ const handleGenerateDescription= async () => {
                         </div>
 
                         <div className="col-lg-5">
-                          <div className="card p-5">
+                          <div className="card p-5 product-card">
                             <div className="col-lg-12">
                               <div className="row">
                                 {attributes?.map((item: any, index: any) => (
@@ -2476,7 +2588,7 @@ const handleGenerateDescription= async () => {
                       </div>
 
                       {/* {productStatus === 'accepted' && ( */}
-                      <div className="d-flex justify-content-center mt-5">
+                      <div className="d-flex justify-content-center mt-5 mb-4">
                         <button
                           className="btn btn-dark"
                           disabled={

@@ -7,6 +7,7 @@ import { ErrorMessage } from 'formik';
 import Select from 'react-select';
 import makeAnimated from 'react-select/animated';
 import countriesList from '../../../data/countries.json';
+import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 
 const BusinessInfo = (props: any) => {
   const {
@@ -49,8 +50,7 @@ const BusinessInfo = (props: any) => {
         setIsLoading(true);
         const file = e.target.files[0];
         const result: any = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
           }`,
           file,
           { contentType: file.type }
@@ -89,8 +89,7 @@ const BusinessInfo = (props: any) => {
         setIsLoading(true);
         const file = e.target.files[0];
         const result: any = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
           }`,
           file,
           { contentType: file.type }
@@ -307,13 +306,33 @@ const BusinessInfo = (props: any) => {
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
 
+  useEffect(() => {
+    if (values.serviceProvidedIn && Array.isArray(values.serviceProvidedIn) && values.serviceProvidedIn.length > 0) {
+    }
+  }, [values.serviceProvidedIn]);
+
+  useEffect(() => {
+    if (values.country && countriesAndStates.length > 0) {
+      const selectedCountryData = countriesAndStates.find(
+        (item: any) => item?.name === values.country
+      );
+      setStates(selectedCountryData?.states || []);
+    }
+  }, [values.country, countriesAndStates]);
+
+  useEffect(() => {
+    if (values.state && values.country) {
+      getCities(values.state, values.country);
+    }
+  }, [values.state, values.country]);
+
   return (
     <div>
       <h3 className="info-title">Business Information</h3>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
           <span className="form-label-custom">Business Association Number</span>
-          <span className="form-label-required">*</span>
+          <Tooltip>If your business is registered with a trade body, cooperative, or industry association for packers, processors, or distributors, enter the membership number here. If you are not a member, you may leave this blank.</Tooltip>
         </label>
         <input
           type="text"
@@ -331,7 +350,7 @@ const BusinessInfo = (props: any) => {
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">Service Provide in</span>
+          <span className="form-label-custom">Service Provide In</span>
           <span className="form-label-required">*</span>
         </label>
         <Select
@@ -344,12 +363,11 @@ const BusinessInfo = (props: any) => {
           noOptionsMessage={({ inputValue }) =>
             `No result found for "${inputValue}"`
           }
-          value={values?.ServiceProvidedIn}
+          value={values?.serviceProvidedIn}
           onChange={(selectedOptions) => {
             setFieldValue('serviceProvidedIn', selectedOptions);
-            setFieldValue('business_name', data?.getUser?.data?.businessName);
           }}
-          onBlur={handleBlur('serviceProvidedIn')}
+        // onBlur={handleBlur('serviceProvidedIn')}
         />
 
         <ErrorMessage
@@ -383,7 +401,7 @@ const BusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="business_name"
           onChange={handleChange}
-          value={data?.getUser?.data?.businessName}
+          value={values?.business_name}
           disabled
         />
         {errors.business_name &&
@@ -631,7 +649,7 @@ const BusinessInfo = (props: any) => {
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
           <span className="form-label-custom">
-            Business Registration Number
+            Business Registration Number <span className='text-danger'>*</span>
           </span>
         </label>
         <input
@@ -657,8 +675,8 @@ const BusinessInfo = (props: any) => {
           services by the local tax authorities. If you are a VAT/GST registered
           company/person in your jurisdiction, please select "Yes" and provide
           your VAT/GST registration number and VAT/GST certificate for your
-          record. If you are only an income taxpayer and haven't registered
-          VAT/GST in yourjurisdiction, or no VAT/GST is levied in your
+          record. If you are only an income tax payer and haven't registered
+          VAT/GST in your jurisdiction, or no VAT/GST is levied in your
           jurisdiction, please select "No".
         </h5>
       </div>

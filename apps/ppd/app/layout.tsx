@@ -20,6 +20,18 @@ import { onError } from '@apollo/client/link/error';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './(store)/store';
+
+
+import '@aws-amplify/ui-react/styles.css';
+import 'react-phone-number-input/style.css';
+import 'react-toastify/dist/ReactToastify.css';
+import '../styles/index.css';
+import '../styles/index1.css';
+import "../styles/responsive.css"
+import '../assets/custom.css';
+import { clearAllCookies } from '../utils/functions';
+import AppEngagementModal from '../components/app-promo/AppEngagementModal';
+import AppTopBanner from '../components/app-promo/AppTopBanner';
 import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
 
 
@@ -34,7 +46,7 @@ function logout() {
   Cookies.remove('accessToken');
   Cookies.remove('onboardedStatus');
   localStorage.clear();
-
+  clearAllCookies();
   // Mixpanel and cleanup
   MixpanelUserReset?.();
   trackMixpanelEvent?.(PPD_AUTH_LOGOUT);
@@ -78,8 +90,8 @@ const uploadLink = createUploadLink({
 });
 
 const authLink = setContext((_, { headers }) => {
-  const accessToken = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
-  const idToken = typeof window !== 'undefined' ? localStorage.getItem('idToken') : null;
+  const accessToken = Cookies.get('accessToken');
+  const idToken = Cookies.get('idToken');
   return {
     headers: {
       ...headers,
@@ -323,7 +335,7 @@ export default function RootLayout({
   }, [isStorefront]);
 
   return (
-    <html lang="en">
+    <html lang="en"> 
       <head>
         <>
           <meta
@@ -389,20 +401,24 @@ export default function RootLayout({
               </div>
             }
           >
-            <ApolloProvider client={client}>
-              <main>
-                {width < 800 && !pathNameArray?.includes(pathname) ? (
-                  <div className="mobile-warning">
-                    For the best experience with World Trade X, we recommend using the
-                    web view.
-                  </div>
-                ) : (
-                  children
-                )}
-              </main>
-              <Toaster containerStyle={{ zIndex: 9999999999 }} />
-            </ApolloProvider>
-          </PersistGate>
+        <ApolloProvider client={client}>
+          {/* Mobile-only app banner at the very top for all routes */}
+          {!pathname.includes('/app') && <AppTopBanner brand="ppd" />}
+          <main>
+          {/* {width < 800 && !pathNameArray?.includes(pathname)  ? (
+            <div className="mobile-warning">
+              For the best experience with World Trade X, we recommend using the
+              web view.
+            </div> */}
+          {/* ) : ( */}
+            {children}
+          {/* )} */}
+          </main>
+          {/* App engagement modal - mobile web only */}
+          {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
+          <Toaster />
+        </ApolloProvider>
+        </PersistGate>
         </Provider>
       </body>
     </html>

@@ -26,6 +26,7 @@ import { socket } from 'apps/ppd/utils/socket';
 import { useSocketHook } from 'apps/ppd/utils/useSocketHook';
 import { selectColor } from 'apps/ppd/utils';
 import TrackerNotAssinged from 'apps/ppd/components/IntegrityTracker/trackerNotFound';
+import Cookies from 'js-cookie';
 
 interface TemperatureData {
   temp: string; // Assuming temperature is in string format like '35.09 °C'
@@ -64,7 +65,7 @@ const TrackOrder = () => {
   const [MinTemp, setMinTemp] = useState('');
   const [isloading, setisloading] = useState<boolean>(false);
   Chart.register(CategoryScale);
-  const token = window.localStorage.getItem('accessToken');
+  const token = Cookies.get('accessToken');
   useSocketHook();
   useEffect(() => {
     if (socket) {
@@ -594,8 +595,8 @@ const TrackOrder = () => {
                 </div>
               </div>
 
-              <div className="col-7">
-                { }
+              <div className="col-12 col-md-7">
+              
                 <div className="d-flex justify-content-between">
                   {TrackOrderDetail?.integrityTracker && (
                     <>

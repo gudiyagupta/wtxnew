@@ -104,53 +104,73 @@ const GlobalBuyGlobalSell = () => {
         title1="Worldwide purchase, worldwide sale: A single trade experience"
         title2="business online"
         imageUrl={GET_TO_KNOW_US.src}
-        description="International trade provides endless opportunities for both buyers and sellers. As a seller, World TradeX empowers you to expand your agricultural brand to global markets. Buyers benefit from access to a wide variety of agricultural products that are both high-quality and cost-effective. World TradeX offers one of the largest B2B marketplaces for businesses seeking to source or sell products internationally, making cross-border transactions easier than ever."
+        description="International trade provides endless opportunities for both buyers and sellers. As a seller, WorldTradeX empowers you to expand your agricultural brand to global markets. Buyers benefit from access to a wide variety of agricultural products that are both high-quality and cost-effective. WorldTradeX offers one of the largest B2B marketplaces for businesses seeking to source or sell products international."
       />
-      <section style={{ backgroundColor: '#F2F9FF' }}>
-        <div className="container py-12 d-flex align-items-center justify-content-between">
-          <div style={{ maxWidth: '80%' }}>
-            <h1 className="fs-2 fw-bold">
-              Digitize your company: World TradeX makes it simple to generate B2B
-              sales.
-            </h1>
-            <p className="fs-5">
-              Explore the power of digital tools to tap into one of the largest
-              bases of business buyers and jumpstart your international
-              agricultural sales.
-            </p>
-          </div>
-          {/* <button className="btn btn-light px-5 py-3 text-nowrap border border-secondary fs-5">
-            Start Exploring
-          </button> */}
-        </div>
-      </section>
-      <section className="container py-14 d-flex align-items-center justify-content-between">
-        <div className="w-50">
-          <h1>Global trade goes digital</h1>
-          <p>
-            The rise of digital commerce, accelerated by the pandemic, has
-            transformed global trade. Now, businesses can easily connect with
-            buyers and suppliers from all over the world. Here’s how global
-            trade in an online marketplace benefits you:
-          </p>
-          <div className="ps-5 mt-8">
-            <ul className="d-flex flex-column gap-4 m-0 pe-3">
-              <li className="mb-1">Expand your business scale and speed</li>
-              <li className="mb-1">Save time and reduce costs</li>
-              <li className="mb-1">
-                Unlock more business opportunities with digital tools
-              </li>
-              <li className="mb-1">
-                Facilitate secure and efficient ordering and fulfillment
-              </li>
-              <li className="mb-1">Break down communication barriers</li>
-            </ul>
-          </div>
-        </div>
-        <div>
-          <img src="./data/world_map.png" alt="" />
-        </div>
-      </section>
+ <section style={{ backgroundColor: '#F2F9FF' }}>
+  <div className="container py-12">
+    <div className="row align-items-center justify-content-between">
+      
+      {/* Left Content */}
+      <div className="col-lg-9 col-md-12">
+        <h1 className="fs-2 fw-bold">
+          Digitize your company: WorldTradeX makes it simple to generate B2B
+          sales.
+        </h1>
+        <p className="fs-5">
+          Explore the power of digital tools to tap into one of the largest
+          bases of business buyers and jumpstart your international
+          agricultural sales.
+        </p>
+      </div>
+
+      {/* Right Button (optional) */}
+      {/* 
+      <div className="col-lg-3 col-md-12 text-lg-end text-center mt-4 mt-lg-0">
+        <button className="btn btn-light px-5 py-3 text-nowrap border border-secondary fs-5">
+          Start Exploring
+        </button>
+      </div> 
+      */}
+    </div>
+  </div>
+</section>
+
+
+   <section className="container py-14">
+  <div className="row align-items-center justify-content-between">
+    
+    {/* Left Content */}
+    <div className="col-lg-6 col-md-12">
+      <h1>Global trade goes digital</h1>
+      <p>
+        The rise of digital commerce, accelerated by the pandemic, has
+        transformed global trade. Now, businesses can easily connect with
+        buyers and suppliers from all over the world. Here’s how global
+        trade in an online marketplace benefits you:
+      </p>
+      <div className="ps-lg-5 mt-4 mt-lg-8">
+        <ul className="d-flex flex-column gap-3 gap-lg-4 m-0 pe-lg-3">
+          <li>Expand your business scale and speed</li>
+          <li>Save time and reduce costs</li>
+          <li>Unlock more business opportunities with digital tools</li>
+          <li>Facilitate secure and efficient ordering and fulfillment</li>
+          <li>Break down communication barriers</li>
+        </ul>
+      </div>
+    </div>
+
+    {/* Right Image */}
+    <div className="col-lg-6 col-md-12 text-center mt-5 mt-lg-0">
+      <img
+        src="./data/world_map.png"
+        alt="World map"
+        className="img-fluid"
+      />
+    </div>
+
+  </div>
+</section>
+
       <TradeSection
         sections={sectionsData}
         title="Why World TradeX for global buying"

@@ -46,6 +46,7 @@ import {
 } from 'apps/buyer/constants/mix_panel_constant';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import AlertModal from 'apps/buyer/components/modal/AlertModal';
+import Cookies from 'js-cookie';
 
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
@@ -83,7 +84,7 @@ export default function ProductDetailsPage() {
   const currentTime = new Date();
   const pathName = usePathname();
   const getUserId = () => {
-    const UserId = window.localStorage.getItem('userId') || '';
+    const UserId = Cookies.get('userId') || '';
     return UserId;
   };
   // Called custom socket connection Hook based on path
@@ -427,7 +428,7 @@ export default function ProductDetailsPage() {
       {loading ? (
         <Loader />
       ) : (
-        <div className="container py-4">
+        <div className="container py-4 mt-16 mt-md-15">
           {/* Back Button */}
           <div className="col-lg-8 col-md-6 col-12 py-4 d-flex align-items-center">
             <img
@@ -442,14 +443,14 @@ export default function ProductDetailsPage() {
           </div>
 
           {/* Content Row */}
-          <div className="d-flex flex-row justify-content-between">
+          <div className="d-flex flex-column flex-md-row justify-content-between">
             {/* Left Side: NFT Card */}
             <div className="col-md-6 border p-4">
               <h3>
                 {SecondaryProductDetail?.productName ||
                   SecondaryProductDetail?.poDetails?.item?.name}
               </h3>
-              <div className="d-flex flex-row justify-content-center">
+              <div className="d-flex flex-row justify-content-center align-items-center">
                 <div>
                   <NFTCard
                     size="large"
@@ -591,8 +592,10 @@ export default function ProductDetailsPage() {
             <>
             <h6 className="mt-2">{SecondaryProductDetail?.description}</h6>
               <div className="tab-pane fade show active">
+                <h6 className="mt-2">{SecondaryProductDetail?.description}</h6>
                 <table className="table">
                   <tbody>
+                    
                     {SecondaryProductDetail?.poDetails?.item?.HSNCode && (
                       <tr>
                         <td>HS Code</td>
@@ -647,6 +650,7 @@ export default function ProductDetailsPage() {
                     </tr>
                   </tbody>
                 </table>
+               
               </div>
             </>
             )}

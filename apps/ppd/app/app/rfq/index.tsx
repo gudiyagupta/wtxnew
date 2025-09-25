@@ -28,6 +28,7 @@ import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 // hooks
 import { useDebounce } from 'apps/ppd/hooks/useDebounce';
 import toast from 'react-hot-toast';
+import Cookies from 'js-cookie';
 
 type TabIndex = '0' | '1' | '2' | '3';
 type FilterData = {
@@ -60,7 +61,7 @@ const RFQ = () => {
     customToDate: null,
   };
   const loginUserID =
-    typeof window !== 'undefined' ? localStorage.getItem('userId') || '' : '';
+    typeof window !== 'undefined' ? Cookies.get('userId') || '' : '';
 
   const [filterDataByTab, setFilterDataByTab] = useState<
     Record<TabIndex, FilterData>

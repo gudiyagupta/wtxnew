@@ -19,6 +19,7 @@ import step3validationVariant from '../../../validations/step3WithoutPersonalVal
 import EditBusinessInfo from './editBusinessInfo';
 import EditAdditionalBusinessInfo from './editAdditionalBusinessInfo';
 import EditPersonalInfo from './editPersonalInfo';
+import Cookies from 'js-cookie';
 
 export default function SecondStep(props: any) {
   const [onBoardUser] = useMutation(ONBOARDING_USER, {
@@ -281,7 +282,7 @@ export default function SecondStep(props: any) {
         //   vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
         //   vatGstRegistrationNo: gst_number,
         // },
-        id: localStorage.getItem('userId'),
+        id:Cookies.get('userId'),
         // additionalBusinessInformation: {
         //   typeOfBusiness: business_type,
         //   typeOfIndustry: industry_type,

@@ -22,8 +22,8 @@ import './styles.css';
 import listOrderValidationSchema from 'apps/buyer/validations/listOrderValidation';
 import { GET_PRODUCT } from 'apps/buyer/graphql/queries';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import Cookies from 'js-cookie';
 import {
-  BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE,
   BUYER_CREATE_SECONDARY_ORDER_FIXED_TYPE,
 } from 'apps/buyer/constants/mix_panel_constant';
 
@@ -48,7 +48,7 @@ const ListOrder = () => {
   const [createSecondaryOrder] = useMutation(CREATE_SECONDARY_ORDER);
 
   useEffect(() => {
-    const userid = window.localStorage.getItem('userId') || '';
+    const userid = Cookies.get('userId') || '';
     SetSellerOrderFilter({ ...SellerOrderFIlter, buyerId: userid });
     SetUserId(userid);
   }, []);
@@ -95,29 +95,29 @@ const ListOrder = () => {
       const input = {
         ...values,
         ...(values.auctionDetails?.startTime ||
-        values.auctionDetails?.endTime ||
-        values.auctionDetails?.startingBid
+          values.auctionDetails?.endTime ||
+          values.auctionDetails?.startingBid
           ? {
-              auctionDetails: {
-                ...values.auctionDetails,
-                startTime: values.auctionDetails?.startTime
-                  ? new Date(values.auctionDetails.startTime).toISOString() // Convert startTime to UTC
-                  : undefined,
-                endTime: values.auctionDetails?.endTime
-                  ? new Date(values.auctionDetails.endTime).toISOString() // Convert endTime to UTC
-                  : undefined,
-                startingBid: values.auctionDetails?.startingBid
-                  ? values.auctionDetails?.startingBid
-                  : undefined,
-              },
-            }
+            auctionDetails: {
+              ...values.auctionDetails,
+              startTime: values.auctionDetails?.startTime
+                ? new Date(values.auctionDetails.startTime).toISOString() // Convert startTime to UTC
+                : undefined,
+              endTime: values.auctionDetails?.endTime
+                ? new Date(values.auctionDetails.endTime).toISOString() // Convert endTime to UTC
+                : undefined,
+              startingBid: values.auctionDetails?.startingBid
+                ? values.auctionDetails?.startingBid
+                : undefined,
+            },
+          }
           : { auctionDetails: undefined }),
         ...(values.fixedPriceDetails?.price
           ? {
-              fixedPriceDetails: {
-                price: Number(values.fixedPriceDetails?.price),
-              },
-            }
+            fixedPriceDetails: {
+              price: Number(values.fixedPriceDetails?.price),
+            },
+          }
           : { fixedPriceDetails: undefined }),
       };
       try {
@@ -161,9 +161,11 @@ const ListOrder = () => {
 
     if (!errors.orderType) {
       if (formik.values.orderType === 'AUCTION') {
-        setShowModal(true); // Open auction modal
+        setShowModal(true);
+        setShowPopup(false) // Open auction modal
       } else if (formik.values.orderType === 'FIXED_PRICE') {
-        setIsModalOpen(true); // Open fixed price modal
+        setIsModalOpen(true);
+        setShowPopup(false) // Open fixed price modal
       }
     } else {
       // Mark orderType as touched to show validation error
@@ -186,8 +188,8 @@ const ListOrder = () => {
   };
 
   return (
-    <div className="container-1">
-      <div className="form-wrapper">
+    <div className="container-1 ">
+      <div className="form-wrapper mt-16">
         <div className="col-lg-8 col-md-6 col-12 p-0 d-flex align-items-center mb-3">
           <img
             src="/data/backButton.png"
@@ -202,8 +204,8 @@ const ListOrder = () => {
         <form onSubmit={formik.handleSubmit}>
           <h1 className="form-title">List Your Order</h1>
 
-          <div className="form-container d-flex justify-content-between">
-            <div className="w-40">
+          <div className="form-container d-flex flex-column-reverse flex-md-row justify-content-between">
+            <div className="w-100 ms-6 mt-2 w-md-40">
               {/* Dropdown Section */}
               <div className="form-group">
                 <div>
@@ -404,7 +406,7 @@ const ListOrder = () => {
 
               {/* Submit Button */}
             </div>
-            <div className="me-10">
+            <div className="d-flex justify-content-center">
               <NFTCard
                 size="large"
                 id={Poid}
@@ -457,15 +459,22 @@ const ListOrder = () => {
 
       {/* Popup Modal */}
       {showPopup && (
-        <div className="popup-overlay">
-          <div className="popup">
-            <button className="popup-back" onClick={handleClosePopup}>
-              ↩ Back
-            </button>
-            <h2 className="popup-title">List your Order</h2>
-            <div className="popup-content">
-              <p>Select Method for Listing</p>
-              {/* <label>
+        <div className="modal show d-block"
+          style={{ background: ' #00000080' }}
+          id="exampleModalCenter"
+          role="dialog"
+          aria-labelledby="exampleModalCenterTitle"
+          aria-hidden="true">
+          <div className="modal-dialog modal-dialog-centered">
+            <div className='modal-content position-relative'>
+              <div className='modal-body'>
+                <button className="popup-back" onClick={handleClosePopup}>
+                  ↩ Back
+                </button>
+                <h4 className='text-center'>List your Order</h4>
+                <div className="d-flex flex-column align-items-center justify-content-center">
+                  <p>Select Method for Listing</p>
+                  {/* <label>
                 <input
                   type="radio"
                   name="listingMethod"
@@ -476,25 +485,27 @@ const ListOrder = () => {
                 />
                 List on Auction
               </label> */}
-              <label>
-                <input
-                  type="radio"
-                  name="listingMethod"
-                  value="FIXED_PRICE"
-                  onChange={(e) =>
-                    formik.setFieldValue('orderType', e.target.value)
-                  }
-                />
-                List on Fixed Price
-              </label>
-              {formik.touched.orderType && formik.errors.orderType && (
-                <div className="text-danger d-flex justify-content-center">
-                  {formik.errors.orderType as string}
+                  <label>
+                    <input
+                      type="radio"
+                      name="listingMethod"
+                      value="FIXED_PRICE"
+                      onChange={(e) =>
+                        formik.setFieldValue('orderType', e.target.value)
+                      }
+                    />
+                    <span className='ms-2 mb-2'>List on Fixed Price</span>
+                  </label>
+                  {formik.touched.orderType && formik.errors.orderType && (
+                    <div className="text-danger d-flex justify-content-center">
+                      {formik.errors.orderType as string}
+                    </div>
+                  )}
+                  <button onClick={handleAddDetails} className="btn btn-dark mt-4">
+                    Add Details
+                  </button>
                 </div>
-              )}
-              <button onClick={handleAddDetails} className="popup-button">
-                Add Details
-              </button>
+              </div>
             </div>
           </div>
         </div>

@@ -20,6 +20,7 @@ import ChatSidebarSearch from 'apps/buyer/components/message/chat-sidebar-search
 import ChatBox from 'apps/buyer/components/message/chat-box';
 import ChatComponent from 'apps/buyer/components/message/chat-message';
 import ChatNotFound from 'apps/buyer/components/message/chat-not-found';
+import Cookies from 'js-cookie';
 
 const Message = () => {
   const router = useRouter();
@@ -109,7 +110,7 @@ const Message = () => {
 
   // Listen Socket on Chat List event Data
   useEffect(() => {
-    const mDetails = localStorage.getItem('mDetails');
+    const mDetails = Cookies.get('mDetails');
     if (mDetails) {
       const parsedDetails = JSON.parse(mDetails);
       const { buyerId, sellerId, ppdId, transxId, image, name } = parsedDetails;
@@ -293,7 +294,7 @@ const Message = () => {
   };
 
   const createChatHandler = async () => {
-    const myBuyerId = localStorage.getItem('userId');
+    const myBuyerId = Cookies.get('userId');
 
     return new Promise<string | undefined>((resolve, reject) => {
       const CreateChatBody = {
@@ -409,7 +410,7 @@ const Message = () => {
       {!loading && chatList?.length > 0 ? (
         <div className="container">
           <div className="row h-100">
-            <div className="col-sm-12 col-md-12 mt-5 h-100">
+            <div className="col-sm-12 col-md-12 mt-10 mt-md-5 h-100">
               <div className="card chat-fixed-height p-0 pe-2">
                 <div className="card-body">
                   <div className="container-fluid h-100">

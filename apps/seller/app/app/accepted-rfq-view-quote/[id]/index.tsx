@@ -37,6 +37,7 @@ import {
   TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED,
 } from 'apps/seller/constants';
 import { useSearchParams } from 'next/navigation';
+import Cookies from 'js-cookie';
 
 const AcceptedRfqViewQuote = (props: any) => {
   const {
@@ -419,7 +420,7 @@ const AcceptedRfqViewQuote = (props: any) => {
   }, [matchedItem]);
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
@@ -437,7 +438,7 @@ const AcceptedRfqViewQuote = (props: any) => {
         <Spinner show={productInfoLoading}>
           <div className="row">
             <div className="col-12 col-md-12 col-lg-12">
-              <div className="card mt-3">
+              <div className="card mt-3  rfq_card">
                 <div className="card_header">
                   <div className="profile_header">
                     <div className="d-flex align-items-center">
@@ -456,8 +457,8 @@ const AcceptedRfqViewQuote = (props: any) => {
                     <form>
                       <div className="row mb-3">
                         <div className="mt-2">
-                          <div className="d-flex align-items-center justify-content-between">
-                            <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
+                          <div className="d-flex align-items-center justify-content-between accepted-card">
+                          <h3 className="mb-2 mt-4 rfq-title">RFQ/Product Details</h3>
                             <div className="d-flex">
                               {rfqDetails?.isSampleOrder && (
                                 <button
@@ -501,7 +502,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                             </div>
                           </div>
 
-                          <div className="row">
+                          <div className="row mt-2 mt-md-0">
                             <div className="col-12 col-md-6 col-lg-5">
                               {/* RFQ ID */}
                               <div className="row">
@@ -991,308 +992,209 @@ const AcceptedRfqViewQuote = (props: any) => {
                               </div>
                             </div>
                           </div>
-                          {packages?.length > 0 ? (
-                            // Package dimension/weight
-                            <div className="row">
-                              <div className="col-12 col-md-12 col-lg-12 mt-3">
-                                <div className="row mb-2">
-                                  <div className="">
-                                    <h5 className="mt-5">
-                                      Package dimension/weight
-                                    </h5>
-                                    {packages?.map((packageItem, index) => (
-                                      <>
-                                        <div className="row align-items-center mb-3 dimensions_section position-relative">
-                                          <div className="col-md-6">
-                                            <label
-                                              htmlFor="dimension"
-                                              className="py-2"
-                                            >
-                                              Dimension (L x W x H Per Box)
-                                            </label>
-                                            <div className="d-flex ">
-                                              <div className="d-flex align-items-center input-group me-1">
-                                                <label
-                                                  htmlFor="length"
-                                                  className="me-2"
-                                                >
-                                                  Length
-                                                </label>
-                                                <input
-                                                  type="text"
-                                                  id="length"
-                                                  className="form-control "
-                                                  placeholder="L"
-                                                  value={
-                                                    packageItem.dimension.length
-                                                  }
-                                                  disabled
-                                                />
-                                              </div>
-                                              <div className="d-flex align-items-center input-group me-1">
-                                                <label
-                                                  htmlFor="width"
-                                                  className="me-2"
-                                                >
-                                                  Width
-                                                </label>
-                                                <input
-                                                  type="text"
-                                                  id="width"
-                                                  className="form-control"
-                                                  placeholder="W"
-                                                  value={
-                                                    packageItem.dimension.width
-                                                  }
-                                                  disabled
-                                                />
-                                              </div>
-                                              <div className="d-flex align-items-center input-group me-1">
-                                                <label
-                                                  htmlFor="height"
-                                                  className="me-2"
-                                                >
-                                                  Height
-                                                </label>
-                                                <input
-                                                  type="text"
-                                                  id="height"
-                                                  className="form-control"
-                                                  placeholder="H"
-                                                  value={
-                                                    packageItem.dimension.height
-                                                  }
-                                                  disabled
-                                                />
-                                              </div>
-                                              <select
-                                                className="input-group-text dropdown_small_screen"
-                                                id="lengthUnit"
-                                                value={
-                                                  packageItem.dimension.unit
-                                                }
-                                                disabled
-                                              >
-                                                <option
-                                                  value=""
-                                                  className="text-start"
-                                                >
-                                                  Select
-                                                </option>
-                                                <option
-                                                  value="cm"
-                                                  selected={
-                                                    packageItem.dimension
-                                                      .unit === 'cm' ||
-                                                    packageItem.dimension
-                                                      .unit === 'CM'
-                                                  }
-                                                  className="text-start"
-                                                >
-                                                  CM
-                                                </option>
-                                                <option
-                                                  value="in"
-                                                  selected={
-                                                    packageItem.dimension
-                                                      .unit === 'INCH' ||
-                                                    packageItem.dimension
-                                                      .unit === 'in'
-                                                  }
-                                                  className="text-start"
-                                                >
-                                                  IN
-                                                </option>
-                                              </select>
-                                            </div>
-                                          </div>
-                                          <div className="col-md-5 d-flex justify-items-evenly">
-                                            <div className="col-lg-6 mb-md-0 mb-2 d-flex flex-column justify-content-between  text-start me-2">
-                                              <label
-                                                htmlFor="weight-div"
-                                                className="py-2"
-                                              >
-                                                Weight (Per Box)
-                                              </label>
-                                              <div
-                                                id="weight-div"
-                                                className="d-flex flex-row"
-                                              >
-                                                <input
-                                                  type="text"
-                                                  id="weight"
-                                                  className="form-control me-2 w-50"
-                                                  placeholder=""
-                                                  value={
-                                                    packageItem.weight.noOfboxes
-                                                  }
-                                                  disabled
-                                                />
-                                                <select
-                                                  className="input-group-text dropdown_small_screen"
-                                                  id="weightUnit"
-                                                  // value={"KG"  ? packageItem.weight.unit : "LBS"}
+{packages?.length > 0 ? (
+  <div className="row">
+    <div className="col-12 mt-3">
+      <div className="row mb-2">
+        <div>
+          <h5 className="mt-5">Package dimension/weight</h5>
+          {packages?.map((packageItem, index) => (
+            <div
+              key={index}
+              className="row align-items-center mb-3 dimensions_section position-relative"
+            >
+              {/* Dimension Section */}
+              <div className="col-12 col-md-6">
+                <label htmlFor="dimension" className="py-2">
+                  Dimension (L x W x H Per Box)
+                </label>
+                <div className="d-flex flex-md-nowrap flex-wrap">
+                  <div className="d-flex align-items-center input-group me-1 mb-2 mb-md-0 flex-fill">
+                    <label htmlFor="length" className="me-2">
+                      Length
+                    </label>
+                    <input
+                      type="text"
+                      id="length"
+                      className="form-control"
+                      placeholder="L"
+                      value={packageItem.dimension.length}
+                      disabled
+                    />
+                  </div>
+                  <div className="d-flex align-items-center input-group me-1 mb-2 mb-md-0 flex-fill">
+                    <label htmlFor="width" className="me-2">
+                      Width
+                    </label>
+                    <input
+                      type="text"
+                      id="width"
+                      className="form-control"
+                      placeholder="W"
+                      value={packageItem.dimension.width}
+                      disabled
+                    />
+                  </div>
+                  <div className="d-flex align-items-center input-group me-1 mb-2 mb-md-0 flex-fill">
+                    <label htmlFor="height" className="me-2">
+                      Height
+                    </label>
+                    <input
+                      type="text"
+                      id="height"
+                      className="form-control"
+                      placeholder="H"
+                      value={packageItem.dimension.height}
+                      disabled
+                    />
+                  </div>
+                  <select
+                    className="input-group-text dropdown_small_screen mb-2 mb-md-0"
+                    id="lengthUnit"
+                    value={packageItem.dimension.unit}
+                    disabled
+                  >
+                    <option value="">Select</option>
+                    <option value="cm">CM</option>
+                    <option value="in">IN</option>
+                  </select>
+                </div>
+              </div>
 
-                                                  value={
-                                                    packageItem?.weight?.unit
-                                                  }
-                                                  disabled
-                                                >
-                                                  <option
-                                                    value=""
-                                                    className="text-start"
-                                                  >
-                                                    Select
-                                                  </option>
-                                                  <option
-                                                    value="kg"
-                                                    className="text-start"
-                                                    selected={
-                                                      'KG' ===
-                                                      packageItem.weight.unit
-                                                    }
-                                                    // selected={"KG" === packageItem?.weight?.unit}
-                                                  >
-                                                    KG
-                                                  </option>
-                                                  <option
-                                                    value="lbs"
-                                                    className="text-start"
-                                                    selected={
-                                                      packageItem?.weight
-                                                        ?.unit === 'GM' ||
-                                                      packageItem?.weight
-                                                        ?.unit === 'lbs'
-                                                    }
-                                                  >
-                                                    LBS
-                                                  </option>
-                                                </select>
-                                              </div>
-                                            </div>
-                                            <div className="col-lg-6">
-                                              <label
-                                                htmlFor="boxes"
-                                                className="py-2"
-                                              >
-                                                No. of Boxes
-                                              </label>
-                                              <input
-                                                type="number"
-                                                id="boxes"
-                                                className="form-control"
-                                                value={
-                                                  packageItem.numberOfBoxes
-                                                }
-                                                disabled
-                                              />
-                                            </div>
-                                          </div>
-                                          {/* Put delete and other icon here...  */}
-                                          {/* This one is for smaller devices... */}
+              {/* Weight + Boxes Section */}
+              <div className="col-12 col-md-6 d-flex flex-md-nowrap flex-wrap mt-3 mt-md-0">
+                <div className="col-12 col-lg-6 mb-3 mb-lg-0 pe-lg-2">
+                  <label htmlFor="weight-div" className="py-2">
+                    Weight (Per Box)
+                  </label>
+                  <div id="weight-div" className="d-flex flex-nowrap">
+                    <input
+                      type="text"
+                      id="weight"
+                      className="form-control me-2"
+                      value={packageItem.weight.noOfboxes}
+                      disabled
+                    />
+                    <select
+                      className="input-group-text dropdown_small_screen"
+                      id="weightUnit"
+                      value={packageItem?.weight?.unit}
+                      disabled
+                    >
+                      <option value="">Select</option>
+                      <option value="kg">KG</option>
+                      <option value="lbs">LBS</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="col-12 col-lg-6">
+                  <label htmlFor="boxes" className="py-2">
+                    No. of Boxes
+                  </label>
+                  <input
+                    type="number"
+                    id="boxes"
+                    className="form-control"
+                    value={packageItem.numberOfBoxes}
+                    disabled
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+) : (
+  ''
+)}
 
-                                          {/* This one is for bigger screens... */}
-                                        </div>
-                                      </>
-                                    ))}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          ) : (
-                            ''
-                          )}
 
                           {/* Tracker Requirements */}
-                          <div className="d-flex flex-column">
-                            <div>
-                              <h5 className="mt-5">Tracker Requirement</h5>
-                            </div>
-                            <div className="d-flex justify-content-between">
-                              {/* No of Pallets */}
-                              <div className="d-flex align-items-center overflow_break_word me-1">
-                                <label htmlFor="noOfPallets" className="me-1">
-                                  No. of Pallets
-                                </label>
-                                <input
-                                  type="number"
-                                  id="noOfPallets"
-                                  className="form-control rounded-2 mw_120px"
-                                  placeholder=""
-                                  min={1}
-                                  step={1}
-                                  value={formData?.noOfPallets}
-                                  disabled
-                                />
-                              </div>
-                              {/* Boxes/Pallet */}
-                              <div className="d-flex align-items-center overflow_break_word me-1">
-                                <label
-                                  htmlFor="BoxesPerPallet"
-                                  className="me-1"
-                                >
-                                  Boxes/Pallet
-                                </label>
-                                <input
-                                  type="number"
-                                  id="BoxesPerPallet"
-                                  className="form-control rounded-2 mw_120px"
-                                  min={1}
-                                  step={1}
-                                  value={formData?.BoxesPerPallet}
-                                  disabled
-                                />
-                              </div>
-                              {/* Tracker/Pallet */}
-                              <div className="d-flex align-items-center overflow_break_word me-1">
-                                <label
-                                  htmlFor="TrackerPerPallet"
-                                  className="me-1"
-                                >
-                                  Tracker/Pallet
-                                </label>
-                                <input
-                                  type="number"
-                                  id="TrackerPerPallet"
-                                  className="form-control rounded-2 mw_120px"
-                                  min={1}
-                                  step={1}
-                                  value={formData?.TrackerPerPallet}
-                                  disabled
-                                />
-                              </div>
-                              {/* Trackers Required */}
-                              <div className="d-flex align-items-center overflow_break_word me-1">
-                                <label
-                                  htmlFor="TrackersRequired"
-                                  className="me-1"
-                                >
-                                  Trackers Required
-                                </label>
-                                <input
-                                  type="number"
-                                  id="TrackersRequired"
-                                  className="form-control rounded-2 mw_120px"
-                                  min={1}
-                                  step={1}
-                                  value={formData?.TrackersRequired}
-                                  disabled
-                                />
-                              </div>
+                      <div className="d-flex flex-column">
+  <div>
+    <h5 className="mt-5">Tracker Requirement</h5>
+  </div>
 
-                              {/* Total Cost $ ={' '}  */}
-                              <div className="d-flex align-items-center input=group ">
-                                <div>
-                                  Total Cost $ ={' '}
-                                  {formData?.trackerCost
-                                    ? parseFloat(formData?.trackerCost).toFixed(
-                                        2
-                                      )
-                                    : '0.00'}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
+  <div className="d-flex flex-column flex-md-row justify-content-between">
+    {/* No of Pallets */}
+    <div className="d-flex align-items-center overflow_break_word me-1 mb-2 mb-md-0">
+      <label htmlFor="noOfPallets" className="me-1">
+        No. of Pallets
+      </label>
+      <input
+        type="number"
+        id="noOfPallets"
+        className="form-control rounded-2 mw_120px"
+        placeholder=""
+        min={1}
+        step={1}
+        value={formData?.noOfPallets}
+        disabled
+      />
+    </div>
+
+    {/* Boxes/Pallet */}
+    <div className="d-flex align-items-center overflow_break_word me-1 mb-2 mb-md-0">
+      <label htmlFor="BoxesPerPallet" className="me-1">
+        Boxes/Pallet
+      </label>
+      <input
+        type="number"
+        id="BoxesPerPallet"
+        className="form-control rounded-2 mw_120px"
+        min={1}
+        step={1}
+        value={formData?.BoxesPerPallet}
+        disabled
+      />
+    </div>
+
+    {/* Tracker/Pallet */}
+    <div className="d-flex align-items-center overflow_break_word me-1 mb-2 mb-md-0">
+      <label htmlFor="TrackerPerPallet" className="me-1">
+        Tracker/Pallet
+      </label>
+      <input
+        type="number"
+        id="TrackerPerPallet"
+        className="form-control rounded-2 mw_120px"
+        min={1}
+        step={1}
+        value={formData?.TrackerPerPallet}
+        disabled
+      />
+    </div>
+
+    {/* Trackers Required */}
+    <div className="d-flex align-items-center overflow_break_word me-1 mb-2 mb-md-0">
+      <label htmlFor="TrackersRequired" className="me-1">
+        Trackers Required
+      </label>
+      <input
+        type="number"
+        id="TrackersRequired"
+        className="form-control rounded-2 mw_120px"
+        min={1}
+        step={1}
+        value={formData?.TrackersRequired}
+        disabled
+      />
+    </div>
+
+    {/* Total Cost */}
+    <div className="d-flex align-items-center input-group mb-2 mb-md-0">
+      <div>
+        Total Cost $ ={' '}
+        {formData?.trackerCost
+          ? parseFloat(formData?.trackerCost).toFixed(2)
+          : '0.00'}
+      </div>
+    </div>
+  </div>
+</div>
+
 
                           {formData?.additionalNotes ? (
                             <div className="row">

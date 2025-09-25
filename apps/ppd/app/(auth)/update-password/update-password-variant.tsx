@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import OtpPage from '../../../components/modal/success-modal';
 import { PPD_AUTH_CHANGE_PASSWORD } from 'apps/ppd/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import Cookies from 'js-cookie';
 
 export default function RegisterControl() {
   const [updatePassword] = useMutation(CONFIRM_NEW_PASSWORD, {
@@ -30,7 +31,7 @@ export default function RegisterControl() {
   });
 
   const validateAuth = () => {
-    const loggedIn = localStorage.getItem('accessToken');
+    const loggedIn = Cookies.get('accessToken');
     return loggedIn;
   };
 

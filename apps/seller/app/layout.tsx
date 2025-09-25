@@ -24,13 +24,9 @@ import { createClient } from 'graphql-ws';
 import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
 import mixpanel from 'mixpanel-browser';
 
-import { MixpanelUserReset, trackMixpanelEvent } from '../utils';
-import {
-  GRAPHQL_DEV_URL,
-  GRAPHQL_PROD_URL,
-  MIX_PANEL_TOKEN,
-  PUBLIC_GDPR_URL,
-} from '../constants/env';
+import { clearAllCookies, MixpanelUserReset, trackMixpanelEvent } from '../utils';
+import { GRAPHQL_DEV_URL, GRAPHQL_PROD_URL, MIX_PANEL_TOKEN, PUBLIC_GDPR_URL } from '../constants/env';
+
 
 // Function to handle logout
 let hasLoggedOut = false;
@@ -40,7 +36,8 @@ function logout() {
   if (hasLoggedOut) return;
   hasLoggedOut = true;
   localStorage.clear();
-
+  clearAllCookies()
+  
   // track mixpanel event
   trackMixpanelEvent(TRACK_LOGOUT);
   MixpanelUserReset();
@@ -101,8 +98,8 @@ const wsLink = new GraphQLWsLink(
 // }
 
 const authLink = setContext((_, { headers }) => {
-  const accessToken = window.localStorage.getItem('accessToken');
-  const idToken = window.localStorage.getItem('idToken');
+  const accessToken = Cookies.get('accessToken');
+  const idToken = Cookies.get('idToken');
   return {
     headers: {
       ...headers,
@@ -201,8 +198,11 @@ import 'react-phone-number-input/style.css';
 import 'react-toastify/dist/ReactToastify.css';
 import '../styles/index.css';
 import '../styles/index1.css';
+import '../styles/responsive.css';
 import { TRACK_LOGOUT } from '../constants';
 import Cookies from 'js-cookie';
+import AppTopBanner from '../components/app-promo/AppTopBanner';
+import AppEngagementModal from '../components/app-promo/AppEngagementModal';
 import Script from 'next/script';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
@@ -345,15 +345,21 @@ export default function RootLayout({
       </head>
       <body>
         <ApolloProvider client={client}>
+          {/* Mobile-only app banner at the very top for all routes */}
+          {!pathname.includes('/app') &&<AppTopBanner brand="seller" />}
           <ClientHeader />
-          {width < 800 && !pathNameArray?.includes(pathname) ? (
+          {/* {width < 800 && !pathNameArray?.includes(pathname) ? (
             <div className="mobile-warning">
               For the best experience with World Trade X, we recommend using the
               web view.
             </div>
           ) : (
             children
-          )}
+          )} */}
+          {children}
+          {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
+          {/* <Toaster />
+          )} */}
           <Toaster containerStyle={{ zIndex: 9999999999 }}/>
         </ApolloProvider>
       </body>

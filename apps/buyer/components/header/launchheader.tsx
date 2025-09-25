@@ -1,6 +1,7 @@
 import React from 'react';
 import { Globe } from 'lucide-react';
 import './banner.css'; // Keep general styles here
+import AppTopBanner from '../app-promo/AppTopBanner';
 
 const GlobalLaunchBanner = () => {
   return (

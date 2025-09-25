@@ -67,17 +67,28 @@ export default function RegisterControl() {
           data?.socialLogin?.userName,
           data?.socialLogin?.email
         );
-        localStorage.setItem('userId', data?.socialLogin?.userId);
         localStorage.setItem('userName', data?.socialLogin?.userName);
         localStorage.setItem('email', data?.socialLogin?.email);
-        localStorage.setItem('accessToken', data?.socialLogin?.accessToken);
+        Cookies.set('userId', data?.socialLogin?.userId, {
+          expires: 1,
+          secure: true,
+        });
         Cookies.set('accessToken', data?.socialLogin?.accessToken, {
           expires: 1,
           secure: true,
         });
-        Cookies.set('onboardedStatus', data?.socialLogin?.onboardedStatus);
-        localStorage.setItem('idToken', data?.socialLogin?.idToken);
-        localStorage.setItem('refreshToken', data?.socialLogin?.refreshToken);
+        Cookies.set('onboardedStatus', data?.socialLogin?.onboardedStatus, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('idToken', data?.socialLogin?.idToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('refreshToken', data?.socialLogin?.refreshToken, {
+          expires: 1,
+          secure: true,
+        });
         if (data?.socialLogin?.onboardedStatus === true) {
           router.push('/app/dashboard');
         } else {
@@ -166,19 +177,26 @@ export default function RegisterControl() {
         );
         setFCMCalled(true);
         toast.success('Logged in Successfully');
-        localStorage.setItem(
-          'onboardedStatus',
-          data?.sellerSignin?.onboardedStatus
-        );
-        Cookies.set('onboardedStatus', data?.sellerSignin?.onboardedStatus);
-        localStorage.setItem('accessToken', data?.sellerSignin?.accessToken);
+        Cookies.set('onboardedStatus', data?.sellerSignin?.onboardedStatus, {
+          expires: 1,
+          secure: true,
+        });
         Cookies.set('accessToken', data?.sellerSignin?.accessToken, {
           expires: 1,
           secure: true,
         });
-        localStorage.setItem('idToken', data?.sellerSignin?.idToken);
-        localStorage.setItem('refreshToken', data?.sellerSignin?.refreshToken);
-        localStorage.setItem('userId', data?.sellerSignin?.userId);
+        Cookies.set('idToken', data?.sellerSignin?.idToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('refreshToken', data?.sellerSignin?.refreshToken, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('userId', data?.sellerSignin?.userId, {
+          expires: 1,
+          secure: true,
+        });
         localStorage.setItem('userName', data?.sellerSignin?.userName);
         localStorage.setItem('email', data?.sellerSignin?.email);
        if(data?.sellerSignin?.deleteRequest){
@@ -277,9 +295,8 @@ export default function RegisterControl() {
                         id="addon-wrapping"
                       >
                         <i
-                          className={`feather-icon icon-${
-                            !show?.new ? 'eye-off' : 'eye'
-                          } me-2`}
+                          className={`feather-icon icon-${!show?.new ? 'eye-off' : 'eye'
+                            } me-2`}
                         ></i>
                       </span>
                     </div>

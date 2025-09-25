@@ -18,7 +18,7 @@ export function AdminPageHeader(props: AdminPageHeaderProps) {
           <div>
             <h2>{props.name}</h2>
           </div>
-          <div className='d-flex'>
+          <div className='d-flex  mt-2'>
           {
             props?.subButton && <div className='mx-5 cursor-pointer'>
               <button className="btn btn-outline-secondary sub_button cursor-pointer" onClick={props?.handleSubButton}>{props?.subButton}</button>

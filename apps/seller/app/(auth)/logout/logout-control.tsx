@@ -1,26 +1,25 @@
 'use client';
 
 import { Spinner } from '@wtx/shared/ui';
-import { clearUserData } from 'apps/seller/utils/functions';
+import { clearAllCookies, clearUserData } from 'apps/seller/utils/functions';
 import { Auth } from 'aws-amplify';
 import Cookies from 'js-cookie';
 import { useEffect } from 'react';
 
 export default function LogoutControl() {
   useEffect(() => {
-    Auth.currentAuthenticatedUser()
-      .then((user: any) => {
-        Auth.signOut();
-      })
-      .finally(() => {
-        window.localStorage.clear();
-        Cookies.remove('authToken');
-        Cookies.remove('iv');
-        Cookies.remove('payxAccountId');
-        clearUserData();
-        window.location.href = '/';
-      });
-  }, []);
+    Auth.currentAuthenticatedUser().then((user: any) => {
+      Auth.signOut();
+    }).finally(() => {
+      window.localStorage.clear();
+      Cookies.remove('authToken')
+      Cookies.remove('iv')
+      Cookies.remove('payxAccountId')
+      clearUserData()
+        clearAllCookies()
+      window.location.href = '/';
+    })
+  }, [])
 
   return (
     <section className="row">

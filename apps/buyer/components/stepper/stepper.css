@@ -1540,7 +1540,241 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   /* .send_quote_item{
       padding-bottom: 0px !important;
     } */
-  .img-reg {
+    .img-reg {
+      width: 50px;
+      height: 50px;
+    }
+    .reg-title {
+      font-size: 14px;
+      line-height: 18px;
+    }
+    .reg-container {
+      width: 340px;
+      height: 160px;
+    }
+    .otp-input-box input {
+      height: 30px !important;
+      width: 30px !important;
+    }
+    .detail-top-box {
+      flex-direction: column;
+      justify-content: flex-start !important;
+    }
+  
+    .detail-top-box1 {
+      justify-content: space-between;
+    }
+  
+    .btn-custom1 {
+      width: 100%;
+    }
+  
+    .pad-container {
+      padding: '0px 0px';
+    }
+  
+    form {
+      padding: 0px !important;
+    }
+    .display-lg-screen {
+      display: none !important;
+    }
+    .p-mobile {
+      padding: 10px 0px !important;
+    }
+    .m-btn {
+      background-color: #26404b;
+      color: white;
+      padding: 4px 10px;
+      font-size: 12px;
+      padding: 10px !important;
+      border-radius: 20px !important;
+      &:hover {
+        color: white !important;
+      }
+    }
+    .m-btn1 {
+      color: #26404b !important;
+      background-color: white !important;
+      padding: 4px 10px !important;
+      font-size: 12px !important;
+      padding: 10px !important;
+      border-radius: 20px !important;
+      border: 1px solid #26404b;
+      &:hover {
+        color: #26404b !important;
+      }
+    }
+    .stepper-container {
+      display: flex;
+    }
+    .stepper-grey {
+      width: 32%;
+      margin-right: 5px;
+      height: 8px;
+      border-radius: 11px;
+      background-color: #e0e0e0;
+    }
+  
+    .stepper-active {
+      background-color: #00d07f;
+    }
+    .nots-menu {
+      width: 280px !important;
+      right: -80px !important;
+      /* height: auto !important; */
+    }
+    .message-dot {
+      height: 8px;
+      width: 8px;
+      border-radius: 50%;
+      background: #2d9cdb;
+      margin-right: 10px;
+      margin-top: 3px;
+    }
+    .rfq-container1 p {
+      margin-bottom: 0px !important;
+    }
+    .p-image {
+      height: 100px;
+      width: 100px;
+    }
+    .tit-1 {
+      font-size: 11px;
+      margin-bottom: 0px;
+    }
+  
+    .tit-2 {
+      font-size: 11px;
+      margin-bottom: 0px;
+    }
+    .tit-3 {
+      margin-top: 0px;
+      font-size: 14px;
+    }
+  
+    .tit-4 {
+      margin-top: -5px;
+      font-size: 11px;
+      line-height: 14px;
+    }
+  
+    .tit-5 {
+      /* margin-top: -4px !important; */
+      font-size: 11px;
+      line-height: 12px;
+    }
+    .tit-6 {
+      font-size: 10px;
+    }
+    .tit-7 {
+      font-size: 11px;
+      text-align: left;
+    }
+    .right-grid1 {
+      height: auto;
+    }
+    /* section{
+        padding: 0 !important;
+    } */
+    /* .row,
+    .container {
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    } */
+  
+    .info-item {
+      justify-content: space-between;
+      padding: 0;
+    }
+    .info-item:after {
+      content: '';
+      /* height: 40%;  */
+      width: 0px;
+      position: absolute;
+      margin-top: auto;
+      margin-bottom: auto;
+      right: 0;
+      background-color: #e0e0e0;
+    }
+  
+    .btn-internal-2 {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .btn-internal-3 {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    table-tabs .nav-tabs .nav-item.show .nav-link,
+    .nav-tabs .nav-link {
+      font-size: 12px !important;
+    }
+  
+    .table-tabs .nav-tabs .nav-item.show .nav-link,
+    .nav-tabs .nav-link.active {
+      font-size: 12px !important;
+    }
+    .tit-8 {
+      font-size: 12px;
+    }
+    .p-image1 {
+      height: 100px;
+      width: 100px;
+    }
+    .table-title {
+      margin-left: 20px;
+      margin-bottom: -10px;
+    }
+    .btn-add {
+      width: 100%;
+      height: 42px;
+      margin-left: 0;
+      margin-top: 10px;
+    }
+    .btn-filter {
+      width: 100%;
+      height: 42px;
+      margin-left: 0;
+      margin-top: 0px;
+    }
+    .mobile-filters {
+      flex-direction: column;
+    }
+    .mar10 {
+      margin-left: 0;
+    }
+    .btn-absol {
+      top: 10px;
+    }
+    .footer {
+      padding: 4rem 30px !important;
+    }
+  }
+  
+  /* 04-03 - Himalay */
+  
+  .color-blue {
+    color: #1a96f0;
+  }
+  
+
+  .detail-top-box3 {
+    padding-bottom: 20px;
+  }
+  
+  .border-between {
+    padding: 20px;
+    padding-left: 30px !important;
+    padding-right: 100px !important;
+    border-right: 1px solid #e0e0e0;
+  }
+  
+  .h-100vh {
+    height: 100vh !important;
+  }
+  
+  .master_icon {
     width: 50px;
     height: 50px;
   }
@@ -1750,7 +1984,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   .footer {
     padding: 4rem 30px !important;
   }
-}
+
 
 /* 04-03 - Himalay */
 
