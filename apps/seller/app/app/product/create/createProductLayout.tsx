@@ -2625,7 +2625,7 @@ console.log("AIDATA",AIData)
       {showFarmModal && (
         <AddFarm
           onClose={handleCloseModal}
-          handleGetFarmData={farmDataList}
+   handleGetFarmData={() => refetchFarmData({ sellerId: currentSellerId })}
           setShowFarmModal={setShowFarmModal}
           cities={cities}
           countriesAndStates={countriesAndStates}

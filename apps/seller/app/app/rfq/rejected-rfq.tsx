@@ -127,6 +127,8 @@ image: item?.openRFQ
       subtitle2: 'Quantity Ordered: ',
       subtitle2_value: `${item?.quantity} ${item?.unit}`,
       subtitle3: 'Amount:',
+       subtitle4: 'Product Type ',
+      subtitle4_value: item?.isFutureHarvest?'Future Lsiting':"Current Listing",
       resonData: item?.cancelUsersObject,
       subtitle3_value: item?.cancelUsersObject?.[id]?.overallPrice
         ? ` $${item?.cancelUsersObject?.[id]?.overallPrice?.toFixed(2)}`

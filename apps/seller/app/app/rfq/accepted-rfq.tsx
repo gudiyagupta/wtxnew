@@ -292,7 +292,9 @@ const AcceptedRfq = (props: any) => {
       title_value: `${item?.sellerPoId}`,
       btn_value: item?.openRFQ ? 'Open' : 'Invited',
       subtitle1: `${item?.productName}`,
-      subtitle2: 'Quantity Ordered: ',
+      subtitle4: 'Product Type ',
+      subtitle4_value: item?.isFutureHarvest?'Future Lsiting':"Current Listing",
+         subtitle2: 'Quantity Ordered: ',
       subtitle2_value: `${item?.quantity} ${item?.unit}`,
       subtitle3: 'Amount:',
       subtitle3_value: `${
