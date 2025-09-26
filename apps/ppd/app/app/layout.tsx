@@ -68,7 +68,7 @@ export default function RootLayout({
           }}
         >
           <div ref={bannerRef}>
-            <AppTopBanner brand="ppd" />
+            {!pathname.includes('/storefront') && <AppTopBanner brand="ppd" />}
           </div>
         </div>
         <nav className="navbar navbar-expand-lg navbar-glass mobile-redirection-popup">

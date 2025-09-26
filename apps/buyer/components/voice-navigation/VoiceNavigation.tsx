@@ -740,26 +740,26 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
             <div className="voice-nav-categories">
               <div className="category-section">
                 <div className="category-header blue">
-                  <span className="category-icon"><PiNavigationArrowFill size={20}/>
+                  <span className="category-icon-voice"><PiNavigationArrowFill size={20}/>
                   </span>
                   <span>Navigation</span>
                 </div>
                 <div className="category-examples ">
                   <span className='blue'>"Go to Dashboard"</span>
                   <span className='blue'>"Open RFQ"</span>
-                  {/* <span className='blue'>"Show Analytics"</span> */}
+                  <span className='blue'>"Open disputes"</span>
                 </div>
               </div>
               <div className="category-section-2">
                 <div className="category-header green">
-                  <span className="category-icon"><FaSearch size={20} />
+                  <span className="category-icon-voice"><FaSearch size={20} />
                   </span>
                   <span>Search</span>
                 </div>
                 <div className="category-examples green">
                   <span className='green'>"Search products"</span>
                   {/* <span className='green'>"Find suppliers"</span> */}
-                  <span className='green'>"Show recent RFQs"</span>
+                  <span className='green'>"Search for mango"</span>
                 </div>
               </div>
             </div>

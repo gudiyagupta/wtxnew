@@ -53,7 +53,7 @@ export default function RootLayout({
       {/* <PublicHeader /> */}
       <div>
         {/* App banner above header */}
-        <AppTopBanner brand="seller" />
+        {!pathname.includes('/seller-storefront') && <AppTopBanner brand="seller" />}
         <nav className="navbar navbar-expand-lg navbar-glass mobile-redirection-popup">
           <div className="container-fluid">
             <div className="d-flex justify-content-between align-items-center w-100">

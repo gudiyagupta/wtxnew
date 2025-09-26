@@ -248,7 +248,7 @@ const SellerController = () => {
                 </div>
               </div>
             ) : (
-              <div className="text-center mt-4"> No Notification Found</div>
+              <div className="text-center my-4"> No Notification Found</div>
             )}
           </div>
         </li>

@@ -22,7 +22,8 @@ import { slugify } from 'apps/seller/utils';
 // graphql imports
 import { GET_PRODUCT_LIST_STOREFRONT, GET_STOREFRONT_THEME_BY_SELLER_ID } from 'apps/seller/graphql/queries';
 import { PUBLISH_PRODUCTS, PUBLISH_THEME, TOGGLE_STOREFRONT, UNPUBLISH_PRODUCTS } from 'apps/seller/graphql/mutation';
-import { GET_ONBOARDING_PROGRESS } from 'apps/seller/graphql/queries/profile';
+import { GET_ONBOARDING_PROGRESS, GET_SELLER_FARM_DETAIL } from 'apps/seller/graphql/queries/profile';
+import Cookies from 'js-cookie';
 
 // Theme presets matching the UI
 // const THEME_PRESETS = [
@@ -80,7 +81,7 @@ export interface StoreAsset { url: string; type: string; id: string; name: strin
 
 // Layout Components for preview
 const LayoutComponents = {
-  'layout-1': ({ sellerData, productsData, certificatesAndAwards, aboutUs, media, businessInfo }: any) => (
+  'layout-1': ({ sellerData, productsData, certificatesAndAwards, aboutUs, media, businessInfo, farmData, farmLoading, farmError }: any) => (
     <>
       {sellerData && <SellerHeader seller={sellerData} />}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -89,12 +90,15 @@ const LayoutComponents = {
         </div>
         <div className="space-y-8 mt-4">
           <ProductCarousel products={productsData} />
-          <AboutSection aboutUs={aboutUs} media={media} />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <AboutSection aboutUs={aboutUs} media={media} />
+            <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} />
+          </div>
         </div>
       </main>
     </>
   ),
-  'layout-2': ({ sellerData, productsData, aboutUs, media, certificatesAndAwards, businessInfo }: any) => (
+  'layout-2': ({ sellerData, productsData, aboutUs, media, certificatesAndAwards, businessInfo, farmData, farmLoading, farmError }: any) => (
     <>
       <SellerHeader seller={sellerData} />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -105,10 +109,13 @@ const LayoutComponents = {
         <div className='mt-4'>
           <ProductCarousel products={productsData} />
         </div>
+        <div className="mt-8">
+          <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} />
+        </div>
       </main>
     </>
   ),
-  'layout-3': ({ sellerData, productsData, media, aboutUs, certificatesAndAwards, businessInfo }: any) => (
+  'layout-3': ({ sellerData, productsData, media, aboutUs, certificatesAndAwards, businessInfo, farmData, farmLoading, farmError }: any) => (
     <>
       <header className="bg-gradient-to-r from-primary/10 to-accent/10 dark:from-primary/20 dark:to-accent/20">
         <div className="max-w-7xl mx-auto px-4 py-16 text-center">
@@ -130,12 +137,15 @@ const LayoutComponents = {
       </header>
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <ProductCarousel products={productsData} />
-        <AboutSection aboutUs={aboutUs} media={media} />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <AboutSection aboutUs={aboutUs} media={media} />
+          <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} />
+        </div>
         <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
       </main>
     </>
   ),
-  'layout-4': ({ sellerData, productsData, certificatesData, aboutUs, media, certificatesAndAwards, businessInfo }: any) => (
+  'layout-4': ({ sellerData, productsData, certificatesData, aboutUs, media, certificatesAndAwards, businessInfo, farmData, farmLoading, farmError }: any) => (
     <>
       <SellerHeader seller={sellerData} />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -143,6 +153,9 @@ const LayoutComponents = {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <AboutSection aboutUs={aboutUs} media={media} />
           <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
+        </div>
+        <div className="mt-8">
+          <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} />
         </div>
       </main>
     </>
@@ -168,6 +181,104 @@ const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: StoreAsset[
   </div>
 );
 
+const FarmDetailsSection = ({ farmData, loading, error }: { farmData: any; loading: boolean; error: any }) => {
+  const farms = farmData?.getFarmDetails?.data || [];
+  
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+      <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
+        Farm Details {farms.length > 0 && `(${farms.length})`}
+      </h2>
+      {loading ? (
+        <div className="flex items-center justify-center py-8">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          <span className="ml-2 text-gray-600 dark:text-gray-300">Loading farm details...</span>
+        </div>
+      ) : error ? (
+        <div className="text-center py-8">
+          <div className="text-red-500 mb-2">⚠️</div>
+          <p className="text-red-600 dark:text-red-400">Failed to load farm details</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            {error.message}
+          </p>
+        </div>
+      ) : farms.length > 0 ? (
+        <div className="space-y-6">
+          {farms.map((farm: any, index: number) => (
+            <div key={farm.id || index} className="border border-gray-200 dark:border-gray-600 rounded-lg p-4 bg-gray-50 dark:bg-gray-700">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  {farm.farmName || `Farm ${index + 1}`}
+                </h3>
+                {farm.farmNumber && (
+                  <span className="text-sm text-gray-500 dark:text-gray-400">
+                    #{farm.farmNumber}
+                  </span>
+                )}
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Farm Name</label>
+                  <p className="text-gray-900 dark:text-white font-medium">
+                    {farm.farmName || 'N/A'}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Farm Number</label>
+                  <p className="text-gray-900 dark:text-white font-medium">
+                    {farm.farmNumber || 'N/A'}
+                  </p>
+                </div>
+              </div>
+              
+              {farm.location && (
+                <div className="mt-4">
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Location</label>
+                  <div className="bg-white dark:bg-gray-800 rounded-lg p-3 space-y-1">
+                    {farm.location.addressLine1 && (
+                      <p className="text-gray-900 dark:text-white">
+                        {farm.location.addressLine1}
+                      </p>
+                    )}
+                    {farm.location.addressLine2 && (
+                      <p className="text-gray-900 dark:text-white">
+                        {farm.location.addressLine2}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap gap-2 text-sm text-gray-600 dark:text-gray-300">
+                      {farm.location.city && (
+                        <span>{farm.location.city}</span>
+                      )}
+                      {farm.location.state && (
+                        <span>{farm.location.state}</span>
+                      )}
+                      {farm.location.zipCode && (
+                        <span>{farm.location.zipCode}</span>
+                      )}
+                      {farm.location.country && (
+                        <span>{farm.location.country}</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="text-center py-8">
+          <div className="text-gray-400 mb-2">🏡</div>
+          <p className="text-gray-600 dark:text-gray-300">No farm details available</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            Farm information will appear here once added to your profile
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
 
 
 export default function StorefrontCustomizer() {
@@ -190,7 +301,7 @@ export default function StorefrontCustomizer() {
   // Asset upload input refs
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
-    const userId = localStorage.getItem('userId');
+    const userId = Cookies.get('userId');
     if (userId) {
       setCurrentSeller(userId);
     } else {
@@ -232,6 +343,12 @@ export default function StorefrontCustomizer() {
   }, [onboardingData]);
 
   const { data: themeData, refetch: refetchTheme } = useQuery(GET_STOREFRONT_THEME_BY_SELLER_ID, {
+    variables: { sellerId: currentSeller },
+    skip: !currentSeller,
+  });
+
+  // Farm details query
+  const { data: farmData, loading: farmLoading, error: farmError } = useQuery(GET_SELLER_FARM_DETAIL, {
     variables: { sellerId: currentSeller },
     skip: !currentSeller,
   });
@@ -743,6 +860,9 @@ export default function StorefrontCustomizer() {
                   aboutUs={aboutText}
                   media={assets}
                   productsData={mergedPreviewProducts}
+                  farmData={farmData}
+                  farmLoading={farmLoading}
+                  farmError={farmError}
                 />
               </div>
             ) : (

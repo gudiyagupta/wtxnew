@@ -346,7 +346,7 @@ export default function RootLayout({
       <body>
         <ApolloProvider client={client}>
           {/* Mobile-only app banner at the very top for all routes */}
-          {!pathname.includes('/app') &&<AppTopBanner brand="seller" />}
+          {!pathname.includes('/app') && !pathname.includes('/seller-storefront') && (<AppTopBanner brand="seller" />)}
           <ClientHeader />
           {/* {width < 800 && !pathNameArray?.includes(pathname) ? (
             <div className="mobile-warning">
