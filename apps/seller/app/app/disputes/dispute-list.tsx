@@ -15,6 +15,7 @@ import { CREATE_CLIENT_API } from 'apps/seller/graphql/mutation/disputes';
 import { LIST_TICKET_API } from 'apps/seller/graphql/queries/disputes';
 import TableHeader from 'apps/seller/components/table-header/TableHeader';
 import FilterModal from 'apps/seller/components/modal/DisputeFilter';
+import Cookies from 'js-cookie';
 
 const DisputeList = () => {
   // states
@@ -122,7 +123,7 @@ const DisputeList = () => {
 
   // token to get user details
   useEffect(() => {
-    const getToken = window?.localStorage?.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }

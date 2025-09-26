@@ -160,6 +160,9 @@ const RFQCard = (props: any) => {
                 <p className="tit-9 mb-3">
                   {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
                   {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
+                
+                  
+
                   &nbsp;&nbsp;&nbsp;&nbsp;
                   {/* amount */}
                   {/* don't show amount for open RFQ of type on-going-rfq / accepted-rfq */}
@@ -173,6 +176,14 @@ const RFQCard = (props: any) => {
                     </>
                   )}
                 </p>
+                {
+                   (type === 'accepted-rfq' ||
+               type === 'rejected-rfq' ) &&
+                <p className="tit-9 mt-1 mb-1">
+                    {data?.subtitle4 ? `${data?.subtitle4}: ` : ''}
+                      {data?.subtitle4_value ? data?.subtitle4_value : ''}
+                  </p>
+                }
               </>
             ) : (
               <>
