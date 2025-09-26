@@ -344,10 +344,11 @@ const handleUseCurrentLocation = (setFieldValue: any) => {
         },
       });
       toast.success('Farm Added Successfully');
+       await props?.handleGetFarmData();
       props.onClose();
-            setTimeout(() => {
-        window.location.reload()
-      }, 1000);
+      //       setTimeout(() => {
+      //   window.location.reload()
+      // }, 1000);
     } catch (err: any) {
       toast.error(err?.networkError?.result?.errors?.[0]?.message);
     } finally {
