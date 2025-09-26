@@ -1,5 +1,6 @@
 import React from 'react';
 import './NewArrivalsCard.css';
+import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
 
 interface NewArrivalsCardProps {
   id: string;
@@ -39,12 +40,12 @@ export const NewArrivalsCard: React.FC<NewArrivalsCardProps> = ({
     <div className="new-arrivals-card" onClick={handleClick}>
       <div className="card-image-container">
         <img
-          src={image || 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'}
+          src={image || NO_IMAGE_AVAILABLE_ICON.src}
           alt={title}
           className="card-image"
           onError={({ currentTarget }) => {
             currentTarget.onerror = null;
-            currentTarget.src = 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+            currentTarget.src = NO_IMAGE_AVAILABLE_ICON.src;
           }}
         />
         {rating !== 0 && <div className="rating-badge">
