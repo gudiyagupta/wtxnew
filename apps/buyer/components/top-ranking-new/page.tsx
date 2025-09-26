@@ -6,6 +6,7 @@ import Loader from '../../components/Loader';
 import { useState, useEffect } from 'react';
 import { FiArrowUpRight } from "react-icons/fi";
 import { ArrowUpRight } from 'lucide-react';
+import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
 
 export default function TopRanking(props: any) {
   const { data: listTopRankings, loading } = useQuery(TopRankings, {
@@ -150,7 +151,7 @@ const TopRankingCard = ({ id, image, title, rating, href }: any) => {
         <div 
           className="position-relative w-100 h-100"
           style={{
-            backgroundImage: `url(${image || 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'})`,
+            backgroundImage: `url(${image || NO_IMAGE_AVAILABLE_ICON.src})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',

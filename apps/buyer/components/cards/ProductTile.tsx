@@ -1,3 +1,4 @@
+import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
 import React from 'react';
 
 type Variant = 'largeHero' | 'history' | 'compact';
@@ -44,13 +45,11 @@ export const ProductTile: React.FC<ProductTileProps> = ({
           <img
             className="tile-image"
             src={
-              image ||
-              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+              image || NO_IMAGE_AVAILABLE_ICON.src
             }
             onError={({ currentTarget }) => {
               (currentTarget as HTMLImageElement).onerror = null;
-              (currentTarget as HTMLImageElement).src =
-                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+              (currentTarget as HTMLImageElement).src = NO_IMAGE_AVAILABLE_ICON.src;
             }}
             alt={title}
             style={{
