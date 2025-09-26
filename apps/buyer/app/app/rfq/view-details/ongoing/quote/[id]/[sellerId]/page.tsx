@@ -827,7 +827,7 @@ export default function Id({ params }: Props) {
                                         }
                                       >
                                         <img
-                                          className="attach-icon"
+                                          className="attach-icon-1"
                                           src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
                                           alt="download"
                                         />
@@ -858,7 +858,7 @@ export default function Id({ params }: Props) {
                                         }
                                       >
                                         <img
-                                          className="attach-icon"
+                                          className="attach-icon-1"
                                           src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
                                           alt="download"
                                         />

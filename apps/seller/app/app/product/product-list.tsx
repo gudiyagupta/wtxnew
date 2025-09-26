@@ -342,13 +342,11 @@ const ProductList = () => {
                   <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
                     <thead className="bg-primary-subtle">
               <tr>
-              {columns
-               
-                .map((column) => (
+              {columns.map((column) => (
                   <th
                     key={column.key || column.name}
                     className="align-middle text-nowrap"
-                    style={{ minWidth: "120px" }}
+                    style={{ width: "120px" }}
                   >
                     <span>{column.name}</span>
                     <span

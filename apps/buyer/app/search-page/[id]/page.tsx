@@ -31,8 +31,8 @@ const SearchPage = (props: any) => {
   const [maxPrice, setMaxPrice] = useState('');
   const [minOrder, setMinOrder] = useState('');
   const [resetClick, setResetClick] = useState<boolean>(true);
-  const [listingType, setListingType] = useState<string>(''); // "future" or "current"
-  const [productType, setProductType] = useState<string>(''); // "harvested" or "not-harvested"
+  const [listingType, setListingType] = useState<string>('all'); // "all", "future" or "current"
+  const [productType, setProductType] = useState<string>('all'); // "all", "harvested" or "not-harvested"
 
   const [unitType, setUnitType] = useState('');
   const [selectedCountries, setSelectedCountries] = useState<any>([]);
@@ -249,6 +249,20 @@ const SearchPage = (props: any) => {
                   className="form-check-input"
                   type="radio"
                   name="listingType"
+                  id="allListing"
+                  value="all"
+                  checked={listingType === 'all'}
+                  onChange={(e) => setListingType(e.target.value)}
+                />
+                <label className="form-check-label" htmlFor="allListing">
+                  All
+                </label>
+              </div>
+              <div className="form-check form-check-inline">
+                <input
+                  className="form-check-input"
+                  type="radio"
+                  name="listingType"
                   id="currentListing"
                   value="current"
                   checked={listingType === 'current'}
@@ -279,6 +293,20 @@ const SearchPage = (props: any) => {
           <div className="mb-5">
             <h5 className="mt-4 filter-sub-title">Harvest Status</h5>
             <div className="row">
+              <div className="form-check form-check-inline">
+                <input
+                  className="form-check-input"
+                  type="radio"
+                  name="productType"
+                  id="allHarvest"
+                  value="all"
+                  checked={productType === 'all'}
+                  onChange={(e) => setProductType(e.target.value)}
+                />
+                <label className="form-check-label" htmlFor="allHarvest">
+                  All
+                </label>
+              </div>
               <div className="form-check form-check-inline">
                 <input
                   className="form-check-input"
@@ -477,8 +505,8 @@ const SearchPage = (props: any) => {
                 setMinOrder('');
                 setUnitType('');
                 setSelectedCountries([]);
-                setProductType('');
-                setListingType('');
+                setProductType('all');
+                setListingType('all');
                 setResetClick(!resetClick);
               }}
             >

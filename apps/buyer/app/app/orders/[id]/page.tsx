@@ -1062,7 +1062,7 @@ export default function Id({ params }: Props) {
                                         <td>
                                           {item?.orderStatus ===
                                           'IN_TRANSIT' ? (
-                                            <div className="d-flex align-items-center gap-5 mt-2">
+                                            <div className="d-flex align-items-center gap-5">
                                               <button
                                                 className="btn-filled  ms-1"
                                                 onClick={() =>
@@ -1081,7 +1081,7 @@ export default function Id({ params }: Props) {
                                             order?.isBuyerToBuyerDelivery &&
                                             item?.orderStatus ===
                                               'READY_FOR_PICKUP_BUYER' ? (
-                                            <div className="d-flex align-items-center gap-5 mt-2">
+                                            <div className="d-flex align-items-center gap-5">
                                               <button
                                                 className="btn-filled  ms-1"
                                                 onClick={() =>

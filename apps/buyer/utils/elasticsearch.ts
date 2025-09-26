@@ -230,7 +230,7 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
   }
 
   // Add future harvest filter
-  if (filters.listingType) {
+  if (filters.listingType && filters.listingType !== 'all') {
     filterTerms.push({
       term: {
         isFutureHarvest: filters.listingType === 'future'
@@ -239,7 +239,7 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
   }
 
   // Add harvest status filter
-  if (filters.productType) {
+  if (filters.productType && filters.productType !== 'all') {
     filterTerms.push({
       term: {
         "futureHarvestStatus.status": 

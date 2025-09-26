@@ -10,6 +10,7 @@ import { useQuery } from '@apollo/client';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
 import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
 import { getKycStatus } from 'apps/ppd/utils';
+import Cookies from 'js-cookie';
 
 const OpenRFQ = (props: any) => {
   const router = useRouter();
@@ -22,7 +23,7 @@ const OpenRFQ = (props: any) => {
   })
   const userId =
     typeof window !== 'undefined'
-      ? localStorage.getItem('userId') || ''
+      ? Cookies.get('userId') || ''
       : ''
 
   const { data: userData} = useQuery(GET_USER_DATA, {
