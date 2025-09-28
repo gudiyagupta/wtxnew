@@ -74,6 +74,7 @@ const ConfirmRequest: React.FC = () => {
   const requestInfo = requestData?.getRequestByToken?.data;
   const isConfirmed = requestInfo?.isConfirmed ?? false;
   const requestStatus = requestInfo?.requestStatus ?? 'Pending';
+  const userRequest = requestInfo?.userRequest ?? [];
 
   return (
     <div className="mt-100 mb-10">
@@ -87,7 +88,7 @@ const ConfirmRequest: React.FC = () => {
               <h5 className="fw-bold mb-3">Your request has been received</h5>
               <p className="text-muted small">
                 We’re working on compiling the personal data you requested from
-                World Trade X. In most cases, your data will be ready within 30
+                World TradeX. In most cases, your data will be ready within 30
                 days.
                 <br />
                 <br />
@@ -97,7 +98,7 @@ const ConfirmRequest: React.FC = () => {
                 <br />
                 <br />
                 You can still access much of your data anytime by logging in to
-                your World Trade X account, where you can also manage and update
+                your World TradeX account, where you can also manage and update
                 your personal information.
               </p>
             </div>
@@ -119,7 +120,7 @@ const ConfirmRequest: React.FC = () => {
               </h6>
               <p className="text-center text-muted small">
                 We've received your request to access your personal data from
-                World Trade X.
+                World TradeX.
                 <br />
                 Your privacy and the protection of your data are fundamental to
                 our mission.
@@ -132,7 +133,17 @@ const ConfirmRequest: React.FC = () => {
                     Request Type:
                   </Col>
                   <Col xs={6} className="text-end small fw-semibold">
-                    Orders Data Access
+                    {userRequest.length > 0 ? (
+                      <div className="text-end">
+                        {userRequest.map((type: string, index: number) => (
+                          <div key={index} className="mb-1">
+                            {type}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      'N/A' 
+                    )}
                   </Col>
                 </Row>
                 <Row className="mb-2">

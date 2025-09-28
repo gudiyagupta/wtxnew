@@ -105,6 +105,7 @@ const Message = () => {
     setSelectedUser(user);
     setActiveChatIndex(index);
     setIsChatOpen(true);
+    setmesssageLoading(true);
     joinGroupHandler(user.id);
   };
 
@@ -124,6 +125,7 @@ const Message = () => {
       const existingUser = chatList.find(findUser);
 
       if (existingUser && !loading) {
+        setmesssageLoading(true);
         selectAndJoinChat(existingUser, chatList.findIndex(findUser));
         localStorage.removeItem('mDetails');
       } else {
@@ -144,6 +146,7 @@ const Message = () => {
         setChatList([newUser, ...chatList]);
       }
     } else if (!selectedUser && chatList.length > 0) {
+      setmesssageLoading(true);
       selectAndJoinChat(chatList[0], 0);
     }
   }, [chatList]);

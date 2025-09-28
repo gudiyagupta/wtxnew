@@ -142,7 +142,13 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                 searchMessage?.length ? 'chat-content-height' : 'chat-content'
               }`}
             >
-              {commonDates?.length > 0 ? (
+              {messageLoading ? (
+                <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+                  <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                  </div>
+                </div>
+              ) : commonDates?.length > 0 ? (
                 commonDates?.map((date: any) => (
                   <div key={date}>
                     <small className="d-block pt-1 me-1 text-center text-black mt-1">
