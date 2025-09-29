@@ -418,50 +418,66 @@ const SellerShipmentDetail = (props: any) => {
                 newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name
               );
               setFieldValue('deliveryAddress.addressLine2', newAdd1.join(' '));
-              setInitialValues((prev: any) => ({
-                ...prev,
-                deliveryAddress: {
-                  ...prev.deliveryAddress, // Retain previous values
-                  country: item.long_name, // Update only the country
-                  addressLine1:
-                    newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
-                  addressLine2: newAdd1.join(' '),
-                },
-              }));
+              
+              // Don't populate initial values with existing data if status is DELIVERED
+              if (SellerStatus !== 'DELIVERED') {
+                setInitialValues((prev: any) => ({
+                  ...prev,
+                  deliveryAddress: {
+                    ...prev.deliveryAddress, // Retain previous values
+                    country: item.long_name, // Update only the country
+                    addressLine1:
+                      newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
+                    addressLine2: newAdd1.join(' '),
+                  },
+                }));
+              }
               break;
             }
             case 'administrative_area_level_1': {
               state = item?.long_name;
               setFieldValue('deliveryAddress.state', item.long_name);
-              setInitialValues((prev: any) => ({
-                ...prev,
-                deliveryAddress: {
-                  ...prev.deliveryAddress, // Retain previous values
-                  state: item.long_name, // Update only the country
-                },
-              }));
+              
+              // Don't populate initial values with existing data if status is DELIVERED
+              if (SellerStatus !== 'DELIVERED') {
+                setInitialValues((prev: any) => ({
+                  ...prev,
+                  deliveryAddress: {
+                    ...prev.deliveryAddress, // Retain previous values
+                    state: item.long_name, // Update only the country
+                  },
+                }));
+              }
               break;
             }
             case 'locality': {
               setFieldValue('deliveryAddress.city', item.long_name);
-              setInitialValues((prev: any) => ({
-                ...prev,
-                deliveryAddress: {
-                  ...prev.deliveryAddress, // Retain previous values
-                  city: item.long_name, // Update only the country
-                },
-              }));
+              
+              // Don't populate initial values with existing data if status is DELIVERED
+              if (SellerStatus !== 'DELIVERED') {
+                setInitialValues((prev: any) => ({
+                  ...prev,
+                  deliveryAddress: {
+                    ...prev.deliveryAddress, // Retain previous values
+                    city: item.long_name, // Update only the country
+                  },
+                }));
+              }
               break;
             }
             case 'postal_code': {
               setFieldValue('deliveryAddress.zipCode', item.long_name);
-              setInitialValues((prev: any) => ({
-                ...prev,
-                deliveryAddress: {
-                  ...prev.deliveryAddress, // Retain previous values
-                  zipCode: item.long_name, // Update only the country
-                },
-              }));
+              
+              // Don't populate initial values with existing data if status is DELIVERED
+              if (SellerStatus !== 'DELIVERED') {
+                setInitialValues((prev: any) => ({
+                  ...prev,
+                  deliveryAddress: {
+                    ...prev.deliveryAddress, // Retain previous values
+                    zipCode: item.long_name, // Update only the country
+                  },
+                }));
+              }
               break;
             }
             default:

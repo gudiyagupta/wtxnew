@@ -737,7 +737,7 @@ const TrackOrder = () => {
                                 style={{ height: '32px' }}
                                 onClick={SetAlertHandler}
                               >
-                                Edit
+                                {TrackOrderDetail?.maxTemp ? 'Edit' : 'Save'}
                               </button>
                             </div>
                           </div>
@@ -762,7 +762,7 @@ const TrackOrder = () => {
                                 style={{ height: '32px' }}
                                 onClick={SetAlertHandler}
                               >
-                                Edit
+                                {TrackOrderDetail?.minTemp ? 'Edit' : 'Save'}
                               </button>
                             </div>
                           </div>

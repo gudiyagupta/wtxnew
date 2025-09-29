@@ -51,7 +51,7 @@ const DataRequestModal: React.FC<Props> = ({ show, handleClose }) => {
 
           <p className="text-muted" style={{ fontSize: '0.95rem' }}>
             You can still access much of your data anytime by logging in to your
-            World Trade X account, where you can also manage and update your
+            World TradeX account, where you can also manage and update your
             personal information.
           </p>
           <div>

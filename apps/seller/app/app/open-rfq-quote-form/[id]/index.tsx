@@ -590,23 +590,24 @@ console.log("formdata",formData)
       toast.dismiss(stockCheckToastId);
       setLoading(false);
 
-      // Debug logging
-      console.log('Stock check result:', stockCheckResult.data?.checkProductStock);
-
+      // Check if stock check failed
       if (stockCheckResult.data?.checkProductStock?.success === false) {
         toast.error(stockCheckResult.data?.checkProductStock?.message);
         return;
       }
 
+      // Check if there's a warning (success is true but warning is true)
       if (stockCheckResult.data?.checkProductStock?.warning === true) {
-        console.log('Warning detected, showing modal');
         setStockWarningMessage(stockCheckResult.data?.checkProductStock?.message);
         setShowStockWarning(true);
         return;
       }
 
-      // If stock check passes, proceed with quote submission
-      await submitQuote();
+      // If success is true and warning is false, proceed directly with quote submission
+      if (stockCheckResult.data?.checkProductStock?.success === true && 
+          stockCheckResult.data?.checkProductStock?.warning === false) {
+        await submitQuote();
+      }
     } catch (error: any) {
       toast.dismiss(stockCheckToastId);
       setLoading(false);
