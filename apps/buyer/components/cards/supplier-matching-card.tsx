@@ -7,9 +7,9 @@ interface SupplierMatchingCardProps {
     sellerId: string;
     searchableName: string;
     name: string;
-    unitPrice: string;
-    discountedPrice?: string | null;
-    stock: string;
+    unitPrice: string | number;
+    discountedPrice?: string | number | null;
+    stock: string | number;
     image: string;
     averageRating?: number | null;
   };
@@ -18,7 +18,7 @@ interface SupplierMatchingCardProps {
 
 const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, index }) => {
   return (
-    <div className="supplier-card">
+    <div className="supplier-card" key={index}>
       <div className="supplier-header">
         <div className="supplier-avatar">
           <img src={supplier.image} alt={supplier.name} />
@@ -57,7 +57,7 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
         <div className="spec-column">
           <div className="spec-item">
             <span className="spec-label">Price Range:</span>
-            <span className="spec-value">${supplier.unitPrice}</span>
+            <span className="spec-value">${typeof supplier.unitPrice === 'number' ? supplier.unitPrice.toFixed(2) : supplier.unitPrice}</span>
           </div>
           <div className="spec-item">
             <span className="spec-label">Delivery:</span>

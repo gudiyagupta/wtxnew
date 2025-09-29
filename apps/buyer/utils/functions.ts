@@ -439,6 +439,8 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
       source: response?.data?.source,
       SessionId: response?.data?.sessionId,
       intent: response?.data?.intent,
+      matched_suppliers: response?.data?.matched_suppliers,
+      current_step: response?.data?.current_step,
     };
     if (authToken) {
       dispatch({
