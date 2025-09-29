@@ -120,33 +120,48 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   useEffect(() => {
     if (!businessData || businessData?.length === 0) return;
 
-    setMessages((prevMessages) =>
-      prevMessages.map((msg) => {
-        const match = businessData?.find(
-          (item: any) =>
-            item?.query?.trim().toLowerCase() ===
-              msg?.text?.trim().toLowerCase() &&
-            msg?.sender === 'user' &&
-            !msg.response
-        );
+    console.log('BusinessData updated:', businessData);
+
+    setMessages((prevMessages) => {
+      // Find the most recent message without a response
+      const lastMessageWithoutResponse = prevMessages
+        .filter(msg => msg.sender === 'user' && !msg.response)
+        .pop();
+
+
+      if (lastMessageWithoutResponse) {
+        // Find the most recent business data item that matches the last query
+        const match = businessData
+          .filter((item: any) => 
+            item?.query?.trim().toLowerCase() === lastMessageWithoutResponse.text?.trim().toLowerCase()
+          )
+          .pop(); // Get the most recent match
+
+
         if (match) {
           setLoadingResponseFor(null);
-          return {
-            ...msg,
-            response: match?.response,
-            source: match?.source,
-            intent: match?.intent,
-            sessionId: match?.sessionId,
-            matched_suppliers: match?.matched_suppliers,
-            current_step: match?.current_step,
-          };
+          return prevMessages.map((msg) => {
+            if (msg.id === lastMessageWithoutResponse.id) {
+              return {
+                ...msg,
+                response: match?.response,
+                source: match?.source,
+                intent: match?.intent,
+                sessionId: match?.sessionId,
+                matched_suppliers: match?.matched_suppliers,
+                current_step: match?.current_step,
+              };
+            }
+            return msg;
+          });
         }
-        return msg;
-      })
-    );
+      }
 
-    // Show all previous businessData for loggedIn user
-    if (token) {
+      return prevMessages;
+    });
+
+    // Show all previous businessData for loggedIn user (only on initial load)
+    if (token && messages.length === 0) {
       setMessages((prevMessages) => {
         const existingTexts = new Set(
           prevMessages?.map((msg) => msg?.text?.trim().toLowerCase())
@@ -417,7 +432,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           {msg?.matched_suppliers && msg.matched_suppliers.length > 0 && (
             <div className="suppliers-container">
               {msg.matched_suppliers.map((supplier: any, supplierIdx: number) => (
-                <SupplierMatchingCard key={supplierIdx} supplier={supplier} index={supplierIdx} />
+                <SupplierMatchingCard key={`${msg.id}-${supplier.id}-${supplierIdx}`} supplier={supplier} index={supplierIdx} />
               ))}
             </div>
           )}
