@@ -399,7 +399,7 @@ export default function Id({ params }: Props) {
                             </h2>
                           </div>
                           <div>
-                            {item?.sellerPoId === null ? (
+                            {item?.sellerPoId === null && !disabledStates[index] ? (
                               <button
                                 key={item?.name}
                                 onClick={() => {
@@ -407,7 +407,7 @@ export default function Id({ params }: Props) {
                                   setProductIndex(index);
                                   setProductName(item?.name);
                                 }}
-                                style={{ marginLeft: '10px' }}
+                                className='btn btn-dark btn-sm ms-4'
                               >
                                 Connect
                               </button>
@@ -427,10 +427,7 @@ export default function Id({ params }: Props) {
                                       setProductIndex(index);
                                       setProductName(item?.name);
                                     }}
-                                    style={{
-                                      marginLeft: '10px',
-                                      marginBottom: '10px',
-                                    }}
+                                    className='btn btn-dark btn-sm ms-4'
                                   >
                                     Update Po
                                   </button>
@@ -452,11 +449,8 @@ export default function Id({ params }: Props) {
                               disabled={
                                 btnLoading && activeButtonIndex === index
                               }
-                              className="no-translate"
-                              style={{
-                                marginLeft: '10px',
-                                marginBottom: '10px',
-                              }}
+                              className="no-translate btn btn-dark btn-sm ms-4"
+                              
                             >
                               {disabledStates[index] ? 'Unskip PO' : 'Skip PO'}
                             </button>

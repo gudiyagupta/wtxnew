@@ -335,12 +335,15 @@ const InvitedRfqSumbitQuote = (props: any) => {
       };
     }
 
-    // Store the quote data for later submission
-    setPendingQuoteData({
+    // Prepare quote data for submission
+    const quoteData = {
       rfqId: id,
       input: input,
       sellerId: currentSeller,
-    });
+    };
+
+    // Store the quote data for later submission (for stock warning modal)
+    setPendingQuoteData(quoteData);
 
     // Check stock before submitting quote
     setLoading(true);
@@ -372,7 +375,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
       }
 
       // If stock check passes, proceed with quote submission
-      await submitQuote();
+      await submitQuote(quoteData);
     } catch (error: any) {
       toast.dismiss(stockCheckToastId);
       setLoading(false);
@@ -382,15 +385,16 @@ const InvitedRfqSumbitQuote = (props: any) => {
   };
 
   // Function to actually submit the quote
-  const submitQuote = async () => {
-    if (!pendingQuoteData) return;
+  const submitQuote = async (quoteData?: any) => {
+    const dataToSubmit = quoteData || pendingQuoteData;
+    if (!dataToSubmit) return;
 
     setLoading(true);
     const toastId = toast.loading('Loading...');
     try {
       // api calling - send invited RFQ quote
       const { data } = await sendForm({
-        variables: pendingQuoteData,
+        variables: dataToSubmit,
       });
 
       // track mixpanel event
@@ -430,7 +434,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
   // Handler for stock warning modal proceed
   const handleStockWarningProceed = async () => {
     setShowStockWarning(false);
-    await submitQuote();
+    await submitQuote(pendingQuoteData);
   };
 
   const router = useRouter();
