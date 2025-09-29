@@ -25,6 +25,7 @@ const CancelQuoteModal = (props: any) => {
       });
       if (!data?.cancelQuote?.success) {
         toast.error(data?.cancelQuote?.message);
+          props.onClose();
       } else {
         toast.success(data?.cancelQuote?.message);
         props.onClose();
