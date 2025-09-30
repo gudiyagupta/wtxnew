@@ -35,13 +35,19 @@ export default function ProductAIUploadModal({
 const MAX_FILE_SIZE_MB = 5;
 
 const validateFileSize = (f: File) => {
+  if (f.size === 0) {
+    toast.error("File is empty. Please select a valid file.");
+    return false;
+  }
+
   if (f.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
-    console.log("click")
     toast.error(`File size too large. Max allowed is ${MAX_FILE_SIZE_MB} MB.`);
     return false;
   }
+
   return true;
 };
+
   // clean object URL
   useEffect(() => {
     if (file) {
