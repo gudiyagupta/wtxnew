@@ -48,6 +48,7 @@ import Cookies from 'js-cookie';
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import ProductAIUploadModal from 'apps/seller/components/ProductModal/productAiUpload';
+import { Button } from 'react-bootstrap';
 
 const components = {
   DropdownIndicator: null,
@@ -562,19 +563,23 @@ const CreateProductLayout = () => {
     if (!keywordsData || keywordsData.length === 0) {
       productKeywordsError = 'Product Keywords are required';
     }
-    if (
-      !keywordsData ||
-      !keywordsData.every((kw: any) => /^[a-zA-Z0-9,\s]*$/.test(kw))
-    ) {
-      productKeywordsError =
-        'Product Keywords can only contain text or numbers.';
-    }
-    if (!attributeProduct || !/^[a-zA-Z0-9\s]*$/.test(attributeProduct.value)) {
-      attributeError = 'Attribute can only contain text or numbers.';
-    }
-    if (!productValue || !/^[a-zA-Z0-9\s]*$/.test(productValue.value)) {
-      valueError = 'Value can only contain text or numbers.';
-    }
+    if (!keywordsData || !keywordsData.every((kw: any) => /^[a-zA-Z0-9,\s]*$/.test(kw))) {
+  productKeywordsError = 'Product Keywords can only contain text or numbers.';
+} 
+// Check number of keywords
+else if (keywordsData.length > 10) {
+  productKeywordsError = 'You can enter a maximum of 10 keywords.';
+} 
+// Check length of each keyword
+else if (keywordsData.some((kw: any) => kw.length > 50)) {
+  productKeywordsError = 'Each keyword can be a maximum of 50 characters.';
+}
+     // if (!attributeProduct || !/^[a-zA-Z0-9\s]*$/.test(attributeProduct.value)) {
+    //   attributeError = 'Attribute can only contain text or numbers.';
+    // }
+    // if (!productValue || !/^[a-zA-Z0-9\s]*$/.test(productValue.value)) {
+    //   valueError = 'Value can only contain text or numbers.';
+    // }
     // show errors
     if (
       manufacturerDateError ||
@@ -995,10 +1000,9 @@ useEffect(()=>{
         category: res.categoryId|| '',
         subCategory: res?.subCategoryId || '',
         farmName: res?.farmId,
-        productImage: res?.product_cover_image,
+        productImage:  res?.images?.[0]?.url||'',
         minQuantity: res?.min_quantity,
         unit: res?.unitPrice,
-        imageVideos: res?.images ? res?.images : [],
         description: res?.product_description,
         unitType: res?.units,
         availableQuantity: res?.available_quantity,
@@ -1021,18 +1025,14 @@ useEffect(()=>{
       }
      // mapping of frontend label -> API response key
 const apiKeyMap: Record<string, string> = {
-  manufacturerDate: "manufactured_date",
-  expiryDate: "expiry_date",
   sku: "sku",
   brand: "brand",
-  storageTypeId: "storage_type",
   shelfLife: "shelf_life",
   placeOfOrigin: "place_of_origin",
   productType: "product_type",
   cultivationType: "cultivation_type",
   variety: "variety",
   packing: "packing_type",
-  hsnCode: "hscode",
   customAttributes: "attributes", // special case
   value: "attributes", // special case
 };
@@ -2583,6 +2583,22 @@ console.log("AIDATA",AIData)
                               errors={errors}
                               touched={touched}
                             />
+                            {
+                              id &&
+                                      <div className="d-flex justify-content-center mt-5 mb-4">
+                        <Button
+                          className="btn btn-dark"
+                         
+                          onClick={()=>{
+                            window.location.href="/app/product/prompt-setting"
+                          }}
+                        >
+                         
+                          Predictive Prompt Settings
+                        </Button>
+                      </div>
+                            }
+                          
                           </div>
                         </div>
                       </div>

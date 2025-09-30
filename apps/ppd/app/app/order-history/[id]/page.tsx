@@ -313,14 +313,14 @@ const page = (props: any) => {
 
     {/* Right Section */}
     <div className="d-flex flex-column flex-sm-row gap-2 mt-3 mt-md-0">
-      {/* {apiData?.orderStatus === 'PROCESSING' && ( */}
+      {apiData?.orderStatus === 'PROCESSING' && (
         <button
           className="btn-filled width-140px"
           onClick={handleChangeStatus}
         >
           Change Status
         </button>
-      {/* )} */}
+      )}
 
       {(apiData?.orderStatus === 'IN_TRANSIT' ||
         apiData?.orderStatus === 'PROCESSING' ||

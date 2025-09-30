@@ -1498,3 +1498,9 @@
 .bg-warning-color{
   background-color: #f9d5d5 !important;
 }
+@media (min-width: 801px) {
+  .table-data-card {
+    min-width: 100%!important;
+    max-width: 950px!important;
+  }
+}
