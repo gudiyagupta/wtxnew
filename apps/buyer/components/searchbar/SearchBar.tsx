@@ -83,7 +83,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
 
   const handleCloseChatWindow = () => {
     setIsChatOpen(false)
-    if (!getLoggedUser()) sessionStorage.clear()
+    // if (!getLoggedUser()) sessionStorage.clear()
     setSearchQuery('')
     if (isCollapsible) setIsExpanded(false)
     else setIsExpanded(true) 
