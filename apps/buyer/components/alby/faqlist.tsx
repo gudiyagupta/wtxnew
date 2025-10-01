@@ -18,7 +18,7 @@ const FaqList: React.FC<FaqListProps> = ({ faqs }) => {
         <div
           key={faq.id}
           className="p-3 border rounded mb-2 faq-item"
-          style={{ cursor: "pointer", background: "#f8f9fa" }}
+          style={{ background: "#f8f9fa" }}
         >
           {faq.question}
         </div>

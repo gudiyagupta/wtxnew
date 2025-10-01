@@ -381,7 +381,7 @@ export default function Id(props: Props) {
               </div>
             </div>
           </div>
-          <AlbyData/>
+          <AlbyData productDetail={product}/>
           <ul
             className="nav nav-pills nav-lb-tab mt-5"
             id="myTab"
