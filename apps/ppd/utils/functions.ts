@@ -85,7 +85,7 @@ export const fetchAiQuery = async (user_query: string) => {
   if (authToken) headers.token = authToken;
 
   const response = await axios.post(
-    `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}chat-ppd/`,
+    `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}chat-ppd`,
     body,
     { headers }
   );
