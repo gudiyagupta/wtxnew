@@ -246,7 +246,7 @@ const AiBuisness = () => {
       <form className="research-input-container" onSubmit={handleSearch}>
         <input
           type="text"
-          className="research-input"
+          className="research-input "
           value={followUpQuestion}
           onChange={(e) => setFollowUpQuestion(e.target.value)}
           placeholder="Ask a follow-up question..."

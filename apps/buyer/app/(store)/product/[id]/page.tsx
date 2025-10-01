@@ -35,6 +35,7 @@ import { BUYER_PRODUCT_REQUEST_FOR_QUATATION } from 'apps/buyer/constants/mix_pa
 import Cookies from 'js-cookie';
 import CountTimer from 'apps/buyer/components/timer/timer';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
+import AlbyData from 'apps/buyer/components/alby/alby';
 
 interface Props {
   params: { id: string };
@@ -380,6 +381,7 @@ export default function Id(props: Props) {
               </div>
             </div>
           </div>
+          <AlbyData/>
           <ul
             className="nav nav-pills nav-lb-tab mt-5"
             id="myTab"
