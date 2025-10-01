@@ -2590,7 +2590,7 @@ console.log("AIDATA",AIData)
                           className="btn btn-dark"
                          
                           onClick={()=>{
-                            window.location.href="/app/product/prompt-setting"
+                            window.location.href=`/app/product/prompt-setting?id=${id}`
                           }}
                         >
                          
