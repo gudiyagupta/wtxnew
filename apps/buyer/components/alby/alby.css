@@ -33,3 +33,30 @@
   max-height: 400px;
   overflow-y: auto;
 }
+.chat-history {
+  background-color: white;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.chat-bubble {
+  padding: 8px 12px;
+  border-radius: 15px;
+  max-width: 85%;
+  word-wrap: break-word;
+}
+
+.chat-bubble.question {
+  background-color: black;
+  color: white;
+}
+
+.chat-bubble.answer {
+  background-color: white;
+  color: black;
+}
+
+.chat-pair {
+  display: flex;
+  flex-direction: column;
+}

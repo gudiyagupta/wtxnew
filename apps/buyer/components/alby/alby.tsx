@@ -1,8 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import FaqList from './faqlist';
 import ProductDetailsWithFaq from './productDataList';
-import { useQuery,} from '@apollo/client';
+import { useQuery } from '@apollo/client';
 import { ALBY_URL } from 'apps/buyer/constants/env';
 import { GET_PROMPTS_BY_PRODUCT_ID } from 'apps/buyer/graphql/queries/order';
 
@@ -10,13 +9,17 @@ const AlbyData: React.FC<{ productDetail: any }> = ({ productDetail }) => {
   const [selectedQuestion, setSelectedQuestion] = useState<string>('');
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [uniqueFaqs, setUniqueFaqs] = useState<any[]>([]);
+  const [loadingresponse,setloadingresponse]=useState(false)
+  const [chatHistory, setChatHistory] = useState<
+    { question: string; answer: string }[]
+  >([]); // ✅ new state
 
   const { data, loading, error } = useQuery(GET_PROMPTS_BY_PRODUCT_ID, {
     variables: { productId: productDetail?.id || '' },
-    skip: !productDetail?.id, // ✅ only skip if ID is missing
+    skip: !productDetail?.id,
   });
 
-  // Filter unique prompts to avoid duplicates
+  // Filter unique prompts
   useEffect(() => {
     if (data?.getPromptsByProductId?.data) {
       const seen = new Set();
@@ -31,7 +34,7 @@ const AlbyData: React.FC<{ productDetail: any }> = ({ productDetail }) => {
 
   const handleSendQuestion = async () => {
     if (!selectedQuestion) return;
-
+   setloadingresponse(true)
     const payload: any = {
       query: selectedQuestion,
       description: productDetail.description,
@@ -62,7 +65,6 @@ const AlbyData: React.FC<{ productDetail: any }> = ({ productDetail }) => {
       },
     };
 
-    // Add sessionId if it exists
     if (sessionId) payload.sessionId = sessionId;
 
     try {
@@ -75,38 +77,47 @@ const AlbyData: React.FC<{ productDetail: any }> = ({ productDetail }) => {
       const result = await response.json();
       console.log('Chatbot response:', result);
 
-      // Save sessionId for subsequent requests
       if (!sessionId && result.sessionId) {
         setSessionId(result.sessionId);
       }
 
-      // Add new question to badge list if it's unique
+      // ✅ Add question to unique FAQs if not exists
       if (!uniqueFaqs.some((f) => f.prompt === selectedQuestion)) {
         setUniqueFaqs((prev) => [
           ...prev,
           { _id: Date.now(), prompt: selectedQuestion },
         ]);
       }
+
+      // ✅ Add to chat history
+      setChatHistory((prev) => [
+        ...prev,
+        { question: selectedQuestion, answer: result.response || '' },
+      ]);
+
+      setSelectedQuestion(''); // clear input
+      setloadingresponse(false)
     } catch (err) {
       console.error(err);
+       setloadingresponse(false)
     }
   };
 
   if (loading) return <p>Loading FAQs...</p>;
   if (error) return <p>Error loading FAQs: {error.message}</p>;
 
-  return (
-    <div className="container py-4">
-      <FaqList
-        faqs={uniqueFaqs.map((f) => ({ id: f._id, question: f.prompt }))}
-      />
+  console.log('uniqueFaqs', uniqueFaqs);
+  console.log('chatHistory', chatHistory);
 
+  return (
+    <div className="container py-4 mb-2">
       <ProductDetailsWithFaq
-        details={productDetail}
         faqs={uniqueFaqs.map((f) => ({ id: f._id, question: f.prompt }))}
         selectedQuestion={selectedQuestion}
         setSelectedQuestion={setSelectedQuestion}
         handleSendQuestion={handleSendQuestion}
+        chatHistory={chatHistory} // ✅ pass chat history for rendering
+        loading={loadingresponse}
       />
     </div>
   );
