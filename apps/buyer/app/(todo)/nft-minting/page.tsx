@@ -79,11 +79,12 @@ const MovingCard = (props: any) => {
       const interval = setInterval(() => {
         count++;
         // setFlipCount(count);
-        if (count >= 8) {
+        if (count >= 38) {
           clearInterval(interval);
           setIsFlipping(false);
+          setShowNFTCard(true);
+         
           setTimeout(() => {
-            setShowNFTCard(true);
             // Start countdown for redirect (e.g. 5 seconds)
             setCountdown(3);
           }, 200);
@@ -114,14 +115,14 @@ const MovingCard = (props: any) => {
       >
         <div className="modal-dialog-centered modal-sm justify-content-center mt-6">
           <div className="nft-card-container">
-            <div className="nft-card-redirect">
+            {/* <div className="nft-card-redirect"> */}
               {/* Show countdown only after details reveal */}
               {/* {showNFTCard && countdown > 0 && (
                 <p className="ms-5 text-white text-center">
                   Redirecting in {countdown} seconds.....
                 </p>
               )} */}
-            </div>
+            {/* </div> */}
             <div
               className={cardClass}
               onClick={(e) => {
