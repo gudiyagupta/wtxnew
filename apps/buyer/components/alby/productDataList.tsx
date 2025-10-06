@@ -171,7 +171,7 @@ const ProductDetailsWithFaq: React.FC<ProductDetailsWithFaqProps> = ({
 
       {/* FAQ Badges */}
       <div className="mt-3 p-4">
-        {faqs.map((faq) => (
+        {faqs?.map((faq) => (
           <Badge
             key={faq.id}
             pill
@@ -179,7 +179,8 @@ const ProductDetailsWithFaq: React.FC<ProductDetailsWithFaqProps> = ({
             text="dark"
             className="p-3 m-1 border"
             style={{ cursor: 'pointer' }}
-            onClick={() => setSelectedQuestion(faq.question)}
+            onClick={() =>{ setSelectedQuestion(faq.question);
+             handleSendQuestion()}}
           >
             {faq.question}
           </Badge>

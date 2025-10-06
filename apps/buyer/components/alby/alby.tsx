@@ -59,7 +59,7 @@ const AlbyData: React.FC<{ productDetail: any }> = ({ productDetail }) => {
         samplePricePerPiece: productDetail?.samplePricePerPiece,
         sampleDescription: productDetail?.sampleDescription,
         storageTypeName: productDetail?.storageTypeName,
-        isFutureHarvest: productDetail?.keywords,
+        isFutureHarvest: productDetail?.isFutureHarvest,
         futureHarvestStatus: productDetail?.futureHarvestStatus,
         futureHarvestDateRange: productDetail?.futureHarvestDateRange,
       },
