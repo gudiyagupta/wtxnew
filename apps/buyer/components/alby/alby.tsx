@@ -5,7 +5,7 @@ import { useQuery } from '@apollo/client';
 import { ALBY_URL } from 'apps/buyer/constants/env';
 import { GET_PROMPTS_BY_PRODUCT_ID } from 'apps/buyer/graphql/queries/order';
 
-const AlbyData: React.FC<{ productDetail: any }> = ({ productDetail }) => {
+const AlbyData: React.FC<{ productDetail: any ,buyerToken:string}> = ({ productDetail,buyerToken }) => {
   const [selectedQuestion, setSelectedQuestion] = useState<string>('');
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [uniqueFaqs, setUniqueFaqs] = useState<any[]>([]);
@@ -59,7 +59,7 @@ const AlbyData: React.FC<{ productDetail: any }> = ({ productDetail }) => {
         samplePricePerPiece: productDetail?.samplePricePerPiece,
         sampleDescription: productDetail?.sampleDescription,
         storageTypeName: productDetail?.storageTypeName,
-        isFutureHarvest: productDetail?.keywords,
+        isFutureHarvest: productDetail?.isFutureHarvest,
         futureHarvestStatus: productDetail?.futureHarvestStatus,
         futureHarvestDateRange: productDetail?.futureHarvestDateRange,
       },
@@ -70,7 +70,9 @@ const AlbyData: React.FC<{ productDetail: any }> = ({ productDetail }) => {
     try {
       const response = await fetch(`${ALBY_URL}chatbot`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json',
+          token : `${buyerToken}`
+         },
         body: JSON.stringify(payload),
       });
 
