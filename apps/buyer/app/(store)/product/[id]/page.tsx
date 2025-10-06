@@ -381,7 +381,7 @@ export default function Id(props: Props) {
               </div>
             </div>
           </div>
-          <AlbyData productDetail={product}/>
+        
           <ul
             className="nav nav-pills nav-lb-tab mt-5"
             id="myTab"
@@ -497,8 +497,9 @@ export default function Id(props: Props) {
               </table>
             </div>
 
-            {activeTab == 'product-tab' ? (
-              <div className="mb-7 mt-2">
+            {activeTab == 'product-tab' ? ( 
+              <>
+              <div className="mb-2 mt-2">
                 {product?.documents?.length ? <h4>Product Certificate</h4> : ''}
                 <div className="d-flex">
                   {product?.documents?.map((data: any, index: number) => (
@@ -548,6 +549,8 @@ export default function Id(props: Props) {
                   ))}
                 </div>
               </div>
+                <AlbyData productDetail={product}/>
+              </>
             ) : (
               ''
             )}
