@@ -549,7 +549,7 @@ export default function Id(props: Props) {
                   ))}
                 </div>
               </div>
-                <AlbyData productDetail={product}/>
+                <AlbyData productDetail={product} buyerToken={buyerToken}/>
               </>
             ) : (
               ''
