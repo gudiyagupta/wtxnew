@@ -95,7 +95,7 @@ const ProductCard3 = (props: any) => {
               </span>
             </p>
           )}
-          {props?.items?.discount !== 'null' ? (
+          {props?.items?.discount >0? (
             <p
               className="card-1-label"
               onClick={() => router.push(`/product/${props?.items?.Id}`)}

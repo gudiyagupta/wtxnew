@@ -141,7 +141,7 @@ const SearchPage = (props: any) => {
           price: `${item?.unitPrice}`,
           quantity: item?.minQuantity,
           unit: item?.unitType,
-          discount: `${item?.discountedPrice}`,
+          discount: item?.discountedPrice,
           rating: item?.rating,
           country: item?.country,
           Id: item?.id,
