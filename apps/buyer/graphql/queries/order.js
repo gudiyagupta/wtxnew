@@ -28,3 +28,21 @@ export const GENERATE_BUYER_QR = gql`
     }
   }
 `;
+export const GET_PROMPTS_BY_PRODUCT_ID = gql`
+  query GetPromptsByProductId($productId: String!) {
+    getPromptsByProductId(productId: $productId) {
+      success
+      message
+      data {
+        _id
+        prompt
+        response
+        userId
+        productId
+        description
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;

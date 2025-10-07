@@ -555,20 +555,7 @@ export const VIEW_ORDER_HISTORY = gql`
           assignedVehicleId
           assignedVehicleNumber
           assignedVehicleType
-          shippingAddress {
-            company
-            addressLine
-            state
-            city
-            zipCode
-          }
-          billingAddress {
-            company
-            addressLine
-            state
-            city
-            zipCode
-          }
+        
         }
         deliveryDate
         deliveryTotal
