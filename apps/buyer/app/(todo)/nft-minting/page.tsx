@@ -79,7 +79,7 @@ const MovingCard = (props: any) => {
       const interval = setInterval(() => {
         count++;
         // setFlipCount(count);
-        if (count >= 38) {
+        if (count >= 8) {
           clearInterval(interval);
           setIsFlipping(false);
           setShowNFTCard(true);

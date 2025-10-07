@@ -234,8 +234,11 @@ export default function Id({ params }: Props) {
         },
       });
       if (data?.makeTransfer?.success) {
-        acceptRFQHandler(data?.makeTransfer?.paymentId);
         setTranferLoader(false);
+        setTimeout(() => {
+          
+          acceptRFQHandler(data?.makeTransfer?.paymentId);
+        }, 3000);
       } else {
         toast.error(data?.makeTransfer?.message);
         toast.dismiss(toastId);
