@@ -163,6 +163,14 @@ export default function RegisterControl() {
         toast.success('Logged in Successfully');
         localStorage.setItem('userName', data?.buyerSignin?.userName);
         localStorage.setItem('email', data?.buyerSignin?.email);
+        Cookies.set('userName', data?.buyerSignin?.userName, {
+          expires: 1,
+          secure: true,
+        });
+        Cookies.set('email', data?.buyerSignin?.email, {
+          expires: 1,
+          secure: true,
+        });
         Cookies.set('idToken', data?.buyerSignin?.idToken, {
           expires: 1,
           secure: true,
