@@ -37,7 +37,7 @@ const AiSource = () => {
 
           <div className="search-container-wrapper">
             <div className="search-container-main bg-white position-relative mx-auto">
-              <AiSearchBar />
+              <AiSearchBar forceAiEnabled={true} />
             </div>
           </div>
           <div className="search-examples mt-4 text-white">

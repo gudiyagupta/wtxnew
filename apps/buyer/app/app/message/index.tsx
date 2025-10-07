@@ -20,7 +20,11 @@ import ChatSidebarSearch from 'apps/buyer/components/message/chat-sidebar-search
 import ChatBox from 'apps/buyer/components/message/chat-box';
 import ChatComponent from 'apps/buyer/components/message/chat-message';
 import ChatNotFound from 'apps/buyer/components/message/chat-not-found';
+// Import new chat modals
+import { RFQOrdersSelectionModal, UserTypeSelectionModal } from 'apps/buyer/components/message/new-chat-modals';
 import Cookies from 'js-cookie';
+import { createMessageStatus } from 'apps/buyer/utils/messageStatus';
+import { socketEventHandler } from 'apps/buyer/utils/socketEvents';
 
 const Message = () => {
   const router = useRouter();
@@ -42,13 +46,24 @@ const Message = () => {
   const [value, setValue] = useState<string>('');
   const [chatList, setChatList] = useState<any>([]);
   const [messageList, setMessageList] = useState<any>([]);
+  const [isOtherTyping, setIsOtherTyping] = useState(false);
+  const typingTimerRef = useRef<any>(null);
   const mainChatList = searchChat?.length > 0 ? searchChatList : chatList;
   const [mentionedPoList, setMentionedPoList] = useState<any>([]);
   const [mentionedRfqList, setMentionedRfqList] = useState<any>([]);
+  const [taggedProduct, setTaggedProduct] = useState<any>(null);
   const [customSelected, setCustomSelected] = useState<any>(false);
   const [startDate, SetStartDate] = useState<any>('');
   const [endDate, SetEndDate] = useState('');
   const selectedUserIdRef = useRef<string | null>(null);
+  const joinTimeoutRef = useRef<any>(null);
+  
+  // New Chat Modal States
+  const [showRFQOrdersModal, setShowRFQOrdersModal] = useState(false);
+  const [showUserTypeModal, setShowUserTypeModal] = useState(false);
+  const [selectedRFQPO, setSelectedRFQPO] = useState<any>(null);
+  const [preSelectedUserType, setPreSelectedUserType] = useState<string | undefined>(undefined);
+  const [replyToMessage, setReplyToMessage] = useState<any>(null);
   const [userName, setUserName] = useState<{
     name: string;
     index: number;
@@ -66,9 +81,6 @@ const Message = () => {
     skip: !selectedUser?.id,
   });
 
-  useEffect(() => {
-    selectedUserIdRef.current = selectedUser?.id || null;
-  }, [selectedUser]);
 
   // Message Socket Initilization
   useMessageSocketHook();
@@ -82,6 +94,206 @@ const Message = () => {
     );
     return cleanup;
   }, [Messagesocket]);
+
+  // Listen for typing events from the other user for current chat
+  useEffect(() => {
+    if (!Messagesocket) return;
+    const handleTyping = (...args: any[]) => {
+      let payload: any = args?.[0];
+      let inferredType: 'typing' | 'stopTyping' | undefined;
+      let chatId: string | undefined;
+
+      if (Array.isArray(payload)) {
+        inferredType = payload?.[0] === 'typing' ? 'typing' : payload?.[0] === 'stopTyping' ? 'stopTyping' : undefined;
+      } else if (typeof payload === 'string') {
+        inferredType = payload === 'typing' ? 'typing' : payload === 'stopTyping' ? 'stopTyping' : undefined;
+      } else if (payload && typeof payload === 'object') {
+        inferredType = payload.type;
+        chatId = payload.chatId;
+      }
+
+      const currentChatId = selectedUser?.id;
+      if (!currentChatId) return;
+      // If chatId provided and doesn't match current, ignore
+      if (chatId && chatId !== currentChatId) return;
+
+      if (inferredType === 'typing') {
+        setIsOtherTyping(true);
+        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+        typingTimerRef.current = setTimeout(() => setIsOtherTyping(false), 3000);
+      } else if (inferredType === 'stopTyping') {
+        setIsOtherTyping(false);
+        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+      } else {
+        // If type not inferable but event name is 'typing', assume typing for current chat
+        setIsOtherTyping(true);
+        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+        typingTimerRef.current = setTimeout(() => setIsOtherTyping(false), 3000);
+      }
+    };
+    Messagesocket.on('typing', handleTyping);
+    return () => {
+      try {
+        Messagesocket.off('typing', handleTyping);
+      } catch {}
+    };
+  }, [Messagesocket, selectedUser?.id]);
+
+  // Initialize socket event handler for message status
+  useEffect(() => {
+    if (Messagesocket) {
+      socketEventHandler.setSocket(Messagesocket);
+    }
+    return () => {
+      socketEventHandler.cleanup(Messagesocket);
+    };
+  }, [Messagesocket]);
+
+  // Handle message status updates from backend
+  useEffect(() => {
+    const handleMessageStatusUpdate = (event: CustomEvent) => {
+      const { messageId, status, readBy } = event.detail;
+      
+      // Update the specific message in the list
+      setMessageList((prevMessages: any) => 
+        prevMessages.map((message: any) => 
+          message.id === messageId 
+            ? { 
+                ...message, 
+                status: {
+                  status: status,
+                  timestamp: new Date().toISOString(),
+                  readBy: readBy
+                }
+              }
+            : message
+        )
+      );
+    };
+
+    window.addEventListener('messageStatusUpdate', handleMessageStatusUpdate as EventListener);
+
+    return () => {
+      window.removeEventListener('messageStatusUpdate', handleMessageStatusUpdate as EventListener);
+    };
+  }, []);
+
+  // Listen for delivered/read status events from socket (handles array payloads and batches)
+  useEffect(() => {
+    if (!Messagesocket) return;
+
+    const extractBatch = (incoming: any): { ids: Set<string>; chatId?: string } => {
+      let payload = incoming;
+      if (Array.isArray(incoming)) {
+        payload = incoming[1] ?? incoming[0];
+      }
+      const ids = new Set<string>();
+      let chatId: string | undefined;
+      if (payload?.data && Array.isArray(payload.data)) {
+        payload.data.forEach((item: any) => {
+          // Prefer 'id' from server items; fallback to '_id' if present
+          const messageId = item?.id || item?._id;
+          if (messageId) ids.add(messageId);
+          if (!chatId && item?.chatId) chatId = item.chatId;
+        });
+      } else if (payload?.messageId || payload?.id) {
+        ids.add(payload?.messageId || payload?.id);
+        chatId = payload.chatId;
+      }
+      return { ids, chatId };
+    };
+
+    const handleDelivered = (incoming: any) => {
+      const { ids, chatId } = extractBatch(incoming);
+      if (ids.size === 0) return;
+      // If chatId provided, ensure it matches current chat
+      if (chatId && selectedUser?.id && chatId !== selectedUser.id) return;
+      setMessageList((prev: any[]) =>
+        prev.map((m: any) =>
+          ids.has(m.id)
+            ? {
+                ...m,
+                status: {
+                  ...(m.status || {}),
+                  status: 'delivered',
+                  timestamp: new Date().toISOString(),
+                },
+              }
+            : m
+        )
+      );
+    };
+
+    const handleRead = (incoming: any) => {
+      const { ids, chatId } = extractBatch(incoming);
+      if (ids.size === 0) return;
+      if (chatId && selectedUser?.id && chatId !== selectedUser.id) return;
+      setMessageList((prev: any[]) =>
+        prev.map((m: any) =>
+          ids.has(m.id)
+            ? {
+                ...m,
+                status: {
+                  ...(m.status || {}),
+                  status: 'read',
+                  timestamp: new Date().toISOString(),
+                },
+              }
+            : m
+        )
+      );
+    };
+
+    Messagesocket.on('User_Online_Message_Delivered', handleDelivered);
+    Messagesocket.on('User_Online_Message_Read', handleRead);
+
+    // Handle User_Online and User_Offline events to update user status
+    const handleUserStatus = (eventData: any) => {      
+      // Extract data from the new payload structure
+      const statusData = eventData?.success && eventData?.data ? eventData.data : eventData;
+      const { chatId, isOnline, lastSeen } = statusData || {};
+      
+      if (chatId) {
+        setChatList((prev: any[]) =>
+          prev.map((chat) => {
+            if (chat.id === chatId) {
+              return {
+                ...chat,
+                receiverUser: {
+                  ...chat.receiverUser,
+                  isOnline: isOnline !== undefined ? isOnline : false,
+                  lastSeen: lastSeen || chat.receiverUser?.lastSeen
+                }
+              };
+            }
+            return chat;
+          })
+        );
+
+        // Update selectedUser if it matches the chatId
+        if (selectedUser?.id === chatId) {
+          setSelectedUser((prev: any) => ({
+            ...prev,
+            receiverUser: {
+              ...prev.receiverUser,
+              isOnline: isOnline !== undefined ? isOnline : false,
+              lastSeen: lastSeen || prev.receiverUser?.lastSeen
+            }
+          }));
+        }
+      }
+    };
+
+    Messagesocket.on('User_Online', handleUserStatus);
+    Messagesocket.on('User_Offline', handleUserStatus);
+
+    return () => {
+      Messagesocket.off('User_Online_Message_Delivered', handleDelivered);
+      Messagesocket.off('User_Online_Message_Read', handleRead);
+      Messagesocket.off('User_Online', handleUserStatus);
+      Messagesocket.off('User_Offline', handleUserStatus);
+    };
+  }, [Messagesocket, selectedUser?.id]);
   // Scroll to the bottom of the chat container ONLY when selectedUser changes
   useEffect(() => {
     if (chatContainerRef.current) {
@@ -101,17 +313,16 @@ const Message = () => {
     }
   }, [selectedUser, activeChatIndex]);
 
-  const selectAndJoinChat = (user: any, index: number) => {
+  const selectChat = (user: any, index: number) => {
     setSelectedUser(user);
     setActiveChatIndex(index);
     setIsChatOpen(true);
     setmesssageLoading(true);
-    joinGroupHandler(user.id);
   };
 
   // Listen Socket on Chat List event Data
   useEffect(() => {
-    const mDetails = Cookies.get('mDetails');
+    const mDetails = localStorage.getItem('mDetails');
     if (mDetails) {
       const parsedDetails = JSON.parse(mDetails);
       const { buyerId, sellerId, ppdId, transxId, image, name } = parsedDetails;
@@ -126,7 +337,7 @@ const Message = () => {
 
       if (existingUser && !loading) {
         setmesssageLoading(true);
-        selectAndJoinChat(existingUser, chatList.findIndex(findUser));
+        selectChat(existingUser, chatList.findIndex(findUser));
         localStorage.removeItem('mDetails');
       } else {
         // Add new user and set pendingMDetails
@@ -146,16 +357,200 @@ const Message = () => {
         setChatList([newUser, ...chatList]);
       }
     } else if (!selectedUser && chatList.length > 0) {
-      setmesssageLoading(true);
-      selectAndJoinChat(chatList[0], 0);
+      // Avoid auto-selecting first chat if productDetails or mDetails redirect is pending
+      const hasRedirectData = !!localStorage.getItem('productDetails') || !!localStorage.getItem('mDetails');
+      if (!hasRedirectData) {
+        setmesssageLoading(true);
+        selectChat(chatList[0], 0);
+      }
     }
   }, [chatList]);
+
+  // Handle product details from localStorage (similar to mDetails)
+  useEffect(() => {
+    const productDetails = localStorage.getItem('productDetails');
+    if (productDetails) {
+      try {
+        const parsedProductDetails = JSON.parse(productDetails);
+        const { productId, productName, productPrice, productMinQuantity, productImage, sellerId, sellerName, sellerImage, timestamp } = parsedProductDetails;
+        
+        // Check if data is fresh (within last 5 minutes)
+        const isDataFresh = timestamp && (Date.now() - timestamp) < 5 * 60 * 1000;
+        
+        if (isDataFresh && productId && productName && productPrice && productMinQuantity) {
+          setTaggedProduct({
+            productId,
+            productName,
+            productPrice,
+            productMinQuantity,
+            productImage,
+            sellerId,
+            sellerName,
+            sellerImage
+          });
+
+          // If sellerId is provided, try to find and select the seller chat
+          if (sellerId && chatList.length > 0) {
+            const findSeller = (item: any) =>
+              item.sellerId === sellerId ||
+              item.ppdId === sellerId ||
+              item.transxId === sellerId;
+
+            const existingSeller = chatList.find(findSeller);
+
+            if (existingSeller && !loading) {
+              setmesssageLoading(true);
+              selectChat(existingSeller, chatList.findIndex(findSeller));
+            } else if (!existingSeller && !loading) {
+              // No existing chat with this seller: create a new temp chat and open it
+              const newChat = {
+                id: '',
+                buyerId: Cookies.get('userId'),
+                sellerId: sellerId,
+                updatedAt: '',
+                chatMessageId: '',
+                // status: 'offline',
+                receiverUser: { image: sellerImage || '', fullName: sellerName || 'Seller' },
+                muted: { buyer: false, seller: false, ppd: false, transx: false },
+                lastMessage: {},
+                unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 }
+              } as any;
+
+              const updatedChatList = [newChat, ...chatList];
+              setChatList(updatedChatList);
+              setSelectedUser(newChat);
+              setActiveChatIndex(0);
+              setIsChatOpen(true);
+              setmesssageLoading(false);
+              setMessageList([]); // Clear message list for new chat
+              setUserName({ name: sellerName || 'Seller', index: 0 });
+            }
+          }
+        } else if (!isDataFresh) {
+          // Clear stale data
+          localStorage.removeItem('productDetails');
+        }
+      } catch (error) {
+        console.error('Error parsing product details:', error);
+        localStorage.removeItem('productDetails');
+      }
+    }
+  }, [chatList, loading]);
+
+  // Handle message user data from order details page
+  useEffect(() => {
+    const messageUserData = localStorage.getItem('messageUserData');
+    if (messageUserData) {
+      try {
+        const parsedMessageUserData = JSON.parse(messageUserData);
+        const { userType, userId, userName, userImage, userInfo } = parsedMessageUserData;
+        
+        if (userId && userName && userType) {
+          const findUser = (item: any) => {
+            if (userType === 'seller') {
+              return item.sellerId === userId;
+            } else if (userType === 'ppd') {
+              return item.ppdId === userId;
+            } else if (userType === 'transx') {
+              return item.transxId === userId;
+            }
+            return false;
+          };
+          
+          const existingUser = chatList.find(findUser);
+          
+          if (existingUser && !loading) {
+            // Select existing chat
+            setmesssageLoading(true);
+            selectChat(existingUser, chatList.findIndex(findUser));
+            localStorage.removeItem('messageUserData');
+          } else {
+            // Create new chat
+            const newUser = {
+              id: '',
+              buyerId: Cookies.get('userId'),
+              ...(userType === 'seller' && { sellerId: userId }),
+              ...(userType === 'ppd' && { ppdId: userId }),
+              ...(userType === 'transx' && { transxId: userId }),
+              receiverUser: { 
+                fullName: userName || 'User', 
+                image: userImage || ''
+              },
+              updatedAt: '',
+              chatMessageId: '',
+              status: 'offline',
+              lastMessage: {},
+              unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
+              muted: { buyer: false, seller: false, ppd: false, transx: false }
+            };
+            
+            const updatedChatList = [newUser, ...chatList];
+            setChatList(updatedChatList);
+            setSelectedUser(newUser);
+            setActiveChatIndex(0);
+            setIsChatOpen(true);
+            setmesssageLoading(false); // Don't show loading for new chat
+            setMessageList([]);
+            setUserName({ name: userName || 'User', index: 0 });
+            localStorage.removeItem('messageUserData');
+            
+            // Show success message
+            toast.success(`New chat started with ${userName || 'user'}. Send a message to begin the conversation.`);
+          }
+        }
+      } catch (error) {
+        console.error('Error parsing message user data:', error);
+        localStorage.removeItem('messageUserData');
+      }
+    }
+  }, [chatList, loading]);
+
+  // Update selectedUser when chatList changes and we have a matching chat
+  useEffect(() => {
+    if (selectedUser && chatList.length > 0) {
+      // If it's a new chat with no id, ensure loader is not shown indefinitely
+      if (selectedUser.id === '') {
+        setmesssageLoading(false);
+      }
+      // Find the chat that matches our selected user (by user IDs)
+      const matchingChat = chatList.find((chat: any) => {
+        if (selectedUser.sellerId && chat.sellerId === selectedUser.sellerId) return true;
+        if (selectedUser.ppdId && chat.ppdId === selectedUser.ppdId) return true;
+        if (selectedUser.transxId && chat.transxId === selectedUser.transxId) return true;
+        return false;
+      });
+
+      if (matchingChat && matchingChat.id !== '') {
+        // Update selectedUser with the real chat data
+        const wasTemp = selectedUser.id === '';
+        setSelectedUser(matchingChat);
+        const chatIndex = chatList.findIndex((chat: any) => chat.id === matchingChat.id);
+        setActiveChatIndex(chatIndex);
+        setmesssageLoading(false); // Stop loading when real chat is found
+        // Joining is centralized in a separate effect
+        // Show success message ONLY when we upgraded a temp chat to a real chat
+        if (wasTemp) {
+          toast.success('Chat created successfully!');
+        }
+      }
+    }
+  }, [chatList, selectedUser]);
+
+  // Join group exactly once when selectedUser becomes a real chat with id
+  useEffect(() => {
+    if (selectedUser?.id) {
+      if (selectedUserIdRef.current !== selectedUser.id) {
+        selectedUserIdRef.current = selectedUser.id;
+        joinGroupHandler(selectedUser.id);
+      }
+    }
+  }, [selectedUser?.id]);
 
   // When user clicks on particular chat
   const handleUserClick = (user: any, index: number) => {
     setmesssageLoading(true);
-    setUserName({ name: user?.receiverUser?.fullName, index });
-    selectAndJoinChat(user, index);
+      setUserName({ name: user?.receiverUser?.fullName, index });
+      selectChat(user, index);
     setMentionedPoList([]);
     setMentionedRfqList([]);
     setValue('');
@@ -180,8 +575,20 @@ const Message = () => {
         (a: any, b: any) =>
           new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
       );
-      setMessageList(updatedList || []);
+      
+      // Add status from backend data and handle reply messages
+      const messagesWithStatus = updatedList.map((message: any) => ({
+        ...message,
+        status: createMessageStatus(message),
+        replyMessageId: message.replyMessageId || null // Add reply message data
+      }));
+      
+      setMessageList(messagesWithStatus || []);
       setmesssageLoading(false);
+      if (joinTimeoutRef.current) {
+        clearTimeout(joinTimeoutRef.current);
+        joinTimeoutRef.current = null;
+      }
     };
 
     // Add listener once
@@ -212,6 +619,14 @@ const Message = () => {
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {
         chatId: Id,
       });
+      if (joinTimeoutRef.current) {
+        clearTimeout(joinTimeoutRef.current);
+      }
+      // Fallback: stop message loader if server doesn't respond in time
+      joinTimeoutRef.current = setTimeout(() => {
+        setmesssageLoading(false);
+        joinTimeoutRef.current = null;
+      }, 2000);
     } catch (err: any) {
       console.log(err.message);
     }
@@ -224,6 +639,7 @@ const Message = () => {
         chatId: selectedUser?.id,
       });
       setmesssageLoading(true);
+      setReplyToMessage(null); // Clear reply when clearing chat
       Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, (data: any) => {
         const updatedList = [...(data?.items || [])]?.sort(
           (a: any, b: any) =>
@@ -241,6 +657,249 @@ const Message = () => {
       console.log('Error:', err.message);
     }
   };
+
+  // Reply functionality
+  const handleReply = (message: any) => {
+    // Add sender name to the message if not already present
+    const messageWithSenderName = {
+      ...message,
+      senderName: message?.senderName || selectedUser?.receiverUser?.fullName || userName?.name || 'User'
+    };
+    setReplyToMessage(messageWithSenderName);
+    // Scroll to chat input
+    setTimeout(() => {
+      const chatInput = document.querySelector('.chat-textbox') as HTMLInputElement;
+      if (chatInput) {
+        chatInput.focus();
+      }
+    }, 100);
+  };
+
+  const handleClearReply = () => {
+    setReplyToMessage(null);
+  };
+
+  // New Chat Handlers
+  const handleNewChat = () => {
+    setShowRFQOrdersModal(true);
+  };
+
+  const handleRFQOrdersSelect = (item: any) => {
+    console.log('Selected RFQ/Order:', item);
+    
+    if (item.type === 'rfq' && item.data.userType) {
+      // For RFQ with known user type, create/select chat directly
+      handleRFQWithUserType(item.data);
+    } else if (item.type === 'order' && item.data.userType) {
+      // For orders with known user type, create/select chat directly
+      handleOrderWithUserType(item.data);
+    } else if (item.type === 'orders') {
+      // For orders without user type, show user selection
+      setSelectedRFQPO(item);
+      setPreSelectedUserType(undefined); // No pre-selection for orders
+      setShowRFQOrdersModal(false);
+      setShowUserTypeModal(true);
+    } else {
+      // For RFQ without user type, show user selection
+      setSelectedRFQPO(item);
+      setPreSelectedUserType(undefined);
+      setShowRFQOrdersModal(false);
+      setShowUserTypeModal(true);
+    }
+  };
+
+  const handleRFQWithUserType = (rfqData: any) => {
+    const { userType, userId, userName, userImage, userInfo, id: rfqId, productName } = rfqData;
+    
+    // Create chat user object based on user type
+    let chatUser: any = {
+      id: '',
+      buyerId: Cookies.get('userId'),
+      receiverUser: { 
+        fullName: userName || 'User', 
+        image: userImage || ''
+      }
+    };
+
+    // Set the appropriate user ID based on type using userInfo
+    if (userType === 'seller' && userInfo?.sellerId) {
+      chatUser.sellerId = userInfo.sellerId;
+    } else if (userType === 'ppd' && userInfo?.ppdId) {
+      chatUser.ppdId = userInfo.ppdId;
+    } else if (userType === 'transx' && userInfo?.transxId) {
+      chatUser.transxId = userInfo.transxId;
+    }
+
+    // Check if chat already exists
+    const existingChat = chatList.find((chat: any) => {
+      if (userType === 'seller' && userInfo?.sellerId) {
+        return chat.sellerId === userInfo.sellerId;
+      } else if (userType === 'ppd' && userInfo?.ppdId) {
+        return chat.ppdId === userInfo.ppdId;
+      } else if (userType === 'transx' && userInfo?.transxId) {
+        return chat.transxId === userInfo.transxId;
+      }
+      return false;
+    });
+
+    if (existingChat) {
+      // Chat exists, select it
+      const chatIndex = chatList.findIndex((chat: any) => {
+        if (userType === 'seller' && userInfo?.sellerId) {
+          return chat.sellerId === userInfo.sellerId;
+        } else if (userType === 'ppd' && userInfo?.ppdId) {
+          return chat.ppdId === userInfo.ppdId;
+        } else if (userType === 'transx' && userInfo?.transxId) {
+          return chat.transxId === userInfo.transxId;
+        }
+        return false;
+      });
+      
+      setmesssageLoading(true);
+      selectChat(existingChat, chatIndex);
+      setShowRFQOrdersModal(false);
+    } else {
+      // Create new chat (similar to mDetails flow)
+      const newChat = {
+        ...chatUser,
+        id: '', // Empty ID for new chat
+        updatedAt: '',
+        chatMessageId: '',
+        status: 'offline',
+        lastMessage: {},
+        unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
+        muted: { buyer: false, seller: false, ppd: false, transx: false }
+      };
+      
+      // Add to chat list and select it (without joining group yet)
+      const updatedChatList = [newChat, ...chatList];
+      setChatList(updatedChatList);
+      setSelectedUser(newChat);
+      setActiveChatIndex(0);
+      setIsChatOpen(true);
+      setmesssageLoading(false); // Don't show loading for new chat
+      setShowRFQOrdersModal(false);
+      
+      // Clear message list for new chat
+      setMessageList([]);
+      
+      // Set the user name for display
+      setUserName({ name: userName || 'User', index: 0 });
+      
+      // Show a message to indicate this is a new chat
+      toast.success(`New chat started with ${userName || 'user'}. Send a message to begin the conversation.`);
+    }
+  };
+
+  const handleOrderWithUserType = (orderData: any) => {
+    const { userType, userId, userName, userImage, userInfo, id: orderId } = orderData;
+    
+    // Create chat user object based on user type
+    let chatUser: any = {
+      id: '',
+      buyerId: Cookies.get('userId'),
+      receiverUser: { 
+        fullName: userName || 'User', 
+        image: userImage || ''
+      }
+    };
+
+    // Set the appropriate user ID based on type using userInfo
+    if (userType === 'seller' && userInfo?.sellerId) {
+      chatUser.sellerId = userInfo.sellerId;
+    } else if (userType === 'ppd' && userInfo?.ppdId) {
+      chatUser.ppdId = userInfo.ppdId;
+    } else if (userType === 'transx' && userInfo?.transxId) {
+      chatUser.transxId = userInfo.transxId;
+    }
+
+    // Check if chat already exists
+    const existingChat = chatList.find((chat: any) => {
+      if (userType === 'seller' && userInfo?.sellerId) {
+        return chat.sellerId === userInfo.sellerId;
+      } else if (userType === 'ppd' && userInfo?.ppdId) {
+        return chat.ppdId === userInfo.ppdId;
+      } else if (userType === 'transx' && userInfo?.transxId) {
+        return chat.transxId === userInfo.transxId;
+      }
+      return false;
+    });
+
+    if (existingChat) {
+      // Chat exists, select it
+      const chatIndex = chatList.findIndex((chat: any) => {
+        if (userType === 'seller' && userInfo?.sellerId) {
+          return chat.sellerId === userInfo.sellerId;
+        } else if (userType === 'ppd' && userInfo?.ppdId) {
+          return chat.ppdId === userInfo.ppdId;
+        } else if (userType === 'transx' && userInfo?.transxId) {
+          return chat.transxId === userInfo.transxId;
+        }
+        return false;
+      });
+      
+      setmesssageLoading(true);
+      selectChat(existingChat, chatIndex);
+      setShowRFQOrdersModal(false);
+    } else {
+      // Create new chat (similar to mDetails flow)
+      const newChat = {
+        ...chatUser,
+        id: '', // Empty ID for new chat
+        updatedAt: '',
+        chatMessageId: '',
+        status: 'offline',
+        lastMessage: {},
+        unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
+        muted: { buyer: false, seller: false, ppd: false, transx: false }
+      };
+      
+      // Add to chat list and select it (without joining group yet)
+      const updatedChatList = [newChat, ...chatList];
+      setChatList(updatedChatList);
+      setSelectedUser(newChat);
+      setActiveChatIndex(0);
+      setIsChatOpen(true);
+      setmesssageLoading(false); // Don't show loading for new chat
+      setShowRFQOrdersModal(false);
+      
+      // Clear message list for new chat
+      setMessageList([]);
+      
+      // Set the user name for display
+      setUserName({ name: userName || 'User', index: 0 });
+      
+      // Show a message to indicate this is a new chat
+      toast.success(`New chat started with ${userName || 'user'}. Send a message to begin the conversation.`);
+    }
+  };
+
+  const handleUserTypeSelect = (userType: any) => {
+    console.log('Selected RFQ/PO:', selectedRFQPO);
+    console.log('Selected User Type:', userType);
+    
+    // TODO: Implement logic to create new chat with selected RFQ/PO and user type
+    // This will involve calling your backend API to create a new conversation
+    toast.success(`Starting new chat with ${userType.type} about ${selectedRFQPO.id}`);
+    
+    // Close modals
+    setShowUserTypeModal(false);
+    setSelectedRFQPO(null);
+  };
+
+  const handleBackToRFQOrders = () => {
+    setShowUserTypeModal(false);
+    setShowRFQOrdersModal(true);
+  };
+
+  const handleCloseModals = () => {
+    setShowRFQOrdersModal(false);
+    setShowUserTypeModal(false);
+    setSelectedRFQPO(null);
+    setPreSelectedUserType(undefined);
+  };
+
+
   // Mute Unmute chat socket emit
   const muteUnMuteChatHandler = async (mute: boolean) => {
     try {
@@ -344,6 +1003,21 @@ const Message = () => {
       ...(mentionedRfqList?.length > 0 && {
         mentionedRFQs: mentionedRfqList,
       }),
+      ...(replyToMessage?._id && {
+        replyMessageId: replyToMessage._id,
+      }),
+      ...(taggedProduct && {
+        productData: {
+          productId: taggedProduct.productId,
+          productName: taggedProduct.productName,
+          productPrice: taggedProduct.productPrice,
+          productMinQuantity: taggedProduct.productMinQuantity,
+          productImage: taggedProduct.productImage,
+          sellerId: taggedProduct.sellerId,
+          sellerName: taggedProduct.sellerName,
+          sellerImage: taggedProduct.sellerImage
+        }
+      }),
     };
     const tempMessage = {
       sender: 'buyer', // Assuming sender is buyer, update as needed
@@ -356,6 +1030,7 @@ const Message = () => {
       id: crypto.randomUUID(), // Temporary ID before server response
       chatId: CreateMessageBody.chatId,
       media: CreateMessageBody.media || null,
+      productData: CreateMessageBody.productData || null, // Include product data
     };
 
     try {
@@ -372,9 +1047,16 @@ const Message = () => {
 
         (serverMessage: any) => {
           if (serverMessage?.success) {
+            const finalMessage = {
+              ...tempMessage,
+              id: serverMessage.data.id, // Use server ID
+              status: createMessageStatus(serverMessage.data), // Use backend status
+              replyMessageId: serverMessage.data.replyMessageId || null // Add reply message data
+            };
+            
             setMessageList((prevMessages: any) => [
               ...prevMessages,
-              tempMessage,
+              finalMessage,
             ]);
           }
           Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS);
@@ -391,6 +1073,10 @@ const Message = () => {
       if (!chatId) {
         chatId = await createChatHandler();
       }
+      // Stop typing when sending
+      try {
+        Messagesocket.emit('typing', { chatId: chatId || selectedUser?.id, type: 'typing' });
+      } catch {}
       if (chatId?.length) {
         await createMessageHandler(chatId);
         // refetch();
@@ -399,6 +1085,9 @@ const Message = () => {
         setMedia([]);
         setMentionedPoList([]);
         setMentionedRfqList([]);
+        setReplyToMessage(null); // Clear reply after sending
+        setTaggedProduct(null); // Clear tagged product after sending
+        localStorage.removeItem('productDetails'); // Clear localStorage data
         if (messageId) {
           setMessageId('');
         }
@@ -406,6 +1095,15 @@ const Message = () => {
     } catch {
       console.log('error');
     }
+  };
+
+  // Emit typing events
+  const emitTyping = (type: 'typing' | 'stopTyping') => {
+    const chatId = selectedUser?.id;
+    if (!chatId) return;
+    try {
+      Messagesocket.emit('typing', { chatId, type });
+    } catch {}
   };
 
   return (
@@ -428,6 +1126,7 @@ const Message = () => {
                           chatList={chatList}
                           setSearchChatList={setSearchChatList}
                           setSearchChat={setSearchChat}
+                          onNewChat={handleNewChat}
                         />
                         {/* Chat side bar */}
                         <ChatSidebar
@@ -477,6 +1176,8 @@ const Message = () => {
                           rfqdata={rfqdata}
                           router={router}
                           messageLoading={messsageLoading}
+                          isOtherTyping={isOtherTyping}
+                          onReply={handleReply}
                         />
 
                         <div>
@@ -485,12 +1186,17 @@ const Message = () => {
                             media={media}
                             mentionedPoList={mentionedPoList}
                             mentionedRfqList={mentionedRfqList}
+                            taggedProduct={taggedProduct}
+                            onRemoveProduct={() => setTaggedProduct(null)}
                             value={value}
                             setValue={setValue}
                             sendMessageHandler={sendMessageHandler}
                             setOpenMessageOrder={setOpenMessageOrder}
                             setOpenRFD={setOpenRFD}
                             setMedia={setMedia}
+                            replyToMessage={replyToMessage}
+                            onClearReply={handleClearReply}
+                            onTyping={emitTyping}
                           />
                         </div>
                       </div>
@@ -516,11 +1222,28 @@ const Message = () => {
                 onClose={() => setOpenMessageOrder(false)}
               />
             )}
+            
           </div>
         </div>
       ) : (
-        <ChatNotFound />
+        <ChatNotFound onNewChat={handleNewChat} />
       )}
+
+      {/* New Chat Modals - Always rendered outside conditional */}
+      <RFQOrdersSelectionModal
+        isOpen={showRFQOrdersModal}
+        onClose={handleCloseModals}
+        onSelect={handleRFQOrdersSelect}
+        onBack={() => {}} // No back button needed for first modal
+      />
+      
+      <UserTypeSelectionModal
+        isOpen={showUserTypeModal}
+        onClose={handleCloseModals}
+        onSelect={handleUserTypeSelect}
+        onBack={handleBackToRFQOrders}
+        preSelectedUserType={preSelectedUserType}
+      />
     </Spinner>
   );
 };

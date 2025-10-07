@@ -1572,6 +1572,9 @@ query SearchOrders($input: OrdersListInput!) {
         categoryName
         subcategoryName
       }
+      sellerId
+      ppdId
+      transxId
       seller {
         businessName
         email
@@ -1969,6 +1972,10 @@ export const GET_ORDER_DETAILS = gql`
         paymentFees
         trackerFee
         isSampleOrder
+        buyerId
+        ppdId
+        sellerId
+        transxId
       }
     }
   }
