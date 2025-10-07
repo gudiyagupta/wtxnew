@@ -358,7 +358,7 @@ export default function OrderDetails({ params }: any) {
       OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT'
     ) {
       // close QR modal
-      // if (showQr) handleClose();
+      if (showQr) handleClose();
 
       // show card animation
       setFlyDown(false);
