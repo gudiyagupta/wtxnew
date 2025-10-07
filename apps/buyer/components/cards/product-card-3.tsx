@@ -42,6 +42,7 @@ const ProductCard3 = (props: any) => {
   //     setGalleryImages(images);
     
   // }, [images]);
+  console.log("discount",props?.items?.discount)
   return (
     <div className="col cursor-pointer" key={props?.unique}>
       <div className="card" style={{height:"330px"}}>
@@ -78,7 +79,7 @@ const ProductCard3 = (props: any) => {
           >
             {props?.items?.title ? props?.items?.title : ''}
           </p>
-          {(props?.items?.discount!=="null" || props?.items?.discount!==0)? (
+          {(props?.items?.discount>0)? (
             <p
               className="card-1-label"
               onClick={() => router.push(`/product/${props?.items?.Id}`)}
