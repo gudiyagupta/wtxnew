@@ -152,6 +152,7 @@ export default function OrderDetails({ params }: any) {
   });
 
   const OrderStatusCheckInfo = checkOrderData?.orderStatusCheck?.data;
+  console.log("OrderStatusCheckInfo",OrderStatusCheckInfo)
 
   const OrderData = orderDetailData?.getOrderDetailsById?.data;
   useEffect(() => {
@@ -357,7 +358,7 @@ export default function OrderDetails({ params }: any) {
       OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT'
     ) {
       // close QR modal
-      if (showQr) handleClose();
+      // if (showQr) handleClose();
 
       // show card animation
       setFlyDown(false);
@@ -367,7 +368,7 @@ export default function OrderDetails({ params }: any) {
         setFlyUp(false);
         setshowNftReceivedCard(false);
         refetchOrderDetails();
-      }, 500);
+      }, 8000);
     }
   }, [OrderStatusCheckInfo]);
   // const handleGenerateLabel = () => {
