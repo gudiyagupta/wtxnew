@@ -21,6 +21,7 @@ import { getKycStatus } from 'apps/buyer/utils/functions';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import Cookies from 'js-cookie';
 import WarningModal from 'apps/buyer/components/modal/WarningModal';
+import IntercomDemo from 'apps/buyer/components/intercom';
 
 const Dashboard = () => {
   const router = useRouter();
@@ -103,6 +104,7 @@ const Dashboard = () => {
   return (
    <Spinner show={profileLoader || dashboardLoader}>
   <>
+  <IntercomDemo />
     <div className="pt-5" style={{ minHeight: '80vh' }}>
       <div className="stat-card-container w-100 mt-5 md-mt-0">
         <div className="container h-100 w-100">
