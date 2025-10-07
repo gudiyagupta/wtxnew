@@ -65,10 +65,10 @@ const MovingCard = (props: any) => {
   // Animation sequence after API success
   useEffect(() => {
     if (apiSuccess) {
-      setTimeout(() => {
+      // setTimeout(() => {
         setIsFlipping(true);
         // setFlipCount(0);
-      }, 3000);
+      // }, 3000);
     }
   }, [apiSuccess]);
 
