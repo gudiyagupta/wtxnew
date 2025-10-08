@@ -12,6 +12,7 @@ import ProductCard3 from '../../../components/cards/product-card-3';
 import { Spinner } from '@wtx/shared/ui';
 import NoDataFound from 'apps/buyer/components/no-data-found';
 import { ELASTIC_SEARCH_PRODUCT_URL } from 'apps/buyer/constants/env';
+import { CustomPagination } from 'apps/buyer/components';
 
 const SearchPage = (props: any) => {
   const { params } = props;
@@ -25,6 +26,7 @@ const SearchPage = (props: any) => {
   const [searchValue, setSearchValue] = useState<any>(NewId);
   const [CountryData, setCountryData] = useState<any>('');
   const [minRating, setMinRating] = useState('');
+   const [totalHits, setTotalHits] = useState<number>(0);
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [minOrder, setMinOrder] = useState('');
@@ -34,15 +36,6 @@ const SearchPage = (props: any) => {
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const SearchUrl = `${ELASTIC_SEARCH_PRODUCT_URL}`;
-  const handlePreviousPage = () => {
-    if (currentPage > 0) {
-      setCurrentPage(currentPage - 1);
-    }
-  };
-
-  const handleNextPage = () => {
-    setCurrentPage(currentPage + 1);
-  };
 
   // Fetch Countries and States on component mount
   useEffect(() => {
@@ -112,6 +105,89 @@ const SearchPage = (props: any) => {
   const fetchProducts = async (filters?: any) => {
     setLoading(true);
 
+    // const requestData =
+    //   searchValue?.length > 0
+    //     ?
+    //     {
+    //       query: {
+    //         bool: {
+    //           must: [
+              
+    //             searchValue.includes(" ")
+    //               ? {
+    //                 match_phrase: {
+    //                   name: searchValue.toLowerCase(),
+    //                 },
+    //               }
+    //               : {
+    //                 wildcard: {
+    //                   name: `*${searchValue.toLowerCase()}*`,
+    //                 },
+    //               },
+    //             filters.minRating && {
+    //               term: { averageRating: Number(filters.minRating) },
+    //             },
+    //             filters.minPrice && {
+    //               range: {
+    //                 discountedPrice: {
+    //                   ...(filters.minPrice && { gte: filters.minPrice }), // Include minPrice if it exists
+    //                   ...(filters.maxPrice && { lte: filters.maxPrice }),
+    //                 },
+    //               },
+    //             },
+    //             filters.minOrder && {
+    //               range: {
+    //                 minQuantity: {
+    //                   gte: Number(filters.minOrder),
+    //                 },
+    //               },
+    //             },
+    //             filters.unitType && {
+    //               term: { unitType: filters.unitType },
+    //             },
+    //             filters.countries.length > 0 && {
+    //               terms: { country: filters.countries },
+    //             },
+    //           ].filter(Boolean),
+    //         },
+    //       },
+    //       from: currentPage * pageSize, // Starting index for fetching results
+    //       size: pageSize, //
+    //     }
+    //     : {
+    //       query: {
+    //         bool: {
+    //           must: [
+    //             filters.minRating && {
+    //               term: { averageRating: Number(filters.minRating) },
+    //             },
+    //             filters.minPrice && {
+    //               range: {
+    //                 discountedPrice: {
+    //                   ...(filters.minPrice && { gte: filters.minPrice }), // Include minPrice if it exists
+    //                   ...(filters.maxPrice && { lte: filters.maxPrice }),
+    //                 },
+    //               },
+    //             },
+    //             filters.minOrder && {
+    //               range: {
+    //                 minQuantity: {
+    //                   gte: Number(filters.minOrder),
+    //                 },
+    //               },
+    //             },
+    //             filters.unitType && {
+    //               term: { unitType: filters.unitType },
+    //             },
+    //             filters.countries.length > 0 && {
+    //               terms: { country: filters.countries },
+    //             },
+    //           ].filter(Boolean),
+    //         },
+    //       },
+    //       from: currentPage * pageSize, // Starting index for fetching results
+    //       size: pageSize, //
+    //     };
     const requestData =
       searchValue?.length > 0
         ?
@@ -119,11 +195,6 @@ const SearchPage = (props: any) => {
           query: {
             bool: {
               must: [
-                // searchValue?.length > 0 && {
-                //   wildcard: {
-                //     name: `*${searchValue.toLowerCase()}*`, // Wildcard search for "contains"
-                //   },
-                // },
                 searchValue.includes(" ")
                   ? {
                     match_phrase: {
@@ -138,12 +209,29 @@ const SearchPage = (props: any) => {
                 filters.minRating && {
                   term: { averageRating: Number(filters.minRating) },
                 },
-                filters.minPrice && {
-                  range: {
-                    discountedPrice: {
-                      ...(filters.minPrice && { gte: filters.minPrice }), // Include minPrice if it exists
-                      ...(filters.maxPrice && { lte: filters.maxPrice }),
-                    },
+                (filters.minPrice || filters.maxPrice) && {
+                  bool: {
+                    should: [
+                      {
+                        range: {
+                          discountedPrice: {
+                            ...(filters.minPrice && { gte: filters.minPrice }),
+                            ...(filters.maxPrice && { lte: filters.maxPrice }),
+                          },
+                        },
+                      },
+                      {
+                        range: {
+                          
+                         unitPrice
+                           : {
+                            ...(filters.minPrice && { gte: filters.minPrice }),
+                            ...(filters.maxPrice && { lte: filters.maxPrice }),
+                          },
+                        },
+                      },
+                    ],
+                    minimum_should_match: 1,
                   },
                 },
                 filters.minOrder && {
@@ -162,8 +250,8 @@ const SearchPage = (props: any) => {
               ].filter(Boolean),
             },
           },
-          from: currentPage * pageSize, // Starting index for fetching results
-          size: pageSize, //
+          from: currentPage * pageSize,
+          size: pageSize,
         }
         : {
           query: {
@@ -172,12 +260,27 @@ const SearchPage = (props: any) => {
                 filters.minRating && {
                   term: { averageRating: Number(filters.minRating) },
                 },
-                filters.minPrice && {
-                  range: {
-                    discountedPrice: {
-                      ...(filters.minPrice && { gte: filters.minPrice }), // Include minPrice if it exists
-                      ...(filters.maxPrice && { lte: filters.maxPrice }),
-                    },
+                (filters.minPrice || filters.maxPrice) && {
+                  bool: {
+                    should: [
+                      {
+                        range: {
+                          discountedPrice: {
+                            ...(filters.minPrice && { gte: filters.minPrice }),
+                            ...(filters.maxPrice && { lte: filters.maxPrice }),
+                          },
+                        },
+                      },
+                      {
+                        range: {
+                          unitPrice: {
+                            ...(filters.minPrice && { gte: filters.minPrice }),
+                            ...(filters.maxPrice && { lte: filters.maxPrice }),
+                          },
+                        },
+                      },
+                    ],
+                    minimum_should_match: 1,
                   },
                 },
                 filters.minOrder && {
@@ -196,8 +299,8 @@ const SearchPage = (props: any) => {
               ].filter(Boolean),
             },
           },
-          from: currentPage * pageSize, // Starting index for fetching results
-          size: pageSize, //
+          from: currentPage * pageSize,
+          size: pageSize,
         };
 
     const config = {
@@ -211,6 +314,7 @@ const SearchPage = (props: any) => {
       const response = await axios.post(SearchUrl, requestData, config);
 
       const products = response.data.hits.hits.map((hit: any) => hit._source);
+       setTotalHits(response?.data?.hits?.total?.value);
       const list = products?.map((item: any) => {
         return {
           title: item?.name,
@@ -252,6 +356,9 @@ const SearchPage = (props: any) => {
 
     return () => clearTimeout(timeoutId);
   }, [searchValue, resetClick, currentPage]);
+   const handlePageChange = (selectedPage: any) => {
+    setCurrentPage(selectedPage);
+  };
   return (
     <div className="container-fluid ps-10 pe-10 mt-16">
       <div className="row mt-17 mt-md-3">
@@ -342,9 +449,10 @@ const SearchPage = (props: any) => {
                       Select
                     </option>
                     <option value="tons">Tons</option>
-                    <option value="kilograms">Kilogram</option>
+                    <option value="kilograms">Kilograms</option>
                     <option value="meters">Meters</option>
                     <option value="units">Units</option>
+                    <option value="liters">litres</option>
                   </select>
                 </div>
               </div>
@@ -505,7 +613,7 @@ const SearchPage = (props: any) => {
                   <br />
                 </div>
                 <div className="d-flex mt-4 justify-content-center align-items-center mb-4">
-                  <div className="d-flex gap-2 align-items-center">
+                  {/* <div className="d-flex gap-2 align-items-center">
                     <button
                       className={
                         currentPage === 0 ? 'disabled-btn' : 'custom-btn'
@@ -523,7 +631,17 @@ const SearchPage = (props: any) => {
                     >
                       Next
                     </button>
-                  </div>
+                  </div> */}
+                      {ProductListData?.length !== 0 && (
+                    <div className="mt-7">
+                      <CustomPagination
+                        totalItems={totalHits}
+                        currentPage={currentPage}
+                        pageSize={pageSize}
+                        onPageChange={handlePageChange}
+                      />
+                    </div>
+                  )}
                 </div>
               </>
             ) : (
