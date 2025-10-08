@@ -2599,7 +2599,7 @@ right: 0!important;
 .product-tile .tile-title-row {
   position: absolute;
   border-bottom: 2px solid white;
-  left: 0; right: 0; bottom: 70px;
+   left: 0; right: 0; bottom: 82px;
   display: flex; align-items: center; justify-content: space-between;
   margin: 0 14px;
 }
