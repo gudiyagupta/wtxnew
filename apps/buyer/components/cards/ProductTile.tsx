@@ -82,7 +82,7 @@ export const ProductTile: React.FC<ProductTileProps> = ({
             </div>
           )}
           
-          <div className="tile-title-row">
+          <div className="tile-title-row mb-3 ">
             <div className="fs-4 text-white mb-3 fw-semibold">{title}</div>
           </div>
           {/* Arrow moved to right bottom */}
@@ -94,9 +94,20 @@ export const ProductTile: React.FC<ProductTileProps> = ({
             {subtitle && <div className="tile-subtitle">{subtitle}</div>}
             {meta && <div className="tile-meta">{meta}</div>}
             {priceLabel && (
-            <div className='d-flex align-items-center'>
-            <span className='tile-price me-1'>{discountedPrice}</span>
+            <div className='d-flex align-items-center '>
+              {
+                discountedPrice?
+                <>
+                <span className='tile-price me-1'>{discountedPrice}</span>
             <div className="original-price me-1">{priceLabel} </div>
+                </>
+                :
+                <>
+                   <div className="tile-price me-1">{priceLabel} </div>
+                </>
+              }
+            {/* <span className='tile-price me-1'>{discountedPrice}</span>
+            <div className="original-price me-1">{priceLabel} </div> */}
             <span className='text-white price-unit'>Per {unitType}</span>
             </div>
             )}

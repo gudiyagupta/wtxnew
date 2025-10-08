@@ -34,7 +34,7 @@ const SearchPage = (props: any) => {
   const [unitType, setUnitType] = useState('');
   const [selectedCountries, setSelectedCountries] = useState<any>([]);
   const [currentPage, setCurrentPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(12);
   const SearchUrl = `${ELASTIC_SEARCH_PRODUCT_URL}`;
 
   // Fetch Countries and States on component mount
@@ -241,9 +241,39 @@ const SearchPage = (props: any) => {
                     },
                   },
                 },
-                filters.unitType && {
-                  term: { unitType: filters.unitType },
-                },
+                 filters.unitType &&
+    (filters.unitType.toLowerCase() === "liters" || filters.unitType.toLowerCase() === "litres"
+      ? {
+          bool: {
+            should: [
+              { term: { "unitType.keyword": "liters" } },
+              { term: { "unitType.keyword": "litres" } },
+            ],
+            minimum_should_match: 1,
+          },
+        }
+      : { term: { "unitType.keyword": filters.unitType } }),
+                //   (filters.unitType )&&
+                //   {
+                //     "bool": {
+                //         "should": [
+                //             {
+                //                 "term": {
+                //                     "unitType.keyword": filters.unitType
+                //                 }
+                //             },
+                //             {
+                //                 "term": {
+                //                     "unitType.keyword": filters.unitType
+                //                 }
+                //             }
+                //         ],
+                //         "minimum_should_match": 1
+                //     }
+                // },
+              // filters.unitType && {
+              //     term: { 'unitType.keyword': filters.unitType },
+              //   },
                 filters.countries.length > 0 && {
                   terms: { country: filters.countries },
                 },
@@ -273,7 +303,7 @@ const SearchPage = (props: any) => {
                       },
                       {
                         range: {
-                          unitPrice: {
+                          price: {
                             ...(filters.minPrice && { gte: filters.minPrice }),
                             ...(filters.maxPrice && { lte: filters.maxPrice }),
                           },
@@ -290,9 +320,39 @@ const SearchPage = (props: any) => {
                     },
                   },
                 },
-                filters.unitType && {
-                  term: { unitType: filters.unitType },
-                },
+                 filters.unitType &&
+    (filters.unitType.toLowerCase() === "liters" || filters.unitType.toLowerCase() === "litres"
+      ? {
+          bool: {
+            should: [
+              { term: { "unitType.keyword": "liters" } },
+              { term: { "unitType.keyword": "litres" } },
+            ],
+            minimum_should_match: 1,
+          },
+        }
+      : { term: { "unitType.keyword": filters.unitType } }),
+                //   (filters.unitType )&&
+                //   {
+                //     "bool": {
+                //         "should": [
+                //             {
+                //                 "term": {
+                //                     "unitType.keyword": filters.unitType
+                //                 }
+                //             },
+                //             {
+                //                 "term": {
+                //                     "unitType.keyword": filters.unitType
+                //                 }
+                //             }
+                //         ],
+                //         "minimum_should_match": 1
+                //     }
+                // },
+                // filters.unitType && {
+                //   term: { 'unitType.keyword': filters.unitType },
+                // },
                 filters.countries.length > 0 && {
                   terms: { country: filters.countries },
                 },
@@ -452,7 +512,8 @@ const SearchPage = (props: any) => {
                     <option value="kilograms">Kilograms</option>
                     <option value="meters">Meters</option>
                     <option value="units">Units</option>
-                    <option value="liters">litres</option>
+                    <option value="liters">Litres</option>
+                     <option value="count">Counts</option>
                   </select>
                 </div>
               </div>
