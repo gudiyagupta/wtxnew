@@ -1284,6 +1284,7 @@ query GetProduct($getProductId: String!) {
       sampleQuantityMax
       samplePricePerPiece
       sampleDescription
+       aiPromptManagement
       storageTypeName
       isFutureHarvest
       futureHarvestStatus

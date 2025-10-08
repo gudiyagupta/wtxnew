@@ -199,7 +199,9 @@ const AIManagement = () => {
                 onChange={async (e) => {
                   try {
                     const { data } = await toggleAI({
-                      variables: { toggle: e.target.checked },
+                      variables: { toggle: e.target.checked ,
+                        productId:id
+                      },
                     });
                     if (data?.toggleAIPromptManagement?.success) {
                       toast.success(data.toggleAIPromptManagement.message);
