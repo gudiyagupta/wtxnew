@@ -346,8 +346,8 @@ export const fetchAiQuery = async (query: string) => {
   );
 
   // Store sessionId
-  if (response?.data?.session_id && !sessionId) {
-    localStorage.setItem('SessionId', response.data.session_id);
+  if (response?.data?.sessionId && !sessionId) {
+    localStorage.setItem('SessionId', response.data.sessionId);
   }
 
   return response.data;

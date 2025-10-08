@@ -212,8 +212,12 @@ export default function Id({ params }: Props) {
         },
       });
       if (data?.makeTransfer?.success) {
+        
+        
         acceptRFQHandler(data?.makeTransfer?.paymentId);
         setTranferLoader(false);
+        
+    
       } else {
         toast.error(data?.makeTransfer?.message);
         toast.dismiss(toastId);
@@ -264,8 +268,11 @@ export default function Id({ params }: Props) {
         },
       });
       if (data?.createPayment?.success) {
-        acceptRFQHandler(data?.createPayment?.paymentId);
-        setTranferLoader(false);
+        setTimeout(() => {
+          
+          acceptRFQHandler(data?.createPayment?.paymentId);
+          setTranferLoader(false);
+        },6000 );
       } else {
         toast.error(data?.createPayment?.message);
         toast.dismiss(toastId);
@@ -330,7 +337,7 @@ export default function Id({ params }: Props) {
         // setShowNFTCard(true);
         window.localStorage.setItem('rfqTabIndex', '2');
 
-        toast.success(data?.acceptRFQ?.message);
+        // toast.success(data?.acceptRFQ?.message);
 
         // localStorage.setItem(
         //   'raise-rfq-details',

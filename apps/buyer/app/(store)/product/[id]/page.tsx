@@ -35,6 +35,7 @@ import { BUYER_PRODUCT_REQUEST_FOR_QUATATION } from 'apps/buyer/constants/mix_pa
 import Cookies from 'js-cookie';
 import CountTimer from 'apps/buyer/components/timer/timer';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
+import AlbyData from 'apps/buyer/components/alby/alby';
 
 interface Props {
   params: { id: string };
@@ -380,6 +381,7 @@ export default function Id(props: Props) {
               </div>
             </div>
           </div>
+        
           <ul
             className="nav nav-pills nav-lb-tab mt-5"
             id="myTab"
@@ -495,8 +497,9 @@ export default function Id(props: Props) {
               </table>
             </div>
 
-            {activeTab == 'product-tab' ? (
-              <div className="mb-7 mt-2">
+            {activeTab == 'product-tab' ? ( 
+              <>
+              <div className="mb-2 mt-2">
                 {product?.documents?.length ? <h4>Product Certificate</h4> : ''}
                 <div className="d-flex">
                   {product?.documents?.map((data: any, index: number) => (
@@ -546,6 +549,11 @@ export default function Id(props: Props) {
                   ))}
                 </div>
               </div>
+              {
+                product?.aiPromptManagement &&
+                <AlbyData productDetail={product} buyerToken={buyerToken}/>
+              }
+              </>
             ) : (
               ''
             )}

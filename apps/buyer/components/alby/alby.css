@@ -1,0 +1,62 @@
+.research-input-container {
+  position: relative;
+  max-width: 800px;
+  margin: 5px 15px;
+}
+
+.research-input {
+  width: 100%;
+  padding: 15px 60px 15px 15px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.microphone-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #222;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+}
+
+.dyno-container {
+  max-height: 400px;
+  overflow-y: auto;
+}
+.chat-history {
+  background-color: white;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.chat-bubble {
+  padding: 8px 12px;
+  border-radius: 15px;
+  max-width: 85%;
+  word-wrap: break-word;
+}
+
+.chat-bubble.question {
+  background-color: black;
+  color: white;
+}
+
+.chat-bubble.answer {
+  background-color: white;
+  color: black;
+}
+
+.chat-pair {
+  display: flex;
+  flex-direction: column;
+}

@@ -60,11 +60,16 @@ mutation ConfirmGdprRequestedData($verificationToken: String!) {
 }
 `
 export const GDPR_DOWNLOAD_REQUEST=gql`
-query DownloadGdprData($requestDownloadVerificationToken: String!) {
+mutation DownloadGdprData($requestDownloadVerificationToken: String!) {
   downloadGdprData(requestDownloadVerificationToken: $requestDownloadVerificationToken) {
-    name
-    size
-    url
+    success
+    message
+    data {
+      name
+      size
+      url
+    }
+    totalCount
   }
 }
 `
