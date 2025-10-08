@@ -164,6 +164,7 @@ height: 56px;
   color: #333333;
   align-self: flex-start;
   border-bottom-left-radius: 4px;
+  max-width: 95%; /* Increase from 80% to accommodate suggestions */
 }
 .message-time {
   font-size: 0.7rem;
@@ -174,6 +175,7 @@ height: 56px;
 
 .message-content {
   overflow-wrap: anywhere;
+  width: 100%;
 }
 
 .chat-input {
@@ -221,7 +223,9 @@ height: 56px;
   gap: 8px;
   margin-top: 15px;
   padding-top: 15px;
-  border-top: 1px solid #e0e0e0;
+  /* border-top: 1px solid #e0e0e0; */
+  width: 100%;
+  /* background-color: white; */
 }
 
 .suggestion-button {
@@ -399,7 +403,7 @@ height: 56px;
 
 .view-details-btn {
   width: 100%;
-  background: #2563eb;
+  background: #001e2b;
   color: white;
   border: none;
   border-radius: 8px;
@@ -413,6 +417,3 @@ height: 56px;
   transition: background-color 0.2s ease;
 }
 
-.view-details-btn:hover {
-  background: #1d4ed8;
-}

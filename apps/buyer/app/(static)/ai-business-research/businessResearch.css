@@ -265,7 +265,7 @@
 
 .view-details-btn {
   width: 100%;
-  background: #2563eb;
+  background: #001e2b;
   color: white;
   border: none;
   border-radius: 8px;
@@ -277,8 +277,4 @@
   justify-content: center;
   gap: 8px;
   transition: background-color 0.2s ease;
-}
-
-.view-details-btn:hover {
-  background: #1d4ed8;
 }

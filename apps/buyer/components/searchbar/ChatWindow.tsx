@@ -26,6 +26,8 @@ interface Message {
   sessionId?: string;
   matched_suppliers?: any[];
   current_step?: string;
+  suggestions?: string[];
+  extract_text?: any;
 }
 
 interface ChatWindowProps {
@@ -120,8 +122,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   useEffect(() => {
     if (!businessData || businessData?.length === 0) return;
 
-    console.log('BusinessData updated:', businessData);
-
     setMessages((prevMessages) => {
       // Find the most recent message without a response
       const lastMessageWithoutResponse = prevMessages
@@ -150,6 +150,8 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
                 sessionId: match?.sessionId,
                 matched_suppliers: match?.matched_suppliers,
                 current_step: match?.current_step,
+                suggestions: match?.suggestions,
+                extract_text: match?.extract_text,
               };
             }
             return msg;
@@ -180,6 +182,8 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
             sessionId: item?.sessionId,
             matched_suppliers: item?.matched_suppliers,
             current_step: item?.current_step,
+            suggestions: item?.suggestions,
+            extract_text: item?.extract_text,
           }));
 
         return [...restored, ...prevMessages];
@@ -224,74 +228,17 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     setTimeout(() => setCopiedIndex(null), 1500);
   };
 
-  // Extract suggestions from response content
-  const extractSuggestionsFromResponse = (response: string) => {
-    const emRegex = /<em>(.*?)<\/em>/g;
-    const suggestions: string[] = [];
-    let match;
-    
-    while ((match = emRegex.exec(response)) !== null) {
-      let suggestion = match[1].trim();
-      
-      // Remove "Example:" prefix if present
-      if (suggestion.toLowerCase().startsWith('example:')) {
-        suggestion = suggestion.substring(8).trim();
-      }
-      
-      // Remove quotes if present
-      suggestion = suggestion.replace(/^['"]|['"]$/g, '');
-      
-      if (suggestion) {
-        // Handle Yes/No cases - split into separate buttons
-        if (suggestion.toLowerCase().includes('reply') && suggestion.toLowerCase().includes('yes') && suggestion.toLowerCase().includes('no')) {
-          suggestions.push('Yes');
-          suggestions.push('No');
-        } else {
-          suggestions.push(suggestion);
-        }
-      }
-    }
-    
-    return suggestions;
-  };
-
-  // Get clean query value for suggestion click
-  const getCleanSuggestionValue = (suggestion: string) => {
-    // Handle Yes/No cases specially
-    if (suggestion.toLowerCase() === 'yes') {
-      return 'yes';
-    }
-    if (suggestion.toLowerCase() === 'no') {
-      return 'no';
-    }
-    
-    // For other suggestions, extract the actual value
-    let cleanValue = suggestion.trim();
-    
-    // Remove "Example:" prefix if present
-    if (cleanValue.toLowerCase().startsWith('example:')) {
-      cleanValue = cleanValue.substring(8).trim();
-    }
-    
-    // Remove quotes if present
-    cleanValue = cleanValue.replace(/^['"]|['"]$/g, '');
-    
-    return cleanValue;
-  };
-
   // Handle suggestion clicks
   const handleSuggestionClick = async (suggestion: string) => {
-    const cleanValue = getCleanSuggestionValue(suggestion);
-    
     // Add the suggestion as a new chat item
     const message: Message = {
       id: Date.now().toString(),
-      text: cleanValue,
+      text: suggestion,
       sender: 'user',
     };
 
     setMessages((prev) => [...prev, message]);
-    await handleQuery(cleanValue);
+    await handleQuery(suggestion);
   };
 
   // this function renders the message content based on the source of the response
@@ -374,29 +321,8 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       );
     }
 
-    // GPT Response
-    if (msg.source === 'gpt') {
-      return (
-        <div className="message-content">
-          <div className="d-flex justify-content-end mb-3 gap-2">
-            {copiedIndex === index && (
-              <div className="mr-2">
-                <p>Text Copied!</p>
-              </div>
-            )}
-            <Copy
-              size={22}
-              className="cursor-pointer"
-              onClick={() => handleCopy(msg?.response, index)}
-            />
-          </div>
-          {parse(msg?.response || '')}
-        </div>
-      );
-    }
-
-    // Supplier Matching Response
-    if (msg.source === 'supplier-matching') {
+    // Limit Exhausted Response (Check intent-based conditions FIRST)
+    if (msg.intent === 'Limit-exhausted') {
       return (
         <div className="message-content">
           <div className="d-flex justify-content-end mb-3 gap-2">
@@ -413,10 +339,41 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           </div>
           {parse(msg?.response || '')}
           
-          {/* Show suggestions if available */}
-          {extractSuggestionsFromResponse(msg?.response).length > 0 && (
+          {/* Show login button */}
+          <div className='text-center mt-4'>
+            <button
+              onClick={() => window.location.href = '/login'}
+              className='btn btn-dark btn-sm'
+            >
+              Login to Continue
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // Supplier Matching Response
+    if (msg.intent === 'Supplier-Matching') {      
+      return (
+        <div className="message-content">
+          <div className="d-flex justify-content-end mb-3 gap-2">
+            {copiedIndex === index && (
+              <div className="mr-2">
+                <p>Text Copied!</p>
+              </div>
+            )}
+            <Copy
+              size={22}
+              className="cursor-pointer"
+              onClick={() => handleCopy(msg?.response, index)}
+            />
+          </div>
+          {parse(msg?.response || '')}
+          
+          {/* Show suggestions if available from suggestions array */}
+          {msg?.suggestions && msg.suggestions.length > 0 && (
             <div className="suggestions-container">
-              {extractSuggestionsFromResponse(msg?.response).map((suggestion, suggestionIdx) => (
+              {msg.suggestions.map((suggestion, suggestionIdx) => (
                 <button
                   key={suggestionIdx}
                   className="suggestion-button"
@@ -436,6 +393,27 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
               ))}
             </div>
           )}
+        </div>
+      );
+    }
+
+    // GPT Response (Generic - checked after specific intents)
+    if (msg.source === 'gpt') {
+      return (
+        <div className="message-content">
+          <div className="d-flex justify-content-end mb-3 gap-2">
+            {copiedIndex === index && (
+              <div className="mr-2">
+                <p>Text Copied!</p>
+              </div>
+            )}
+            <Copy
+              size={22}
+              className="cursor-pointer"
+              onClick={() => handleCopy(msg?.response, index)}
+            />
+          </div>
+          {parse(msg?.response || '')}
         </div>
       );
     }

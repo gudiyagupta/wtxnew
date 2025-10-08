@@ -25,6 +25,8 @@ type ChatItem = {
   sessionId?: string;
   matched_suppliers?: any[];
   current_step?: string;
+  suggestions?: string[];
+  extract_text?: any;
 };
 
 const AiBuisness = () => {
@@ -117,15 +119,13 @@ const AiBuisness = () => {
 
   // Handle suggestion clicks
   const handleSuggestionClick = async (suggestion: string) => {
-    const cleanValue = getCleanSuggestionValue(suggestion);
-    
     // Clear the input and set loading state
     setFollowUpQuestion('');
     setIsPending(true);
 
     // Add the suggestion as a new chat item
     const placeholder: ChatItem = {
-      query: cleanValue,
+      query: suggestion,
       response: [],
       source: 'gpt',
       loading: true,
@@ -133,77 +133,22 @@ const AiBuisness = () => {
     setChatHistory((prev) => [...prev, placeholder]);
 
     try {
-      const res = await fetchAiQuery(cleanValue, dispatch);
+      const res = await fetchAiQuery(suggestion, dispatch);
       if (res?.source === 'elasticsearch') return router.push('/ai-product');
       setChatHistory((prev) => {
         const arr = [...prev];
-        arr[arr?.length - 1] = { ...res, query: cleanValue };
+        arr[arr?.length - 1] = { ...res, query: suggestion };
         return arr;
       });
     } catch {
       setChatHistory((prev) => {
         const arr = [...prev];
-        arr[arr?.length - 1] = { query: cleanValue, response: [], source: 'gpt' };
+        arr[arr?.length - 1] = { query: suggestion, response: [], source: 'gpt' };
         return arr;
       });
     } finally {
       setIsPending(false);
     }
-  };
-
-  // Extract suggestions from response content
-  const extractSuggestionsFromResponse = (response: string) => {
-    const emRegex = /<em>(.*?)<\/em>/g;
-    const suggestions: string[] = [];
-    let match;
-    
-    while ((match = emRegex.exec(response)) !== null) {
-      let suggestion = match[1].trim();
-      
-      // Remove "Example:" prefix if present
-      if (suggestion.toLowerCase().startsWith('example:')) {
-        suggestion = suggestion.substring(8).trim();
-      }
-      
-      // Remove quotes if present
-      suggestion = suggestion.replace(/^['"]|['"]$/g, '');
-      
-      if (suggestion) {
-        // Handle Yes/No cases - split into separate buttons
-        if (suggestion.toLowerCase().includes('reply') && suggestion.toLowerCase().includes('yes') && suggestion.toLowerCase().includes('no')) {
-          suggestions.push('Yes');
-          suggestions.push('No');
-        } else {
-          suggestions.push(suggestion);
-        }
-      }
-    }
-    
-    return suggestions;
-  };
-
-  // Get clean query value for suggestion click
-  const getCleanSuggestionValue = (suggestion: string) => {
-    // Handle Yes/No cases specially
-    if (suggestion.toLowerCase() === 'yes') {
-      return 'yes';
-    }
-    if (suggestion.toLowerCase() === 'no') {
-      return 'no';
-    }
-    
-    // For other suggestions, extract the actual value
-    let cleanValue = suggestion.trim();
-    
-    // Remove "Example:" prefix if present
-    if (cleanValue.toLowerCase().startsWith('example:')) {
-      cleanValue = cleanValue.substring(8).trim();
-    }
-    
-    // Remove quotes if present
-    cleanValue = cleanValue.replace(/^['"]|['"]$/g, '');
-    
-    return cleanValue;
   };
 
   if (initialLoading) {
@@ -237,7 +182,7 @@ const AiBuisness = () => {
             );
           }
 
-          if (it?.source === 'gpt' || it?.source === 'supplier-matching') {
+          if (it?.intent === 'Limit-exhausted') {
             return (
               <div key={idx} ref={isLast ? latestRef : null}>
                 <h1 className="research-title">{it?.query}</h1>
@@ -252,10 +197,39 @@ const AiBuisness = () => {
                   </div>
                   {parse(it?.response)}
                   
-                  {/* Show suggestions if available */}
-                  {extractSuggestionsFromResponse(it?.response).length > 0 && (
+                  {/* Show login button */}
+                  <div className='text-center mt-4'>
+                    <button
+                      onClick={() => router.push('/login')}
+                      className="btn btn-dark btn-sm btn-lg"
+                    >
+                      Login to Continue
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          if (it?.source === 'gpt' || it?.intent === 'Supplier-Matching') {
+            return (
+              <div key={idx} ref={isLast ? latestRef : null}>
+                <h1 className="research-title">{it?.query}</h1>
+                <div className="research-content">
+                  <div className="copy-row">
+                    {copiedIndex === idx && <span>Copied!</span>}
+                    <Copy
+                      className="copy-icon"
+                      size={20}
+                      onClick={() => handleCopy(it?.response, idx)}
+                    />
+                  </div>
+                  {parse(it?.response)}
+                  
+                  {/* Show suggestions if available from suggestions array */}
+                  {it?.suggestions && it.suggestions.length > 0 && (
                     <div className="suggestions-container">
-                      {extractSuggestionsFromResponse(it?.response).map((suggestion, suggestionIdx) => (
+                      {it.suggestions.map((suggestion, suggestionIdx) => (
                         <button
                           key={suggestionIdx}
                           className="suggestion-button"
