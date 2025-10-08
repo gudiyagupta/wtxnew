@@ -126,9 +126,10 @@ export default function MoreProducts(props: any) {
         const item = hit._source;
         return {
           name: item?.name,
-          unitPrice: `$ ${item?.unitPrice}`,
+          unitPrice: item?.unitPrice,
           minQuantity: item?.minQuantity,
-          discountedPrice: `$ ${item?.discountedPrice}`,
+          unitType: item?.unitType,
+          discountedPrice: item?.discountedPrice,
           rating: item?.rating,
           id: item?.id,
           image: item?.image,
