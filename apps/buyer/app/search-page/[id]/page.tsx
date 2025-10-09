@@ -513,7 +513,7 @@ const SearchPage = (props: any) => {
                     <option value="meters">Meters</option>
                     <option value="units">Units</option>
                     <option value="liters">Litres</option>
-                     <option value="count">Counts</option>
+                     <option value="count">Count</option>
                   </select>
                 </div>
               </div>
