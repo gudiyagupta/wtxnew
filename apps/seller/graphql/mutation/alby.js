@@ -1,12 +1,12 @@
 import { gql } from "@apollo/client";
 
 export const TOGGLE_AI = gql`
-  mutation ToggleAIPromptManagement($toggle: Boolean!) {
-    toggleAIPromptManagement(toggle: $toggle) {
-      success
-      message
-    }
+ mutation ToggleAIPromptManagement($toggle: Boolean!, $productId: String!) {
+  toggleAIPromptManagement(toggle: $toggle, productId: $productId) {
+    success
+    message
   }
+}
 `;
 
 export const ADD_PROMPT = gql`
