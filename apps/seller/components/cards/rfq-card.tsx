@@ -65,7 +65,7 @@ const RFQCard = (props: any) => {
               {' '}
               {data?.title_value ? `${data?.title_value}` : 'xxxxxx'}
             </span>
-            <span className="ms-5">
+            <span className="ms-5 d-flex gap-2">
               {data?.labels?.map((item2: any) => {
                 switch (item2?.type) {
                   case 'basic':
@@ -76,7 +76,7 @@ const RFQCard = (props: any) => {
                     );
                   case 'success':
                     return (
-                      <span key={item2.name} className="text-success">
+                      <span key={item2.name} className="text-success fw-bold">
                         {item2?.name}
                       </span>
                     );
@@ -350,6 +350,21 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
+        {/* Generic actions rendering for new chat modal - Desktop */}
+        {data?.actions && data.actions.length > 0 && (
+          <div className="h-50 d-flex justify-content-end">
+            {data.actions.map((action: any, actionIndex: number) => (
+              <button
+                key={actionIndex}
+                className="btn-internal-2"
+                style={{ marginRight: '10px' }}
+                onClick={action.handler}
+              >
+                {action.name}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="h-50 info-box w-100">
           {data?.features?.map((item: any) => (
             <div
@@ -478,6 +493,21 @@ const RFQCard = (props: any) => {
             >
               View Details
             </button>
+          </div>
+        )}
+        {/* Generic actions rendering for new chat modal */}
+        {data?.actions && data.actions.length > 0 && (
+          <div className="h-50 d-flex justify-content-end">
+            {data.actions.map((action: any, actionIndex: number) => (
+              <button
+                key={actionIndex}
+                className="btn-internal-2"
+                style={{ marginRight: '10px' }}
+                onClick={action.handler}
+              >
+                {action.name}
+              </button>
+            ))}
           </div>
         )}
       </div>

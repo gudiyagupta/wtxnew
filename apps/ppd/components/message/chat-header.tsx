@@ -2,6 +2,11 @@ import React, { useState, useRef } from 'react';
 import searchIcon from '../../assets/searchIcon.png';
 import moreIcon from '../../assets/moreIcon.png';
 import backIcon from '../../assets/Chevron-left.png';
+import Cookies from 'js-cookie';
+// import { getUserData } from '../../utils/functions';
+import moment from 'moment';
+import ProfileModal from './profile-modal';
+import { getUserData } from 'apps/ppd/utils';
 
 type ChatHeaderProps = {
   selectedUser: any;
@@ -33,6 +38,10 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   muteUnMuteChatHandler,
 }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [profileUserData, setProfileUserData] = useState<any>(null);
+  const [profileLoading, setProfileLoading] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   //  toggle for showing the search Bar
   const toggleSearch = () => setIsSearchOpen((prev) => !prev);
@@ -52,8 +61,109 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
       ) || []
     );
   };
+
+  // Format last seen timestamp
+  const formatLastSeen = (lastSeen: string) => {
+    if (!lastSeen) return 'recently';
+
+    const now = moment();
+    const lastSeenMoment = moment(lastSeen);
+    const diffInMinutes = now.diff(lastSeenMoment, 'minutes');
+
+    if (diffInMinutes < 1) {
+      return 'just now';
+    } else if (diffInMinutes < 60) {
+      return `${diffInMinutes} minute${diffInMinutes > 1 ? 's' : ''} ago`;
+    } else if (diffInMinutes < 1440) { // 24 hours
+      const diffInHours = now.diff(lastSeenMoment, 'hours');
+      return `${diffInHours} hour${diffInHours > 1 ? 's' : ''} ago`;
+    } else if (diffInMinutes < 10080) { // 7 days
+      const diffInDays = now.diff(lastSeenMoment, 'days');
+      return `${diffInDays} day${diffInDays > 1 ? 's' : ''} ago`;
+    } else {
+      return lastSeenMoment.format('MMM DD, YYYY');
+    }
+  };
+
   const handleBackClick = () => {
     setIsChatOpen(false);
+  };
+
+  const getUserProfileInfo = (chatUser: any) => {
+    const currentUserId = Cookies.get('userId');
+
+    if (!currentUserId || !chatUser) {
+      return null;
+    }
+
+    // Check if current user is the buyer
+    if (chatUser.buyerId === currentUserId) {
+      // We are logged in as buyer, so we want to see the other user's profile
+      if (chatUser.sellerId) {
+        return { userId: chatUser.sellerId, userType: 'seller' };
+      } else if (chatUser.ppdId) {
+        return { userId: chatUser.ppdId, userType: 'ppd' };
+      } else if (chatUser.transxId) {
+        return { userId: chatUser.transxId, userType: 'transx' };
+      }
+    }
+
+    // If current user is not the buyer, they must be the other user type
+    if (chatUser.sellerId === currentUserId) {
+      return { userId: chatUser.buyerId, userType: 'buyer' };
+    } else if (chatUser.ppdId === currentUserId) {
+      return { userId: chatUser.buyerId, userType: 'buyer' };
+    } else if (chatUser.transxId === currentUserId) {
+      return { userId: chatUser.buyerId, userType: 'buyer' };
+    }
+
+    return null;
+  };
+
+  // Function to fetch user data from API
+  const fetchUserData = async (userId: string, userType: string) => {
+    try {
+      setProfileLoading(true);
+      const data = await getUserData(userId, userType);
+      return data;
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      throw error;
+    } finally {
+      setProfileLoading(false);
+    }
+  };
+
+  // Handle profile modal open
+  const handleProfileOpen = async () => {
+    if (!selectedUser) return;
+
+    const profileInfo = getUserProfileInfo(selectedUser);
+    if (!profileInfo) {
+      console.error('Could not determine user profile info');
+      return;
+    }
+
+    try {
+      const userData = await fetchUserData(profileInfo.userId, profileInfo.userType);
+      setProfileUserData({
+        ...userData,
+        chatUser: selectedUser // Pass chat user data for RFQ filtering
+      });
+      setIsProfileOpen(true);
+    } catch (error) {
+      console.error('Failed to fetch user data:', error);
+      // Still open modal with basic info
+      setProfileUserData({
+        basicInfo: {
+          name: selectedUser?.receiverUser?.fullName || 'Unknown User',
+          image: selectedUser?.receiverUser?.image || null,
+          userType: profileInfo.userType
+        },
+        chatUser: selectedUser // Pass chat user data for RFQ filtering
+      });
+      setIsProfileOpen(true);
+    }
   };
   return (
     <div className="chat-header d-flex align-items-md-center flex-column flex-md-row">
@@ -75,12 +185,40 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         {selectedUser?.status === 'online' && (
           <div className="online header-online"></div>
         )}
+        <div>
+          <h3 className="fs-5 mb-0">
+            {userName?.name || selectedUser?.receiverUser?.fullName}
+          </h3>
+          <small className="text-muted">
+            {selectedUser?.receiverUser?.isOnline 
+              ? 'Online' 
+              : selectedUser?.receiverUser?.lastSeen 
+                ? `Last seen ${formatLastSeen(selectedUser.receiverUser.lastSeen)}`
+                : 'Offline'
+            }
+          </small>
+        </div>
         <h3 className="fs-5">
           {userName?.name || selectedUser?.receiverUser?.fullName}
         </h3>
       </div>
       <div className="chat-usersection d-flex justify-content-end justify-lg-content-between align-items-center flex-grow-1 mt-2 mt-md-0">
         <div className="d-flex align-items-center">
+        <button
+            className="input-group-buttons me-2"
+            type="button"
+            onClick={handleProfileOpen}
+            title="View Profile"
+            disabled={profileLoading || !selectedUser}
+          >
+            {profileLoading ? (
+              <div className="spinner-border spinner-border-sm" role="status">
+                <span className="visually-hidden">Loading...</span>
+              </div>
+            ) : (
+              <i className="bi bi-person-circle fs-3"></i>
+            )}
+          </button>
           <div className="search-container" ref={searchRef}>
             {!isSearchOpen ? (
               <button
@@ -159,6 +297,16 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           </button>
         </div>
       </div>
+      {/* Profile Modal */}
+      <ProfileModal
+        isOpen={isProfileOpen}
+        onClose={() => {
+          setIsProfileOpen(false);
+          setProfileUserData(null);
+        }}
+        userData={profileUserData}
+        loading={profileLoading}
+      />
     </div>
   );
 };
