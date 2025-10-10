@@ -18,7 +18,7 @@ const page = () => {
     <div className="mt-16">
       <Banner
         imageUrl={GET_STARTED_COVER}
-        text="Source, Purchase, and Deliver Your Agricultural Products with Ease on WorldTradeX"
+        text="Source, Purchase, and Deliver Your Agricultural Products with Ease on World TradeX"
       />
 
       {/* What is WorldTradeX? */}

@@ -64,7 +64,8 @@ const SellerController = () => {
       setList(notificationData?.listNotifications?.notificationList);
     }
   }, [notificationData]);
-  const CountNumber = Number(data?.unreadCount?.notificationCount);
+    const CountNumber = Number(notificationData?.listNotifications?.unreadCount);
+  // const CountNumber = Number(data?.unreadCount?.notificationCount);
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
     {
@@ -76,6 +77,7 @@ const SellerController = () => {
   );
 
   const buyerData = profileData?.getBuyer?.data;
+  
 
   useEffect(() => {
     if (buyerData) {
@@ -150,6 +152,7 @@ const SellerController = () => {
         },
       });
       if (data?.markNotificationAsRead?.success) {
+       toast.success(data?.markNotificationAsRead?.message);
         type === 'CHAT'
           ? router.push('app/message')
           : type === 'RFQ'
@@ -161,6 +164,7 @@ const SellerController = () => {
                 : type === 'QUOTE'
                   ? router.push('app/rfq')
                   : '';
+                     listapi()
       } else {
         toast.error(data?.markNotificationAsRead?.message);
       }

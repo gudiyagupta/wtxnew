@@ -14,7 +14,7 @@ const IntroSection: React.FC = () => {
         <div className="row justify-content-center">
           <div className="col-md-10 col-lg-8 text-center mb-5">
             <h1 className="fw-bold fs-1 mb-4" style={{ color: '#011E2B' }}>
-              What is WorldTradeX?
+              What is World TradeX?
             </h1>
             <p className="fs-6 fw-semibold" style={{ color: '#8A8A8A' }}>
               WorldTradeX is a leading global marketplace for agricultural
