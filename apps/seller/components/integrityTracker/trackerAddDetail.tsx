@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
+
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 
 import CloseIcon from '../../assets/Close.png';
@@ -112,10 +113,14 @@ const AddIntegrityTracker = (props: any) => {
                 onClick={props.onClose}
               />
             </div>
+   <div className='d-flex align-items-center  justify-content-center gap-1'>
+                                            <h5 className="text-center tracker-header mt-2"> Add details </h5> 
+                                  <Tooltip>
+                                      At least one tracker is required for each individual pallet.
+                                  </Tooltip>
+                          
+                                </div>
 
-            <h5 className="text-center tracker-header mt-5"> Add details   <Tooltip>
-                                                                                At least one tracker is required for each individual pallet.
-                                                                            </Tooltip></h5>
             <Formik
               initialValues={trackerInitialValues}
               enableReinitialize
@@ -133,7 +138,7 @@ const AddIntegrityTracker = (props: any) => {
                 <p className="form-label-custom-1 ">PO ID #{rfqDetailsID}</p>
                 <p className="form-label-custom-1 ">
                   Total Number of Boxes:{' '}
-                  {productInfo?.packageDimensions[0]?.boxCount || 'N/A'}
+                  {productInfo?.packageDimensions?.[0]?.boxCount || 'N/A'}
                 </p>
               </div>
               <div className="d-flex justify-content-between align-items-center mt-4">
