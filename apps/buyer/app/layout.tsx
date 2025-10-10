@@ -251,13 +251,15 @@ export default function RootLayout({
   }, [pathname]);
 
   return (
-    <html lang="en">
+    <html>
       <head>
           <meta
           name="description"
           content="WorldTradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
         />
         <meta name="robots" content="noindex, nofollow" />
+        <meta name="google" content="notranslate" />
+        <meta name="google-translate-customization" content="notranslate" />
         <link
           href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
           rel="stylesheet"
@@ -326,7 +328,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         ></script>
       </head>
-      <body>
+      <body className="notranslate">
         <Provider store={store}>
           <PersistGate
             persistor={persistor}
@@ -351,7 +353,7 @@ export default function RootLayout({
               ) : (
                 <>
                   {!hide && <Header />}
-                  <main className={`${pathname.includes('/app') ? 'mt-18 mt-sm-15' : `${pathname === '/' ? 'mt-10 mt-sm-0' : 'mt-18 mt-sm-0'}`}`}>
+                  <main className={`${pathname.includes('/app') ? 'mt-18 mt-sm-15' : `${pathname === '/' ? 'mt-10 mt-sm-0' : `${!hide ? 'mt-18 mt-sm-0' : ''}`}`}`}>
                     {children}
                   </main>
                   {/* App engagement modal - mobile web only */}

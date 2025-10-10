@@ -17,13 +17,22 @@ interface Props {
   handleClose: () => void;
   trackerList: trackerData[];
   orderId: string;
+  order: any;
 }
 
 const AssignedTrackerModal: React.FC<Props> = ({
   handleClose,
   trackerList,
   orderId = '',
+  order,
 }) => {
+  const isDisabled =
+    order?.orderStatus === 'OPEN' ||
+    order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+    order?.orderStatus === 'PAYMENT_INITIATED' ||
+    order?.orderStatus === 'PAYMENT_FAILED' ||
+    order?.orderStatus === 'ON_HOLD' ||
+    order?.orderStatus === 'PROCESS';
   return (
     <>
       <div
@@ -42,7 +51,7 @@ const AssignedTrackerModal: React.FC<Props> = ({
             />
 
             {/* Track Live Location */}
-            <div className="d-flex justify-content-end mt-5 px-8">
+           {!isDisabled && <div className="d-flex justify-content-end mt-5 px-8">
               <button
                 className="btn btn-outline-dark sub_button pb-2 mb-2 "
                 onClick={() => {
@@ -52,7 +61,7 @@ const AssignedTrackerModal: React.FC<Props> = ({
               >
                 Track Live Location
               </button>
-            </div>
+            </div>}
 
             {/* Tracker List */}
             <div className="modal-body custom-scrollbar overflow-auto px-8">

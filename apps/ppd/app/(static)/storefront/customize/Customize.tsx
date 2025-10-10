@@ -16,6 +16,7 @@ import { Storage } from 'aws-amplify';
 import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
 import { useRouter } from 'next/navigation';
 import { slugify } from 'apps/ppd/utils';
+import Cookies from 'js-cookie';
 
 // const THEME_PRESETS = [
 //   { id: 'classic', name: 'Classic', colors: ['bg-blue-500', 'bg-green-500'] },
@@ -166,7 +167,7 @@ export default function StorefrontCustomizer() {
   const LayoutComponent = LayoutComponents[layout as keyof typeof LayoutComponents] || LayoutComponents['layout-1'];
 
   useEffect(() => {
-    const storedUserId = localStorage.getItem("userId");
+    const storedUserId = Cookies.get("userId");
     if (storedUserId) {
       setUserId(storedUserId);
     } else {
