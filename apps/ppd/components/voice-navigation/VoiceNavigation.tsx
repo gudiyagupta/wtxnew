@@ -27,7 +27,7 @@ interface VoiceNavigationProps {
 interface VoiceResponse {
   success: boolean;
   message: string;
-  intructions: {
+  instructions: {
     redirect: boolean;
     redirect_path: string;
     execute: boolean;
@@ -439,22 +439,22 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
 
       const data: VoiceResponse = await response.json();
 
-      if (data.success && data.intructions) {
-        const { intructions } = data;
+      if (data.success && data.instructions) {
+        const { instructions } = data;
 
         // Validate navigation request
         const isAuthenticated = !!Cookies.get('accessToken');
         let routeKey = '';
         let searchTerm = '';
 
-        if (intructions.execute && intructions.execution === 'search') {
+        if (instructions.execute && instructions.execution === 'search') {
           // Handle search execution
           routeKey = 'search_product';
-          searchTerm = intructions.execution_helper;
+          searchTerm = instructions.execution_helper;
           setIdentifiedAction(`Searching for "${searchTerm}"`);
-        } else if (intructions.redirect) {
+        } else if (instructions.redirect) {
           // Handle redirect navigation
-          routeKey = intructions.redirect_path;
+          routeKey = instructions.redirect_path;
           setIdentifiedAction(getNavigationActionDescription(routeKey));
         }
 

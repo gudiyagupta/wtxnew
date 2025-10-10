@@ -133,6 +133,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           sender: 'ai',
           response: res.response,
           source: res.source,
+          intent: res.intent,
         },
       ]);
     } catch (err) {
@@ -165,6 +166,37 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
 
   // render GPT responses
   const renderMessageContent = (msg: Message, index: any) => {
+    // Limit Exhausted Response (Check intent-based conditions FIRST)
+    if (msg.intent === 'Limit-exhausted') {
+      return (
+        <div className="message-content">
+          <div className="d-flex justify-content-end mb-3 gap-2">
+            {copiedIndex === index && (
+              <div className="mr-2">
+                <p>Text Copied!</p>
+              </div>
+            )}
+            <Copy
+              size={22}
+              className="cursor-pointer"
+              onClick={() => handleCopy(msg?.response, index)}
+            />
+          </div>
+          {parse(msg?.response || '')}
+          
+          {/* Show login button */}
+          <div className='text-center mt-4'>
+            <button
+              onClick={() => window.location.href = '/login'}
+              className='btn btn-dark btn-sm'
+            >
+              Login to Continue
+            </button>
+          </div>
+        </div>
+      );
+    }
+
     if (msg?.source === 'gpt') {
       return (
         <div className="message-content">
@@ -270,7 +302,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
               <div className="message user-message" translate="no">
                 <div className="message-content">{msg.text}</div>
               </div>
-            ) : msg.source === 'gpt' ? (
+            ) : msg.source === 'gpt' || msg.intent ? (
               <div className="message ai-message">
                 {renderMessageContent(msg, index)}
               </div>
