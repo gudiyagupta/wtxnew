@@ -1275,6 +1275,21 @@ console.log("AIDATA",AIData)
                     <div>
                       <h2>{id ? 'Edit' : 'Add New'} Product</h2>
                     </div>
+                       {
+                              id &&
+                                      <div className="d-flex justify-content-center mt-5 mb-4">
+                        <Button
+                          className="btn btn-dark"
+                         
+                          onClick={()=>{
+                            window.location.href=`/app/product/prompt-setting?id=${id}`
+                          }}
+                        >
+                         
+                          Predictive Prompt Settings
+                        </Button>
+                      </div>
+                            }
                   </div>
                 </div>
               </div>
@@ -2612,21 +2627,7 @@ console.log("AIDATA",AIData)
                               errors={errors}
                               touched={touched}
                             />
-                            {
-                              id &&
-                                      <div className="d-flex justify-content-center mt-5 mb-4">
-                        <Button
-                          className="btn btn-dark"
                          
-                          onClick={()=>{
-                            window.location.href=`/app/product/prompt-setting?id=${id}`
-                          }}
-                        >
-                         
-                          Predictive Prompt Settings
-                        </Button>
-                      </div>
-                            }
                           
                           </div>
                         </div>

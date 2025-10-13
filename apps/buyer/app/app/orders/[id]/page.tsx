@@ -1838,6 +1838,9 @@ export default function Id({ params }: Props) {
             initial={initial}
             setInitial={setInitial}
             handleClick={handleClick}
+            refetchData={()=>{
+               refetchOrderDetails();
+            }}
             order={order}
             id={order?.id}
             name={
