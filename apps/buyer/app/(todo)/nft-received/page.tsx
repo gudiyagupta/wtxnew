@@ -12,6 +12,7 @@ const NftReceivedCard = (props: any) => {
     order,
     setshowNftReceivedCard,
     handleClick,
+    refetchData
   } = props;
 
   // --- React Spring for smooth fly + flip ---
@@ -38,6 +39,7 @@ const NftReceivedCard = (props: any) => {
   useEffect(() => {
     const timer = setTimeout(() => {
       handleClick();
+      refetchData()
     }, 9000);
     return () => clearTimeout(timer);
   }, [handleClick]);
