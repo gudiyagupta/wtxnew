@@ -177,13 +177,13 @@ const Dashboard = () => {
             A complete profile opens up new business opportunities.
           </p>
         </div>
-        <button
+       {getKycStatus(buyerData?.kyc) === false && buyerData?.onboardedStatus && ( <button
           type="submit"
           onClick={() => router.push('/app/profile/edit/company-info')}
           className="btn-filled mt-3 mt-md-0"
         >
           Verify Business Information
-        </button>
+        </button>)}
       </div>
 
       {/* Order History */}

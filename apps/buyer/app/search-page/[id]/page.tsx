@@ -19,8 +19,9 @@ const SearchPage = (props: any) => {
   const { params } = props;
   const { id } = params;
   const NewId = id?.replace(/%20/g, ' ') ?? '';
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
   const [ProductListData, setProductListData] = useState<any>([]);
+  const [initialLoad, setInitialLoad] = useState<boolean>(true);
   const [countryArray, setCountryArray] = useState<any>([]);
   const [countrySearch, SetCountrySearch] = useState('');
   const [expand, setExpand] = useState(true);
@@ -182,6 +183,7 @@ const SearchPage = (props: any) => {
       setProductListData([]);
     } finally {
       setLoading(false);
+      setInitialLoad(false);
     }
   };
 
@@ -645,7 +647,7 @@ const SearchPage = (props: any) => {
           )}
           
           {/* Search Results Header */}
-          {!loading && searchValue && (
+          {!loading && !initialLoad && searchValue && (
             <div className="search-results-header mb-3">
               <div className="d-flex justify-content-between align-items-center">
                 <div>
@@ -697,7 +699,7 @@ const SearchPage = (props: any) => {
                   </div>
                 </div>
               </>
-            ) : (
+            ) : !initialLoad && !loading ? (
               <div className="d-flex flex-column justify-content-center align-items-center h-25 py-5">
                 <div className="text-center">
                   <i className="fa fa-search fa-3x text-muted mb-3" />
@@ -710,7 +712,7 @@ const SearchPage = (props: any) => {
                   </p>
                 </div>
               </div>
-            )}
+            ) : null}
           </Spinner>
         </div>
       </div>

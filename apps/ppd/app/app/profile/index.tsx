@@ -44,6 +44,7 @@ import DeleteAccountModal from 'apps/ppd/components/modal/gdpr/DeleteAccountModa
 const ProfileControl = () => {
   // states
   const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
+  const [activeTab, setActiveTab] = useState<'profile' | 'reviews'>('profile');
 
   const [userId, setUserId] = useState<string | null>(null);
   const [addbankModal, setAddBankModal] = useState(false);
@@ -241,10 +242,37 @@ const ProfileControl = () => {
                 <div className="card mt-10">
                   <div className="card-body ">
                     <div className="container my-5">
-                      <div className="d-flex justify-content-between align-items-center align-items-baseline mb-4">
-                        <h3 className="fw-bold">Profile Details</h3>
-                        {/* profile buttons */}
-                        <div className="btn-group gap-2">
+                      {/* Tabs */}
+                      <ul className="nav nav-tabs mb-4" role="tablist">
+                        <li className="nav-item" role="presentation">
+                          <button
+                            className={`nav-link ${activeTab === 'profile' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('profile')}
+                            type="button"
+                            role="tab"
+                          >
+                            Profile Details
+                          </button>
+                        </li>
+                        <li className="nav-item" role="presentation">
+                          <button
+                            className={`nav-link ${activeTab === 'reviews' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('reviews')}
+                            type="button"
+                            role="tab"
+                          >
+                            Reviews
+                          </button>
+                        </li>
+                      </ul>
+
+                      {/* Profile Details Tab */}
+                      {activeTab === 'profile' && (
+                        <>
+                          <div className="d-flex justify-content-between align-items-center align-items-baseline mb-4">
+                            <h3 className="fw-bold">Profile Details</h3>
+                            {/* profile buttons */}
+                            <div className="btn-group gap-2">
                           {/* switch to seller button */}
                            {getKycStatus(data?.getUser?.data?.kyc) === false && (
                     <button
@@ -345,56 +373,54 @@ const ProfileControl = () => {
                         }}
                       />
 
-                      {/* onboarding warning */}
-                      {onboardingPending && <OnboardingWarning />}
+                          {/* onboarding warning */}
+                          {onboardingPending && <OnboardingWarning />}
 
-                      {/* {!onboardingPending && ( */}
-                      <>
-                        {/* business details */}
-                        {onboardingProgressData?.getOnboardingProgress
-                          ?.step1Data && (
-                            <BusinessDetails
-                              details={
-                                onboardingProgressData?.getOnboardingProgress
-                                  ?.step1Data
-                              }
-                              handleEditDetails={() => {
-                                window.location.href = `/app/profile/edit?details=business-info`;
-                              }}
-                            />)}
-                        {/* additional details */}
-                        {onboardingProgressData?.getOnboardingProgress
-                          ?.step2Data && (
-                            <AdditionalInfo
-                              details={
-                                onboardingProgressData?.getOnboardingProgress
-                                  ?.step2Data
-                              }
-                              handleEditDetails={() => {
-                                window.location.href = `/app/profile/edit?details=business-profile`;
-                              }}
-                            />)}
-                        {/* business documents */}
-                        {onboardingProgressData?.getOnboardingProgress
-                          ?.step3Data && (
-                            <BusinessDocuments
-                              details={
-                                onboardingProgressData?.getOnboardingProgress
-                                  ?.step3Data
-                              }
-                              handleEditDetails={() => {
-                                window.location.href = `/app/profile/edit?details=business-documents`;
-                              }}
-                            />)}
+                          {/* business details */}
+                          {onboardingProgressData?.getOnboardingProgress
+                            ?.step1Data && (
+                              <BusinessDetails
+                                details={
+                                  onboardingProgressData?.getOnboardingProgress
+                                    ?.step1Data
+                                }
+                                handleEditDetails={() => {
+                                  window.location.href = `/app/profile/edit?details=business-info`;
+                                }}
+                              />)}
+                          {/* additional details */}
+                          {onboardingProgressData?.getOnboardingProgress
+                            ?.step2Data && (
+                              <AdditionalInfo
+                                details={
+                                  onboardingProgressData?.getOnboardingProgress
+                                    ?.step2Data
+                                }
+                                handleEditDetails={() => {
+                                  window.location.href = `/app/profile/edit?details=business-profile`;
+                                }}
+                              />)}
+                          {/* business documents */}
+                          {onboardingProgressData?.getOnboardingProgress
+                            ?.step3Data && (
+                              <BusinessDocuments
+                                details={
+                                  onboardingProgressData?.getOnboardingProgress
+                                    ?.step3Data
+                                }
+                                handleEditDetails={() => {
+                                  window.location.href = `/app/profile/edit?details=business-documents`;
+                                }}
+                              />)}
+                        </>
+                      )}
 
-                        {/* reviews */}
-                        {data?.getUser?.data?.averageRating && (
-                          <Reviews
-                            averageRating={data?.getUser?.data?.averageRating}
-                          />
-                        )}
-                      </>
-                      {/* )} */}
+                      {/* Reviews Tab */}
+                      {activeTab === 'reviews' && (
+                        <Reviews
+                          averageRating={data?.getUser?.data?.averageRating}
+                        />
+                      )}
                     </div>
                   </div>
                 </div>

@@ -1,7 +1,7 @@
 'use client';
 // third-party
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Send } from 'lucide-react';
+import { X, Send, ExternalLink, Star, Eye } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import parse from 'html-react-parser';
 import { usePathname } from 'next/navigation';
@@ -10,6 +10,7 @@ import { Copy } from 'lucide-react';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import BusinessCard from '../buisnessCard/BusinessCard';
 import PackageDetailCard from '../buisnessCard/PackageDetailCard';
+import SupplierMatchingCard from '../cards/supplier-matching-card';
 import { WTX_NO_IMAGE } from 'apps/buyer/constants/error_constants';
 // css
 import './searchBar.css';
@@ -20,8 +21,13 @@ interface Message {
   text: string;
   sender: 'user' | 'ai';
   response?: any;
-  source?: 'elasticsearch' | 'gpt' | 'dynamodb';
+  source?: 'elasticsearch' | 'gpt' | 'dynamodb' | 'supplier-matching';
   intent?: any;
+  sessionId?: string;
+  matched_suppliers?: any[];
+  current_step?: string;
+  suggestions?: string[];
+  extract_text?: any;
 }
 
 interface ChatWindowProps {
@@ -116,30 +122,48 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   useEffect(() => {
     if (!businessData || businessData?.length === 0) return;
 
-    setMessages((prevMessages) =>
-      prevMessages.map((msg) => {
-        const match = businessData?.find(
-          (item: any) =>
-            item?.query?.trim().toLowerCase() ===
-              msg?.text?.trim().toLowerCase() &&
-            msg?.sender === 'user' &&
-            !msg.response
-        );
+    setMessages((prevMessages) => {
+      // Find the most recent message without a response
+      const lastMessageWithoutResponse = prevMessages
+        .filter(msg => msg.sender === 'user' && !msg.response)
+        .pop();
+
+
+      if (lastMessageWithoutResponse) {
+        // Find the most recent business data item that matches the last query
+        const match = businessData
+          .filter((item: any) => 
+            item?.query?.trim().toLowerCase() === lastMessageWithoutResponse.text?.trim().toLowerCase()
+          )
+          .pop(); // Get the most recent match
+
+
         if (match) {
           setLoadingResponseFor(null);
-          return {
-            ...msg,
-            response: match?.response,
-            source: match?.source,
-            intent: match?.intent,
-          };
+          return prevMessages.map((msg) => {
+            if (msg.id === lastMessageWithoutResponse.id) {
+              return {
+                ...msg,
+                response: match?.response,
+                source: match?.source,
+                intent: match?.intent,
+                sessionId: match?.sessionId,
+                matched_suppliers: match?.matched_suppliers,
+                current_step: match?.current_step,
+                suggestions: match?.suggestions,
+                extract_text: match?.extract_text,
+              };
+            }
+            return msg;
+          });
         }
-        return msg;
-      })
-    );
+      }
 
-    // Show all previous businessData for loggedIn user
-    if (token) {
+      return prevMessages;
+    });
+
+    // Show all previous businessData for loggedIn user (only on initial load)
+    if (token && messages.length === 0) {
       setMessages((prevMessages) => {
         const existingTexts = new Set(
           prevMessages?.map((msg) => msg?.text?.trim().toLowerCase())
@@ -155,6 +179,11 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
             response: item?.response,
             source: item?.source,
             intent: item?.intent,
+            sessionId: item?.sessionId,
+            matched_suppliers: item?.matched_suppliers,
+            current_step: item?.current_step,
+            suggestions: item?.suggestions,
+            extract_text: item?.extract_text,
           }));
 
         return [...restored, ...prevMessages];
@@ -197,6 +226,19 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     navigator.clipboard.writeText(plainText);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
+  };
+
+  // Handle suggestion clicks
+  const handleSuggestionClick = async (suggestion: string) => {
+    // Add the suggestion as a new chat item
+    const message: Message = {
+      id: Date.now().toString(),
+      text: suggestion,
+      sender: 'user',
+    };
+
+    setMessages((prev) => [...prev, message]);
+    await handleQuery(suggestion);
   };
 
   // this function renders the message content based on the source of the response
@@ -279,7 +321,83 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       );
     }
 
-    // GPT Response
+    // Limit Exhausted Response (Check intent-based conditions FIRST)
+    if (msg.intent === 'Limit-exhausted') {
+      return (
+        <div className="message-content">
+          <div className="d-flex justify-content-end mb-3 gap-2">
+            {copiedIndex === index && (
+              <div className="mr-2">
+                <p>Text Copied!</p>
+              </div>
+            )}
+            <Copy
+              size={22}
+              className="cursor-pointer"
+              onClick={() => handleCopy(msg?.response, index)}
+            />
+          </div>
+          {parse(msg?.response || '')}
+          
+          {/* Show login button */}
+          <div className='text-center mt-4'>
+            <button
+              onClick={() => window.location.href = '/login'}
+              className='btn btn-dark btn-sm'
+            >
+              Login to Continue
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // Supplier Matching Response
+    if (msg.intent === 'Supplier-Matching') {      
+      return (
+        <div className="message-content">
+          <div className="d-flex justify-content-end mb-3 gap-2">
+            {copiedIndex === index && (
+              <div className="mr-2">
+                <p>Text Copied!</p>
+              </div>
+            )}
+            <Copy
+              size={22}
+              className="cursor-pointer"
+              onClick={() => handleCopy(msg?.response, index)}
+            />
+          </div>
+          {parse(msg?.response || '')}
+          
+          {/* Show suggestions if available from suggestions array */}
+          {msg?.suggestions && msg.suggestions.length > 0 && (
+            <div className="suggestions-container">
+              {msg.suggestions.map((suggestion, suggestionIdx) => (
+                <button
+                  key={suggestionIdx}
+                  className="suggestion-button"
+                  onClick={() => handleSuggestionClick(suggestion)}
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
+          )}
+          
+          {/* Show supplier cards if matched_suppliers exist */}
+          {msg?.matched_suppliers && msg.matched_suppliers.length > 0 && (
+            <div className="suppliers-container">
+              {msg.matched_suppliers.map((supplier: any, supplierIdx: number) => (
+                <SupplierMatchingCard key={`${msg.id}-${supplier.id}-${supplierIdx}`} supplier={supplier} index={supplierIdx} />
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // GPT Response (Generic - checked after specific intents)
     if (msg.source === 'gpt') {
       return (
         <div className="message-content">

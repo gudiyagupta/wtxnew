@@ -10,6 +10,7 @@ import CenteredLoader from 'apps/buyer/components/analyzer-loader/CenteredLoader
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import BusinessCard from 'apps/buyer/components/buisnessCard/BusinessCard';
 import PackageDetailCard from 'apps/buyer/components/buisnessCard/PackageDetailCard';
+import SupplierMatchingCard from 'apps/buyer/components/cards/supplier-matching-card';
 // css
 import '../ai-product/productStyle.css';
 import './businessResearch.css';
@@ -21,6 +22,11 @@ type ChatItem = {
   source: string;
   loading?: boolean;
   intent?: string;
+  sessionId?: string;
+  matched_suppliers?: any[];
+  current_step?: string;
+  suggestions?: string[];
+  extract_text?: any;
 };
 
 const AiBuisness = () => {
@@ -110,6 +116,41 @@ const AiBuisness = () => {
 
   const goToProduct = () => router.push('/ai-product');
 
+
+  // Handle suggestion clicks
+  const handleSuggestionClick = async (suggestion: string) => {
+    // Clear the input and set loading state
+    setFollowUpQuestion('');
+    setIsPending(true);
+
+    // Add the suggestion as a new chat item
+    const placeholder: ChatItem = {
+      query: suggestion,
+      response: [],
+      source: 'gpt',
+      loading: true,
+    };
+    setChatHistory((prev) => [...prev, placeholder]);
+
+    try {
+      const res = await fetchAiQuery(suggestion, dispatch);
+      if (res?.source === 'elasticsearch') return router.push('/ai-product');
+      setChatHistory((prev) => {
+        const arr = [...prev];
+        arr[arr?.length - 1] = { ...res, query: suggestion };
+        return arr;
+      });
+    } catch {
+      setChatHistory((prev) => {
+        const arr = [...prev];
+        arr[arr?.length - 1] = { query: suggestion, response: [], source: 'gpt' };
+        return arr;
+      });
+    } finally {
+      setIsPending(false);
+    }
+  };
+
   if (initialLoading) {
     return <CenteredLoader message="Loading..." />;
   }
@@ -141,7 +182,7 @@ const AiBuisness = () => {
             );
           }
 
-          if (it?.source === 'gpt') {
+          if (it?.intent === 'Limit-exhausted') {
             return (
               <div key={idx} ref={isLast ? latestRef : null}>
                 <h1 className="research-title">{it?.query}</h1>
@@ -155,6 +196,59 @@ const AiBuisness = () => {
                     />
                   </div>
                   {parse(it?.response)}
+                  
+                  {/* Show login button */}
+                  <div className='text-center mt-4'>
+                    <button
+                      onClick={() => router.push('/login')}
+                      className="btn btn-dark btn-sm btn-lg"
+                    >
+                      Login to Continue
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          if (it?.source === 'gpt' || it?.intent === 'Supplier-Matching') {
+            return (
+              <div key={idx} ref={isLast ? latestRef : null}>
+                <h1 className="research-title">{it?.query}</h1>
+                <div className="research-content">
+                  <div className="copy-row">
+                    {copiedIndex === idx && <span>Copied!</span>}
+                    <Copy
+                      className="copy-icon"
+                      size={20}
+                      onClick={() => handleCopy(it?.response, idx)}
+                    />
+                  </div>
+                  {parse(it?.response)}
+                  
+                  {/* Show suggestions if available from suggestions array */}
+                  {it?.suggestions && it.suggestions.length > 0 && (
+                    <div className="suggestions-container">
+                      {it.suggestions.map((suggestion, suggestionIdx) => (
+                        <button
+                          key={suggestionIdx}
+                          className="suggestion-button"
+                          onClick={() => handleSuggestionClick(suggestion)}
+                        >
+                          {suggestion}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  
+                  {/* Show supplier cards if matched_suppliers exist */}
+                  {it?.matched_suppliers && it.matched_suppliers.length > 0 && (
+                    <div className="suppliers-container">
+                      {it.matched_suppliers.map((supplier: any, supplierIdx: number) => (
+                        <SupplierMatchingCard key={supplierIdx} supplier={supplier} index={supplierIdx} />
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             );

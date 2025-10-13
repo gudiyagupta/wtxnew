@@ -42,6 +42,7 @@ export const getAutocompleteSuggestions = async (query: string) => {
         prefix: query,
         completion: {
           field: "searchableName.suggest",
+          skip_duplicates: true,
           size: 5
         }
       }

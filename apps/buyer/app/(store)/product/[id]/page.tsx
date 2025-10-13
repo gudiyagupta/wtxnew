@@ -590,7 +590,10 @@ export default function Id(props: Props) {
                   ))}
                 </div>
               </div>
+              {
+                product?.aiPromptManagement &&
                 <AlbyData productDetail={product} buyerToken={buyerToken}/>
+              }
               </>
             ) : (
               ''

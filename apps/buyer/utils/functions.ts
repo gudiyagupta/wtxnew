@@ -406,7 +406,7 @@ export const GetAiHistory = async (dispatch?: any) => {
 
 export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
   const authToken: any = Cookies.get('accessToken');
-  const SessionId: any = sessionStorage.getItem('SessionId');
+  const SessionId: any = localStorage.getItem('SessionId');
   const body = {
     sessionId: SessionId ? SessionId : undefined,
     query: searchQuery.trim(),
@@ -422,7 +422,7 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
       }
     );
     if (response?.data?.sessionId && !SessionId) {
-      sessionStorage.setItem('SessionId', response.data.sessionId);
+      localStorage.setItem('SessionId', response.data.sessionId);
     }
     const data = {
       query:
@@ -439,6 +439,10 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
       source: response?.data?.source,
       SessionId: response?.data?.sessionId,
       intent: response?.data?.intent,
+      matched_suppliers: response?.data?.matched_suppliers,
+      current_step: response?.data?.current_step,
+      suggestions: response?.data?.suggestions,
+      extract_text: response?.data?.extract_text,
     };
     if (authToken) {
       dispatch({
