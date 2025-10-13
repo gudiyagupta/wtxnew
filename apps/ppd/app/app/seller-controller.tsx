@@ -34,7 +34,7 @@ const SellerController = () => {
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true);
   const [unreadCount, setUnreadCount] = useState(0);
   const [socketUnreadActive, setSocketUnreadActive] = useState(false);
-  const userId = localStorage.getItem('userId')
+  const userId = Cookies.get('userId')
 
   const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
@@ -47,6 +47,7 @@ const SellerController = () => {
     fetchPolicy: 'network-only',
   });
   const image = userProfile?.getUser?.data?.image
+  console.log("data",userProfile?.getUser?.data)
 
   const [markAsReadNotification] = useMutation(MARK_AS_READ_MUTATION);
   const {
@@ -282,9 +283,9 @@ const SellerController = () => {
             data-bs-toggle="dropdown"
             aria-expanded="false"
           >
-            {image ? (
+            {userProfile?.getUser?.data?.image ? (
               <img
-                src={image}
+                src={userProfile?.getUser?.data?.image}
                 width={200}
                 alt=""
                 className="avatar avatar-md rounded-circle"
