@@ -22,6 +22,7 @@ import {
   TOGGLE_AI,
 } from 'apps/seller/graphql/mutation/alby';
 import { ALBY_URL } from 'apps/seller/constants';
+import { GET_PRODUCT_DETAILS } from 'apps/seller/graphql';
 
 interface Prompt {
   _id?: string;
@@ -42,6 +43,7 @@ const AIManagement = () => {
   const [deleting, setDeleting] = useState<{ [key: string]: boolean }>({});
   const [adding, setAdding] = useState<{ [key: string]: boolean }>({});
   const [savingPrompt, setSavingPrompt] = useState(false);
+  const [toggleprompt,settoggleprompt]=useState(false)
 
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
@@ -54,16 +56,32 @@ const AIManagement = () => {
       setCurrentSellerId(getToken);
     }
   }, []);
+  
+
+
 
   // GraphQL hooks
   const { data, loading, error, refetch } = useQuery(GET_PROMPTS, {
     variables: { productId: id },
     fetchPolicy: 'network-only',
   });
+    const { data: getProductDetails,refetch:getproduct} = useQuery(GET_PRODUCT_DETAILS, {
+    variables: {
+      sellerId: currentSellerId,
+      productId: id,
+    },
+    fetchPolicy: 'network-only',
+    skip: !currentSellerId || !id,
+  });
 
   const [toggleAI] = useMutation(TOGGLE_AI);
   const [addPrompt] = useMutation(ADD_PROMPT);
   const [deletePrompt] = useMutation(DELETE_PROMPT);
+    useEffect(() => {
+    if (getProductDetails) {
+      settoggleprompt(getProductDetails.getProductDetailsById.data?.aiPromptManagement);
+    }
+  }, [getProductDetails]);
 
   // Save Custom Prompt
   const handleSavePrompt = async () => {
@@ -195,6 +213,7 @@ const AIManagement = () => {
                 type="switch"
                 id="enable-switch"
                 label="Enable/Disable"
+                checked={toggleprompt}
                 className="fw-semibold"
                 onChange={async (e) => {
                   try {
@@ -205,6 +224,7 @@ const AIManagement = () => {
                     });
                     if (data?.toggleAIPromptManagement?.success) {
                       toast.success(data.toggleAIPromptManagement.message);
+                      getproduct()
                     } else {
                       toast.error(data?.toggleAIPromptManagement?.message);
                     }
