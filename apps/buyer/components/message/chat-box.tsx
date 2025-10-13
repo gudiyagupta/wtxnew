@@ -65,6 +65,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const [viewerAttachments, setViewerAttachments] = useState<MediaItem[]>([]);
   const [viewerInitialIndex, setViewerInitialIndex] = useState(0);
   const typingTimeoutRef = useRef<any>(null);
+  const isTypingRef = useRef(false); // Track if typing event was sent
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -274,18 +275,48 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           className="form-control chat-textbox mention_class"
           value={value}
           onChange={(e) => {
-            setValue(e.target.value);
-            onTyping && onTyping('typing');
-            if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+            const newValue = e.target.value;
+            setValue(newValue);
+
+            if (!onTyping) return;
+
+            // Send 'typing' ONLY ONCE when user starts typing
+            if (newValue && !isTypingRef.current) {
+              isTypingRef.current = true;
+              onTyping('typing');
+            }
+
+            // Clear previous timeout
+            if (typingTimeoutRef.current) {
+              clearTimeout(typingTimeoutRef.current);
+            }
+
+            // Auto-send stopTyping after 2 seconds of inactivity
             typingTimeoutRef.current = setTimeout(() => {
-              onTyping && onTyping('stopTyping');
-            }, 1000);
+              if (isTypingRef.current) {
+                isTypingRef.current = false;
+                onTyping('stopTyping');
+              }
+            }, 2000);
+
+            // If input is cleared, immediately send stopTyping
+            if (!newValue && isTypingRef.current) {
+              isTypingRef.current = false;
+              onTyping('stopTyping');
+            }
           }}
           placeholder="Write a message..."
           onKeyUp={(event) => event.key === 'Enter' && sendMessageHandler()}
           onBlur={() => {
-            if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-            onTyping && onTyping('stopTyping');
+            // Clear timeout
+            if (typingTimeoutRef.current) {
+              clearTimeout(typingTimeoutRef.current);
+            }
+            // Send stopTyping when leaving input field
+            if (isTypingRef.current && onTyping) {
+              isTypingRef.current = false;
+              onTyping('stopTyping');
+            }
           }}
         />
         <button

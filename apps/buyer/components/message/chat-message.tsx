@@ -52,6 +52,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerAttachments, setViewerAttachments] = useState<any[]>([]);
   const [viewerInitialIndex, setViewerInitialIndex] = useState(0);
+  const messageRefs = React.useRef<{ [key: string]: HTMLDivElement | null }>({});
   const getMessageClass = () => {
     if (media?.length > 0) return 'message-fixed-height1';
     if (searchMessage?.length > 0) return '';
@@ -106,6 +107,23 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
     setViewerAttachments(attachments);
     setViewerInitialIndex(initialIndex);
     setViewerOpen(true);
+  };
+
+  // Scroll to replied message
+  const scrollToMessage = (messageId: string) => {
+    const messageElement = messageRefs.current[messageId];
+    if (messageElement && chatContainerRef.current) {
+      // Highlight the message temporarily
+      messageElement.classList.add('highlight-message');
+      
+      // Scroll to the message
+      messageElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      
+      // Remove highlight after 2 seconds
+      setTimeout(() => {
+        messageElement.classList.remove('highlight-message');
+      }, 2000);
+    }
   };
   return (
     <div className={`${getMessageClass()} pb-2`} ref={chatContainerRef}>
@@ -175,6 +193,10 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                     {commonMessages[date]?.map((message: any) => (
                       <div
                         key={message?.id}
+                        ref={(el) => {
+                          const msgId = message?.id || message?._id;
+                          if (msgId) messageRefs.current[msgId] = el;
+                        }}
                         className={`message-item chat-container d-flex flex-column position-relative ${
                           message?.sender === 'buyer'
                             ? 'align-items-end'
@@ -274,8 +296,17 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                         {/* Reply Message with Integrated Reply */}
                         {message?.replyMessageId ? (
                           <div className="reply-message-container mb-2">
-                            {/* Replied Message Box */}
-                            <div className="replied-message-box">
+                            {/* Replied Message Box - Clickable to scroll to original */}
+                            <div 
+                              className="replied-message-box cursor-pointer"
+                              onClick={() => {
+                                const replyMsgId = message.replyMessageId?.id || message.replyMessageId?._id;
+                                if (replyMsgId) {
+                                  scrollToMessage(replyMsgId);
+                                }
+                              }}
+                              title="Click to view original message"
+                            >
                               <div className="replied-message-header">
                                 <span className="replied-sender-name">
                                   {message.replyMessageId.sender === 'buyer' ? 'You' : 
@@ -346,8 +377,8 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                           />
                         </div>
 
-                        {/* Reply Button - Only show for messages from other users */}
-                        {message?.sender !== 'buyer' && onReply && (
+                        {/* Reply Button - Show for all messages */}
+                        {onReply && (
                           <div className="reply-button-container">
                             <button
                               className="btn btn-sm btn-outline-secondary reply-button"

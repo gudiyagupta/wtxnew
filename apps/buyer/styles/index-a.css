@@ -1181,6 +1181,7 @@ input:disabled {
 }
 
 .chat-container {
+  margin-top: 10px;
   padding-left: 20px;
 }
 
@@ -2134,4 +2135,31 @@ input:disabled {
   100% {
     top: 150px;
   }
+}
+
+/* Highlight message when scrolling to replied message */
+.highlight-message {
+  animation: highlightPulse 2s ease-in-out;
+}
+
+@keyframes highlightPulse {
+  0% {
+    background-color: transparent;
+  }
+  20% {
+    background-color: rgba(13, 110, 253, 0.15);
+  }
+  80% {
+    background-color: rgba(13, 110, 253, 0.15);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+/* Make replied message box look clickable */
+.replied-message-box.cursor-pointer:hover {
+  opacity: 0.8;
+  transform: scale(1.02);
+  transition: all 0.2s ease;
 }

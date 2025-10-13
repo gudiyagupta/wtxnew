@@ -1075,7 +1075,7 @@ const Message = () => {
       }
       // Stop typing when sending
       try {
-        Messagesocket.emit('typing', { chatId: chatId || selectedUser?.id, type: 'typing' });
+        Messagesocket.emit('typing', { chatId: chatId || selectedUser?.id, type: 'stopTyping' });
       } catch {}
       if (chatId?.length) {
         await createMessageHandler(chatId);
