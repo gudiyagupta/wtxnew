@@ -46,8 +46,8 @@ const DetailsModal = (props: any) => {
                 <div className="d-flex justify-content-between align-items-center mt-4">
                   <p className="form-label-custom-1 ">Parent PO ID</p>
                   <p className="form-label-custom-1 ">
-                    {OrderData?.sellerPoId
-                      ? `#${OrderData?.sellerPoId}`
+                    {OrderData?.sellerPo
+                      ? `#${OrderData?.sellerPo?.poId}`
                       : 'N/A'}
                   </p>
                 </div>

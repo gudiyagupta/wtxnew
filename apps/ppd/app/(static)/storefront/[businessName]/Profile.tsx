@@ -11,6 +11,7 @@ import { useQuery } from '@apollo/client';
 import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
 import { GET_STORE_FRONT_THEME, GET_THEME_BY_PPDID } from 'apps/ppd/graphql/queries';
 import { deslugify } from 'apps/ppd/utils';
+import Cookies from 'js-cookie';
 
 
 const LayoutComponents: any = {
@@ -121,7 +122,7 @@ export default function SellerProfile() {
   const userType = searchParams.get('userType') || ''
 
   const loggedInUserId =
-    typeof window !== 'undefined' ? localStorage.getItem('userId') : null
+    typeof window !== 'undefined' ? Cookies.get('userId') : null
   const isOwner = !!loggedInUserId
 
   // Visitor queries (only theme)

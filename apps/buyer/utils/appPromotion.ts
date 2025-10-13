@@ -59,7 +59,7 @@ export function getStoreByOS(os: DeviceInfo['os']): { storeUrl: string } {
 
 // Returns true if we have any realistic config to open the app or fallback to a store for the given OS.
 export function isOpenConfigAvailable(os: DeviceInfo['os']): boolean {
-  if (os === 'iOS') return Boolean(IOS_SCHEME || APPLE_STORE_URL);
+  if (os === 'iOS') return Boolean(IOS_SCHEME);
   if (os === 'Android') return Boolean(ANDROID_INTENT_URL);
   // For other OS, we generally cannot open an app; return false to avoid showing the modal
   return false;

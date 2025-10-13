@@ -1010,6 +1010,7 @@ export default function OrderDetails({ params }: any) {
           <AssignedTrackerModal
             handleClose={() => setOpenAssignedTrackerModal(false)}
             trackerList={orderDetails?.trackerList}
+            order={orderDetails}
             orderId={id}
           />
         )}

@@ -559,6 +559,14 @@ const CreateProductLayout = () => {
     }
     if (!expiryDate || !expiryDate.value.trim()) {
       expiryDateError = 'Expiry Date is required';
+    } else if (manufacturedDate && manufacturedDate.value.trim() && expiryDate.value.trim()) {
+      // Check if expiry date is after manufacture date
+      const mfgDate = new Date(manufacturedDate.value);
+      const expDate = new Date(expiryDate.value);
+      
+      if (expDate <= mfgDate) {
+        expiryDateError = 'Expiry Date must be at least 1 day after Manufacture Date';
+      }
     }
     if (!keywordsData || keywordsData.length === 0) {
       productKeywordsError = 'Product Keywords are required';
@@ -1149,6 +1157,27 @@ setAttributes(updatedAttributes);
     let day = today.getDate().toString().padStart(2, '0');
 
     return `${today.getFullYear()}-${month}-${day}`;
+  };
+
+  // Get minimum expiry date (1 day after manufacture date)
+  const getMinExpiryDate = () => {
+    const manufacturedDate = attributes.find(
+      (attr) => attr.label === 'manufacturerDate'
+    );
+    
+    if (manufacturedDate && manufacturedDate.value && manufacturedDate.value.trim() !== ' ') {
+      const mfgDate = new Date(manufacturedDate.value);
+      // Add 1 day to manufacture date
+      mfgDate.setDate(mfgDate.getDate() + 1);
+      
+      let month = (mfgDate.getMonth() + 1).toString().padStart(2, '0');
+      let day = mfgDate.getDate().toString().padStart(2, '0');
+      
+      return `${mfgDate.getFullYear()}-${month}-${day}`;
+    }
+    
+    // If no manufacture date selected, return current date
+    return getCurrentDate();
   };
 
   // handle selected product from dropdown
@@ -2363,7 +2392,7 @@ console.log("AIDATA",AIData)
                                               <input
                                                 className="form-control cursor-pointer"
                                                 type="date"
-                                                min={getCurrentDate()}
+                                                min={getMinExpiryDate()}
                                                 value={item.value}
                                                 onChange={(e) => {
                                                   let temp = [...attributes];

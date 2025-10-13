@@ -346,7 +346,7 @@ const ProductList = () => {
                   <th
                     key={column.key || column.name}
                     className="align-middle text-nowrap"
-                    style={{ width: "120px" }}
+                    style={{ width: "160px" }}
                   >
                     <span>{column.name}</span>
                     <span
@@ -423,7 +423,7 @@ const ProductList = () => {
                                     'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
                                   }
                                   alt={product?.image}
-                                  style={{ width: '50px', height: 'auto' }}
+                                  style={{ width: '50px', height: '40px' }}
                                   className="img-fluid"
                                 />
                               </td>
