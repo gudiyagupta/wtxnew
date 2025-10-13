@@ -612,8 +612,8 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     </div>
-                    {OngoingInviteDetail?.isFutureHarvest && (
-                      <>
+                 
+                      
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
                             <div className="col-4">
@@ -628,6 +628,9 @@ export default function Id({ params }: Props) {
                             </div>
                           </div>
                         </div>
+                        
+                             {OngoingInviteDetail?.isFutureHarvest && (
+                        <>
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
                             <div className="col-4">

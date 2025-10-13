@@ -2798,3 +2798,6 @@ z-index: 1000;
 .goog-te-gadget-simple .goog-te-combo::-ms-expand {
   display: none;
 }
+.dashbaord-container .table-responsive-mobile{
+  overflow-x: scroll!important;
+}

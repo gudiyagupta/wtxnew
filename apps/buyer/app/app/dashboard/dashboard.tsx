@@ -105,7 +105,7 @@ const Dashboard = () => {
    <Spinner show={profileLoader || dashboardLoader}>
   <>
   <IntercomDemo />
-    <div className="pt-5" style={{ minHeight: '80vh' }}>
+    <div className="pt-5 dashbaord-container" style={{ minHeight: '80vh' }}>
       <div className="stat-card-container w-100 mt-5 md-mt-0">
         <div className="container h-100 w-100">
           <div className="row h-100 w-100">
