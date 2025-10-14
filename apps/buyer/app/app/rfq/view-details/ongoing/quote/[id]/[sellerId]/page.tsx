@@ -728,6 +728,23 @@ export default function Id({ params }: Props) {
                     </div>
                   </div>
                 </div>
+                <div className='col-lg-8'>
+                     <div className='container  row mt-2 mb-2'>
+                  
+
+
+<AiMatchBreakdown
+  type="seller"
+  scores={{
+    productScore: QuoteDetail?.productScore,
+    deliveryScore: QuoteDetail?.deliveryScore,
+    priceScore: QuoteDetail?.priceScore,
+    totalScore: QuoteDetail?.totalScore,
+  }}
+/>
+
+                                    </div>
+                </div>
                 <div className="col-lg-1" />
                 <div className="col-lg-3" />
               </div>
@@ -1104,21 +1121,7 @@ export default function Id({ params }: Props) {
                       </div>
                     </div>
                   </div>
-                    <div className='container  row mt-2 mb-2'>
-                  
-
-
-<AiMatchBreakdown
-  type="seller"
-  scores={{
-    productScore: QuoteDetail?.productScore,
-    deliveryScore: QuoteDetail?.deliveryScore,
-    priceScore: QuoteDetail?.priceScore,
-    totalScore: QuoteDetail?.totalScore,
-  }}
-/>
-
-                                    </div>
+                 
                   <div className="mb-3">
                     <label
                       htmlFor="textarea-input"
