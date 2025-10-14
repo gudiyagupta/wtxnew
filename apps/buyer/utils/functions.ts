@@ -566,21 +566,52 @@ export function slugify(name: string | undefined) {
 export function deslugify(slug: string) {
   return slug?.replace(/-/g, " ");
 }
-export const  getMatchScore=(rank: number,totalMatch:number)=> {
-  switch (rank) {
-    case 1:
-      return { score: "best", text: "Best Match" };
-    case 2:
-      return { score: "second", text: "Second Match" };
-    case 3:
-      return { score: "third", text: "Third Match" };
-  case 0:
-  return { score: "defaultScore", text: `${totalMatch ? Math.round(totalMatch) : 0}% Match` };
-default:
-  return { score: "defaultScore", text: `${totalMatch ? Math.round(totalMatch) : 0}% Match` };
+// export const  getMatchScore=(rank: number,totalMatch:number)=> {
+//   switch (rank) {
+//     case 1:
+//       return { score: "best", text: "Best Match" };
+//     case 2:
+//       return { score: "second", text: "Second Match" };
+//     case 3:
+//       return { score: "third", text: "Third Match" };
+//   case 0:
+//   return { score: "defaultScore", text: `${totalMatch ? Math.round(totalMatch) : 0}% Match` };
+// default:
+//   return { score: "defaultScore", text: `${totalMatch ? Math.round(totalMatch) : 0}% Match` };
 
+//   }
+// }
+export const getMatchScore = (
+  rank?: number,
+  totalScore?: any,
+  totalQuotes?: any
+) => {
+  if (totalQuotes === 1) {
+    return { score: "defaultScore", text: `${Math.round(totalScore)}% Match` };
   }
-}
+
+  if (totalQuotes === 2 || (totalQuotes >= 3 && totalQuotes <= 4)) {
+    if (rank === 1) return { score: "best", text: "Best Match" };
+    return { score: "defaultScore", text: `${Math.round(totalScore)}% Match` };
+  }
+
+  if (totalQuotes >= 5) {
+    switch (rank) {
+      case 1:
+        return { score: "best", text: "Best Match" };
+      case 2:
+        return { score: "second", text: "Second Match" };
+      case 3:
+        return { score: "third", text: "Third Match" };
+      default:
+        return { score: "defaultScore", text: `${Math.round(totalScore)}% Match` };
+    }
+  }
+
+  // fallback
+  return { score: "defaultScore", text: `${Math.round(totalScore)}% Match` };
+};
+
 export const getMatchBreakdownTooltip = (quoteDetail: any) => {
   if (!quoteDetail) return "No match details available";
 

@@ -61,7 +61,8 @@ export default function Id({ params }: Props) {
                 ? 'New Quote Received'
                 : '',
               image: item?.productImage,
-              matchScore:getMatchScore(item?.rank,item?.totalScore),
+                matchScore: getMatchScore(item.rank, item.totalScore, OnGoing_Rfq_Detail.length),
+              // matchScore:getMatchScore(item?.rank,item?.totalScore),
                 tooltipText :getMatchBreakdownTooltip(item),
               productId: item?.productId,
               title: 'Quote ID: ',
@@ -166,7 +167,8 @@ export default function Id({ params }: Props) {
               image: item?.productImage,
               productId: item?.productId,
               title: 'Quote ID: ',
-             matchScore:getMatchScore(item?.rank,item?.totalScore),
+                matchScore: getMatchScore(item.rank, item.totalScore, OnGoing_Rfq_Detail.length),
+            //  matchScore:getMatchScore(item?.rank,item?.totalScore),
                tooltipText :getMatchBreakdownTooltip(item),
               title_value: ` ${item?.id}` || 'N/A',
               items: [
