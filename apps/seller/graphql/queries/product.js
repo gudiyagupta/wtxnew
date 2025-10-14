@@ -118,6 +118,7 @@ export const GET_PRODUCT_DETAILS = gql`
   query GetProductDetailsById($sellerId: ID!, $productId: ID!) {
     getProductDetailsById(sellerId: $sellerId, productId: $productId) {
       data {
+      aiPromptManagement
       futureHarvestDateRange {
         startDate
         endDate

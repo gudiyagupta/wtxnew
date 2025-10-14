@@ -547,7 +547,7 @@ export default function Id({ params }: Props) {
             <h2 className="table-title1 mt-2">RFQ/Product Details</h2>
             <div className="container max-width-none">
               <div className="row">
-                <div className="col-lg-5">
+                 <div className="col-lg-4">
                   <div className="w-100">
                     <div className="d-flex align-items-center info-item1">
                       <div className="row w-100 mt-1">
@@ -611,6 +611,22 @@ export default function Id({ params }: Props) {
                     </div>
                   </div>
                 </div>
+             <div className='col-lg-8'>
+
+            
+                  <div className='container  row mt-2 mb-2'>
+
+<AiMatchBreakdown
+  type="gox"
+  scores={{
+    estimateTimeScore: QuoteDetail?.estimateTimeScore,
+    priceScore: QuoteDetail?.priceScore,
+    totalScore: QuoteDetail?.totalScore,
+    notesScore:QuoteDetail?.notesScore
+  }}
+/>
+                  </div>
+                  </div>
               </div>
             </div>
           </div>
@@ -791,18 +807,7 @@ export default function Id({ params }: Props) {
                       </div>
                     </div>
                   </div>
-                  <div className='container  row mt-2 mb-2'>
-
-<AiMatchBreakdown
-  type="gox"
-  scores={{
-    estimateTimeScore: QuoteDetail?.estimateTimeScore,
-    priceScore: QuoteDetail?.priceScore,
-    totalScore: QuoteDetail?.totalScore,
-    notesScore:QuoteDetail?.notesScore
-  }}
-/>
-                  </div>
+                
                   {QuoteDetail?.additionalRequiredProduct && (
                     <div className="row">
                       <div className="col-12 col-md-12 col-lg-12 ">

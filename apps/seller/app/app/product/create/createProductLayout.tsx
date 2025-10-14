@@ -559,6 +559,14 @@ const CreateProductLayout = () => {
     }
     if (!expiryDate || !expiryDate.value.trim()) {
       expiryDateError = 'Expiry Date is required';
+    } else if (manufacturedDate && manufacturedDate.value.trim() && expiryDate.value.trim()) {
+      // Check if expiry date is after manufacture date
+      const mfgDate = new Date(manufacturedDate.value);
+      const expDate = new Date(expiryDate.value);
+      
+      if (expDate <= mfgDate) {
+        expiryDateError = 'Expiry Date must be at least 1 day after Manufacture Date';
+      }
     }
     if (!keywordsData || keywordsData.length === 0) {
       productKeywordsError = 'Product Keywords are required';
@@ -1151,6 +1159,27 @@ setAttributes(updatedAttributes);
     return `${today.getFullYear()}-${month}-${day}`;
   };
 
+  // Get minimum expiry date (1 day after manufacture date)
+  const getMinExpiryDate = () => {
+    const manufacturedDate = attributes.find(
+      (attr) => attr.label === 'manufacturerDate'
+    );
+    
+    if (manufacturedDate && manufacturedDate.value && manufacturedDate.value.trim() !== ' ') {
+      const mfgDate = new Date(manufacturedDate.value);
+      // Add 1 day to manufacture date
+      mfgDate.setDate(mfgDate.getDate() + 1);
+      
+      let month = (mfgDate.getMonth() + 1).toString().padStart(2, '0');
+      let day = mfgDate.getDate().toString().padStart(2, '0');
+      
+      return `${mfgDate.getFullYear()}-${month}-${day}`;
+    }
+    
+    // If no manufacture date selected, return current date
+    return getCurrentDate();
+  };
+
   // handle selected product from dropdown
   const handleSelectAdminProduct = (item: any) => {
     if (item?.value !== 'Other') {
@@ -1246,6 +1275,21 @@ console.log("AIDATA",AIData)
                     <div>
                       <h2>{id ? 'Edit' : 'Add New'} Product</h2>
                     </div>
+                       {
+                              id &&
+                                      <div className="d-flex justify-content-center mt-5 mb-4">
+                        <Button
+                          className="btn btn-dark"
+                         
+                          onClick={()=>{
+                            window.location.href=`/app/product/prompt-setting?id=${id}`
+                          }}
+                        >
+                         
+                          Predictive Prompt Settings
+                        </Button>
+                      </div>
+                            }
                   </div>
                 </div>
               </div>
@@ -2363,7 +2407,7 @@ console.log("AIDATA",AIData)
                                               <input
                                                 className="form-control cursor-pointer"
                                                 type="date"
-                                                min={getCurrentDate()}
+                                                min={getMinExpiryDate()}
                                                 value={item.value}
                                                 onChange={(e) => {
                                                   let temp = [...attributes];
@@ -2583,21 +2627,7 @@ console.log("AIDATA",AIData)
                               errors={errors}
                               touched={touched}
                             />
-                            {
-                              id &&
-                                      <div className="d-flex justify-content-center mt-5 mb-4">
-                        <Button
-                          className="btn btn-dark"
                          
-                          onClick={()=>{
-                            window.location.href=`/app/product/prompt-setting?id=${id}`
-                          }}
-                        >
-                         
-                          Predictive Prompt Settings
-                        </Button>
-                      </div>
-                            }
                           
                           </div>
                         </div>

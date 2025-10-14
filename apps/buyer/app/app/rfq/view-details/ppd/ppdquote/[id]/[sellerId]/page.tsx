@@ -458,7 +458,7 @@ export default function Id({ params }: Props) {
             <h2 className="table-title1 mt-2">RFQ/Product Details</h2>
             <div className="container max-width-none">
               <div className="row">
-                <div className="col-lg-5">
+                <div className="col-lg-4">
                   <div className="w-100">
                     <div className="d-flex align-items-center info-item1">
                       <div className="row w-100 mt-1">
@@ -521,6 +521,22 @@ export default function Id({ params }: Props) {
                       </div>
                     </div>
                   </div>
+                   <div className='col-lg-8'>
+                                        <div className='container  row mt-2 mb-2'>
+
+<AiMatchBreakdown
+  type="ppd"
+  scores={{
+    productScore: QuoteDetail?.productScore,
+    deliveryScore: QuoteDetail?.deliveryScore,
+    priceScore: QuoteDetail?.priceScore,
+    totalScore: QuoteDetail?.totalScore,
+    quantityScore:QuoteDetail?.quantityScore,
+    notesScore:QuoteDetail?.notesScore
+  }}
+/>
+                  </div>
+                                  </div>
                 </div>
               </div>
             </div>
@@ -685,7 +701,7 @@ export default function Id({ params }: Props) {
                               <div className="row w-100 mt-1">
                                 <div className="col-4">
                                   <p className="tit-8">
-                                    Expected Delivery Time (Days)
+                                   Estimated Delivery Time (Days)
                                   </p>
                                 </div>
                                 <div className="col-8">
@@ -792,20 +808,7 @@ export default function Id({ params }: Props) {
                       );
                     }
                   )}
-  <div className='container  row mt-2 mb-2'>
 
-<AiMatchBreakdown
-  type="ppd"
-  scores={{
-    productScore: QuoteDetail?.productScore,
-    deliveryScore: QuoteDetail?.deliveryScore,
-    priceScore: QuoteDetail?.priceScore,
-    totalScore: QuoteDetail?.totalScore,
-    quantityScore:QuoteDetail?.quantityScore,
-    notesScore:QuoteDetail?.notesScore
-  }}
-/>
-                  </div>
                   <div className="mb-5 mt-5">
                     <label
                       htmlFor="textarea-input"

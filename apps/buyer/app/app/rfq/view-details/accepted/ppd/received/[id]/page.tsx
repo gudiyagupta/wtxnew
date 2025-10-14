@@ -41,8 +41,9 @@ export default function Id({ params }: Props) {
   const [Poloading, setPoLoading] = useState<boolean>(false);
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
-    orderStatus: 'ON_HOLD',
     poType: 'Seller',
+    searchForOrderToConnectInPPD:true
+
   });
   const poId: any = params.id;
   const [updateSellerOrderRestriction] = useMutation(SKIP_UNSKIP_PO);

@@ -568,12 +568,15 @@ console.log("formdata",formData)
       };
     }
 
-    // Store the quote data for later submission
-    setPendingQuoteData({
+    // Prepare quote data
+    const quoteData = {
       rfqId: id,
       input: input,
       sellerId: currentSeller,
-    });
+    };
+
+    // Store for potential use in warning modal
+    setPendingQuoteData(quoteData);
 
     // Check stock before submitting quote
     setLoading(true);
@@ -603,11 +606,8 @@ console.log("formdata",formData)
         return;
       }
 
-      // If success is true and warning is false, proceed directly with quote submission
-      if (stockCheckResult.data?.checkProductStock?.success === true && 
-          stockCheckResult.data?.checkProductStock?.warning === false) {
-        await submitQuote();
-      }
+      // If stock check passes, proceed with quote submission
+      await submitQuote(quoteData);
     } catch (error: any) {
       toast.dismiss(stockCheckToastId);
       setLoading(false);
@@ -617,15 +617,16 @@ console.log("formdata",formData)
   };
 
   // Function to actually submit the quote
-  const submitQuote = async () => {
-    if (!pendingQuoteData) return;
+  const submitQuote = async (quoteData?: any) => {
+    const dataToSubmit = quoteData || pendingQuoteData;
+    if (!dataToSubmit) return;
 
     setLoading(true);
     const toastId = toast.loading('Loading...');
     try {
       // api calling - send open RFQ quote
       const { data } = await sendForm({
-        variables: pendingQuoteData,
+        variables: dataToSubmit,
       });
 
       // track mixpanel event

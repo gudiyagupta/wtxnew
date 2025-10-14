@@ -13,7 +13,7 @@ import RFQFilterComponent from '../../../../RFQFilterComponent';
 import { GET_ONGOING_OPEN_RFQ_QUOTE } from '../../../../../../../graphql/queries';
 import { BUYER_RFQGOX_ONGOINGVIEWQUOTE } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
-import { formatDecimalPrice, getMatchScore } from 'apps/buyer/utils/functions';
+import { formatDecimalPrice, getMatchBreakdownTooltip, getMatchScore } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string };
@@ -61,7 +61,9 @@ export default function Id({ params }: Props) {
                 ? 'New Quote Received'
                 : '',
               image: item?.productImage,
-              matchScore:getMatchScore(item?.rank,item?.totalScore),
+                matchScore: getMatchScore(item.rank, item.totalScore, OnGoing_Rfq_Detail.length),
+              // matchScore:getMatchScore(item?.rank,item?.totalScore),
+                tooltipText :getMatchBreakdownTooltip(item),
               productId: item?.productId,
               title: 'Quote ID: ',
               title_value: `${item?.id}` || 'N/A',
@@ -165,7 +167,9 @@ export default function Id({ params }: Props) {
               image: item?.productImage,
               productId: item?.productId,
               title: 'Quote ID: ',
-             matchScore:getMatchScore(item?.rank,item?.totalScore),
+                matchScore: getMatchScore(item.rank, item.totalScore, OnGoing_Rfq_Detail.length),
+            //  matchScore:getMatchScore(item?.rank,item?.totalScore),
+               tooltipText :getMatchBreakdownTooltip(item),
               title_value: ` ${item?.id}` || 'N/A',
               items: [
                 {

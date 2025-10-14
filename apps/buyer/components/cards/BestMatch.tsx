@@ -22,7 +22,12 @@ const MatchLabel: React.FC<LabelProps> = ({ type, text }) => {
 
   return (
     <span className={`match-badge ${getClass()}`}>
+         {["best", "second", "third"].includes(type) &&(
+     
       <Star size={14} fill="white" stroke="white" className="me-1" />
+      )}
+        
+      
       {text}
     </span>
   );

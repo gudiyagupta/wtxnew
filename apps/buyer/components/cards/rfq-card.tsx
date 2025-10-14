@@ -90,17 +90,17 @@ const RFQCard = (props: any) => {
             </div>
           </div>
         {
-  data?.matchScore?.score && (
+    data?.matchScore?.score && (
     <div className="d-flex align-items-center gap-1">
       <MatchLabel
         type={data?.matchScore?.score}
         text={data?.matchScore?.text}
       />
-      {["best", "second", "third"].includes(data.matchScore.score) && (
+   
         <Tooltip>
-          {data.matchScore.text}
+          {data.tooltipText}
         </Tooltip>
-      )}
+  
     </div>
   )
 }
