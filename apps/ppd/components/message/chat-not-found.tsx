@@ -1,5 +1,8 @@
-  
-  const ChatNotFound: React.FC<ChatNotFoundProps> = ({ onNewChat }) => {
+interface ChatNotFoundProps {
+  onNewChat?: () => void;
+} 
+ 
+ const ChatNotFound: React.FC<ChatNotFoundProps> = ({ onNewChat }) => {
     return (
       <>
         <div className="d-flex h-50-custom justify-content-center align-items-center flex-column">

@@ -45,7 +45,7 @@ export class RFQProfileQuery {
 
     // For seller panel, always use seller-rfq index
     const baseUrl = process.env.NEXT_PUBLIC_ELASTIC_SEARCH_BASE_URL || '';
-    const indexName = `${baseUrl}seller-rfq`;
+    const indexName = `${baseUrl}ppd-rfq`;
 
     // Build query structure
     const query: any = {
@@ -190,13 +190,27 @@ export class RFQProfileQuery {
         bool: {
           must: [
             {
-              term: {
-                "sellerId": buyerId
+              terms: {
+                "status": ["Raised", "Ongoing_Discussion","Accepted"]
+              }
+            },
+            {
+              range: {
+                "expiryDate": {
+                  "gte": new Date().toISOString()
+                }
+              }
+            }
+          ],
+          must_not: [
+            {
+              terms: {
+                "quoteSenderIds": [buyerId]
               }
             },
             {
               terms: {
-                "status": ["Raised", "Accepted", "Ongoing_Discussion"]
+                "cancelledQuoteSenderIds": [buyerId]
               }
             }
           ]

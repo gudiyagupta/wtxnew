@@ -53,7 +53,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
     setValue(newValue);
 
     if (emitTyping) {
-      // Emit typing event if not already typing
+      // Emit typing event once when user starts typing
       if (!isTypingRef.current && newValue.length > 0) {
         emitTyping('typing');
         isTypingRef.current = true;
@@ -71,6 +71,27 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           isTypingRef.current = false;
         }
       }, 2000);
+    }
+  };
+
+  // Handle input focus (when user enters input field)
+  const handleInputFocus = () => {
+    if (emitTyping && value.length > 0 && !isTypingRef.current) {
+      emitTyping('typing');
+      isTypingRef.current = true;
+    }
+  };
+
+  // Handle input blur (when user leaves input field)
+  const handleInputBlur = () => {
+    if (emitTyping && isTypingRef.current) {
+      emitTyping('stopTyping');
+      isTypingRef.current = false;
+    }
+    
+    // Clear timeout
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
     }
   };
 
@@ -245,6 +266,8 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           className="form-control chat-textbox mention_class chatbox-mobile"
           value={value}
           onChange={handleInputChange}
+          onFocus={handleInputFocus}
+          onBlur={handleInputBlur}
           placeholder="Write a message..."
           onKeyUp={(event) => event.key === 'Enter' && handleSend()}
         />

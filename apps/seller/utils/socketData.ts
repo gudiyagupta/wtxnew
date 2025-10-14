@@ -87,21 +87,24 @@ export const MessageSocketListener = (
       );
       if (existingChat) {
         // Update existing chat
-        const updatedChats = prevChats?.map((chat) =>
-          chat?.id === newMsg?.chatId
-            ? {
-                ...chat,
-                lastMessage: newMsg,
-                unreadCount: {
-                  ...chat?.unreadCount,
-                  seller:
-                    openChatId === newMsg?.chatId
-                      ? 0
-                      : (chat?.unreadCount?.seller || 0) + 1,
-                },
-              }
-            : chat
-        );
+        const updatedChats = prevChats?.map((chat) => {
+          if (chat?.id === newMsg?.chatId) {
+            const isMuted = chat?.muted?.buyer || chat?.muted?.ppd || chat?.muted?.transx || false;
+
+            return {
+              ...chat,
+              lastMessage: newMsg,
+              unreadCount: {
+                ...chat?.unreadCount,
+                seller:
+                  openChatId === newMsg?.chatId || isMuted
+                    ? 0
+                    : (chat?.unreadCount?.seller || 0) + 1,
+              },
+            };
+          }
+          return chat;
+        });
         // Move the updated chat to the top
         const updatedChat = updatedChats?.find(
           (chat) => chat?.id === newMsg?.chatId

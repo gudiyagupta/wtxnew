@@ -1,19 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useQuery } from '@apollo/client';
-// import { formatDate } from 'apps/buyer/utils/functions';
-// import { rfqProfileQuery } from 'apps/buyer/utils/rfqProfileQuery';
-// import { debounce } from 'apps/buyer/utils/elasticsearch';
-// import RFQCard from '../cards/rfq-card-1';
 import { GET_ORDER_LIST_WITH_PAGINATION } from 'apps/seller/graphql/queries/order';
-// import CustomPagination from '../pagination/CustomPagination';
 import Cookies from 'js-cookie';
 import './new-chat-modals.css';
 import { formatDate } from 'apps/seller/utils';
 import { rfqProfileQuery } from 'apps/seller/utils/rfqProfileQuery';
-// import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import CustomPaginationSeller from '../pagination/CustomPaginationSeller';
 import RFQCard from '../cards/rfq-card';
 import { debounce } from './chat-sidebar-search';
+import axios from 'axios';
 
 interface UserType {
   type: 'Buyer' | 'Seller' | 'PPD' | 'GoX';
@@ -34,6 +29,13 @@ interface RFQOrdersSelectionModalProps {
   onSelect: (item: any) => void;
   onBack?: () => void;
   onChatSelect?: (userData: any) => void;
+}
+
+interface OrderUsersModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  orderId: string;
+  onUserSelect: (userData: any) => void;
 }
 
 const userTypes: UserType[] = [
@@ -157,6 +159,10 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
   const [rfqData, setRfqData] = useState<any[]>([]);
   const [ordersData, setOrdersData] = useState<any[]>([]);
   const [rfqLoading, setRfqLoading] = useState(false);
+  
+  // Order users modal state
+  const [showOrderUsersModal, setShowOrderUsersModal] = useState(false);
+  const [selectedOrderId, setSelectedOrderId] = useState<string>('');
 
   // Pagination states
   const [rfqCurrentPage, setRfqCurrentPage] = useState(0);
@@ -206,33 +212,9 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
               type: 'outlined',
               name: 'Select',
               handler: () => {
-                if (onChatSelect) {
-                  // For seller panel, extract buyer info from order
-                  onChatSelect({
-                    buyerId: order.buyerId,
-                    buyerName: order.buyer?.fullName || order.buyer?.name || 'Buyer',
-                    buyerImage: order.buyer?.image || null,
-                    userType: 'buyer',
-                    orderData: order
-                  });
-                } else {
-                  // Fallback to original onSelect
-                  onSelect({ 
-                    type: 'order', 
-                    data: {
-                      ...order,
-                      userType: 'buyer',
-                      userId: order.buyerId,
-                      userName: order.buyer?.fullName || order.buyer?.name || 'Buyer',
-                      userImage: order.buyer?.image || null,
-                      userInfo: {
-                        buyerId: order.buyerId,
-                        name: order.buyer?.fullName || order.buyer?.name || 'Buyer',
-                        image: order.buyer?.image || null
-                      }
-                    }
-                  });
-                }
+                // Open order users modal to select specific user
+                setSelectedOrderId(order.id);
+                setShowOrderUsersModal(true);
               },
             },
           ],
@@ -593,6 +575,278 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
                   )}
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      {/* Order Users Modal */}
+      <OrderUsersModal
+        isOpen={showOrderUsersModal}
+        onClose={() => {
+          setShowOrderUsersModal(false);
+          setSelectedOrderId('');
+        }}
+        orderId={selectedOrderId}
+        onUserSelect={(user) => {
+          if (onChatSelect) {
+            onChatSelect({
+              buyerId: user.id || user.buyerId,
+              buyerName: user.fullName || user.name || 'Buyer',
+              buyerImage: user.image || null,
+              userType: 'buyer',
+              orderData: { orderId: selectedOrderId }
+            });
+          }
+          setShowOrderUsersModal(false);
+          setSelectedOrderId('');
+        }}
+      />
+    </div>
+  );
+};
+
+// Order Users Modal - Shows users available for chat from an order
+export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
+  isOpen,
+  onClose,
+  orderId,
+  onUserSelect
+}) => {
+  const [users, setUsers] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch users for the order
+  useEffect(() => {
+    if (!isOpen || !orderId) return;
+
+    const fetchOrderUsers = async () => {
+      setLoading(true);
+      setError(null);
+      
+      try {
+        const authToken = Cookies.get('accessToken') || '';
+        
+        const response = await axios.get(
+          `${process.env.NEXT_PUBLIC_SOCKET_URL}/orderData`,
+          {
+            params: { 
+              orderId: orderId, 
+              userType: 'Buyer' 
+            },
+            headers: { 
+              Authorization: `Bearer ${authToken}`, 
+              'ngrok-skip-browser-warning': 'true' 
+            },
+          }
+        );
+        
+        console.log('Order users response:', response.data);
+        
+        // Transform the data to user list format
+        if (response.data && response.data.success) {
+          setUsers(response.data.items || []);
+        } else {
+          setError(response.data.message || 'Failed to fetch users');
+        }
+      } catch (err: any) {
+        console.error('Error fetching order users:', err);
+        setError(err.response?.data?.message || err.message || 'Failed to fetch users');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchOrderUsers();
+  }, [isOpen, orderId]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div>
+      <div
+        className="modal show d-block"
+        style={{ background: '#00000080' }}
+        role="dialog"
+        aria-labelledby="orderUsersModalTitle"
+        aria-hidden="true"
+      >
+        <div className="modal-dialog modal-dialog-centered">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h5 className="modal-title" id="orderUsersModalTitle">
+                Select User to Chat
+              </h5>
+              <button
+                type="button"
+                className="btn-close"
+                onClick={onClose}
+                aria-label="Close"
+              ></button>
+            </div>
+
+            <div className="modal-body" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+              {loading ? (
+                <div className="text-center py-4">
+                  <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                  </div>
+                  <p className="text-muted mt-2">Loading users...</p>
+                </div>
+              ) : error ? (
+                <div className="alert alert-danger" role="alert">
+                  <i className="bi bi-exclamation-triangle me-2"></i>
+                  {error}
+                </div>
+              ) : users.length > 0 ? (
+                <div className="list-group">
+                  {users.map((user: any, index: number) => {
+                    // Extract user data from the API response structure
+                    const receiverUser = user.receiverUser || user;
+                    const buyerId = user.buyerId || user.BuyerId;
+                    const ppdId = user.ppdId || user.PPDId;
+                    const transxid = user.transxId || user.TransxId;
+                    const fullName = receiverUser.fullName || receiverUser.name || 'Unknown User';
+                    const image = receiverUser.image || null;
+                    const isOnline = receiverUser.isOnline || false;
+                    const lastSeen = receiverUser.lastSeen || null;
+                    
+                    // Determine user type and ID based on available IDs
+                    let userType = 'User';
+                    let userId:any = null;
+                    let tagColor = '#d1ecf1';
+                    let tagTextColor = '#0c5460';
+                    
+                    if (buyerId) {
+                        userType = 'Buyer';
+                        userId = buyerId;
+                        tagColor = '#d1ecf1';
+                        tagTextColor = '#0c5460';
+                    } else if (ppdId) {
+                        userType = 'PPD';
+                        userId = ppdId;
+                        tagColor = '#cce5ff';
+                        tagTextColor = '#004085';
+                    } else if (transxid) {
+                        userType = 'GoX';
+                        userId = transxid;
+                        tagColor = '#e2e3f0';
+                        tagTextColor = '#383d41';
+                    }
+                    
+                    // Generate initials for avatar
+                    const initials = fullName
+                      .split(' ')
+                      .map((name: string) => name.charAt(0))
+                      .join('')
+                      .toUpperCase()
+                      .slice(0, 2);
+
+                    return (
+                      <div
+                        key={index}
+                        className="user-item d-flex align-items-center justify-content-between p-3 border-bottom"
+                        style={{ cursor: 'pointer', transition: 'background-color 0.2s' }}
+                        onClick={() => onUserSelect({
+                          id: userId,
+                          name: fullName,
+                          image: image,
+                          isOnline: isOnline,
+                          lastSeen: lastSeen,
+                          userType: userType
+                        })}
+                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f8f9fa'}
+                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                      >
+                        <div className="d-flex align-items-center flex-grow-1">
+                          <div 
+                            className="user-avatar me-3 d-flex align-items-center justify-content-center"
+                            style={{ 
+                              width: '50px', 
+                              height: '50px', 
+                              borderRadius: '50%',
+                              backgroundColor: '#e9ecef',
+                              overflow: 'hidden'
+                            }}
+                          >
+                            {image ? (
+                              <img 
+                                src={image} 
+                                alt={fullName}
+                                style={{ 
+                                  width: '100%', 
+                                  height: '100%', 
+                                  objectFit: 'cover' 
+                                }}
+                              />
+                            ) : (
+                              <span 
+                                className="avatar-initials"
+                                style={{ 
+                                  fontSize: '18px', 
+                                  fontWeight: '600',
+                                  color: '#6c757d'
+                                }}
+                              >
+                                {initials}
+                              </span>
+                            )}
+                          </div>
+                          
+                          <div className="flex-grow-1">
+                            <div className="d-flex align-items-center mb-1">
+                              <h6 className="mb-0 me-2" style={{ fontSize: '16px', fontWeight: '500' }}>
+                                {fullName}
+                              </h6>
+                              <span 
+                                className="user-role-tag"
+                                style={{
+                                  backgroundColor: tagColor,
+                                  color: tagTextColor,
+                                  fontSize: '12px',
+                                  padding: '2px 8px',
+                                  borderRadius: '12px',
+                                  fontWeight: '500'
+                                }}
+                              >
+                                {userType}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div className="user-status d-flex align-items-center">
+                          <span 
+                            className={`status-dot me-2`}
+                            style={{
+                              width: '8px',
+                              height: '8px',
+                              borderRadius: '50%',
+                              backgroundColor: isOnline ? '#28a745' : '#6c757d'
+                            }}
+                          ></span>
+                          <span 
+                            className="status-text"
+                            style={{ 
+                              fontSize: '14px',
+                              color: isOnline ? '#28a745' : '#6c757d',
+                              fontWeight: '500'
+                            }}
+                          >
+                            {isOnline ? 'Online' : 'Offline'}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-5">
+                  <i className="bi bi-person-x display-4 text-muted"></i>
+                  <p className="text-muted mt-3">No users found for this order</p>
+                </div>
+              )}
             </div>
           </div>
         </div>

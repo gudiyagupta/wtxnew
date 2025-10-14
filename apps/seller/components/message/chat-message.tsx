@@ -1,5 +1,5 @@
 // third-party
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import moment from 'moment';
 import DatePicker from 'react-datepicker';
 import toast from 'react-hot-toast';
@@ -56,11 +56,31 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   const [selectedAttachments, setSelectedAttachments] = useState<any[]>([]);
   const [selectedAttachmentIndex, setSelectedAttachmentIndex] = useState(0);
 
+  // Message refs for scrolling to replied messages
+  const messageRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+
   // Handle attachment click
   const handleAttachmentClick = (attachments: any[], index: number) => {
     setSelectedAttachments(attachments);
     setSelectedAttachmentIndex(index);
     setIsAttachmentViewerOpen(true);
+  };
+
+  // Scroll to message function
+  const scrollToMessage = (messageId: string) => {
+    const messageElement = messageRefs.current[messageId];
+    if (messageElement && chatContainerRef.current) {
+      messageElement.scrollIntoView({ 
+        behavior: 'smooth', 
+        block: 'center' 
+      });
+      
+      // Add highlight effect
+      messageElement.classList.add('highlight-message');
+      setTimeout(() => {
+        messageElement.classList.remove('highlight-message');
+      }, 2000);
+    }
   };
 
   const getMessageClass = () => {
@@ -173,6 +193,11 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                     {commonMessages[date]?.map((message: any) => (
                       <div
                         key={message?.id}
+                        ref={(el) => {
+                          if (message?.id) {
+                            messageRefs.current[message.id] = el;
+                          }
+                        }}
                         className={`chat-container d-flex flex-column ${
                           message?.sender === 'seller'
                             ? 'align-items-end'
@@ -223,7 +248,11 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                               </div>
                               
                               {/* Replied Message Content */}
-                              <div className="replied-message-content">
+                              <div 
+                                className="replied-message-content"
+                                onClick={() => scrollToMessage(message.replyMessage.id)}
+                                style={{ cursor: 'pointer' }}
+                              >
                                 <div className="replied-line"></div>
                                 <span className="replied-text">
                                   {message.replyMessage.content?.text ? (
@@ -364,7 +393,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                           {message?.sender === 'seller' && (
                             <span className="message-status-icon">
                               {message?.status === 'read' ? (
-                                <i className="bi bi-check-all text-primary fs-4" title="Read"></i>
+                                <i className="bi bi-check-all text-info fs-4" title="Read"></i>
                               ) : message?.status === 'delivered' ? (
                                 <i className="bi bi-check-all text-muted fs-4" title="Delivered"></i>
                               ) : (

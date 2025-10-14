@@ -1,16 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useQuery } from '@apollo/client';
-import { formatDate, slugify } from 'apps/buyer/utils/functions';
-// import { rfqProfileQuery, ChatUser } from 'apps/buyer/utils/rfqProfileQuery';
-import { debounce } from 'apps/buyer/utils/elasticsearch';
-// import RFQCard from '../cards/rfq-card-1';
-// import CustomPagination from '../pagination/CustomPagination';
 import { GET_ORDER_LIST_WITH_PAGINATION } from 'apps/seller/graphql/queries/order';
 import Cookies from 'js-cookie';
 import './profile-modal.css';
 import RFQCard from '../cards/rfq-card';
 import { rfqProfileQuery } from 'apps/seller/utils/rfqProfileQuery';
 import CustomPaginationSeller from '../pagination/CustomPaginationSeller';
+import { debounce } from './chat-sidebar-search';
+import { formatDate, slugify } from 'apps/seller/utils';
 
 interface ProfileModalProps {
   isOpen: boolean;

@@ -236,3 +236,24 @@ export const getUserData = async (userId: string, userType: string) => {
     );
   return response.data;
 };
+
+export const handleDownload = async (url: string, name?: string) => {
+  const imageUrl = url || 'https://example.com/image.jpg'; // Replace with your image URL
+  try {
+    const response = await fetch(imageUrl, { mode: 'cors' }); // or 'no-cors' if necessary
+    const blob = await response.blob();
+
+    const blobUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = name || 'my-image.jpg'; // Desired file name
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    // Cleanup
+    window.URL.revokeObjectURL(blobUrl);
+  } catch (error) {
+    console.error('Failed to download image:', error);
+  }
+};

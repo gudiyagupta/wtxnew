@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import moment from 'moment';
 import DatePicker from 'react-datepicker';
 import toast from 'react-hot-toast';
@@ -54,11 +54,28 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
    const [selectedAttachments, setSelectedAttachments] = useState<any[]>([]);
    const [selectedAttachmentIndex, setSelectedAttachmentIndex] = useState(0);
  
+   // Message refs for scrolling to replied messages
+   const messageRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+
    // Handle attachment click
    const handleAttachmentClick = (attachments: any[], index: number) => {
      setSelectedAttachments(attachments);
      setSelectedAttachmentIndex(index);
      setIsAttachmentViewerOpen(true);
+   };
+
+   // Scroll to message when clicking on a reply
+   const scrollToMessage = (messageId: string) => {
+     const messageElement = messageRefs.current[messageId];
+     if (messageElement) {
+       messageElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+       
+       // Add temporary highlight effect
+       messageElement.classList.add('highlight-message');
+       setTimeout(() => {
+         messageElement.classList.remove('highlight-message');
+       }, 2000);
+     }
    };
   const getMessageClass = () => {
     if (media?.length > 0) return 'message-fixed-height1';
@@ -170,11 +187,14 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                     {commonMessages[date]?.map((message: any) => (
                       <div
                         key={message?.id}
+                        ref={(el) => {
+                          if (el) messageRefs.current[message?.id] = el;
+                        }}
                         className={`chat-container d-flex flex-column ${
                           message?.sender === 'ppd'
                             ? 'align-items-end'
                             : 'align-items-start'
-                        }position-relative message-hover-container`}
+                        } position-relative message-hover-container`}
                       >
                             {/* Reply Message with Integrated Reply */}
                         {message?.replyMessage ? (
@@ -185,8 +205,8 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                                 className="btn btn-sm btn-light reply-button position-absolute"
                                 style={{
                                   top: '-35px',
-                                  right: message?.sender === 'seller' ? 'auto' : '-5px',
-                                  left: message?.sender === 'seller' ? '10px' : 'auto',
+                                  right: message?.sender === 'ppd' ? 'auto' : '-5px',
+                                  left: message?.sender === 'ppd' ? '10px' : 'auto',
                                   opacity: 0,
                                   transition: 'opacity 0.2s',
                                 }}
@@ -200,7 +220,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                               {/* Replied Message Header */}
                               <div className="replied-message-header">
                                 <span className="replied-sender-name">
-                                  {message.replyMessage.sender === 'seller' ? 'You' : 
+                                  {message.replyMessage.sender === 'ppd' ? 'You' : 
                                    message.replyMessage.sender === 'buyer' ? 'Buyer' :
                                    message.replyMessage.sender === 'ppd' ? 'PPD' :
                                    message.replyMessage.sender === 'transx' ? 'TransX' : 'User'}
@@ -220,7 +240,11 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                               </div>
                               
                               {/* Replied Message Content */}
-                              <div className="replied-message-content">
+                              <div 
+                                className="replied-message-content"
+                                onClick={() => scrollToMessage(message.replyMessage.id)}
+                                style={{ cursor: 'pointer' }}
+                              >
                                 <div className="replied-line"></div>
                                 <span className="replied-text">
                                   {message.replyMessage.content?.text ? (
@@ -327,8 +351,8 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                                 className="btn btn-sm btn-light reply-button position-absolute"
                                 style={{
                                   top: '-35px',
-                                  right: message?.sender === 'seller' ? 'auto' : '-5px',
-                                  left: message?.sender === 'seller' ? '10px' : 'auto',
+                                  right: message?.sender === 'ppd' ? 'auto' : '-5px',
+                                  left: message?.sender === 'ppd' ? '10px' : 'auto',
                                   opacity: 0,
                                   transition: 'opacity 0.2s',
                                 }}
@@ -346,7 +370,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
 
                         <small className="d-block pt-0 me-1 d-flex align-items-center gap-1">
                           {formatDate(message?.updatedAt, 'h:mm A')}
-                          {message?.sender === 'seller' && (
+                          {message?.sender === 'ppd' && (
                             <span className="message-status-icon">
                               {message?.status === 'read' ? (
                                 <i className="bi bi-check-all text-primary fs-4" title="Read"></i>

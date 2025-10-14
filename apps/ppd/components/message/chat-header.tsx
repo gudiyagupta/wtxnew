@@ -182,9 +182,6 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           }
           alt="User"
         />
-        {selectedUser?.status === 'online' && (
-          <div className="online header-online"></div>
-        )}
         <div>
           <h3 className="fs-5 mb-0">
             {userName?.name || selectedUser?.receiverUser?.fullName}
@@ -198,9 +195,6 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
             }
           </small>
         </div>
-        <h3 className="fs-5">
-          {userName?.name || selectedUser?.receiverUser?.fullName}
-        </h3>
       </div>
       <div className="chat-usersection d-flex justify-content-end justify-lg-content-between align-items-center flex-grow-1 mt-2 mt-md-0">
         <div className="d-flex align-items-center">

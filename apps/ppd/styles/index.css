@@ -245,16 +245,29 @@
   background-color: #e9ecef !important;
 }
 
+/* Highlight message animation for reply scroll */
 .highlight-message {
-  animation: highlight-fade 2s ease-in-out;
+  animation: highlightMessage 2s ease-in-out;
+  border-radius: 8px;
+  background-color: rgba(13, 110, 253, 0.1);
+  border: 2px solid rgba(13, 110, 253, 0.3);
 }
 
-@keyframes highlight-fade {
+@keyframes highlightMessage {
   0% {
-    background-color: #fff3cd;
+    background-color: rgba(13, 110, 253, 0.3);
+    border-color: rgba(13, 110, 253, 0.6);
+    transform: scale(1.02);
+  }
+  50% {
+    background-color: rgba(13, 110, 253, 0.2);
+    border-color: rgba(13, 110, 253, 0.4);
+    transform: scale(1.01);
   }
   100% {
-    background-color: transparent;
+    background-color: rgba(13, 110, 253, 0.1);
+    border-color: rgba(13, 110, 253, 0.3);
+    transform: scale(1);
   }
 }
 
@@ -270,10 +283,10 @@
   border-radius: 12px;
   padding: 12px 16px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  border-left: 3px solid #0d6efd;
 }
 
 .replied-message-header {
+  gap: 10px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -296,6 +309,13 @@
   align-items: flex-start;
   gap: 8px;
   margin-bottom: 8px;
+}
+
+/* Hover effect for replied message content */
+.replied-message-content:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
 }
 
 .replied-line {

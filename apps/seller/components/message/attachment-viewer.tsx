@@ -1,8 +1,7 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import { DOC_ICON, PDF_ICON } from 'apps/buyer/assets';
-import { handleDownload } from 'apps/buyer/utils/functions';
 import './attachment-viewer.css';
+import { handleDownload } from 'apps/seller/utils';
 
 interface AttachmentViewerProps {
   isOpen: boolean;

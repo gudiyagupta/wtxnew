@@ -1,16 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useQuery } from '@apollo/client';
-import { formatDate, slugify } from 'apps/buyer/utils/functions';
-// import { rfqProfileQuery, ChatUser } from 'apps/buyer/utils/rfqProfileQuery';
-import { debounce } from 'apps/buyer/utils/elasticsearch';
-// import RFQCard from '../cards/rfq-card-1';
-// import CustomPagination from '../pagination/CustomPagination';
-import { GET_ORDER_LIST_WITH_PAGINATION } from 'apps/seller/graphql/queries/order';
-import Cookies from 'js-cookie';
+// import { formatDate, slugify } from 'apps/buyer/utils/functions';
+import { GET_ORDER_HISTORY } from 'apps/ppd/graphql/queries';
 import './profile-modal.css';
+import { rfqProfileQuery } from 'apps/ppd/utils/rfqProfileQuery';
+import { debounce } from './chat-sidebar-search';
+import CustomPagination from '../pagination/customPagination';
 import RFQCard from '../cards/rfq-card';
-import { rfqProfileQuery } from 'apps/seller/utils/rfqProfileQuery';
-import CustomPaginationSeller from '../pagination/CustomPaginationSeller';
+import { formatDate, slugify } from 'apps/ppd/utils';
+
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -95,21 +93,19 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
   };
 
   // Use GraphQL query for orders
-  const { data: ordersResponse, loading: ordersQueryLoading, refetch: refetchOrders } = useQuery(GET_ORDER_LIST_WITH_PAGINATION, {
+  const { data: ordersResponse, loading: ordersQueryLoading, refetch: refetchOrders } = useQuery(GET_ORDER_HISTORY, {
     variables: {
-      sellerId: Cookies.get('userId') || '',
+      search: ordersSearchTerm || null,
       filter: {
         buyerId: userData?.chatUser?.buyerId || null
       },
-      limit: pageSize,
-      page: ordersCurrentPage,
-      orderNumber: ordersSearchTerm || null
+      sort: 'NEW_TO_OLD'
     },
     skip: activeTab !== 'orders' || !userData?.chatUser,
     onCompleted: (data) => {
-      if (data?.getOrderListBySellerId?.success && data?.getOrderListBySellerId?.data) {
-        setOrdersData(data.getOrderListBySellerId.data);
-        setOrdersTotalItems(data.getOrderListBySellerId.totalCount || 0);
+      if (data?.getOrderHistory?.success && data?.getOrderHistory?.data) {
+        setOrdersData(data.getOrderHistory.data);
+        setOrdersTotalItems(data.getOrderHistory.data.length || 0);
       }
     }
   });
@@ -137,13 +133,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
   const handleOrdersPageChange = (selectedPage: number) => {
     setOrdersCurrentPage(selectedPage);
     refetchOrders({
-      sellerId: Cookies.get('userId') || '',
+      search: ordersSearchTerm || null,
       filter: {
         buyerId: userData?.chatUser?.buyerId || null
       },
-      limit: pageSize,
-      page: selectedPage,
-      orderNumber: ordersSearchTerm || null
+      sort: 'NEW_TO_OLD'
     });
   };
 
@@ -160,13 +154,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
     debounce((searchTerm: string) => {
       setOrdersCurrentPage(0);
       refetchOrders({
-        sellerId: Cookies.get('userId') || '',
+        search: searchTerm || null,
         filter: {
           buyerId: userData?.chatUser?.buyerId || null
         },
-        limit: pageSize,
-        page: 0,
-        orderNumber: searchTerm || null
+        sort: 'NEW_TO_OLD'
       });
     }, 500),
     [userData?.chatUser]
@@ -537,44 +529,13 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
             type: 'outlined',
             name: 'View Details',
             handler: () => {
-              // Determine if it's Open or Invited RFQ
-              const isOpenRFQ = rfq.openRFQ === true || rfq.__typename === 'OpenRFQ';
-              
-              // Route based on status and RFQ type (Open/Invited)
-              if (rfq.status === 'Raised') {
-                // Raised status routes
-                if (isOpenRFQ) {
-                  // Open RFQ - Raised
-                  window.location.href = `/app/open-rfq-quote-form/${rfq.id}`;
-                } else {
-                  // Invited RFQ - Raised
-                  window.location.href = `/app/invited-rfq-submit-quote/${rfq.id}`;
-                }
-              } else if (rfq.status === 'Ongoing_Discussion') {
-                // Ongoing Discussion routes
-                if (isOpenRFQ) {
-                  // Open RFQ - Ongoing Discussion
-                  window.location.href = `/app/onGoing-rfq-view-quote/${rfq.id}?type=OpenRFQ`;
-                } else {
-                  // Invited RFQ - Ongoing Discussion
-                  window.location.href = `/app/onGoing-rfq-view-quote/${rfq.id}?type=InvitedRFQ`;
-                }
-              } else if (rfq.status === 'Accepted') {
-                // Accepted status routes
-                if (isOpenRFQ) {
-                  // Open RFQ - Accepted
-                  window.location.href = `/app/accepted-rfq-view-quote/${rfq.id}?type=Open`;
-                } else {
-                  // Invited RFQ - Accepted
-                  window.location.href = `/app/accepted-rfq-view-quote/${rfq.id}?type=Invited`;
-                }
+              // Route based on status
+              if (rfq.status === 'Accepted') {
+                // Accepted status - go to applied route
+                window.location.href = `/app/rfq-details/applied-${rfq.id}`;
               } else {
-                // Fallback for other statuses
-                if (isOpenRFQ) {
-                  window.location.href = `/app/open-rfq-quote-form/${rfq.id}`;
-                } else {
-                  window.location.href = `/app/invited-rfq-submit-quote/${rfq.id}`;
-                }
+                // All other statuses - go to invited route
+                window.location.href = `/app/rfq-details/invited-${rfq.id}`;
               }
             }
           }
@@ -626,7 +587,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
                 ))}
                 {rfqTotalItems > pageSize && (
                   <div className="mt-4">
-                    <CustomPaginationSeller
+                    <CustomPagination
                       totalItems={rfqTotalItems}
                       currentPage={rfqCurrentPage}
                       pageSize={pageSize}
@@ -680,8 +641,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            // Redirect to order detail page
-            window.location.href = `/app/order/${order.id}`;
+            window.location.href = `/app/order-history/${order.id}?ppd-poID=${order.id}`;
           },
         },
       ],
@@ -740,7 +700,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
             </div>
             {ordersTotalItems > pageSize && (
               <div className="mt-4">
-                <CustomPaginationSeller
+                <CustomPagination
                   totalItems={ordersTotalItems}
                   currentPage={ordersCurrentPage}
                   pageSize={pageSize}

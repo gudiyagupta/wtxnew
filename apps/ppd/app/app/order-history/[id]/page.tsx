@@ -41,6 +41,7 @@ import {
   PPD_ORDER_HISTORY_VIEW_TRACKORDER_DETAIL,
 } from 'apps/ppd/constants/mix_panel_constant';
 import { formattedAddress } from 'apps/ppd/utils/functions';
+import MessageDropdown from '../../../../components/message/message-dropdown';
 
 const ASSIGN_DRIVER_STATUS = [
   'READY_FOR_PICKUP_SELLER',
@@ -341,6 +342,12 @@ const page = (props: any) => {
             Track Order
           </button>
         )}
+      
+      {/* Message Dropdown */}
+      <MessageDropdown 
+        orderId={apiData?.id} 
+        orderDetails={apiData}
+      />
     </div>
   </div>
 </div>

@@ -24,6 +24,7 @@ import ChatBox from 'apps/ppd/components/message/chat-box';
 import ChatComponent from 'apps/ppd/components/message/chat-message';
 import ChatNotFound from 'apps/ppd/components/message/chat-not-found';
 import Cookies from 'js-cookie';
+import { RFQOrdersSelectionModal } from 'apps/ppd/components/message/new-chat-modals';
 
 const Message = () => {
   const router = useRouter();
@@ -464,11 +465,17 @@ const Message = () => {
     try {
       const { buyerId, buyerName, buyerImage, userType, rfqData } = userData;
       
+      // Validate required fields
+      if (!buyerId) {
+        toast.error('Missing buyer information');
+        return;
+      }
+            
       // Create chat user object
       const chatUser = {
         id: '', // Temporary ID for new chat
         buyerId: buyerId,
-        sellerId: Cookies.get('userId'),
+        ppdId: Cookies.get('userId'),
         receiverUser: {
           fullName: buyerName,
           image: buyerImage
@@ -508,9 +515,9 @@ const Message = () => {
         handleCloseModals();
         
         // Create chat in backend
-        const mySellerId = Cookies.get('userId');
+        const myPpdId = Cookies.get('userId');
         const CreateChatBody = {
-          sellerId: mySellerId,
+          ppdId: myPpdId,
           buyerId: buyerId,
         };
         
