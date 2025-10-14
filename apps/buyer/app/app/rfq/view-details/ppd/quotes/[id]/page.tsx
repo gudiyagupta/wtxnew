@@ -13,7 +13,7 @@ import RFQFilterComponent from '../../../../RFQFilterComponent';
 import { GET_ONGOING_OPEN_RFQ_QUOTE } from '../../../../../../../graphql/queries';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_RFQPPD_ONGOINGVIEWQUOTE } from 'apps/buyer/constants/mix_panel_constant';
-import { formatDecimalPrice, getMatchScore } from 'apps/buyer/utils/functions';
+import { formatDecimalPrice, getMatchBreakdownTooltip, getMatchScore } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string };
@@ -63,6 +63,7 @@ export default function Id({ params }: Props) {
               image: 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
               productId: item?.productId,
              matchScore:getMatchScore(item?.rank,item?.totalScore),
+             tooltipText :getMatchBreakdownTooltip(item),
               title: 'Quote ID: ',
               title_value: `${item?.id}` || 'N/A',
               items: [
@@ -158,6 +159,7 @@ export default function Id({ params }: Props) {
               productId: item?.productId,
               title: 'Quote ID: ',
                 matchScore:getMatchScore(item?.rank,item?.totalScore),
+                   tooltipText :getMatchBreakdownTooltip(item),
               title_value: `${item?.id}` || 'N/A',
               items: [
                 {

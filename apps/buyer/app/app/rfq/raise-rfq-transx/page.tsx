@@ -79,7 +79,7 @@ const RaiseRFQ = () => {
   const [sellerUnit, setSellerUnit] = useState('');
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
-    orderStatus: 'OPEN',
+    // orderStatus: 'OPEN',
     poType: 'Ppd',
     searchForPPdOrder: true,
   });

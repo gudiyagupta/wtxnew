@@ -96,11 +96,11 @@ const RFQCard = (props: any) => {
         type={data?.matchScore?.score}
         text={data?.matchScore?.text}
       />
-      {["best", "second", "third"].includes(data.matchScore.score) && (
+      {/* {["best", "second", "third"].includes(data.matchScore.score) && ( */}
         <Tooltip>
-          {data.matchScore.text}
+          {data.tooltipText}
         </Tooltip>
-      )}
+      {/* )} */}
     </div>
   )
 }
