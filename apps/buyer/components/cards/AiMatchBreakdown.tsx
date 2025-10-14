@@ -75,7 +75,7 @@ const AiMatchBreakdown: React.FC<AiMatchBreakdownProps> = ({ type, scores }) => 
                   }}
                 />
               </ProgressBar>
-              <span className="fw-semibold">{value}%</span>
+              <span className="fw-semibold">{Math.round(value)}%</span>
             </div>
           </div>
         );

@@ -566,18 +566,82 @@ export function slugify(name: string | undefined) {
 export function deslugify(slug: string) {
   return slug?.replace(/-/g, " ");
 }
-export const  getMatchScore=(rank: number,totalMatch:number)=> {
-  switch (rank) {
-    case 1:
-      return { score: "best", text: "Best Match" };
-    case 2:
-      return { score: "second", text: "Second Match" };
-    case 3:
-      return { score: "third", text: "Third Match" };
-    case 0:
-          return { score: "defaultScore", text: `${totalMatch?totalMatch:0}% Match` };
-    default:
-      return { score: "defaultScore", text: `${totalMatch?totalMatch:0}% Match` };
+// export const  getMatchScore=(rank: number,totalMatch:number)=> {
+//   switch (rank) {
+//     case 1:
+//       return { score: "best", text: "Best Match" };
+//     case 2:
+//       return { score: "second", text: "Second Match" };
+//     case 3:
+//       return { score: "third", text: "Third Match" };
+//   case 0:
+//   return { score: "defaultScore", text: `${totalMatch ? Math.round(totalMatch) : 0}% Match` };
+// default:
+//   return { score: "defaultScore", text: `${totalMatch ? Math.round(totalMatch) : 0}% Match` };
+
+//   }
+// }
+export const getMatchScore = (
+  rank?: number,
+  totalScore?: any,
+  totalQuotes?: any
+) => {
+  if (totalQuotes === 1) {
+    return { score: "defaultScore", text: `${Math.round(totalScore)}% Match` };
   }
-}
+
+  if (totalQuotes === 2 || (totalQuotes >= 3 && totalQuotes <= 4)) {
+    if (rank === 1) return { score: "best", text: "Best Match" };
+    return { score: "defaultScore", text: `${Math.round(totalScore)}% Match` };
+  }
+
+  if (totalQuotes >= 5) {
+    switch (rank) {
+      case 1:
+        return { score: "best", text: "Best Match" };
+      case 2:
+        return { score: "second", text: "Second Match" };
+      case 3:
+        return { score: "third", text: "Third Match" };
+      default:
+        return { score: "defaultScore", text: `${Math.round(totalScore)}% Match` };
+    }
+  }
+
+  // fallback
+  return { score: "defaultScore", text: `${Math.round(totalScore)}% Match` };
+};
+
+export const getMatchBreakdownTooltip = (quoteDetail: any) => {
+  if (!quoteDetail) return "No match details available";
+
+  const round = (val: any) => (val != null ? Math.round(val) : 0);
+
+  const {
+    totalScore,
+    priceScore,
+    productScore,
+    quantityScore,
+    deliveryScore,
+    estimateTimeScore,
+    notesScore,
+  } = quoteDetail;
+
+  const breakdown = [
+    { label: "Overall Match", value: round(totalScore) },
+    { label: "Price Match", value: round(priceScore) },
+    { label: "Product Match", value: round(productScore) },
+    { label: "Quantity Match", value: round(quantityScore) },
+    { label: "Delivery Match", value: round(deliveryScore) },
+    { label: "Estimate Time Match", value: round(estimateTimeScore) },
+    { label: "Notes Match", value: round(notesScore) },
+  ]
+    .filter((item) => item.value > 0)
+    .map((item) => `${item.label}: ${item.value}%`)
+    .join(", "); // separate by comma
+
+  return breakdown ? `AI Match Breakdown: ${breakdown}` : "No match details available";
+};
+
+
 
