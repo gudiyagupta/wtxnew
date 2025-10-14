@@ -340,7 +340,7 @@ export const fetchAiQuery = async (query: string) => {
   if (authToken) headers.token = authToken;
 
   const response = await axios.post(
-    `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}chat_seller/`,
+    `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}chat_seller`,
     body,
     { headers }
   );
