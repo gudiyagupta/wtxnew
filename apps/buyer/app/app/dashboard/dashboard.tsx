@@ -177,7 +177,7 @@ const Dashboard = () => {
             A complete profile opens up new business opportunities.
           </p>
         </div>
-       {getKycStatus(buyerData?.kyc) === false && buyerData?.onboardedStatus && ( <button
+       {getKycStatus(buyerData?.kyc) && ( <button
           type="submit"
           onClick={() => router.push('/app/profile/edit/company-info')}
           className="btn-filled mt-3 mt-md-0"
