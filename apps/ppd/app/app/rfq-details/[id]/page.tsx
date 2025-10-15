@@ -204,6 +204,11 @@ const RFQDetails = (props: any) => {
     router.push('/app/message');
   };
   const updateRFQHandler = async () => {
+    // Prevent multiple clicks
+    if (isloading) {
+      return;
+    }
+    
     if (+overAllPrice <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
       return;
@@ -242,13 +247,14 @@ const RFQDetails = (props: any) => {
             quoteId: successRfq?.updateQuotation?.quoteId,
            rfqType: "Ppd"
         })
+        // Keep button disabled after successful update
        
       } else {
         if (!successRfq?.updateQuotation?.success) {
           toast.error(successRfq?.updateQuotation?.message);
         }
+        setisLoading(false);
       }
-      setisLoading(false);
     } catch (err: any) {
       console.log(err);
       toast.error(err.message);
@@ -338,13 +344,14 @@ const RFQDetails = (props: any) => {
             quoteId: successRfq?.sendQuotation?.quoteId,
            rfqType: "Ppd"
         })
+        // Keep button disabled after successful submission
       } else {
        
             toast.error(successRfq?.sendQuotation?.message);
+            setisLoading(false);
           
         
       }
-      setisLoading(false);
     } catch (err: any) {
       console.log(err);
       toast.error(err.message);
@@ -1627,6 +1634,7 @@ const RFQDetails = (props: any) => {
                         <button
                           className="btn-internal-5 w-100 mt-5 fs-6"
                           onClick={updateRFQHandler}
+                          disabled={isloading}
                         >
                           Submit Updated Quote
                         </button>
