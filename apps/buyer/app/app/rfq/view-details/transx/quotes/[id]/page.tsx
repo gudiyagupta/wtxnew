@@ -29,6 +29,7 @@ export default function Id({ params }: Props) {
   // RFQ filter inputs
   const [filterInput, setFilterInput] = useState<any>({
     sort: 'NEW_TO_OLD',
+    rankSort:true
   });
 
   // API - ongoing RFQ quote list
@@ -61,7 +62,7 @@ export default function Id({ params }: Props) {
                 ? 'New Quote Received'
                 : '',
               image: item?.productImage,
-                matchScore: getMatchScore(item.rank, item.totalScore, OnGoing_Rfq_Detail.length),
+           matchScore: getMatchScore(item.rank, item.totalScore, OnGoing_Rfq_Detail.length,filterInput?.rankSort),
               // matchScore:getMatchScore(item?.rank,item?.totalScore),
                 tooltipText :getMatchBreakdownTooltip(item),
               productId: item?.productId,
@@ -167,7 +168,7 @@ export default function Id({ params }: Props) {
               image: item?.productImage,
               productId: item?.productId,
               title: 'Quote ID: ',
-                matchScore: getMatchScore(item.rank, item.totalScore, OnGoing_Rfq_Detail.length),
+               matchScore: getMatchScore(item.rank, item.totalScore, OnGoing_Rfq_Detail.length,filterInput?.rankSort),
             //  matchScore:getMatchScore(item?.rank,item?.totalScore),
                tooltipText :getMatchBreakdownTooltip(item),
               title_value: ` ${item?.id}` || 'N/A',
@@ -308,6 +309,7 @@ export default function Id({ params }: Props) {
             showPriceRange
             isQuoteList
             showUpdateType
+              showrankType
             type="Transx"
           />
         </div>
