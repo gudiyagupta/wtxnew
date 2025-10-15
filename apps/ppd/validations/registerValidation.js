@@ -45,7 +45,7 @@ const registerValidationSchema = yup.object({
 //     'Enter correct url'
 // ),
   country: yup.string().required(COUNTRY_REQUIRED),
-  isMobileVerified: yup.bool().oneOf([true], PHONE_NOT_VERIFIED),
+  // isMobileVerified: yup.bool().oneOf([true], 'Phone number is not required.'),
   tc: yup.bool().oneOf([true], TC_REQUIRED),
   // website_url: yup.string()
   // .matches(

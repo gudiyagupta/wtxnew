@@ -256,6 +256,11 @@ const RFQDetails = (props: any) => {
     }
   };
   const acceptRFQHandler = async () => {
+    // Prevent multiple clicks
+    if (isloading || sendQuoteLoading) {
+      return;
+    }
+    
     // check for user Kyb is done or not
     if (+overAllPriceOpenRFQ <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
@@ -291,6 +296,7 @@ const RFQDetails = (props: any) => {
         toast.error(
           'Please fill all required raw material data and ensure no duplicates'
         );
+        setisLoading(false);
         return;
       }
     }
@@ -1106,7 +1112,7 @@ const RFQDetails = (props: any) => {
                       <button
                         className="btn-internal-5 w-100 mt-5 fs-6"
                         onClick={acceptRFQHandler}
-                        disabled={sendQuoteLoading}
+                        disabled={isloading || sendQuoteLoading}
                       >
                         Submit Quote
                       </button>
