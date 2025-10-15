@@ -33,6 +33,7 @@ const ProductCard3 = (props: any) => {
       <img
         src={item}
         alt="thumbnail"
+        className='object-fit-contain'
         style={{ display: 'block', width: '160px', height: '160px' }}
       />
     );

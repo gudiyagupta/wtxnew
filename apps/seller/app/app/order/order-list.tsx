@@ -91,6 +91,7 @@ function OrderList() {
   const [productInput, setProductInput] = useState<any>({
     sellerId: currentSeller,
     page: page,
+    limit: limit,
     orderNumber: '',
     filter: removeEmptyKeys(filterValues),
   });
@@ -124,12 +125,24 @@ function OrderList() {
 
   // fetch orderlist on change of filterValues, search
   useEffect(() => {
+    setItemOffset(0); // Reset to first page when filters change
     setProductInput({
       ...productInput,
+      page: 1,
       orderNumber: debouncedSearchParam,
       filter: removeEmptyKeys(filterValues),
     });
   }, [filterValues, debouncedSearchParam]);
+
+  // update page when itemOffset changes
+  useEffect(() => {
+    const newPage = itemOffset + 1;
+    setPage(newPage);
+    setProductInput({
+      ...productInput,
+      page: newPage,
+    });
+  }, [itemOffset]);
 
   // update filter values
   useEffect(() => {
@@ -154,8 +167,17 @@ function OrderList() {
     setIsLoading(true);
     try {
       if (data) {
-        setTotalOrders(data.getOrderListBySellerId.data.length);
-        const updatedProductList = data?.getOrderListBySellerId?.data.map(
+        const responseData = data.getOrderListBySellerId.data;
+        // If we got less than limit, we're on the last page
+        // Otherwise, estimate total as (current page * limit) + some buffer
+        if (responseData.length < limit) {
+          setTotalOrders(itemOffset * limit + responseData.length);
+        } else {
+          // Estimate there's at least one more page
+          setTotalOrders((itemOffset + 2) * limit);
+        }
+        
+        const updatedProductList = responseData.map(
           (item: any) => {
             if (item?.createdAt) {
               return {
@@ -197,11 +219,8 @@ function OrderList() {
     }
   }, [error]);
 
-  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = orders
-    ? orders!.slice(indexOfFirstItem, indexOfLastItem)
-    : [];
+  // Server-side pagination - no need to slice, API returns paginated data
+  const currentItems = orders || [];
 
   // delay api call for search input
   useEffect(() => {
@@ -342,10 +361,10 @@ function OrderList() {
             </div>
           )}
           {/* pagination */}
-          {currentItems && currentItems?.length > 0 && (
+          {currentItems && currentItems?.length > 0 && totalOrders > 0 && (
             <PaginatedItems
               itemsPerPage={itemsPerPage}
-              items={orders}
+              items={{ length: totalOrders }}
               setItemOffset={setItemOffset}
               currentPage={itemOffset}
             />

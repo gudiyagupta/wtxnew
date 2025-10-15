@@ -132,8 +132,8 @@ export const AiSearchBar = ({ id }: any) => {
               <div 
                 className="position-absolute home-product-slider-container"
                 style={{
-                  left: '30px',
-                  top: '74%',
+                  left: '46px',
+                  top: '70%',
                   transform: 'translateY(-50%)',
                   pointerEvents: 'none',
                   zIndex: 1,

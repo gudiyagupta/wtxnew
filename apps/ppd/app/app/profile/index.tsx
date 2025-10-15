@@ -26,6 +26,7 @@ import {
   handleRequestKyc,
   KycStatus,
   MixpanelUserReset,
+  slugify,
 } from 'apps/ppd/utils';
 // api
 import {
@@ -340,7 +341,7 @@ const ProfileControl = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                window.location.href = `/storefront/${data?.getUser?.data?.step1Data?.registeredBusinessName}`
+                                window.location.href = `/storefront/${slugify(data?.getUser?.data?.step1Data?.registeredBusinessName)}`
                               }}
                               className="btn_dark_blue"
                             >

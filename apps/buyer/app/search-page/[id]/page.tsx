@@ -14,6 +14,7 @@ import NoDataFound from 'apps/buyer/components/no-data-found';
 import { ELASTIC_SEARCH_PRODUCT_URL } from 'apps/buyer/constants/env';
 import { searchProducts } from 'apps/buyer/utils/elasticsearch';
 import '../spell-correction.css';
+import { WTX_LOGO } from 'apps/buyer/assets';
 
 const SearchPage = (props: any) => {
   const { params } = props;
@@ -146,7 +147,7 @@ const SearchPage = (props: any) => {
           rating: item?.rating,
           country: item?.country,
           Id: item?.id,
-          thumbnailImageSrc: item?.image,
+          thumbnailImageSrc: item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png',
           itemImageSrc: item?.images,
           isHarvest: item?.isFutureHarvest,
           type: item?.isFutureHarvest ? 'Future Listing' : 'Current Listing',
@@ -602,7 +603,7 @@ const SearchPage = (props: any) => {
                                 rating: item?.rating,
                                 country: item?.country,
                                 Id: item?.id,
-                                thumbnailImageSrc: item?.image,
+                                thumbnailImageSrc: item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png',
                                 itemImageSrc: item?.images,
                                 isHarvest: item?.isFutureHarvest,
                                 type: item?.isFutureHarvest ? 'Future Listing' : 'Current Listing',
