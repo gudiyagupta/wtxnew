@@ -701,7 +701,7 @@ export default function Id({ params }: Props) {
                               <div className="row w-100 mt-1">
                                 <div className="col-4">
                                   <p className="tit-8">
-                                   Estimated Delivery Time (Days)
+                                   Expected Delivery Time (Days)
                                   </p>
                                 </div>
                                 <div className="col-8">
@@ -1048,7 +1048,7 @@ export default function Id({ params }: Props) {
                                   <div className="row w-100 mt-1">
                                     <div className="col-4">
                                       <p className="tit-8">
-                                        Expected Delivery Time (Days){' '}
+                                        Estimated Delivery Time (Days){' '}
                                       </p>
                                     </div>
                                     <div className="col-8">

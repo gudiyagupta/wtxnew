@@ -11,6 +11,7 @@ import StepThreeOnboarding from './StepThreeOnboarding';
 import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
 import { GET_CONSENT } from 'apps/ppd/graphql/mutation/auth';
 import SsoProfileModal from 'apps/ppd/components/IntegrityTracker/ssoProfileModal';
+import Cookies from 'js-cookie';
 
 const OnboardingPage = () => {
   const [step, setStep] = useState(1);
@@ -43,7 +44,7 @@ const OnboardingPage = () => {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const getToken = window?.localStorage?.getItem('userId');
+      const getToken = Cookies.get('userId');
       if (getToken) {
         setUserId(getToken);
       }
