@@ -584,15 +584,23 @@ export function deslugify(slug: string) {
 export const getMatchScore = (
   rank?: number,
   totalScore?: any,
-  totalQuotes?: any
+  totalQuotes?: any,
+  rankSort?: boolean  // default true
 ) => {
+  const scorePercent = `${Math.round(totalScore)}% Match`;
+
+  if (!rankSort) {
+    // If rank sorting is disabled, always return default score
+    return { score: "defaultScore", text: scorePercent };
+  }
+
   if (totalQuotes === 1) {
-    return { score: "defaultScore", text: `${Math.round(totalScore)}% Match` };
+    return { score: "defaultScore", text: scorePercent };
   }
 
   if (totalQuotes === 2 || (totalQuotes >= 3 && totalQuotes <= 4)) {
     if (rank === 1) return { score: "best", text: "Best Match" };
-    return { score: "defaultScore", text: `${Math.round(totalScore)}% Match` };
+    return { score: "defaultScore", text: scorePercent };
   }
 
   if (totalQuotes >= 5) {
@@ -604,13 +612,14 @@ export const getMatchScore = (
       case 3:
         return { score: "third", text: "Third Match" };
       default:
-        return { score: "defaultScore", text: `${Math.round(totalScore)}% Match` };
+        return { score: "defaultScore", text: scorePercent };
     }
   }
 
   // fallback
-  return { score: "defaultScore", text: `${Math.round(totalScore)}% Match` };
+  return { score: "defaultScore", text: scorePercent };
 };
+
 
 export const getMatchBreakdownTooltip = (quoteDetail: any) => {
   if (!quoteDetail) return "No match details available";

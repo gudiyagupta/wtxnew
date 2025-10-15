@@ -14,7 +14,17 @@ import {
   ThisWeekDate,
 } from 'apps/buyer/components/number-converter/utils';
 import Star from 'apps/buyer/components/star/star';
-import { RFQFilterProps } from './interface';
+import { RFQFilterProps } from './interface';import {
+  Button,
+  Card,
+  Col,
+  Container,
+  Form,
+  Modal,
+  Row,
+  Spinner,
+} from 'react-bootstrap';
+
 // css
 import 'react-datepicker/dist/react-datepicker.css';
 import 'rc-slider/assets/index.css';
@@ -28,6 +38,7 @@ interface RFQFilterComponentProps {
   showPriceRange?: boolean;
   showStatus?: boolean;
   showUpdateType?: boolean;
+  showrankType?:boolean;
   isQuoteList?: boolean;
   dateLabel?: string;
   status?: string;
@@ -45,6 +56,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
   showStatus = false,
   showUpdateType = false,
   isQuoteList = false,
+  showrankType,
   dateLabel = 'Posted On',
   status = '',
   TabType = '',
@@ -186,6 +198,31 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
           }}
         />
       </div>
+    
+    
+      {
+              showrankType &&
+      <div
+  className="d-flex flex-wrap align-items-center justify-content-between mb-2 mt-3"
+  style={{ gap: "8px" }}
+>
+  <h6 className="sort-title mb-0">AI Recommendation</h6>
+
+  <Form.Check
+    type="switch"
+    id="ai-recommendation-switch"
+    checked={filterProps?.rankSort || false}
+    onChange={(e) =>
+      setFilterProps({
+        ...filterProps,
+        rankSort: e.target.checked,
+      })
+    }
+  />
+</div>
+      }
+
+
 
       {/* Posted On */}
       <div className="mt-3">
