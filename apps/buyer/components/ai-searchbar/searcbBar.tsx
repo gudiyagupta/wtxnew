@@ -19,7 +19,7 @@ export const AiSearchBar = ({ id }: any) => {
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      if (isAiEnabled) {
+      if (isAiEnabled || pathname!=='/') {
         // AI Search functionality
         setLoading(true);
         try {

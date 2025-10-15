@@ -1,108 +1,5 @@
-// import { Send } from 'lucide-react';
-// import React, { useRef, useEffect } from 'react';
-// import { Card, Badge } from 'react-bootstrap';
-// import './alby.css';
-
-// interface ProductFaq {
-//   id: string;
-//   question: string;
-// }
-
-// interface historyFaq {
-//   question: string;
-//   answer: string;
-// }
-
-// interface ProductDetailsWithFaqProps {
-//   faqs: ProductFaq[];
-//   selectedQuestion: string;
-//   setSelectedQuestion: (q: string) => void;
-//   handleSendQuestion: () => void;
-//   chatHistory: historyFaq[];
-//   loading:boolean
-// }
-
-// const ProductDetailsWithFaq: React.FC<ProductDetailsWithFaqProps> = ({
-//   faqs,
-//   selectedQuestion,
-//   setSelectedQuestion,
-//   handleSendQuestion,
-//   chatHistory,
-//   loading
-// }) => {
-//   const chatEndRef = useRef<HTMLDivElement>(null);
-//   console.log("loading",loading)
-
-//   // Scroll to bottom whenever chatHistory changes
-//   useEffect(() => {
-//     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-//   }, [chatHistory]);
-
-//   return (
-//     <Card className="p-4 shadow-sm border-0 rounded-3 ">
-//       {/* Chat History */}
-//       {chatHistory?.length > 0 && (
-//         <div
-//           className="chat-history mt-4"
-//           style={{ maxHeight: '400px', overflowY: 'auto' }}
-//         >
-//           {chatHistory.map((chat, idx) => (
-//             <div key={idx} className="chat-pair d-flex flex-column mb-3">
-//               <div className="chat-bubble question align-self-end">
-//                 <strong>{chat.question}</strong>
-//               </div>
-//               <div className="chat-bubble answer align-self-start ">
-//                 {chat.answer}
-//               </div>
-//             </div>
-//           ))}
-//           <div ref={chatEndRef} />
-//         </div>
-//       )}
-
-//       {/* FAQ Badges */}
-//       <div className="mt-3 p-4">
-//         {faqs.map((faq) => (
-//           <Badge
-//             key={faq.id}
-//             pill
-//             bg="light"
-//             text="dark"
-//             className="p-3 m-1 border"
-//             style={{ cursor: 'pointer' }}
-//             onClick={() => setSelectedQuestion(faq.question)}
-//           >
-//             {faq.question}
-//           </Badge>
-//         ))}
-//       </div>
-
-//       {/* Input */}
-//       <form
-//         className="research-input-container mt-4 mb-3 d-flex"
-//         onSubmit={(e) => {
-//           e.preventDefault();
-//           handleSendQuestion();
-//         }}
-//       >
-//         <input
-//           type="text"
-//           className="research-input flex-grow-1 me-2"
-//           value={selectedQuestion}
-//           onChange={(e) => setSelectedQuestion(e.target.value)}
-//           placeholder="Ask any question about this product"
-//         />
-//         <button type="submit" className="microphone-btn">
-//           <Send size={20} />
-//         </button>
-//       </form>
-//     </Card>
-//   );
-// };
-
-// export default ProductDetailsWithFaq;
 import { Send } from 'lucide-react';
-import React, { useRef, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Card, Badge, Spinner } from 'react-bootstrap';
 import './alby.css';
 
@@ -118,59 +15,58 @@ interface historyFaq {
 
 interface ProductDetailsWithFaqProps {
   faqs: ProductFaq[];
-  selectedQuestion: string;
-  setSelectedQuestion: (q: string) => void;
-  handleSendQuestion: () => void;
+  handleSendQuestion: (question?: string, fromBadge?: boolean) => void;
   chatHistory: historyFaq[];
   loading: boolean;
 }
 
 const ProductDetailsWithFaq: React.FC<ProductDetailsWithFaqProps> = ({
   faqs,
-  selectedQuestion,
-  setSelectedQuestion,
   handleSendQuestion,
   chatHistory,
-  loading
+  loading,
 }) => {
-  const chatEndRef = useRef<HTMLDivElement>(null);
+  const [inputValue, setInputValue] = useState('');
+  const [isBadgeQuestion, setIsBadgeQuestion] = useState(false);
 
-  // Scroll to bottom whenever chatHistory changes
-  useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [chatHistory, loading]);
+  // Handle manual submit
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputValue.trim()) return;
+
+    handleSendQuestion(inputValue.trim(), false);
+    setInputValue('');
+    setIsBadgeQuestion(false);
+  };
+
+  // Handle badge click
+const handleBadgeClick = async (question: string) => {
+  setInputValue(question);
+  setIsBadgeQuestion(true); // disable input while processing
+
+  try {
+    await handleSendQuestion(question, true); // wait for API call
+  } finally {
+    setInputValue('');      // clear input after response
+    setIsBadgeQuestion(false); // re-enable input
+  }
+};
+
 
   return (
     <Card className="p-4 shadow-sm border-0 rounded-3">
       {/* Chat History */}
-      {chatHistory?.length > 0 && (
-        <div
-          className="chat-history mt-4"
-          style={{ maxHeight: '400px', overflowY: 'auto' }}
-        >
-          {chatHistory.map((chat, idx) => (
-            <div key={idx} className="chat-pair d-flex flex-column mb-3">
-              <div className="chat-bubble question align-self-end">
-                <strong>{chat.question}</strong>
-              </div>
-              <div className="chat-bubble answer align-self-start">
-                {chat.answer}
-              </div>
+      <div className="chat-history mt-4" style={{ maxHeight: '400px', overflowY: 'auto' }}>
+        {chatHistory.map((chat, idx) => (
+          <div key={idx} className="chat-pair d-flex flex-column mb-3">
+            <div className="chat-bubble question align-self-end">
+              <strong>{chat.question}</strong>
             </div>
-          ))}
-          {/* Loading indicator */}
-          {loading && (
-            <div className="chat-bubble answer align-self-start text-muted">
-              <Spinner animation="border" size="sm" className="me-2" />
-              Analyzing...
-            </div>
-          )}
-          <div ref={chatEndRef} />
-        </div>
-      )}
-
-      {/* FAQ Badges */}
-      <div className="mt-3 p-4">
+            <div className="chat-bubble answer align-self-start">{chat.answer}</div>
+          </div>
+        ))}
+      </div>
+           <div className="mt-3 p-4">
         {faqs?.map((faq) => (
           <Badge
             key={faq.id}
@@ -179,37 +75,41 @@ const ProductDetailsWithFaq: React.FC<ProductDetailsWithFaqProps> = ({
             text="dark"
             className="p-3 m-1 border"
             style={{ cursor: 'pointer' }}
-            onClick={() =>{ setSelectedQuestion(faq.question);
-             handleSendQuestion()}}
+            onClick={() => handleBadgeClick(faq.question)}
           >
             {faq.question}
           </Badge>
         ))}
       </div>
 
+      {/* Loader above input */}
+      {loading && (
+        <div className="text-muted small mb-2 d-flex align-items-center"
+        style={{marginLeft:"5px"}}>
+          <Spinner animation="border" size="sm" className="me-2" />
+          Analyzing...
+        </div>
+      )}
+
       {/* Input */}
-      <form
-        className="research-input-container mt-4 mb-3 d-flex"
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleSendQuestion();
-        }}
-      >
+      <form className="research-input-container mt-2 mb-3 d-flex" onSubmit={handleSubmit}>
         <input
           type="text"
           className="research-input flex-grow-1 me-2"
-          value={selectedQuestion}
-          onChange={(e) => setSelectedQuestion(e.target.value)}
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
           placeholder="Ask any question about this product"
-          disabled={loading} // optional: disable input while loading
+          disabled={loading || isBadgeQuestion} // disable for badge question while processing
         />
-        <button type="submit" className="microphone-btn" disabled={loading}>
+        <button type="submit" className="microphone-btn" disabled={loading || !inputValue.trim()}>
           <Send size={20} />
         </button>
       </form>
+
+      {/* FAQ Badges */}
+ 
     </Card>
   );
 };
 
 export default ProductDetailsWithFaq;
-

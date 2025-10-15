@@ -4,15 +4,13 @@ import ProductDetailsWithFaq from './productDataList';
 import { useQuery } from '@apollo/client';
 import { ALBY_URL } from 'apps/buyer/constants/env';
 import { GET_PROMPTS_BY_PRODUCT_ID } from 'apps/buyer/graphql/queries/order';
+import { AnyARecord } from 'dns';
 
-const AlbyData: React.FC<{ productDetail: any ,buyerToken:string}> = ({ productDetail,buyerToken }) => {
-  const [selectedQuestion, setSelectedQuestion] = useState<string>('');
+const AlbyData: React.FC<{ productDetail: any; buyerToken: string }> = ({ productDetail, buyerToken }) => {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [uniqueFaqs, setUniqueFaqs] = useState<any[]>([]);
-  const [loadingresponse,setloadingresponse]=useState(false)
-  const [chatHistory, setChatHistory] = useState<
-    { question: string; answer: string }[]
-  >([]); // ✅ new state
+  const [loadingResponse, setLoadingResponse] = useState(false);
+  const [chatHistory, setChatHistory] = useState<{ question: string; answer: string }[]>([]);
 
   const { data, loading, error } = useQuery(GET_PROMPTS_BY_PRODUCT_ID, {
     variables: { productId: productDetail?.id || '' },
@@ -32,11 +30,15 @@ const AlbyData: React.FC<{ productDetail: any ,buyerToken:string}> = ({ productD
     }
   }, [data]);
 
-  const handleSendQuestion = async () => {
-    if (!selectedQuestion) return;
-   setloadingresponse(true)
+  // Handle sending question
+  const handleSendQuestion:any = async (question?: string, fromBadge = false) => {
+    const finalQuestion = question || '';
+    if (!finalQuestion) return;
+
+    setLoadingResponse(true);
+
     const payload: any = {
-      query: selectedQuestion,
+      query: finalQuestion,
       description: productDetail.description,
       productDescription: {
         name: productDetail?.name,
@@ -70,56 +72,44 @@ const AlbyData: React.FC<{ productDetail: any ,buyerToken:string}> = ({ productD
     try {
       const response = await fetch(`${ALBY_URL}chatbot`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json',
-          token : `${buyerToken}`
-         },
+        headers: {
+          'Content-Type': 'application/json',
+          token: `${buyerToken}`,
+        },
         body: JSON.stringify(payload),
       });
 
       const result = await response.json();
-      console.log('Chatbot response:', result);
 
-      if (!sessionId && result.sessionId) {
-        setSessionId(result.sessionId);
+      if (!sessionId && result.sessionId) setSessionId(result.sessionId);
+
+      // Add question to unique FAQ if not present
+      if (!uniqueFaqs.some((f) => f.prompt === finalQuestion)) {
+        setUniqueFaqs((prev) => [...prev, { _id: Date.now(), prompt: finalQuestion }]);
       }
 
-      // ✅ Add question to unique FAQs if not exists
-      if (!uniqueFaqs.some((f) => f.prompt === selectedQuestion)) {
-        setUniqueFaqs((prev) => [
-          ...prev,
-          { _id: Date.now(), prompt: selectedQuestion },
-        ]);
-      }
-
-      // ✅ Add to chat history
+      // Add to chat history
       setChatHistory((prev) => [
         ...prev,
-        { question: selectedQuestion, answer: result.response || '' },
+        { question: finalQuestion, answer: result.response || '' },
       ]);
-
-      setSelectedQuestion(''); // clear input
-      setloadingresponse(false)
     } catch (err) {
       console.error(err);
-       setloadingresponse(false)
+    } finally {
+      setLoadingResponse(false);
     }
   };
 
   if (loading) return <p>Loading FAQs...</p>;
   if (error) return <p>Error loading FAQs: {error.message}</p>;
 
-  console.log('uniqueFaqs', uniqueFaqs);
-  console.log('chatHistory', chatHistory);
-
   return (
     <div className="container py-4 mb-2">
       <ProductDetailsWithFaq
         faqs={uniqueFaqs.map((f) => ({ id: f._id, question: f.prompt }))}
-        selectedQuestion={selectedQuestion}
-        setSelectedQuestion={setSelectedQuestion}
         handleSendQuestion={handleSendQuestion}
-        chatHistory={chatHistory} // ✅ pass chat history for rendering
-        loading={loadingresponse}
+        chatHistory={chatHistory}
+        loading={loadingResponse}
       />
     </div>
   );

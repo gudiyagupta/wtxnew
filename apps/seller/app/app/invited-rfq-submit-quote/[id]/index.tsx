@@ -893,9 +893,11 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               </div>
                               <div className="col-md-6 col-6">
                                 <p className="tit-1">
-                                  {rfqDetails?.futureHarvestStatus
-                                    ? rfqDetails?.futureHarvestStatus
-                                    : 'N/A'}
+                                       {rfqDetails?.futureHarvestStatus ===
+                                        'harvested'
+                                          ? 'Harvested'
+                                          : 'Not Harvested'}
+                                 
                                 </p>
                               </div>
                             </div>
