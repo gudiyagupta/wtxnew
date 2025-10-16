@@ -1,6 +1,6 @@
 'use client';
 // third party
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@apollo/client';
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
@@ -23,6 +23,7 @@ import {
 } from 'apps/seller/utils';
 // api
 import { STEP_WISE_ONBOARDING_ACTION } from 'apps/seller/graphql/mutation/auth';
+import CustomAddressInput from 'apps/seller/app/(auth)/onboarding/CustomAddressInput';
 
 const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
   // form values
@@ -49,7 +50,7 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
   const redirectToProfile = () => {
     window.location.href = '/app/profile';
   };
-
+ const addressRef = useRef<HTMLInputElement>(null);
   // handle submit step 1
   const handleSubmitStepOne = async (values: any) => {
     // call onboarding api to submit step 1
@@ -177,23 +178,28 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
                   showInputBelow
                 />
 
-                {/* Registered Business Address - Required */}
-                {/* title */}
-                <h5 className="fw-bold my-6">
+             
+                {/* new com */}
+                <>
+                     <h5 className="fw-bold my-6">
                   Registered Business Address{' '}
                   <span className="form-label-required">*</span>
                 </h5>
                 <>
                   {/* Address Line */}
-                  <Field
-                    component={CustomInput}
+                  <CustomAddressInput
+                    innerRef={addressRef}
                     label="Address Line"
                     name="addressLine"
+                    id="address_line"
                     placeHolder="123 business street"
                     className="form-control"
                     type="string"
                     showLabel
                     showInputBelow
+                    countryOptions={countryOptions}
+                    handleCountryChange={handleCountryChange}
+                    handleStateChange={handleStateChange}
                   />
 
                   <div className="">
@@ -263,6 +269,8 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
                       showInputBelow
                     />
                   </div>
+                </>
+              
                 </>
               </div>
 
