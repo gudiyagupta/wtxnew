@@ -312,7 +312,7 @@ export default function RootLayout({
               ) : (
                 <>
                   {!hide && <Header />}
-                  <main className={`${pathname.includes('/app') ? 'mt-18 mt-sm-15' : `${pathname === '/' ? 'mt-10 mt-sm-0' : 'mt-18 mt-sm-0'}`}`}>
+                  <main className={`${pathname.includes('/app') ? 'mt-18 mt-sm-15' : `${pathname === '/' ? 'mt-10 mt-sm-0' : `${!hide ? 'mt-18 mt-sm-0' : ''}`}`}`}>
                     {children}
                   </main>
                   {/* App engagement modal - mobile web only */}
