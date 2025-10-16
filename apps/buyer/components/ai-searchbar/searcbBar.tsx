@@ -9,17 +9,17 @@ import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_SEARCH } from 'apps/buyer/constants/mix_panel_constant';
 import ProductSlider from '../product-slider/ProductSlider';
 
-export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
+export const AiSearchBar = ({ id }: any) => {
   const dispatch = useDispatch();
   const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState<boolean>(false);
-  const [isAiEnabled, setIsAiEnabled] = useState<boolean>(forceAiEnabled);
+  const [isAiEnabled, setIsAiEnabled] = useState<boolean>(false);
   
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      if (isAiEnabled) {
+      if (isAiEnabled || pathname !== '/') {
         // AI Search functionality
         setLoading(true);
         try {
@@ -49,7 +49,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
   const handleToggleAi = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!loading && !forceAiEnabled) {
+    if (!loading) {
       setIsAiEnabled(!isAiEnabled);
     }
   };
@@ -201,9 +201,9 @@ export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
                     height: '20px',
                     background: isAiEnabled ? 'white' : '#ccc',
                     borderRadius: '10px',
-                    cursor: (loading || forceAiEnabled) ? 'not-allowed' : 'pointer',
+                    cursor: loading ? 'not-allowed' : 'pointer',
                     transition: 'background 0.3s ease',
-                    opacity: (loading || forceAiEnabled) ? 0.6 : 1,
+                    opacity: loading ? 0.6 : 1,
                     position: 'relative',
                     flexShrink: 0
                   }}
