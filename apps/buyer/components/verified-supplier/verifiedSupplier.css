@@ -289,13 +289,13 @@
 
 @media (max-width: 525px) {
     .process-step.step-1 {
-        top: 320px;
+        top: 310px;
     }
     .process-step.step-2 {
         top: 420px;
     }
     .process-step.step-3 {
-        bottom: 210px;
+        bottom: 200px;
     }
     .process-step.step-4 {
         bottom: 100px;
@@ -322,6 +322,7 @@
 }
 
 .process-step p {
+    padding-right: 11px;
     font-size: 1rem;
     color: rgba(130, 130, 130, 1);
     font-weight: 600;
