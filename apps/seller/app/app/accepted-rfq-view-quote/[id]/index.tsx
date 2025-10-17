@@ -487,15 +487,12 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     handlePlaceTrackOrder(rfqDetails)
                                   }
                                 >
-                                  {rfqDetails?.trackerData?.isPayed === true
-                                    ? 'Tracker Order Placed'
-                                    : rfqDetails?.trackerData
-                                        ?.trackerOrderStatus ===
-                                        'Payment_Initiated' ||
-                                      rfqDetails?.trackerData
-                                        ?.trackerOrderStatus ===
-                                        'Payment_initiated'
+                                  {rfqDetails?.trackerData
+                                      ?.trackerOrderStatus ===
+                                      'payment_initiated'
                                     ? 'Tracker Payment Initiated'
+                                    : rfqDetails?.trackerData?.isPayed === true
+                                    ? 'Tracker Order Placed'
                                     : 'Place Tracker Order'}
                                 </button>
                               )}

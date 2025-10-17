@@ -197,10 +197,10 @@ const OnGoingRfq = ({ OngoingsearchParam, Ongoingfilter }: any) => {
                   type="on-going-rfq"
                   key={item?.id}
                   index={index}
-                  onCacelQuote={()=>{
-                    setOpenConfirmation(true)
-                    setQuoteId(item?.quoteId)
-                  }}
+                  // onCacelQuote={()=>{
+                  //   setOpenConfirmation(true)
+                  //   setQuoteId(item?.quoteId)
+                  // }}
                   onSendQuote={
                     () =>
                       (window.location.href = `/app/onGoing-rfq-view-quote/${item.id}?type=${item?.type}`)

@@ -346,7 +346,7 @@ const ProductList = () => {
                   <th
                     key={column.key || column.name}
                     className="align-middle text-nowrap"
-                    style={{ width: "160px" }}
+                    style={{ width: "165px" }}
                   >
                     <span>{column.name}</span>
                     <span
