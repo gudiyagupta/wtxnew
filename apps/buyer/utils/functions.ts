@@ -608,9 +608,9 @@ export const getMatchScore = (
       case 1:
         return { score: "best", text: "Best Match" };
       case 2:
-        return { score: "second", text: "Second Match" };
+        return { score: "second", text: "Second Best Match" };
       case 3:
-        return { score: "third", text: "Third Match" };
+        return { score: "third", text: "Third Best Match" };
       default:
         return { score: "defaultScore", text: scorePercent };
     }
