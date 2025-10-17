@@ -197,17 +197,18 @@ export default function TopRanking(props: any) {
         </div>
         <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
           <div className="row p-0">
-            {listData?.map((item: Product, index: number) => {
-              if (listData?.length === index + 1 && hasMore) {
+          {listData?.map((item: Product, index: number) => {
+              if (listData?.length === index + 1) {
                 return (
-                  <div ref={lastElementRef} key={item.key}>
+                  // <div ref={lastElementRef} key={item.key}>
                     <ProductCard1
                       subCategory={true}
                       item={item}
                       limit={5}
                       key={item.key}
+                      prodref={lastElementRef}
                     />
-                  </div>
+                  // </div>
                 );
               } else {
                 return (

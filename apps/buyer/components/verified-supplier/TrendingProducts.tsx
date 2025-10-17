@@ -24,15 +24,11 @@ const TrendingProducts: React.FC = () => {
       </div>
 
       <div className="row mt-3">
-        {listTopRankings?.topRankingProducts?.items?.flatMap((item: any) =>
-          item?.products?.map((product: any, index: number) => (
-            <div
-              key={product.id || index}
-              className="col-md-4 col-sm-6 mb-4"
-              onClick={() => {
-                window.location.href = `/product/${product?.id}`;
-              }}
-            >
+        {listTopRankings?.topRankingProducts?.items?.slice(0,4).flatMap((item: any) =>
+          item?.products?.slice(0,3).map((product: any, index: number) => (
+            <div key={product.id || index} className="col-md-4 col-sm-6 mb-4" onClick={()=>{
+              window.location.href=`/product/${product?.id}`
+            }}>
               <div className="card border rounded cursor-pointer">
                 <img
                   src={product.image}

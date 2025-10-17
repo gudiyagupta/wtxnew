@@ -54,7 +54,7 @@ const Filters = (props: any) => {
   const status_array = [
     { name: 'Payment Initiated', value: 'PAYMENT_INITIATED' },
     { name: 'Payment Failed', value: 'PAYMENT_FAILED' },
-    { name: 'Open', value: 'OPEN' },
+    { name: 'Process', value: 'PROCESS' },
     { name: 'Ready for Pickup (Seller)', value: 'READY_FOR_PICKUP_SELLER' },
     { name: 'In Transit (PPD)', value: 'IN_TRANSIT_PPD' },
     { name: 'Processing', value: 'PROCESSING' },
@@ -143,7 +143,8 @@ const Filters = (props: any) => {
                     className="modal-body"
                     style={{ marginTop: '-20px', padding: '0px 30px' }}
                   >
-                    <div className="container mb-5">
+                    <div className="container mb-5"
+                    style={{height:"400px",overflowY:"scroll"}}>
                       <div className="row" style={{ paddingBottom: '20px' }}>
                         <div className="col-md-12 col-lg-12 col-sm-12">
                           <div className="mb-4">
@@ -280,7 +281,7 @@ const Filters = (props: any) => {
                                                 : null
                                             }
                                             maxDate={moment().toDate()}
-                                            dateFormat="MM/DD/YYYY"
+                                              dateFormat="MM/dd/yyyy"
                                             placeholderText="To"
                                             onChange={(date) =>
                                               setFieldValue(

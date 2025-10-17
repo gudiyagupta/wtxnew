@@ -14,8 +14,8 @@ const ProcessStep: React.FC<ProcessStepProps> = ({
 }) => {
   return (
     <div className={`process-step ${className}`}>
-      <h3>{title}</h3>
-      <p>{description}</p>
+      <h3 className='m-0'>{title}</h3>
+      <p className='m-0'>{description}</p>
     </div>
   );
 };

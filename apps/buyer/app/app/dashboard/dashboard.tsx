@@ -170,7 +170,7 @@ const Dashboard = () => {
       </div>
 
       {/* Verify Section */}
-      <div className="stat-card-container-1 mt-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center ps-3 pe-3 w-100 gap-3">
+      {/* <div className="stat-card-container-1 mt-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center ps-3 pe-3 w-100 gap-3">
         <div>
           <h4>Stay connected and competitive!</h4>
           <p className="m-0">
@@ -185,6 +185,8 @@ const Dashboard = () => {
           Verify Business Information
         </button>)}
       </div>
+        </button>
+      </div> */}
 
       {/* Order History */}
       <div className="container mt-4 mb-4 bg-white p-0 w-100 max-width-none">
@@ -195,7 +197,8 @@ const Dashboard = () => {
           <hr />
 
           <div className="card-body p-0 pb-4">
-            <div className="table-responsive-mobile">
+            <div className="table-responsive-mobile"
+            style={{overflow:"scroll"}}>
               <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
                 <thead>
                   <tr>

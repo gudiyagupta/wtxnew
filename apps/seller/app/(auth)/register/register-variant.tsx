@@ -41,7 +41,7 @@ export default function RegisterControl() {
   const [fcmCalled, setFCMCalled] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loginViaUSDA, setLoginViaUSDA] = useState<boolean>(false);
-
+  const [loadingEntity, setLoadingENtity] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
   const [show, setShow] = useState({
     old: false,
@@ -76,7 +76,7 @@ export default function RegisterControl() {
   };
 
   const getEntityAddress = (selectedOption: any) => {
-    return `${selectedOption?.address}, ${selectedOption?.city}, ${selectedOption?.stateCode} - ${selectedOption?.zipCode}`;
+    return `${selectedOption?.streetLine1}, ${selectedOption?.city}, ${selectedOption?.state} - ${selectedOption?.zipcode}`;
   };
 
   // login via USDA
@@ -86,6 +86,7 @@ export default function RegisterControl() {
   // api - find USDA entity address based on entity name
   const [findUSDAAction] = useLazyQuery(FIND_USDA_ACTION, {
     onCompleted: (data) => {
+      setLoadingENtity(false);
       if (data?.findUSDA?.success) {
         // mapping the result of searched entityName
         const mappedOptions = data?.findUSDA?.data?.length
@@ -97,7 +98,9 @@ export default function RegisterControl() {
           : [];
         // update entityName options
         setEntityNameOptions(mappedOptions);
+            setLoadingENtity(false);
       } else {
+        setLoadingENtity(false);
         toast.error(data?.findUSDA?.message);
       }
     },
@@ -201,6 +204,7 @@ export default function RegisterControl() {
       setInitialValues(values);
     }
   };
+  console.log("selectedEntityData",selectedEntityData)
 
   // function to handle normal & usda signup
   const handleUserSignup = async (values: any) => {
@@ -220,13 +224,18 @@ export default function RegisterControl() {
         registrationInformation: {
           businessName: values?.entityName,
           country: values?.country,
-          state: selectedEntityData?.stateCode ?? '',
+          state: selectedEntityData?.state ?? '',
           city: selectedEntityData?.city ?? '',
-          street: selectedEntityData?.address ?? '',
-          zipcode: selectedEntityData?.zipCode ?? '',
+          street: selectedEntityData?.streetLine1  ?? '',
+          zipcode: selectedEntityData?.zipcode ?? '',
         },
       }),
-    };
+        ...(loginViaUSDA && {
+       sellerId:selectedEntityData?.sellerId }
+        
+      
+        ),
+      }
 
     // call signup api
     const { data } = await signupUser({
@@ -530,7 +539,8 @@ export default function RegisterControl() {
                             handleSelectChange(e, setFieldValue);
                           }}
                           options={entityNameOptions}
-                          isLoading={loading}
+                         isLoading={loadingEntity}  // <-- true when API in progress
+                         loadingMessage={() => "Searching..."} // <-- custom loading text
                           value={
                             (entityNameOptions?.length > 0 &&
                               entityNameOptions?.find(
