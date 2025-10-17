@@ -55,7 +55,6 @@ const DisputeList = () => {
     },
     skip: !currentSeller,
   });
-
   // api - get tickets list
   const {
     data: ticketListData,

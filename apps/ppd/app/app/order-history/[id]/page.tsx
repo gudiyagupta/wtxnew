@@ -320,7 +320,7 @@ const page = (props: any) => {
         >
           Change Status
         </button>
-      )}
+)}
 
       {(apiData?.orderStatus === 'IN_TRANSIT' ||
         apiData?.orderStatus === 'PROCESSING' ||
