@@ -204,6 +204,11 @@ const RFQDetails = (props: any) => {
     router.push('/app/message');
   };
   const updateRFQHandler = async () => {
+    // Prevent multiple clicks
+    if (isloading) {
+      return;
+    }
+    
     if (+overAllPrice <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
       return;
@@ -242,13 +247,14 @@ const RFQDetails = (props: any) => {
             quoteId: successRfq?.updateQuotation?.quoteId,
            rfqType: "Ppd"
         })
+        // Keep button disabled after successful update
        
       } else {
         if (!successRfq?.updateQuotation?.success) {
           toast.error(successRfq?.updateQuotation?.message);
         }
+        setisLoading(false);
       }
-      setisLoading(false);
     } catch (err: any) {
       console.log(err);
       toast.error(err.message);
@@ -256,6 +262,11 @@ const RFQDetails = (props: any) => {
     }
   };
   const acceptRFQHandler = async () => {
+    // Prevent multiple clicks
+    if (isloading || sendQuoteLoading) {
+      return;
+    }
+    
     // check for user Kyb is done or not
     if (+overAllPriceOpenRFQ <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
@@ -291,6 +302,7 @@ const RFQDetails = (props: any) => {
         toast.error(
           'Please fill all required raw material data and ensure no duplicates'
         );
+        setisLoading(false);
         return;
       }
     }
@@ -332,13 +344,14 @@ const RFQDetails = (props: any) => {
             quoteId: successRfq?.sendQuotation?.quoteId,
            rfqType: "Ppd"
         })
+        // Keep button disabled after successful submission
       } else {
        
             toast.error(successRfq?.sendQuotation?.message);
+            setisLoading(false);
           
         
       }
-      setisLoading(false);
     } catch (err: any) {
       console.log(err);
       toast.error(err.message);
@@ -1106,7 +1119,7 @@ const RFQDetails = (props: any) => {
                       <button
                         className="btn-internal-5 w-100 mt-5 fs-6"
                         onClick={acceptRFQHandler}
-                        disabled={sendQuoteLoading}
+                        disabled={isloading || sendQuoteLoading}
                       >
                         Submit Quote
                       </button>
@@ -1621,6 +1634,7 @@ const RFQDetails = (props: any) => {
                         <button
                           className="btn-internal-5 w-100 mt-5 fs-6"
                           onClick={updateRFQHandler}
+                          disabled={isloading}
                         >
                           Submit Updated Quote
                         </button>

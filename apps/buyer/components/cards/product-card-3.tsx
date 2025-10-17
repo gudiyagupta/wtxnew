@@ -33,6 +33,7 @@ const ProductCard3 = (props: any) => {
       <img
         src={item}
         alt="thumbnail"
+        className='object-fit-contain'
         style={{ display: 'block', width: '160px', height: '160px' }}
       />
     );
@@ -42,6 +43,7 @@ const ProductCard3 = (props: any) => {
   //     setGalleryImages(images);
 
   // }, [images]);
+  console.log("discount",props?.items?.discount)
   return (
     <div className="col cursor-pointer" key={props?.unique}>
       <div className="card" style={{ height: '380px' }}>
@@ -96,6 +98,7 @@ const ProductCard3 = (props: any) => {
             </p>
           )}
           {props?.items?.discount >0? (
+       
             <p
               className="card-1-label"
               onClick={() => router.push(`/product/${props?.items?.Id}`)}

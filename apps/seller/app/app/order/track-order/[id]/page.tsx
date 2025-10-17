@@ -508,7 +508,7 @@ const TrackOrder = () => {
       <div className="graph-map-card">
         <div className="row">
           {/* LEFT COLUMN - MAP */}
-          <div className="col-12 col-md-5">
+          <div className="col-12 col-md-5 d-flex justify-content-center align-items-center">
             <div className="ps-3 mt-4 mb-4">
               {TrackOrderDetail?.integrityTracker && (
                 <div className="row g-2">

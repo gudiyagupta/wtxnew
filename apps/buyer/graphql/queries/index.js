@@ -642,16 +642,58 @@ export const LIST_PRODUCT_CATEGORIES = gql`
       success
       message
       items {
-        id
-        productType
-        name
-        image
+      active
+      createdAt
+      id
+      image
+      name
+      updatedAt
+      sort
+      productType
+      productSubCategories {
         active
+        createdAt
+        id
+        image
+        name
+        updatedAt
         sort
+        productCategoryId
+      }
+      products {
+        id
+        code
+        name
+        description
+        image
+        images {
+          url
+          name
+          type
+        }
+        documents {
+          url
+          name
+          type
+        }
+        discountedPrice
+        unitPrice
+        minQuantity
+        unitType
+        attributes
+        active
+        verified
+        keywords
+        rating
+        stock
+        sellerId
+        farmId
+        productSubCategoryId
+        productCategoryId
         createdAt
         updatedAt
-        __typename
       }
+    }
       __typename
     }
   }
@@ -1009,6 +1051,8 @@ export const BROWSING_HISTORY = gql`
         unitType
         image
         createdAt
+        productCategoryName
+        productSubCategoryName
       }
       message
       success

@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { ELASTIC_SEARCH_PRODUCT_URL } from 'apps/buyer/constants/env';
-
+ 
 // Create authorization token for Elasticsearch
 const getAuthToken = () => {
   return Buffer.from(
@@ -8,18 +8,18 @@ const getAuthToken = () => {
     'utf8'
   ).toString('base64');
 };
-
+ 
 // Generic Elasticsearch request function
 export const elasticSearchRequest = async (query: any) => {
   const token = getAuthToken();
-  
+ 
   const config = {
     headers: {
       Authorization: `Basic ${token}`,
       'Content-Type': 'application/json',
     },
   };
-
+ 
   try {
     if (!ELASTIC_SEARCH_PRODUCT_URL) {
       throw new Error('ELASTIC_SEARCH_PRODUCT_URL is not defined');
@@ -31,11 +31,11 @@ export const elasticSearchRequest = async (query: any) => {
     throw error;
   }
 };
-
+ 
 // Autocomplete suggestions using completion suggester
 export const getAutocompleteSuggestions = async (query: string) => {
   if (!query || query.length < 3) return { suggestions: [], recentSearches: [] };
-
+ 
   const autocompleteQuery = {
     suggest: {
       "product-suggest": {
@@ -48,16 +48,16 @@ export const getAutocompleteSuggestions = async (query: string) => {
       }
     }
   };
-
+ 
   try {
     const response = await elasticSearchRequest(autocompleteQuery);
     const suggestions = response.suggest?.["product-suggest"]?.[0]?.options || [];
-    
+   
     console.log('Raw autocomplete response:', {
       query,
       suggestions: suggestions.map((s: any) => s.text)
     });
-    
+   
     // Remove duplicate suggestions based on text and ensure we have valid product names
     const uniqueSuggestions = suggestions.reduce((acc: any[], current: any) => {
       const existing = acc.find(item => item.text === current.text);
@@ -66,20 +66,20 @@ export const getAutocompleteSuggestions = async (query: string) => {
       }
       return acc;
     }, []);
-
+ 
     // Filter out suggestions that don't start with the search query (case insensitive)
     const filteredSuggestions = uniqueSuggestions.filter((option: any) => {
       return option.text.toLowerCase().startsWith(query.toLowerCase());
     });
-
+ 
     console.log('Filtered suggestions:', {
       query,
       filtered: filteredSuggestions.map((s: any) => s.text)
     });
-
+ 
     // Get recent searches from localStorage
     const recentSearches = getRecentSearches(query);
-
+ 
     return {
       suggestions: filteredSuggestions.slice(0, 5).map((option: any) => ({
         text: option.text,
@@ -94,7 +94,7 @@ export const getAutocompleteSuggestions = async (query: string) => {
     return { suggestions: [], recentSearches: [] };
   }
 };
-
+ 
 // Recent searches functionality
 export const getRecentSearches = (currentQuery: string) => {
   try {
@@ -108,26 +108,26 @@ export const getRecentSearches = (currentQuery: string) => {
     return [];
   }
 };
-
+ 
 export const addToRecentSearches = (query: string) => {
   if (!query || query.trim().length < 2) return;
-  
+ 
   try {
     const recentSearches = JSON.parse(localStorage.getItem('recentSearches') || '[]');
-    
+   
     // Remove if already exists and add to beginning
     const filtered = recentSearches.filter((search: string) => search !== query);
     filtered.unshift(query);
-    
+   
     // Keep only last 10 searches
     const updated = filtered.slice(0, 10);
-    
+   
     localStorage.setItem('recentSearches', JSON.stringify(updated));
   } catch (error) {
     console.error('Error adding to recent searches:', error);
   }
 };
-
+ 
 export const clearRecentSearches = () => {
   try {
     localStorage.removeItem('recentSearches');
@@ -135,13 +135,13 @@ export const clearRecentSearches = () => {
     console.error('Error clearing recent searches:', error);
   }
 };
-
-
+ 
+ 
 // Product search with fuzzy matching and spell correction
 export const searchProducts = async (searchQuery: string, filters: any = {}) => {
   const searchTerms: any[] = [];
   const filterTerms: any[] = [];
-
+ 
   // Add enhanced search with wildcard and keywords matching
   if (searchQuery && searchQuery.trim()) {
     searchTerms.push({
@@ -183,19 +183,34 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
       }
     });
   }
-
+ 
   // Add filters
-  if (filters.minPrice && filters.maxPrice) {
+  if (filters.minPrice || filters.maxPrice) {
     filterTerms.push({
-      range: {
-        discountedPrice: {
-          gte: filters.minPrice,
-          lte: filters.maxPrice,
-        }
-      }
+      bool: {
+        should: [
+          {
+            range: {
+              discountedPrice: {
+                ...(filters.minPrice && { gte: filters.minPrice }),
+                ...(filters.maxPrice && { lte: filters.maxPrice }),
+              },
+            },
+          },
+          {
+            range: {
+              price: {
+                ...(filters.minPrice && { gte: filters.minPrice }),
+                ...(filters.maxPrice && { lte: filters.maxPrice }),
+              },
+            },
+          },
+        ],
+        minimum_should_match: 1,
+      },
     });
   }
-
+ 
   if (filters.minOrder && filters.minOrder > 0) {
     filterTerms.push({
       range: {
@@ -205,15 +220,23 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
       }
     });
   }
-
+ 
   if (filters.unitType) {
-    filterTerms.push({
-      term: {
-        unitType: filters.unitType,
-      }
-    });
+    filterTerms.push(
+      filters.unitType.toLowerCase() === "liters" || filters.unitType.toLowerCase() === "litres"
+        ? {
+            bool: {
+              should: [
+                { term: { "unitType.keyword": "liters" } },
+                { term: { "unitType.keyword": "litres" } },
+              ],
+              minimum_should_match: 1,
+            },
+          }
+        : { term: { "unitType.keyword": filters.unitType } }
+    );
   }
-
+ 
   if (filters.averageRating && filters.averageRating > 0) {
     filterTerms.push({
       term: {
@@ -221,7 +244,7 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
       }
     });
   }
-
+ 
   if (filters.countries && filters.countries.length > 0) {
     filterTerms.push({
       terms: {
@@ -229,7 +252,7 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
       }
     });
   }
-
+ 
   // Add future harvest filter
   if (filters.listingType && filters.listingType !== 'all') {
     filterTerms.push({
@@ -238,17 +261,17 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
       }
     });
   }
-
+ 
   // Add harvest status filter
   if (filters.productType && filters.productType !== 'all') {
     filterTerms.push({
       term: {
-        "futureHarvestStatus.status": 
+        "futureHarvestStatus.status":
           filters.productType === 'harvested' ? 'harvested' : 'pending'
       }
     });
   }
-
+ 
   // Build the main query
   let query: any = {
     from: filters.from || 0,
@@ -259,7 +282,7 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
       }
     ]
   };
-
+ 
   if (searchTerms.length === 0 && filterTerms.length === 0) {
     query.query = { match_all: {} };
   } else {
@@ -270,7 +293,7 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
       }
     };
   }
-
+ 
   // Add spell correction suggestions if we have a search query
   if (searchQuery && searchQuery.trim()) {
     query.suggest = {
@@ -283,17 +306,17 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
       }
     };
   }
-
+ 
   try {
     const response = await elasticSearchRequest(query);
-    
+   
     // Process results
     const products = response.hits?.hits?.map((hit: any) => hit._source) || [];
     const totalHits = response.hits?.total?.value || 0;
-    
+   
     // Process spell correction suggestions
     const suggestions = response.suggest?.["did_you_mean"]?.[0]?.options || [];
-    
+   
     // Only suggest spell correction if:
     // 1. We have suggestions
     // 2. The suggested word is different from the original search query
@@ -305,7 +328,7 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
         spellCorrection = bestSuggestion.text;
       }
     }
-
+ 
     return {
       products,
       totalHits,
@@ -322,7 +345,7 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
     throw error;
   }
 };
-
+ 
 // Debounce utility for search input
 export const debounce = (func: Function, wait: number) => {
   let timeout: NodeJS.Timeout;
@@ -335,3 +358,4 @@ export const debounce = (func: Function, wait: number) => {
     timeout = setTimeout(later, wait);
   };
 };
+ 

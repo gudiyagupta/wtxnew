@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
+
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 
 import CloseIcon from '../../assets/Close.png';
@@ -139,6 +140,13 @@ const AddIntegrityTracker = (props: any) => {
                 onClick={props.onClose}
               />
             </div>
+   <div className='d-flex align-items-center  justify-content-center gap-1'>
+                                            <h5 className="text-center tracker-header mt-2"> Add details </h5> 
+                                  <Tooltip>
+                                      At least one tracker is required for each individual pallet.
+                                  </Tooltip>
+                          
+                                </div>
 
             <h5 className="text-center tracker-header mt-5"> Add details</h5>
             <div className='bg-secondary py-1 mx-4 px-2 rounded text-white'>Buyer has set <strong>Integrity Tracker</strong> as 'No'. If you add trackers, you will be responsible for the charges.</div>

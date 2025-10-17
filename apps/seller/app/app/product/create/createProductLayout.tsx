@@ -122,6 +122,7 @@ const CreateProductLayout = () => {
   const [showaiUploadModal,setShowAiUploadModal]=useState(false)
   const [selectedStorageType, setSelectedStorageType] = useState('');
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
+  const [aitype,setaitype]=useState<any>('')
   const [showOnboardingAlert, SetShowOnboardingAlert] =
     useState<boolean>(false);
   const ModeType = searchParams.get('mode');
@@ -882,7 +883,7 @@ else if (keywordsData.some((kw: any) => kw.length > 50)) {
       };
       setSelectedAdminProduct(dropdownData);
     }
-  },[ModeType,AIData])
+  },[ModeType,AIData,aitype])
 
   useEffect(() => {
     if (getProductDetails && getProductDetails.getProductDetailsById) {
@@ -1004,14 +1005,14 @@ useEffect(()=>{
       const res = AIData;
       setFormData({
         ...formData,
-        productName: res?.productName,
+        productName: res.id==='null'?res?.productName:res?.product_name,
         category: res.categoryId|| '',
         subCategory: res?.subCategoryId || '',
         farmName: res?.farmId,
         productImage:  res?.images?.[0]?.url||'',
         minQuantity: res?.min_quantity,
         unit: res?.unitPrice,
-        description: res?.product_description,
+        description: res?.product_description||res?.description,
         unitType: res?.units,
         availableQuantity: res?.available_quantity,
         actualPrice: res?.actual_price,
@@ -1036,11 +1037,11 @@ const apiKeyMap: Record<string, string> = {
   sku: "sku",
   brand: "brand",
   shelfLife: "shelf_life",
-  placeOfOrigin: "place_of_origin",
+  placeOfOrigin: aitype==="image"?"place_of_origin":"placeoforigin",
   productType: "product_type",
   cultivationType: "cultivation_type",
   variety: "variety",
-  packing: "packing_type",
+  packing: aitype==="image"?"packing_type":'packagingdetails',
   customAttributes: "attributes", // special case
   value: "attributes", // special case
 };
@@ -1069,7 +1070,7 @@ const updatedAttributes = attributes.map((attribute) => {
 
 setAttributes(updatedAttributes);
 
-      handleUpdateKeyboard(res.product_keywords);
+      handleUpdateKeyboard(aitype==="image"?res.product_keywords:res?.keywords);
      
    
       showSpinner(false);
@@ -2687,6 +2688,7 @@ console.log("AIDATA",AIData)
               onSuccess={(data)=>{
                setAIData(data)
               }}
+              setaitype={setaitype}
 
             />
       

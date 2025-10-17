@@ -56,10 +56,12 @@ export default function NotificationDropdown({
 
       {isDropdownOpen && (
         <div className="dropdown-menu p-0 nots-menu show notification-menu">
-          {list?.length > 0 ? (
+          {list?.length >0 ? (
             <div className="border-top px-2 py-1">
               <div className="p-2 d-flex align-items-center justify-content-between">
                 <h2 className="header-main-2">Notifications</h2>
+                {
+                  CountNumber > 0 && 
                 <div
                   onClick={() => MarkNotificationRead('allread')}
                   className="cursor-pointer d-flex align-items-center"
@@ -71,6 +73,7 @@ export default function NotificationDropdown({
                   />
                   <span>Mark as all read</span>
                 </div>
+                }
               </div>
 
               {list?.slice(0, 10).map((item: any) => (
@@ -111,7 +114,12 @@ export default function NotificationDropdown({
               </div>
             </div>
           ) : (
-            <div className="text-center mt-4">No Notification Found</div>
+            
+              <div className='d-flex justify-content-center align-items-center' style={{
+                height:"100px"
+              }} >
+                <div className=" mt-4 mb-4">No Notification Found</div>
+                </div>
           )}
         </div>
       )}

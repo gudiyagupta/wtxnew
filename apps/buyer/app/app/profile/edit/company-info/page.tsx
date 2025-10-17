@@ -800,13 +800,31 @@ export default function RegisterControl() {
                           <span className="form-label-custom">User Type</span>
                           <span className="form-label-required">*</span>
                         </label>
-                        <select
+                          <input
+                          type="text"
+                          id="business_type"
+                          className="form-control custom-input"
+                          name="business_type"
+                          onChange={handleChange}
+                          disabled
+                          // onBlur={handleBlur}
+                          value={values.business_type}
+                        />
+                       {errors.business_type &&
+                          touched.business_type &&
+                          errors.business_type && (
+                            <p className="text-danger">
+                              {errors?.business_type}
+                            </p>
+                          )}
+                        {/* <select
                           className="form-control"
                           name="business_type"
                           onChange={handleChange}
                           disabled
                           // onBlur={handleBlur}
                           value={values.business_type}
+           
                         >
                           <option value="">Select</option>
                           <option value="Other">Other</option>
@@ -818,14 +836,8 @@ export default function RegisterControl() {
                           <option value="Trading">Trading</option>
                           <option value="Manufacturer">Manufacturer</option>
                           <option value="Individual">Individual</option>
-                        </select>
-                        {errors.business_type &&
-                          touched.business_type &&
-                          errors.business_type && (
-                            <p className="text-danger">
-                              {errors?.business_type}
-                            </p>
-                          )}
+                        </select> */}
+                       
                       </div>
                       {values.business_type === 'Other' && (
                         <div className="mb-3">

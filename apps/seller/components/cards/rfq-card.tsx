@@ -270,13 +270,13 @@ const RFQCard = (props: any) => {
         )}
         {type === 'on-going-rfq' && (
           <div className="h-50 d-flex justify-content-end">
-              <button
+              {/* <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
               onClick={onCacelQuote}
             >
               Cancel Quote
-            </button>
+            </button> */}
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}

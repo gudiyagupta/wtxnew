@@ -27,4 +27,5 @@ export interface RFQFilterProps {
   minRating?: number;
   status?: string;
   createdFor?: string;
+  rankSort?:boolean;
 }

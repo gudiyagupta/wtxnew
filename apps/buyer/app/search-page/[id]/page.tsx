@@ -14,6 +14,8 @@ import NoDataFound from 'apps/buyer/components/no-data-found';
 import { ELASTIC_SEARCH_PRODUCT_URL } from 'apps/buyer/constants/env';
 import { searchProducts } from 'apps/buyer/utils/elasticsearch';
 import '../spell-correction.css';
+import { WTX_LOGO } from 'apps/buyer/assets';
+import { CustomPagination } from 'apps/buyer/components';
 
 const SearchPage = (props: any) => {
   const { params } = props;
@@ -28,6 +30,7 @@ const SearchPage = (props: any) => {
   const [searchValue, setSearchValue] = useState<any>(NewId);
   const [CountryData, setCountryData] = useState<any>('');
   const [minRating, setMinRating] = useState('');
+   const [totalHits, setTotalHits] = useState<number>(0);
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [minOrder, setMinOrder] = useState('');
@@ -38,20 +41,11 @@ const SearchPage = (props: any) => {
   const [unitType, setUnitType] = useState('');
   const [selectedCountries, setSelectedCountries] = useState<any>([]);
   const [currentPage, setCurrentPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
   const [spellCorrection, setSpellCorrection] = useState<string | null>(null);
   const [showSpellCorrection, setShowSpellCorrection] = useState<boolean>(false);
   const [totalResults, setTotalResults] = useState<number>(0);
+  const [pageSize, setPageSize] = useState(12);
   const SearchUrl = `${ELASTIC_SEARCH_PRODUCT_URL}`;
-  const handlePreviousPage = () => {
-    if (currentPage > 0) {
-      setCurrentPage(currentPage - 1);
-    }
-  };
-
-  const handleNextPage = () => {
-    setCurrentPage(currentPage + 1);
-  };
 
   // Fetch Countries and States on component mount
   useEffect(() => {
@@ -137,6 +131,9 @@ const SearchPage = (props: any) => {
       
       // Process products
       const list = result.products?.map((item: any) => {
+      // const products = response.data.hits.hits.map((hit: any) => hit._source);
+      //  setTotalHits(response?.data?.hits?.total?.value);
+      // const list = products?.map((item: any) => {
         return {
           title: item?.name,
           price: `${item?.unitPrice}`,
@@ -146,7 +143,7 @@ const SearchPage = (props: any) => {
           rating: item?.rating,
           country: item?.country,
           Id: item?.id,
-          thumbnailImageSrc: item?.image,
+          thumbnailImageSrc: item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png',
           itemImageSrc: item?.images,
           isHarvest: item?.isFutureHarvest,
           type: item?.isFutureHarvest ? 'Future Listing' : 'Current Listing',
@@ -205,6 +202,9 @@ const SearchPage = (props: any) => {
 
     return () => clearTimeout(timeoutId);
   }, [searchValue, resetClick, currentPage, minRating, minPrice, maxPrice, minOrder, selectedCountries, listingType, productType]);
+   const handlePageChange = (selectedPage: any) => {
+    setCurrentPage(selectedPage);
+  };
   return (
     <div className="container-fluid ps-10 pe-10 mt-16">
       <div className="row mt-17 mt-md-3">
@@ -394,9 +394,11 @@ const SearchPage = (props: any) => {
                       Select
                     </option>
                     <option value="tons">Tons</option>
-                    <option value="kilograms">Kilogram</option>
+                    <option value="kilograms">Kilograms</option>
                     <option value="meters">Meters</option>
                     <option value="units">Units</option>
+                    <option value="liters">Litres</option>
+                     <option value="count">Count</option>
                   </select>
                 </div>
               </div>
@@ -602,7 +604,7 @@ const SearchPage = (props: any) => {
                                 rating: item?.rating,
                                 country: item?.country,
                                 Id: item?.id,
-                                thumbnailImageSrc: item?.image,
+                                thumbnailImageSrc: item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png',
                                 itemImageSrc: item?.images,
                                 isHarvest: item?.isFutureHarvest,
                                 type: item?.isFutureHarvest ? 'Future Listing' : 'Current Listing',
@@ -678,7 +680,7 @@ const SearchPage = (props: any) => {
                   <br />
                 </div>
                 <div className="d-flex mt-4 justify-content-center align-items-center mb-4">
-                  <div className="d-flex gap-2 align-items-center">
+                  {/* <div className="d-flex gap-2 align-items-center">
                     <button
                       className={
                         currentPage === 0 ? 'disabled-btn' : 'custom-btn'
@@ -696,7 +698,17 @@ const SearchPage = (props: any) => {
                     >
                       Next
                     </button>
-                  </div>
+                  </div> */}
+                      {ProductListData?.length !== 0 && (
+                    <div className="mt-7">
+                      <CustomPagination
+                        totalItems={totalHits}
+                        currentPage={currentPage}
+                        pageSize={pageSize}
+                        onPageChange={handlePageChange}
+                      />
+                    </div>
+                  )}
                 </div>
               </>
             ) : !initialLoad && !loading ? (

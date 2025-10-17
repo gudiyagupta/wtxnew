@@ -413,7 +413,8 @@ export default function Id({ params }: Props) {
                                 Connect
                               </button>
                             ) : item?.sellerPoId &&
-                              item?.orderStatus === 'OPEN' ? (
+                              item?.orderStatus === 'OPEN' &&
+                              !disabledStates[index] ? (
                               <>
                                 <div className="d-flex align-items-center gap-3 justify-content-center">
                                   <p className="table-title1 p-0">
@@ -435,7 +436,8 @@ export default function Id({ params }: Props) {
                                 </div>
                               </>
                             ) : item?.sellerPoId &&
-                              item?.orderStatus !== 'OPEN' ? (
+                              item?.orderStatus !== 'OPEN' &&
+                              !disabledStates[index] ? (
                               <p className="table-title1 p-0">
                                 - Sub Po {item?.sellerPoId} , Seller-{' '}
                                 {item?.seller} , Status - {item?.orderStatus}

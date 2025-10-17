@@ -25,6 +25,7 @@ import {
   getKycStatus,
   handleRequestKyc,
   KycStatus,
+  slugify,
 } from 'apps/seller/utils/functions';
 import BankListModal from 'apps/seller/components/modal/BankListModal';
 import { STORE_PLAID_CREDS } from 'apps/seller/graphql/mutation/plaid';
@@ -518,7 +519,7 @@ const UserProfile = () => {
                             <button
                               className="btn_dark_blue"
                               onClick={() => {
-                                window.location.href = `/seller-storefront/${SellerDetail?.step1Data?.registeredBusinessName}`
+                                window.location.href = `/seller-storefront/${slugify(SellerDetail?.step1Data?.registeredBusinessName)}`
                               }}
                             >
                               View Storefront

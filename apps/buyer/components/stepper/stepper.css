@@ -9,6 +9,7 @@
     background-color: #f5f5f5 !important;
     margin-top: 5px;
   }
+ 
   .line-2 {
     width: 2px;
     background-color: #f5f5f5 !important;
@@ -18,7 +19,11 @@
     font-size: 1.1rem;
   }
 }
-
+  @media (max-width: 600px) {
+    .lead {
+      font-size: 0.8rem;
+    }
+  }
 .step-block {
   height: 17px;
   width: 17px;
