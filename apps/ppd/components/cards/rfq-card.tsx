@@ -244,9 +244,9 @@ const RFQCard = (props: any) => {
             <p className="change-request-text">{data?.change_request}</p>
             <div className='d-flex gap-3'>
 
-             <button className="btn-internal-1" onClick={onCacelQuote}>
+             {/* <button className="btn-internal-1" onClick={onCacelQuote}>
               Cancel Quote
-            </button>
+            </button> */}
             <button className="btn-internal-1" onClick={onView}>
               View Quote
             </button>
@@ -679,9 +679,9 @@ const RFQCard = (props: any) => {
             <p className="change-request-text">{data?.change_request}</p>
 <div className='d-flex gap-3'>
 
-             <button className="btn-internal-1" onClick={onCacelQuote}>
+             {/* <button className="btn-internal-1" onClick={onCacelQuote}>
               Cancel Quote
-            </button>
+            </button> */}
             <button className="btn-internal-1" onClick={onView}>
               View Quote
             </button>
