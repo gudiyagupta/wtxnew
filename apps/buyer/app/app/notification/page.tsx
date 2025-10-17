@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 
 const Notification = () => {
   const router = useRouter();
-  const { data, loading, refetch } = useQuery(GET_NOTIFICATIONS);
+  const { data, loading, refetch:listapi } = useQuery(GET_NOTIFICATIONS);
   const [markNotificationAsRead] = useMutation(READ_NOTIFICATION);
   const list = data?.listNotifications?.notificationList;
   const CountNumber = Number(data?.listNotifications?.unreadCount);
@@ -41,6 +41,8 @@ const Notification = () => {
         },
       });
       if (data?.markNotificationAsRead?.success) {
+        toast.success(data?.markNotificationAsRead?.message);
+        
         type === 'CHAT'
           ? router.push('app/message')
           : type === 'RFQ'
@@ -49,9 +51,12 @@ const Notification = () => {
           ? router.push('app/transactions')
           : type === 'ORDER'
           ? router.push(`app/orders/track-order/${typeId}`)
-          : '';
+          :  type === 'QUOTE'
+        ? router.push('app/rfq'):'';
+        listapi()
       } else {
-        toast.error(data?.markQuoteUnread?.message);
+       toast.error(data?.markNotificationAsRead?.message);
+        
       }
     } catch (err: any) {
       console.log(err);

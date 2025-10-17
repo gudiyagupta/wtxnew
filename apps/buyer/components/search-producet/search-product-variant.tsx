@@ -213,7 +213,7 @@ const SearchProduct = () => {
       
       {/* Autocomplete Dropdown */}
       {searchDrop && search.length >= 2 && (
-        <section className="search_dropdown">
+        <section className="search_dropdown notranslate">
           {loading && (
             <div className="suggestion-item-elastic loading">
               <span>Loading suggestions...</span>
@@ -225,14 +225,14 @@ const SearchProduct = () => {
             <>
               {suggestions.map((suggestion: any, index: number) => (
                 <div
-                  className={`suggestion-item-elastic ${selectedIndex === index ? 'selected' : ''}`}
+                  className={`suggestion-item-elastic notranslate ${selectedIndex === index ? 'selected' : ''}`}
                   key={index}
                   onClick={() => handleSuggestionClick(suggestion)}
                 >
-                  <span className="search-highlight">
+                  <span className="search-highlight notranslate">
                     {suggestion.text.substring(0, search.length)}
                   </span>
-                  <span className="suggestion-completion">
+                  <span className="suggestion-completion notranslate">
                     {suggestion.text.substring(search.length)}
                   </span>
                 </div>
@@ -255,7 +255,7 @@ const SearchProduct = () => {
                   <circle cx="11" cy="11" r="8"></circle>
                   <path d="m21 21-4.35-4.35"></path>
                 </svg>
-                <span>Recent Searches</span>
+                <span className="notranslate">Recent Searches</span>
               </div>
               {recentSearches.map((searchTerm: string, index: number) => (
                 <div
@@ -267,7 +267,7 @@ const SearchProduct = () => {
                     <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
                   </svg> */}
                   <MdHistory size={20}/>
-                  <span>{searchTerm}</span>
+                  <span className="notranslate">{searchTerm}</span>
                 </div>
               ))}
             </>

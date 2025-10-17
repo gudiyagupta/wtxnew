@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal, Tooltip, } from 'react-bootstrap';
-import { Edit3, CheckCircle2, Check } from 'lucide-react';
+import { Edit3, CheckCircle2, Check ,PencilOff ,SquarePen,Lightbulb,BadgeAlert } from 'lucide-react';
 import './productCreation.css';
 
 interface Props {
@@ -11,29 +11,38 @@ interface Props {
 export default function ProductChooseModeModal({ show, onClose }: Props) {
   return (
     <Modal show={show} onHide={onClose} centered size="lg">
-      <Modal.Header closeButton>
-        <Modal.Title className='mt-2'>Select Product Mode</Modal.Title>
-      </Modal.Header>
+  
       <Modal.Body>
-        <h5 className="text-center fw-bold mb-4">
+        <h5 className="text-center fw-bold mb-4 mt-2">
           How would you like to add your product?
         </h5>
+        <p className='mt-2 text-center'>Choose the method that works best for you. Ai mode can automatically extract product<br/>
+        information from images, while manual modes give you full control.</p>
         <div className="d-flex flex-column flex-md-row gap-3">
           
           {/* AI Mode */}
-          <div className="pc-mode-card">
-            <div className="pc-mode-icon">
-                  <CheckCircle2 size={22} />
+          <div className="pc-mode-card ">
+            <div className='d-flex flex-column align-items-center'>
+
+            <div >
+                  <PencilOff size={22}  color="black"/>
            
             </div>
             <div className="pc-mode-title">AI Mode</div>
+            <p>Upload or capture a product image and let Ai <br/>automatically fill in all the details for you.</p>
+            </div>
             <div className="pc-points">
               <p><Check size={16} color="green" className="me-1" /> Automatic product recognition</p>
               <p><Check size={16} color="green" className="me-1" /> OCR for packaged products</p>
               <p><Check size={16} color="green" className="me-1" /> Auto-filled descriptions</p>
               <p><Check size={16} color="green" className="me-1" /> Time-saving & accurate</p>
             </div>
-
+            <div className='mb-3'>
+              <div className="Ai-class">
+                <Lightbulb size={16} color="black"/>
+                <div>Recommended for most users</div>
+              </div>
+              </div>
             <div className="d-grid">
               <button
                 className="btn btn-dark mb-1"
@@ -48,18 +57,27 @@ export default function ProductChooseModeModal({ show, onClose }: Props) {
           </div>
 
           {/* Manual Mode */}
-          <div className="pc-mode-card">
-            <div className="pc-mode-icon">
-               <Edit3 size={22} /> {/* Edit icon for AI Mode */}
+          <div className="pc-mode-card ">
+            <div className='d-flex flex-column align-items-center'>
+
+            <div >
+               <SquarePen size={22}  color="black"/> {/* Edit icon for AI Mode */}
             </div>
             <div className="pc-mode-title">Manual Mode</div>
+              <p>Fill in all product details yourself with complete <br/>control over every field and specifications.</p>
+            </div>
             <div className="pc-points">
               <p><Check size={16} color="green" className="me-1" /> Complete control over details</p>
               <p><Check size={16} color="green" className="me-1" /> Custom product descriptions</p>
               <p><Check size={16} color="green" className="me-1" /> Perfect for unique products</p>
               <p><Check size={16} color="green" className="me-1" /> AI assisted descriptions available</p>
             </div>
-
+         <div className='mb-3'>
+              <div className="Ai-class">
+                <BadgeAlert size={16} color="black"/>
+                <div>Best for highly customized products</div>
+              </div>
+              </div>
             <div className="d-grid">
               <button
                 className="btn btn-dark mb-1"

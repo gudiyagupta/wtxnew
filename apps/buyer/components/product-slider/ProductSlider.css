@@ -1,8 +1,8 @@
 .product {
   position: absolute;
-  top: -20%;
+  top: 20%;
   transform: translateY(0%);
-  padding: 20px;
+  padding: 0px 10px;
   color: #aaa;
   opacity: 0;
   pointer-events: none;

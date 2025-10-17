@@ -534,7 +534,7 @@ export default function RegisterControl() {
                         <input
                           type="text"
                           id="name"
-                          disabled
+                          // disabled
                           className="form-control custom-input"
                           name="name"
                           onChange={handleChange}

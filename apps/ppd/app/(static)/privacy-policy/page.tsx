@@ -1,17 +1,28 @@
+'use client'
 import { PAGE_TITLE } from '@wtx/helper';
 import Footer from 'apps/ppd/components/footer/footer';
 import Header from 'apps/ppd/components/header/header';
 import { Metadata } from 'next';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
-export const metadata: Metadata = {
-  title: `Privacy Policy - ${PAGE_TITLE}`,
-  description: '',
-};
+// export const metadata: Metadata = {
+//   title: `Privacy Policy - ${PAGE_TITLE}`,
+//   description: '',
+// };
 
 function PrivacyPolicy() {
+  const searchParams = useSearchParams()
+  const platform = searchParams.get('platform')
+  const [hide, setHide] = useState(false)
+
+  useEffect(() => {
+    setHide(platform === 'flutter')
+  }, [platform])
+
   return (
     <>
-      <Header />
+      {!hide && <Header />}
       <section className="mt-100">
         <div className="container ">
           <div>
@@ -1065,7 +1076,7 @@ function PrivacyPolicy() {
           </div>
         </div>
       </section>
-      <Footer />
+      {!hide && <Footer />}
     </>
   );
 }

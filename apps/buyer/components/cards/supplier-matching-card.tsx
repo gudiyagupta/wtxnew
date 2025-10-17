@@ -2,6 +2,7 @@ import React from 'react';
 import { ExternalLink, Eye, Store } from 'lucide-react';
 import { slugify } from 'apps/buyer/utils/functions';
 import Star from 'apps/buyer/components/star/star';
+import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
 
 interface SupplierMatchingCardProps {
   supplier: {
@@ -89,11 +90,11 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
     <div className="supplier-card" key={index}>
       <div className="supplier-header">
         <div className="supplier-avatar">
-          <img src={supplier.image} alt={supplier.name} />
+          <img src={supplier?.sellerDetails?.image|| NO_IMAGE_AVAILABLE_ICON.src} alt="supplier profile" />
         </div>
         <div className="supplier-info">
           <div className="supplier-name">
-            {supplier.name}
+            {supplier?.sellerDetails?.businessName || 'N/A'}
             {/* <ExternalLink size={14} /> */}
           </div>
           <div className="supplier-location">
@@ -169,7 +170,7 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
           <div className="spec-item">
             <span className="spec-label">MOQ:</span>
             <span className="spec-value">
-              {supplier.minQuantity ? `${formatStock(supplier.minQuantity)} units` : 'N/A'}
+              {supplier.minQuantity ? `${formatStock(supplier.minQuantity)} ${supplier.unitType || 'units'}` : 'N/A'}
             </span>
           </div>
           {/* <div className="spec-item">

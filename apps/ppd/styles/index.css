@@ -474,6 +474,12 @@
   }
 }
 
+@media (max-width: 600px) {
+  .lead {
+    font-size: 0.8rem;
+  }
+}
+
 .step-block {
   height: 17px;
   width: 17px;

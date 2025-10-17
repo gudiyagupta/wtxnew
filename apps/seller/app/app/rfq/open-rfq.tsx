@@ -68,7 +68,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
               },
             },
 
-            { range: { expiryDate: { gte: TodayDae } } },
+            // { range: { expiryDate: { gte: TodayDae } } },
 
             // {
             //   bool: {

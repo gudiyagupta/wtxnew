@@ -5076,6 +5076,15 @@
         "hash": "sha512-ZnQMnLV4e7hDlUvw8H+U8ASL02SS2Gn6+9Ac3wGGLIe7+je2AeAOxPY+izIPJDfFDb7eDjev0Us8MO1iFRN8hA=="
       }
     },
+    "npm:@intercom/messenger-js-sdk": {
+      "type": "npm",
+      "name": "npm:@intercom/messenger-js-sdk",
+      "data": {
+        "version": "0.0.18",
+        "packageName": "@intercom/messenger-js-sdk",
+        "hash": "sha512-OQbhnNh26cdI0ddIVh67JOGnSTFAHrbKF5atXuOeWpDF2Ups3O7Do1Oz42BrvQA/o0AZF+1Wqaxtc3kq70wc6w=="
+      }
+    },
     "npm:@isaacs/cliui": {
       "type": "npm",
       "name": "npm:@isaacs/cliui",
@@ -9493,24 +9502,6 @@
         "version": "0.4.3",
         "packageName": "@wry/trie",
         "hash": "sha512-I6bHwH0fSf6RqQcnnXLJKhkSXG45MFral3GxPaY4uAl0LYDZM+YDVDAiU9bYwjTuysy1S0IeecWtmq1SZA3M1w=="
-      }
-    },
-    "npm:@xstate/fsm": {
-      "type": "npm",
-      "name": "npm:@xstate/fsm",
-      "data": {
-        "version": "2.1.0",
-        "packageName": "@xstate/fsm",
-        "hash": "sha512-oJlc0iD0qZvAM7If/KlyJyqUt7wVI8ocpsnlWzAPl97evguPbd+oJbRM9R4A1vYJffYH96+Bx44nLDE6qS8jQg=="
-      }
-    },
-    "npm:@xstate/fsm@1.6.5": {
-      "type": "npm",
-      "name": "npm:@xstate/fsm@1.6.5",
-      "data": {
-        "version": "1.6.5",
-        "packageName": "@xstate/fsm",
-        "hash": "sha512-b5o1I6aLNeYlU/3CPlj/Z91ybk1gUsKT+5NAJI+2W4UjvS5KLG28K9v5UvNoFVjHV8PajVZ00RH3vnjyQO7ZAw=="
       }
     },
     "npm:@xtuc/ieee754": {
@@ -18333,6 +18324,15 @@
         "hash": "sha512-hBHZL/NfgQX6wO1D9mpwqFu1NJPpim+moIcKhFEjVTZVRUfCln+LOugRc4teVTCISYHN8Cw5e2iNTWCSm+SkoA=="
       }
     },
+    "npm:@xstate/fsm@1.6.5": {
+      "type": "npm",
+      "name": "npm:@xstate/fsm@1.6.5",
+      "data": {
+        "version": "1.6.5",
+        "packageName": "@xstate/fsm",
+        "hash": "sha512-b5o1I6aLNeYlU/3CPlj/Z91ybk1gUsKT+5NAJI+2W4UjvS5KLG28K9v5UvNoFVjHV8PajVZ00RH3vnjyQO7ZAw=="
+      }
+    },
     "npm:run-parallel": {
       "type": "npm",
       "name": "npm:run-parallel",
@@ -20722,6 +20722,11 @@
       },
       {
         "source": "seller",
+        "target": "npm:react-dom",
+        "type": "static"
+      },
+      {
+        "source": "seller",
         "target": "npm:@nx/next",
         "type": "static"
       },
@@ -20733,11 +20738,6 @@
       {
         "source": "seller",
         "target": "npm:algoliasearch",
-        "type": "static"
-      },
-      {
-        "source": "seller",
-        "target": "npm:react-dom",
         "type": "static"
       },
       {
@@ -21208,6 +21208,11 @@
       },
       {
         "source": "buyer",
+        "target": "npm:@intercom/messenger-js-sdk",
+        "type": "static"
+      },
+      {
+        "source": "buyer",
         "target": "npm:react-qr-code",
         "type": "static"
       },
@@ -21258,6 +21263,11 @@
       },
       {
         "source": "buyer",
+        "target": "npm:react-dom",
+        "type": "static"
+      },
+      {
+        "source": "buyer",
         "target": "npm:@nx/next",
         "type": "static"
       },
@@ -21269,11 +21279,6 @@
       {
         "source": "buyer",
         "target": "npm:algoliasearch",
-        "type": "static"
-      },
-      {
-        "source": "buyer",
-        "target": "npm:react-dom",
         "type": "static"
       },
       {
@@ -21621,6 +21626,11 @@
       {
         "source": "ppd",
         "target": "npm:react-quill",
+        "type": "static"
+      },
+      {
+        "source": "ppd",
+        "target": "npm:react-dom",
         "type": "static"
       },
       {
@@ -22724,11 +22734,6 @@
       }
     ],
     "npm:@xstate/react@3.0.1": [
-      {
-        "source": "npm:@xstate/react@3.0.1",
-        "target": "npm:@xstate/fsm",
-        "type": "static"
-      },
       {
         "source": "npm:@xstate/react@3.0.1",
         "target": "npm:react",
@@ -38217,11 +38222,6 @@
     "npm:@xstate/react": [
       {
         "source": "npm:@xstate/react",
-        "target": "npm:@xstate/fsm",
-        "type": "static"
-      },
-      {
-        "source": "npm:@xstate/react",
         "target": "npm:react",
         "type": "static"
       },
@@ -44517,13 +44517,6 @@
       {
         "source": "npm:jest-circus",
         "target": "npm:stack-utils",
-        "type": "static"
-      }
-    ],
-    "npm:dedent@1.5.3": [
-      {
-        "source": "npm:dedent@1.5.3",
-        "target": "npm:babel-plugin-macros@3.1.0",
         "type": "static"
       }
     ],

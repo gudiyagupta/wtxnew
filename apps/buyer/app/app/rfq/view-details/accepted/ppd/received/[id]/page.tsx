@@ -41,8 +41,9 @@ export default function Id({ params }: Props) {
   const [Poloading, setPoLoading] = useState<boolean>(false);
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
-    orderStatus: 'ON_HOLD',
     poType: 'Seller',
+    searchForOrderToConnectInPPD:true
+
   });
   const poId: any = params.id;
   const [updateSellerOrderRestriction] = useMutation(SKIP_UNSKIP_PO);
@@ -412,7 +413,8 @@ export default function Id({ params }: Props) {
                                 Connect
                               </button>
                             ) : item?.sellerPoId &&
-                              item?.orderStatus === 'OPEN' ? (
+                              item?.orderStatus === 'OPEN' &&
+                              !disabledStates[index] ? (
                               <>
                                 <div className="d-flex align-items-center gap-3 justify-content-center">
                                   <p className="table-title1 p-0">
@@ -434,7 +436,8 @@ export default function Id({ params }: Props) {
                                 </div>
                               </>
                             ) : item?.sellerPoId &&
-                              item?.orderStatus !== 'OPEN' ? (
+                              item?.orderStatus !== 'OPEN' &&
+                              !disabledStates[index] ? (
                               <p className="table-title1 p-0">
                                 - Sub Po {item?.sellerPoId} , Seller-{' '}
                                 {item?.seller} , Status - {item?.orderStatus}

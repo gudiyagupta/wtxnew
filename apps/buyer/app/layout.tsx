@@ -257,9 +257,7 @@ export default function RootLayout({
           name="description"
           content="WorldTradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
         />
-        <meta name="robots" content="noindex, nofollow" />
-        <meta name="google" content="notranslate" />
-        <meta name="google-translate-customization" content="notranslate" />
+       
         <link
           href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
           rel="stylesheet"
@@ -328,7 +326,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         ></script>
       </head>
-      <body className="notranslate">
+      <body>
         <Provider store={store}>
           <PersistGate
             persistor={persistor}

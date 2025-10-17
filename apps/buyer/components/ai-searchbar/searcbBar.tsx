@@ -19,7 +19,7 @@ export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      if (isAiEnabled) {
+      if (isAiEnabled || pathname !== '/') {
         // AI Search functionality
         setLoading(true);
         try {
@@ -132,8 +132,8 @@ export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
               <div 
                 className="position-absolute home-product-slider-container"
                 style={{
-                  left: '30px',
-                  top: '74%',
+                  left: '46px',
+                  top: '70%',
                   transform: 'translateY(-50%)',
                   pointerEvents: 'none',
                   zIndex: 1,

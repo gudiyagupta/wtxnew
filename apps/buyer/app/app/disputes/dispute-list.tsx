@@ -16,7 +16,6 @@ import { LIST_TICKET_API } from 'apps/buyer/graphql/queries/disputes';
 import TableHeader from 'apps/buyer/components/table-header/TableHeader';
 import FilterModal from 'apps/buyer/components/modal/DisputeFilter';
 import Cookies from 'js-cookie';
-
 const DisputeList = () => {
   // states
   const [openCreateRequestModal, setOpenCreateRequestModal] =

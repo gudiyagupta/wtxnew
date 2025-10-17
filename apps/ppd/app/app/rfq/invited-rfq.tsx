@@ -154,9 +154,9 @@ const InvitedRFQ = (props: any) => {
          {openconfirmation && (
             <ConfirmationModal
               title="Cancel Quote"
-              subtitle="Are you sure you want to cancel this quote?"
-              btnName1="Yes"
-              btnName2="No"
+                subtitle="Are you sure you want to cancel this quote? This action cannot be undone."
+              btnName1="Yes, Cancel"
+              btnName2="No, Keep Quote"
               onClose={() => setOpenConfirmation(false)}
               successHandler={() => {
                 setOpenCancel(true)              
