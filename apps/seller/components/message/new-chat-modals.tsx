@@ -633,7 +633,7 @@ export const OrderUsersModal: React.FC<OrderUsersModalProps> = ({
           {
             params: { 
               orderId: orderId, 
-              userType: 'Buyer' 
+              userType: 'Seller' 
             },
             headers: { 
               Authorization: `Bearer ${authToken}`, 

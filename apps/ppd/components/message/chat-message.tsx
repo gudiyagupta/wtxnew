@@ -373,7 +373,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                           {message?.sender === 'ppd' && (
                             <span className="message-status-icon">
                               {message?.status === 'read' ? (
-                                <i className="bi bi-check-all text-primary fs-4" title="Read"></i>
+                                <i className="bi bi-check-all text-info fs-4" title="Read"></i>
                               ) : message?.status === 'delivered' ? (
                                 <i className="bi bi-check-all text-muted fs-4" title="Delivered"></i>
                               ) : (

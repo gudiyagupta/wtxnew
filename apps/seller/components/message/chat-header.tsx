@@ -99,25 +99,35 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
 
     // Check if current user is the buyer
     if (chatUser.buyerId === currentUserId) {
-      // We are logged in as buyer, so we want to see the other user's profile
-      if (chatUser.sellerId) {
-        return { userId: chatUser.sellerId, userType: 'seller' };
-      } else if (chatUser.ppdId) {
-        return { userId: chatUser.ppdId, userType: 'ppd' };
-      } else if (chatUser.transxId) {
-        return { userId: chatUser.transxId, userType: 'transx' };
+      if (chatUser.sellerId === currentUserId) {
+        // We are logged in as seller, check for other users
+        if (chatUser.buyerId) {
+          return { userId: chatUser.buyerId, userType: 'buyer' };
+        } else if (chatUser.ppdId) {
+          return { userId: chatUser.ppdId, userType: 'ppd' };
+        } else if (chatUser.transxId) {
+          return { userId: chatUser.transxId, userType: 'transx' };
+        }
+      } else if (chatUser.ppdId === currentUserId) {
+        // We are logged in as PPD, check for other users
+        if (chatUser.buyerId) {
+          return { userId: chatUser.buyerId, userType: 'buyer' };
+        } else if (chatUser.sellerId) {
+          return { userId: chatUser.sellerId, userType: 'seller' };
+        } else if (chatUser.transxId) {
+          return { userId: chatUser.transxId, userType: 'transx' };
+        }
+      } else if (chatUser.transxId === currentUserId) {
+        // We are logged in as transx, check for other users
+        if (chatUser.buyerId) {
+          return { userId: chatUser.buyerId, userType: 'buyer' };
+        } else if (chatUser.sellerId) {
+          return { userId: chatUser.sellerId, userType: 'seller' };
+        } else if (chatUser.ppdId) {
+          return { userId: chatUser.ppdId, userType: 'ppd' };
+        }
       }
     }
-
-    // If current user is not the buyer, they must be the other user type
-    if (chatUser.sellerId === currentUserId) {
-      return { userId: chatUser.buyerId, userType: 'buyer' };
-    } else if (chatUser.ppdId === currentUserId) {
-      return { userId: chatUser.buyerId, userType: 'buyer' };
-    } else if (chatUser.transxId === currentUserId) {
-      return { userId: chatUser.buyerId, userType: 'buyer' };
-    }
-
     return null;
   };
 

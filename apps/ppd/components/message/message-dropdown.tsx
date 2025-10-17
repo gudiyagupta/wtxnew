@@ -15,6 +15,9 @@ interface User {
   image?: string;
   isOnline: boolean;
   userType: string;
+  buyerId?: string | null;
+  sellerId?: string | null;
+  transxId?: string | null;
 }
 
 const MessageDropdown: React.FC<MessageDropdownProps> = ({
@@ -29,7 +32,7 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  // Fetch users for the order
+  // Fetch users for the order (PPD panel fetches all user types in one call)
   useEffect(() => {
     if (!isOpen || !orderId) return;
 
@@ -40,12 +43,13 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
       try {
         const authToken = Cookies.get('accessToken') || '';
         
+        // Fetch users with userType='PPD' - API returns all relevant users (Buyer, Seller, TransX)
         const response = await axios.get(
           `${process.env.NEXT_PUBLIC_SOCKET_URL}/orderData`,
           {
             params: { 
               orderId: orderId, 
-              userType: 'Buyer' 
+              userType: 'PPD'
             },
             headers: { 
               Authorization: `Bearer ${authToken}`, 
@@ -59,24 +63,24 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
           const transformedUsers = (response.data.items || []).map((user: any) => {
             const receiverUser = user.receiverUser || user;
             const buyerId = user.buyerId || user.BuyerId;
-            const ppdId = user.ppdId || user.PPDId;
+            const sellerId = user.sellerId || user.SellerId;
             const transxid = user.transxId || user.TransxId;
             const fullName = receiverUser.fullName || receiverUser.name || 'Unknown User';
             const image = receiverUser.image || null;
             const isOnline = receiverUser.isOnline || false;
             
-            // Determine user type and ID
-            let userType = 'User';
+            // Determine user type and ID based on what's available
+            let detectedUserType = 'User';
             let userId = null;
             
             if (buyerId) {
-              userType = 'Buyer';
+              detectedUserType = 'Buyer';
               userId = buyerId;
-            } else if (ppdId) {
-              userType = 'PPD';
-              userId = ppdId;
+            } else if (sellerId) {
+              detectedUserType = 'Seller';
+              userId = sellerId;
             } else if (transxid) {
-              userType = 'GoX';
+              detectedUserType = 'GoX';
               userId = transxid;
             }
             
@@ -85,11 +89,19 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
               name: fullName,
               image: image,
               isOnline: isOnline,
-              userType: userType
+              userType: detectedUserType,
+              // Store original IDs for chat creation
+              buyerId: buyerId || null,
+              sellerId: sellerId || null,
+              transxId: transxid || null
             };
           });
           
           setUsers(transformedUsers);
+          
+          if (transformedUsers.length === 0) {
+            setError('No users found for this order');
+          }
         } else {
           setError(response.data.message || 'Failed to fetch users');
         }
@@ -122,15 +134,23 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
   const handleUserSelect = (user: User) => {
     setIsOpen(false);
     
+    // Build the data object based on user type
+    const chatData: any = {
+      name: user.name,
+      image: user.image
+    };
+    
+    // Add the appropriate user ID field based on user type
+    if (user.buyerId) {
+      chatData.buyerId = user.buyerId;
+    } else if (user.sellerId) {
+      chatData.sellerId = user.sellerId;
+    } else if (user.transxId) {
+      chatData.transxId = user.transxId;
+    }
+    
     // Store user details in localStorage for message page
-    localStorage.setItem(
-      'mDetails',
-      JSON.stringify({
-        buyerId: user.id,
-        name: user.name,
-        image: user.image
-      })
-    );
+    localStorage.setItem('mDetails', JSON.stringify(chatData));
     
     // Navigate to message page
     router.push('/app/message');
@@ -151,6 +171,8 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
     switch (userType) {
       case 'Buyer':
         return { bg: '#d1ecf1', text: '#0c5460' };
+      case 'Seller':
+        return { bg: '#d4edda', text: '#155724' };
       case 'PPD':
         return { bg: '#cce5ff', text: '#004085' };
       case 'GoX':

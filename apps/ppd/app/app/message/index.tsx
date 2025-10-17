@@ -460,42 +460,81 @@ const Message = () => {
     setPreSelectedUserType(undefined);
   };
 
-  // Handle chat selection from RFQ
+  // Handle chat selection from RFQ/Order
   const handleChatSelect = async (userData: any) => {
     try {
-      const { buyerId, buyerName, buyerImage, userType, rfqData } = userData;
+      // Extract user data based on user type
+      const { 
+        buyerId, buyerName, buyerImage, 
+        sellerId, sellerName, sellerImage,
+        transxId, transxName, transxImage,
+        fullName, image, userType, rfqData 
+      } = userData;
+      
+      // Determine the actual user ID and name based on user type
+      let userId = buyerId || sellerId || transxId;
+      let userName = buyerName || sellerName || transxName || fullName || 'User';
+      let userImage = buyerImage || sellerImage || transxImage || image || null;
       
       // Validate required fields
-      if (!buyerId) {
-        toast.error('Missing buyer information');
+      if (!userId) {
+        toast.error('Missing user information');
         return;
       }
-            
-      // Create chat user object
-      const chatUser = {
+      
+      // Get current PPD user ID
+      const currentPpdId = Cookies.get('userId');
+      
+      // Create chat user object for PPD panel
+      const chatUser: any = {
         id: '', // Temporary ID for new chat
-        buyerId: buyerId,
-        ppdId: Cookies.get('userId'),
+        ppdId: currentPpdId,
         receiverUser: {
-          fullName: buyerName,
-          image: buyerImage
+          fullName: userName,
+          image: userImage
         }
       };
+      
+      // Add the appropriate user ID field
+      if (buyerId) {
+        chatUser.buyerId = buyerId;
+      } else if (sellerId) {
+        chatUser.sellerId = sellerId;
+      } else if (transxId) {
+        chatUser.transxId = transxId;
+      }
 
       // Check if chat already exists
-      const existingChat = chatList.find((chat: any) => 
-        chat.buyerId === buyerId
-      );
+      const existingChat = chatList.find((chat: any) => {
+        // Check for buyer chat
+        if (buyerId && chat.buyerId === buyerId && chat.ppdId === currentPpdId) {
+          return true;
+        }
+        // Check for seller chat
+        if (sellerId && chat.sellerId === sellerId && chat.ppdId === currentPpdId) {
+          return true;
+        }
+        // Check for transx chat
+        if (transxId && chat.transxId === transxId && chat.ppdId === currentPpdId) {
+          return true;
+        }
+        return false;
+      });
 
       if (existingChat) {
         // Select existing chat
         setSelectedUser(existingChat);
         setActiveChatIndex(chatList.indexOf(existingChat));
-        setUserName({ name: buyerName, index: chatList.indexOf(existingChat) });
+        setUserName({ name: userName, index: chatList.indexOf(existingChat) });
+        setIsChatOpen(true);
+        setMessageList([]); // Clear existing messages
+        
+        // Join the chat group to load messages
+        joinGroupHandler(existingChat.id);
         
         // Close modal
         handleCloseModals();
-        toast.success(`Chat opened with ${buyerName}`);
+        toast.success(`Chat opened with ${userName}`);
       } else {
         // Create new chat entry locally first
         const newChat = {
@@ -508,18 +547,25 @@ const Message = () => {
         
         // Set as selected user
         setSelectedUser(newChat);
-        setUserName({ name: buyerName, index: -1 });
+        setUserName({ name: userName, index: -1 });
         setMessageList([]); // Clear any existing messages
         
         // Close modal
         handleCloseModals();
         
         // Create chat in backend
-        const myPpdId = Cookies.get('userId');
-        const CreateChatBody = {
-          ppdId: myPpdId,
-          buyerId: buyerId,
+        const CreateChatBody: any = {
+          ppdId: currentPpdId,
         };
+        
+        // Add the appropriate user ID field to create chat body
+        if (buyerId) {
+          CreateChatBody.buyerId = buyerId;
+        } else if (sellerId) {
+          CreateChatBody.sellerId = sellerId;
+        } else if (transxId) {
+          CreateChatBody.transxId = transxId;
+        }
         
         Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
         
@@ -540,9 +586,9 @@ const Message = () => {
             setChatList(updatedChatList);
             setSelectedUser(updatedChat);
             setActiveChatIndex(0);
-            setUserName({ name: buyerName, index: 0 });
+            setUserName({ name: userName, index: 0 });
             
-            toast.success(`Chat created with ${buyerName}`);
+            toast.success(`Chat created with ${userName}`);
             
             // Clean up listeners
             Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleChatCreated);
