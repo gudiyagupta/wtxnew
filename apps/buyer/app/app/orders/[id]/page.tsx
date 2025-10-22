@@ -332,6 +332,62 @@ export default function Id({ params }: Props) {
                 </div>
 
                 <div className="d-flex align-items-center mt-3 gap-3">
+                  {/* Dynamic Message Button based on PoType */}
+                  {(PoType === 'Seller' ||
+                    PoType === 'Ppd' ||
+                    PoType === 'Transx') && (
+                    <button
+                      className="btn-filled width-140px ms-1"
+                      onClick={() => {
+                        // Extract user data based on PoType
+                        let userId = null;
+                        let userName = null;
+                        let userType = null;
+                        
+                        if (PoType === 'Seller' && order?.seller) {
+                          userId = order.seller.id || order.sellerId;
+                          userName = order.seller.businessName;
+                          userType = 'seller';
+                        } else if (PoType === 'Ppd' && order?.ppd) {
+                          userId = order.ppd.id || order.ppdId;
+                          userName = order.ppd.businessName;
+                          userType = 'ppd';
+                        } else if (PoType === 'Transx' && order?.transx) {
+                          userId = order.transxId || order.transxId;
+                          userName = order.transx.businessName;
+                          userType = 'transx';
+                        }
+                        
+                        if (userId && userName) {
+                          // Store user data in localStorage for message page
+                          const messageUserData = {
+                            userType,
+                            userId,
+                            userName,
+                            userInfo: {
+                              [`${userType}Id`]: userId,
+                              name: userName,
+                              image: null
+                            }
+                          };
+                          
+                          localStorage.setItem('messageUserData', JSON.stringify(messageUserData));
+                          
+                          // Redirect to message page
+                          window.location.href = '/app/message';
+                        } else {
+                          toast.error('User information not available');
+                        }
+                      }}
+                    >
+                      {PoType === 'Seller'
+                        ? 'Message Seller'
+                        : PoType === 'Ppd'
+                        ? 'Message PPD'
+                        : 'Message GoX'}
+                    </button>
+                  )}
+                  
                   {(PoType === 'Seller' ||
                     PoType === 'Ppd' ||
                     PoType === 'Transx') && (

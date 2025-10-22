@@ -654,3 +654,17 @@ export const getMatchBreakdownTooltip = (quoteDetail: any) => {
 
 
 
+export const getUserData = async (userId: string, userType: string) => {
+  const authToken =
+    typeof window !== "undefined" ? Cookies.get("accessToken") : "";
+
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_SOCKET_URL}/userData`,
+      {
+        params: { userId, userType},
+        headers: { Authorization: `Bearer ${authToken}`, "ngrok-skip-browser-warning": "true" },
+      }
+    );
+  return response.data;
+};
+
