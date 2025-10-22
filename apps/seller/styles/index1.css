@@ -645,6 +645,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   border-bottom: 1px solid #e0e0e0;
 }
 .chat-container {
+  margin-top: 10px;
   padding-left: 20px;
 }
 .listing-container {
@@ -662,7 +663,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   font-family: 'Inter';
   background: #f5f5f5;
   border-radius: 24px;
-  margin: 10px 0 10px 0;
+  margin: 20px 0 10px 0;
   color: black;
   padding: 8px 16px 8px 16px;
   width: fit-content;
@@ -708,7 +709,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   width: auto;
   height: 24px;
   margin-top: 4px;
-  z-index: 99999;
+  /* z-index: 99999; */
 }
 .attach-file-button {
   background: transparent;

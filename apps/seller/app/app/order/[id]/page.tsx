@@ -36,6 +36,7 @@ import {
 import AssignedTrackerModal from '../AssignedTrackerModal';
 import moment from 'moment';
 import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
+import MessageDropdown from '../../../../components/message/message-dropdown';
 // import { GENERATE_LABEL } from 'apps/seller/graphql/queries';
 
 interface buyerProps {
@@ -485,34 +486,12 @@ export default function OrderDetails({ params }: any) {
                         </>
                       )}
 
-                      {/* Message Button */}
-                      {orderDetails?.orderStatus ===
-                        'READY_FOR_PICKUP_SELLER' && (
-                          <button
-                            className="btn btn-outline-dark sub_button pb-2 mb-2"
-                            onClick={() => {
-                              if (orderDetails?.buyerId) {
-                                localStorage.setItem(
-                                  'mDetails',
-                                  JSON.stringify({
-                                    buyerId: orderDetails?.buyerId,
-                                    name: orderDetails?.buyer?.fullName,
-                                    image: orderDetails?.item?.buyerImage,
-                                  })
-                                );
-                                router.push('/app/message');
-                                // track mixpanel event
-                                trackMixpanelEvent(
-                                  TRACK_ORDER_DETAILS_MESSAGE_CLICKED
-                                );
-                              } else {
-                                toast.error('Buyer ID not found');
-                              }
-                            }}
-                          >
-                            Message for Pickup Seller
-                          </button>
-                        )}
+                      {/* Message Dropdown */}
+                      <MessageDropdown 
+                        orderId={orderDetails?.id || ''}
+                        orderDetails={orderDetails}
+                        className="mb-2"
+                      />
 
                       {OrderData?.trackerData &&
                         OrderData?.trackerData?.isPayed === true && (

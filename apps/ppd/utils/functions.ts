@@ -222,3 +222,38 @@ export const clearAllCookies = () => {
     document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
   }
 };
+
+export const getUserData = async (userId: string, userType: string) => {
+  const authToken =
+    typeof window !== "undefined" ? Cookies.get("accessToken") : "";
+
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_SOCKET_URL}/userData`,
+      {
+        params: { userId, userType},
+        headers: { Authorization: `Bearer ${authToken}`, "ngrok-skip-browser-warning": "true" },
+      }
+    );
+  return response.data;
+};
+
+export const handleDownload = async (url: string, name?: string) => {
+  const imageUrl = url || 'https://example.com/image.jpg'; // Replace with your image URL
+  try {
+    const response = await fetch(imageUrl, { mode: 'cors' }); // or 'no-cors' if necessary
+    const blob = await response.blob();
+
+    const blobUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = name || 'my-image.jpg'; // Desired file name
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    // Cleanup
+    window.URL.revokeObjectURL(blobUrl);
+  } catch (error) {
+    console.error('Failed to download image:', error);
+  }
+};
