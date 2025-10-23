@@ -287,8 +287,9 @@ const BuyerProfile = () => {
   // function to handle which payX modal to open
   const handlePayXModal = () => {
     // if payxUserId null - login to payX
-    if (payXButtonText === 'Link PayX') setOpenPayXLoginModal(true);
-    else setOpenPayXBankList(true);
+    // if (payXButtonText === 'Link PayX') 
+      setOpenPayXLoginModal(true);
+    // else setOpenPayXBankList(true);
     // if payxUserId - update payX
 
     //
@@ -296,7 +297,6 @@ const BuyerProfile = () => {
 
   // function to handle PayX Login success & open acc list
   const handleSuccessPayXLogin = async (values: any) => {
-    setOpenPayXLoginModal(false);
     setpayxLoading(true);
 
     try {
@@ -315,6 +315,7 @@ const BuyerProfile = () => {
 
       if (data?.signIn?.status === 'success') {
         toast.success(data?.signIn?.message);
+            setOpenPayXLoginModal(false);
 
         // Call verifyAndLinkPayxAccount mutation
         try {
@@ -331,23 +332,24 @@ const BuyerProfile = () => {
 
           if (response?.data?.verifyAndLinkPayxAccount?.success) {
             toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
+              setOpenPayXLoginModal(false);
             getprofile();
           } else {
             toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
           }
+            setOpenPayXLoginModal(false);
           setpayxLoading(false);
         } catch (linkError: any) {
           console.error('PayX link error:', linkError);
           toast.error(linkError.message || 'Error linking PayX account');
+            setOpenPayXLoginModal(false);
         }
 
         setpayxLoading(false);
-        setTimeout(() => {
-          setOpenPayXBankList(true);
-        }, 1000);
       } else {
         toast.error(data?.signIn?.message);
         setpayxLoading(false);
+          setOpenPayXLoginModal(false);
       }
     } catch (err: any) {
       console.log(err);
@@ -728,14 +730,14 @@ const BuyerProfile = () => {
         )}
 
         {/* payX bank-list */}
-        {openPayXBankList && (
+        {/* {openPayXBankList && (
           <BankListModal
             banks={[]}
             btnText="Link Bank Account"
             handleLinkAccount={handleLinkAccount}
             onClose={() => setOpenPayXBankList(false)}
           />
-        )}
+        )} */}
 
         {bankListOpen && (
           <BankListModal
