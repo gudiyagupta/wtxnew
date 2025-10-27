@@ -76,12 +76,12 @@ export const findCommonDates = (messagesByDate: any) => {
 };
 
 // ai queries
-export const fetchAiQuery = async (user_query: string) => {
+export const fetchAiQuery = async (user_query: string , page?: string) => {
   const authToken = typeof window !== "undefined" ? Cookies.get("accessToken") : "";
   const sessionId = typeof window !== "undefined" ? localStorage.getItem("SessionId") : "";
   const body: Record<string, any> = { user_query };
   if (sessionId) body.sessionId = sessionId;
-
+  if (page) body.page = page;
   const headers: Record<string, string> = {};
   if (authToken) headers.token = authToken;
 

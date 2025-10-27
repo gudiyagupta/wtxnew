@@ -1,14 +1,27 @@
 'use client';
 // third-party
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Send, Copy } from 'lucide-react';
-import { usePathname } from 'next/navigation';
+import { X, Send, Copy, Headphones, ArrowRight, Mic, MicOff } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
 import parse from 'html-react-parser';
 // query
 import { fetchAiQuery, formatSummary, GetAiHistory } from 'apps/seller/utils';
+// route config
+import { getRouteConfig, VOICE_NAVIGATION_ROUTES } from 'apps/seller/utils/voiceNavigationRoutes';
 // css
 import './searchBar.css';
 import Cookies from 'js-cookie';
+import toast from 'react-hot-toast';
+
+interface NavigationData {
+  escalation: boolean;
+  message: string;
+  instructions: {
+    redirect: boolean;
+    redirect_path?: string;
+  };
+  matched_route?: string;
+}
 
 interface Message {
   id: string;
@@ -17,6 +30,9 @@ interface Message {
   response?: any;
   source?: 'gpt';
   intent?: any;
+  prompts?: string[];
+  navigation?: NavigationData;
+  sessionId?: string;
 }
 
 interface ChatWindowProps {
@@ -31,6 +47,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   setsearchQuery,
 }) => {
   const pathname = usePathname();
+  const router = useRouter();
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const [isDragging, setIsDragging] = useState(false);
@@ -40,8 +57,13 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   const [loadingResponseFor, setLoadingResponseFor] = useState<string | null>(
     null
   );
+  const [currentPrompts, setCurrentPrompts] = useState<string[]>([]);
+  const [isListening, setIsListening] = useState(false);
+  const [speechSupported, setSpeechSupported] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatWindowRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<any>(null);
+  const baseMessageRef = useRef<string>(''); // Store message before speech started
 
   const chatWindowWidth = 350;
   const chatWindowHeight = 500;
@@ -108,6 +130,72 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     // eslint-disable-next-line
   }, [historyLoaded, initialMessage, setsearchQuery]);
 
+  // Initialize Speech Recognition
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      
+      if (SpeechRecognition) {
+        const recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        recognition.lang = 'en-US';
+
+        recognition.onstart = () => {
+          setIsListening(true);
+          // Store the current message before speech starts
+          setNewMessage((prev) => {
+            baseMessageRef.current = prev;
+            return prev;
+          });
+        };
+
+        recognition.onresult = (event: any) => {
+          let finalTranscript = '';
+          let interimTranscript = '';
+
+          // Process all results
+          for (let i = 0; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalTranscript += transcript;
+            } else {
+              interimTranscript += transcript;
+            }
+          }
+
+          // Combine base message with new transcript
+          const speechText = (finalTranscript || interimTranscript).trim();
+          const baseText = baseMessageRef.current.trim();
+          const combinedText = baseText 
+            ? `${baseText} ${speechText}`
+            : speechText;
+
+          setNewMessage(combinedText);
+        };
+
+        recognition.onerror = (event: any) => {
+          console.error('Speech recognition error:', event.error);
+          setIsListening(false);
+          baseMessageRef.current = '';
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            toast.error('Microphone access denied. Please enable microphone permissions.');
+          }
+        };
+
+        recognition.onend = () => {
+          setIsListening(false);
+          baseMessageRef.current = '';
+        };
+
+        recognitionRef.current = recognition;
+      } else {
+        setSpeechSupported(false);
+        console.warn('Speech recognition not supported in this browser');
+      }
+    }
+  }, []);
+
   const handleCopy = (htmlString: string, index: number) => {
     // Create a temporary DOM element to extract text content
     const tempElement = document.createElement('div');
@@ -120,11 +208,28 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     setTimeout(() => setCopiedIndex(null), 1500);
   };
 
+  // Function to get route key from pathname
+  const getRouteKeyFromPathname = (path: string): string | undefined => {
+    // Find the route key that matches the current pathname
+    const routes = Object.entries(VOICE_NAVIGATION_ROUTES);
+    const matchedRoute = routes.find(([_, config]) => config.path === path);
+    return matchedRoute?.[0];
+  };
+
   // Function to call the ai query and fetch data (GPT only)
   const handleQuery = async (query: string) => {
     setLoadingResponseFor(query);
     try {
-      const res = await fetchAiQuery(query);
+      // Get the route key from pathname (e.g., /app/rfq -> rfq_dashboard)
+      const currentPage = getRouteKeyFromPathname(pathname);
+      
+      const res = await fetchAiQuery(query, currentPage);
+      
+      // Update current prompts if they exist in the response
+      if (res.prompts && res.prompts.length > 0) {
+        setCurrentPrompts(res.prompts);
+      }
+      
       setMessages((prev) => [
         ...prev,
         {
@@ -134,6 +239,9 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           response: res.response,
           source: res.source,
           intent: res.intent,
+          prompts: res.prompts,
+          navigation: res.navigation,
+          sessionId: res.sessionId,
         },
       ]);
     } catch (err) {
@@ -162,6 +270,48 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     setMessages((prev) => [...prev, message]);
     await handleQuery(messageText);
     if (!msg) setNewMessage('');
+  };
+
+  // Handle suggestion prompt click
+  const handlePromptClick = (prompt: string) => {
+    setCurrentPrompts([]); // Clear prompts when one is clicked
+    handleSendMessage(prompt);
+  };
+
+  // Handle Connect with Support button click
+  const handleSupportClick = () => {
+    // Navigate to support/disputes page or open support modal
+    router.push('/app/disputes');
+  };
+
+  // Handle redirect button click
+  const handleRedirectClick = (redirectPath: string) => {
+    const routeConfig = getRouteConfig(redirectPath);
+    if (routeConfig) {
+      router.push(routeConfig.path);
+    }
+  };
+
+  // Handle microphone button click
+  const handleMicClick = () => {
+    if (!speechSupported) {
+      toast.error('Speech recognition is not supported in your browser. Please use Chrome, Edge, or Safari.');
+      return;
+    }
+
+    if (isListening) {
+      // Stop listening
+      recognitionRef.current?.stop();
+      setIsListening(false);
+    } else {
+      // Start listening
+      try {
+        recognitionRef.current?.start();
+      } catch (error) {
+        console.error('Error starting speech recognition:', error);
+        setIsListening(false);
+      }
+    }
   };
 
   // render GPT responses
@@ -213,6 +363,30 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
             />
           </div>
           {parse(msg.response || '')}
+          
+          {/* Connect with Support Button - Show when escalation is true */}
+          {msg.navigation?.escalation && (
+            <button 
+              className="support-button"
+              onClick={handleSupportClick}
+            >
+              <Headphones className="support-icon" />
+              Connect with Support
+            </button>
+          )}
+          
+          {/* Redirect Button - Show only if redirect is true and route exists in voiceNavigationRoutes */}
+          {msg.navigation?.instructions?.redirect && 
+           msg.navigation?.instructions?.redirect_path && 
+           getRouteConfig(msg.navigation.instructions.redirect_path) && (
+            <button 
+              className="redirect-button"
+              onClick={() => handleRedirectClick(msg.navigation!.instructions.redirect_path!)}
+            >
+              Go to {msg.navigation.instructions.redirect_path.replace(/_/g, ' ')}
+              <ArrowRight size={18} />
+            </button>
+          )}
         </div>
       );
     }
@@ -321,16 +495,40 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
         <div ref={messagesEndRef} />
       </div>
 
+      {/* Suggestion Prompts Section - Above Input Field */}
+      {currentPrompts.length > 0 && (
+        <div className="suggestion-prompts-container">
+          {currentPrompts.map((prompt, idx) => (
+            <button
+              key={idx}
+              className="suggestion-prompt-btn"
+              onClick={() => handlePromptClick(prompt)}
+              disabled={!!loadingResponseFor}
+            >
+              {prompt}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="chat-input">
         <input
           type="text"
           value={newMessage}
           onChange={(e) => setNewMessage(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-          placeholder="Type your message..."
+          placeholder={isListening ? 'Listening...' : 'Type your message...'}
           className="form-control"
           disabled={!!loadingResponseFor}
         />
+        <button
+          className={`mic-btn ${isListening ? 'listening' : ''}`}
+          onClick={handleMicClick}
+          disabled={!!loadingResponseFor}
+          title={isListening ? 'Stop recording' : 'Start voice input'}
+        >
+          {isListening ? <MicOff size={20} /> : <Mic size={20} />}
+        </button>
         <button
           className="send-btn"
           onClick={() => handleSendMessage()}
