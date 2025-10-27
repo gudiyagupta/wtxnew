@@ -79,6 +79,8 @@ const ConfirmShipment = () => {
   const [deliveryDataInput, setDeliveryDataInput] = useState<any>([]);
   const [subOrderDataInput, setSubOrderDataInput] = useState<any>([]);
   const [isRedirecting, setIsRedirecting] = useState<boolean>(false);
+  const [sendamount,setsendamount]=useState('');
+  const [platformfeeamount,setplatformamount]=useState('')
   // payer modal
   const [openPayerDetailModal, setOpenPayerDetailModal] = useState<any>({
     show: false,
@@ -412,7 +414,20 @@ const ConfirmShipment = () => {
       console.error('Error confirming booking:', error);
     }
   };
-
+  const PayxExtraBody={
+            receipientEmail: 'vani@yopmail.com',   
+            receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
+            receipientName: 'WTX ADMIN',
+            receipientType: 'ADMIN',
+           
+            paymentType: 'RFQ',
+              "sendAmount": sendamount,
+        "recipientAmount": parseFloat(totalPrice).toFixed(2),
+        "platformFee": platformfeeamount, // platform fee
+        "senderBy": "BUYER",
+        "senderId": getUserId(),
+           
+  }
   // Plaid logic starts here
   const config = {
     token: fetchToken,
@@ -561,12 +576,14 @@ const ConfirmShipment = () => {
     const cleanup = PayxSocketListeners(
       socket,
       ppdPoId,
+      null,
       totalPrice?.toFixed(2).toString(),
       // debug for date
       moment(chooseShipmentData?.createdAt)
         .local()
         .format('YYYY-MM-DD')
-        .toString()
+        .toString(),
+        PayxExtraBody
     );
 
     return cleanup;
@@ -714,6 +731,8 @@ const ConfirmShipment = () => {
             // btnName4="Direct Transfer"
             // btnName3="Cancel"
             ordertype="rfq"
+            setplatformamount={setplatformamount}
+            setsendamount={setsendamount}
             setamount={setamount}
             orderAmount={parseFloat(totalPrice).toFixed(2)}
             integrityTracker={false}
