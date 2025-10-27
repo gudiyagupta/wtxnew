@@ -80,6 +80,8 @@ export default function ProductDetailsPage() {
   const [showModal, setShowModal] = useState<boolean>(false);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [modalType, setModalType] = useState<'kyc' | 'bank' | null>(null);
+  const [sendamount,setsendamount]=useState('');
+  const [platformfeeamount,setplatformamount]=useState('')
   const [open, setOpen] = useState(false);
   const currentTime = new Date();
   const pathName = usePathname();
@@ -381,6 +383,20 @@ export default function ProductDetailsPage() {
       setTranferLoader(false);
     }
   };
+    const PayxExtraBody={
+             receipientType: 'BUYER',
+      receipientId: SecondaryProductDetail?.createdBy,
+      
+            paymentType: 'RFQ',
+              "sendAmount": sendamount,
+         receipientEmail: SecondaryProductDetail?.poDetails?.buyer?.email,
+         
+            receipientName: SecondaryProductDetail?.poDetails?.buyer?.fullName,
+        "platformFee": platformfeeamount, // platform fee
+        "senderBy": "BUYER",
+        "senderId": getUserId(),
+           
+  }
   const addBankHandler = () => {
     if (ready && fetchToken.length) {
       setAcceptOpen(false);
@@ -400,11 +416,13 @@ export default function ProductDetailsPage() {
       const cleanup = PayxSocketListeners(
         socket,
         id,
+        null,
         price,
         moment(SecondaryProductDetail?.poDetails?.createdAt)
           .local()
           .format('YYYY-MM-DD')
-          .toString()
+          .toString(),
+          PayxExtraBody
       );
       // Cleanup listeners on unmount or socket change
       return cleanup;
@@ -745,8 +763,11 @@ export default function ProductDetailsPage() {
               // btnName3="Cancel"
               // btnName4="Direct Transfer"
               ordertype="secondary"
+              setplatformamount={setplatformamount}
+              setsendamount={setsendamount}
               setamount={setamount}
               orderAmount={parseFloat(
+                
                 SecondaryProductDetail?.fixedPriceDetails?.price
               ).toFixed(2)}
               integrityTracker={false}
