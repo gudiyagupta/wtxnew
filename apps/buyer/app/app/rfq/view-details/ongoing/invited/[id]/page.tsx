@@ -78,6 +78,8 @@ export default function Id({ params }: Props) {
   let toastId: any;
   const [countdown, setCountdown] = useState(0);
   const [showRedirectButton, setShowRedirectButton] = useState(false);
+  const [sendamount,setsendamount]=useState('');
+  const [platformfeeamount,setplatformamount]=useState('')
 
   const RfqId: any = params?.id;
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
@@ -386,12 +388,35 @@ export default function Id({ params }: Props) {
       toast.error(err.message);
     }
   };
+  const PayxExtraBody={
+            receipientEmail: 'vani@yopmail.com', // need to change from admin plaid crdential
+            receipientId: QuoteDetail?.sellerId
+              ? QuoteDetail?.sellerId
+              : QuoteDetail?.ppdId,
+            receipientName: QuoteDetail?.sellerId
+              ? QuoteDetail?.sellerName
+              : QuoteDetail?.ppdName,
+            receipientType: QuoteDetail?.sellerId ? 'SELLER' : 'PPD',
+            paymentType: 'RFQ',
+              "sendAmount": sendamount,
+        "recipientAmount": QuoteDetail?.trackerData?.trackerCost
+              ? (
+                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                  parseFloat(QuoteDetail?.overallPrice)
+                ).toFixed(2)
+              : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
+        "platformFee": platformfeeamount, // platform fee
+        "senderBy": "BUYER",
+        "senderId": getUserId(),
+           
+  }
   useEffect(() => {
     if (PayxOpen) {
       // Initialize socket listeners
       const cleanup = PayxSocketListeners(
         socket,
         OngoingInviteDetail?.quoteId,
+        RfqId,
         QuoteDetail?.trackerData?.trackerCost
           ? (
               parseFloat(QuoteDetail?.trackerData?.trackerCost) +
@@ -401,7 +426,8 @@ export default function Id({ params }: Props) {
         moment(OngoingInviteDetail?.createdAt)
           .local()
           .format('YYYY-MM-DD')
-          .toString()
+          .toString(),
+          PayxExtraBody
       );
       // Cleanup listeners on unmount or socket change
       return cleanup;
@@ -1310,6 +1336,8 @@ export default function Id({ params }: Props) {
               // btnName4="Direct Transfer"
               ordertype="rfq"
               setamount={setamount}
+              setplatformamount={setplatformamount}
+              setsendamount={setsendamount}
               TrackerCost={parseFloat(
                 QuoteDetail?.trackerData?.trackerCost
               ).toFixed(2)}
@@ -1374,12 +1402,13 @@ export default function Id({ params }: Props) {
           )}
           {PayxOpen && (
             <PayXPaymentModal
+          
               onClose={() => {
                 setPAyxOpen(false);
                 setOptionMethod(false);
               }}
             />
-          )}
+            )}
           {DirectOpen && (
             <DirectBankModal
               onClose={() => {

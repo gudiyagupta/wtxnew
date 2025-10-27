@@ -114,7 +114,9 @@ const plaidLink = new HttpLink({
 const gdpRLink = new HttpLink({
   uri: PUBLIC_GDPR_URL,
 });
-
+const payxLink = new HttpLink({
+  uri: `${process.env.NEXT_PUBLIC_PAYX_SOCKET_URL}/graphql`,
+});
 const storefrontLink = new HttpLink({
   uri: process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_STOREFRONT_DEV
 });
@@ -134,6 +136,9 @@ const link = ApolloLink.split(
     ApolloLink.split(
       (operation) => operation.getContext().clientName === 'storefront',
       storefrontLink,
+         ApolloLink.split(
+      (operation) => operation.getContext().clientName === 'payx',
+      payxLink,
     ApolloLink.split(
     (operation) => operation.getContext().clientName === 'gdpr',
     gdpRLink,
@@ -153,7 +158,7 @@ const link = ApolloLink.split(
         },
         uploadLink, // Use uploadLink for file uploads
         httpLink // Default to normal HTTP link
-      ))
+      )))
   ))
 );
 

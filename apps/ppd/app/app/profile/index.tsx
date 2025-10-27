@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { useQuery, useMutation } from '@apollo/client';
 import Cookies from 'js-cookie';
 // custom
+import BankDetails from './bankdetails';
 import AdditionalInfo from './AdditionalInfo';
 import BusinessDetails from './BusinessDetails';
 import BusinessDocuments from './BusinessDocuments';
@@ -38,9 +39,10 @@ import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
 import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
 import ForgotPassword from 'apps/ppd/components/modal/forgot-password';
 import RevokeConsentModal from 'apps/ppd/components/IntegrityTracker/revokeModal';
-import { GDPR_DELETE_USER } from 'apps/ppd/graphql/queries/gdpr';
+import { GDPR_DELETE_USER, LOGIN_PAYX_USER, VERIFY_PAYX_TOKEN } from 'apps/ppd/graphql/queries/gdpr';
 import ManageAccountModal from 'apps/ppd/components/modal/gdpr/ManageAccountModal';
 import DeleteAccountModal from 'apps/ppd/components/modal/gdpr/DeleteAccountModal';
+import BankPayoutModal from 'apps/ppd/components/modal/selectbankmodal';
 
 const ProfileControl = () => {
   // states
@@ -50,7 +52,7 @@ const ProfileControl = () => {
   const [userId, setUserId] = useState<string | null>(null);
   const [addbankModal, setAddBankModal] = useState(false);
    const [openConsentModal, setOpenConsenrModal] = useState<boolean>(false);
-
+  const [buyerToken, setbuyerToken] = useState('');
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
@@ -59,7 +61,13 @@ const ProfileControl = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [deleteAccount, setdeleteAccount] = useState(false);
   const [manageAccount, setManageAccount] = useState(false);
-
+    const [payxloading, setpayxLoading] = useState(false);
+  const [selectBankOption,setSelectBankOption]=useState(false)
+  const [openplaid,setopenplaid]=useState(false)
+  const [SignIn] = useMutation(LOGIN_PAYX_USER, {
+    context: { clientName: 'payx' }, // Set the endpoint context
+  });
+  const [verifyAndLinkPayxAccount] = useMutation(VERIFY_PAYX_TOKEN);
   // api
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
   const [switchToSellerAction, { loading: switchToSellerLoading }] =
@@ -90,12 +98,15 @@ const ProfileControl = () => {
   } = useQuery(GET_ONBOARDING_PROGRESS);
 
   const handleAddBankClick = () => {
-    setAddBankModal(true); // Open the modal
+    setSelectBankOption(true)
+    // setAddBankModal(true); // Open the modal
   };
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
+      const token = Cookies.get('accessToken') || '';
       setUserId(Cookies.get('userId') ?? null);
+      setbuyerToken(token);
     }
   }, []);
 
@@ -166,24 +177,18 @@ const ProfileControl = () => {
     }
   };
 
+
   // function to handle which payX modal to open
   const handlePayXModal = () => {
     // if payxUserId null - login to payX
-    if (payXButtonText === 'Link PayX') setOpenPayXLoginModal(true);
-    else setOpenPayXBankList(true);
+     setOpenPayXLoginModal(true);
+    // else setOpenPayXBankList(true);
     // if payxUserId - update payX
 
     //
   };
 
   // function to handle PayX Login success & open acc list
-  const handleSuccessPayXLogin = () => {
-    setOpenPayXLoginModal(false);
-    toast.success('Logged in successfully');
-    setTimeout(() => {
-      setOpenPayXBankList(true);
-    }, 1000);
-  };
   const handledeleteAction = async () => {
     setIsLoading(true)
     try {
@@ -215,11 +220,77 @@ const ProfileControl = () => {
     }
     setIsLoading(false)
   };
+    useEffect(() => {
+    if (  data?.getUser?.data?.payxAccountId) {
+      setPayXButtonText('Update PayX');
+    }
+  }, [  data?.getUser?.data]);
+    const handleSuccessPayXLogin = async (values: any) => {
+    setpayxLoading(true);
+
+    try {
+      const { data } = await SignIn({
+        variables: {
+          input: {
+            email: values?.email,
+            password: values?.password,
+            grantType: 'PASSWORD',
+            platformType: 'wtx',
+            wtxUserId: userId,
+            wtxJwtToken: buyerToken,
+          },
+        },
+      });
+
+      if (data?.signIn?.status === 'success') {
+        toast.success(data?.signIn?.message);
+            setOpenPayXLoginModal(false);
+
+        // Call verifyAndLinkPayxAccount mutation
+        try {
+          const response = await verifyAndLinkPayxAccount({
+            variables: {
+              input: {
+                token: data?.signIn?.token,
+                refreshAccessToken: data?.signIn?.refreshToken,
+                tokenExpiredIn: data?.signIn?.tokenExpiredIn,
+                refreshTokenExpiresIn: data?.signIn?.refreshTokenExpiresIn,
+              },
+            },
+          });
+
+          if (response?.data?.verifyAndLinkPayxAccount?.success) {
+            toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
+              setOpenPayXLoginModal(false);
+            refetchUserDetails();
+          } else {
+            toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
+          }
+            setOpenPayXLoginModal(false);
+          setpayxLoading(false);
+        } catch (linkError: any) {
+          console.error('PayX link error:', linkError);
+          toast.error(linkError.message || 'Error linking PayX account');
+            setOpenPayXLoginModal(false);
+        }
+
+        setpayxLoading(false);
+      } else {
+        toast.error(data?.signIn?.message);
+        setpayxLoading(false);
+          setOpenPayXLoginModal(false);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setpayxLoading(false);
+    }
+  };
   // function to handle success link account
   const handleLinkAccount = () => {
     setPayXButtonText('Update PayX');
-    toast.success('Bank account linked successfully');
-    setOpenPayXBankList(false);
+    // toast.success('Bank account linked successfully');
+    // setOpenPayXBankList(false);
   };
 
   useEffect(() => {
@@ -331,9 +402,8 @@ const ProfileControl = () => {
                               onClick={handleAddBankClick}
                               className="btn_dark_blue"
                             >
-                              {data?.getUser?.data?.isAccountAdded
-                                ? 'Edit Bank'
-                                : 'Add bank'}
+                  
+                                Bank Payouts
                             </button>
                           )}
 
@@ -985,10 +1055,12 @@ const ProfileControl = () => {
 
       {/* payX login */}
       {openPayXLoginModal && (
-        <PayXLoginModal
-          handleSuccess={handleSuccessPayXLogin}
-          handleClose={() => setOpenPayXLoginModal(false)}
-        />
+         <PayXLoginModal
+            handleClose={() => setOpenPayXLoginModal(false)}
+            handleSuccess={handleSuccessPayXLogin}
+            payxloading={payxloading}
+          />
+        
       )}
 
       {/* payX bank-list */}
@@ -1015,11 +1087,21 @@ const ProfileControl = () => {
           setOpenConsenrModal(false);
         }}
       />
+      {
+        selectBankOption &&
+        <BankPayoutModal
+         onClose={() => setSelectBankOption(false)}
+         UserData={data?.getUser?.data}
+         setAddBankModal={setAddBankModal}
+         setopenplaid={setopenplaid}
+        />
+      }
         {manageAccount && (
           <ManageAccountModal
             successHandler={() => setdeleteAccount(true)}
             requestHandler={() => (window.location.href = '/app/data-request')}
             handleClose={() => setManageAccount(false)}
+
           />
         )}
         <DeleteAccountModal
@@ -1033,7 +1115,11 @@ const ProfileControl = () => {
             handledeleteAction();
           }}
         />
-
+{ openplaid &&
+ < BankDetails
+   onClose={() => setopenplaid(false)}
+ />
+}
       {forgotPasswordOpen && (
         <ForgotPassword
           email={data?.getUser?.data?.email}

@@ -51,6 +51,7 @@ import DeleteAccountModal from 'apps/seller/components/modal/gdpr/DeleteAccountM
 import ManageAccountModal from 'apps/seller/components/modal/gdpr/ManageAccountModal';
 import { GDPR_DELETE_USER } from 'apps/seller/graphql/queries/gdpr';
 import { MixpanelUserReset } from 'apps/seller/utils';
+import BankPayoutModal from 'apps/seller/components/modal/selectbankmodal copy';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -137,7 +138,8 @@ const UserProfile = () => {
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [manageAccount, setManageAccount] = useState(false);
-
+  const [selectBankOption,setSelectBankOption]=useState(false)
+  const [openplaid,setopenplaid]=useState(false)
   const [show, setShow] = useState(false);
   const [reviewImage, setReviewImage] = useState('');
   const [countriesList, setCountrieesList] = useState<any>([]);
@@ -426,8 +428,9 @@ const UserProfile = () => {
   // function to handle which payX modal to open
   const handlePayXModal = () => {
     // if payxAccountId null - login to payX
-    if (payxAccountId) setOpenPayXBankList(true);
-    else setOpenPayXLoginModal(true);
+    // if (payxAccountId) setOpenPayXBankList(true);
+    // else setOpenPayXLoginModal(true);
+    setOpenPayXLoginModal(true);
   };
 
   // function to handle PayX Login success & open acc list
@@ -438,13 +441,13 @@ const UserProfile = () => {
   // function to handle success link payx account
   const handleSuccessLinkPayx = () => {
     refetchSellerDetails();
-    setOpenPayXBankList(true);
+    // setOpenPayXBankList(true);
   };
 
   // function to handle success link bank account
   const handleLinkAccount = () => {
-    toast.success('Bank account linked successfully');
-    setOpenPayXBankList(false);
+    // toast.success('Bank account linked successfully');
+    // setOpenPayXBankList(false);
   };
 
   // function to handle add/edit bank details
@@ -453,7 +456,7 @@ const UserProfile = () => {
       setShowKybPopup(true);
       return;
     }
-    setAddBankModal(true); // Open the modal
+    setSelectBankOption(true); // Open the modal
   };
 
   useEffect(() => {
@@ -562,9 +565,8 @@ const UserProfile = () => {
                             onClick={handleAddBankClick}
                             className="btn_dark_blue"
                           >
-                            {SellerDetail?.isAccountAdded
-                              ? 'Edit Bank'
-                              : 'Add bank'}
+                          
+                                Bank Payouts
                           </button>
                         )}
                         {/* Edit Profile */}
@@ -793,13 +795,13 @@ const UserProfile = () => {
         ))}
 
       {/* payX login */}
-      {/* {openPayXLoginModal && (
+      {openPayXLoginModal && (
         <PayXLoginModal
           handleSuccessPayXLogin={handleSuccessPayXLogin}
           handleClose={() => setOpenPayXLoginModal(false)}
           handleSuccessLinkPayx={handleSuccessLinkPayx}
         />
-      )} */}
+      )}
 
       <RevokeConsentModal
         show={openConsentModal}
@@ -808,14 +810,37 @@ const UserProfile = () => {
           setOpenConsenrModal(false);
         }}
       />
+         {
+        selectBankOption &&
+        <BankPayoutModal
+         onClose={() => setSelectBankOption(false)}
+         UserData={data?.getSellerDetailsById?.data}
+         setAddBankModal={setAddBankModal}
+         setopenplaid={setopenplaid}
+        />
+      }
 
       {/* payX bank-list */}
-      {openPayXBankList && (
+      {openplaid && (
         <BankListModal
-          banks={[]}
-          btnText="Link Bank Account"
-          handleLinkAccount={handleLinkAccount}
-          onClose={() => setOpenPayXBankList(false)}
+         banks={bankList}
+            loading={bankLoader}
+            addBank={() => {
+              setExistingModal(true);
+              ready && fetchToken.length && openPlaid();
+              setopenplaid(false);
+            }}
+            onClose={() => {
+              setopenplaid(false);
+              setExistingModal(false);
+            }}
+            successHandler={() => {
+              refetchBankList();
+              setopenplaid(false);
+            }}
+            selectedBank={selectedBank}
+            setSelectedBank={setSelectedBank}
+      
         />
       )}
       {addbankModal && (

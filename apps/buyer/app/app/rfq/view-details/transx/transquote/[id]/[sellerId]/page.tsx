@@ -82,6 +82,8 @@ export default function Id({ params }: Props) {
   const [transferLoader, setTranferLoader] = useState(false);
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
+    const [sendamount,setsendamount]=useState('');
+  const [platformfeeamount,setplatformamount]=useState('')
   useSocketHook(pathName);
   let toastId: any;
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
@@ -255,17 +257,32 @@ export default function Id({ params }: Props) {
   };
 
   const { open: openPlaid, ready } = usePlaidLink(config);
+    const PayxExtraBody={
+           receipientEmail: 'vani@yopmail.com',
+            receipientId: TransXQuoteDetailData?.TransxInfo?.id,
+            receipientName: TransXQuoteDetailData?.TransxInfo?.fullName,
+            receipientType: 'TRANSX',
+            paymentType: 'RFQ',
+              "sendAmount": sendamount,
+        "recipientAmount":parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
+        "platformFee": platformfeeamount, // platform fee
+        "senderBy": "BUYER",
+        "senderId": getUserId(),
+           
+  }
   useEffect(() => {
     if (PayxOpen) {
       // Initialize socket listeners
       const cleanup = PayxSocketListeners(
         socket,
         RfqId,
+        QuoteId,
         parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
         moment(Rfq_Ppd_Quote_Detail?.createdAt)
           .local()
           .format('YYYY-MM-DD')
-          .toString()
+          .toString(),
+          PayxExtraBody
       );
       // Cleanup listeners on unmount or socket change
       return cleanup;
@@ -1464,6 +1481,8 @@ export default function Id({ params }: Props) {
               // btnName3="Cancel"
               // btnName4="Direct Transfer"
               ordertype="rfq"
+                 setplatformamount={setplatformamount}
+              setsendamount={setsendamount}
               setamount={setamount}
               orderAmount={parseFloat(QuoteDetail?.overallPrice).toFixed(2)}
               integrityTracker={false}

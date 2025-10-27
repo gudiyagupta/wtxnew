@@ -15,6 +15,7 @@ export const SOCKET_EVENTS = {
   ORDER_CREATE: 'orderCreate',
   PAYX_ERROR: 'error',
   PAYX_STATUS: 'orderStatusUpdated',
+  PAYX_ORDER_PURCHASE:'orderPurchased',
   ERROR: 'Error',
 };
 export const SOCKET_MESSAGE_EVENTS = {
