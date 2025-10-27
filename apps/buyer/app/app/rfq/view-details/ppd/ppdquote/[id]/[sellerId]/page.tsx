@@ -71,6 +71,8 @@ export default function Id({ params }: Props) {
   const [transferLoader, setTranferLoader] = useState(false);
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
+    const [sendamount,setsendamount]=useState('');
+  const [platformfeeamount,setplatformamount]=useState('')
   let toastId: any;
   useSocketHook(pathName);
   const [acceptRFQPPD] = useMutation(ACCEPT_PPD_RFQ);
@@ -259,17 +261,36 @@ export default function Id({ params }: Props) {
       setTranferLoader(false);
     }
   };
+    const PayxExtraBody={
+          receipientEmail: 'vani@yopmail.com',
+            receipientId: QuoteDetail?.sellerId
+              ? QuoteDetail?.sellerId
+              : QuoteDetail?.ppdId,
+            receipientName: QuoteDetail?.sellerId
+              ? QuoteDetail?.sellerName
+              : QuoteDetail?.ppdName,
+            receipientType: QuoteDetail?.sellerId ? 'SELLER' : 'PPD',
+            paymentType: 'RFQ',
+              "sendAmount": sendamount,
+        "recipientAmount":(QuoteDetail?.overallPrice).toFixed(2).toString(),
+        "platformFee": platformfeeamount, // platform fee
+        "senderBy": "BUYER",
+        "senderId": getUserId(),
+           
+  }
   useEffect(() => {
     if (PayxOpen) {
       // Initialize socket listeners
       const cleanup = PayxSocketListeners(
         socket,
         RfqId,
+        QuoteId,
         parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
         moment(Rfq_Ppd_Quote_Detail?.createdAt)
           .local()
           .format('YYYY-MM-DD')
-          .toString()
+          .toString(),
+          PayxExtraBody
       );
       // Cleanup listeners on unmount or socket change
       return cleanup;
@@ -1145,6 +1166,8 @@ export default function Id({ params }: Props) {
               // btnName3="Cancel"
               ordertype="rfq"
               setamount={setamount}
+                 setplatformamount={setplatformamount}
+              setsendamount={setsendamount}
               orderAmount={parseFloat(QuoteDetail?.overallPrice).toFixed(2)}
               integrityTracker={false}
               DirectBankSuccessHandler={() => {

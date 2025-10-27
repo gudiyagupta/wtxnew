@@ -77,6 +77,8 @@ export default function Id({ params }: Props) {
   const [isCardMove, setCardMove] = useState(true);
   const [showNFTCard, setShowNFTCard] = useState(false);
   const [apiSuccess, setApiSuccess] = useState(false);
+    const [sendamount,setsendamount]=useState('');
+  const [platformfeeamount,setplatformamount]=useState('')
   const [amount, setamount] = useState('');
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
@@ -178,12 +180,38 @@ export default function Id({ params }: Props) {
       existingModal && setBankListOpen(true);
     },
   };
+    const PayxExtraBody={
+
+            receipientEmail: 'vani@yopmail.com', // need to change from admin plaid crdential
+            receipientId: QuoteDetail?.sellerId
+              ? QuoteDetail?.sellerId
+              : QuoteDetail?.ppdId,
+            receipientName: QuoteDetail?.sellerId
+              ? QuoteDetail?.sellerName
+              : QuoteDetail?.ppdName,
+            receipientType: QuoteDetail?.sellerId ? 'SELLER' : 'PPD',
+            paymentType: 'RFQ',
+              "sendAmount": sendamount,
+        "recipientAmount": QuoteDetail?.trackerData?.trackerCost
+              ? (
+                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                  parseFloat(QuoteDetail?.overallPrice)
+                ).toFixed(2)
+              : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
+        "platformFee": platformfeeamount, // platform fee
+        "senderBy": "BUYER",
+        "senderId": getUserId(),
+           
+  }
   useEffect(() => {
     if (PayxOpen) {
       // Initialize socket listeners
       const cleanup = PayxSocketListeners(
         socket,
+        
         RfqId,
+        QuoteId,
+      
         QuoteDetail?.trackerData?.trackerCost
           ? (
               parseFloat(QuoteDetail?.trackerData?.trackerCost) +
@@ -193,7 +221,8 @@ export default function Id({ params }: Props) {
         moment(Rfq_Quote_Detail?.createdAt)
           .local()
           .format('YYYY-MM-DD')
-          .toString()
+          .toString(),
+          PayxExtraBody
       );
       // Cleanup listeners on unmount or socket change
       return cleanup;
@@ -1413,6 +1442,8 @@ export default function Id({ params }: Props) {
                 setOptionMethod(false);
                 setAcceptOpen(false);
               }}
+              setplatformamount={setplatformamount}
+              setsendamount={setsendamount}
               TrackerCost={parseFloat(
                 QuoteDetail?.trackerData?.trackerCost
               ).toFixed(2)}

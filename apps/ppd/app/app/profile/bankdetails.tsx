@@ -13,7 +13,7 @@ import {
 } from '../../../graphql/mutation/query/index';
 import ConfirmationModal from '../../../components/modal/confirmation-modal';
 
-const BankDetails = (props: any) => {
+const BankDetails = ({onClose}:any) => {
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [deleteBank] = useMutation(DELETE_BANK);
   const [loading, setLoading] = useState(false);
@@ -116,52 +116,95 @@ const BankDetails = (props: any) => {
   };
 
   return (
-    <Spinner show={bankLoader || addBankLoader}>
-      <div className="container-fluid mt-5">
-        <div className="w-100 w-lg-50 p-5 py-0 mt-5">
-          {bankList?.length === 0 ? (
-            <div className="d-flex justify-content-center align-items-center h-25-custom">
-              <p>No banks added yet!</p>
+      <div
+      className="modal show d-block"
+      style={{
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        fontFamily: 'Inter, sans-serif',
+      }}
+    >
+      <div className="modal-dialog modal-dialog-centered p-4" role="document">
+        <div
+          className="modal-content p-4 border-0 shadow-sm"
+          style={{
+            borderRadius: '12px',
+            width: '420px',
+            margin: 'auto',
+          }}
+        >
+          {/* Close Icon */}
+          <div
+            className="position-absolute"
+            style={{
+              right: '16px',
+              top: '12px',
+              cursor: 'pointer',
+              fontSize: '18px',
+              color: '#555',
+            }}
+            onClick={onClose}
+          >
+            ✕
+          </div>
+           <Spinner show={bankLoader || addBankLoader}>
+      
+          <div className="modal-header pb-0">
+              <h4 className="modal-title" id="exampleModalLongTitle">
+                Bank Accounts
+              </h4>
             </div>
-          ) : (
-            <div className="flex-column d-flex fixed-bank-height">
-              {/* Todo: Remove slice later */}
-              {bankList?.map((item: any, index: number) => (
-                <div
-                  key={index}
-                  onClick={() => {
+
+            <div className="modal-body modal-fixed-container p-5 py-0 mt-5">
+              {bankList?.length === 0 ? (
+                <div className="d-flex justify-content-center align-items-center h-25-custom">
+                  <p>No Result Found</p>
+                </div>
+              ) : (
+                <div className="flex-column d-flex fixed-bank-height">
+                  {/* Todo: Remove slice later */}
+                  {bankList?.map((item: any, index: number) => (
+                    <div
+                      key={index}
+                      // onClick={() => {
+                      //   props?.setSelectedBank(item);
+                      //   props?.setSelectedBank(item);
+                      //   setAcceptOpen(true);
+                      // }}
+                        onClick={() => {
                     setSelectedBank(item);
                     setSelectedBank(item);
                     setAcceptOpen(true);
                   }}
-                  className="d-flex align-items-center mb-2 bank-card"
-                >
-                  <div></div>
-                  <div className="d-flex flex-column prod-detail1 position-relative h-100">
-                    <p className="tit-3 mb-0">
-                      {item.name
-                        ? `${item.name} - ${item.mask ? item.mask : '1111'}`
-                        : 'N/A'}
-                    </p>
-                    <p className="rfq-title-4 mb-1">
-                      {item.subtitle2 ? item.subtitle2 : 'Available Balance: '}
-                      {item.balances?.available
-                        ? item.balances?.available
-                        : '0'}
-                    </p>
-                  </div>
-                  <div className="justify-content-end align-items-center pe-3">
-                    <img
-                      src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQDgCtB72sd2csn3h4Xoktuuub7vFQQ-dGBOw&s"
-                      alt="delete"
-                      className="del-icon"
-                    />
-                  </div>
+                      className="d-flex align-items-center mb-2 bank-card"
+                    >
+                      <div></div>
+                      <div className="d-flex flex-column prod-detail1 position-relative h-100">
+                        <p className="tit-3 mb-0">
+                          {item.name
+                            ? `${item.name} - ${item.mask ? item.mask : '1111'}`
+                            : 'N/A'}
+                        </p>
+                        <p className="rfq-title-4 mb-1">
+                          {item.subtitle2
+                            ? item.subtitle2
+                            : 'Available Balance: '}
+                          {item.balances?.available
+                            ? item.balances?.available
+                            : '0'}
+                        </p>
+                      </div>
+                      <div className="justify-content-end align-items-center pe-3">
+                        <img
+                          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQDgCtB72sd2csn3h4Xoktuuub7vFQQ-dGBOw&s"
+                          alt="delete"
+                          className="del-icon"
+                        />
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
-          {/* <span
+              )}
+              {/* <span
                   onClick={() => props?.addBank()}
                   className="text-info p-0 m-0 cursor-pointer"
                 >
@@ -172,19 +215,19 @@ const BankDetails = (props: any) => {
                   />
                   Add Bank Account
                 </span> */}
-          <div className="w-100 d-flex justify-content-center mb-3">
-            <button
-              onClick={() => {
+              <div className="w-100 d-flex justify-content-center mb-3">
+                <button
+                 onClick={() => {
                 ready && fetchToken.length && openPlaid();
               }}
-              className="btn-internal-submit-button mb-4 mt-4"
-              data-dismiss="modal"
-            >
-              Add New Bank Account
-            </button>
-          </div>
-        </div>
-      </div>
+                 
+                  className="btn-internal-submit-button mb-4 mt-4"
+                  data-dismiss="modal"
+                >
+                  Add New Bank Account
+                </button>
+              </div>
+            </div>
       {acceptOpen && (
         <ConfirmationModal
           title="Delete Confirmation"
@@ -200,6 +243,11 @@ const BankDetails = (props: any) => {
         />
       )}
     </Spinner>
+</div>
+</div>
+</div>
+
+   
   );
 };
 
