@@ -11,6 +11,7 @@ import StepThreeOnboarding from './StepThreeOnboarding';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { GET_CONSENT } from 'apps/seller/graphql/mutation/auth';
 import SsoProfileModal from 'apps/seller/components/integrityTracker/ssoProfileModal';
+import Cookies from 'js-cookie';
 
 const OnboardingPage = () => {
   const [step, setStep] = useState(1);
@@ -40,7 +41,7 @@ const OnboardingPage = () => {
   const userDetails = SellerDetail?.getSellerDetailsById?.data;
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
+    const getToken = Cookies.get('userId');
     if (getToken) {
       setCurrentSeller(getToken);
     }

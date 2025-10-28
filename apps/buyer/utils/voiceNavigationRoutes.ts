@@ -131,7 +131,7 @@ export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
   },
   
   search_product: {
-    path: '/app/search-page',
+    path: '/search-page',
     requiresAuth: false,
     description: 'Product search',
     category: 'buyer'

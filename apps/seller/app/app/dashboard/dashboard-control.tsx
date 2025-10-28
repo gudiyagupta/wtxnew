@@ -126,7 +126,7 @@ const DashboardControl = () => {
     if (!isKycDone) {
       SetShowOnboardingAlert(true);
       setAlertText({
-        line1: 'Please complete your KYB.',
+        line1: 'Please complete your KYB verification to access all features.',
         line2: 'To complete KYB, please click Yes.',
       });
       return false;
