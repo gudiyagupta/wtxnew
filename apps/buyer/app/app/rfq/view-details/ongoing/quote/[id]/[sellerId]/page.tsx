@@ -1436,6 +1436,8 @@ export default function Id({ params }: Props) {
               // btnName2="PayX"
               // btnName4="Direct Transfer"
               // btnName3="Cancel"
+              OrderDetail={Rfq_Quote_Detail}
+              prefixType="seller"
               ordertype="rfq"
               // setamount={setamount}
               onClose={() => {
