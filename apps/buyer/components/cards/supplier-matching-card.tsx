@@ -62,8 +62,8 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
 
   // Generate storefront URL
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL_SELLER || '';
-  const storefrontUrl = supplier.sellerDetails?.businessName
-    ? `${baseUrl}/seller-storefront/${slugify(supplier.sellerDetails.businessName)}?userType=SELLER`
+  const storefrontUrl = supplier?.sellerDetails?.step1Data?.registeredBusinessName
+    ? `${baseUrl}/seller-storefront/${slugify(supplier?.sellerDetails?.step1Data?.registeredBusinessName)}?userType=SELLER`
     : '';
 
   // Handle storefront button click
@@ -94,7 +94,7 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
         </div>
         <div className="supplier-info">
           <div className="supplier-name">
-            {supplier?.sellerDetails?.businessName || 'N/A'}
+            {supplier?.sellerDetails?.step1Data?.registeredBusinessName || 'N/A'}
             {/* <ExternalLink size={14} /> */}
           </div>
           <div className="supplier-location">
