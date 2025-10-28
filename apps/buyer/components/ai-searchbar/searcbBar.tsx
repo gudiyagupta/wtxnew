@@ -134,7 +134,7 @@ export const AiSearchBar = ({ id }: any) => {
                 style={{
                   left: '46px',
                   top: '70%',
-                  transform: 'translateY(-50%)',
+                  transform: 'translateY(-40%)',
                   pointerEvents: 'none',
                   zIndex: 1,
                   display: 'flex',
