@@ -377,13 +377,13 @@ const ProfileControl = () => {
                           </button>
 
                           {/* PayX */}
-                          {getKycStatus(data?.getUser?.data?.kyc) === false && data?.getUser?.data?.onboardedStatus && (
+                          {/* {getKycStatus(data?.getUser?.data?.kyc) === false && data?.getUser?.data?.onboardedStatus && (
                           <button
                             className="btn_dark_blue"
                             onClick={handlePayXModal}
                           >
                             {payXButtonText}
-                          </button>)}
+                          </button>)} */}
 
                           {/* edit profile button */}
                           {/* <button
