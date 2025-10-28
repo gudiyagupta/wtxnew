@@ -43,6 +43,7 @@ import ManageAccountModal from 'apps/buyer/components/modal/gdpr/ManageAccountMo
 import DeleteAccountModal from 'apps/buyer/components/modal/gdpr/DeleteAccountModal';
 import { GDPR_DELETE_USER } from 'apps/buyer/graphql/queries/gdpr';
 import { MixpanelUserReset } from 'apps/buyer/utils/mixPanel';
+import BankPayoutModal from 'apps/buyer/components/modal/selectbankmodal';
 
 const BuyerProfile = () => {
   const [updateBuyer] = useMutation(UPDATE_BUYER);
@@ -58,6 +59,8 @@ const BuyerProfile = () => {
   const [payxloading, setpayxLoading] = useState(false);
   const [manageAccount, setManageAccount] = useState(false);
   const [deleteAccount, setdeleteAccount] = useState(false);
+  const [selectBankOption,setSelectBankOption]=useState(false)
+  const [openplaid,setopenplaid]=useState(false)
 
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
@@ -243,7 +246,8 @@ const BuyerProfile = () => {
     setOpen(true);
   };
   const handleAddBankClick = () => {
-    setAddBankModal(true); // Open the modal
+    setSelectBankOption(true)
+    // setAddBankModal(true); // Open the modal
   };
 
   const successHandler = (email: any) => {
@@ -392,7 +396,7 @@ const BuyerProfile = () => {
       onClick={handleAddBankClick}
       className="btn-filled"
     >
-      {buyerData?.isAccountAdded ? "Edit Bank" : "Add bank"}
+     Bank Payouts
     </button>
   )}
 
@@ -738,23 +742,32 @@ const BuyerProfile = () => {
             onClose={() => setOpenPayXBankList(false)}
           />
         )} */}
+           {
+        selectBankOption &&
+        <BankPayoutModal
+         onClose={() => setSelectBankOption(false)}
+         UserData={buyerData?.isAccountAdded}
+         setAddBankModal={setAddBankModal}
+         setopenplaid={setopenplaid}
+        />
+      }
 
-        {bankListOpen && (
+        {openplaid && (
           <BankListModal
             banks={bankList}
             loading={bankLoader}
             addBank={() => {
-              setBankListOpen(false);
+              setopenplaid(false);
               setExistingModal(true);
               ready && fetchToken.length && openPlaid();
             }}
             onClose={() => {
-              setBankListOpen(false);
+           setopenplaid(false);
               setExistingModal(false);
             }}
             successHandler={() => {
-              refetchBankList();
-              setBankListOpen(false);
+            refetchBankList();
+            setopenplaid(false);
             }}
             selectedBank={selectedBank}
             setSelectedBank={setSelectedBank}
