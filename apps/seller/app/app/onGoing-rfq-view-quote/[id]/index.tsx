@@ -937,18 +937,18 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               <div className="row">
                                 <div className="col-md-6 col-6">
                                   <p className="tit-8">
-                                    Product Type
+                                    Product Status
                                   </p>
                                 </div>
                                 <div className="col-md-6 col-6">
                                   <p className="tit-1">
                                     {' '}
                                     {rfqDetails?.isFutureHarvest === true 
-                                      ? 'Future Listing' : rfqDetails?.isFutureHarvest === false ? 'Current Listing' : 'N/A'}
+                                      ? 'Future Listing' : rfqDetails?.isFutureHarvest === false || rfqDetails?.isFutureHarvest === null ? 'Current Listing' : 'N/A'}
                                   </p>
                                 </div>
                               </div>
-                              <div className="row">
+                              {rfqDetails?.isFutureHarvest === null || rfqDetails?.isFutureHarvest === false && (<div className="row">
                                 <div className="col-md-6 col-6">
                                   <p className="tit-8">
                                     Harvested Date Range
@@ -960,7 +960,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     {rfqDetails?.futureHarvestDateRange?.startDate && rfqDetails?.futureHarvestDateRange?.endDate ? `${rfqDetails?.futureHarvestDateRange?.startDate} - ${rfqDetails?.futureHarvestDateRange?.endDate}` : 'N/A'}
                                   </p>
                                 </div>
-                              </div>
+                              </div>)}
                             </>
                           )}
                         </div>

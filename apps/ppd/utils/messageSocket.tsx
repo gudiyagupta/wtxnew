@@ -79,7 +79,7 @@ export const MessageSocketListener = (
                 unreadCount: {
                   ...chat?.unreadCount,
                   ppd:
-                    openChatId === newMsg?.chatId
+                    openChatId === newMsg?.chatId || chat?.muted?.buyer || chat?.muted?.ppd || chat?.muted?.transx
                       ? 0
                       : (chat?.unreadCount?.ppd || 0) + 1,
                 },

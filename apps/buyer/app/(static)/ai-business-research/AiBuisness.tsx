@@ -40,7 +40,7 @@ const AiBuisness = () => {
   const [isPending, setIsPending] = useState<boolean>(false);
   const latestRef = useRef<HTMLDivElement | null>(null);
   const buisnessSearch = chatHistory?.filter(
-    (item: any) => item?.source === 'gpt'
+    (item: any) => item?.source === 'gpt' || item?.intent === 'Supplier-Matching'
   );
 
   const getToken = () => typeof window !== 'undefined' ? Cookies.get('accessToken') || '' : '';

@@ -1,0 +1,53 @@
+.message-status-container {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.message-status-icon {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+}
+
+.message-status-sent {
+  font-size: 18px;
+  color: #6c757d;
+}
+
+.message-status-delivered {
+  display: flex;
+  align-items: center;
+  /* gap: -2px; */
+}
+
+.message-status-delivered i {
+  color: #6c757d;
+  font-size: 18px;
+  margin-left: -8px;
+}
+
+.message-status-delivered i:first-child {
+  margin-left: 0;
+}
+
+.message-status-read {
+  display: flex;
+  align-items: center;
+  /* gap: -2px; */
+}
+
+.message-status-read i {
+  color: #007bff;
+  font-size: 18px;
+  margin-left: -8px;
+}
+
+.message-status-read i:first-child {
+  margin-left: 0;
+}
+
+.message-status-timestamp {
+  font-size: 10px;
+  margin-left: 4px;
+}

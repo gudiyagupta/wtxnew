@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 
 // Custom debounce function
-const debounce = (func: Function, delay: number) => {
+export const debounce = (func: Function, delay: number) => {
   let timeoutId: NodeJS.Timeout;
   return (...args: any) => {
     clearTimeout(timeoutId);
@@ -13,12 +13,14 @@ interface ChatSearchProps {
   chatList: any[];
   setSearchChatList: (chats: any[]) => void;
   setSearchChat: (value: string) => void;
+  onNewChat?: () => void;
 }
 
 const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
   chatList,
   setSearchChatList,
   setSearchChat,
+  onNewChat
 }) => {
   const [searchChatLocal, setSearchChatLocal] = useState('');
 
@@ -40,6 +42,17 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
   };
 
   return (
+    <div>
+    {onNewChat && (
+      <button
+        className="btn btn-dark w-100 mb-3"
+        onClick={onNewChat}
+        type="button"
+      >
+        <i className="bi bi-plus-lg me-2"></i>
+        New Chat
+      </button>
+    )}
     <form className="d-flex align-items-center mb-3" role="search">
       <input
         className="form-control pe-1 ps-2"
@@ -51,6 +64,7 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
         onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
       />
     </form>
+    </div>
   );
 };
 

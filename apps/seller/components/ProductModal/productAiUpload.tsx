@@ -499,8 +499,7 @@ export default function ProductAIUploadModal({ show, onHide, onSuccess,setaitype
       });
       setaitype(uploadType)
       if (!res.ok) {
-        toast.error("Failed to process file");
-        throw new Error("Response not OK");
+        toast.error("Failed to recognize the image.");
       }
 
       const data = await res.json();

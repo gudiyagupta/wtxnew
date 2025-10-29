@@ -322,7 +322,7 @@ export default function Id(props: Props) {
                     </tbody>
                   </table>
 
-                  <div className="d-flex mt-3">
+                  <div className="d-flex mt-3 gap-2">
                     <button
                       className="btn bg-orange text-black"
                       onClick={() => {
@@ -361,9 +361,50 @@ export default function Id(props: Props) {
                     >
                       Request For Quotation
                     </button>
-                    {/* <div className="ms-3">
-                      <SellerChat sellerId={product?.sellerId} />
-                    </div> */}
+                    
+                    <button
+                      className="btn btn-outline-primary"
+                      onClick={() => {
+                        if (!buyerToken) {
+                          const tempVisitorId = uuidv4();
+
+                          // 2. Save session ID and intended redirect path
+                          sessionStorage.setItem(
+                            'visitorTempId',
+                            tempVisitorId
+                          );
+                          sessionStorage.setItem(
+                            'redirectPath',
+                            window.location.pathname
+                          );
+
+                          // 3. Optional: Save temp ID in cookie (to verify after login)
+                          document.cookie = `visitorTempId=${tempVisitorId}; path=/`;
+                          setOpenAuthModal(true);
+
+                          return;
+                        }
+                        
+                        // Store product details in localStorage for product tagging
+                        const productDetails = {
+                          productId: id,
+                          productName: product?.name || '',
+                          productPrice: product?.discountedPrice || product?.unitPrice || '',
+                          productMinQuantity: product?.minQuantity || 1,
+                          productImage: product?.image || product?.images?.[0]?.url || '',
+                          sellerId: product?.sellerId || '',
+                          sellerName: product?.seller?.step1Data?.registeredBusinessName || product?.seller?.fullName || '',
+                          sellerImage: product?.seller?.image || '',
+                          timestamp: Date.now()
+                        };
+                        
+                        localStorage.setItem('productDetails', JSON.stringify(productDetails));
+                        router.push('/app/message');
+                      }}
+                    >
+                      <i className="bi bi-chat-dots me-2"></i>
+                      Chat Now
+                    </button>
                   </div>
                 </div>
                  {product?.isFutureHarvest && (
