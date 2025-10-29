@@ -44,7 +44,7 @@ import {
   BUYER_RFQ_SELLER_ONGOING_QUOTEREJECT,
   BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED,
 } from 'apps/buyer/constants/mix_panel_constant';
-import { formatDecimalPrice, getFileType } from 'apps/buyer/utils/functions';
+import { buildPayxExtraBody, formatDecimalPrice, getFileType } from 'apps/buyer/utils/functions';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import Cookies from 'js-cookie';
 
@@ -80,7 +80,7 @@ export default function Id({ params }: Props) {
   const [showRedirectButton, setShowRedirectButton] = useState(false);
   const [sendamount,setsendamount]=useState('');
   const [platformfeeamount,setplatformamount]=useState('')
-
+  const [payxResponse,setPayxResponse]=useState<any>([])
   const RfqId: any = params?.id;
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
@@ -89,6 +89,11 @@ export default function Id({ params }: Props) {
   const getUserId = () => {
     const UserId = Cookies.get('userId') || '';
     return UserId;
+  };
+    const PaXUserId = () => {
+    const PayxId = Cookies.get('PayxId') || '';
+    
+    return PayxId;
   };
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
@@ -400,28 +405,28 @@ if(!OngoingInviteDetail?.sellerBankAccountAdded){
       toast.error(err.message);
     }
   };
-  const PayxExtraBody={
-            receipientEmail: 'vani@yopmail.com', // need to change from admin plaid crdential
-            receipientId: QuoteDetail?.sellerId
-              ? QuoteDetail?.sellerId
-              : QuoteDetail?.ppdId,
-            receipientName: QuoteDetail?.sellerId
-              ? QuoteDetail?.sellerName
-              : QuoteDetail?.ppdName,
-            receipientType: QuoteDetail?.sellerId ? 'SELLER' : 'PPD',
-            paymentType: 'RFQ',
-              "sendAmount": sendamount,
-        "recipientAmount": QuoteDetail?.trackerData?.trackerCost
-              ? (
-                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-                  parseFloat(QuoteDetail?.overallPrice)
-                ).toFixed(2)
-              : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
-        "platformFee": platformfeeamount, // platform fee
-        "senderBy": "BUYER",
-        "senderId": getUserId(),
-           
-  }
+   const PayxExtraBody = buildPayxExtraBody(
+      PaXUserId(),
+      QuoteDetail?.sellerId
+                ? QuoteDetail?.sellerId
+                : QuoteDetail?.ppdId,
+                QuoteDetail?.sellerId
+                ? QuoteDetail?.sellerName
+                : QuoteDetail?.ppdName,
+                 QuoteDetail?.sellerId ? 'SELLER' : 'PPD',
+                 'RFQ',
+                  "BUYER",
+                   getUserId(),
+                 sendamount,
+                  QuoteDetail?.trackerData?.trackerCost
+                ? (
+                    parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                    parseFloat(QuoteDetail?.overallPrice)
+                  ).toFixed(2)
+                : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
+                platformfeeamount,
+               );
+                
   useEffect(() => {
     if (PayxOpen) {
       // Initialize socket listeners
@@ -439,7 +444,8 @@ if(!OngoingInviteDetail?.sellerBankAccountAdded){
           .local()
           .format('YYYY-MM-DD')
           .toString(),
-          PayxExtraBody
+          PayxExtraBody,
+          setPayxResponse
       );
       // Cleanup listeners on unmount or socket change
       return cleanup;
@@ -1377,6 +1383,7 @@ if(!OngoingInviteDetail?.sellerBankAccountAdded){
               PayxSuccessHandler={() => {
                 setPAyxOpen(true);
                 setAcceptOpen(false);
+                setOptionMethod(false);
               }}
               DirectBankSuccessHandler={() => {
                 setDirectOpen(true);
@@ -1415,12 +1422,18 @@ if(!OngoingInviteDetail?.sellerBankAccountAdded){
             />
           )}
           {PayxOpen && (
+            
             <PayXPaymentModal
-          
+           payxResponse={payxResponse}
               onClose={() => {
+
                 setPAyxOpen(false);
                 setOptionMethod(false);
+
               }}
+              acceptOrder={(transactionId: string) => acceptRFQHandler(transactionId)}
+              setIsComponentVisible={setIsComponentVisible}
+              animation={true}
             />
             )}
           {DirectOpen && (
