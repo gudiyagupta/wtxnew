@@ -746,7 +746,7 @@ const BuyerProfile = () => {
         selectBankOption &&
         <BankPayoutModal
          onClose={() => setSelectBankOption(false)}
-         UserData={buyerData?.isAccountAdded}
+         UserData={buyerData}
          setAddBankModal={setAddBankModal}
          setopenplaid={setopenplaid}
         />
