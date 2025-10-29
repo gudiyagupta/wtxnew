@@ -272,7 +272,7 @@ export default function Id({ params }: Props) {
             receipientType: QuoteDetail?.sellerId ? 'SELLER' : 'PPD',
             paymentType: 'RFQ',
               "sendAmount": sendamount,
-        "recipientAmount":(QuoteDetail?.overallPrice).toFixed(2).toString(),
+        "recipientAmount":(QuoteDetail?.overallPrice)?.toFixed(2)?.toString(),
         "platformFee": platformfeeamount, // platform fee
         "senderBy": "BUYER",
         "senderId": getUserId(),
