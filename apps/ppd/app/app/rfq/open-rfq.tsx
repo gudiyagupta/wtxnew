@@ -8,7 +8,7 @@ import { PPD_RFQ_OPEN_VIEW_SEND_QUOTE } from 'apps/ppd/constants/mix_panel_const
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 import { useQuery } from '@apollo/client';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
-import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
+import { FETCH_BANK_LIST, GET_USER_DATA } from 'apps/ppd/graphql/queries';
 import { getKycStatus } from 'apps/ppd/utils';
 import Cookies from 'js-cookie';
 
@@ -34,6 +34,17 @@ const OpenRFQ = (props: any) => {
     });
     
   const ppdUserDetail = userData?.getUser?.data
+    const {
+    loading: bankLoader,
+    data: bankListData,
+    refetch: refetchBankList,
+  } = useQuery(FETCH_BANK_LIST, {
+    variables: {
+      userType: 'PPD',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+    fetchPolicy: 'network-only',
+  });
 
   const handleCheckOnboarding = () => {
     const isOnboardingComplete = ppdUserDetail && ppdUserDetail?.onboardedStatus;
@@ -57,7 +68,7 @@ const OpenRFQ = (props: any) => {
       return false
     }
     const isBankAccountAdded = ppdUserDetail && ppdUserDetail?.isAccountAdded
-    if (!isBankAccountAdded) {
+    if (!isBankAccountAdded && bankListData?.fetchPlaidDetail?.accounts?.length === 0) {
       SetShowOnboardingAlert(true)
       setAlertText({
         line1: 'Please add your bank account before sending a quote.',

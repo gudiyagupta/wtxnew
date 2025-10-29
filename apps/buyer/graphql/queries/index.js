@@ -2584,6 +2584,8 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
         endDate
       }
       futureHarvestStatus
+      sellerBankAccountAdded
+      sellerPlaidAccountAdded
       isFutureHarvest
         productExtraImage {
           name
@@ -3111,6 +3113,8 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
       data {
         isBankAdded
         productName
+      ppdBankAccountAdded
+      ppdPlaidAccountAdded
         country
         createdAt
         unit
@@ -3185,6 +3189,8 @@ export const GET_RFQ_TRANSX_DETAIL = gql`
     getTransxRFQDetails(input: $input) {
       data {
         isBankAdded
+      transxBankAccountAdded
+      transxPlaidAccountAdded
         productName
         country
         PackageDimesions {

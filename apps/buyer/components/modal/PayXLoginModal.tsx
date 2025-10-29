@@ -65,7 +65,7 @@ const PayXLoginModal: React.FC<requestProps> = ({
                         component={CustomInput}
                         label="Password"
                         name="password"
-                        className="form-control"
+                        className="form-control mb-3"
                         type="password"
                         showLabel
                       />

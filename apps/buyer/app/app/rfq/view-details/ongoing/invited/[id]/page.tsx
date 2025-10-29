@@ -44,7 +44,7 @@ import {
   BUYER_RFQ_SELLER_ONGOING_QUOTEREJECT,
   BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED,
 } from 'apps/buyer/constants/mix_panel_constant';
-import { formatDecimalPrice, getFileType } from 'apps/buyer/utils/functions';
+import { buildPayxExtraBody, formatDecimalPrice, getFileType } from 'apps/buyer/utils/functions';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import Cookies from 'js-cookie';
 
@@ -78,7 +78,9 @@ export default function Id({ params }: Props) {
   let toastId: any;
   const [countdown, setCountdown] = useState(0);
   const [showRedirectButton, setShowRedirectButton] = useState(false);
-
+  const [sendamount,setsendamount]=useState('');
+  const [platformfeeamount,setplatformamount]=useState('')
+  const [payxResponse,setPayxResponse]=useState<any>([])
   const RfqId: any = params?.id;
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
@@ -87,6 +89,11 @@ export default function Id({ params }: Props) {
   const getUserId = () => {
     const UserId = Cookies.get('userId') || '';
     return UserId;
+  };
+    const PaXUserId = () => {
+    const PayxId = Cookies.get('PayxId') || '';
+    
+    return PayxId;
   };
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
@@ -172,7 +179,19 @@ export default function Id({ params }: Props) {
   };
 
   const { open: openPlaid, ready } = usePlaidLink(config);
+ const handleBankCheck=()=>{
+if(!OngoingInviteDetail?.sellerBankAccountAdded){
+  toast.error('This user is currently not accepting payment via Direct Bank Transfer.')
+}
+  else if (
+    !OngoingInviteDetail?.sellerPlaidAccountAdded
+  )
+{
+ toast.error('This user is currently not accepting payment via PayX.')
+}
 
+      
+}
   const makeTransferApiCall = async () => {
     if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
       toast.error('Insufficient Funds!');
@@ -386,12 +405,35 @@ export default function Id({ params }: Props) {
       toast.error(err.message);
     }
   };
+   const PayxExtraBody = buildPayxExtraBody(
+      PaXUserId(),
+      QuoteDetail?.sellerId
+                ? QuoteDetail?.sellerId
+                : QuoteDetail?.ppdId,
+                QuoteDetail?.sellerId
+                ? QuoteDetail?.sellerName
+                : QuoteDetail?.ppdName,
+                 QuoteDetail?.sellerId ? 'SELLER' : 'PPD',
+                 'RFQ',
+                  "BUYER",
+                   getUserId(),
+                 sendamount,
+                  QuoteDetail?.trackerData?.trackerCost
+                ? (
+                    parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                    parseFloat(QuoteDetail?.overallPrice)
+                  ).toFixed(2)
+                : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
+                platformfeeamount,
+               );
+                
   useEffect(() => {
     if (PayxOpen) {
       // Initialize socket listeners
       const cleanup = PayxSocketListeners(
         socket,
         OngoingInviteDetail?.quoteId,
+        RfqId,
         QuoteDetail?.trackerData?.trackerCost
           ? (
               parseFloat(QuoteDetail?.trackerData?.trackerCost) +
@@ -401,7 +443,9 @@ export default function Id({ params }: Props) {
         moment(OngoingInviteDetail?.createdAt)
           .local()
           .format('YYYY-MM-DD')
-          .toString()
+          .toString(),
+          PayxExtraBody,
+          setPayxResponse
       );
       // Cleanup listeners on unmount or socket change
       return cleanup;
@@ -1308,8 +1352,12 @@ export default function Id({ params }: Props) {
               // btnName2="PayX"
               // btnName3="Cancel"
               // btnName4="Direct Transfer"
+              OrderDetail={OngoingInviteDetail}
+              prefixType="seller"
               ordertype="rfq"
               setamount={setamount}
+              setplatformamount={setplatformamount}
+              setsendamount={setsendamount}
               TrackerCost={parseFloat(
                 QuoteDetail?.trackerData?.trackerCost
               ).toFixed(2)}
@@ -1335,6 +1383,7 @@ export default function Id({ params }: Props) {
               PayxSuccessHandler={() => {
                 setPAyxOpen(true);
                 setAcceptOpen(false);
+                setOptionMethod(false);
               }}
               DirectBankSuccessHandler={() => {
                 setDirectOpen(true);
@@ -1373,13 +1422,20 @@ export default function Id({ params }: Props) {
             />
           )}
           {PayxOpen && (
+            
             <PayXPaymentModal
+           payxResponse={payxResponse}
               onClose={() => {
+
                 setPAyxOpen(false);
                 setOptionMethod(false);
+
               }}
+              acceptOrder={(transactionId: string) => acceptRFQHandler(transactionId)}
+              setIsComponentVisible={setIsComponentVisible}
+              animation={true}
             />
-          )}
+            )}
           {DirectOpen && (
             <DirectBankModal
               onClose={() => {

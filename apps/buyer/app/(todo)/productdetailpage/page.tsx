@@ -22,6 +22,7 @@ import {
 } from 'apps/buyer/graphql/mutation/secondary-market';
 import CountTimer from 'apps/buyer/components/timer/timer';
 import {
+  buildPayxExtraBody,
   formatDate,
   formattedAddress,
   getKycStatus,
@@ -80,12 +81,20 @@ export default function ProductDetailsPage() {
   const [showModal, setShowModal] = useState<boolean>(false);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [modalType, setModalType] = useState<'kyc' | 'bank' | null>(null);
+  const [sendamount,setsendamount]=useState('');
+  const [platformfeeamount,setplatformamount]=useState('')
+  const [payxResponse,setPayxResponse]=useState<any>([])
   const [open, setOpen] = useState(false);
   const currentTime = new Date();
   const pathName = usePathname();
   const getUserId = () => {
     const UserId = Cookies.get('userId') || '';
     return UserId;
+  };
+     const PaXUserId = () => {
+    const PayxId = Cookies.get('PayxId') || '';
+    
+    return PayxId;
   };
   // Called custom socket connection Hook based on path
   useSocketHook(pathName);
@@ -308,6 +317,43 @@ export default function ProductDetailsPage() {
       setTranferLoader(false);
     }
   };
+  const HandleConfirmOrder=async(paymentId:any)=>{
+      const UserId = getUserId();
+        try {
+          const { data: confirm } = await confirmOrder({
+            variables: {
+              input: {
+                accountId: UserId,
+                orderId: id,
+                paymentBy: 'MANUAL',
+                paymentId: paymentId,
+              },
+            },
+          });
+          trackMixpanelEvent(BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE, {
+            orderId: id,
+            status: confirm?.confirmOrder?.success,
+          });
+          if (confirm?.confirmOrder?.success) {
+            setTranferLoader(false);
+            toast.dismiss(toastId);
+            setOpen(true);
+            setTimeout(() => {
+              window.location.href = '/secondary-market';
+            }, 1500);
+          } else {
+            toast.error(confirm?.confirmOrder?.message);
+            toast.dismiss(toastId);
+            setTranferLoader(false);
+          }
+        } catch (err: any) {
+          console.log(err.message);
+          toast.dismiss(toastId);
+          setTranferLoader(false);
+      
+      } 
+    }
+  
   const makeDirectTransferApiCall = async ({
     transactionId,
     receiptUrl,
@@ -337,38 +383,7 @@ export default function ProductDetailsPage() {
         },
       });
       if (data?.createPayment?.success) {
-        try {
-          const { data: confirm } = await confirmOrder({
-            variables: {
-              input: {
-                accountId: UserId,
-                orderId: id,
-                paymentBy: 'MANUAL',
-                paymentId: data?.createPayment?.paymentId,
-              },
-            },
-          });
-          trackMixpanelEvent(BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE, {
-            orderId: id,
-            status: confirm?.confirmOrder?.success,
-          });
-          if (confirm?.confirmOrder?.success) {
-            setTranferLoader(false);
-            toast.dismiss(toastId);
-            setOpen(true);
-            setTimeout(() => {
-              window.location.href = '/secondary-market';
-            }, 1500);
-          } else {
-            toast.error(confirm?.confirmOrder?.message);
-            toast.dismiss(toastId);
-            setTranferLoader(false);
-          }
-        } catch (err: any) {
-          console.log(err.message);
-          toast.dismiss(toastId);
-          setTranferLoader(false);
-        }
+        HandleConfirmOrder(data?.createPayment?.paymentId)
         setTranferLoader(false);
       } else {
         toast.error(data?.createPayment?.message);
@@ -381,6 +396,23 @@ export default function ProductDetailsPage() {
       setTranferLoader(false);
     }
   };
+ const PayxExtraBody = buildPayxExtraBody(
+      PaXUserId(),
+      SecondaryProductDetail?.createdBy,
+              SecondaryProductDetail?.poDetails?.buyer?.fullName,
+               'BUYER',
+                 'SECONDARY_ORDER',
+                  "BUYER",
+                   getUserId(),
+                 sendamount,
+                parseFloat(SecondaryProductDetail?.fixedPriceDetails?.price)
+              .toFixed(2)
+              ?.toString(),
+                platformfeeamount,
+                SecondaryProductDetail?.poDetails?.buyer?.email,
+               );
+  console.log("PayxExtraBody",PayxExtraBody)
+  console.log("payxresponse",payxResponse)
   const addBankHandler = () => {
     if (ready && fetchToken.length) {
       setAcceptOpen(false);
@@ -400,11 +432,14 @@ export default function ProductDetailsPage() {
       const cleanup = PayxSocketListeners(
         socket,
         id,
+        null,
         price,
         moment(SecondaryProductDetail?.poDetails?.createdAt)
           .local()
           .format('YYYY-MM-DD')
-          .toString()
+          .toString(),
+          PayxExtraBody,
+          setPayxResponse
       );
       // Cleanup listeners on unmount or socket change
       return cleanup;
@@ -745,8 +780,11 @@ export default function ProductDetailsPage() {
               // btnName3="Cancel"
               // btnName4="Direct Transfer"
               ordertype="secondary"
+              setplatformamount={setplatformamount}
+              setsendamount={setsendamount}
               setamount={setamount}
               orderAmount={parseFloat(
+                
                 SecondaryProductDetail?.fixedPriceDetails?.price
               ).toFixed(2)}
               integrityTracker={false}
@@ -761,6 +799,7 @@ export default function ProductDetailsPage() {
               PayxSuccessHandler={() => {
                 setPAyxOpen(true);
                 setAcceptOpen(false);
+                setOptionMethod(false);
               }}
               DirectBankSuccessHandler={() => {
                 setDirectOpen(true);
@@ -771,10 +810,15 @@ export default function ProductDetailsPage() {
           )}
           {PayxOpen && (
             <PayXPaymentModal
+            payxResponse={payxResponse}
               onClose={() => {
                 setPAyxOpen(false);
                 setOptionMethod(false);
               }}
+             
+               acceptOrder={(transactionId: string) => HandleConfirmOrder(transactionId)}
+            
+              animation={false}
             />
           )}
           {DirectOpen && (

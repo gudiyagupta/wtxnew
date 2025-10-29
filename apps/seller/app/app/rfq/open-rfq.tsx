@@ -15,6 +15,7 @@ import { WTX_LOGO } from 'apps/seller/assets';
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import { GET_ONBOARDING_PROGRESS, GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 
 const PAGE_SIZE = 5;
 
@@ -25,10 +26,22 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
+
   const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
     line1: '',
     line2: ''
   })
+    const {
+      loading: bankLoader,
+      data: bankListData,
+      refetch: refetchBankList,
+    } = useQuery(FETCH_PLAID_DETAILS, {
+      variables: {
+        userType: 'SELLER',
+      },
+      context: { clientName: 'plaid' }, // Set the endpoint context
+      fetchPolicy: 'network-only',
+    });
 
   const currentDate = new Date();
 
@@ -237,7 +250,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
       return false
     }
     const isBankAccountAdded = SellerDetail && SellerDetail?.isAccountAdded
-    if (!isBankAccountAdded) {
+    if (!isBankAccountAdded && bankListData?.fetchPlaidDetail?.accounts?.length === 0) {
       SetShowOnboardingAlert(true)
       setAlertText({
         line1: 'Please add your bank account before sending a quote.',

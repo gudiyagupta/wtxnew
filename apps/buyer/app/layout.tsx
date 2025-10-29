@@ -73,7 +73,7 @@ const plaidLink = new HttpLink({
   uri: process.env.NEXT_PUBLIC_PLAID_URL,
 });
 const payxLink = new HttpLink({
-  uri: 'https://dev-payx-api.worldtradex.com/graphql',
+  uri: `${process.env.NEXT_PUBLIC_PAYX_SOCKET_URL}/graphql`,
 });
 const gdpRLink = new HttpLink({
   uri: PUBLIC_GDPR_URL,
