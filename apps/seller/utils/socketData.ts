@@ -3,49 +3,64 @@ import { v4 as uuidv4 } from 'uuid';
 // custom
 import { decryptAES256CBC, encryptAES256CBC } from './socketFunctions';
 import { SOCKET_EVENTS, SOCKET_MESSAGE_EVENTS } from './socket_constant';
-
 export const initializeSocketListeners = (
   socket: any,
   OrderId: any,
+  rfqId:any,
   amount: any,
-  createdAt: any
+  createdAt?: any,
+  PayxExtraBody?:any,
+  setPayxResponse?:any
 ) => {
   if (!socket) return;
-
-  const errorHandle = (data: any) => {
+  console.log("payx socket connect",socket)
+  //  Listen Different events based on DSR Use Cases Like create ,Delete and confirm Order
+  const erroHandle = (data: any) => {
+    console.log("error",data)
   };
-  const handleOrderStatusUpdated = (data: any) => {
-    decryptAES256CBC(data?.data);
+  const handleOrderStatusUpdated = async(data: any) => {
+    const orderstatusData:any=await decryptAES256CBC(data?.data,data?.iv);
+    const NewData=JSON.parse(orderstatusData)
+    setPayxResponse(NewData)
+};
+    const handleOrderPurchase = async(data: any) => {
+    const orderstatusData:any=await decryptAES256CBC(data?.data,data?.iv);
+    const NewData=JSON.parse(orderstatusData)
+    setPayxResponse(NewData)
   };
-
   const requestId = uuidv4();
   const orderData = {
     orderId: OrderId,
+    rfqId:rfqId,
     amount: amount,
-    currency: 'USD', // 'USD'
-    createdAt: createdAt, // YYYY-MM-DD
-  };
-
+    currency: 'USD',
+    createdAt: createdAt,
+    extraParams:PayxExtraBody
+    
+  }; 
+  console.log("orderData",orderData)
   // Clear existing listeners
-  // socket.off(SOCKET_EVENTS.ORDER_CREATE);
   socket.off(SOCKET_EVENTS.PAYX_STATUS);
   socket.off(SOCKET_EVENTS.PAYX_ERROR);
+  socket.off(SOCKET_EVENTS.PAYX_ORDER_PURCHASE);
 
   // Attach listeners
   socket.emit(SOCKET_EVENTS.ORDER_CREATE, {
     encOrderData: encryptAES256CBC(orderData)?.encryptedData,
     requestId: requestId,
   });
-  socket.on(SOCKET_EVENTS.PAYX_ERROR, errorHandle);
+  socket.on(SOCKET_EVENTS.PAYX_ERROR, erroHandle);
   socket.on(SOCKET_EVENTS.PAYX_STATUS, handleOrderStatusUpdated);
+  socket.on(SOCKET_EVENTS.PAYX_ORDER_PURCHASE,handleOrderPurchase);
 
   // Return a cleanup function
   return () => {
-    // socket.off(SOCKET_EVENTS.ORDER_CREATE);
-    socket.off(SOCKET_EVENTS.ORDER_CREATE);
     socket.off(SOCKET_EVENTS.PAYX_STATUS);
+    socket.off(SOCKET_EVENTS.PAYX_ERROR);
+     socket.off(SOCKET_EVENTS.PAYX_ORDER_PURCHASE);
   };
 };
+
 
 export const MessageSocketListener = (
   socket: any,

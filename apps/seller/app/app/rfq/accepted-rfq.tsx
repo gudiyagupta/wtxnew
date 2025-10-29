@@ -33,7 +33,7 @@ import {
   TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED,
   TRACK_RFQ_ACCEPTED_TAB_VIEW,
 } from 'apps/seller/constants';
-import { trackMixpanelEvent } from 'apps/seller/utils';
+import { buildPayxExtraBody, trackMixpanelEvent } from 'apps/seller/utils';
 // modals
 import IntegrityTracker from 'apps/seller/components/integrityTracker/tracker';
 import AddIntegrityTracker from 'apps/seller/components/integrityTracker/trackerAddDetail';
@@ -69,6 +69,8 @@ const AcceptedRfq = (props: any) => {
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+     const [sendamount,setsendamount]=useState('');
+  const [platformfeeamount,setplatformamount]=useState('')
   // payx payment modal
   const [openPayxPaymentModal, setOpenPayxPaymentModal] =
     useState<boolean>(false);
@@ -84,8 +86,13 @@ const AcceptedRfq = (props: any) => {
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [transferLoader, setTranferLoader] = useState(false);
+    const [payxResponse,setPayxResponse]=useState<any>([])
   let toastId: any;
-
+   const PaXUserId = () => {
+    const PayxId = Cookies.get('payxAccountId') || '';
+    
+    return PayxId;
+  };
   // api to get accepted RFQ list
 
   // data from api
@@ -592,18 +599,35 @@ const AcceptedRfq = (props: any) => {
       setTranferLoader(false);
     }
   };
-
+  const PayxExtraBody = buildPayxExtraBody(
+    PaXUserId(),
+   paymentInputData?.receipientName,
+             paymentInputData?.receipientName,
+             paymentInputData?.receipientType,
+               'TRACKER',
+               'SELLER',
+              userId,
+               sendamount,
+               paymentInputData?.amount,
+              platformfeeamount,
+             );
+     console.log("payxbody",PayxExtraBody)
+       console.log("payxResponse",payxResponse)
   useEffect(() => {
     if (openPayxPaymentModal) {
       // initialize socket listeners
       const cleanup = initializeSocketListeners(
         socket,
+        // paymentInputData?.quoteId,
         rfqDetails?.id,
+null,
         productInfo?.trackerData?.trackerCost,
         moment(rfqDetails?.features?.[1]?.value)
           .local()
           .format('YYYY-MM-DD')
-          .toString()
+          .toString(),
+            PayxExtraBody,
+          setPayxResponse
       );
       // cleanup listeners on unmount or socket change
       return cleanup;
@@ -754,7 +778,11 @@ const AcceptedRfq = (props: any) => {
 
         {/* payx payment modal */}
         {openPayxPaymentModal && (
-          <PaymentModal onClose={() => setOpenPayxPaymentModal(false)} />
+          <PaymentModal
+            payxResponse={payxResponse}
+           onClose={() => setOpenPayxPaymentModal(false)}
+            // acceptOrder={(transactionId: string) => acceptRFQHandler(transactionId)}
+           />
         )}
 
         {/* choose payment option - payx / plaid */}
@@ -766,6 +794,8 @@ const AcceptedRfq = (props: any) => {
             // btnName2="PayX"
             // btnName3="Cancel"
             // btnName4="Direct Transfer"
+             setsendamount={setsendamount}
+  setplatformamount={setplatformamount}
             ordertype="rfq"
             orderAmount={paymentInputData?.amount}
             TrackerNumber={rfqDetails?.trackerData?.trackerRequired}

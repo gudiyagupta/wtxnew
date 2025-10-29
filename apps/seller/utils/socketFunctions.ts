@@ -65,8 +65,8 @@ export function encryptAES256CBC(data: any): EncryptionResult {
   }
 }
 
-export const decryptAES256CBC = async (body: string) => {
-  const iv: any = Cookies.get('iv');
+export const decryptAES256CBC = async (body: string,iv:any) => {
+  // const iv: any = Cookies.get('iv');
   try {
     if (!payAccountId) {
       return null;
@@ -84,4 +84,43 @@ export const decryptAES256CBC = async (body: string) => {
     console.error('Decryption failed:', error.message);
     return null;
   }
+};
+export const buildPayxExtraBody = (
+  payXAccountId?:any,
+  receipientId?: any,
+  receipientName?: string,
+  receipientType?:  string,
+  paymentType?:  string,
+  senderBy?:string,
+  senderId?:any,
+  sendamount?:any,
+  recipientAmount?:any,
+  platformFee?:any,
+  recipientEmail?:string
+) => {
+  return {
+    // ✅ Receiver details
+    payXAccountId:payXAccountId,
+    recipientEmail: recipientEmail?recipientEmail:'vani@yopmail.com',
+
+    recipientId:
+     receipientId,
+
+    recipientName:
+    receipientName,
+
+    recipientType: receipientType,
+
+    // ✅ Payment context
+    paymentType:paymentType,
+    senderBy: senderBy,
+    senderId: senderId,
+
+    // ✅ Amounts
+    sendAmount:sendamount,
+
+    recipientAmount:recipientAmount ,
+
+    platformFee: platformFee || 0,
+  };
 };
