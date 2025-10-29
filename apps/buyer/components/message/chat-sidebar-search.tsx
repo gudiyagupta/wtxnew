@@ -13,12 +13,14 @@ interface ChatSearchProps {
   chatList: any[];
   setSearchChatList: (chats: any[]) => void;
   setSearchChat: (value: string) => void;
+  onNewChat?: () => void;
 }
 
 const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
   chatList,
   setSearchChatList,
   setSearchChat,
+  onNewChat,
 }) => {
   const [searchChatLocal, setSearchChatLocal] = useState('');
 
@@ -40,17 +42,32 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
   };
 
   return (
-    <form className="d-flex align-items-center mb-3" role="search">
-      <input
-        className="form-control pe-1 ps-2"
-        placeholder="Search"
-        aria-label="Search"
-        type="search"
-        value={searchChatLocal}
-        onChange={handleChange}
-        onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
-      />
-    </form>
+    <div>
+      {/* New Chat Button */}
+      {onNewChat && (
+        <button
+          className="btn btn-dark w-100 mb-3"
+          onClick={onNewChat}
+          type="button"
+        >
+          <i className="bi bi-plus-lg me-2"></i>
+          New Chat
+        </button>
+      )}
+      
+      {/* Search Bar */}
+      <form className="d-flex align-items-center mb-3" role="search">
+        <input
+          className="form-control pe-1 ps-2"
+          placeholder="Search"
+          aria-label="Search"
+          type="search"
+          value={searchChatLocal}
+          onChange={handleChange}
+          onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+        />
+      </form>
+    </div>
   );
 };
 

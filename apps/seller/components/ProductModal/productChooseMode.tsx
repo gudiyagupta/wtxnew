@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal, Tooltip, } from 'react-bootstrap';
-import { Edit3, CheckCircle2, Check ,PencilOff ,SquarePen,Lightbulb,BadgeAlert } from 'lucide-react';
+import { Edit3, CheckCircle2, Check ,PencilOff ,SquarePen,Lightbulb,BadgeAlert, X } from 'lucide-react';
 import './productCreation.css';
 
 interface Props {
@@ -12,7 +12,17 @@ export default function ProductChooseModeModal({ show, onClose }: Props) {
   return (
     <Modal show={show} onHide={onClose} centered size="lg">
   
-      <Modal.Body>
+      <Modal.Body style={{ position: 'relative' }}>
+        {/* Close button at top right */}
+        <button
+          onClick={onClose}
+          className='position-absolute top-0 end-0 p-2 cursor-pointer'
+          style={{border : 'none', background: 'none'}}
+          aria-label="Close"
+        >
+          <X size={24} color="#666" />
+        </button>
+
         <h5 className="text-center fw-bold mb-4 mt-2">
           How would you like to add your product?
         </h5>

@@ -1,4 +1,82 @@
 import { gql } from '@apollo/client';
+
+export const GET_ORDER_LIST_WITH_PAGINATION = gql`
+  query GetOrderListBySellerId(
+    $sellerId: String!
+    $filter: OrderFilterInput
+    $limit: Int
+    $page: Int
+    $orderNumber: String
+  ) {
+    getOrderListBySellerId(
+      sellerId: $sellerId
+      filter: $filter
+      limit: $limit
+      page: $page
+      orderNumber: $orderNumber
+    ) {
+      data {
+        id
+        item {
+          id
+          farmId
+          image
+          name
+          price
+          quantity
+          unit
+          weight
+        }
+        buyer {
+          id
+          email
+          fullName
+          phone
+          image
+          name
+        }
+        buyerId
+        seller {
+          businessName
+          email
+          phone
+        }
+        sellerId
+        sellerPo {
+          date
+          poId
+          quoteId
+          rfqId
+        }
+        orderStatus
+        poType
+        total
+        createdAt
+        updatedAt
+        deliveryAddress {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          pincode
+        }
+        pickupAddress {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          pincode
+        }
+      }
+      success
+      message
+      lastKey
+    }
+  }
+`;
+
 export const GET_ORDER_LIST = gql`
  query GetOrderListBySellerId($sellerId: String!, $filter: OrderFilterInput, $limit: Int, $orderNumber: String, $page: Int, $lastKey: String) {
   getOrderListBySellerId(sellerId: $sellerId, filter: $filter, limit: $limit, orderNumber: $orderNumber, page: $page, lastKey: $lastKey) {

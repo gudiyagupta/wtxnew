@@ -78,7 +78,7 @@ const CreateProductLayout = () => {
   const { data: adminProductListData } = useQuery(LIST_ADMIN_PRODUCT_NAMES);
 
   const [loading, setLoading] = useState(id ? true : false);
-  const [AIData,setAIData]=useState<any>([])
+  const [AIData,setAIData]=useState<any>(null)
   const [continueModal,setContinueModal]=useState<any>(false)
   const [spinner, showSpinner] = useState<boolean>(false);
   const [showKybPopup, setShowKybPopup] = useState(false);
@@ -135,6 +135,7 @@ const CreateProductLayout = () => {
     quantity: '',
     attribute: '',
     value: '',
+    storageType: '',
   });
 
   const [formData, setFormData] = useState({
@@ -533,6 +534,7 @@ const CreateProductLayout = () => {
       (attr) => attr.label === 'manufacturerDate'
     );
     const expiryDate = attributes.find((attr) => attr.label === 'expiryDate');
+    const storageTypeAttr = attributes.find((attr) => attr.label === 'storageTypeId');
     const attributeProduct = attributes.find(
       (attr) => attr.label === 'customAttributes'
     );
@@ -546,9 +548,13 @@ const CreateProductLayout = () => {
     let quantityError = '';
     let attributeError = '';
     let valueError = '';
+    let storageTypeError = '';
 
     if (!manufacturedDate || !manufacturedDate.value.trim()) {
       manufacturerDateError = 'Manufactured Date is required';
+    }
+    if(!storageTypeAttr || !storageTypeAttr.value.trim()) {
+      storageTypeError = 'Storage Type is required';
     }
     if (parseInt(formData.discountedPrice) > parseInt(formData.actualPrice)) {
       discountedPriceError =
@@ -593,6 +599,7 @@ else if (keywordsData.some((kw: any) => kw.length > 50)) {
     if (
       manufacturerDateError ||
       expiryDateError ||
+      storageTypeError ||
       productKeywordsError ||
       quantityError ||
       discountedPriceError ||
@@ -603,6 +610,7 @@ else if (keywordsData.some((kw: any) => kw.length > 50)) {
         ...error,
         manufacturerDate: manufacturerDateError,
         expiryDate: expiryDateError,
+        storageType: storageTypeError,
         productKeywords: productKeywordsError,
         discountedPrice: discountedPriceError,
         quantity: quantityError,
@@ -1005,7 +1013,7 @@ useEffect(()=>{
       const res = AIData;
       setFormData({
         ...formData,
-        productName: res.id==='null'?res?.productName:res?.product_name,
+        productName: res.id !=='null' ? res?.productName : res?.product_name,
         category: res.categoryId|| '',
         subCategory: res?.subCategoryId || '',
         farmName: res?.farmId,
@@ -2430,6 +2438,7 @@ console.log("AIDATA",AIData)
                                           )}
                                         </>
                                       ) : item?.type === 'storage_type' ? (
+                                        <>
                                         <select
                                           className="form-select"
                                           aria-label="Default select example"
@@ -2443,6 +2452,7 @@ console.log("AIDATA",AIData)
                                               temp[index].value =
                                                 selectedOption.target.value;
                                               setAttributes(temp);
+                                              setError({...error, storageType: ''});
                                             }
                                           }}
                                           id="storageType"
@@ -2465,6 +2475,12 @@ console.log("AIDATA",AIData)
                                             </option>
                                           ))}
                                         </select>
+                                        {error.storageType && (
+                                          <p className="text-danger">
+                                            {error.storageType}
+                                          </p>
+                                        )}
+                                        </>
                                       ) : item?.type === 'shelf_life' ? (
                                         <input
                                           placeholder={item.placeholder}

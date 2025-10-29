@@ -21,6 +21,11 @@ export const SOCKET_MESSAGE_EVENTS = {
   UNREAD_COUNT: 'unReadCount',
   MESSAGE_SUCCESS: 'success',
   MESSAGE_ERROR: 'Error',
+  USER_ONLINE_MESSAGE_DELIVERED: 'User_Online_Message_Delivered',
+  USER_ONLINE_MESSAGE_READ: 'User_Online_Message_Read',
+  USER_ONLINE: 'User_Online',
+  USER_OFFLINE: 'User_Offline',
+  TYPING: 'typing',
   //  Emits
   SEARCH_CHAT: 'searchChats',
   JOIN_GROUP: 'joinGroup',
@@ -29,4 +34,5 @@ export const SOCKET_MESSAGE_EVENTS = {
   CLEAR_CHAT: 'clearChat',
   MUTE_CHAT: 'muteChat',
   DELETE_CHAT: 'deleteChat',
+  EMIT_TYPING: 'typing',
 };

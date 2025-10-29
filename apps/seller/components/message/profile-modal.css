@@ -1,0 +1,371 @@
+/* Profile Modal Styles */
+.profile-modal .modal-dialog {
+    max-width: 900px;
+  }
+  
+  .profile-modal .modal-content {
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  
+  .profile-modal .bg-dark {
+    background-color: #343a40 !important;
+  }
+  
+  .profile-modal .modal-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+  
+  .profile-modal .btn-close {
+    color: #fff !important;
+    font-size: 1.5rem;
+    font-weight: bold;
+    opacity: 1;
+  }
+  
+  .profile-modal .btn-close:hover {
+    opacity: 0.8;
+  }
+  
+  /* Tab Navigation */
+  .profile-modal .nav-tabs {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    margin: 0;
+    padding: 0 1.5rem;
+  }
+  
+  .profile-modal .nav-tabs .nav-link {
+    border: none;
+    background: none;
+    color: #6c757d;
+    font-weight: 500;
+    padding: 1rem 1.5rem;
+    margin-right: 0.5rem;
+    border-radius: 0;
+    position: relative;
+    transition: all 0.2s ease;
+    border-bottom: 3px solid transparent;
+  }
+  
+  .profile-modal .nav-tabs .nav-link:hover {
+    color: #495057;
+    background-color: #e9ecef;
+    border-bottom: 3px solid #dee2e6;
+  }
+  
+  .profile-modal .nav-tabs .nav-link.active {
+    color: #495057;
+    background-color: #ffffff;
+    border-bottom: 3px solid #007bff;
+    font-weight: 600;
+  }
+  
+  /* Profile Content */
+  .profile-content {
+    min-height: 400px;
+  }
+  
+  /* User Profile Header */
+  .profile-content h4 {
+    color: #212529;
+    font-weight: 600;
+    margin-bottom: 0;
+  }
+  
+  .profile-content .dropdown-toggle {
+    border: 1px solid #ced4da;
+    background-color: #ffffff;
+    color: #495057;
+    font-size: 0.9rem;
+    padding: 0.375rem 0.75rem;
+  }
+  
+  /* Profile Card */
+  .profile-content .card {
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  .profile-content .card-body {
+    padding: 1.5rem;
+  }
+  
+  .avatar-large {
+    flex-shrink: 0;
+  }
+  
+  /* User Details */
+  .profile-content .row .col-md-6 {
+    margin-bottom: 1rem;
+  }
+  
+  .profile-content .d-flex.align-items-center {
+    padding: 0.5rem 0;
+  }
+  
+  .profile-content .d-flex.align-items-center i {
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+  }
+  
+  .profile-content .d-flex.align-items-center small {
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .profile-content .d-flex.align-items-center span {
+    font-size: 0.9rem;
+    color: #212529;
+  }
+  
+  /* Main Products */
+  .profile-content .badge {
+    font-size: 0.8rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  
+  /* KYC Status */
+  .profile-content .badge.bg-success {
+    background-color: #28a745 !important;
+  }
+  
+  .profile-content .badge.bg-primary {
+    background-color: #007bff !important;
+  }
+  
+  .profile-content .badge.bg-info {
+    background-color: #17a2b8 !important;
+  }
+  
+  .profile-content .badge.bg-warning {
+    background-color: #ffc107 !important;
+    color: #212529 !important;
+  }
+  
+  .profile-content .badge.bg-danger {
+    background-color: #dc3545 !important;
+  }
+  
+  .profile-content .badge.bg-secondary {
+    background-color: #6c757d !important;
+  }
+  
+  /* RFQ and Orders Cards */
+  .profile-content .card {
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+  }
+  
+  .profile-content .card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    transform: translateY(-1px);
+  }
+  
+  .profile-content .card-body {
+    padding: 1.25rem;
+  }
+  
+  .profile-content .card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #212529;
+    margin-bottom: 0.25rem;
+  }
+  
+  .profile-content .card-text {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-bottom: 0;
+  }
+  
+  /* Status Badges in Cards */
+  .profile-content .card .badge {
+    font-size: 0.75rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 12px;
+    font-weight: 500;
+  }
+  
+  /* Details Row in Cards */
+  .profile-content .row.text-center .col-3 {
+    padding: 0.5rem;
+  }
+  
+  .profile-content .row.text-center i {
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
+  }
+  
+  .profile-content .row.text-center small {
+    font-size: 0.7rem;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+  
+  .profile-content .row.text-center .fw-bold {
+    font-size: 0.85rem;
+    color: #212529;
+  }
+  
+  /* View Details Button */
+  .profile-content .btn-primary {
+    background-color: #007bff;
+    border-color: #007bff;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+  }
+  
+  .profile-content .btn-primary:hover {
+    background-color: #0056b3;
+    border-color: #0056b3;
+    transform: translateY(-1px);
+  }
+  
+  .profile-content .btn-primary i {
+    font-size: 0.9rem;
+  }
+  
+  /* Sub PO Accordion */
+  .profile-content .accordion {
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  
+  .profile-content .accordion-item {
+    border: none;
+  }
+  
+  .profile-content .accordion-button {
+    background-color: #f8f9fa;
+    border: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 0.75rem 1rem;
+    color: #495057;
+  }
+  
+  .profile-content .accordion-button:not(.collapsed) {
+    background-color: #e9ecef;
+    color: #212529;
+  }
+  
+  .profile-content .accordion-button:focus {
+    box-shadow: none;
+    border: none;
+  }
+  
+  .profile-content .accordion-body {
+    padding: 1rem;
+    background-color: #ffffff;
+  }
+  
+  .profile-content .accordion-body .d-flex {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #f8f9fa;
+  }
+  
+  .profile-content .accordion-body .d-flex:last-child {
+    border-bottom: none;
+  }
+  
+  .profile-content .accordion-body small.fw-bold {
+    font-size: 0.8rem;
+    color: #007bff;
+  }
+  
+  .profile-content .accordion-body p {
+    font-size: 0.8rem;
+    color: #6c757d;
+    margin-bottom: 0.25rem;
+  }
+  
+  .profile-content .accordion-body .text-muted {
+    font-size: 0.75rem;
+  }
+  
+  /* Section Headers */
+  .profile-content h6 {
+    color: #495057;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+  }
+  
+  /* Contact Information Section */
+  .profile-content .row.mb-4 h6 {
+    margin-bottom: 1.5rem;
+  }
+  
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .profile-modal .modal-dialog {
+      margin: 0.5rem;
+      max-width: calc(100% - 1rem);
+    }
+  
+    .profile-modal .nav-tabs {
+      padding: 0 1rem;
+    }
+  
+    .profile-modal .nav-tabs .nav-link {
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+    }
+  
+    .profile-content .row.text-center .col-3 {
+      padding: 0.25rem;
+    }
+  
+    .profile-content .card-body {
+      padding: 1rem;
+    }
+  
+    .profile-content .btn-primary {
+      font-size: 0.85rem;
+      padding: 0.625rem 0.875rem;
+    }
+  }
+  
+  /* Animation for modal */
+  .profile-modal.modal.fade.show {
+    animation: fadeIn 0.3s ease-in-out;
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  
+  .profile-modal .modal-dialog {
+    animation: slideIn 0.3s ease-out;
+  }
+  
+  @keyframes slideIn {
+    from {
+      transform: translateY(-50px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }

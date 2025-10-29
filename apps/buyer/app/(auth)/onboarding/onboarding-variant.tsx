@@ -876,6 +876,10 @@ export default function RegisterControl() {
                         className="mb-10 mt-6 w-50 rounded-1 bg-white"
                         onClick={() => {
                           setFCMCalled(true);
+                          Cookies.set('onboardedStatus', "true", {
+                            expires: 1,
+                            secure: true,
+                          });
                           window.location.href = '/app/dashboard';
                         }}
                       >
