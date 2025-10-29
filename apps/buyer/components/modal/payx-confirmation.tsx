@@ -3,8 +3,11 @@ import { useQuery } from '@apollo/client';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import React, { useEffect, useState } from 'react';
 import CloseIcon from '../../assets/Close.png';
+import toast from 'react-hot-toast';
 
 const PayxConfirmationModal = ({
+  OrderDetail,
+  prefixType,
   PayxSuccessHandler,
   DirectBankSuccessHandler,
   TrackerNumber,
@@ -15,7 +18,6 @@ const PayxConfirmationModal = ({
   ordertype,
   setsendamount,
   setplatformamount,
-
   integrityTracker,
 }: any) => {
   const [selectedMethod, setSelectedMethod] = useState('payx');
@@ -62,6 +64,34 @@ if(totalToPay){
   setplatformamount(TotalPlatformFee)
 }
 },[totalToPay,TotalPlatformFee])
+const handlePaymentMethodCheck = (method:string) => {
+  // Dynamically access keys like ppdPlaidAccountAdded or tranxBankAccountAdded
+  const hasPayx = !!OrderDetail?.[`${prefixType}PlaidAccountAdded`];
+  const hasBank = !!OrderDetail?.[`${prefixType}BankAccountAdded`];
+  // If selected method not supported → show toast
+  if(ordertype==='rfq'){
+
+    if (method === "payx" && !hasPayx) {
+      toast.error("This user is currently not accepting payment via PayX.");
+      return false;
+    }
+  
+    if (method === "bank" && !hasBank) {
+      toast.error(
+        "This user is currently not accepting payment via Direct Bank Transfer."
+      );
+      return false;
+    }
+  
+    // ✅ All good → proceed
+    return true;
+  }
+  else{
+
+    return true
+  }
+};
+
   return (
     <div className="modal show d-block" style={{ background: '#00000080' }}>
       <div className="modal-dialog modal-dialog-centered">
@@ -176,11 +206,18 @@ if(totalToPay){
 
                 <div className="d-flex flex-column gap-3">
                   <button
-                    onClick={
-                      selectedMethod === 'payx'
-                        ? PayxSuccessHandler
-                        : DirectBankSuccessHandler
-                    }
+                    onClick={() => {
+    const isAllowed = handlePaymentMethodCheck(selectedMethod); // e.g., 'ppd' or 'tranx'
+    if (!isAllowed) return;
+
+    if (selectedMethod === "payx") {
+      PayxSuccessHandler();
+    } else {
+      DirectBankSuccessHandler();
+    }
+  }}
+                    
+                    
                     className="btn w-100 fw-semibold text-white btn-custom "
                   >
                     Pay $ {totalToPay}
