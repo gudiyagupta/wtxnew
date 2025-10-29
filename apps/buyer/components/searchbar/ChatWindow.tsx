@@ -1,20 +1,30 @@
 'use client';
 // third-party
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Send, ExternalLink, Star, Eye } from 'lucide-react';
+import { X, Send, ExternalLink, Star, Eye, Copy, Mic, MicOff, Headphones, ArrowRight } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import parse from 'html-react-parser';
-import { usePathname } from 'next/navigation';
-import { Copy } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
 // custom
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import BusinessCard from '../buisnessCard/BusinessCard';
 import PackageDetailCard from '../buisnessCard/PackageDetailCard';
 import SupplierMatchingCard from '../cards/supplier-matching-card';
 import { WTX_NO_IMAGE } from 'apps/buyer/constants/error_constants';
+import { getRouteConfig, VOICE_NAVIGATION_ROUTES } from 'apps/buyer/utils/voiceNavigationRoutes';
 // css
 import './searchBar.css';
 import Cookies from 'js-cookie';
+
+interface NavigationData {
+  escalation: boolean;
+  message: string;
+  instructions: {
+    redirect: boolean;
+    redirect_path?: string;
+  };
+  matched_route?: string;
+}
 
 interface Message {
   id: string;
@@ -28,6 +38,8 @@ interface Message {
   current_step?: string;
   suggestions?: string[];
   extract_text?: any;
+  prompts?: string[];
+  navigation?: NavigationData;
 }
 
 interface ChatWindowProps {
@@ -43,6 +55,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
 }) => {
   const dispatch = useDispatch();
   const pathname = usePathname();
+  const router = useRouter();
   const isHome = pathname === '/';
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [businessData, setBusinessData] = useState<any>([]);
@@ -53,8 +66,13 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   const [loadingResponseFor, setLoadingResponseFor] = useState<string | null>(
     null
   );
+  const [currentPrompts, setCurrentPrompts] = useState<string[]>([]);
+  const [isListening, setIsListening] = useState(false);
+  const [speechSupported, setSpeechSupported] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatWindowRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<any>(null);
+  const baseMessageRef = useRef<string>('');
   const AiData = useSelector((state: any) => state?.AiQueryData);
   const token = Cookies.get('accessToken') || '';
   const chatWindowWidth = 350;
@@ -119,6 +137,67 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
   }, [initialMessage]);
 
+  // Initialize Speech Recognition
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      
+      if (SpeechRecognition) {
+        const recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        recognition.lang = 'en-US';
+
+        recognition.onstart = () => {
+          setIsListening(true);
+          setNewMessage((prev) => {
+            baseMessageRef.current = prev;
+            return prev;
+          });
+        };
+
+        recognition.onresult = (event: any) => {
+          let finalTranscript = '';
+          let interimTranscript = '';
+
+          for (let i = 0; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalTranscript += transcript;
+            } else {
+              interimTranscript += transcript;
+            }
+          }
+
+          const speechText = (finalTranscript || interimTranscript).trim();
+          const baseText = baseMessageRef.current.trim();
+          const combinedText = baseText ? `${baseText} ${speechText}` : speechText;
+
+          setNewMessage(combinedText);
+        };
+
+        recognition.onerror = (event: any) => {
+          console.error('Speech recognition error:', event.error);
+          setIsListening(false);
+          baseMessageRef.current = '';
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            alert('Microphone access denied. Please enable microphone permissions.');
+          }
+        };
+
+        recognition.onend = () => {
+          setIsListening(false);
+          baseMessageRef.current = '';
+        };
+
+        recognitionRef.current = recognition;
+      } else {
+        setSpeechSupported(false);
+        console.warn('Speech recognition not supported in this browser');
+      }
+    }
+  }, []);
+
   useEffect(() => {
     if (!businessData || businessData?.length === 0) return;
 
@@ -152,6 +231,8 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
                 current_step: match?.current_step,
                 suggestions: match?.suggestions,
                 extract_text: match?.extract_text,
+                prompts: match?.prompts,
+                navigation: match?.navigation,
               };
             }
             return msg;
@@ -184,6 +265,8 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
             current_step: item?.current_step,
             suggestions: item?.suggestions,
             extract_text: item?.extract_text,
+            prompts: item?.prompts,
+            navigation: item?.navigation,
           }));
 
         return [...restored, ...prevMessages];
@@ -192,9 +275,23 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   }, [businessData]);
 
   // function to call the ai query and fetch data
+  // Function to get route key from pathname
+  const getRouteKeyFromPathname = (path: string): string | undefined => {
+    const routes = Object.entries(VOICE_NAVIGATION_ROUTES);
+    const matchedRoute = routes.find(([_, config]) => config.path === path);
+    return matchedRoute?.[0];
+  };
+
   const handleQuery = async (query: string) => {
     setLoadingResponseFor(query);
-    await fetchAiQuery(query, dispatch);
+    const currentPage = getRouteKeyFromPathname(pathname);
+    const response = await fetchAiQuery(query, dispatch, currentPage);
+    
+    // Update current prompts if they exist in the response
+    if (response?.prompts && response.prompts.length > 0) {
+      setCurrentPrompts(response.prompts);
+    }
+    
     if (!token) {
       const data: any = sessionStorage.getItem('LocalAiData');
       const LocalAiData = data && JSON?.parse(data);
@@ -214,6 +311,52 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     setMessages((prev) => [...prev, message]);
     await handleQuery(newMessage.trim());
     setNewMessage('');
+  };
+
+  // Handle suggestion prompt click
+  const handlePromptClick = (prompt: string) => {
+    setCurrentPrompts([]); // Clear prompts when one is clicked
+    setNewMessage(prompt);
+    const message: Message = {
+      id: Date.now().toString(),
+      text: prompt,
+      sender: 'user',
+    };
+    setMessages((prev) => [...prev, message]);
+    handleQuery(prompt);
+  };
+
+  // Handle Connect with Support button click
+  const handleSupportClick = () => {
+    router.push('/app/disputes');
+  };
+
+  // Handle redirect button click
+  const handleRedirectClick = (redirectPath: string) => {
+    const routeConfig = getRouteConfig(redirectPath);
+    if (routeConfig) {
+      router.push(routeConfig.path);
+    }
+  };
+
+  // Handle microphone button click
+  const handleMicClick = () => {
+    if (!speechSupported) {
+      alert('Speech recognition is not supported in your browser. Please use Chrome, Edge, or Safari.');
+      return;
+    }
+
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+    } else {
+      try {
+        recognitionRef.current?.start();
+      } catch (error) {
+        console.error('Error starting speech recognition:', error);
+        setIsListening(false);
+      }
+    }
   };
 
   const handleCopy = (htmlString: string, index: number) => {
@@ -414,6 +557,30 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
             />
           </div>
           {parse(msg?.response || '')}
+          
+          {/* Connect with Support Button - Show when escalation is true */}
+          {msg.navigation?.escalation && (
+            <button 
+              className="support-button"
+              onClick={handleSupportClick}
+            >
+              <Headphones className="support-icon" />
+              Connect with Support
+            </button>
+          )}
+          
+          {/* Redirect Button - Show only if redirect is true and route exists in voiceNavigationRoutes */}
+          {msg.navigation?.instructions?.redirect && 
+           msg.navigation?.instructions?.redirect_path && 
+           getRouteConfig(msg.navigation.instructions.redirect_path) && (
+            <button 
+              className="redirect-button"
+              onClick={() => handleRedirectClick(msg.navigation!.instructions.redirect_path!)}
+            >
+              Go to {msg.navigation.instructions.redirect_path.replace(/_/g, ' ')}
+              <ArrowRight size={18} />
+            </button>
+          )}
         </div>
       );
     }
@@ -601,16 +768,40 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
         <div ref={messagesEndRef} />
       </div>
 
+      {/* Suggestion Prompts Section - Above Input Field */}
+      {currentPrompts.length > 0 && (
+        <div className="suggestion-prompts-container">
+          {currentPrompts.map((prompt, idx) => (
+            <button
+              key={idx}
+              className="suggestion-prompt-btn"
+              onClick={() => handlePromptClick(prompt)}
+              disabled={!!loadingResponseFor}
+            >
+              {prompt}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="chat-input">
         <input
           type="text"
           value={newMessage}
           onChange={(e) => setNewMessage(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-          placeholder="Type your message..."
+          placeholder={isListening ? 'Listening...' : 'Type your message...'}
           className="form-control"
           disabled={!!loadingResponseFor}
         />
+        <button
+          className={`mic-btn ${isListening ? 'listening' : ''}`}
+          onClick={handleMicClick}
+          disabled={!!loadingResponseFor}
+          title={isListening ? 'Stop recording' : 'Start voice input'}
+        >
+          {isListening ? <MicOff size={20} /> : <Mic size={20} />}
+        </button>
         <button
           className="send-btn"
           onClick={handleSendMessage}

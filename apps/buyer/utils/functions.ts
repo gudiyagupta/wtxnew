@@ -404,13 +404,15 @@ export const GetAiHistory = async (dispatch?: any) => {
   }
 };
 
-export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
+export const fetchAiQuery = async (searchQuery: string, dispatch: any, page?: string) => {
   const authToken: any = Cookies.get('accessToken');
   const SessionId: any = localStorage.getItem('SessionId');
-  const body = {
+  const body: Record<string, any> = {
     sessionId: SessionId ? SessionId : undefined,
     query: searchQuery.trim(),
   };
+  if (page) body.page = page;
+  
   try {
     const response = await axios.post(
       `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}search/products`,
@@ -443,6 +445,8 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
       current_step: response?.data?.current_step,
       suggestions: response?.data?.suggestions,
       extract_text: response?.data?.extract_text,
+      prompts: response?.data?.prompts,
+      navigation: response?.data?.navigation,
     };
     if (authToken) {
       dispatch({
