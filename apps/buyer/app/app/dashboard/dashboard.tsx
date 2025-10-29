@@ -170,23 +170,24 @@ const Dashboard = () => {
       </div>
 
       {/* Verify Section */}
-      {/* <div className="stat-card-container-1 mt-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center ps-3 pe-3 w-100 gap-3">
+      {getKycStatus(buyerData?.kyc) && ( 
+      <div className="stat-card-container-1 mt-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center ps-3 pe-3 w-100 gap-3">
         <div>
           <h4>Stay connected and competitive!</h4>
           <p className="m-0">
             A complete profile opens up new business opportunities.
           </p>
         </div>
-       {getKycStatus(buyerData?.kyc) && ( <button
+        <button
           type="submit"
-          onClick={() => router.push('/app/profile/edit/company-info')}
+          onClick={() => router.push('/app/profile')}
           className="btn-filled mt-3 mt-md-0"
         >
           Verify Business Information
-        </button>)}
-      </div>
         </button>
-      </div> */}
+      </div>
+      )}
+
 
       {/* Order History */}
       <div className="container mt-4 mb-4 bg-white p-0 w-100 max-width-none">

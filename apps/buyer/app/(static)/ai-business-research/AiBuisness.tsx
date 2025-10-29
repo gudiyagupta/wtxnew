@@ -59,7 +59,7 @@ const AiBuisness = () => {
   const recognitionRef = useRef<any>(null);
   const baseMessageRef = useRef<string>('');
   const buisnessSearch = chatHistory?.filter(
-    (item: any) => item?.source === 'gpt'
+    (item: any) => item?.source === 'gpt' || item?.intent === 'Supplier-Matching'
   );
 
   const getToken = () => typeof window !== 'undefined' ? Cookies.get('accessToken') || '' : '';

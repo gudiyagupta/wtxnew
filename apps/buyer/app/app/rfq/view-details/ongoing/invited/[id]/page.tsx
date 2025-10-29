@@ -174,7 +174,19 @@ export default function Id({ params }: Props) {
   };
 
   const { open: openPlaid, ready } = usePlaidLink(config);
+ const handleBankCheck=()=>{
+if(!OngoingInviteDetail?.sellerBankAccountAdded){
+  toast.error('This user is currently not accepting payment via Direct Bank Transfer.')
+}
+  else if (
+    !OngoingInviteDetail?.sellerPlaidAccountAdded
+  )
+{
+ toast.error('This user is currently not accepting payment via PayX.')
+}
 
+      
+}
   const makeTransferApiCall = async () => {
     if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
       toast.error('Insufficient Funds!');
@@ -1334,6 +1346,8 @@ export default function Id({ params }: Props) {
               // btnName2="PayX"
               // btnName3="Cancel"
               // btnName4="Direct Transfer"
+              OrderDetail={OngoingInviteDetail}
+              prefixType="seller"
               ordertype="rfq"
               setamount={setamount}
               setplatformamount={setplatformamount}

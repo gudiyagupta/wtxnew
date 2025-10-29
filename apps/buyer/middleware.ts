@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const guestRoutes = ['/login', '/register', '/user-selection','/product','/update-password'];
-const hybridRoutes = ['/onboarding', '/'];
+const hybridRoutes = ['/'];
 
 export function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -9,8 +9,17 @@ export function middleware(request: NextRequest) {
 
   const onboardStatus =
     request.cookies.get('onboardedStatus')?.value === 'true';
+  
   // Allow hybrid routes unconditionally
   if (hybridRoutes.includes(path)) {
+    return enhanceRequest(request);
+  }
+
+  // Handle /onboarding route - only allow if user has token but is not onboarded
+  if (path === '/onboarding') {
+    if (!token) {
+      return NextResponse.redirect(new URL('/login', request.url));
+    }
     return enhanceRequest(request);
   }
 

@@ -1480,6 +1480,8 @@ export default function Id({ params }: Props) {
               // btnName2="PayX"
               // btnName3="Cancel"
               // btnName4="Direct Transfer"
+              OrderDetail={Rfq_Ppd_Quote_Detail}
+              prefixType="transx"
               ordertype="rfq"
                  setplatformamount={setplatformamount}
               setsendamount={setsendamount}
