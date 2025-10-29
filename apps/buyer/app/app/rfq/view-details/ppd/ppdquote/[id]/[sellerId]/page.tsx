@@ -478,9 +478,9 @@ export default function Id({ params }: Props) {
           <div className="p-2">
             <h2 className="table-title1 mt-2">RFQ/Product Details</h2>
             <div className="container max-width-none">
-              <div className="row">
-                <div className="col-lg-4">
-                  <div className="w-100">
+              <div className="col-12">
+                <div className="d-flex">
+                  <div className="col-6">
                     <div className="d-flex align-items-center info-item1">
                       <div className="row w-100 mt-1">
                         {/* <div className="col-4">
@@ -542,8 +542,8 @@ export default function Id({ params }: Props) {
                       </div>
                     </div>
                   </div>
-                   <div className='col-lg-8'>
-                                        <div className='container  row mt-2 mb-2'>
+                   <div className='col-6'>
+                                        <div>
 
 <AiMatchBreakdown
   type="ppd"
