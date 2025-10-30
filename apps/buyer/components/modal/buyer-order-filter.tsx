@@ -534,7 +534,7 @@ const Filters = (props: any) => {
 
                     const defaultFilter = {
                       asc: false,
-                      orderStatus: [],
+                      ...(type !== 'Secondary' && { orderStatus: [] }),
                       ...(type !== 'Secondary' && { buyerId: userId }),
                     };
 

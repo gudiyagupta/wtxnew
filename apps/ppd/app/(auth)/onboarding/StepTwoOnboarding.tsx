@@ -19,6 +19,7 @@ import {
 import { BACK_ARROW_ICON } from 'apps/ppd/assets';
 import { businessTypeDropdown, industryTypeDropdown } from './constant';
 import stepTwoValidationSchema from 'apps/ppd/validations/onboarding/stepTwoValidation';
+import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 
 const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
@@ -145,13 +146,14 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
               {/* Business Registration Number - Required */}
               <Field
                 component={CustomInput}
-                label="Business Registration Number"
+                label='Business Registration Number'
                 name="businessRegistrationNumber"
                 placeHolder="Business Registration Number"
                 className="form-control"
                 type="string"
                 icon={<PiHashBold size={16} />}
                 showLabel
+                isRequired={true}
                 showInputBelow
               />
 
@@ -239,12 +241,17 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
               {/* About Company  (Input field) - Not Required */}
               <Field
                 component={CustomInput}
-                label="About Company"
+                label={
+                  <span className="d-flex align-items-center gap-1">
+                    <FaFileAlt size={16}/>
+                    About Company
+                    <Tooltip>Describe your core business activities, products/services, and target customers.</Tooltip>
+                  </span>
+                }
                 name="aboutCompany"
                 placeHolder="About Company"
                 className="form-control"
                 type="string"
-                icon={<FaFileAlt size={16} />}
                 showLabel
                 showInputBelow
                 isRequired={false}

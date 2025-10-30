@@ -21,6 +21,7 @@ import {
   businessTypeDropdown,
   industryTypeDropdown,
 } from '../../../(auth)/onboarding/constant';
+import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 
 const EditBusinessProfile: React.FC<EditProfileProps> = ({ details }) => {
   const { stepWiseOnboardingAction, stepWiseOnboardingLoading } = useProfile();
@@ -195,12 +196,17 @@ const EditBusinessProfile: React.FC<EditProfileProps> = ({ details }) => {
               {/* About Company  (Input field) - Not Required */}
               <Field
                 component={CustomInput}
-                label="About Company"
+                label={
+                  <span className="d-flex align-items-center gap-1">
+                    <FaFileAlt size={16}/>
+                    About Company
+                    <Tooltip>Describe your core business activities, products/services, and target customers.</Tooltip>
+                  </span>
+                }
                 name="aboutCompany"
                 placeHolder="About Company"
                 className="form-control"
                 type="string"
-                icon={<FaFileAlt size={16}/>}
                 showLabel
                 showInputBelow
                 isRequired={false}

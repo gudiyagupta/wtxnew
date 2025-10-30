@@ -22,6 +22,7 @@ import {
   StateOption,
 } from 'apps/seller/utils';
 import CustomAddressInput from './CustomAddressInput';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 
 const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
@@ -197,6 +198,8 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                     <span>
                       <Hash size={16} className="me-1" />
                       USDA Farm Number
+                      <span className="text-danger">*</span>
+                      <Tooltip>For U.S. farmers only. Enter your USDA Farm Service Agency number. Sellers outside the U.S. can leave this blank.</Tooltip>
                     </span>
                   }
                   // label="USDA Farm Number"
@@ -205,6 +208,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                   className="form-control"
                   type="number"
                   showLabel
+                  isRequired={false}
                   showInputBelow
                   onKeyDown={(e: any) => {
                     if (e?.key == '.' || e?.key === '-') {

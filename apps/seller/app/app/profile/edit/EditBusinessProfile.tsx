@@ -21,6 +21,7 @@ import {
   businessTypeDropdown,
   industryTypeDropdown,
 } from 'apps/seller/app/(auth)/onboarding/constant';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 
 const EditBusinessProfile: React.FC<EditProfileProps> = ({ details }) => {
   const { stepWiseOnboardingAction, stepWiseOnboardingLoading } = useProfile();
@@ -106,13 +107,20 @@ const EditBusinessProfile: React.FC<EditProfileProps> = ({ details }) => {
               {/* Business Registration Number - Required */}
               <Field
                 component={CustomInput}
-                label="Business Registration Number"
+                label={
+                  <span className="d-flex align-items-center gap-1">
+                    <PiHashBold size={16}/>
+                    Business Registration Number
+                    <span className="text-danger">*</span>
+                    <Tooltip>Enter the number shown on your official business registration certificate. If your country does not issue a registration number, provide your equivalent identifier.</Tooltip>
+                    </span>
+                }
                 name="businessRegistrationNumber"
                 placeHolder="Business Registration Number"
                 className="form-control"
                 type="string"
-                icon={<PiHashBold size={16} />}
                 showLabel
+                isRequired={false}
                 showInputBelow
               />
 
@@ -195,12 +203,17 @@ const EditBusinessProfile: React.FC<EditProfileProps> = ({ details }) => {
               {/* About Company  (Input field) - Not Required */}
               <Field
                 component={CustomInput}
-                label="About Company"
+                label={
+                  <span className="d-flex align-items-center gap-1">
+                    <FaFileAlt size={16}/>
+                    About Company
+                    <Tooltip>Briefly describe what your business does, the products you sell, and your main market focus (e.g., farmer growing organic vegetables, dairy producer supplying local markets, or exporter of grains).</Tooltip>
+                    </span>
+                }
                 name="aboutCompany"
                 placeHolder="About Company"
                 className="form-control"
                 type="string"
-                icon={<FaFileAlt size={16} />}
                 showLabel
                 showInputBelow
                 isRequired={false}
