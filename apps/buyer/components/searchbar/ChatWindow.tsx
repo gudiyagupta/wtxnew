@@ -16,6 +16,13 @@ import { getRouteConfig, VOICE_NAVIGATION_ROUTES } from 'apps/buyer/utils/voiceN
 import './searchBar.css';
 import Cookies from 'js-cookie';
 
+interface ZendeskArticle {
+  title: string;
+  score: number;
+  url: string;
+  snippet: string;
+}
+
 interface NavigationData {
   escalation: boolean;
   message: string;
@@ -24,6 +31,7 @@ interface NavigationData {
     redirect_path?: string;
   };
   matched_route?: string;
+  zendesk_articles?: ZendeskArticle[];
 }
 
 interface Message {
@@ -482,6 +490,29 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           </div>
           {parse(msg?.response || '')}
           
+          {/* Zendesk Articles Section */}
+          {msg.navigation?.zendesk_articles && msg.navigation.zendesk_articles.length > 0 && (
+            <div className="zendesk-articles-section">
+              <h6 className="zendesk-articles-title">Related help articles</h6>
+              {msg.navigation.zendesk_articles.map((article, idx) => (
+                <div key={idx} className="zendesk-article-card">
+                  <div className="zendesk-article-content">
+                    <h6 className="zendesk-article-title">{article.title}</h6>
+                    <p className="zendesk-article-snippet">{article.snippet}</p>
+                  </div>
+                  <a 
+                    href={article.url} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="zendesk-article-link"
+                  >
+                    <ExternalLink size={18} />
+                  </a>
+                </div>
+              ))}
+            </div>
+          )}
+          
           {/* Show login button */}
           <div className='text-center mt-4'>
             <button
@@ -512,6 +543,29 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
             />
           </div>
           {parse(msg?.response || '')}
+          
+          {/* Zendesk Articles Section */}
+          {msg.navigation?.zendesk_articles && msg.navigation.zendesk_articles.length > 0 && (
+            <div className="zendesk-articles-section">
+              <h6 className="zendesk-articles-title">Related help articles</h6>
+              {msg.navigation.zendesk_articles.map((article, idx) => (
+                <div key={idx} className="zendesk-article-card">
+                  <div className="zendesk-article-content">
+                    <h6 className="zendesk-article-title">{article.title}</h6>
+                    <p className="zendesk-article-snippet">{article.snippet}</p>
+                  </div>
+                  <a 
+                    href={article.url} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="zendesk-article-link"
+                  >
+                    <ExternalLink size={18} />
+                  </a>
+                </div>
+              ))}
+            </div>
+          )}
           
           {/* Show suggestions if available from suggestions array */}
           {msg?.suggestions && msg.suggestions.length > 0 && (
@@ -557,6 +611,29 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
             />
           </div>
           {parse(msg?.response || '')}
+          
+          {/* Zendesk Articles Section */}
+          {msg.navigation?.zendesk_articles && msg.navigation.zendesk_articles.length > 0 && (
+            <div className="zendesk-articles-section">
+              <h6 className="zendesk-articles-title">Related help articles</h6>
+              {msg.navigation.zendesk_articles.map((article, idx) => (
+                <div key={idx} className="zendesk-article-card">
+                  <div className="zendesk-article-content">
+                    <h6 className="zendesk-article-title">{article.title}</h6>
+                    <p className="zendesk-article-snippet">{article.snippet}</p>
+                  </div>
+                  <a 
+                    href={article.url} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="zendesk-article-link"
+                  >
+                    <ExternalLink size={18} />
+                  </a>
+                </div>
+              ))}
+            </div>
+          )}
           
           {/* Connect with Support Button - Show when escalation is true */}
           {msg.navigation?.escalation && (
