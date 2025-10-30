@@ -23,6 +23,7 @@ import { handleRequestKyc } from 'apps/seller/utils';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
 // api
 import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 
 const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
@@ -208,16 +209,23 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
               <div className="modal-body">
                 {/* Business Registration Certificate (Upload) - Required */}
                 <Field
-                  label="Business Registration Certificate"
+                   label={
+                    <span className="d-flex align-items-center gap-1">
+                      <FaFileAlt size={16} />
+                      Business Registration Certificate
+                      <span className="text-danger">*</span>
+                      <Tooltip>Upload your official business registration document. For international sellers, provide the equivalent certificate used in your country.</Tooltip>
+                      </span>
+                  }
                   name="businessRegistrationCertificate"
                   component={CustomFileUploader}
-                  icon={<FaFileAlt size={16} />}
                   text="Please upload up to three scanned documents or high resolution as .png, .jpeg or .pdf smaller than 5MB"
                   placeholder="Drop your files here or click to browse"
                   btnName="Upload File"
                   maxFiles="3"
                   multiple
                   customLogoClass="bi-images"
+                  isRequired={false}
                 />
 
                 <div className="mt-3">
