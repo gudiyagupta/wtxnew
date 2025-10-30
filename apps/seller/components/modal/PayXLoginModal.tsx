@@ -52,6 +52,7 @@ const PayXLoginModal: React.FC<Props> = ({
       });
       // handle success
       if (data?.verifyAndLinkPayxAccount?.success) {
+             toast.success(data?.verifyAndLinkPayxAccount?.message);
         handleSuccessLinkPayx();
       } else {
         toast.error(data?.verifyAndLinkPayxAccount?.message);
@@ -81,7 +82,7 @@ const PayXLoginModal: React.FC<Props> = ({
             });
             // handle success 
             if (data?.signIn?.status === 'success') {
-                toast.success(data?.signIn?.message)
+                // toast.success(data?.signIn?.message)
                 resetForm()
                 handleSuccessPayXLogin()
                 handleLinkPayxAccount(data?.signIn)
