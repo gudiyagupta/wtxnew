@@ -599,29 +599,26 @@ const AcceptedRfq = (props: any) => {
       setTranferLoader(false);
     }
   };
-  const PayxExtraBody = buildPayxExtraBody(
+    const PayxExtraBody = buildPayxExtraBody(
     PaXUserId(),
-   paymentInputData?.receipientName,
-             paymentInputData?.receipientName,
-             paymentInputData?.receipientType,
+      "ad3e07ce-c502-40fd-bce2-842616837ac9",
+             "WTX ADMIN",
+             'ADMIN',
                'TRACKER',
-               'SELLER',
-              userId,
+               "SELLER",
+              currentSellerID,
                sendamount,
                paymentInputData?.amount,
               platformfeeamount,
              );
-     console.log("payxbody",PayxExtraBody)
-       console.log("payxResponse",payxResponse)
   useEffect(() => {
     if (openPayxPaymentModal) {
       // initialize socket listeners
       const cleanup = initializeSocketListeners(
         socket,
-        // paymentInputData?.quoteId,
-        rfqDetails?.id,
-null,
-        productInfo?.trackerData?.trackerCost,
+        paymentInputData?.orderId,
+        paymentInputData?.quoteId,
+            parseFloat(productInfo?.trackerData?.trackerCost).toFixed(2).toString(),
         moment(rfqDetails?.features?.[1]?.value)
           .local()
           .format('YYYY-MM-DD')
@@ -781,7 +778,7 @@ null,
           <PaymentModal
             payxResponse={payxResponse}
            onClose={() => setOpenPayxPaymentModal(false)}
-            // acceptOrder={(transactionId: string) => acceptRFQHandler(transactionId)}
+            acceptOrder={() =>   fetchOngoingRFQs(userId, 1)}
            />
         )}
 

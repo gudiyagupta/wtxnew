@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from 'react';
 import CloseIcon from '../../assets/Close.png';
 import PaymentFailed from '../../assets/paymentFailed.gif';
-import PaymentSuccess from '../../assets/paymentSuccess.gif';
 import bank from '../../assets/online-banking.png';
 import { Info, ArrowRight, Check } from 'lucide-react';
 
@@ -172,13 +171,13 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
           {/* Success UI */}
           {paymentStatus === 'PENDING' && (
             <div className="d-flex flex-column align-items-center gap-6 mt-4">
-              <img
-                src={PaymentSuccess.src}
-                alt="Success"
-                width="150"
-                height="125"
+                  <img
+                    src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-q7g6ha35tk.png"
+                    alt="Success"
+                width="180"
+                height="150"
                 className="mb-3"
-              />
+                  />
               <h4 className="modal-title mb-2 fs-2">Order Payment completed</h4>
             </div>
           )}
