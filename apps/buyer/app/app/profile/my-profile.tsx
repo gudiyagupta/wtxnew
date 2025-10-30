@@ -318,7 +318,7 @@ const BuyerProfile = () => {
       });
 
       if (data?.signIn?.status === 'success') {
-        toast.success(data?.signIn?.message);
+        // toast.success(data?.signIn?.message);
             setOpenPayXLoginModal(false);
 
         // Call verifyAndLinkPayxAccount mutation
@@ -335,7 +335,7 @@ const BuyerProfile = () => {
           });
 
           if (response?.data?.verifyAndLinkPayxAccount?.success) {
-            // toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
+            toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
               setOpenPayXLoginModal(false);
             getprofile();
           } else {
