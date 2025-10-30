@@ -399,31 +399,30 @@ const AcceptedRfqViewQuote = (props: any) => {
   };
    const PayxExtraBody = buildPayxExtraBody(
     PaXUserId(),
-   paymentInputData?.receipientName,
-             paymentInputData?.receipientName,
-             paymentInputData?.receipientType,
+      "ad3e07ce-c502-40fd-bce2-842616837ac9",
+             "WTX ADMIN",
+             'ADMIN',
                'TRACKER',
-               'SELLER',
+               "SELLER",
               UserId(),
+              
                sendamount,
+             
                paymentInputData?.amount,
               platformfeeamount,
              );
-     console.log("payxbody",PayxExtraBody)
-       console.log("payxResponse",payxResponse)
   useEffect(() => {
     if (openPayxPaymentModal) {
       // initialize socket listeners
       const cleanup = initializeSocketListeners(
-        socket,
-        // paymentInputData?.quoteId,
-        rfqDetails?.id,
-null,
-       productInfo?.getProductByQuoteID?.data?.trackerData?.trackerCost,
-        moment(rfqDetails?.features?.[1]?.value)
-          .local()
-          .format('YYYY-MM-DD')
-          .toString(),
+        socket,     
+      paymentInputData?.orderId,
+      paymentInputData?.quoteId,
+          parseFloat(productInfo?.getProductByQuoteID?.data?.trackerData?.trackerCost).toFixed(2).toString(),
+          moment(rfqDetails?.features?.[1]?.value?.createdAt)
+        .local()
+        .format('YYYY-MM-DD')
+        .toString(),
             PayxExtraBody,
           setPayxResponse
       );
@@ -1351,7 +1350,10 @@ null,
         {openPayxPaymentModal && (
           <PaymentModal 
                 payxResponse={payxResponse}
-          onClose={() => setOpenPayxPaymentModal(false)} />
+                onClose={() => setOpenPayxPaymentModal(false)}
+                acceptOrder={() =>   refetchGetProductData()} />
+              
+                
         )}
         {openPaymentOptionModal && (
           <PaymentOptionModal

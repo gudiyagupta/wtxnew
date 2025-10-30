@@ -38,6 +38,8 @@ export const initializeSocketListeners = (
     extraParams:PayxExtraBody
     
   }; 
+  
+
   console.log("orderData",orderData)
   // Clear existing listeners
   socket.off(SOCKET_EVENTS.PAYX_STATUS);
