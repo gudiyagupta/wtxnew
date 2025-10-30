@@ -411,8 +411,6 @@ export default function ProductDetailsPage() {
                 platformfeeamount,
                 SecondaryProductDetail?.poDetails?.buyer?.email,
                );
-  console.log("PayxExtraBody",PayxExtraBody)
-  console.log("payxresponse",payxResponse)
   const addBankHandler = () => {
     if (ready && fetchToken.length) {
       setAcceptOpen(false);
@@ -433,7 +431,8 @@ export default function ProductDetailsPage() {
         socket,
         id,
         null,
-        price,
+            parseFloat(price).toFixed(2).toString(),
+        
         moment(SecondaryProductDetail?.poDetails?.createdAt)
           .local()
           .format('YYYY-MM-DD')
