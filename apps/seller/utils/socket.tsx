@@ -23,7 +23,10 @@ const initiateSocket = (type: string, callback: any) => {
 
   if (type === 'payx') {
     const iv: any = generateIV();
-    Cookies.set('iv', iv);
+   Cookies.set('iv', iv, {
+    expires: 1,
+    secure: true,
+  });
     socketURL = payxSocketURL;
     socketHeaders = {
       token: payxRefreshToken!,

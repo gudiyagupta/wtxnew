@@ -7,6 +7,7 @@ export const SOCKET_EVENTS = {
   LIVE_TRACKER_DATA: 'liveTrackerData',
   LAST_UPDATED_CALLED: 'lastUpdateCalled',
   RECORDED_UPDATED: 'RecordUpdated',
+  PAYX_ORDER_PURCHASE:'orderPurchased',
   ERROR: 'Error',
   ORDER_CREATE: 'orderCreate',
   PAYX_ERROR: 'error',

@@ -107,8 +107,9 @@ export const PayxSocketListeners = (
   OrderId: any,
   rfqId:any,
   amount: any,
-  createdAt: any,
-  PayxExtraBody?:any
+  createdAt?: any,
+  PayxExtraBody?:any,
+  setPayxResponse?:any
 ) => {
   if (!socket) return;
   console.log("payx socket connect",socket)
@@ -116,14 +117,15 @@ export const PayxSocketListeners = (
   const erroHandle = (data: any) => {
     console.log("error",data)
   };
-  const handleOrderStatusUpdated = (data: any) => {
-    const orderstatusData=decryptAES256CBC(data?.data);
-    console.log("orderstatusData", orderstatusData)
+  const handleOrderStatusUpdated = async(data: any) => {
+    const orderstatusData:any=await decryptAES256CBC(data?.data,data?.iv);
+    const NewData=JSON.parse(orderstatusData)
+    setPayxResponse(NewData)
 };
-    const handleOrderPurchase = (data: any) => {
-    console.log("order data ", data)
-    // decryptAES256CBC(data?.data);
-
+    const handleOrderPurchase = async(data: any) => {
+    const orderstatusData:any=await decryptAES256CBC(data?.data,data?.iv);
+    const NewData=JSON.parse(orderstatusData)
+    setPayxResponse(NewData)
   };
   const requestId = uuidv4();
   const orderData = {
@@ -134,12 +136,12 @@ export const PayxSocketListeners = (
     createdAt: createdAt,
     extraParams:PayxExtraBody
     
-  };
+  }; 
   console.log("orderData",orderData)
   // Clear existing listeners
   socket.off(SOCKET_EVENTS.PAYX_STATUS);
   socket.off(SOCKET_EVENTS.PAYX_ERROR);
-    socket.off(SOCKET_EVENTS.PAYX_ORDER_PURCHASE);
+  socket.off(SOCKET_EVENTS.PAYX_ORDER_PURCHASE);
 
   // Attach listeners
   socket.emit(SOCKET_EVENTS.ORDER_CREATE, {
@@ -148,7 +150,7 @@ export const PayxSocketListeners = (
   });
   socket.on(SOCKET_EVENTS.PAYX_ERROR, erroHandle);
   socket.on(SOCKET_EVENTS.PAYX_STATUS, handleOrderStatusUpdated);
-   socket.on(SOCKET_EVENTS.PAYX_ORDER_PURCHASE,handleOrderPurchase);
+  socket.on(SOCKET_EVENTS.PAYX_ORDER_PURCHASE,handleOrderPurchase);
 
   // Return a cleanup function
   return () => {

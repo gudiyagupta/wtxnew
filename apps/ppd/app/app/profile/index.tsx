@@ -260,7 +260,7 @@ const ProfileControl = () => {
           });
 
           if (response?.data?.verifyAndLinkPayxAccount?.success) {
-            toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
+            // toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
               setOpenPayXLoginModal(false);
             refetchUserDetails();
           } else {

@@ -24,6 +24,7 @@ import {
 // api
 import { STEP_WISE_ONBOARDING_ACTION } from 'apps/seller/graphql/mutation/auth';
 import CustomAddressInput from 'apps/seller/app/(auth)/onboarding/CustomAddressInput';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 
 const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
   // form values
@@ -149,7 +150,14 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
                 {/* USDA (FSA) Farm Number - Required */}
                 <Field
                   component={CustomInput}
-                  label="USDA Farm Number"
+                  label={
+                    <span>
+                      <Hash size={16} className="me-1" />
+                      USDA Farm Number
+                      <span className="text-danger">*</span>
+                      <Tooltip>For U.S. farmers only. Enter your USDA Farm Service Agency number. Sellers outside the U.S. can leave this blank.</Tooltip>
+                    </span>
+                  }
                   name="usdaNumber"
                   placeHolder="Enter USDA farm number"
                   className="form-control"
