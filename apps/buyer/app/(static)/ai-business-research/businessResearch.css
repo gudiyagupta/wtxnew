@@ -54,7 +54,7 @@
 
 .research-input {
   width: 100%;
-  padding: 15px 60px 15px 15px;
+  padding: 15px 110px 15px 15px;
   border: 1px solid #ccc;
   border-radius: 8px;
   font-size: 16px;
@@ -62,19 +62,57 @@
 
 .microphone-btn {
   position: absolute;
-  right: 10px;
+  right: 60px;
   top: 50%;
   transform: translateY(-50%);
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #222;
+  background: #6c757d;
   color: white;
   display: flex;
   align-items: center;
   justify-content: center;
   border: none;
   cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.microphone-btn:hover:not(:disabled) {
+  background-color: #5a6268;
+  transform: translateY(-50%) scale(1.05);
+}
+
+.microphone-btn.listening {
+  background-color: #dc3545;
+  animation: pulse 1.5s infinite;
+}
+
+.microphone-btn.listening:hover {
+  background-color: #c82333;
+}
+
+.microphone-btn:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.microphone-btn:last-child {
+  right: 10px;
+  background: #222;
+}
+
+.microphone-btn:last-child:hover:not(:disabled) {
+  background: #444;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(220, 53, 69, 0);
+  }
 }
 
 .dyno-container {
