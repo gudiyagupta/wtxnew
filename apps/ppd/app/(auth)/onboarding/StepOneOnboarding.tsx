@@ -24,6 +24,7 @@ import {
   CustomInput,
 } from 'apps/ppd/components';
 import CustomAddressInput from './CustomAddressInput';
+import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 
 const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
@@ -206,13 +207,20 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
 
                 <Field
                   component={CustomInput}
-                  label='Business Association Number'
+                  label={
+                    <span className="d-flex align-items-center gap-1">
+                      Business Association Number
+                      <span className="text-danger">*</span>
+                      <Tooltip>If your business is registered with a trade body, cooperative, or industry association for packers, processors, or distributors, enter the membership number here. If you are not a member, you may leave this blank.</Tooltip>
+                    </span>
+                  }
                   name="businessAssociationNumber"
                   placeHolder="Enter your business association number"
                   className="form-control"
                   type="string"
                   showLabel
                   showInputBelow
+                  isRequired={false}
                 />
                 {/* Service Provided In - Multi Select using react-select */}
                 <div className="d-flex flex-column mt-3">

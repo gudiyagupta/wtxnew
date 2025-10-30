@@ -25,6 +25,7 @@ import stepOneValidationSchema from 'apps/ppd/validations/onboarding/stepOneVali
 // api
 import { STEP_WISE_ONBOARDING_ACTION } from 'apps/ppd/graphql/mutation/auth';
 import CustomAddressInput from 'apps/ppd/app/(auth)/onboarding/CustomAddressInput';
+import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 
 const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
   // form values
@@ -165,7 +166,13 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
 
                 <Field
                   component={CustomInput}
-                  label='Business Association Number'
+                  label={
+                    <span className="d-flex align-items-center gap-1">
+                      Business Association Number
+                      <span className="text-danger">*</span>
+                      <Tooltip>If your business is registered with a trade body, cooperative, or industry association for packers, processors, or distributors, enter the membership number here. If you are not a member, you may leave this blank.</Tooltip>
+                    </span>
+                  }
                   name="businessAssociationNumber"
                   placeHolder="Enter your business association number"
                   className="form-control"

@@ -15,6 +15,7 @@ import CustomFileUploader, {
 } from 'apps/seller/components/customFields/customComponents';
 import { certificatesDropdown } from 'apps/seller/app/(auth)/onboarding/constant';
 import { ButtonSpinner } from 'apps/seller/components';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 
 const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
   const { stepWiseOnboardingAction, stepWiseOnboardingLoading } = useProfile();
@@ -130,15 +131,22 @@ const EditBusinessDocument: React.FC<EditProfileProps> = ({ details }) => {
 
               {/* Business Registration Certificate */}
               <Field
-                label="Business Registration Certificate"
+                label={
+                  <span className="d-flex align-items-center gap-1">
+                    <FaFileAlt size={16} />
+                    Business Registration Certificate
+                    <span className="text-danger">*</span>
+                    <Tooltip>Upload your official business registration document. For international logistics provider, provide the equivalent certificate used in your country.</Tooltip>
+                  </span>
+                }
                 name="businessRegistrationCertificate"
                 component={CustomFileUploader}
                 text="Please upload up to three scanned documents or high resolution as .png, .jpeg or .pdf smaller than 5MB"
                 placeholder="Drop your files here or click to browse"
                 btnName="Upload File"
-                icon={<FaFileAlt size={16} />}
                 maxFiles="3"
                 multiple
+                isRequired={false}
                 customLogoClass="bi-images"
               />
 
