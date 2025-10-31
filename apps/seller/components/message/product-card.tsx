@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import './product-card.css';
 
 interface ProductItem {
   productId: string;

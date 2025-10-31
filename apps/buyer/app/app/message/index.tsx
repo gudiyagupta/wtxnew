@@ -98,37 +98,37 @@ const Message = () => {
   // Listen for typing events from the other user for current chat
   useEffect(() => {
     if (!Messagesocket) return;
-    const handleTyping = (...args: any[]) => {
-      let payload: any = args?.[0];
-      let inferredType: 'typing' | 'stopTyping' | undefined;
-      let chatId: string | undefined;
-
-      if (Array.isArray(payload)) {
-        inferredType = payload?.[0] === 'typing' ? 'typing' : payload?.[0] === 'stopTyping' ? 'stopTyping' : undefined;
-      } else if (typeof payload === 'string') {
-        inferredType = payload === 'typing' ? 'typing' : payload === 'stopTyping' ? 'stopTyping' : undefined;
-      } else if (payload && typeof payload === 'object') {
-        inferredType = payload.type;
-        chatId = payload.chatId;
-      }
-
-      const currentChatId = selectedUser?.id;
-      if (!currentChatId) return;
-      // If chatId provided and doesn't match current, ignore
-      if (chatId && chatId !== currentChatId) return;
-
-      if (inferredType === 'typing') {
-        setIsOtherTyping(true);
-        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
-        typingTimerRef.current = setTimeout(() => setIsOtherTyping(false), 3000);
-      } else if (inferredType === 'stopTyping') {
-        setIsOtherTyping(false);
-        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
-      } else {
-        // If type not inferable but event name is 'typing', assume typing for current chat
-        setIsOtherTyping(true);
-        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
-        typingTimerRef.current = setTimeout(() => setIsOtherTyping(false), 3000);
+    const handleTyping = (payload: any) => {
+     // Handle array format or direct payload
+      const data = Array.isArray(payload) ? payload[1] : payload;
+      
+      console.log('Parsed data:', data);
+      
+      // The status field contains 'typing' or 'stopTyping'
+      const status = data?.status;
+            
+      // If success is true and we have a status
+      if (data?.success && status) {
+        if (status === 'typing') {
+          setIsOtherTyping(true);
+          
+          // Clear existing timer
+          if (typingTimerRef.current) {
+            clearTimeout(typingTimerRef.current);
+          }
+          
+          // Auto-hide after 3 seconds
+          typingTimerRef.current = setTimeout(() => {
+            console.log('Auto-hiding typing indicator after 3 seconds');
+            setIsOtherTyping(false);
+          }, 3000);
+        } else if (status === 'stopTyping') {
+          console.log('Setting isOtherTyping to FALSE');
+          setIsOtherTyping(false);
+          if (typingTimerRef.current) {
+            clearTimeout(typingTimerRef.current);
+          }
+        }
       }
     };
     Messagesocket.on('typing', handleTyping);
@@ -302,7 +302,7 @@ const Message = () => {
           chatContainerRef.current?.scrollHeight;
       }, 0);
     }
-  }, [selectedUser, messageList]);
+  }, [selectedUser, messageList, isOtherTyping]);
 
   useEffect(() => {
     if (selectedUser) {
