@@ -406,10 +406,18 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                 </div>
               )}
               {/* Typing indicator from other user */}
-              {!messageLoading && isOtherTyping && (
-                <div className="d-flex align-items-center mt-2">
-                  <div className="bg-light text-muted px-3 py-2 rounded-3" style={{ fontSize: '0.85rem' }}>
-                    Typing...
+              {/* Typing Indicator */}
+              {isOtherTyping && (
+                <div className="d-flex align-items-center mb-2 ms-3">
+                  <div className="typing-indicator">
+                    <span className="text-muted small">
+                      Typing
+                    </span>
+                    <span className="typing-dots ms-2">
+                      <span className="dot"></span>
+                      <span className="dot"></span>
+                      <span className="dot"></span>
+                    </span>
                   </div>
                 </div>
               )}

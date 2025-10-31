@@ -15,7 +15,7 @@ import { getRouteConfig, VOICE_NAVIGATION_ROUTES } from 'apps/buyer/utils/voiceN
 // css
 import '../ai-product/productStyle.css';
 import './businessResearch.css';
-import 'apps/buyer/components/searchbar/SearchBar.css';
+import 'apps/buyer/components/searchbar/searchBar.css';
 import Cookies from 'js-cookie';
 
 interface NavigationData {

@@ -225,18 +225,19 @@ const Message = () => {
 
     // Handle typing indicator
     const handleTyping = (payload: any) => {
-      console.log('Typing event received:', payload);
       
       // Handle array format or direct payload
       const data = Array.isArray(payload) ? payload[1] : payload;
       
-      // Check if it's for the current chat
-      const chatId = data?.chatId || data?.data?.chatId;
-      const type = data?.type || data?.data?.type;
-      const senderId = data?.senderId || data?.data?.senderId;
       
-      if (chatId === selectedUser?.id && senderId !== Cookies.get('userId')) {
-        if (type === 'typing') {
+      // The status field contains 'typing' or 'stopTyping'
+      const status = data?.status;
+      
+      console.log('Status:', status, 'Success:', data?.success);
+      
+      // If success is true and we have a status
+      if (data?.success && status) {
+        if (status === 'typing') {
           setIsOtherTyping(true);
           
           // Clear existing timer
@@ -248,7 +249,7 @@ const Message = () => {
           typingTimerRef.current = setTimeout(() => {
             setIsOtherTyping(false);
           }, 3000);
-        } else if (type === 'stopTyping') {
+        } else if (status === 'stopTyping') {
           setIsOtherTyping(false);
           if (typingTimerRef.current) {
             clearTimeout(typingTimerRef.current);
@@ -299,7 +300,7 @@ const Message = () => {
           chatContainerRef.current?.scrollHeight;
       }, 0);
     }
-  }, [selectedUser, messageList]);
+  }, [selectedUser, messageList, isOtherTyping]);
 
   useEffect(() => {
     if (selectedUser) {

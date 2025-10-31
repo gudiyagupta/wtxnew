@@ -97,37 +97,20 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
       return null;
     }
 
-    // Check if current user is the buyer
-    if (chatUser.buyerId === currentUserId) {
-      if (chatUser.sellerId === currentUserId) {
-        // We are logged in as seller, check for other users
-        if (chatUser.buyerId) {
-          return { userId: chatUser.buyerId, userType: 'buyer' };
-        } else if (chatUser.ppdId) {
-          return { userId: chatUser.ppdId, userType: 'ppd' };
-        } else if (chatUser.transxId) {
-          return { userId: chatUser.transxId, userType: 'transx' };
-        }
-      } else if (chatUser.ppdId === currentUserId) {
-        // We are logged in as PPD, check for other users
-        if (chatUser.buyerId) {
-          return { userId: chatUser.buyerId, userType: 'buyer' };
-        } else if (chatUser.sellerId) {
-          return { userId: chatUser.sellerId, userType: 'seller' };
-        } else if (chatUser.transxId) {
-          return { userId: chatUser.transxId, userType: 'transx' };
-        }
-      } else if (chatUser.transxId === currentUserId) {
-        // We are logged in as transx, check for other users
-        if (chatUser.buyerId) {
-          return { userId: chatUser.buyerId, userType: 'buyer' };
-        } else if (chatUser.sellerId) {
-          return { userId: chatUser.sellerId, userType: 'seller' };
-        } else if (chatUser.ppdId) {
-          return { userId: chatUser.ppdId, userType: 'ppd' };
-        }
+    // In Seller panel, current user is always the seller
+    // We need to identify which other user type is in the chat
+    
+    if (chatUser.sellerId === currentUserId) {
+      // We are logged in as seller, check for other users
+      if (chatUser.buyerId) {
+        return { userId: chatUser.buyerId, userType: 'buyer' };
+      } else if (chatUser.ppdId) {
+        return { userId: chatUser.ppdId, userType: 'ppd' };
+      } else if (chatUser.transxId) {
+        return { userId: chatUser.transxId, userType: 'transx' };
       }
     }
+    
     return null;
   };
 

@@ -1045,8 +1045,9 @@
 .chat-box {
   position: absolute !important;
   bottom: 0;
+  border: none;
   padding-top: 16px;
-  border-top: 1px solid #e0e0e0;
+  /* border-top: 1px solid #e0e0e0; */
   padding-bottom: 16px;
 }
 .chat-textbox2 {

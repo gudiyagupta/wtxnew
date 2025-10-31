@@ -419,7 +419,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                 <div className="d-flex align-items-center mb-2 ms-3">
                   <div className="typing-indicator">
                     <span className="text-muted small">
-                      {selectedUser?.receiverUser?.fullName || 'User'} is typing
+                      Typing
                     </span>
                     <span className="typing-dots ms-2">
                       <span className="dot"></span>
