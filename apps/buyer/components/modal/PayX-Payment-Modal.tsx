@@ -129,7 +129,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                     <ArrowRight size={18} />
                   </div>
                   <p className="mb-0 text-start">
-                    Go to <strong>PayX linked mobile app</strong> or click the
+                    Go to <strong> PayX linked mobile app </strong> or click the
                     notification from your PayX app.
                   </p>
                 </li>
