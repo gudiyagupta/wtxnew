@@ -400,6 +400,8 @@ const BuyerProfile = () => {
     </button>
   )}
 
+   {getKycStatus(buyerData?.kyc) === false && (
+
   <button
     type="submit"
     onClick={handlePayXModal}
@@ -407,6 +409,7 @@ const BuyerProfile = () => {
   >
     {payXButtonText}
   </button>
+)}
 
   <button
     className="btn-filled"
