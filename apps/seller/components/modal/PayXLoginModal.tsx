@@ -12,6 +12,7 @@ import ModalHeader from './ModalHeader';
 // api
 import { PAYX_LOGIN, VERIFYLINKPAYX } from "apps/seller/graphql/mutation/payx";
 import Cookies from "js-cookie";
+import { useState } from 'react';
 
 // props
 interface Props {
