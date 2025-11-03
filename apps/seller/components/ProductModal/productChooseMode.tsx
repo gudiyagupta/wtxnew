@@ -2,6 +2,8 @@ import React from 'react';
 import { Modal, Tooltip, } from 'react-bootstrap';
 import { Edit3, CheckCircle2, Check ,PencilOff ,SquarePen,Lightbulb,BadgeAlert, X } from 'lucide-react';
 import './productCreation.css';
+import manual from "../../assets/manual.jpg"
+import ai from "../../assets/ai.svg"
 
 interface Props {
   show: boolean;
@@ -35,7 +37,11 @@ export default function ProductChooseModeModal({ show, onClose }: Props) {
             <div className='d-flex flex-column align-items-center'>
 
             <div >
-                  <PencilOff size={22}  color="black"/>
+              <img src={ai.src} alt=""
+              width="22"
+              height="22"/>
+             
+               
            
             </div>
             <div className="pc-mode-title">AI Mode</div>
@@ -71,7 +77,10 @@ export default function ProductChooseModeModal({ show, onClose }: Props) {
             <div className='d-flex flex-column align-items-center'>
 
             <div >
-               <SquarePen size={22}  color="black"/> {/* Edit icon for AI Mode */}
+              <img src={manual.src} alt=""
+              width="22"
+              height="22"/>
+             
             </div>
             <div className="pc-mode-title">Manual Mode</div>
               <p>Fill in all product details yourself with complete <br/>control over every field and specifications.</p>
