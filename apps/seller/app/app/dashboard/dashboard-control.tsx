@@ -193,13 +193,13 @@ const DashboardControl = () => {
 
   const handleUpdateStock = (product: any) => {
     setSelectedProduct(product);
-    setNewStockQuantity(product.currentStock);
+    setNewStockQuantity(0);
     setShowUpdateStockModal(true);
   };
 
   const handleStockUpdate = async () => {
-    if (!selectedProduct || newStockQuantity < 0) {
-      console.error('Invalid product or stock quantity');
+    if (!selectedProduct || newStockQuantity <= 0) {
+      toast.error('Please enter a valid stock quantity greater than 0');
       return;
     }
 
