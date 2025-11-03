@@ -57,8 +57,8 @@ export default function ViewBrowsingHistory(props: any) {
                         id={p.id}
                         image={p.image}
                         title={p.name}
-                        priceLabel={p.unitPrice ? `$${p.unitPrice}` : undefined}
-                        discountedPrice={p.discountedPrice ? `$${p.discountedPrice}` : undefined}
+                        priceLabel={p.unitPrice ? `${p.unitPrice}` : undefined}
+                        discountedPrice={p.discountedPrice ? `${p.discountedPrice}` : undefined}
                         unitType={p.unitType}
                         rating={p.rating?.toFixed(1)}
                         meta={p.productCategoryName && p.productSubCategoryName 

@@ -21,8 +21,8 @@ import { BUYER_PREFERRED_LANGUAGE } from 'apps/buyer/constants/mix_panel_constan
 import ProfileDropdown from '../profileMenu/profileMenu';
 import { clearAllCookies } from 'apps/buyer/utils/functions';
 import NotificationDropdown from '../profileMenu/notificationMenu';
-import { Globe } from 'lucide-react';
 import VoiceNavigation from '../voice-navigation/VoiceNavigation';
+import LanguageDropdown from '../currency/language-currency';
 
 const SellerController = () => {
   const router = useRouter();
@@ -266,17 +266,9 @@ const SellerController = () => {
               </div>}
               {/* navbar options */}
               <ul className="list-unstyled d-flex align-items-center mb-0 ms-2 ms-lg-0">
-                {/* {pathname.includes('/app') && ( */}
+              
+      <LanguageDropdown/>
 
-                {/* )} */}
-
-                {/* google translate */}
-                <li>
-                  <div className="d-flex align-items-center gap-2">
-                    <Globe size={16} className="text-dark" />
-                    <div id="google_translate_element"></div>
-                  </div>
-                </li>
 
                 {/* voice navigation */}
                 <li className="ms-3">

@@ -136,6 +136,7 @@ import { clearAllCookies } from '../utils/functions';
 import Script from 'next/script';
 import AppEngagementModal from '../components/app-promo/AppEngagementModal';
 import { PUBLIC_GDPR_URL } from '../constants/env';
+import { CurrencyProvider } from '../hooks/currencycontext';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -340,6 +341,7 @@ export default function RootLayout({
             }
           >
             <ApolloProvider client={client}>
+                <CurrencyProvider>
               {/* Show loader overlay until initialDelayDone is true */}
               {!initialDelayDone ? (
                 <div
@@ -363,6 +365,7 @@ export default function RootLayout({
                   )}
                 </>
               )}
+              </CurrencyProvider>
             </ApolloProvider>
           </PersistGate>
         </Provider>

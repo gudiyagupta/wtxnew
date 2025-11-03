@@ -4,6 +4,7 @@ import { NFTCard } from '../nft-card/NftCard';
 import { useCountdownTimer } from 'apps/buyer/hooks/useCountdownTimer';
 import { BUYER_SECONDARY_ORDER_VIEWDETAIL } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { useConvertedPrice } from 'apps/buyer/utils/currency';
 export const SecondaryMarketCard = (props: any) => {
   const { item, endTime, startTime } = props;
 
@@ -12,7 +13,7 @@ export const SecondaryMarketCard = (props: any) => {
     startTime,
     item?.orderType
   );
-
+  const { convertPrice } = useConvertedPrice();
   return (
     <div>
       <a
@@ -65,7 +66,8 @@ export const SecondaryMarketCard = (props: any) => {
                   </div>
                   <div className="overlay-price-section">
                     <div className="overlay-price">
-                      ${item?.fixedPriceDetails?.price || '5'}
+                      {convertPrice(item?.fixedPriceDetails?.price)}
+                      {/* ${item?.fixedPriceDetails?.price || '5'} */}
                     </div>
                     <div className="overlay-expand-icon">
                       <i className="bi bi-arrow-up-right"></i>
