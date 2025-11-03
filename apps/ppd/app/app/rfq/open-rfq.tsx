@@ -68,7 +68,7 @@ const OpenRFQ = (props: any) => {
       return false
     }
     const isBankAccountAdded = ppdUserDetail && ppdUserDetail?.isAccountAdded
-    if (!isBankAccountAdded && bankListData?.fetchPlaidDetail?.accounts?.length === 0) {
+    if (!isBankAccountAdded && !bankListData?.fetchPlaidDetail?.accounts) {
       SetShowOnboardingAlert(true)
       setAlertText({
         line1: 'Please add your bank account before sending a quote.',
