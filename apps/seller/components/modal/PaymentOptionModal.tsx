@@ -13,6 +13,8 @@ const PayxConfirmationModal = ({
   orderAmount,
   actualorder,
   ordertype,
+   setsendamount,
+  setplatformamount,
   integrityTracker,
 }: any) => {
   const [selectedMethod, setSelectedMethod] = useState('payx');
@@ -51,7 +53,12 @@ const PayxConfirmationModal = ({
 
   const totalToPay =
     ordertype === 'secondary' ? TotalDsrOrderAmount : TotalRfqOrderAmount;
-
+useEffect(()=>{
+if(totalToPay){
+  setsendamount(totalToPay)
+  setplatformamount(TotalPlatformFee)
+}
+},[totalToPay,TotalPlatformFee])
   return (
     <div className="modal show d-block" style={{ background: '#00000080' }}>
       <div className="modal-dialog modal-dialog-centered">

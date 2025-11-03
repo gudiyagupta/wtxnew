@@ -148,7 +148,7 @@ const AddIntegrityTracker = (props: any) => {
                           
                                 </div>
 
-            <h5 className="text-center tracker-header mt-5"> Add details</h5>
+            {/* <h5 className="text-center tracker-header mt-5"> Add details</h5> */}
             <div className='bg-secondary py-1 mx-4 px-2 rounded text-white'>Buyer has set <strong>Integrity Tracker</strong> as 'No'. If you add trackers, you will be responsible for the charges.</div>
             <Formik
               initialValues={trackerInitialValues}

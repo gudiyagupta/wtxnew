@@ -43,6 +43,7 @@ import ManageAccountModal from 'apps/buyer/components/modal/gdpr/ManageAccountMo
 import DeleteAccountModal from 'apps/buyer/components/modal/gdpr/DeleteAccountModal';
 import { GDPR_DELETE_USER } from 'apps/buyer/graphql/queries/gdpr';
 import { MixpanelUserReset } from 'apps/buyer/utils/mixPanel';
+import BankPayoutModal from 'apps/buyer/components/modal/selectbankmodal';
 
 const BuyerProfile = () => {
   const [updateBuyer] = useMutation(UPDATE_BUYER);
@@ -58,6 +59,8 @@ const BuyerProfile = () => {
   const [payxloading, setpayxLoading] = useState(false);
   const [manageAccount, setManageAccount] = useState(false);
   const [deleteAccount, setdeleteAccount] = useState(false);
+  const [selectBankOption,setSelectBankOption]=useState(false)
+  const [openplaid,setopenplaid]=useState(false)
 
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
@@ -243,7 +246,8 @@ const BuyerProfile = () => {
     setOpen(true);
   };
   const handleAddBankClick = () => {
-    setAddBankModal(true); // Open the modal
+    setSelectBankOption(true)
+    // setAddBankModal(true); // Open the modal
   };
 
   const successHandler = (email: any) => {
@@ -287,8 +291,9 @@ const BuyerProfile = () => {
   // function to handle which payX modal to open
   const handlePayXModal = () => {
     // if payxUserId null - login to payX
-    if (payXButtonText === 'Link PayX') setOpenPayXLoginModal(true);
-    else setOpenPayXBankList(true);
+    // if (payXButtonText === 'Link PayX') 
+      setOpenPayXLoginModal(true);
+    // else setOpenPayXBankList(true);
     // if payxUserId - update payX
 
     //
@@ -296,7 +301,6 @@ const BuyerProfile = () => {
 
   // function to handle PayX Login success & open acc list
   const handleSuccessPayXLogin = async (values: any) => {
-    setOpenPayXLoginModal(false);
     setpayxLoading(true);
 
     try {
@@ -314,7 +318,8 @@ const BuyerProfile = () => {
       });
 
       if (data?.signIn?.status === 'success') {
-        toast.success(data?.signIn?.message);
+        // toast.success(data?.signIn?.message);
+            setOpenPayXLoginModal(false);
 
         // Call verifyAndLinkPayxAccount mutation
         try {
@@ -331,23 +336,24 @@ const BuyerProfile = () => {
 
           if (response?.data?.verifyAndLinkPayxAccount?.success) {
             toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
+              setOpenPayXLoginModal(false);
             getprofile();
           } else {
             toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
           }
+            setOpenPayXLoginModal(false);
           setpayxLoading(false);
         } catch (linkError: any) {
           console.error('PayX link error:', linkError);
           toast.error(linkError.message || 'Error linking PayX account');
+            setOpenPayXLoginModal(false);
         }
 
         setpayxLoading(false);
-        setTimeout(() => {
-          setOpenPayXBankList(true);
-        }, 1000);
       } else {
         toast.error(data?.signIn?.message);
         setpayxLoading(false);
+          setOpenPayXLoginModal(false);
       }
     } catch (err: any) {
       console.log(err);
@@ -390,9 +396,11 @@ const BuyerProfile = () => {
       onClick={handleAddBankClick}
       className="btn-filled"
     >
-      {buyerData?.isAccountAdded ? "Edit Bank" : "Add bank"}
+     Bank Payouts
     </button>
   )}
+
+   {getKycStatus(buyerData?.kyc) === false && (
 
   <button
     type="submit"
@@ -401,6 +409,7 @@ const BuyerProfile = () => {
   >
     {payXButtonText}
   </button>
+)}
 
   <button
     className="btn-filled"
@@ -728,31 +737,40 @@ const BuyerProfile = () => {
         )}
 
         {/* payX bank-list */}
-        {openPayXBankList && (
+        {/* {openPayXBankList && (
           <BankListModal
             banks={[]}
             btnText="Link Bank Account"
             handleLinkAccount={handleLinkAccount}
             onClose={() => setOpenPayXBankList(false)}
           />
-        )}
+        )} */}
+           {
+        selectBankOption &&
+        <BankPayoutModal
+         onClose={() => setSelectBankOption(false)}
+         UserData={buyerData}
+         setAddBankModal={setAddBankModal}
+         setopenplaid={setopenplaid}
+        />
+      }
 
-        {bankListOpen && (
+        {openplaid && (
           <BankListModal
             banks={bankList}
             loading={bankLoader}
             addBank={() => {
-              setBankListOpen(false);
+              setopenplaid(false);
               setExistingModal(true);
               ready && fetchToken.length && openPlaid();
             }}
             onClose={() => {
-              setBankListOpen(false);
+           setopenplaid(false);
               setExistingModal(false);
             }}
             successHandler={() => {
-              refetchBankList();
-              setBankListOpen(false);
+            refetchBankList();
+            setopenplaid(false);
             }}
             selectedBank={selectedBank}
             setSelectedBank={setSelectedBank}

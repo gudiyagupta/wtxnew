@@ -10,6 +10,7 @@ import moment from 'moment';
 import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
 import useShipment from '../useShipment';
 import {
+  buildPayxExtraBody,
   formatDate,
   formatPackageDimensions,
   formattedAddress,
@@ -79,6 +80,14 @@ const ConfirmShipment = () => {
   const [deliveryDataInput, setDeliveryDataInput] = useState<any>([]);
   const [subOrderDataInput, setSubOrderDataInput] = useState<any>([]);
   const [isRedirecting, setIsRedirecting] = useState<boolean>(false);
+  const [sendamount,setsendamount]=useState('');
+  const [platformfeeamount,setplatformamount]=useState('')
+  const [payxResponse,setPayxResponse]=useState<any>([])
+     const PaXUserId = () => {
+    const PayxId = Cookies.get('PayxId') || '';
+    
+    return PayxId;
+  };
   // payer modal
   const [openPayerDetailModal, setOpenPayerDetailModal] = useState<any>({
     show: false,
@@ -412,6 +421,18 @@ const ConfirmShipment = () => {
       console.error('Error confirming booking:', error);
     }
   };
+   const PayxExtraBody = buildPayxExtraBody(
+      PaXUserId(),
+'ad3e07ce-c502-40fd-bce2-842616837ac9',
+  'WTX ADMIN',
+               'BUYER',
+                 'SHIPMENT',
+                  "ADMIN",
+                   getUserId(),
+                 sendamount,
+                parseFloat(totalPrice)?.toFixed(2),
+                platformfeeamount,
+               );
 
   // Plaid logic starts here
   const config = {
@@ -561,12 +582,15 @@ const ConfirmShipment = () => {
     const cleanup = PayxSocketListeners(
       socket,
       ppdPoId,
+      null,
       totalPrice?.toFixed(2).toString(),
       // debug for date
       moment(chooseShipmentData?.createdAt)
         .local()
         .format('YYYY-MM-DD')
-        .toString()
+        .toString(),
+        PayxExtraBody,
+        setPayxResponse
     );
 
     return cleanup;
@@ -714,6 +738,8 @@ const ConfirmShipment = () => {
             // btnName4="Direct Transfer"
             // btnName3="Cancel"
             ordertype="rfq"
+            setplatformamount={setplatformamount}
+            setsendamount={setsendamount}
             setamount={setamount}
             orderAmount={parseFloat(totalPrice).toFixed(2)}
             integrityTracker={false}
@@ -727,6 +753,7 @@ const ConfirmShipment = () => {
             PayxSuccessHandler={() => {
               setOpenPaymentOptionModal(false);
               setOpenPayxPaymentModal(true);
+              
             }}
             DirectBankSuccessHandler={() => {
               setDirectOpen(true);
@@ -738,9 +765,13 @@ const ConfirmShipment = () => {
         {/* payx payment modal */}
         {openPayxPaymentModal && (
           <PayXPaymentModal
+            payxResponse={payxResponse}
             onClose={() => {
               setOpenPayxPaymentModal(false);
             }}
+             acceptOrder={(transactionId: string) => handleConfirmPayment(transactionId)}
+            
+              animation={false}
           />
         )}
         {DirectOpen && (

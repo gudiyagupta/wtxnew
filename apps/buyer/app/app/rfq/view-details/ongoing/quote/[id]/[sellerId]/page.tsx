@@ -42,7 +42,7 @@ import {
   BUYER_RFQ_SELLER_ONGOING_QUOTEREJECT,
   BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED,
 } from 'apps/buyer/constants/mix_panel_constant';
-import { formatDecimalPrice } from 'apps/buyer/utils/functions';
+import { buildPayxExtraBody, formatDecimalPrice } from 'apps/buyer/utils/functions';
 import RFQDetails from 'apps/buyer/app/app/rfq/view-details';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import Cookies from 'js-cookie';
@@ -77,9 +77,12 @@ export default function Id({ params }: Props) {
   const [isCardMove, setCardMove] = useState(true);
   const [showNFTCard, setShowNFTCard] = useState(false);
   const [apiSuccess, setApiSuccess] = useState(false);
+    const [sendamount,setsendamount]=useState('');
+  const [platformfeeamount,setplatformamount]=useState('')
   const [amount, setamount] = useState('');
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
+  const [payxResponse,setPayxResponse]=useState<any>([])
   let toastId: any;
   useSocketHook(pathName);
   const RfqId: any = params.sellerId;
@@ -87,9 +90,14 @@ export default function Id({ params }: Props) {
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
   const getUserId = () => {
     const UserId = Cookies.get('userId') || '';
+    
     return UserId;
   };
-
+  const PaXUserId = () => {
+    const PayxId = Cookies.get('PayxId') || '';
+    
+    return PayxId;
+  };
   const { loading: dataLoader, data } = useQuery(GET_ONGOING_RFQ_DETAIL, {
     variables: {
       input: {
@@ -178,12 +186,36 @@ export default function Id({ params }: Props) {
       existingModal && setBankListOpen(true);
     },
   };
+  const PayxExtraBody = buildPayxExtraBody(
+    PaXUserId(),
+    QuoteDetail?.sellerId
+              ? QuoteDetail?.sellerId
+              : QuoteDetail?.ppdId,
+              QuoteDetail?.sellerId
+              ? QuoteDetail?.sellerName
+              : QuoteDetail?.ppdName,
+               QuoteDetail?.sellerId ? 'SELLER' : 'PPD',
+               'RFQ',
+                "BUYER",
+              getUserId(),
+               sendamount,
+                QuoteDetail?.trackerData?.trackerCost
+              ? (
+                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                  parseFloat(QuoteDetail?.overallPrice)
+                ).toFixed(2)
+              : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
+              platformfeeamount,
+             );
   useEffect(() => {
     if (PayxOpen) {
       // Initialize socket listeners
       const cleanup = PayxSocketListeners(
         socket,
+        
         RfqId,
+        QuoteId,
+      
         QuoteDetail?.trackerData?.trackerCost
           ? (
               parseFloat(QuoteDetail?.trackerData?.trackerCost) +
@@ -193,7 +225,10 @@ export default function Id({ params }: Props) {
         moment(Rfq_Quote_Detail?.createdAt)
           .local()
           .format('YYYY-MM-DD')
-          .toString()
+          .toString(),
+          PayxExtraBody,
+          setPayxResponse
+         
       );
       // Cleanup listeners on unmount or socket change
       return cleanup;
@@ -1407,12 +1442,16 @@ export default function Id({ params }: Props) {
               // btnName2="PayX"
               // btnName4="Direct Transfer"
               // btnName3="Cancel"
+              OrderDetail={Rfq_Quote_Detail}
+              prefixType="seller"
               ordertype="rfq"
               // setamount={setamount}
               onClose={() => {
                 setOptionMethod(false);
                 setAcceptOpen(false);
               }}
+              setplatformamount={setplatformamount}
+              setsendamount={setsendamount}
               TrackerCost={parseFloat(
                 QuoteDetail?.trackerData?.trackerCost
               ).toFixed(2)}
@@ -1468,10 +1507,14 @@ export default function Id({ params }: Props) {
           )}
           {PayxOpen && (
             <PayXPaymentModal
+             payxResponse={payxResponse}
               onClose={() => {
                 setPAyxOpen(false);
                 setOptionMethod(false);
               }}
+              acceptOrder={(transactionId: string) => acceptRFQHandler(transactionId)}
+              setIsComponentVisible={setIsComponentVisible}
+              animation={true}
             />
           )}
           {showBankConfirmation && (

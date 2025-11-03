@@ -3,6 +3,7 @@
 import { Field, Formik } from 'formik';
 import { useMutation } from '@apollo/client';
 import toast from 'react-hot-toast';
+import { Eye, EyeOff } from 'lucide-react';
 // custom
 import { CustomInput } from '../customFields/customComponents';
 import PrimaryButton from '../buttons/PrimaryButton';
@@ -11,6 +12,7 @@ import ModalHeader from './ModalHeader';
 // api
 import { PAYX_LOGIN, VERIFYLINKPAYX } from "apps/seller/graphql/mutation/payx";
 import Cookies from "js-cookie";
+import { useState } from 'react';
 
 // props
 interface Props {
@@ -30,6 +32,7 @@ const PayXLoginModal: React.FC<Props> = ({
   });
   // api - verify & link payx
   const [verifyLinkPayxAction] = useMutation(VERIFYLINKPAYX);
+    const [showPassword, setShowPassword] = useState(false);
 
   // initial values for form
   const initialValues = {
@@ -52,6 +55,7 @@ const PayXLoginModal: React.FC<Props> = ({
       });
       // handle success
       if (data?.verifyAndLinkPayxAccount?.success) {
+             toast.success(data?.verifyAndLinkPayxAccount?.message);
         handleSuccessLinkPayx();
       } else {
         toast.error(data?.verifyAndLinkPayxAccount?.message);
@@ -81,7 +85,7 @@ const PayXLoginModal: React.FC<Props> = ({
             });
             // handle success 
             if (data?.signIn?.status === 'success') {
-                toast.success(data?.signIn?.message)
+                // toast.success(data?.signIn?.message)
                 resetForm()
                 handleSuccessPayXLogin()
                 handleLinkPayxAccount(data?.signIn)
@@ -129,14 +133,30 @@ const PayXLoginModal: React.FC<Props> = ({
                       />
 
                       {/* subject */}
+                       <div className="position-relative">
                       <Field
                         component={CustomInput}
                         label="Password"
                         name="password"
-                        className="form-control"
-                        type="password"
+                        className="form-control mb-3 pe-5"
+                        type={showPassword ? 'text' : 'password'}
                         showLabel
                       />
+                      <button
+                        type="button"
+                        className="btn position-absolute end-0  translate-middle-y me-2 p-0 border-0 bg-transparent"
+                        style={{top:"40%"}}
+                        onClick={() => setShowPassword(!showPassword)}
+                        tabIndex={-1}
+                      >
+                        {showPassword ? (
+                          <EyeOff size={18} className="text-secondary" />
+                        ) : (
+                          <Eye size={18} className="text-secondary" />
+                        )}
+                      </button>
+                    </div>
+                    
 
                       {/* PayX Login button */}
                       <PrimaryButton btnText="Login" isLoading={false} />

@@ -52,6 +52,7 @@ import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import Cookies from 'js-cookie';
 import AiMatchBreakdown from 'apps/buyer/components/cards/AiMatchBreakdown';
+import { buildPayxExtraBody } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -82,6 +83,9 @@ export default function Id({ params }: Props) {
   const [transferLoader, setTranferLoader] = useState(false);
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
+    const [sendamount,setsendamount]=useState('');
+  const [platformfeeamount,setplatformamount]=useState('')
+  const [payxResponse,setPayxResponse]=useState<any>([])
   useSocketHook(pathName);
   let toastId: any;
   const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
@@ -104,6 +108,11 @@ export default function Id({ params }: Props) {
   const [acceptTransxRFQ] = useMutation(ACCEPT_TRANSX_RFQ);
   const RfqId: any = params.sellerId;
   const QuoteId: any = params.id;
+    const PaXUserId = () => {
+    const PayxId = Cookies.get('PayxId') || '';
+    
+    return PayxId;
+  };
   const { loading: dataLoader, data } = useQuery(GET_RFQ_TRANSX_DETAIL, {
     variables: {
       input: {
@@ -255,17 +264,32 @@ export default function Id({ params }: Props) {
   };
 
   const { open: openPlaid, ready } = usePlaidLink(config);
+   const PayxExtraBody = buildPayxExtraBody(
+      PaXUserId(),
+     TransXQuoteDetailData?.TransxInfo?.id,
+              TransXQuoteDetailData?.TransxInfo?.fullName,
+               'TRANSX',
+                 'RFQ',
+                  "BUYER",
+                   getUserId(),
+                 sendamount,
+                parseFloat(QuoteDetail?.overallPrice)?.toFixed(2)?.toString(),
+                platformfeeamount,
+               );
   useEffect(() => {
     if (PayxOpen) {
       // Initialize socket listeners
       const cleanup = PayxSocketListeners(
         socket,
         RfqId,
+        QuoteId,
         parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
         moment(Rfq_Ppd_Quote_Detail?.createdAt)
           .local()
           .format('YYYY-MM-DD')
-          .toString()
+          .toString(),
+          PayxExtraBody,
+          setPayxResponse
       );
       // Cleanup listeners on unmount or socket change
       return cleanup;
@@ -1463,7 +1487,11 @@ export default function Id({ params }: Props) {
               // btnName2="PayX"
               // btnName3="Cancel"
               // btnName4="Direct Transfer"
+              OrderDetail={Rfq_Ppd_Quote_Detail}
+              prefixType="transx"
               ordertype="rfq"
+                 setplatformamount={setplatformamount}
+              setsendamount={setsendamount}
               setamount={setamount}
               orderAmount={parseFloat(QuoteDetail?.overallPrice).toFixed(2)}
               integrityTracker={false}
@@ -1478,6 +1506,7 @@ export default function Id({ params }: Props) {
               PayxSuccessHandler={() => {
                 setPAyxOpen(true);
                 setAcceptOpen(false);
+                  setOptionMethod(false);
               }}
               DirectBankSuccessHandler={() => {
                 setDirectOpen(true);
@@ -1487,11 +1516,16 @@ export default function Id({ params }: Props) {
             />
           )}
           {PayxOpen && (
+         
             <PayXPaymentModal
+              payxResponse={payxResponse}
               onClose={() => {
                 setPAyxOpen(false);
                 setOptionMethod(false);
               }}
+               acceptOrder={(transactionId: string) => acceptRFQHandler(transactionId)}
+            
+              animation={false}
             />
           )}
           {DirectOpen && (
