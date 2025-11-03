@@ -2,7 +2,7 @@
 // third party
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Package, Building2, Send, Copy, ExternalLink } from 'lucide-react';
+import { Package, Building2, Send, Copy } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import parse from 'html-react-parser';
 // custom
@@ -16,24 +16,6 @@ import '../ai-product/productStyle.css';
 import './businessResearch.css';
 import Cookies from 'js-cookie';
 
-interface ZendeskArticle {
-  title: string;
-  score: number;
-  url: string;
-  snippet: string;
-}
-
-interface NavigationData {
-  escalation: boolean;
-  message: string;
-  instructions: {
-    redirect: boolean;
-    redirect_path?: string;
-  };
-  matched_route?: string;
-  zendesk_articles?: ZendeskArticle[];
-}
-
 type ChatItem = {
   query: string;
   response: any;
@@ -45,7 +27,6 @@ type ChatItem = {
   current_step?: string;
   suggestions?: string[];
   extract_text?: any;
-  navigation?: NavigationData;
 };
 
 const AiBuisness = () => {
@@ -244,29 +225,6 @@ const AiBuisness = () => {
                     />
                   </div>
                   {parse(it?.response)}
-                  
-                  {/* Zendesk Articles Section */}
-                  {it?.navigation?.zendesk_articles && it.navigation.zendesk_articles.length > 0 && (
-                    <div className="zendesk-articles-section">
-                      <h6 className="zendesk-articles-title">Related help articles</h6>
-                      {it.navigation.zendesk_articles.map((article, articleIdx) => (
-                        <div key={articleIdx} className="zendesk-article-card">
-                          <div className="zendesk-article-content">
-                            <h6 className="zendesk-article-title">{article.title}</h6>
-                            <p className="zendesk-article-snippet">{article.snippet}</p>
-                          </div>
-                          <a 
-                            href={article.url} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="zendesk-article-link"
-                          >
-                            <ExternalLink size={18} />
-                          </a>
-                        </div>
-                      ))}
-                    </div>
-                  )}
                   
                   {/* Show suggestions if available from suggestions array */}
                   {it?.suggestions && it.suggestions.length > 0 && (
