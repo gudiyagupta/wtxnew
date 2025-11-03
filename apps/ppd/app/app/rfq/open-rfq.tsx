@@ -129,21 +129,35 @@ const OpenRFQ = (props: any) => {
           value: moment(item._source?.createdAt).format('DD/MM/YYYY'),
         },
       ],
-      labels: [
+         labels: [
         {
           name:
-
-            item?.expiryDate !== null &&
-              currentDate > new Date(item?.expiryDate)
+            item._source?.expiryDate !== null &&
+              currentDate > new Date(item._source?.expiryDate)
               ? 'Expired'
               : 'Active',
           type:
-            item?.expiryDate !== null &&
-              currentDate > new Date(item?.expiryDate)
+            item._source?.expiryDate !== null &&
+              currentDate > new Date(item._source?.expiryDate)
               ? 'error'
-              : 'success',
-        },
-      ],
+              : 'success'
+        }
+      ]
+      // labels: [
+      //   {
+      //     name:
+
+      //       item?.expiryDate !== null &&
+      //         currentDate > new Date(item?.expiryDate)
+      //         ? 'Expired'
+      //         : 'Active',
+      //     type:
+      //       item?.expiryDate !== null &&
+      //         currentDate > new Date(item?.expiryDate)
+      //         ? 'error'
+      //         : 'success',
+      //   },
+      // ],
     };
     newArray.push(newItem);
   });
