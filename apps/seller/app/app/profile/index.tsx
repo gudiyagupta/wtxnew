@@ -559,7 +559,7 @@ const UserProfile = () => {
                         </button>
 
                         {/* Edit Bank */}
-                        {getKycStatus(SellerDetail?.kyc) === false && (
+                        {getKycStatus(SellerDetail?.kyc) === false && SellerDetail?.onboardedStatus && (
                           <button
                             type="submit"
                             onClick={handleAddBankClick}
