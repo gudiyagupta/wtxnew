@@ -47,23 +47,26 @@ const Training = () => {
             <div className="w-100 w-sm-75 mt-3">
               <div className="w-100">
               <TableHeader
-                searchParam={searchParam}
-                setSearchParam={setSearchParam}
                 searchPlaceholder="Search Training by Title"
-                selectFilter={selectFilter}
-                setSelectFilter={setSelectFilter}
-                filterPlaceholder="latest to oldest"
-                filterOptions={['latest to oldest', 'oldest to latest']}
-                onSearchAction={(data: any) => {
+                SearchValue={searchParam}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                  const value = e.target.value;
+                  setSearchParam(value);
                   trackMixpanelEvent(TRACK_TRAINING_SEARCH, {
-                    keyword: data,
+                    keyword: value,
                   });
                 }}
-                onFilterAction={(data: any) => {
+                dropdown={true}
+                statusOptions={['Latest to Oldest', 'Oldest to Latest']}
+                handleChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+                  const value = e.target.value;
+                  setSelectFilter(value);
                   trackMixpanelEvent(TRACK_TRAINING_FILTER, {
-                    filter: data,
+                    filter: value,
                   });
                 }}
+                isCalendar={false}
+                selctedTabIndex={0}
               />
             </div>
             </div>

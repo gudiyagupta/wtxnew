@@ -1,14 +1,14 @@
 import CloseIcon from '../../assets/Close.png';
 
 interface Product {
-  id: number;
+  id?: number;
   productName: string;
-  category: string;
-  currentStock: number;
-  moq: number;
-  pricePerUnit: number;
-  status: string;
-  unit: string;
+  categoryName?: string;
+  availableStock: number;
+  minOrderQuantity?: number;
+  price?: number;
+  alertType?: string;
+  unitType: string;
 }
 
 interface Props {
@@ -63,7 +63,7 @@ const UpdateStockModal = ({
                 Update Stock - {product.productName}
               </h2>
               <h4 className="text-center header-main-success-2 mt-3 fw-semibold">
-                Current stock: {product.currentStock} {product.unit}
+                Current stock: {product.availableStock} {product.unitType}
               </h4>
               <div className="mt-4">
                 <label className="form-label">New Stock Quantity</label>
@@ -71,13 +71,14 @@ const UpdateStockModal = ({
                   <input
                     type="number"
                     className="form-control"
-                    value={newStockQuantity}
+                    value={newStockQuantity || ''}
                     onChange={(e) => onStockQuantityChange(parseInt(e.target.value) || 0)}
                     min="0"
                     disabled={isLoading}
+                    placeholder="Enter new stock quantity"
                     style={{ borderColor: '#28a745', borderWidth: '2px' }}
                   />
-                  <span className="ms-2">{product.unit}</span>
+                  <span className="ms-2">{product.unitType}</span>
                 </div>
               </div>
               <div className="d-grid gap-2 mt-4">
