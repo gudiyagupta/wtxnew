@@ -91,17 +91,17 @@ const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: any }) => {
         </p>
       )}
 
-      {Array.isArray(media) && media.length > 0 && (
-        <div className="mt-4">
-          {media[0]?.type === 'image' ? (
+      {media && (
+        <div className="mt-4" style={{width: '75%'}}>
+          {media.type === 'image' ? (
             <img
-              src={media[0]?.url}
+              src={media.url}
               alt="Media"
               className="rounded shadow border max-h-48 w-full object-contain"
             />
           ) : (
             <video
-              src={media[0]?.url}
+              src={media.url}
               controls
               className="rounded shadow border max-h-48 w-full"
             />
