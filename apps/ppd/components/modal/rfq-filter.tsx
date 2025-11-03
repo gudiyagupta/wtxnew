@@ -234,7 +234,7 @@ const Filters = (props: any) => {
                                               moment(date).toISOString()
                                             )
                                           }
-                                          // maxDate={moment().toDate()}
+                                          maxDate={moment().toDate()}
                                           placeholderText="From"
                                           className="form-control"
                                           showIcon
@@ -269,6 +269,7 @@ const Filters = (props: any) => {
                                           minDate={moment(
                                             values.customFromDate
                                           ).toDate()}
+                                          maxDate={moment().toDate()}
                                           placeholderText="To"
                                           className="form-control"
                                           showIcon

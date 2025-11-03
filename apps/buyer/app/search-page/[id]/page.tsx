@@ -30,7 +30,6 @@ const SearchPage = (props: any) => {
   const [searchValue, setSearchValue] = useState<any>(NewId);
   const [CountryData, setCountryData] = useState<any>('');
   const [minRating, setMinRating] = useState('');
-   const [totalHits, setTotalHits] = useState<number>(0);
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [minOrder, setMinOrder] = useState('');
@@ -702,7 +701,7 @@ const SearchPage = (props: any) => {
                       {ProductListData?.length !== 0 && (
                     <div className="mt-7">
                       <CustomPagination
-                        totalItems={totalHits}
+                        totalItems={totalResults}
                         currentPage={currentPage}
                         pageSize={pageSize}
                         onPageChange={handlePageChange}

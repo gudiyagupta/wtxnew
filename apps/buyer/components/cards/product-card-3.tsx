@@ -86,7 +86,7 @@ const ProductCard3 = (props: any) => {
             Type:{' '}
             <span>{props?.items?.type}</span>
           </p>
-          {props?.items?.isHarvest && (
+          {(props?.items?.isHarvest || props?.items?.status) && (
             <p
               className="card-1-label"
               onClick={() => router.push(`/product/${props?.items?.Id}`)}
