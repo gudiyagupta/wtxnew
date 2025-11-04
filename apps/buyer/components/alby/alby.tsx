@@ -106,7 +106,7 @@ const AlbyData: React.FC<{ productDetail: any; buyerToken: string }> = ({ produc
   return (
     <div className="container py-4 mb-2">
       <ProductDetailsWithFaq
-        faqs={uniqueFaqs.map((f) => ({ id: f._id, question: f.prompt }))}
+        faqs={uniqueFaqs.map((f) => ({ id: f._id, question: f.prompt,answer:f.response }))}
         handleSendQuestion={handleSendQuestion}
         chatHistory={chatHistory}
         loading={loadingResponse}
