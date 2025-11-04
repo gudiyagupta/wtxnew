@@ -400,7 +400,7 @@ export default function Id({ params }: Props) {
                             </h2>
                           </div>
                           <div>
-                            {item?.sellerPoId === null && !disabledStates[index] ? (
+                            {item?.sellerPoId === null && (item?.isSellerOrderRequired||item?.isSellerOrderRequired===null)? (
                               <button
                                 key={item?.name}
                                 onClick={() => {

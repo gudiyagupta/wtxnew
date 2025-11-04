@@ -69,7 +69,7 @@ const SellerController = () => {
       setList(notificationData?.listNotifications?.notificationList);
     }
   }, [notificationData]);
-    const CountNumber = Number(notificationData?.listNotifications?.unreadCount);
+  const CountNumber = Number(notificationData?.listNotifications?.unreadCount);
   // const CountNumber = Number(data?.unreadCount?.notificationCount);
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
