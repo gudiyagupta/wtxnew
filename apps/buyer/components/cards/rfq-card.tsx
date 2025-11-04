@@ -9,9 +9,20 @@ import Tooltip from '../tooltip/DynamicTooltip';
 const RFQCard = (props: any) => {
   const { data, supportLogo } = props;
   const router = useRouter();
-
+ const getClass = () => {
+    switch (data?.matchScore?.score) {
+      case "best":
+        return "bg-badge-best";
+      case "second":
+        return "bg-badge-second";
+      case "third":
+        return "bg-badge-third";
+      default:
+        return "bg-badge-default";
+    }
+  };
   return (
-    <div className="row rfq-container">
+    <div className={`row rfq-container ${getClass()} mb-3 px-4`}>
       <div
         className={`col-sm-12 col-md-12 col-lg-8 col-xl-7 right-grid1 d-flex`}
       >
@@ -93,6 +104,7 @@ const RFQCard = (props: any) => {
     data?.matchScore?.score && (
     <div className="d-flex align-items-center gap-1">
       <MatchLabel
+        key={data.matchScore.score + data.matchScore.text} // ✅ ensures re-render
         type={data?.matchScore?.score}
         text={data?.matchScore?.text}
       />

@@ -175,7 +175,7 @@ export default function AppEngagementModal({ cooldownHours = 5 / 60 }: Props) {
             <>
               <img
                 src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
-                alt="WorldTradeX"
+                alt="World TradeX"
                 style={{ width: 120 }}
               />
               <h5 className="mt-3">Use our app for a smoother, faster experience</h5>

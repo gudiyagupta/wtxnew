@@ -21,11 +21,11 @@ const PrivacyPolicy = () => {
         <h1 className="mb-4">Privacy Policy</h1>
 
         <p className="mb-4">
-          WorldTradeX.com ("we," "us," or "our") recognizes the importance of
+          World TradeX.com ("we," "us," or "our") recognizes the importance of
           privacy and confidentiality of personal information. This Privacy
           Policy applies to the collection, use, and disclosure of personal
           information in connection with the products and services offered by
-          WorldTradeX.com through its B2B platform. This platform is intended
+          World TradeX.com through its B2B platform. This platform is intended
           for business use only.
         </p>
 

@@ -30,7 +30,7 @@ export function PublicFooter() {
                   </h3>
                 </div>
                 <hr className="d-none d-lg-block" />
-                <div className="fs-7">WorldTradeX Seller App</div>
+                <div className="fs-7">World TradeX Seller App</div>
               </div>
 
               {/* Dynamic Menus */}

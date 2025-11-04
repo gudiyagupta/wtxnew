@@ -104,7 +104,7 @@ const GlobalBuyGlobalSell = () => {
         title1="Worldwide purchase, worldwide sale: A single trade experience"
         title2="business online"
         imageUrl={GET_TO_KNOW_US.src}
-        description="International trade provides endless opportunities for both buyers and sellers. As a seller, WorldTradeX empowers you to expand your agricultural brand to global markets. Buyers benefit from access to a wide variety of agricultural products that are both high-quality and cost-effective. WorldTradeX offers one of the largest B2B marketplaces for businesses seeking to source or sell products international."
+        description="International trade provides endless opportunities for both buyers and sellers. As a seller, World TradeX empowers you to expand your agricultural brand to global markets. Buyers benefit from access to a wide variety of agricultural products that are both high-quality and cost-effective. World TradeX offers one of the largest B2B marketplaces for businesses seeking to source or sell products international."
       />
  <section style={{ backgroundColor: '#F2F9FF' }}>
   <div className="container py-12">
@@ -113,7 +113,7 @@ const GlobalBuyGlobalSell = () => {
       {/* Left Content */}
       <div className="col-lg-9 col-md-12">
         <h1 className="fs-2 fw-bold">
-          Digitize your company: WorldTradeX makes it simple to generate B2B
+          Digitize your company: World TradeX makes it simple to generate B2B
           sales.
         </h1>
         <p className="fs-5">
