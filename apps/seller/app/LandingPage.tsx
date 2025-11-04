@@ -62,7 +62,7 @@ const LandingPage = () => {
             <section className="container text-light">
               <div className="row align-items-center py-12">
                 <div className="col-12 col-lg-8">
-                  <p className="fs-4 fs-lg-3 m-0 mb-3">Sell on WorldTradeX</p>
+                  <p className="fs-4 fs-lg-3 m-0 mb-3">Sell on World TradeX</p>
                   <h1 className="display-6 text-light fw-bold mb-4">
                     Reach millions of B2B buyers globally
                   </h1>

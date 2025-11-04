@@ -16,7 +16,7 @@ const Why = () => {
       {/* Header */}
       <div className="why-header text-white">
         <div className="pt-18 w-100 w-md-50 ps-3 ps-md-18 text-center text-md-start">
-          <h2 className="text-white"> Why sell on WorldTradeX</h2>
+          <h2 className="text-white"> Why sell on World TradeX</h2>
           <p className="fw fs">
             World TradeX makes ecommerce possible for sellers around the world,
             connecting you with new customers and the tools necessary to do
@@ -30,7 +30,7 @@ const Why = () => {
         <div className="container py-16">
           <div className="row align-items-center">
             <div className="col-12 col-md-6 pe-md-18 mb-4 mb-md-0 text-center text-md-start">
-              <h1 className="text-dark pb-2 display-6 display-md-5">About WorldTradeX</h1>
+              <h1 className="text-dark pb-2 display-6 display-md-5">About World TradeX</h1>
               <p
                 className="text-dark"
                 style={{ fontSize: '16px', lineHeight: '24px' }}
