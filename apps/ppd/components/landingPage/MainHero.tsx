@@ -22,7 +22,7 @@ const MainHero = ({ onLearnMoreClick }: props) => {
           Transforming Global Trade
         </h1>
         <p className="lead mb-4 px-2 px-lg-0">
-          WorldTradeX connects buyers, sellers, processors, and logistics
+          World TradeX connects buyers, sellers, processors, and logistics
           providers in one seamless platform, revolutionizing the B2B
           marketplace experience.
         </p>
