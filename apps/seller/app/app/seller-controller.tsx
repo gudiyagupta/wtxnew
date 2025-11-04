@@ -348,9 +348,12 @@ const SellerController = () => {
                     </>
                   ))
                 ) : (
-                  <div className="d-flex align-items-center justify-content-center h100px">
-                    No notifications found
-                  </div>
+                    <div className='d-flex justify-content-center align-items-center' style={{
+                height:"100px"
+              }} >
+                <div className=" mt-4 mb-4">No Notification Found</div>
+                </div>
+               
                 )}
               </div>
               {/* see all */}
