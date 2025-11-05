@@ -178,7 +178,7 @@ const AIManagement = () => {
 
   // Add suggestion into DB
   const handleAddSuggestion = async (sug: Prompt) => {
-    await addPrompt({
+   const {data}= await addPrompt({
       variables: {
         input: {
           prompt: sug.prompt,
@@ -189,8 +189,13 @@ const AIManagement = () => {
         },
       },
     });
+     if (data?.addPrompt?.success) {
     setSuggestions((prev) => prev?.filter((s) => s?.prompt !== sug?.prompt));
     refetch();
+     }
+     else{
+      toast.error(data?.addPrompt?.message)
+     }
   };
 
   const prompts: Prompt[] = data?.getPromptsByProductId?.data || [];
