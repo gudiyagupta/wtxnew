@@ -76,7 +76,7 @@ const CreateProductLayout = () => {
     useMutation(PRODUCT_REQUEST_ACTION);
 
   const { data: adminProductListData } = useQuery(LIST_ADMIN_PRODUCT_NAMES);
-
+  const [disbaledproduct,setdisbaledProduct]=useState(false)
   const [loading, setLoading] = useState(id ? true : false);
   const [AIData,setAIData]=useState<any>(null)
   const [continueModal,setContinueModal]=useState<any>(false)
@@ -86,8 +86,8 @@ const CreateProductLayout = () => {
     { id: '', label: 'Other', value: 'Other' },
   ]);
   const [dateRange, setDateRange] = useState<{
-    fromDate: Date | null;
-    toDate: Date | null;
+    fromDate: Date | any;
+    toDate: Date | any;
   }>({
     fromDate: null,
     toDate: null,
@@ -294,6 +294,7 @@ const CreateProductLayout = () => {
       setButtonText('Submit Request');
     } else if (id) {
       setButtonText('Update Product');
+      setdisbaledProduct(true)
     } else {
       setButtonText('Create Product');
     }
@@ -973,12 +974,16 @@ useEffect(()=>{
         sampleQuantityMax: res?.sampleQuantityMax || '',
         sampleDescription: res?.sampleDescription || '',
         listingType: res?.isFutureHarvest ? 'future' : 'current',
+          futureStartDate: res?.futureHarvestDateRange?.startDate,
+                                            futureEndDate:res?.futureHarvestDateRange?.endDate,
         // harvestStatus: res?.futureHarvestStatus || '',
       });
       setDateRange({
         fromDate: res?.futureHarvestDateRange?.startDate,
         toDate: res?.futureHarvestDateRange?.endDate,
+        
       });
+  
 
       const updatedAttributes = attributes.map((attribute) => {
         const { label } = attribute;
@@ -1443,6 +1448,7 @@ console.log("AIDATA",AIData)
                                     <div className="col-lg-6">
                                       <DatePicker
                                         selected={dateRange.fromDate}
+          
                                         onChange={(date: Date) => {
                                           if (!date) return;
                                           const formatted = moment(date)
@@ -1565,7 +1571,8 @@ console.log("AIDATA",AIData)
                                     }}
                                     placeholder="Select Product"
                                     options={adminProductNamesList}
-                                    isDisabled={disableForm}
+                                    // isDisabled={!id}
+                                    isDisabled={disbaledproduct}
                                   />
                                   {errors.productName &&
                                     touched.productName && (
