@@ -498,8 +498,17 @@ export default function ProductAIUploadModal({ show, onHide, onSuccess,setaitype
         body: formData,
       });
       setaitype(uploadType)
-      if (!res.ok) {
-        toast.error("Failed to recognize the image.");
+      console.log("response",res)
+      
+      if (res.status===400) {
+         setStep("ai-upload");
+        toast.error("The uploaded image does not appear to be a product or packaged product. Please upload a valid product image.");
+        return
+      }
+      else if (res.status===413){
+         setStep("ai-upload");
+              toast.error("Request Entity Too Large not more than 1mb");
+              return
       }
 
       const data = await res.json();

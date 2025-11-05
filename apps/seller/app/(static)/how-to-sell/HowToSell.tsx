@@ -28,11 +28,11 @@ const HowToSell = () => {
       {/* Text Section */}
       <div className="col-12 col-md-6 text-center text-md-start mb-4 mb-md-0">
         <h1 style={{ color: '#183071' }} className="display-5">
-          How to start selling on WorldTradeX
+          How to start selling on World TradeX
         </h1>
         <p className="fs-5 pt-2 fw">
           Ready to go global? Your business can penetrate new markets and
-          reach customers around the world with a WorldTradeX seller
+          reach customers around the world with a World TradeX seller
           account. Here's how to get started!
         </p>
       </div>
@@ -85,7 +85,7 @@ const HowToSell = () => {
           Start selling
         </h1>
         <p className="fs-5 pt-2 fw">
-          As a WorldTradeX seller, you're getting more than a storefront in a global marketplace.
+          As a World TradeX seller, you're getting more than a storefront in a global marketplace.
           You're getting an end-to-end wholesale service platform calibrated to help you grow
           your business, and help you provide services to your buyers.
         </p>

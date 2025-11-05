@@ -57,6 +57,7 @@ const SellerController = () => {
   } = useQuery(GET_NOTIFICATIONS);
   const list = notificationData?.listNotifications?.notificationList;
 
+
   const Messagesocket = useMessageSocketHook(); // Always call the hook
 
   useEffect(() => {
@@ -222,7 +223,7 @@ const SellerController = () => {
             <div className="border-top px-1 py-1 notification-wrapper-scroll">
               <div className="p-2 d-flex align-items-center justify-content-between">
                 <h2 className="header-main-2">Notifications</h2>
-                {list?.length && (
+                {NotificationCount >0 && (
                   <div>
                     <span>
                       <img
@@ -260,9 +261,12 @@ const SellerController = () => {
                     </div>
                   ))
                 ) : (
-                  <div className="text-center mb-3">
-                    Notification not found!
-                  </div>
+                    <div className='d-flex justify-content-center align-items-center' style={{
+                height:"100px"
+              }} >
+                <div className=" mt-4 mb-4">No Notification Found</div>
+                </div>
+                 
                 )}
               </div>
 

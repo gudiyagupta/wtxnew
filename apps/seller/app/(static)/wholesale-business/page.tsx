@@ -69,7 +69,7 @@ const WholesaleBusiness = () => {
           <div className="row justify-content-center text-center mb-5 px-2 px-md-0">
             <div className="col-lg-10">
               <h2 className="fw-bold text-dark mb-3 fs-4 fs-md-2">
-                Why choose WorldTradeX for agricultural wholesale distribution
+                Why choose World TradeX for agricultural wholesale distribution
               </h2>
               <p
                 className="text-secondary mx-auto fs-6 fs-md-5"

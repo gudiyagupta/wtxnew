@@ -80,7 +80,7 @@ const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
             </>
           ) : (
             <>
-              <p>I authorize WorldTradeX to securely use this account across all its services to streamline login and onboarding, in accordance with the <span className="checkbox-label">
+              <p>I authorize World TradeX to securely use this account across all its services to streamline login and onboarding, in accordance with the <span className="checkbox-label">
                 <a href="/privacy-policy" target="_blank" className="checkbox-label ">
                   Privacy Policy .
                 </a>{' '}
