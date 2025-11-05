@@ -109,7 +109,7 @@ const DashboardControl = () => {
     return months?.indexOf(a[0]) - months?.indexOf(b[0]);
   });
 
-  const handleCheckOnboarding = () => {
+  const handleCheckOnboarding = (type?:any) => {
     const isOnboardingComplete = SellerDetail && SellerDetail?.onboardedStatus;
 
     if (!isOnboardingComplete) {
@@ -126,7 +126,7 @@ const DashboardControl = () => {
     if (!isKycDone) {
       SetShowOnboardingAlert(true);
       setAlertText({
-        line1: 'Please complete your KYB verification to access all features.',
+        line1: type==='product'?'Please complete your KYB before creating a product.':'Please complete your KYB verification to access all features.',
         line2: 'To complete KYB, please click Yes.',
       });
       return false;
@@ -268,7 +268,7 @@ const DashboardControl = () => {
               className="btn btn-primary mb-2"
               onClick={(e) => {
                 e.preventDefault();
-                const isAllowed: boolean = handleCheckOnboarding();
+                const isAllowed: boolean = handleCheckOnboarding('product');
                 if (isAllowed) {
                   setShoeCreationModal(true)
                   // window.location.href = '/app/product/create';
