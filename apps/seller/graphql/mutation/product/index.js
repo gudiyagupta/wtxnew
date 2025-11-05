@@ -30,7 +30,6 @@ mutation CheckProductDuplication($sellerId: ID!, $input: CheckProductInput) {
   checkProductDuplication(sellerId: $sellerId, input: $input) {
     success
     message
-    warning
     data {
       id
     }
