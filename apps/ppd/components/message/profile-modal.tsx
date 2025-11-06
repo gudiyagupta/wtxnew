@@ -147,7 +147,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
       setRfqCurrentPage(0);
       fetchRFQs(searchTerm, 0);
     }, 500),
-    []
+    [userData?.chatUser]
   );
 
   const debouncedOrdersSearch = useCallback(
@@ -193,6 +193,18 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
     return parts.length > 0 ? parts.join(', ') : "Not specified";
   };
 
+  // Determine user type from chat context since API doesn't return it
+  const getUserType = () => {
+    if (!userData?.chatUser) return rawUserData.userType || "buyer";
+    
+    const chatUser = userData.chatUser;
+    if (chatUser.buyerId) return 'buyer';
+    if (chatUser.sellerId) return 'seller';
+    if (chatUser.transxId) return 'transx';
+    
+    return rawUserData.userType || "buyer";
+  };
+
   // Map backend data to display format
   const userInfo = {
     // Basic Info - Handle both buyer and seller data structures
@@ -200,7 +212,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
     companyName: rawUserData.businessName || rawUserData.step1Data?.registeredBusinessName || rawUserData.step2Data?.businessName || "Unknown",
     location: rawUserData.country || rawUserData.step1Data?.country || "Unknown",
     joinedDate: rawUserData.createdAt ? new Date(rawUserData.createdAt).toLocaleDateString() : "Unknown",
-    userType: rawUserData.userType || "buyer",
+    userType: getUserType(),
     
     // Contact Info
     email: rawUserData.email || rawUserData.registeredEmail || rawUserData.step2Data?.businessEmailId || "Not specified",
@@ -237,6 +249,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
     
     // GoX-specific
     servicesProvided: rawUserData.step2Data?.servicesProvided || "Not specified",
+    serviceProvidedIn: rawUserData.step1Data?.serviceProvidedIn || [],
     
     // Status
     isOnline: rawUserData.isOnline || false,
@@ -378,17 +391,20 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
           <div className="d-flex align-items-center mb-3">
             <i className="bi bi-shop text-primary me-2"></i>
             <div>
-              <small className="text-muted d-block">Type of Business</small>
+              <small className="text-muted d-block">{userInfo.userType === 'buyer' ? 'User Type' : 'Type of Business'}</small>
               <span>{userInfo.businessType || 'Not specified'}</span>
             </div>
           </div>
-          <div className="d-flex align-items-center mb-3">
-            <i className="bi bi-box-seam text-primary me-2"></i>
-            <div>
-              <small className="text-muted d-block">Type of Industry</small>
-              <span>{userInfo.typeOfIndustry || 'Not specified'}</span>
+          {/* Type of Industry - Hide for Buyer */}
+          {userInfo.userType !== 'buyer' && (
+            <div className="d-flex align-items-center mb-3">
+              <i className="bi bi-box-seam text-primary me-2"></i>
+              <div>
+                <small className="text-muted d-block">Type of Industry</small>
+                <span>{userInfo.typeOfIndustry || 'Not specified'}</span>
+              </div>
             </div>
-          </div>
+          )}
           {userInfo.companyWebsite && userInfo.companyWebsite !== 'Not specified' && (
             <div className="d-flex align-items-center mb-3">
               <i className="bi bi-globe text-primary me-2"></i>
@@ -399,6 +415,16 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
                     {userInfo.companyWebsite}
                   </a>
                 </span>
+              </div>
+            </div>
+          )}
+          {/* Service Provided In - Only for TransX/GoX/Hub Owner */}
+          {(userInfo.userType === 'transx' || userInfo.userType === 'HUB_OWNER') && userInfo.serviceProvidedIn && userInfo.serviceProvidedIn.length > 0 && (
+            <div className="d-flex align-items-center mb-3">
+              <i className="bi bi-globe-americas text-primary me-2"></i>
+              <div>
+                <small className="text-muted d-block">Service Provided In</small>
+                <span>{userInfo.serviceProvidedIn.join(', ')}</span>
               </div>
             </div>
           )}
@@ -509,7 +535,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
           },
           {
             type: 'basic',
-            name: rfq.__typename || (rfq.openRFQ ? 'OpenRFQ' : 'InvitedRFQ')
+            name: rfq.__typename || (rfq.openRFQ ? 'Open RFQ' : 'Invited RFQ')
           }
         ],
         items: [

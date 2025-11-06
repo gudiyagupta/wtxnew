@@ -198,7 +198,6 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                     <span>
                       <Hash size={16} className="me-1" />
                       USDA Farm Number
-                      <span className="text-danger">*</span>
                       <Tooltip>For U.S. farmers only. Enter your USDA Farm Service Agency number. Sellers outside the U.S. can leave this blank.</Tooltip>
                     </span>
                   }

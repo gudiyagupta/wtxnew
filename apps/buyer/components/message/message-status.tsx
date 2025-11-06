@@ -26,15 +26,13 @@ const MessageStatusComponent: React.FC<MessageStatusComponentProps> = ({
       case MessageEnum.DELIVERED:
         return (
           <div className="message-status-delivered">
-            <i className="bi bi-check"></i>
-            <i className="bi bi-check"></i>
+            <i className="bi bi-check-all text-muted fs-4"></i>
           </div>
         );
       case MessageEnum.READ:
         return (
           <div className="message-status-read">
-            <i className="bi bi-check"></i>
-            <i className="bi bi-check"></i>
+            <i className="bi bi-check-all text-info fs-4"></i>
           </div>
         );
       default:

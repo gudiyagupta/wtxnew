@@ -281,7 +281,6 @@ export class RFQProfileQuery {
     try {
       // Use the dynamically constructed index URL
       const searchUrl = `${query.index}/_search`;
-      console.log('Fetching RFQs from:', searchUrl);
       
       const response = await fetch(searchUrl, {
         method: 'POST',

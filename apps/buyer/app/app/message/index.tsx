@@ -493,9 +493,6 @@ const Message = () => {
             setMessageList([]);
             setUserName({ name: userName || 'User', index: 0 });
             localStorage.removeItem('messageUserData');
-            
-            // Show success message
-            toast.success(`New chat started with ${userName || 'user'}. Send a message to begin the conversation.`);
           }
         }
       } catch (error) {
@@ -1031,6 +1028,7 @@ const Message = () => {
       chatId: CreateMessageBody.chatId,
       media: CreateMessageBody.media || null,
       productData: CreateMessageBody.productData || null, // Include product data
+      status: createMessageStatus({ messageDeliveryStatus: 'SENT', updatedAt: new Date().toISOString() }), // Initial status
     };
 
     try {
@@ -1046,22 +1044,24 @@ const Message = () => {
         SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
 
         (serverMessage: any) => {
-          if (serverMessage?.success) {
-            const finalMessage = {
-              ...tempMessage,
-              id: serverMessage.data.id, // Use server ID
-              status: createMessageStatus(serverMessage.data), // Use backend status
-              replyMessageId: serverMessage.data.replyMessageId || null // Add reply message data
-            };
-            
-            setMessageList((prevMessages: any) => [
-              ...prevMessages,
-              finalMessage,
-            ]);
+          if (serverMessage?.success && serverMessage?.data) {
+            // Replace temp message with actual server message
+            setMessageList((prevMessages: any) => {
+              const filteredMessages = prevMessages.filter((msg: any) => msg.id !== tempMessage.id);
+              const finalMessage = {
+                ...serverMessage.data,
+                status: createMessageStatus(serverMessage.data),
+                replyMessage: serverMessage.data.replyMessageId || null
+              };
+              return [...filteredMessages, finalMessage];
+            });
           }
           Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS);
         }
       );
+      
+      // Add temp message immediately for optimistic UI
+      setMessageList((prevMessages: any) => [...prevMessages, tempMessage]);
     } catch (err: any) {
       console.log(err.message);
     }
