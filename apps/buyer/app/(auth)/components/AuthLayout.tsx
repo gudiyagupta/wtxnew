@@ -1,0 +1,86 @@
+'use client';
+
+import React from 'react';
+import Image from 'next/image';
+import './auth-layout.css';
+import heroImage from '../../../assets/auth/hero.jpg';
+import logoIcon from '../../../assets/auth/logo.png';
+
+interface AuthLayoutProps {
+  children: React.ReactNode;
+  title?: string;
+  imageUrl?: string;
+}
+
+export default function AuthLayout({
+  children,
+  imageUrl,
+}: AuthLayoutProps) {
+  const bgImage = imageUrl || heroImage;
+  return (
+    <div className=" bg-dark-gray position-relative "
+    style={{
+        minHeight: window.innerWidth < 768 ? '90vh' : '100vh'
+      }}>    
+      <div className="container-fluid p-0">
+        <div className="row g-0   "
+         style={{
+            minHeight: window.innerWidth < 768 ? '90vh' : '100vh'
+          }}>
+          {/* Left side - Image Section (60%) */}
+          <div className="col-lg-7 d-none d-lg-flex position-relative auth-image-wrapper">
+            <div className="w-100 h-100 position-relative auth-image-border">
+              <Image
+                src={bgImage}
+                alt="Hero"
+                fill
+                style={{ objectFit: 'cover' }}
+                priority
+              />
+            </div>
+          </div>
+
+          {/* Mobile Image Section */}
+          <div className="col-12 d-lg-none auth-mobile-image-wrapper">
+            <div className="position-relative auth-mobile-hero">
+              <Image
+                src={bgImage}
+                alt="Hero"
+                fill
+                style={{ objectFit: 'cover' }}
+                priority
+              />
+            </div>
+          </div>
+
+          {/* Right side - Form Section (40%) */}
+          <div className="col-12 col-lg-5 bg-white d-flex flex-column px-4 py-4 px-md-5 py-md-5">
+            {/* Logo Section - Fixed at Top */}
+            <div className="text-center mb-3 mb-md-5">
+              <div className="d-flex justify-content-center mb-2">
+                <Image
+                  src={logoIcon}
+                  alt="Logo"
+                  width={180}
+                  height={38}
+                  style={{ objectFit: 'contain', maxWidth: '100%', height: 'auto' }}
+                  className="img-fluid"
+                />
+              </div>
+              {/* Divider Line */}
+              <hr className="auth-logo-divider" />
+            </div>
+
+            {/* Form Content - Centered with proper spacing */}
+            <div className="d-flex  justify-content-center flex-grow-1">
+              <div className="w-100 px-2 px-sm-3 px-md-4 px-lg-0" style={{ maxWidth: '450px' }}>
+                {children}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+

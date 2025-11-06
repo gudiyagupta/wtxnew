@@ -127,6 +127,7 @@ import '../styles/index.css';
 import '../styles/index-a.css';
 import '../styles/index1.css';
 
+
 import '../assets/custom.css';
 import Cookies from 'js-cookie';
 import SearchBar from '../components/searchbar/SearchBar';
@@ -350,14 +351,14 @@ export default function RootLayout({
                 </div>
               ) : (
                 <>
-                  {!hide && <Header />}
-                  <main className={`${pathname.includes('/app') ? 'mt-18 mt-sm-15' : `${pathname === '/' ? 'mt-10 mt-sm-0' : `${!hide ? 'mt-18 mt-sm-0' : ''}`}`}`}>
+                  {/* {!hide && <Header />} */}
+                  <main className={`${pathname.includes('/app') ? 'mt-18 mt-sm-15' : `${pathname === '/' ? 'mt-10 mt-sm-0' : `${!hide ? '' : ''}`}`}`}>
                     {children}
                   </main>
                   {/* App engagement modal - mobile web only */}
                   {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
                   <Toaster containerStyle={{ zIndex: 9999999999 }} />
-                  {!pathname.includes('/app') && !hide && <Footer />}
+                  {/* {!pathname.includes('/app') && !hide && <Footer />} */}
                   {!pathname.includes('/ai') && pathname !== '/' && (
                     <div className="ai-search-bar mb-5">{!hide && <SearchBar />}</div>
                   )}
