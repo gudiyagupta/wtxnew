@@ -127,7 +127,6 @@ import '../styles/index.css';
 import '../styles/index-a.css';
 import '../styles/index1.css';
 
-
 import '../assets/custom.css';
 import Cookies from 'js-cookie';
 import SearchBar from '../components/searchbar/SearchBar';
@@ -158,6 +157,19 @@ export default function RootLayout({
   const platform = searchParams.get('platform');
   const [showSearch, setShowSearch] = useState(false);
   const [hide, setHide] = useState(false);
+
+  const authSegments = new Set([
+    'login',
+    'register',
+    'onboarding',
+    'forgot-password',
+    'update-password',
+    'user-selection',
+    'logout',
+    'sso',
+  ]);
+  const currentSegment = pathname?.split('/')?.[1] || '';
+  const isAuthRoute = authSegments.has(currentSegment);
 
   useEffect(() => {
     setHide(platform === 'flutter');
@@ -351,16 +363,32 @@ export default function RootLayout({
                 </div>
               ) : (
                 <>
-                  {/* {!hide && <Header />} */}
-                  <main className={`${pathname.includes('/app') ? 'mt-18 mt-sm-15' : `${pathname === '/' ? 'mt-10 mt-sm-0' : `${!hide ? '' : ''}`}`}`}>
+                  {!hide && !isAuthRoute && <Header />}
+                  <main
+                    className={
+                      isAuthRoute
+                        ? ''
+                        : pathname.includes('/app')
+                        ? 'mt-18 mt-sm-15'
+                        : pathname === '/'
+                        ? 'mt-10 mt-sm-0'
+                        : !hide
+                        ? 'mt-10 mt-sm-0'
+                        : ''
+                    }
+                  >
                     {children}
                   </main>
                   {/* App engagement modal - mobile web only */}
-                  {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
+                  {width < 600 && !isAuthRoute && (
+                    <AppEngagementModal cooldownHours={5 / 60} />
+                  )}
                   <Toaster containerStyle={{ zIndex: 9999999999 }} />
-                  {/* {!pathname.includes('/app') && !hide && <Footer />} */}
-                  {!pathname.includes('/ai') && pathname !== '/' && (
-                    <div className="ai-search-bar mb-5">{!hide && <SearchBar />}</div>
+                  {!pathname.includes('/app') && !hide && !isAuthRoute && <Footer />}
+                  {!pathname.includes('/ai') && pathname !== '/' && !isAuthRoute && (
+                    <div className="ai-search-bar mb-5">
+                      {!hide && <SearchBar />}
+                    </div>
                   )}
                 </>
               )}
