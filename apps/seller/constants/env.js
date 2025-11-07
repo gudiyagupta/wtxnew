@@ -53,3 +53,6 @@ export const SELLER_AI_QUOTE_RECOMMENDATION=process.env.NEXT_PUBLIC_AI_QUOTE_REC
 // top microphone
 export const TOP_MICROPHONE_URL = process.env.NEXT_PUBLIC_AI_VOICE_NAVIGATION_URL;
 export const ALBY_URL=process.env?.NEXT_PUBLIC_ALBY_CHATBOT
+
+// Help Route URL
+export const PUBLIC_HELP_ROUTE_URL=process.env?.NEXT_PUBLIC_HELP_ROUTE_URL
