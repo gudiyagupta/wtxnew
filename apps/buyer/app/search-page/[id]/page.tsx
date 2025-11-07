@@ -145,9 +145,9 @@ const SearchPage = (props: any) => {
           thumbnailImageSrc: item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png',
           itemImageSrc: item?.images,
           isHarvest: item?.isFutureHarvest,
-          type: item?.isFutureHarvest ? 'Future Listing' : 'Current Listing',
+          type: item?.isFutureHarvest === false || item?.isFutureHarvest === null ? 'Current Listing' : 'Future Listing',
           status:
-            item?.futureHarvestStatus?.status === 'harvested'
+            item?.isFutureHarvest === false || item?.isFutureHarvest === null
               ? 'Harvested'
               : 'Not Harvested',
         };
@@ -606,9 +606,9 @@ const SearchPage = (props: any) => {
                                 thumbnailImageSrc: item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png',
                                 itemImageSrc: item?.images,
                                 isHarvest: item?.isFutureHarvest,
-                                type: item?.isFutureHarvest ? 'Future Listing' : 'Current Listing',
+                                type: item?.isFutureHarvest === false || item?.isFutureHarvest === null ? 'Current Listing' : 'Future Listing',
                                 status:
-                                  item?.futureHarvestStatus?.status === 'harvested'
+                                  item?.isFutureHarvest === false || item?.isFutureHarvest === null
                                     ? 'Harvested'
                                     : 'Not Harvested',
                               };

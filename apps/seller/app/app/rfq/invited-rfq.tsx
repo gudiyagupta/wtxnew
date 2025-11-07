@@ -115,63 +115,60 @@ const InvitedRfq = ({ invitedSearchParam, invitedfilterr }: any) => {
   };
 
   const formatRFQList = (list: any[]) =>
-    list.map((item: any) => ({
-      id: `${item.id}`,
-      title: 'RFQ ID:',
-      image: `${item.productImage ?? ''}`,
-      title_value: `${item.id}`,
-      subtitle1: `${item.productName}`,
-      subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item.quantity} ${item.unit}`,
-      subtitle3: 'Amount:',
-      subtitle3_value:
-        ` $${(item?.productUnitPrice * item?.quantity).toFixed(2)}` || ' N/A',
-      isSampleOrder: item?.isSampleOrder,
-      items: [
-        {
-          key: 'RFQ Posted By: ',
-          value: item?.buyerName
-            ? `${item.buyerName.slice(0, 20)}${
-                item.buyerName.length > 50 ? '...' : ''
-              }`
-            : 'N/A',
-        },
-        {
-          key: 'Send Quotation by: ',
-          value: `${
-            item?.expiryDate
-              ? formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm')
-              : 'N/A'
-          }`,
-        },
-      ],
-      features: [
-        {
-          key: 'Expected Ready for pick up',
-          value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
-        },
-        {
-          key: 'RFQ Posted On',
-          value: item?.createdAt
-            ? formatDate(item?.createdAt, 'D-MMM-YY, HH:mm')
-            : 'N/A',
-        },
-      ],
-      labels: [
-        {
-          name:
-            item?.expiryDate !== null &&
-            currentDate > new Date(item?.expiryDate)
-              ? 'Expired'
-              : 'Active',
-          type:
-            item?.expiryDate !== null &&
-            currentDate > new Date(item?.expiryDate)
-              ? 'error'
-              : 'success',
-        },
-      ],
-    }));
+    list.map((item: any) => {
+      const isExpired = item?.expiryDate !== null && currentDate > new Date(item?.expiryDate);
+      
+      return {
+        id: `${item.id}`,
+        title: 'RFQ ID:',
+        image: `${item.productImage ?? ''}`,
+        title_value: `${item.id}`,
+        subtitle1: `${item.productName}`,
+        subtitle2: 'Quantity Ordered: ',
+        subtitle2_value: `${item.quantity} ${item.unit}`,
+        subtitle3: 'Amount:',
+        subtitle3_value:
+          ` $${(item?.productUnitPrice * item?.quantity).toFixed(2)}` || ' N/A',
+        isSampleOrder: item?.isSampleOrder,
+        isExpired: isExpired,
+        items: [
+          {
+            key: 'RFQ Posted By: ',
+            value: item?.buyerName
+              ? `${item.buyerName.slice(0, 20)}${
+                  item.buyerName.length > 50 ? '...' : ''
+                }`
+              : 'N/A',
+          },
+          {
+            key: 'Send Quotation by: ',
+            value: `${
+              item?.expiryDate
+                ? formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm')
+                : 'N/A'
+            }`,
+          },
+        ],
+        features: [
+          {
+            key: 'Expected Ready for pick up',
+            value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
+          },
+          {
+            key: 'RFQ Posted On',
+            value: item?.createdAt
+              ? formatDate(item?.createdAt, 'D-MMM-YY, HH:mm')
+              : 'N/A',
+          },
+        ],
+        labels: [
+          {
+            name: isExpired ? 'Expired' : 'Active',
+            type: isExpired ? 'error' : 'success',
+          },
+        ],
+      };
+    });
 
   const handlePageChange = (page: number) => {
     if (page !== currentPage && userId) {

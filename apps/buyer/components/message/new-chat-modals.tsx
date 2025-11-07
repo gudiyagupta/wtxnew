@@ -307,23 +307,16 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
             title: 'RFQ ID:',
             title_value: rfq.id,
             subtitle1: rfq.productName || rfq.title || 'N/A',
-            subtitle2: 'Quantity: ',
-            subtitle2_value: `${rfq.quantity || 0} ${rfq.unit || ''}`,
             items: [
               {
-                key: 'Status: ',
-                value: rfq.status || 'N/A',
+                key: 'Quantity: ',
+                value: `${rfq.quantity || 'N/A'} ${rfq.unit || 'N/A'}`,
                 index: 0,
               },
               {
                 key: 'Created On: ',
                 value: formatDate(rfq.createdAt || rfq.updatedAt, 'D-MMM-YY, HH:mm'),
                 index: 1,
-              },
-              {
-                key: 'Type: ',
-                value: rfq.openRFQ ? 'Open RFQ' : 'Invited RFQ',
-                index: 2,
               },
             ],
             actions: [

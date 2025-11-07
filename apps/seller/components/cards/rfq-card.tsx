@@ -237,7 +237,7 @@ const RFQCard = (props: any) => {
           type === 'cancel' ? 'col-lg-4' : 'col-lg-6'
         } d-flex flex-column justify-space-between position-relative right-grid1 p-0`}
       >
-        {type === 'open-rfq' && (
+        {type === 'open-rfq' && !data?.isExpired && (
           <div className="h-50 d-flex justify-content-end">
             <button
               className="btn-internal-2"
@@ -250,7 +250,7 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
-        {type === 'invited-rfq' && (
+        {type === 'invited-rfq' && !data?.isExpired && (
           <div className="h-50 d-flex justify-content-end">
             <button
               className="btn-internal-2"
@@ -394,7 +394,7 @@ const RFQCard = (props: any) => {
           ))}
         </div>
 
-        {type === 'open-rfq' && (
+        {type === 'open-rfq' && !data?.isExpired && (
           <div className="h-50 d-flex justify-content-end">
             <button
               className="btn-internal-2"
@@ -407,7 +407,7 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
-        {type === 'invited-rfq' && (
+        {type === 'invited-rfq' && !data?.isExpired && (
           <div className="h-50 d-flex justify-content-end ">
             <button
               className="btn-internal-2"
