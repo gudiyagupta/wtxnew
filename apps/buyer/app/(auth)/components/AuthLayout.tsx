@@ -41,7 +41,7 @@ export default function AuthLayout({
           </div>
 
           {/* Mobile Image Section */}
-          <div className="col-12 d-lg-none auth-mobile-image-wrapper">
+          <div className="col-12 d-lg-none auth-mobile-image-wrapper ">
             <div className="position-relative auth-mobile-hero">
               <Image
                 src={bgImage}
@@ -54,7 +54,7 @@ export default function AuthLayout({
           </div>
 
           {/* Right side - Form Section (40%) */}
-          <div className="col-12 col-lg-5 bg-white d-flex flex-column px-4 py-4 px-md-5 py-md-5">
+          <div className="col-12 col-lg-5 bg-white d-flex flex-column px-4 py-4 px-md-5 py-md-5 form-section-height">
             {/* Logo Section - Fixed at Top */}
             <div className="text-center mb-3 mb-md-5">
               <div className="d-flex justify-content-center mb-2">

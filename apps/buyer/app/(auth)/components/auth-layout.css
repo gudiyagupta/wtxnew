@@ -2,6 +2,11 @@
 .bg-dark-gray {
     background-color: #fff;
 }
+.form-section-height{
+    max-height: 100vh!important;
+    overflow-y: scroll!important;
+
+}
 
 /* Image Section - Desktop */
 .auth-image-wrapper {
