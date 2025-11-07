@@ -162,6 +162,30 @@ select.auth-form-input {
     cursor: not-allowed;
 }
 
+/* Secondary Button (shared across auth/onboarding) */
+.auth-btn-secondary {
+    width: 100%;
+    padding: 10px;
+    background-color: #ffffff;
+    color: #183B59;
+    border: 1.5px solid #c9d3e5;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.auth-btn-secondary:hover:not(:disabled) {
+    border-color: #183B59;
+    box-shadow: 0 8px 18px rgba(24, 59, 89, 0.12);
+}
+
+.auth-btn-secondary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 /* Divider */
 .auth-divider {
     text-align: center;
@@ -481,6 +505,259 @@ select.auth-form-input {
     font-size: 14px;
     color: #6c757d;
     font-weight: 400;
+}
+
+/* ============================================
+   ONBOARDING PAGE STYLES
+   ============================================
+   Tailored styling for buyer onboarding form using
+   the auth color palette and shared typography.
+   ============================================ */
+
+.onboarding-wrapper {
+    background-color: #ffffff;
+    min-height: 100vh;
+}
+
+.onboarding-card {
+    border-radius: 28px;
+    background-color: #ffffff;
+    padding: 40px 48px;
+    border: 1px solid rgba(201, 211, 229, 0.35);
+}
+
+.onboarding-card-header {
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.onboarding-title {
+    color: #1f2933;
+    font-weight: 700;
+}
+
+.onboarding-subtitle {
+    color: #697386;
+    font-size: 14px;
+}
+
+.onboarding-section {
+    background-color: #fbfcfe;
+    border: 1px solid #e4e8f1;
+    border-radius: 22px;
+    padding: 28px;
+}
+
+.section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1f2933;
+}
+
+.section-description {
+    font-size: 13px;
+    color: #7a8699;
+}
+
+.field-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.onboarding-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #273240;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.required-indicator {
+    color: #d64545;
+}
+
+.onboarding-textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.onboarding-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath fill='%23697386' d='M10.59.58L6 5.17 1.41.58 0 2l6 6 6-6z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+}
+
+.chip-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.auth-chip {
+    border: 1px solid #d7dce7;
+    background-color: #ffffff;
+    color: #35415a;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.auth-chip:hover {
+    border-color: #183B59;
+}
+
+.auth-chip-selected {
+    background-color: #183B59;
+    color: #ffffff;
+    border-color: #183B59;
+    box-shadow: 0 8px 16px rgba(24, 59, 89, 0.18);
+}
+
+.validation-text {
+    font-size: 12px;
+    color: #d64545;
+    margin-bottom: 0;
+}
+
+/* ============================================
+   KYC MODAL STYLES
+   ============================================
+   Modal displayed after successful onboarding
+   prompting users to start their KYC verification.
+   ============================================ */
+
+.kyc-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1100;
+}
+
+.kyc-modal-card {
+    width: 100%;
+    max-width: 440px;
+    background-color: #ffffff;
+    border-radius: 24px;
+    padding: 32px 28px 36px;
+    text-align: center;
+    box-shadow: 0 24px 50px rgba(15, 23, 42, 0.18);
+    position: relative;
+}
+
+.kyc-close-btn {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    border: none;
+    background: none;
+    font-size: 24px;
+    line-height: 1;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.kyc-close-btn:hover {
+    color: #1f2937;
+}
+
+.kyc-modal-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1f2933;
+    margin: 0;
+}
+
+.kyc-modal-subtitle {
+    font-size: 14px;
+    color: #5b6475;
+    margin: 0;
+}
+
+.kyc-modal-illustration {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto;
+}
+
+.kyc-start-btn {
+    width: 100%;
+    padding: 8px;
+    background-color: #22c55e;
+    color: #ffffff;
+    border: none;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.kyc-start-btn:hover:not(:disabled) {
+    background-color: #16a34a;
+    transform: translateY(-1px);
+}
+
+.kyc-start-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+@media (max-width: 767.98px) {
+    .onboarding-card {
+        padding: 28px;
+        border-radius: 22px;
+    }
+
+    .onboarding-section {
+        padding: 22px;
+        border-radius: 18px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .onboarding-card {
+        padding: 24px;
+    }
+
+    .onboarding-section {
+        padding: 20px;
+    }
+
+    .onboarding-title {
+        font-size: 24px;
+    }
+
+    .chip-container {
+        gap: 10px;
+    }
+
+    .auth-chip {
+        padding: 8px 14px;
+        font-size: 13px;
+    }
+
+    .kyc-modal-card {
+        max-width: 360px;
+        padding: 28px 22px 32px;
+    }
+
+    .kyc-modal-illustration {
+        width: 180px;
+        height: 180px;
+    }
 }
 
 /* ============================================
