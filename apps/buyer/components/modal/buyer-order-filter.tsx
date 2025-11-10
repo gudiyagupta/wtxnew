@@ -78,7 +78,7 @@ const Filters = (props: any) => {
             </div>
             <div
               className="modal-body "
-              style={{ marginTop: '-20px', padding: '0px 30px' }}
+              style={{ marginTop: '-40px', padding: '0px 30px' }}
             >
               <div className="container mb-5">
                 <div
