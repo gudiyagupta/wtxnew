@@ -26,7 +26,7 @@ const LayoutComponents: any = {
         </div>
         <div className="space-y-8 mt-4">
           <ProductCarousel products={productsData} />
-          <AboutSection aboutUs={aboutUs} media={media} />
+          <AboutSection aboutUs={aboutUs} media={media} layoutType="layout-1" />
           <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} />
         </div>
       </main>
@@ -38,7 +38,7 @@ const LayoutComponents: any = {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
-          <AboutSection aboutUs={aboutUs} media={media} />
+          <AboutSection aboutUs={aboutUs} media={media} layoutType="layout-2" />
         </div>
         <div className='mt-4'>
           <ProductCarousel products={productsData} />
@@ -71,7 +71,7 @@ const LayoutComponents: any = {
       </header>
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <ProductCarousel products={productsData} />
-        <AboutSection aboutUs={aboutUs} media={media} />
+        <AboutSection aboutUs={aboutUs} media={media} layoutType="layout-3" />
         <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
         <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} />
       </main>
@@ -83,7 +83,7 @@ const LayoutComponents: any = {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <ProductCarousel products={productsData} />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <AboutSection aboutUs={aboutUs} media={media} />
+          <AboutSection aboutUs={aboutUs} media={media} layoutType="layout-4" />
           <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
         </div>
         <FarmDetailsSection farmData={farmData} loading={farmLoading} error={farmError} />
@@ -92,7 +92,7 @@ const LayoutComponents: any = {
   ),
 };
 
-const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: any }) => {
+const AboutSection = ({ aboutUs, media, layoutType }: { aboutUs: string; media?: any; layoutType?: string }) => {
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
@@ -105,7 +105,7 @@ const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: any }) => {
       )}
 
       {media && (
-        <div className="mt-4">
+        <div className={`mt-4 ${layoutType === 'layout-3' ? 'w-1/2' : ''}`}>
           {media?.type === 'image' ? (
             <img
               src={media?.url}
