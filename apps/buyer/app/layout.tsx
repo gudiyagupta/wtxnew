@@ -343,6 +343,7 @@ export default function RootLayout({
         ></script>
       </head>
       <body>
+     
         <Provider store={store}>
           <PersistGate
             persistor={persistor}
@@ -356,6 +357,7 @@ export default function RootLayout({
             }
           >
             <ApolloProvider client={client}>
+            <HelpProvider appType="BUYER" platform="WEB_APP">
               {/* Show loader overlay until initialDelayDone is true */}
               {!initialDelayDone ? (
                 <div
@@ -393,11 +395,17 @@ export default function RootLayout({
                       {!hide && <SearchBar />}
                     </div>
                   )}
-                </>
+                
+            
+                   <HelpModal />
+                   <DraggableHelpButton />
+                   </>
               )}
+              </HelpProvider>
             </ApolloProvider>
           </PersistGate>
         </Provider>
+     
       </body>
     </html>
   );
