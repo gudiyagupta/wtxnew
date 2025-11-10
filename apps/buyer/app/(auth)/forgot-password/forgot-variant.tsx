@@ -9,6 +9,7 @@ import { FORGOT_PASSWORD } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/emailValidation';
 import { useState, useEffect } from 'react';
 import Cookies from 'js-cookie';
+import AuthLayout from '../components/AuthLayout';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -49,96 +50,104 @@ export default function RegisterControl() {
   };
 
   return (
-    <div
-      className="col-12 col-md-12 col-xl-12 sign_up_container p-4  mt-15"
-      //   style={{ height: 'auto' }}
-    >
-      <div
-        className="row bg-white col-12 col-md-6 col-xl-4 z-index-100 d-flex align-items-center justify-content-center rounded"
-        style={{ margin: '40px 20px' }}
-      >
-        <div className="col-lg-11 mx-auto bac">
-          <div
-            className="d-flex align-items-center mt-3 cursor-pointer back-arrow-container"
-            onClick={() => router.push('/login')}
-          >
-            <i
-              className="fa fa-angle-left back-arrow"
-              style={{ fontSize: '25px', marginRight: '10px', color: 'black' }}
-              aria-hidden="true"
-            ></i>
-            <h5 className="back-button m-0">Back</h5>
-          </div>
-          <div className="d-flex justify-content-center mb-4">
-            <h2 className="text-center header-main">Forgot Password?</h2>
-          </div>
-          <Formik
-            initialValues={initialValues}
-            enableReinitialize
-            validationSchema={validationSchema}
-            onSubmit={(values, { setSubmitting }) => {
-              resendOtp(values.email);
-            }}
-          >
-            {({
-              values,
-              errors,
-              touched,
-              handleChange,
-              handleBlur,
-              handleSubmit,
-              isSubmitting,
-              setFieldValue,
-              isValid,
-              dirty,
-              /* and other goodies */
-            }) => (
-              <form onSubmit={handleSubmit}>
-                <div className="mb-3">
-                  <label className="form-label-custom" htmlFor="email">
-                    <span className="form-label-custom">Email ID</span>
-                    {/* <span className="form-label-required">*</span> */}
-                  </label>
-                  <input
-                    type="text"
-                    id="email"
-                    className="form-control custom-input"
-                    name="email"
-                    //   disabled={user?.email ? true : false}
-                    onChange={handleChange}
-                    // onBlur={handleBlur}
-                    value={values.email}
-                  />
-                  {errors.email && touched.email && errors.email && (
-                    <p className="text-danger">{errors?.email}</p>
-                  )}
-                </div>
-
-                <div className="d-grid gap-2 mb-6">
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="btn-custom mb-4 mt-6"
-                  >
-                    {!loading ? (
-                      'Proceed'
-                    ) : (
-                      <>
-                        <span
-                          className="spinner-border spinner-border-sm loader-btn"
-                          role="status"
-                          aria-hidden="true"
-                        ></span>
-                        <span className="sr-only"> Loading...</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-            )}
-          </Formik>
-        </div>
+    <AuthLayout>
+      {/* Page Title */}
+      <div className="text-center mb-3 mt-7" >
+        <h5 className="fw-bold f2-3 mb-0" style={{ color: '#2d3748' }}>
+          Forgot Password?
+        </h5>
       </div>
-    </div>
+
+      {/* Instruction Text */}
+      <p className="auth-instruction-text mb-4">
+        A code will be sent to your email <br/> to help reset password
+      </p>
+
+      {/* Form */}
+      <Formik
+        initialValues={initialValues}
+        enableReinitialize
+        validationSchema={validationSchema}
+        onSubmit={(values, { setSubmitting }) => {
+          resendOtp(values.email);
+        }}
+      >
+        {({
+          values,
+          errors,
+          touched,
+          handleChange,
+          handleBlur,
+          handleSubmit,
+          isSubmitting,
+          setFieldValue,
+          isValid,
+          dirty,
+        }) => (
+          <form onSubmit={handleSubmit}>
+            {/* Email Input */}
+            <div className="mb-4">
+            
+              <input
+                type="email"
+                id="email"
+                className="auth-form-input"
+                name="email"
+                placeholder="Enter your email"
+                onChange={handleChange}
+                onBlur={handleBlur}
+                value={values.email}
+              />
+              {errors.email && touched.email && (
+                <div className="auth-error-text mt-2">{errors.email}</div>
+              )}
+            </div>
+
+            {/* Submit Button */}
+            <div className="d-grid mb-4">
+              <button
+                type="submit"
+                disabled={loading || !dirty || !isValid}
+                className="auth-btn-primary"
+              >
+                {!loading ? (
+                  'Send Code'
+                ) : (
+                  <>
+                    <span
+                      className="spinner-border spinner-border-sm me-2"
+                      role="status"
+                      aria-hidden="true"
+                    ></span>
+                    Sending...
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Back Link */}
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => router.push('/login')}
+                className="btn btn-link text-decoration-none p-0 d-inline-flex align-items-center back-arrow"
+                style={{ 
+                  fontSize: '14px',
+                 
+                  fontWeight: 500
+                }}
+              >
+                <i 
+                  className="fa fa-angle-left me-2" 
+                  style={{ fontSize: '18px' }}
+                  aria-hidden="true"
+                ></i>
+                Back
+              </button>
+            </div>
+          </form>
+        )}
+      </Formik>
+    </AuthLayout>
   );
 }
