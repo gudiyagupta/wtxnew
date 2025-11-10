@@ -66,6 +66,7 @@ const CreateProductLayout = () => {
   const fileref = useRef<any>(null);
   const VideoRef = useRef<any>(null);
   const CertificateRef = useRef<any>(null);
+  const productInputRef = useRef<any>(null);
   // api
   const [createProduct, { loading: createProductLoading }] =
     useMutation(CREATE_PRODUCT);
@@ -82,6 +83,7 @@ const CreateProductLayout = () => {
   const [continueModal,setContinueModal]=useState<any>(false)
   const [spinner, showSpinner] = useState<boolean>(false);
   const [showKybPopup, setShowKybPopup] = useState(false);
+  const [addedexistingproduct,setAddedexistingproduct]=useState(false)
   const [adminProductNamesList, setAdminProductNamesList] = useState<any>([
     { id: '', label: 'Other', value: 'Other' },
   ]);
@@ -122,6 +124,8 @@ const CreateProductLayout = () => {
   const [showaiUploadModal,setShowAiUploadModal]=useState(false)
   const [selectedStorageType, setSelectedStorageType] = useState('');
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
+  const [textline1,setTextline1]=useState('')
+  const [textline2,setTextline2]=useState('')
   const [aitype,setaitype]=useState<any>('')
   const [showOnboardingAlert, SetShowOnboardingAlert] =
     useState<boolean>(false);
@@ -523,6 +527,78 @@ const CreateProductLayout = () => {
       router.push('/app/product');
     }, 2000);
   };
+  const handleDuplicateAction = async () => {
+    setContinueModal(false);
+
+    const input = productInputRef.current;
+
+    try {
+      if (requestApproval) {
+        const { data } = await productRequestAction({
+          variables: {
+            input,
+          },
+        });
+
+        trackMixpanelEvent(TRACK_PRODUCT_REQUEST_CUSTOM_PRODUCT, {
+          success: data?.createProductRequest?.success,
+        });
+
+        if (data?.createProductRequest?.success) {
+          toast.success(data?.createProductRequest?.message);
+          handleRedirectToProductList();
+        } else {
+          toast.error(data?.createProductRequest?.message);
+        }
+        return;
+      }
+
+      const productIdForUpdate = id;
+
+      if (productIdForUpdate) {
+        const { data } = await updateProduct({
+          variables: {
+            input,
+            productId: productIdForUpdate,
+          },
+        });
+
+        trackMixpanelEvent(TRACK_PRODUCT_UPDATED, {
+          success: data?.updateProduct?.success,
+        });
+
+        if (data?.updateProduct?.success) {
+          toast.success(data?.updateProduct?.message);
+          handleRedirectToProductList();
+        } else {
+          toast.error(data?.updateProduct?.message);
+        }
+      } else {
+        const { data } = await createProduct({
+          variables: {
+            input,
+            sellerId: currentSellerId,
+          },
+        });
+
+        trackMixpanelEvent(TRACK_PRODUCT_CREATED, {
+          success: data?.createProduct?.success,
+        });
+
+        if (data?.createProduct?.success) {
+          toast.success(data?.createProduct?.message);
+          handleRedirectToProductList();
+        } else {
+          toast.error(data?.createProduct?.message);
+        }
+      }
+    } catch (err: any) {
+      toast.error(err?.networkError?.result?.errors?.[0]?.message);
+    } finally {
+     
+      productInputRef.current = null;
+    }
+  };
 
   // handle form submit
   const onSubmit = async (e: any) => {
@@ -699,68 +775,27 @@ else if (keywordsData.some((kw: any) => kw.length > 50)) {
 
       // handle response
       if (data?.checkProductDuplication?.success) {
-        if (requestApproval) {
-          const { data } = await productRequestAction({
-            variables: {
-              input: input,
-            },
-          });
-
-          // track mixpanel event
-          trackMixpanelEvent(TRACK_PRODUCT_REQUEST_CUSTOM_PRODUCT, {
-            success: data?.createProductRequest?.success,
-          });
-          // handle response
-          if (data?.createProductRequest?.success) {
-            toast.success(data?.createProductRequest?.message);
-            handleRedirectToProductList();
-          } else {
-            toast.error(data?.createProductRequest?.message);
-          }
-        } else if (id) {
-          // update product
-          const { data } = await updateProduct({
-            variables: {
-              input: input,
-              productId: id,
-            },
-          });
-
-          // track mixpanel event
-          trackMixpanelEvent(TRACK_PRODUCT_UPDATED, {
-            success: data?.updateProduct?.success,
-          });
-          // handle response
-          if (data?.updateProduct?.success) {
-            toast.success(data?.updateProduct?.message);
-            handleRedirectToProductList();
-          } else {
-            toast.error(data?.updateProduct?.message);
-          }
-        } else {
-          // create product
-          const { data } = await createProduct({
-            variables: {
-              input: input,
-              sellerId: currentSellerId,
-            },
-          });
-          // track mixpanel event
-          trackMixpanelEvent(TRACK_PRODUCT_CREATED, {
-            success: data?.createProduct?.success,
-          });
-          // handle response
-          if (data?.createProduct?.success) {
-            toast.success(data?.createProduct?.message);
-            handleRedirectToProductList();
-          } else {
-            toast.error(data?.createProduct?.message);
-          }
-        }
+        productInputRef.current = input;
+        handleDuplicateAction();
       } 
-      else if (!data?.checkProductDuplication?.success &&data?.checkProductDuplication?.data){
-        setContinueModal(true)
-        setMatchProductId(data?.checkProductDuplication?.data?.id)
+      else if (!data?.checkProductDuplication?.success && data?.checkProductDuplication?.warning ){
+        if(data?.checkProductDuplication?.data)
+        {
+          setTextline1("You already have a listing for this product.")
+          setTextline2("Do you want to edit the existing listing, please click yes.")
+          setMatchProductId(data?.checkProductDuplication?.data?.id)
+          setContinueModal(true)
+          setAddedexistingproduct(false)
+        }
+        else{
+          setTextline1("This product appears to be very similar to an existing listing ")
+          setTextline2("in your inventory. Do you still want to proceed ?.")
+          setContinueModal(true)
+          setAddedexistingproduct(true)
+          productInputRef.current = input;
+        }
+      
+
       }
        else {
         toast.error(data?.checkProductDuplication?.message);
@@ -2730,15 +2765,19 @@ console.log("AIDATA",AIData)
       )}
         {continueModal && (
         <AlertWarningModal
-          handleAlert={() => {
-             setContinueModal(false);
+        handleAlert={() => {
+          if (addedexistingproduct) {
+            handleDuplicateAction();
+          } else {
+            setContinueModal(false);
             window.location.href = `/app/product/edit/${matchProductId}`;
-          }}
+          }
+        }}
           handleClose={() => {
             setContinueModal(false);
           }}
-          textLine1="You already have a listing for this product."
-          textLine2="Do you want to edit the existing listing, please click yes."
+          textLine1={textline1}
+          textLine2={textline2}
         />
       )}
       {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}

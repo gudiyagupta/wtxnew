@@ -246,8 +246,8 @@ const BuyerProfile = () => {
     setOpen(true);
   };
   const handleAddBankClick = () => {
-    setSelectBankOption(true)
-    // setAddBankModal(true); // Open the modal
+    // setSelectBankOption(true)
+    setAddBankModal(true); // Open the modal
   };
 
   const successHandler = (email: any) => {
@@ -396,7 +396,10 @@ const BuyerProfile = () => {
       onClick={handleAddBankClick}
       className="btn-filled"
     >
-     Bank Payouts
+      {
+        buyerData?.isAccountAdded ? 'Edit Bank' : 'Add Bank'
+      }
+     
     </button>
   )}
 
