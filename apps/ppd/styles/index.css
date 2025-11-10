@@ -2137,6 +2137,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 
 .tit-1 {
+  text-wrap: nowrap;
   font-size: 12px;
   font-weight: 400;
   line-height: 20px;

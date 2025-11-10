@@ -163,45 +163,42 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
   };
 
   const formatRFQList = (list: any[]) =>
-    list.map((item: any) => ({
-      id: `${item.id}`,
-      title: 'RFQ ID:',
-      image: item?.attachments?.[0]?.type === 'image' ? item?.attachments?.[0]?.url : WTX_LOGO,
-      title_value: `${item.id}`,
-      subtitle1: `${item.productName}`,
-      subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item.quantity} ${item.unit}`,
-      items: [
-        {
-          key: 'RFQ Posted By: ',
-          value: item.buyerData?.name || item.buyerName || 'N/A',
-        },
-      ],
-      features: [
-        {
-          key: 'Current Bids',
-          value: item?.currentBids?.toString() || '0',
-        },
-        {
-          key: 'RFQ Posted On',
-          value: formatDate(item.createdAt, 'D-MMM-YY, HH:mm'),
-        },
-      ],
-      labels: [
-        {
-          name:
-            item?.expiryDate !== null &&
-              currentDate > new Date(item?.expiryDate)
-              ? 'Expired'
-              : 'Active',
-          type:
-            item?.expiryDate !== null &&
-              currentDate > new Date(item?.expiryDate)
-              ? 'error'
-              : 'success',
-        },
-      ],
-    }));
+    list.map((item: any) => {
+      const isExpired = item?.expiryDate !== null && currentDate > new Date(item?.expiryDate);
+      
+      return {
+        id: `${item.id}`,
+        title: 'RFQ ID:',
+        image: item?.attachments?.[0]?.type === 'image' ? item?.attachments?.[0]?.url : WTX_LOGO,
+        title_value: `${item.id}`,
+        subtitle1: `${item.productName}`,
+        subtitle2: 'Quantity Ordered: ',
+        subtitle2_value: `${item.quantity} ${item.unit}`,
+        isExpired: isExpired,
+        items: [
+          {
+            key: 'RFQ Posted By: ',
+            value: item.buyerData?.name || item.buyerName || 'N/A',
+          },
+        ],
+        features: [
+          {
+            key: 'Current Bids',
+            value: item?.currentBids?.toString() || '0',
+          },
+          {
+            key: 'RFQ Posted On',
+            value: formatDate(item.createdAt, 'D-MMM-YY, HH:mm'),
+          },
+        ],
+        labels: [
+          {
+            name: isExpired ? 'Expired' : 'Active',
+            type: isExpired ? 'error' : 'success',
+          },
+        ],
+      };
+    });
   useEffect(() => {
     const id = Cookies.get('userId') || '';
     if (!id) return;

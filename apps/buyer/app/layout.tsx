@@ -136,6 +136,9 @@ import { clearAllCookies } from '../utils/functions';
 import Script from 'next/script';
 import AppEngagementModal from '../components/app-promo/AppEngagementModal';
 import { PUBLIC_GDPR_URL } from '../constants/env';
+import { HelpProvider } from '../contexts/HelpContext';
+import HelpModal from '../components/help/HelpModal';
+import DraggableHelpButton from '../components/help/DraggableHelpButton';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =

@@ -26,6 +26,9 @@ import mixpanel from 'mixpanel-browser';
 
 import { clearAllCookies, MixpanelUserReset, trackMixpanelEvent } from '../utils';
 import { GRAPHQL_DEV_URL, GRAPHQL_PROD_URL, MIX_PANEL_TOKEN, PUBLIC_GDPR_URL } from '../constants/env';
+import { HelpProvider } from '../contexts/HelpContext';
+import HelpModal from '../components/help/HelpModal';
+import DraggableHelpButton from '../components/help/DraggableHelpButton';
 
 
 // Function to handle logout
@@ -345,22 +348,28 @@ export default function RootLayout({
       </head>
       <body>
         <ApolloProvider client={client}>
-          {/* Mobile-only app banner at the very top for all routes */}
-          {!pathname.includes('/app') && !pathname.includes('/seller-storefront') && (<AppTopBanner brand="seller" />)}
-          <ClientHeader />
-          {/* {width < 800 && !pathNameArray?.includes(pathname) ? (
-            <div className="mobile-warning">
-              For the best experience with World Trade X, we recommend using the
-              web view.
-            </div>
-          ) : (
-            children
-          )} */}
-          {children}
-          {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
-          {/* <Toaster />
-          )} */}
-          <Toaster containerStyle={{ zIndex: 9999999999 }}/>
+          <HelpProvider appType="SELLER" platform="WEB_APP">
+            {/* Mobile-only app banner at the very top for all routes */}
+            {!pathname.includes('/app') && !pathname.includes('/seller-storefront') && (<AppTopBanner brand="seller" />)}
+            <ClientHeader />
+            {/* {width < 800 && !pathNameArray?.includes(pathname) ? (
+              <div className="mobile-warning">
+                For the best experience with World Trade X, we recommend using the
+                web view.
+              </div>
+            ) : (
+              children
+            )} */}
+            {children}
+            {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
+            {/* <Toaster />
+            )} */}
+            <Toaster containerStyle={{ zIndex: 9999999999 }}/>
+            
+            {/* Help System Components */}
+            <HelpModal />
+            <DraggableHelpButton />
+          </HelpProvider>
         </ApolloProvider>
       </body>
     </html>

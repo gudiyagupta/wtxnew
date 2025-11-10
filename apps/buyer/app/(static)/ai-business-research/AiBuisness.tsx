@@ -349,6 +349,21 @@ const AiBuisness = () => {
                     />
                   </div>
                   {parse(it?.response)}
+
+                  {/* Show suggestions if available from suggestions array */}
+                  {it?.suggestions && it.suggestions.length > 0 && (
+                    <div className="suggestions-container">
+                      {it.suggestions.map((suggestion, suggestionIdx) => (
+                        <button
+                          key={suggestionIdx}
+                          className="suggestion-button"
+                          onClick={() => handleSuggestionClick(suggestion)}
+                        >
+                          {suggestion}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   
                   {/* Connect with Support Button - Show when escalation is true */}
                   {it?.navigation?.escalation && (

@@ -244,7 +244,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                 label={
                   <span className="d-flex align-items-center gap-1">
                     <FaFileAlt size={16}/>
-                    About Company
+                    About your business
                     <Tooltip>Describe your core business activities, products/services, and target customers.</Tooltip>
                   </span>
                 }

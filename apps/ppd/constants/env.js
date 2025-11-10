@@ -36,3 +36,6 @@ export const PPD_AI_QUOTE_RECOMMENDATION=process.env.NEXT_PUBLIC_AI_QUOTE_RECOMM
 
 // top microphone
 export const TOP_MICROPHONE_URL = process.env.NEXT_PUBLIC_AI_VOICE_NAVIGATION_URL;
+
+// Help Route URL
+export const PUBLIC_HELP_ROUTE_URL=process.env?.NEXT_PUBLIC_HELP_ROUTE_URL
