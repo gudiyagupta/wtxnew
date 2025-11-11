@@ -136,7 +136,7 @@ export const FilterToolbar = ({
             type="search"
             className={[
               'form-control',
-              searchConfig.hideIcon ? '' : 'ps-5',
+              searchConfig.hideIcon ? '' : 'ps-8',
               searchConfig.isDisabled ? 'disabled' : '',
             ]
               .filter(Boolean)

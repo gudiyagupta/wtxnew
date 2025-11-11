@@ -180,10 +180,10 @@ const TransactionList = () => {
       <Spinner show={loading}>
         <>
           <div className="row mb-5 mt-10 mt-md-5 align-items-center">
-            <div className="col-12 col-md-6 mb-3 mb-md-0">
-              <h2 className="text-center text-md-start">Transaction History</h2>
+            <div className="col-12 col-md-12 mb-3 mb-md-0">
+              <h3 className="text-center text-md-start">Transaction History</h3>
             </div>
-            <div className="col-12 col-md-6">
+            <div className="col-12 col-md-12">
               <FilterToolbar
                 className="justify-content-md-end"
                 dropdowns={[
@@ -208,7 +208,9 @@ const TransactionList = () => {
                       });
                     },
                   },
+                
                 ]}
+           
               />
             </div>
           </div>
