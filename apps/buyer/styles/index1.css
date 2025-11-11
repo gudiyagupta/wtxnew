@@ -1,3 +1,42 @@
 .seller_back_btn img {
   height: 15px;
 }
+
+/* New YU Revamp Css */
+/* Modal */
+.warning-modal-dialog{
+  max-width: 450px;
+  width: calc(100% - 32px);
+}
+/* Warning-modal */
+.warning-modal-content{
+  background-color: #ffffff;
+  border-radius: 20px;
+  border: 1px solid rgba(201, 211, 229, 0.4);
+}
+.warning-title{
+  color: #1f2933;
+  font-size: 14px;
+  line-height: 22px;
+}
+.warning-primary-button{
+  width: 100%;
+  max-width: 114px;
+  background-color: #183B59!important; 
+  color: #ffffff!important;
+  border: 1.5px solid #c9d3e5!important;
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 10px;
+}
+.warning-secondary-button{
+  width: 100%;
+  max-width: 114px;
+  background-color: #ffffff!important; 
+  color: #183B59!important;
+  border: 1.5px solid #c9d3e5!important;
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 10px;
+}
+   
