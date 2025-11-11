@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 
@@ -13,6 +13,11 @@ import {
   BUYER_TRANSACTION_HISTORY_VIEWLIST,
 } from 'apps/buyer/constants/mix_panel_constant';
 import { formatDecimalPrice } from 'apps/buyer/utils/functions';
+import FilterToolbar from 'apps/buyer/components/table-header/filter-toolbar';
+import DynamicTable, {
+  DynamicTableColumn,
+} from 'apps/buyer/components/table/dynamic-table';
+import dynamicTableStyles from 'apps/buyer/components/table/dynamic-table.module.css';
 
 const TransactionList = () => {
   const [listTransactions, setListTransactions] = useState([]);
@@ -68,106 +73,157 @@ const TransactionList = () => {
     indexOfLastItem
   );
 
+  const handleViewTransaction = useCallback((transaction: any) => {
+    window.location.href = `/app/transactions/${transaction?.id}`;
+    trackMixpanelEvent(BUYER_TRANSACTION_HISTORY_VIEW_DETAIL, {
+      transactionId: transaction?.id,
+    });
+  }, []);
+
+  const resolveStatusTone = useCallback((status?: string) => {
+    switch (status) {
+      case 'PAID':
+        return 'success';
+      case 'FAILED':
+      case 'REJECTED':
+      case 'CANCELLED':
+        return 'danger';
+      case 'INITIATED':
+      case 'PENDING':
+        return 'warning';
+      default:
+        return 'info';
+    }
+  }, []);
+
+  const columns = useMemo<DynamicTableColumn<any>[]>(() => {
+    return [
+      {
+        key: 'orderId',
+        header: 'PO ID',
+        cellClassName: 'w-20',
+        mobileLabel: 'PO ID',
+      },
+      {
+        key: 'amount',
+        header: 'Amount',
+        render: (row) => formatDecimalPrice(row?.amount),
+        mobileLabel: 'Total Amount',
+      },
+      {
+        key: 'currency',
+        header: 'Currency',
+        render: (row) => row?.currency || 'USD',
+        hideOnMobile: true,
+      },
+      {
+        key: 'paymentStatus',
+        header: 'Payment Status',
+        mobileLabel: 'Status',
+        render: (row) => {
+          const statusName =
+            getTransactionStatus(row?.transactionStatus)?.name || '';
+          const tone = resolveStatusTone(row?.transactionStatus);
+          const toneClass =
+            dynamicTableStyles[`statusPill_${tone}`] ?? '';
+          return (
+            <span
+              className={[
+                dynamicTableStyles.statusPill,
+                toneClass,
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            >
+              {statusName}
+            </span>
+          );
+        },
+      },
+      {
+        key: 'createdAt',
+        header: 'Created On',
+        render: (row) => moment(row?.createdAt)?.format('lll'),
+        mobileLabel: 'Created At',
+      },
+      {
+        key: 'action',
+        header: 'Action',
+        align: 'center',
+        hideOnMobile: true,
+        render: (row) => (
+          <button
+            type="button"
+            className={dynamicTableStyles.viewButton}
+            onClick={() => handleViewTransaction(row)}
+          >
+            View
+          </button>
+        ),
+      },
+    ];
+  }, [handleViewTransaction, resolveStatusTone]);
+
+  const emptyState = (
+    <tr className="text-center py-3">
+      <td colSpan={columns.length}>
+        <h3 className="m-0 text-muted py-4">
+          <i className="fa fa-warning me-2" />
+          No Transactions Available
+        </h3>
+      </td>
+    </tr>
+  );
+
   return (
     <>
       <Spinner show={loading}>
         <>
-       <div className="row mb-5 mt-10 mt-md-5 align-items-center">
-  {/* Title */}
-  <div className="col-12 col-md-6 mb-3 mb-md-0">
-    <h2 className="text-center text-md-start">Transaction History</h2>
-  </div>
-
-  {/* Dropdown */}
-  <div className="col-12 col-md-6 d-flex justify-content-center justify-content-md-end">
-    <select
-      className="form-select w-75 w-md-50"
-      value={selectFilter}
-      onChange={(e) => {
-        setSelectFilter(e.target.value);
-        trackMixpanelEvent(BUYER_TRANSACTION_HISTORY_FILTER, {
-          filterKeyword: e.target.value,
-        });
-      }}
-    >
-      <option value="">All</option>
-      <option value="INITIATED">Initiated</option>
-      <option value="IN_ESCROW">In Escrow</option>
-      <option value="PROCESSING">Processing</option>
-      <option value="PAID">Paid</option>
-      <option value="REFUNDED">Refunded</option>
-      <option value="FAILED">Failed</option>
-    </select>
-  </div>
-</div>
+          <div className="row mb-5 mt-10 mt-md-5 align-items-center">
+            <div className="col-12 col-md-6 mb-3 mb-md-0">
+              <h2 className="text-center text-md-start">Transaction History</h2>
+            </div>
+            <div className="col-12 col-md-6">
+              <FilterToolbar
+                className="justify-content-md-end"
+                dropdowns={[
+                  {
+                    id: 'transaction-status-filter',
+                    placeholder: 'All',
+                    value: selectFilter,
+                    widthClassName: 'w-100 w-md-auto',
+                    options: [
+                      { label: 'Initiated', value: 'INITIATED' },
+                      { label: 'In Escrow', value: 'IN_ESCROW' },
+                      { label: 'Processing', value: 'PROCESSING' },
+                      { label: 'Paid', value: 'PAID' },
+                      { label: 'Refunded', value: 'REFUNDED' },
+                      { label: 'Failed', value: 'FAILED' },
+                    ],
+                    onChange: (value) => {
+                      const nextValue = typeof value === 'string' ? value : '';
+                      setSelectFilter(nextValue);
+                      trackMixpanelEvent(BUYER_TRANSACTION_HISTORY_FILTER, {
+                        filterKeyword: nextValue,
+                      });
+                    },
+                  },
+                ]}
+              />
+            </div>
+          </div>
 
 
           {loading ? (
             <h2>Loading...</h2>
           ) : (
-                    <div className="table-responsive">
-                
-            <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
-              <thead>
-                <tr>
-                  <th scope="col">PO ID</th>
-                  <th scope="col">Amount</th>
-                  <th scope="col">Currency</th>
-                  <th scope="col">Payment Status</th>
-                  <th scope="col">Created On</th>
-                  <th scope="col">Action</th>
-                </tr>
-              </thead>
-              {currentItems?.length !== 0 ? (
-                <tbody>
-                  {currentItems?.map((listTransaction: any, i: number) => {
-                    return (
-                      <tr key={i}>
-                        <td className="w-20">{listTransaction.orderId}</td>
-                        <td>{formatDecimalPrice(listTransaction?.amount)}</td>
-                        <td>{listTransaction?.currency || 'USD'}</td>
-                        <td>
-                          {
-                            getTransactionStatus(
-                              listTransaction?.transactionStatus
-                            )?.name
-                          }
-                        </td>
-                        <td>
-                          {moment(listTransaction?.createdAt)?.format('lll')}
-                        </td>
-                        <td
-                          className="link_button view-link cursor-pointer"
-                          onClick={() => {
-                            window.location.href = `/app/transactions/${listTransaction?.id}`;
-                            trackMixpanelEvent(
-                              BUYER_TRANSACTION_HISTORY_VIEW_DETAIL,
-                              {
-                                transactionId: listTransaction?.id,
-                              }
-                            );
-                            // GTI
-                            // routerr.push(`/app/orders/${product?.id}`);
-                          }}
-                        >
-                          View
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              ) : (
-                <tr className="text-center py-3">
-                  <td colSpan={9}>
-                    <h3 className="m-0 text-muted py-4">
-                      <i className="fa fa-warning me-2" />
-                      No Transactions Available
-                    </h3>
-                  </td>
-                </tr>
-              )}
-            </table>
-            </div>
+            <DynamicTable
+              columns={columns}
+              data={currentItems ?? []}
+              emptyState={emptyState}
+              onRowClick={handleViewTransaction}
+              rowKey={(row: any) => row?.id ?? row?.orderId ?? ''}
+            />
           )}
         </>
         <PaginatedItems
