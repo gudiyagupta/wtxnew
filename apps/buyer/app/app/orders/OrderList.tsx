@@ -1,18 +1,53 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
-import productListData from '../../../data/buyer-order.json';
 import { GET_ORDERS } from '../../../graphql/queries';
-import TableHeader from '../../../components/table-header/TableHeader';
-import Filters from '../../../components/modal/buyer-order-filter';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import { toast } from 'react-hot-toast';
+import DynamicTable, {
+  DynamicTableColumn,
+} from 'apps/buyer/components/table/dynamic-table';
+import dynamicTableStyles from 'apps/buyer/components/table/dynamic-table.module.css';
 import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
-import { BUYER_ORDER_HISTORY_PRIMARY_ORDER_ADD_REVIEW, BUYER_ORDER_HISTORY_SEARCH_PRIMARY_ORDER_LIST, BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_DETAIL, BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_LIST } from 'apps/buyer/constants/mix_panel_constant';
+import { BUYER_ORDER_HISTORY_SEARCH_PRIMARY_ORDER_LIST, BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_DETAIL, BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_LIST } from 'apps/buyer/constants/mix_panel_constant';
 import Cookies from 'js-cookie';
 import CustomPagination from '../../../components/pagination/CustomPagination';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
+import FilterToolbar from 'apps/buyer/components/table-header/filter-toolbar';
+import { ThisMonthDate, ThisWeekDate, isoDateToday } from 'apps/buyer/components/number-converter/utils';
+
+type DatePresetKey = 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
+
+const STATUS_OPTIONS = [
+  { label: 'Payment Initiated', value: 'PAYMENT_INITIATED' },
+  { label: 'On Hold', value: 'ON_HOLD' },
+  { label: 'Payment Failed', value: 'PAYMENT_FAILED' },
+  { label: 'Open', value: 'OPEN' },
+  { label: 'Ready for Pickup (Seller)', value: 'READY_FOR_PICKUP_SELLER' },
+  { label: 'Ready for Pickup (Buyer)', value: 'READY_FOR_PICKUP_BUYER' },
+  { label: 'In Transit (PPD)', value: 'IN_TRANSIT_PPD' },
+  { label: 'In Transit', value: 'IN_TRANSIT' },
+  { label: 'Process', value: 'PROCESS' },
+  { label: 'Processing', value: 'PROCESSING' },
+  { label: 'Ready for Pickup (PPD)', value: 'READY_FOR_PICKUP_PPD' },
+  { label: 'Delivered', value: 'DELIVERED' },
+  { label: 'Returned', value: 'RETURNED' },
+  { label: 'Cancelled', value: 'CANCELLED' },
+];
+
+const SORT_OPTIONS = [
+  { label: 'Latest to Oldest', value: 'desc' },
+  { label: 'Oldest to Latest', value: 'asc' },
+];
+
+const areRangesEqual = (
+  a?: { startDate?: string; endDate?: string },
+  b?: { startDate?: string; endDate?: string },
+) => !!a && !!b && a.startDate === b.startDate && a.endDate === b.endDate;
 
 const OrderList = () => {
   const [orders, setOrders] = useState<any[]>([]);
@@ -23,23 +58,279 @@ const OrderList = () => {
 
   const [OrderSearch, setOrderSearch] = useState<string>('');
   const [SearchLoading, setSearchLoading] = useState<boolean>(true);
-  const [open, setOpen] = useState(false);
-
-  const [orderFilter, setOrderFilter] = useState<any>({ asc: false });
-  const [SelectOrderFilter, setSelectOrderFilter] = useState<any>({
-    asc: false,
-    orderStatus: [],
+  const [orderFilter, setOrderFilter] = useState<any>({ asc: false, orderStatus: [] });
+  const [isPostedDropdownOpen, setIsPostedDropdownOpen] = useState(false);
+  const postedDropdownRef = useRef<HTMLDivElement | null>(null);
+  const [datePreset, setDatePreset] = useState<DatePresetKey>('all');
+  const [customDateRange, setCustomDateRange] = useState<{ startDate: Date | null; endDate: Date | null }>({
+    startDate: null,
+    endDate: null,
   });
-  const [OrderCustomSelected, selectOrderCustomSelected] = useState(false);
+  const datePresets = useMemo(
+    () => [
+      { label: 'All', value: 'all' as DatePresetKey },
+      { label: 'Today', value: 'today' as DatePresetKey, range: isoDateToday },
+      { label: 'This Week', value: 'this_week' as DatePresetKey, range: ThisWeekDate },
+      { label: 'This Month', value: 'this_month' as DatePresetKey, range: ThisMonthDate },
+      { label: 'Custom', value: 'custom' as DatePresetKey },
+    ],
+    [],
+  );
 
   // Debounced search value (2-second debounce)
-  const debouncedSearch = useDebounce(OrderSearch, 2000);
+  const debouncedSearch = useDebounce(OrderSearch, 1000);
 
+  const updateOrderFilter = useCallback(
+    (updater: ((prev: any) => any) | Partial<any>) => {
+      setOrderFilter((prev: any) => {
+        const prevWithBuyer = userId ? { ...prev, buyerId: userId } : { ...prev };
+        const next =
+          typeof updater === 'function'
+            ? updater(prevWithBuyer)
+            : { ...prevWithBuyer, ...updater };
+        if (userId) {
+          next.buyerId = userId;
+        }
+        if (!Array.isArray(next.orderStatus)) {
+          next.orderStatus = [];
+        }
+        return next;
+      });
+    },
+    [userId],
+  );
+
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setOrderSearch(value);
+      trackMixpanelEvent(BUYER_ORDER_HISTORY_SEARCH_PRIMARY_ORDER_LIST, {
+        searchKeyword: value,
+      });
+    },
+    [trackMixpanelEvent],
+  );
+
+  const handleSortChange = useCallback(
+    (value: string | number | readonly string[]) => {
+      const nextValue = Array.isArray(value) ? value[0] : value;
+      updateOrderFilter((prev: any) => ({
+        ...prev,
+        asc: nextValue === 'asc',
+      }));
+    },
+    [updateOrderFilter],
+  );
+
+  const selectedStatuses: string[] = useMemo(
+    () => (Array.isArray(orderFilter?.orderStatus) ? orderFilter.orderStatus : []),
+    [orderFilter?.orderStatus],
+  );
+  const statusValue = selectedStatuses[0] ?? '';
+
+  const handleStatusChange = useCallback(
+    (value: string | number | readonly string[]) => {
+      const nextValue = Array.isArray(value) ? value[0] : value;
+      updateOrderFilter((prev: any) => ({
+        ...prev,
+        orderStatus: typeof nextValue === 'string' && nextValue ? [nextValue] : [],
+      }));
+    },
+    [updateOrderFilter],
+  );
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('.react-datepicker-popper') || target?.closest('.react-datepicker__portal')) {
+        return;
+      }
+
+      if (
+        isPostedDropdownOpen &&
+        postedDropdownRef.current &&
+        !postedDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsPostedDropdownOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsPostedDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isPostedDropdownOpen]);
+
+  const handleDatePresetSelect = useCallback(
+    (presetKey: DatePresetKey) => {
+      if (presetKey === 'all') {
+        updateOrderFilter((prev: any) => {
+          const { dateFilter: _removed, ...rest } = prev;
+          return rest;
+        });
+        setDatePreset('all');
+        setCustomDateRange({ startDate: null, endDate: null });
+        setIsPostedDropdownOpen(false);
+        return;
+      }
+
+      if (presetKey === 'custom') {
+        setDatePreset('custom');
+        setCustomDateRange((prevRange) =>
+          datePreset === 'custom'
+            ? prevRange
+            : {
+                startDate: null,
+                endDate: null,
+              },
+        );
+        return;
+      }
+
+      const preset = datePresets.find((option) => option.value === presetKey);
+      if (preset?.range) {
+        updateOrderFilter((prev: any) => ({
+          ...prev,
+          dateFilter: {
+            startDate: preset.range.startDate,
+            endDate: preset.range.endDate,
+          },
+        }));
+        setDatePreset(presetKey);
+        setCustomDateRange({
+          startDate: moment(preset.range.startDate).toDate(),
+          endDate: moment(preset.range.endDate).toDate(),
+        });
+        setIsPostedDropdownOpen(false);
+      }
+    },
+    [datePreset, datePresets, updateOrderFilter],
+  );
+
+  const handleCustomDateChange = useCallback(
+    (key: 'startDate' | 'endDate', date: Date | null) => {
+      setCustomDateRange((prevRange) => ({
+        ...prevRange,
+        [key]: date,
+      }));
+    },
+    [],
+  );
+
+  const handleApplyCustomDates = useCallback(() => {
+    if (!customDateRange.startDate || !customDateRange.endDate) {
+      toast.error('Please select both start and end dates');
+      return;
+    }
+
+    const start = moment(customDateRange.startDate).startOf('day');
+    const end = moment(customDateRange.endDate).endOf('day');
+
+    if (start.isAfter(end)) {
+      toast.error('Start date is greater than End date');
+      return;
+    }
+
+    updateOrderFilter((prev: any) => ({
+      ...prev,
+      dateFilter: {
+        startDate: start.toISOString(),
+        endDate: end.toISOString(),
+      },
+    }));
+    setDatePreset('custom');
+    setIsPostedDropdownOpen(false);
+  }, [customDateRange.endDate, customDateRange.startDate, updateOrderFilter]);
+
+  const handleResetCustomDates = useCallback(() => {
+    setCustomDateRange({ startDate: null, endDate: null });
+  }, []);
+
+  const togglePostedDropdown = useCallback(() => {
+    setIsPostedDropdownOpen((prev) => {
+      const next = !prev;
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const currentRange = orderFilter?.dateFilter;
+    if (!currentRange) {
+      setDatePreset('all');
+      setCustomDateRange({ startDate: null, endDate: null });
+      return;
+    }
+
+    if (areRangesEqual(currentRange, isoDateToday)) {
+      setDatePreset('today');
+      setCustomDateRange({
+        startDate: moment(isoDateToday.startDate).toDate(),
+        endDate: moment(isoDateToday.endDate).toDate(),
+      });
+      return;
+    }
+
+    if (areRangesEqual(currentRange, ThisWeekDate)) {
+      setDatePreset('this_week');
+      setCustomDateRange({
+        startDate: moment(ThisWeekDate.startDate).toDate(),
+        endDate: moment(ThisWeekDate.endDate).toDate(),
+      });
+      return;
+    }
+
+    if (areRangesEqual(currentRange, ThisMonthDate)) {
+      setDatePreset('this_month');
+      setCustomDateRange({
+        startDate: moment(ThisMonthDate.startDate).toDate(),
+        endDate: moment(ThisMonthDate.endDate).toDate(),
+      });
+      return;
+    }
+
+    setDatePreset('custom');
+    setCustomDateRange({
+      startDate: currentRange.startDate ? moment(currentRange.startDate).toDate() : null,
+      endDate: currentRange.endDate ? moment(currentRange.endDate).toDate() : null,
+    });
+  }, [orderFilter?.dateFilter]);
+
+  const dateLabel = useMemo(() => {
+    switch (datePreset) {
+      case 'today':
+        return 'Today';
+      case 'this_week':
+        return 'This Week';
+      case 'this_month':
+        return 'This Month';
+      case 'custom':
+        if (customDateRange.startDate && customDateRange.endDate) {
+          return `${moment(customDateRange.startDate).format('MMM D')} - ${moment(
+            customDateRange.endDate,
+          ).format('MMM D')}`;
+        }
+        return 'Custom Range';
+      default:
+        return 'Posted On';
+    }
+  }, [customDateRange.endDate, customDateRange.startDate, datePreset]);
+  const sortValue = orderFilter?.asc ? 'asc' : 'desc';
   useEffect(() => {
     // Fetch userid
     const userid = Cookies.get('userId') || '';
-    setOrderFilter({ ...SelectOrderFilter, buyerId: userid });
     setUserId(userid);
+    setOrderFilter((prev: any) => ({
+      ...prev,
+      buyerId: userid,
+    }));
   }, []);
 
   // UseQuery initialized without dynamic variables to avoid auto refetch on every immediate search change
@@ -93,7 +384,7 @@ const OrderList = () => {
     });
   }, [debouncedSearch, orderFilter, refetch, userId]);
 
-  const getOrderStatus = (value: any) => {
+  const getOrderStatus = useCallback((value: any) => {
     switch (value) {
       case 'PAYMENT_INITIATED':
         return { name: 'Payment Initiated', class: 'status_open' };
@@ -124,9 +415,42 @@ const OrderList = () => {
       case 'CANCELLED':
         return { name: 'Cancelled', class: 'status_returned' };
       default:
-        return;
+        return { name: 'N/A', class: '' };
     }
-  };
+  }, []);
+
+  const resolveOrderStatusTone = useCallback((status?: string) => {
+    switch (status) {
+      case 'DELIVERED':
+        return 'success';
+      case 'RETURNED':
+      case 'CANCELLED':
+      case 'PAYMENT_FAILED':
+        return 'danger';
+      case 'PAYMENT_INITIATED':
+      case 'OPEN':
+      case 'ON_HOLD':
+      case 'READY_FOR_PICKUP_SELLER':
+      case 'READY_FOR_PICKUP_BUYER':
+      case 'READY_FOR_PICKUP_PPD':
+      case 'IN_TRANSIT_PPD':
+      case 'IN_TRANSIT':
+      case 'PROCESS':
+      case 'PROCESSING':
+        return 'warning';
+      default:
+        return 'info';
+    }
+  }, []);
+
+  const handleViewOrder = useCallback((order: any) => {
+    if (!order?.id) return;
+    window.location.href = `/app/orders/${order?.id}?PoType=${order?.poType}`;
+    trackMixpanelEvent(BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_DETAIL, {
+      orderId: order?.id,
+      orderType: order?.poType,
+    });
+  }, []);
 
   const totalRecords = data?.searchOrders?.pagination?.totalCount || 0;
 
@@ -145,131 +469,286 @@ const OrderList = () => {
       },
     });
   };
+  const columns = useMemo<DynamicTableColumn<any>[]>(() => {
+    return [
+      {
+        key: 'orderType',
+        header: 'Order Type',
+        mobileLabel: 'Order Type',
+        render: (row) => (row?.poType === 'Seller' ? 'Sub PO' : 'Main PO'),
+      },
+      {
+        key: 'orderRaisedTo',
+        header: 'Order Raised To',
+        mobileLabel: 'Raised To',
+        render: (row) =>
+          row?.logisticsBy === 'ThirdParty'
+            ? 'Third Party'
+            : row?.poType === 'Transx'
+            ? 'GoX'
+            : row?.poType ?? 'N/A',
+      },
+      {
+        key: 'businessName',
+        header: 'Business Name',
+        mobileLabel: 'Business',
+        render: (row) => {
+          if (row?.poType === 'Seller') {
+            return row?.seller?.businessName ?? 'N/A';
+          }
+          if (row?.poType === 'Ppd') {
+            return row?.ppd?.businessName ?? 'N/A';
+          }
+          if (row?.poType === 'Transx') {
+            return row?.transx?.businessName ?? 'N/A';
+          }
+          return row?.seller?.businessName ?? row?.businessName ?? 'N/A';
+        },
+      },
+      {
+        key: 'poId',
+        header: 'PO ID',
+        mobileLabel: 'PO ID',
+        render: (row) => row?.id ?? 'N/A',
+      },
+      {
+        key: 'productName',
+        header: 'Product Name',
+        mobileLabel: 'Product',
+        render: (row) => row?.item?.name ?? row?.productName ?? 'N/A',
+      },
+      {
+        key: 'transportedBy',
+        header: 'Transported By',
+        mobileLabel: 'Transport',
+        render: (row) =>
+          row?.logisticsBy === 'ThirdParty'
+            ? 'Third Party'
+            : row?.transXOrderType === null
+            ? 'Action Needed'
+            : row?.transportedBy ?? 'N/A',
+      },
+      {
+        key: 'totalAmount',
+        header: 'Total Amount',
+        mobileLabel: 'Amount',
+        render: (row) => formatDecimalPrice(row?.total),
+      },
+      {
+        key: 'createdAt',
+        header: 'Created On',
+        mobileLabel: 'Created On',
+        render: (row) => moment(row?.createdAt).format('lll'),
+      },
+      {
+        key: 'status',
+        header: 'Status',
+        mobileLabel: 'Status',
+        render: (row) => {
+          const statusName = getOrderStatus(row?.orderStatus)?.name ?? 'N/A';
+          const tone = resolveOrderStatusTone(row?.orderStatus);
+          const toneClass =
+            dynamicTableStyles[`statusPill_${tone}`] ?? '';
+          return (
+            <span
+              className={[dynamicTableStyles.statusPill, toneClass]
+                .filter(Boolean)
+                .join(' ')}
+            >
+              {statusName}
+            </span>
+          );
+        },
+      },
+      {
+        key: 'action',
+        header: 'Action',
+        align: 'center',
+        hideOnMobile: true,
+        render: (row) => (
+          <button
+            type="button"
+            className={dynamicTableStyles.viewButton}
+            onClick={() => handleViewOrder(row)}
+          >
+            View
+          </button>
+        ),
+      },
+    ];
+  }, [getOrderStatus, handleViewOrder, resolveOrderStatusTone]);
 
+  const emptyState = (
+    <tr className="text-center py-3">
+      <td colSpan={columns.length}>
+        <h3 className="m-0 text-muted py-4">
+          <i className="fa fa-warning me-2" />
+          No Orders Available
+        </h3>
+      </td>
+    </tr>
+  );
   return (
     <>
       <Spinner show={loading || SearchLoading}>
         <div className="container mt-4 mb-4 bg-white">
           <div className="w-100">
-            <div className="d-flex justify-content-between align-items-center w-100">
-              <div>
-                <div className="tb-title">Primary Orders</div>
-              </div>
-
-              <div className="w-50">
-                <TableHeader
-                  isCalendar={false}
-                  customFilter
-                  statusOptions={['Filter 1']}
-                  onFilter={() => setOpen(!open)}
-                  searchPlaceholder="Search By name ,id"
-                  SearchValue={OrderSearch}
-                  onChange={(e: any) => {
-                    setOrderSearch(e.target.value);
-                    trackMixpanelEvent(BUYER_ORDER_HISTORY_SEARCH_PRIMARY_ORDER_LIST, {
-                      searchKeyword: e.target.value,
-                    });
-                  }}
-                />
-              </div>
-            </div>
-            <hr />
-            <div className="card-body p-0 pb-4">
-              <div className="table-responsive mb-4">
-                <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
-                  <thead>
-                    <tr>
-                      {productListData?.data[productListData?.data?.length - 1]?.tableColumn?.map((column: any) => (
-                        <th key={column?.name} style={{ width: '5%' }}>
-                          <span>{column?.name}</span>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {orders?.length > 0 ? (
-                      orders.map((product: any) => (
-                        <tr key={product?.id}>
-                          <td>{product?.poType === 'Seller' ? 'Sub PO' : 'Main PO'}</td>
-                          <td>
-                            {product?.logisticsBy === 'ThirdParty'
-                              ? 'Third Party'
-                              : product?.poType === 'Transx'
-                                ? 'GoX'
-                                : product?.poType}
-                          </td>
-                          <td>
-                            {product?.poType === 'Seller'
-                              ? product?.seller?.businessName
-                              : product?.poType === 'Ppd'
-                                ? product?.ppd?.businessName
-                                : product?.poType === 'Transx'
-                                  ? product?.transx?.businessName
-                                  : 'N/A'}
-                          </td>
-                          <td>{product?.id || 'N/A'}</td>
-                          <td className="text-truncate">{product?.item?.name || product?.productName || 'N/A'}</td>
-                          <td>
-                            {product?.logisticsBy === 'ThirdParty'
-                              ? 'Third Party'
-                              : product?.transXOrderType === null
-                                ? 'Action Needed'
-                                : product?.transportedBy}
-                          </td>
-                          <td>{formatDecimalPrice(product?.total)}</td>
-                          <td>{moment(product?.createdAt).format('lll')}</td>
-                          <td>{getOrderStatus(product?.orderStatus)?.name}</td>
-                          <td
-                            className="link_button view-link cursor-pointer"
-                            onClick={() => {
-                              window.location.href = `/app/orders/${product?.id}?PoType=${product?.poType}`;
-                              trackMixpanelEvent(BUYER_ORDER_HISTORY_VIEW_PRIMARY_ORDER_DETAIL, {
-                                orderId: product?.id,
-                                orderType: product?.poType,
-                              });
-                            }}
+          <div className="row mb-5 mt-10 mt-md-5 align-items-center">
+            <div className="col-12 col-md-12">
+              <FilterToolbar
+                className="justify-content-md-end flex-wrap flex-lg-nowrap gap-2 gap-lg-3"
+                searchConfig={{
+                  placeholder: 'Search by product name or po id',
+                  value: OrderSearch,
+                  widthClassName: 'w-100 w-lg-50',
+                  onChange: (value) => handleSearchChange(value),
+                  onSubmit: (value) => handleSearchChange(value),
+                }}
+                dropdowns={[
+                  {
+                    id: 'order-sort-filter',
+                    placeholder: 'Sort By',
+                    value: sortValue,
+                    widthClassName: 'w-100 w-md-auto',
+                    options: SORT_OPTIONS,
+                    onChange: (value) => handleSortChange(value),
+                  },
+                  {
+                    id: 'order-status-filter',
+                    placeholder: 'Status',
+                    value: statusValue,
+                    widthClassName: 'w-100 w-lg-auto',
+                    options: STATUS_OPTIONS.map((option) => ({
+                      label: option.label,
+                      value: option.value,
+                    })),
+                    onChange: (value) => handleStatusChange(value),
+                  },
+                ]}
+                suffix={
+                  <div className="d-flex flex-wrap flex-lg-nowrap align-items-stretch gap-2">
+                    <div
+                      ref={postedDropdownRef}
+                      className="filter-toolbar__dropdown flex-grow-0 flex-shrink-0 position-relative"
+                    >
+                      <button
+                        type="button"
+                        className="form-select text-start d-flex align-items-center pe-4"
+                        onClick={togglePostedDropdown}
+                      >
+                        <span>{dateLabel}</span>
+                        <span className="ms-auto d-flex align-items-center">
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                            aria-hidden
                           >
-                            View
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr className="text-center py-3">
-                        <td colSpan={9}>
-                          <h3 className="m-0 text-muted py-4">
-                            <i className="fa fa-warning me-2" />
-                            No Orders Available
-                          </h3>
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                            <path
+                              d="M7 10l5 5 5-5"
+                              stroke="currentColor"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </span>
+                      </button>
+                      {isPostedDropdownOpen && (
+                        <div
+                          className="position-absolute bg-white border rounded-3 shadow-sm mt-1 p-3"
+                          style={{ zIndex: 1050, minWidth: '200px', overflow: 'visible' }}
+                        >
+                          <div className="d-flex flex-column gap-2">
+                            {datePresets.map((preset) => (
+                              <label
+                                key={preset.value}
+                                className="d-flex align-items-center gap-2 small mb-0"
+                              >
+                                <input
+                                  type="radio"
+                                  name="posted-on-filter"
+                                  className="form-check-input"
+                                  checked={datePreset === preset.value}
+                                  onChange={() => handleDatePresetSelect(preset.value)}
+                                />
+                                <span>{preset.label}</span>
+                              </label>
+                            ))}
+                          </div>
+
+                          {datePreset === 'custom' && (
+                            <div className="mt-3">
+                              <div className="d-flex flex-column gap-2">
+                                <DatePicker
+                                  selected={customDateRange.startDate}
+                                  onChange={(date) => handleCustomDateChange('startDate', date)}
+                                  placeholderText="From"
+                                  maxDate={customDateRange.endDate ?? new Date()}
+                                  className="form-control"
+                                  portalId="order-posted-on-start-date"
+                                />
+                                <DatePicker
+                                  selected={customDateRange.endDate}
+                                  onChange={(date) => handleCustomDateChange('endDate', date)}
+                                  placeholderText="To"
+                                  minDate={customDateRange.startDate ?? undefined}
+                                  maxDate={new Date()}
+                                  className="form-control"
+                                  portalId="order-posted-on-end-date"
+                                />
+                              </div>
+                              <div className="d-flex justify-content-end gap-2 mt-3">
+                                <button
+                                  type="button"
+                                  className="btn-internal-4 btn-sm px-3"
+                                  onClick={handleResetCustomDates}
+                                >
+                                  Clear
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn-internal-5 btn-sm px-4"
+                                  onClick={handleApplyCustomDates}
+                                >
+                                  Apply
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                }
+              />
+            </div>
+          </div>
+            <div className="card-body p-0 pb-4">
+              <DynamicTable
+                columns={columns}
+                data={orders ?? []}
+                emptyState={emptyState}
+                onRowClick={handleViewOrder}
+                rowKey={(row: any) => row?.id ?? row?.poType ?? ''}
+              />
               {totalRecords > 0 && (
-                <CustomPagination
-                  totalItems={totalRecords}
-                  currentPage={currentPage}
-                  pageSize={pageSize}
-                  onPageChange={handlePageChange}
-                />
+                <div className="mt-4 d-flex justify-content-center">
+                  <CustomPagination
+                    totalItems={totalRecords}
+                    currentPage={currentPage}
+                    pageSize={pageSize}
+                    onPageChange={handlePageChange}
+                  />
+                </div>
               )}
             </div>
           </div>
         </div>
       </Spinner>
 
-      {open && (
-        <Filters
-          userId={userId}
-          OrderCustomSelected={OrderCustomSelected}
-          selectorderCustomSelected={selectOrderCustomSelected}
-          SetOrderFilter={setOrderFilter}
-          SelectOrderFilter={SelectOrderFilter}
-          setSelectOrderFilter={setSelectOrderFilter}
-          onClose={() => setOpen(false)}
-        />
-      )}
     </>
   );
 };
