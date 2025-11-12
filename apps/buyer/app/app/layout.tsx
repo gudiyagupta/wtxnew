@@ -191,7 +191,7 @@ export default function RootLayout({
           <main
             className={
               pathname.includes('/orders') || pathname.includes('/dashboard')
-                ? `w-100 overflow-x-scroll ${pathname.includes('/orders') ? 'bg-grey' : ''
+                ? `w-100 overflow-x-scroll ${pathname.includes('/orders') ? '' : ''
                 }`
                 : 'w-100 '
             }

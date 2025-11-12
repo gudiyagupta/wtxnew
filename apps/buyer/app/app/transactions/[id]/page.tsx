@@ -80,46 +80,33 @@ export default function Id({ params }: Props) {
   return (
     <Spinner show={transactionLoader}>
       <div className={styles.pageWrapper}>
-        {/* <header className={styles.header}>
+        <header className={styles.header}>
           <button
             type="button"
             className={styles.backButton}
             onClick={() => router.back()}
-          >
+          > 
             <span className={styles.backIcon} aria-hidden="true">
               ←
             </span>
-            Transaction Detail
+            <span className='d-flex flex-column align-items-start'>
+            Transaction Detail 
+            <span className={styles.poId}>PO ID: {transactionDetail?.orderId}</span>
+            </span>
           </button>
-        </header> */}
+        </header>
 
         <section className={styles.summaryCard}>
           <div className={styles.summaryHeader}>
             <h2 className={styles.summaryTitle}>
               Transaction ID : {transactionDetail?.referenceId}
             </h2>
-            <span
-              className={[
-                styles.statusBadge,
-                styles[
-                  getTransactionStatus(transactionDetail?.transactionStatus)
-                    ?.className || 'status_open'
-                ],
-              ]
-                .filter(Boolean)
-                .join(' ')}
-            >
-              {
-                getTransactionStatus(transactionDetail?.transactionStatus)
-                  ?.name
-              }
-            </span>
           </div>
 
-          <div className={styles.partyGrid}>
-            <div className={styles.partyColumn}>
-              <h3 className={styles.partyHeading}>From</h3>
-              <div className={styles.partyDetails}>
+          <div className={styles.summaryBody}>
+            <div className={`${styles.summaryCell} ${styles.summaryCellDivider}`}>
+              <h3 className={styles.summaryHeading}>From</h3>
+              <div className={`${styles.summaryList} ${styles.summaryListHtml}`}>
                 {transactionDetail?.senderId === UserId
                   ? AccountData?.paymentDetails &&
                     parse(AccountData?.paymentDetails)
@@ -127,28 +114,59 @@ export default function Id({ params }: Props) {
                     parse(transactionDetail?.payOutData?.accountDetails)}
               </div>
             </div>
-            <div className={styles.partyColumn}>
-              <h3 className={styles.partyHeading}>To</h3>
-              <div className={styles.partyDetails}>
-                {transactionDetail?.senderId === UserId
-                  ? bankData?.length > 0 &&
+            <div className={styles.summaryCell}>
+              <h3 className={styles.summaryHeading}>To</h3>
+              <div
+                className={
+                  transactionDetail?.senderId === UserId
+                    ? `${styles.summaryList} ${styles.summaryListHtml}`
+                    : styles.summaryList
+                }
+              >
+                {transactionDetail?.senderId === UserId ? (
+                  bankData?.length > 0 ? (
                     parse(bankData?.[0]?.accountDetails)
-                  : (
-                      <>
-                        <p>{transactionDetail?.payOutData?.fullName}</p>
-                        <p>{transactionDetail?.payOutData?.email}</p>
-                        <p>
-                          Transaction ID:{' '}
-                          {transactionDetail?.payOutData?.payoutTransactionId}
-                        </p>
-                        <p>
-                          Transaction Date:{' '}
-                          {moment(
-                            transactionDetail?.payOutData?.payoutDate
-                          )?.format('lll')}
-                        </p>
-                      </>
-                    )}
+                  ) : (
+                    <div className={styles.summaryRow}>
+                      <span className={styles.summaryLabel}>Details</span>
+                      <span className={styles.summaryValue}>Not available</span>
+                    </div>
+                  )
+                ) : (
+                  [
+                    {
+                      label: 'Account Number',
+                      value: transactionDetail?.payOutData?.accountNumber,
+                    },
+                    {
+                      label: 'Account Holder Name',
+                      value: transactionDetail?.payOutData?.fullName,
+                    },
+                    {
+                      label: 'Bank Name',
+                      value: transactionDetail?.payOutData?.bankName,
+                    },
+                    {
+                      label: 'IFSC Code',
+                      value: transactionDetail?.payOutData?.ifscCode,
+                    },
+                    {
+                      label: 'Bank Type',
+                      value: transactionDetail?.payOutData?.bankType,
+                    },
+                    {
+                      label: 'Account type',
+                      value: transactionDetail?.payOutData?.accountType,
+                    },
+                  ].map((item, index) => (
+                    <div className={styles.summaryRow} key={index}>
+                      <span className={styles.summaryLabel}>{item.label}</span>
+                      <span className={styles.summaryValue}>
+                        {item.value ?? '—'}
+                      </span>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -157,9 +175,6 @@ export default function Id({ params }: Props) {
         <section className={styles.breakdownCard}>
           <div className={styles.sectionHeader}>
             <h3 className={styles.sectionTitle}>Price Breakdown</h3>
-            <span className={styles.sectionSubtitle}>
-              {moment(transactionDetail?.createdAt)?.format('lll')}
-            </span>
           </div>
 
           <div className={styles.breakdownGrid}>
@@ -172,6 +187,9 @@ export default function Id({ params }: Props) {
             <div className={styles.breakdownValue}>
               ${transactionDetail?.amount ?? 0}
             </div>
+
+            <div className={styles.breakdownLabel}>Date</div>
+            <div className={styles.breakdownValue}>{moment(transactionDetail?.createdAt)?.format('lll')}</div>
 
             <div className={styles.breakdownLabel}>Status</div>
             <div>

@@ -181,7 +181,7 @@ const TransactionList = () => {
         <>
           <div className="row mb-5 mt-10 mt-md-5 align-items-center">
             <div className="col-12 col-md-12 mb-3 mb-md-0">
-              <h3 className="text-center text-md-start">Transaction History</h3>
+              <h3 className="text-center text-md-start">Transactions</h3>
             </div>
             <div className="col-12 col-md-12">
               <FilterToolbar

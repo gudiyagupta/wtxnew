@@ -49,7 +49,11 @@ const areRangesEqual = (
   b?: { startDate?: string; endDate?: string },
 ) => !!a && !!b && a.startDate === b.startDate && a.endDate === b.endDate;
 
-const OrderList = () => {
+interface OrderListProps {
+  onCountChange?: (count: number) => void;
+}
+
+const OrderList = ({ onCountChange }: OrderListProps) => {
   const [orders, setOrders] = useState<any[]>([]);
   const [userId, setUserId] = useState('');
 
@@ -453,6 +457,12 @@ const OrderList = () => {
   }, []);
 
   const totalRecords = data?.searchOrders?.pagination?.totalCount || 0;
+
+  useEffect(() => {
+    if (typeof onCountChange === 'function') {
+      onCountChange(totalRecords);
+    }
+  }, [onCountChange, totalRecords]);
 
   // Handle page changes from pagination component 
   const handlePageChange = (selected: number) => {

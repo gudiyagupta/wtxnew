@@ -390,7 +390,7 @@ export default function RootLayout({
                   )}
                   <Toaster containerStyle={{ zIndex: 9999999999 }} />
                   {!pathname.includes('/app') && !hide && !isAuthRoute && <Footer />}
-                  {!pathname.includes('/ai') && pathname !== '/' && !isAuthRoute && (
+                  {!pathname.includes('/ai') && pathname !== '/' && (
                     <div className="ai-search-bar mb-5">
                       {!hide && <SearchBar />}
                     </div>
