@@ -1,8 +1,8 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { toast } from 'react-hot-toast';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 // Static imports
 import RFDMessageModal from '../../../components/modal/rfd-message';
 import OrderMessageModal from '../../../components/modal/order-message';
@@ -28,6 +28,7 @@ import { socketEventHandler } from 'apps/buyer/utils/socketEvents';
 
 const Message = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [loading, setloading] = useState<boolean>(true);
   const [messsageLoading, setmesssageLoading] = useState<boolean>(false);
   const chatContainerRef = useRef<any>(null);
@@ -49,6 +50,20 @@ const Message = () => {
   const [isOtherTyping, setIsOtherTyping] = useState(false);
   const typingTimerRef = useRef<any>(null);
   const mainChatList = searchChat?.length > 0 ? searchChatList : chatList;
+  const prefetchedSeller = useMemo(() => {
+    try {
+      const sellerId = searchParams?.get?.('sellerId');
+      if (!sellerId) {
+        return null;
+      }
+      return {
+        sellerId,
+        businessName: searchParams?.get?.('businessName') || '',
+      };
+    } catch {
+      return null;
+    }
+  }, [searchParams]);
   const [mentionedPoList, setMentionedPoList] = useState<any>([]);
   const [mentionedRfqList, setMentionedRfqList] = useState<any>([]);
   const [taggedProduct, setTaggedProduct] = useState<any>(null);
@@ -57,6 +72,8 @@ const Message = () => {
   const [endDate, SetEndDate] = useState('');
   const selectedUserIdRef = useRef<string | null>(null);
   const joinTimeoutRef = useRef<any>(null);
+  const prefetchHandledRef = useRef(false);
+  const prefetchChatAttemptedRef = useRef(false);
   
   // New Chat Modal States
   const [showRFQOrdersModal, setShowRFQOrdersModal] = useState(false);
@@ -94,6 +111,23 @@ const Message = () => {
     );
     return cleanup;
   }, [Messagesocket]);
+
+  useEffect(() => {
+    if (!prefetchedSeller || prefetchHandledRef.current) {
+      return;
+    }
+    prefetchHandledRef.current = true;
+    try {
+      const current = searchParams?.toString?.() ?? '';
+      const cleaned = new URLSearchParams(current);
+      cleaned.delete('sellerId');
+      cleaned.delete('businessName');
+      const nextQuery = cleaned.toString();
+      router.replace(nextQuery ? `/app/message?${nextQuery}` : '/app/message');
+    } catch (error) {
+      console.warn('Unable to normalize message query params', error);
+    }
+  }, [prefetchedSeller, router, searchParams]);
 
   // Listen for typing events from the other user for current chat
   useEffect(() => {
@@ -322,6 +356,9 @@ const Message = () => {
 
   // Listen Socket on Chat List event Data
   useEffect(() => {
+    let successHandler: ((response: any) => void) | undefined;
+    let errorHandler: ((error: any) => void) | undefined;
+
     const mDetails = localStorage.getItem('mDetails');
     if (mDetails) {
       const parsedDetails = JSON.parse(mDetails);
@@ -356,7 +393,7 @@ const Message = () => {
         };
         setChatList([newUser, ...chatList]);
       }
-    } else if (!selectedUser && chatList.length > 0) {
+    } else if (!prefetchedSeller && !selectedUser && chatList.length > 0) {
       // Avoid auto-selecting first chat if productDetails or mDetails redirect is pending
       const hasRedirectData = !!localStorage.getItem('productDetails') || !!localStorage.getItem('mDetails');
       if (!hasRedirectData) {
@@ -364,7 +401,103 @@ const Message = () => {
         selectChat(chatList[0], 0);
       }
     }
-  }, [chatList]);
+
+    if (prefetchedSeller && !loading) {
+      const existingIndex = chatList.findIndex(
+        (chat: any) => chat?.sellerId === prefetchedSeller.sellerId
+      );
+
+      if (existingIndex !== -1) {
+        setSelectedUser(chatList[existingIndex]);
+        setActiveChatIndex(existingIndex);
+        prefetchChatAttemptedRef.current = true;
+      } else if (!prefetchChatAttemptedRef.current) {
+        const buyerId = Cookies.get('userId');
+        if (buyerId) {
+          prefetchChatAttemptedRef.current = true;
+          const payload: Record<string, any> = {
+            buyerId,
+            sellerId: prefetchedSeller.sellerId,
+          };
+
+          successHandler = (response: any) => {
+            if (response?.success && response?.data) {
+              const enrichedChat = {
+                ...response.data,
+                sellerId:
+                  response.data?.sellerId ?? prefetchedSeller.sellerId,
+                receiverUser: response.data?.receiverUser ?? {
+                  fullName: prefetchedSeller.businessName || 'Supplier',
+                },
+              };
+              setChatList((prev: any[]) => {
+                const exists = prev.some((chat) => chat.id === enrichedChat.id);
+                return exists ? prev : [enrichedChat, ...prev];
+              });
+              setSelectedUser(enrichedChat);
+              setActiveChatIndex(0);
+              setIsChatOpen(true);
+              setmesssageLoading(true);
+            }
+            if (successHandler) {
+              Messagesocket.off(
+                SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
+                successHandler
+              );
+            }
+            if (errorHandler) {
+              Messagesocket.off(
+                SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
+                errorHandler
+              );
+            }
+          };
+
+          errorHandler = (error: any) => {
+            console.error('Failed to create chat with supplier', error);
+            prefetchChatAttemptedRef.current = false;
+            if (successHandler) {
+              Messagesocket.off(
+                SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
+                successHandler
+              );
+            }
+            if (errorHandler) {
+              Messagesocket.off(
+                SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
+                errorHandler
+              );
+            }
+          };
+
+          Messagesocket.on(
+            SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
+            successHandler
+          );
+          Messagesocket.on(
+            SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
+            errorHandler
+          );
+          Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, payload);
+        }
+      }
+    }
+
+    return () => {
+      if (successHandler) {
+        Messagesocket.off(
+          SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
+          successHandler
+        );
+      }
+      if (errorHandler) {
+        Messagesocket.off(
+          SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
+          errorHandler
+        );
+      }
+    };
+  }, [chatList, loading, prefetchedSeller, selectedUser]);
 
   // Handle product details from localStorage (similar to mDetails)
   useEffect(() => {
