@@ -1,8 +1,9 @@
 import React from 'react';
-import { ExternalLink, Eye, Store } from 'lucide-react';
+import { Eye, MessageCircle, Store } from 'lucide-react';
 import { slugify } from 'apps/buyer/utils/functions';
 import Star from 'apps/buyer/components/star/star';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
+import { useRouter } from 'next/navigation';
 
 interface SupplierMatchingCardProps {
   supplier: {
@@ -35,6 +36,7 @@ interface SupplierMatchingCardProps {
 }
 
 const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, index }) => {
+  const router = useRouter();
   // Helper function to safely convert to number
   const safeNumber = (value: string | number | null | undefined): number => {
     if (value === null || value === undefined) return 0;
@@ -66,7 +68,6 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
     ? `${baseUrl}/seller-storefront/${slugify(supplier?.sellerDetails?.step1Data?.registeredBusinessName)}?userType=SELLER`
     : '';
 
-  // Handle storefront button click
   const handleStorefrontClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -75,6 +76,35 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
     } else {
       console.error('No storefront URL generated');
     }
+  };
+
+  const handleContactSupplierClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const sellerId = supplier?.sellerId;
+    const businessName =
+      supplier?.sellerDetails?.step1Data?.registeredBusinessName ||
+      supplier?.sellerDetails?.businessName ||
+      supplier?.name ||
+      '';
+
+    if (!sellerId) {
+      console.error('Missing sellerId for supplier');
+      return;
+    }
+
+    const storagePayload = {
+      sellerId,
+      name: businessName || 'Supplier',
+      image: supplier?.sellerDetails?.image || supplier?.image || null,
+    };
+    try {
+      window.localStorage.setItem('mDetails', JSON.stringify(storagePayload));
+    } catch (error) {
+      console.warn('Unable to persist contact supplier context:', error);
+    }
+
+    window.location.href = '/app/message';
   };
 
   // Handle view product details click
@@ -116,15 +146,24 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
         <div className="product-info">
           <div className="product-name">{supplier.name}</div>
           {/* View Storefront button - only shown if isStoreFrontEnabled is true */}
-          {supplier.sellerDetails?.isStoreFrontEnabled && (
+          <div className="d-flex flex-wrap gap-2 mt-2">
+            {supplier.sellerDetails?.isStoreFrontEnabled && (
+              <button 
+                onClick={handleStorefrontClick}
+                className='btn btn-dark btn-sm'
+              >
+                <Store size={14} className='me-2' />
+                View Storefront
+              </button>
+            )}
             <button 
-              onClick={handleStorefrontClick}
-              className='btn btn-dark btn-sm'
+              onClick={handleContactSupplierClick}
+              className='btn btn-outline-secondary btn-sm d-flex align-items-center'
             >
-              <Store size={14} className='me-2' />
-              View Storefront
+              <MessageCircle size={14} className='me-2' />
+              Contact Supplier
             </button>
-          )}
+          </div>
           {/* Show rating if available */}
           {(supplier.averageRating || supplier.rating) && (
             <div className="product-rating">
