@@ -813,7 +813,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
                     className={`nav-link ${activeTab === 'rfqs' ? 'active' : ''}`}
                     onClick={() => setActiveTab('rfqs')}
                   >
-                    RFQs
+                    Quote
                   </button>
                 </li>
                 <li className="nav-item">
