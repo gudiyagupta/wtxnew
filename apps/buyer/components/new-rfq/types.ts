@@ -1,0 +1,19 @@
+export type RfqStatus = 'active'| 'draft' | 'pending' | 'awarded' | 'expired';
+
+export interface RfqMetrics {
+  views: number;
+  replies: number;
+  quotations: number;
+}
+
+export interface RfqItem {
+  id: string;
+  title: string;
+  buyer: string;
+  description: string;
+  status: RfqStatus;
+  expiresOn?: string;
+  createdAt: string;
+  metrics: RfqMetrics;
+}
+
