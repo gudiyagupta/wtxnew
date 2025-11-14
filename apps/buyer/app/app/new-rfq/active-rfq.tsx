@@ -151,7 +151,7 @@ const ActiveRfq = ({
   };
 
   const handleCreateRequirement = () => {
-    window.location.href = '/app/new-rfq/rfq-selection';
+    window.location.href = '/app/new-rfq/create-rfq';
   };
 
   return (

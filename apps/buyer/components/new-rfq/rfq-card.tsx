@@ -73,25 +73,46 @@ const getExpiryTone = (expiresOn?: string): ToneKey => {
   return 'Success';
 };
 
+type CardVariant = 'default' | 'ongoing';
+
 export const RfqCard = ({
   rfq,
   styles,
+  variant = 'default',
 }: {
   rfq: RfqItem;
   styles: Record<string, string>;
+  variant?: CardVariant;
 }) => {
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
+  const cardClasses = [styles.rfqCard];
+
+  if (variant === 'ongoing' && rfq.highlight) {
+    cardClasses.push(styles.rfqCardOngoing);
+  }
+
+  if (rfq.status === 'expired') {
+    cardClasses.push(styles.rfqCardExpired);
+  }
+
+  const pendingBubbleValue = rfq.pendingActions ?? rfq.metrics?.quotations;
+  const showApplied = typeof rfq.metrics?.applied === 'number';
 
   return (
-    <article className={styles.rfqCard}>
+    <article className={cardClasses.join(' ')}>
       <header className={styles.rfqCardHeader}>
         <div>
           <h2 className={styles.rfqTitle}>{rfq.title}</h2>
           <p className={styles.rfqSubtitle}>For {rfq.buyer}</p>
         </div>
-        <div className={`${styles.expiryBadge} ${styles[`tone${expiryTone}`]}`}>
-          {formatExpiryLabel(rfq.expiresOn)}
+        <div className={styles.cardActions}>
+          <div className={`${styles.expiryBadge} ${styles[`tone${expiryTone}`]}`}>
+            {formatExpiryLabel(rfq.expiresOn)}
+          </div>
+          <button className={styles.menuButton} aria-label="RFQ options">
+            <MoreIcon />
+          </button>
         </div>
       </header>
 
@@ -99,17 +120,46 @@ export const RfqCard = ({
 
       <div className={styles.rfqMeta}>
         <span className={`${styles.badge} ${styles[`tone${tone}`]}`}>{label}</span>
+        {variant === 'ongoing' && rfq.rfqType && (
+          <span className={styles.badge}>{rfq.rfqType === 'open' ? 'Open RFQ' : 'Invited RFQ'}</span>
+        )}
         <span className={styles.badge}>
-          {rfq.metrics.views.toString().padStart(2, '0')}  Viewed
+          {rfq.metrics.views.toString().padStart(2, '0')} Viewed
         </span>
-        <span className={styles.badge}>
-          {rfq.metrics.replies.toString().padStart(2, '0')} Replies
-        </span>
-        <span className={styles.badge}>
-          {rfq.metrics.quotations.toString().padStart(2, '0')}  New Quotations
-        </span>
+        {variant === 'ongoing' && showApplied && (
+          <span className={styles.badge}>
+            {rfq.metrics.applied!.toString().padStart(2, '0')} Applied
+          </span>
+        )}
+        {variant === 'default' && (
+          <>
+            <span className={styles.badge}>
+              {rfq.metrics.replies.toString().padStart(2, '0')} Replies
+            </span>
+            <span className={styles.badge}>
+              {rfq.metrics.quotations.toString().padStart(2, '0')} New Quotations
+            </span>
+          </>
+        )}
       </div>
     </article>
   );
 };
+
+const MoreIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <path
+      d="M8 9.33333C8.73638 9.33333 9.33333 8.73638 9.33333 8C9.33333 7.26362 8.73638 6.66667 8 6.66667C7.26362 6.66667 6.66667 7.26362 6.66667 8C6.66667 8.73638 7.26362 9.33333 8 9.33333Z"
+      fill="currentColor"
+    />
+    <path
+      d="M3.33333 9.33333C4.06971 9.33333 4.66667 8.73638 4.66667 8C4.66667 7.26362 4.06971 6.66667 3.33333 6.66667C2.59695 6.66667 2 7.26362 2 8C2 8.73638 2.59695 9.33333 3.33333 9.33333Z"
+      fill="currentColor"
+    />
+    <path
+      d="M12.6667 9.33333C13.403 9.33333 14 8.73638 14 8C14 7.26362 13.403 6.66667 12.6667 6.66667C11.9303 6.66667 11.3333 7.26362 11.3333 8C11.3333 8.73638 11.9303 9.33333 12.6667 9.33333Z"
+      fill="currentColor"
+    />
+  </svg>
+);
 

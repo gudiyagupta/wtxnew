@@ -4,6 +4,7 @@ export interface RfqMetrics {
   views: number;
   replies: number;
   quotations: number;
+  applied?: number;
 }
 
 export interface RfqItem {
@@ -15,5 +16,8 @@ export interface RfqItem {
   expiresOn?: string;
   createdAt: string;
   metrics: RfqMetrics;
+  rfqType?: 'open' | 'invited';
+  pendingActions?: number;
+  highlight?: boolean;
 }
 
