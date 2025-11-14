@@ -1,6 +1,6 @@
 'use client';
 // third party
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { Storage } from 'aws-amplify';
 import { useQuery, useMutation } from '@apollo/client';
 import { toast } from 'react-hot-toast';
@@ -64,6 +64,8 @@ const BuyerProfile = () => {
   const [deleteAccount, setdeleteAccount] = useState(false);
   const [selectBankOption,setSelectBankOption]=useState(false)
   const [openplaid,setopenplaid]=useState(false)
+  const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
+  const actionMenuRef = useRef<HTMLDivElement | null>(null);
 
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
@@ -133,6 +135,21 @@ const BuyerProfile = () => {
     if (linkTokenData?.getLinkToken?.token)
       setFetchToken(linkTokenData?.getLinkToken?.token);
   }, [linkTokenData]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        actionMenuRef.current &&
+        !actionMenuRef.current.contains(event.target as Node)
+      ) {
+        setIsActionMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
@@ -248,9 +265,14 @@ const BuyerProfile = () => {
     setShowVerification(false);
     setOpen(true);
   };
+
+  const handleMenuSelection = (callback: () => void) => {
+    callback();
+    setIsActionMenuOpen(false);
+  };
+
   const handleAddBankClick = () => {
-    // setSelectBankOption(true)
-    setAddBankModal(true); // Open the modal
+    setAddBankModal(true);
   };
 
   const successHandler = (email: any) => {
@@ -454,31 +476,59 @@ const BuyerProfile = () => {
               >
                 Manage Account
               </button>
-              {getKycStatus(buyerData?.kyc) === false && (
-                <button
-                  type="button"
-                  className={profileStyles.button}
-                  onClick={handleAddBankClick}
-                >
-                  {buyerData?.isAccountAdded ? 'Edit Bank' : 'Add Bank'}
-                </button>
-              )}
-              {getKycStatus(buyerData?.kyc) === false && (
-                <button
-                  type="button"
-                  className={profileStyles.button}
-                  onClick={handlePayXModal}
-                >
-                  {payXButtonText}
-                </button>
-              )}
-              {/* <button
-                type="button"
-                className={profileStyles.button}
-                onClick={handleEditProfile}
+              <div
+                className={profileStyles.actionMenuWrapper}
+                ref={actionMenuRef}
               >
-                Edit Profile
-              </button> */}
+                <button
+                  type="button"
+                  aria-label="More actions"
+                  className={profileStyles.menuTrigger}
+                  onClick={() => setIsActionMenuOpen((prev) => !prev)}
+                >
+                  <span />
+                  <span />
+                  <span />
+                </button>
+                {isActionMenuOpen && (
+                  <div className={profileStyles.menuDropdown}>
+                    <button
+                      type="button"
+                      className={profileStyles.menuItem}
+                      onClick={() => handleMenuSelection(handleEditProfile)}
+                    >
+                      Edit Profile
+                    </button>
+                    {getKycStatus(buyerData?.kyc) === false && (
+                      <button
+                        type="button"
+                        className={profileStyles.menuItem}
+                        onClick={() => handleMenuSelection(handleAddBankClick)}
+                      >
+                        {buyerData?.isAccountAdded ? 'Edit Bank' : 'Add Bank'}
+                      </button>
+                    )}
+                    {getKycStatus(buyerData?.kyc) === false && (
+                      <button
+                        type="button"
+                        className={profileStyles.menuItem}
+                        onClick={() => handleMenuSelection(handlePayXModal)}
+                      >
+                        {buyerData?.payxAccountId ? 'Update PayX' : 'Link PayX'}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className={profileStyles.menuItem}
+                      onClick={() =>
+                        handleMenuSelection(() => setOpenChangePassword(true))
+                      }
+                    >
+                      Change Password
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           }
         >
@@ -559,30 +609,12 @@ const BuyerProfile = () => {
             <div className={clsx(profileStyles.pairedColumn, profileStyles.withDivider)}>
               <div className={profileStyles.columnHeader}>
                 <h4 className={profileStyles.columnTitle}>Personal Details</h4>
-                <div className={profileStyles.columnActions}>
-                  <button
-                    type="button"
-                    className={profileStyles.button}
-                    onClick={handleEditProfile}
-                  >
-                    Edit
-                  </button>
-                </div>
               </div>
               <ProfileInfoGrid fields={personalFields} columns={1} layout="inline" />
             </div>
             <div className={profileStyles.pairedColumn}>
               <div className={profileStyles.columnHeader}>
                 <h4 className={profileStyles.columnTitle}>Contact Information</h4>
-                <div className={profileStyles.columnActions}>
-                  <button
-                    type="button"
-                    className={profileStyles.button}
-                    onClick={() => setOpen(true)}
-                  >
-                    Edit
-                  </button>
-                </div>
               </div>
               <ProfileInfoGrid fields={contactFields} columns={1} layout="inline" />
             </div>
@@ -595,8 +627,8 @@ const BuyerProfile = () => {
             <div className={clsx(profileStyles.pairedColumn, profileStyles.withDivider)}>
               <div className={profileStyles.columnHeader}>
                 <h4 className={profileStyles.columnTitle}>Company Information</h4>
-                <div className={profileStyles.columnActions}>
-                  {isVerificationPending && (
+                {isVerificationPending && (
+                  <div className={profileStyles.columnActions}>
                     <button
                       type="button"
                       className={clsx(
@@ -607,30 +639,14 @@ const BuyerProfile = () => {
                     >
                       Verify Profile
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    className={profileStyles.button}
-                    onClick={handleEditProfile}
-                  >
-                    Edit
-                  </button>
-                </div>
+                  </div>
+                )}
               </div>
               <ProfileInfoGrid fields={companyFields} columns={1} layout="inline" />
             </div>
             <div className={profileStyles.pairedColumn}>
               <div className={profileStyles.columnHeader}>
                 <h4 className={profileStyles.columnTitle}>Login Details</h4>
-                <div className={profileStyles.columnActions}>
-                  <button
-                    type="button"
-                    className={profileStyles.button}
-                    onClick={() => setOpenChangePassword(true)}
-                  >
-                    Change Password
-                  </button>
-                </div>
               </div>
               <ProfileInfoGrid fields={loginFields} columns={1} layout="inline" />
             </div>

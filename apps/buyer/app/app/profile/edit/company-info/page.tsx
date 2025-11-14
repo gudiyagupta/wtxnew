@@ -340,6 +340,30 @@ export default function RegisterControl() {
   }, []);
 
   useEffect(() => {
+    if (
+      countriesAndStates?.length &&
+      initialValues?.address?.country
+    ) {
+      const selectedCountryData = countriesAndStates.find(
+        (item: any) => item?.name === initialValues?.address?.country
+      );
+      setStates(selectedCountryData?.states || []);
+    }
+  }, [countriesAndStates, initialValues?.address?.country]);
+
+  useEffect(() => {
+    if (
+      initialValues?.address?.country &&
+      initialValues?.address?.state
+    ) {
+      getCities(
+        initialValues?.address?.state,
+        initialValues?.address?.country
+      );
+    }
+  }, [initialValues?.address?.country, initialValues?.address?.state]);
+
+  useEffect(() => {
     if (address?.city) {
       fetchCity(address?.country, address?.state);
     }
