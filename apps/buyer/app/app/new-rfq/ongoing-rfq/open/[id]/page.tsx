@@ -88,15 +88,7 @@ export default function QuoteDetailPage({ params }: { params: { id: string } }) 
             </button>
             <h1 className={styles.pageTitle}>Fresh Apple and Grapes Procurement</h1>
           </div>
-          <div className={styles.headerRight}>
-            <div className={styles.languageSelector}>
-              <span className={styles.languageText}>ENG</span>
-              <Globe size={16} />
-            </div>
-            <button className={styles.notificationButton} aria-label="Notifications">
-              <Bell size={20} />
-            </button>
-          </div>
+       
         </div>
 
         {/* Status and Action Bar */}
