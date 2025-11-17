@@ -21,7 +21,7 @@ const items = [
     name: 'RFQ & PO',
     iconBlack: rfqBlack,
     iconWhite: rfqWhite,
-    href: '/app/rfq',
+    href: '/app/new-rfq',
   },
   {
     name: 'Search products',
