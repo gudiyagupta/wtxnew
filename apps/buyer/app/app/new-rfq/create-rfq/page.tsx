@@ -27,6 +27,7 @@ import Cookies from 'js-cookie';
 import axios from "axios";
 import { PUBLIC_AI_TOP_MATCH } from 'apps/buyer/constants/env';
 import styles from './raise-open-rfq.module.css';
+import { ArrowLeft } from 'lucide-react';
 
 type IntegrityTrackerOption = 'Yes' | 'No';
 
@@ -395,15 +396,16 @@ const ViewRaisedDetails = () => {
     <>
       <div className={styles.pageWrapper}>
         <div className={styles.inner}>
-          <button
-            type="button"
-            className={styles.backButton}
-            onClick={() => router.back()}
-          >
-            <i className="fa fa-angle-left" aria-hidden="true"></i>
-            <span>Back to RFQs</span>
-          </button>
+      
+       
           <header className={styles.pageHeader}>
+          <button
+              onClick={() => router.back()}
+              className={styles.backButton}
+              aria-label="Go back"
+            >
+              <ArrowLeft size={20} />
+            </button>
             <div>
               <h1 className={styles.pageTitle}>Looking for Sellers &amp; Farmers</h1>
              

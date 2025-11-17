@@ -10,31 +10,30 @@
 }
 
 .backButton {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 0;
-  margin-bottom: 16px;
-  border: none;
-  background: transparent;
-  color: #0f172a;
-  font-weight: 600;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #101828;
   cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
 }
 
-.backButton i {
-  font-size: 20px;
-}
-
-.backButton span {
-  font-size: 15px;
+.backButton:hover {
+  background: #f9fafb;
+  border-color: #d0d5dd;
 }
 
 .pageHeader {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 24px;
+  /* justify-content: space-between; */
+  gap: 12px;
   margin-bottom: 24px;
 }
 

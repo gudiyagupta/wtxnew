@@ -1,0 +1,376 @@
+.container {
+  width: 100%;
+  min-height: calc(100vh - 140px);
+  padding: 24px;
+  background: #ffffff;
+}
+
+.inner {
+  margin: 0 auto;
+  max-width: 1400px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Header Section */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+
+.backButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #101828;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.backButton:hover {
+  background: #f9fafb;
+  border-color: #d0d5dd;
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #101828;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.languageSelector {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #101828;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+
+
+
+
+/* Status Section */
+.statusSection {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.statusButtons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.statusButton {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.statusButton:hover {
+  background: #f9fafb;
+  border-color: #d0d5dd;
+}
+
+.statusButtonActive {
+  /* background: #22c55e; */
+  border-color: #22c55e;
+  color:  #22c55e;;
+}
+
+.statusButtonActive:hover {
+  background: #16a34a;
+  border-color: #16a34a;
+}
+
+.daysButton {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #101828;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.daysButton:hover {
+  background: #f9fafb;
+  border-color: #d0d5dd;
+}
+
+/* Description Section */
+.descriptionSection {
+  margin-top: 8px;
+}
+
+.descriptionText {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #475467;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Requirements Section */
+.requirementsSection {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  padding: 20px;
+  background: #f9fafb;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+.requirementItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.requirementLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: #6b7280;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.requirementValue {
+  font-size: 15px;
+  font-weight: 600;
+  color: #101828;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Toolbar Styles */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 5px;
+}
+
+.searchField {
+  position: relative;
+  flex: 1 1 260px;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: #98a2b3;
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 10px 14px 10px 42px;
+  border-radius: 12px;
+  border: 1px solid #d0d5dd;
+  background-color: #ffffff;
+  color: #101828;
+  font-size: 15px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.searchInput:focus {
+  border-color: #0fac6a;
+  box-shadow: 0 0 0 4px rgba(15, 172, 106, 0.1);
+  outline: none;
+}
+
+.searchInput::placeholder {
+  color: #98a2b3;
+}
+
+.selectGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.selectWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 160px;
+}
+
+.select {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #d0d5dd;
+  background-color: #ffffff;
+  color: #101828;
+  font-size: 14px;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #667085 50%),
+    linear-gradient(135deg, #667085 50%, transparent 50%);
+  background-position: calc(100% - 22px) calc(50% + 2px),
+    calc(100% - 16px) calc(50% + 2px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+
+.select:focus {
+  border-color: #0fac6a;
+  box-shadow: 0 0 0 4px rgba(15, 172, 106, 0.1);
+  outline: none;
+}
+
+/* Suppliers Grid */
+.suppliersGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.emptyState {
+  padding: 40px 20px;
+  text-align: center;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px dashed #d0d5dd;
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 16px;
+  color: #6b7280;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container {
+    padding: 16px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .headerRight {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .pageTitle {
+    font-size: 20px;
+  }
+
+  .statusSection {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .statusButtons {
+    width: 100%;
+  }
+
+  .statusButton {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .daysButton {
+    width: 100%;
+  }
+
+  .requirementsSection {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .selectGroup {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .selectWrapper {
+    width: 100%;
+  }
+
+  .searchField {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 12px;
+  }
+
+  .pageTitle {
+    font-size: 18px;
+  }
+
+  .descriptionText {
+    font-size: 14px;
+  }
+
+  .requirementLabel,
+  .requirementValue {
+    font-size: 13px;
+  }
+}
+
