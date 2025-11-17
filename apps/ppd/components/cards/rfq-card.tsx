@@ -333,15 +333,17 @@ const RFQCard = (props: any) => {
             >
               Message
             </button>
-            <button
-              className="btn-internal-1"
-              key={index}
-              // style={{ marginRight: '10px' }}
-              onClick={onView}
-              id={id}
-            >
-              Send Quote
-            </button>
+            {!data?.isExpired && (
+              <button
+                className="btn-internal-1"
+                key={index}
+                // style={{ marginRight: '10px' }}
+                onClick={onView}
+                id={id}
+              >
+                Send Quote
+              </button>
+            )}
           </div>
         )}
         {type === 'cancel-po' && (
@@ -636,6 +638,35 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
+        {/* new-chat type only shows generic actions, no specific buttons needed */}
+
+        {/* Generic Actions Rendering */}
+        {data?.actions && data.actions.length > 0 && (
+          <div className="h-50 d-flex justify-content-end align-items-center">
+            {data.actions.map((action: any, actionIndex: number) => (
+              <button
+                key={actionIndex}
+                className={
+                  action.type === 'outlined'
+                    ? 'btn-internal-1'
+                    : action.type === 'filled'
+                    ? 'btn-internal-2'
+                    : 'btn-internal-1'
+                }
+                style={{ marginRight: actionIndex < data.actions.length - 1 ? '10px' : '0' }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (action.handler) {
+                    action.handler();
+                  }
+                }}
+              >
+                {action.name}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="h-50 info-box w-100">
           {data?.features?.map((item: any, index: number) => (
@@ -665,6 +696,34 @@ const RFQCard = (props: any) => {
             </div>
           ))}
         </div>
+
+        {/* Generic Actions Rendering for Mobile */}
+        {data?.actions && data.actions.length > 0 && (
+          <div className="d-flex mt-5 justify-content-end">
+            {data.actions.map((action: any, actionIndex: number) => (
+              <button
+                key={actionIndex}
+                className={
+                  action.type === 'outlined'
+                    ? 'btn-internal-1'
+                    : action.type === 'filled'
+                    ? 'btn-internal-2'
+                    : 'btn-internal-1'
+                }
+                style={{ marginRight: actionIndex < data.actions.length - 1 ? '10px' : '0' }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (action.handler) {
+                    action.handler();
+                  }
+                }}
+              >
+                {action.name}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* {type === 'change_request' && (
           <div className="d-flex justify-content-between mt-5">
@@ -795,9 +854,11 @@ const RFQCard = (props: any) => {
               >
                 Message
               </button>
-              <button className="btn-internal-1" onClick={onView}>
-                Send Quote
-              </button>
+              {!data?.isExpired && (
+                <button className="btn-internal-1" onClick={onView}>
+                  Send Quote
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -1102,6 +1163,7 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
+        {/* new-chat type only shows generic actions, no specific buttons needed */}
       </div>
     </div>
   );

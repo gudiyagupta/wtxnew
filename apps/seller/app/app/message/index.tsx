@@ -22,11 +22,15 @@ import {
   SOCKET_MESSAGE_EVENTS,
   useMessageSocketHook,
 } from 'apps/seller/utils';
+// import { RFQOrdersSelectionModal, UserTypeSelectionModal } from 'apps/buyer/components/message/new-chat-modals';
+// import { createMessageStatus } from 'apps/buyer/utils/messageStatus';
+// import { socketEventHandler } from 'apps/buyer/utils/socketEvents';
 // api
 import { MENTION_PO, MENTION_RFQ } from '../../../graphql/queries/index';
 // css
 import './index.css';
 import Cookies from 'js-cookie';
+import { RFQOrdersSelectionModal } from 'apps/seller/components/message/new-chat-modals';
 
 const Message = () => {
   const router = useRouter();
@@ -52,10 +56,18 @@ const Message = () => {
   const [messageList, setMessageList] = useState<any>([]);
   const [mentionedPoList, setMentionedPoList] = useState<any>([]);
   const [mentionedRfqList, setMentionedRfqList] = useState<any>([]);
+  const [taggedProduct, setTaggedProduct] = useState<any>(null);
   const [customSelected, setCustomSelected] = useState<any>(false);
   const [startDate, SetStartDate] = useState<any>('');
   const [endDate, SetEndDate] = useState('');
   const selectedUserIdRef = useRef<string | null>(null);
+  const [isOtherTyping, setIsOtherTyping] = useState(false);
+  const typingTimerRef = useRef<any>(null);
+  const [showRFQOrdersModal, setShowRFQOrdersModal] = useState(false);
+  const [showUserTypeModal, setShowUserTypeModal] = useState(false);
+  const [selectedRFQPO, setSelectedRFQPO] = useState<any>(null);
+  const [preSelectedUserType, setPreSelectedUserType] = useState<string | undefined>(undefined);
+  const [replyToMessage, setReplyToMessage] = useState<any>(null);
   const [userName, setUserName] = useState<{
     name: string;
     index: number;
@@ -98,6 +110,188 @@ const Message = () => {
     return cleanup;
   }, [Messagesocket]);
 
+  // Socket listeners for message delivery, read status, and user online/offline
+  useEffect(() => {
+    if (!Messagesocket) return;
+
+    // Handle message delivered status
+    const handleMessageDelivered = (payload: any) => {
+      console.log('Message delivered event:', payload);
+      
+      // Handle array format: ["User_Online_Message_Delivered", {...}]
+      const data = Array.isArray(payload) ? payload[1] : payload;
+      
+      if (data?.success && data?.data) {
+        const deliveredData = data.data;
+        const messageIds = deliveredData.id || deliveredData.messageIds || [];
+        const chatId = deliveredData.chatId;
+
+        // Only update if it's the current chat
+        if (chatId && chatId === selectedUser?.id) {
+          setMessageList((prevMessages: any[]) =>
+            prevMessages.map((msg) =>
+              messageIds.includes(msg.id)
+                ? { ...msg, status: 'delivered', messageDeliveryStatus: 'DELIVERED' }
+                : msg
+            )
+          );
+        }
+      }
+    };
+
+    // Handle message read status
+    const handleMessageRead = (payload: any) => {
+      console.log('Message read event:', payload);
+      
+      // Handle array format: ["User_Online_Message_Read", {...}]
+      const data = Array.isArray(payload) ? payload[1] : payload;
+      
+      if (data?.success && data?.data) {
+        const readData = data.data;
+        const messageIds = readData.id || readData.messageIds || [];
+        const chatId = readData.chatId;
+
+        // Only update if it's the current chat
+        if (chatId && chatId === selectedUser?.id) {
+          setMessageList((prevMessages: any[]) =>
+            prevMessages.map((msg) =>
+              messageIds.includes(msg.id)
+                ? { ...msg, status: 'read', messageDeliveryStatus: 'READ' }
+                : msg
+            )
+          );
+        }
+      }
+    };
+
+    // Handle user online/offline status
+    const handleUserStatus = (payload: any) => {
+      console.log('User status event:', payload);
+      
+      // Handle array format or direct payload
+      const data = Array.isArray(payload) ? payload[1] : payload;
+      
+      if (data?.success && data?.data) {
+        const statusData = data.data;
+        const userId = statusData.userId;
+        const isOnline = statusData.isOnline;
+        const lastSeen = statusData.lastSeen;
+
+        // Update chat list
+        setChatList((prevChats: any[]) =>
+          prevChats.map((chat) => {
+            // Check if this chat involves the user whose status changed
+            const isRelevantUser =
+              chat.buyerId === userId ||
+              chat.sellerId === userId ||
+              chat.ppdId === userId ||
+              chat.transxId === userId;
+
+            if (isRelevantUser) {
+              return {
+                ...chat,
+                receiverUser: {
+                  ...chat.receiverUser,
+                  isOnline,
+                  lastSeen,
+                },
+              };
+            }
+            return chat;
+          })
+        );
+
+        // Update selected user if it's the same user
+        if (selectedUser) {
+          const isSelectedUser =
+            selectedUser.buyerId === userId ||
+            selectedUser.sellerId === userId ||
+            selectedUser.ppdId === userId ||
+            selectedUser.transxId === userId;
+
+          if (isSelectedUser) {
+            setSelectedUser((prev: any) => ({
+              ...prev,
+              receiverUser: {
+                ...prev.receiverUser,
+                isOnline,
+                lastSeen,
+              },
+            }));
+          }
+        }
+      }
+    };
+
+    // Handle typing indicator
+    const handleTyping = (payload: any) => {
+      
+      // Handle array format or direct payload
+      const data = Array.isArray(payload) ? payload[1] : payload;
+      
+      
+      // The status field contains 'typing' or 'stopTyping'
+      const status = data?.status;
+      
+      console.log('Status:', status, 'Success:', data?.success);
+      
+      // If success is true and we have a status
+      if (data?.success && status) {
+        if (status === 'typing') {
+          setIsOtherTyping(true);
+          
+          // Clear existing timer
+          if (typingTimerRef.current) {
+            clearTimeout(typingTimerRef.current);
+          }
+          
+          // Auto-hide after 3 seconds
+          typingTimerRef.current = setTimeout(() => {
+            setIsOtherTyping(false);
+          }, 3000);
+        } else if (status === 'stopTyping') {
+          setIsOtherTyping(false);
+          if (typingTimerRef.current) {
+            clearTimeout(typingTimerRef.current);
+          }
+        }
+      }
+    };
+
+    // Attach listeners
+    Messagesocket.on(
+      SOCKET_MESSAGE_EVENTS.USER_ONLINE_MESSAGE_DELIVERED,
+      handleMessageDelivered
+    );
+    Messagesocket.on(
+      SOCKET_MESSAGE_EVENTS.USER_ONLINE_MESSAGE_READ,
+      handleMessageRead
+    );
+    Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_ONLINE, handleUserStatus);
+    Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_OFFLINE, handleUserStatus);
+    Messagesocket.on(SOCKET_MESSAGE_EVENTS.TYPING, handleTyping);
+
+    // Cleanup on unmount
+    return () => {
+      Messagesocket.off(
+        SOCKET_MESSAGE_EVENTS.USER_ONLINE_MESSAGE_DELIVERED,
+        handleMessageDelivered
+      );
+      Messagesocket.off(
+        SOCKET_MESSAGE_EVENTS.USER_ONLINE_MESSAGE_READ,
+        handleMessageRead
+      );
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_ONLINE, handleUserStatus);
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_OFFLINE, handleUserStatus);
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.TYPING, handleTyping);
+      
+      // Clear typing timer
+      if (typingTimerRef.current) {
+        clearTimeout(typingTimerRef.current);
+      }
+    };
+  }, [Messagesocket, selectedUser]);
+
   // Scroll to the bottom of the chat container when component mounts or when chatContainerRef changes
   useEffect(() => {
     if (chatContainerRef.current) {
@@ -106,7 +300,7 @@ const Message = () => {
           chatContainerRef.current?.scrollHeight;
       }, 0);
     }
-  }, [selectedUser, messageList]);
+  }, [selectedUser, messageList, isOtherTyping]);
 
   useEffect(() => {
     if (selectedUser) {
@@ -190,10 +384,18 @@ const Message = () => {
     if (!Messagesocket) return;
 
     const handleUserMessage = (data: any) => {
-      const updatedList = [...(data?.items || [])]?.sort(
-        (a: any, b: any) =>
-          new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
-      );
+      const updatedList = [...(data?.items || [])]
+        ?.sort(
+          (a: any, b: any) =>
+            new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
+        )
+        .map((message: any) => ({
+          ...message,
+          // Map messageDeliveryStatus to status for UI
+          status: message.messageDeliveryStatus?.toLowerCase() || 'sent',
+          // Map replyMessageId to replyMessage for UI
+          replyMessage: message.replyMessageId || null,
+        }));
       setMessageList(updatedList || []);
       setmesssageLoading(false);
     };
@@ -239,10 +441,18 @@ const Message = () => {
       });
       setmesssageLoading(true);
       Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, (data: any) => {
-        const updatedList = [...(data?.items || [])]?.sort(
-          (a: any, b: any) =>
-            new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
-        );
+        const updatedList = [...(data?.items || [])]
+          ?.sort(
+            (a: any, b: any) =>
+              new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
+          )
+          .map((message: any) => ({
+            ...message,
+            // Map messageDeliveryStatus to status for UI
+            status: message.messageDeliveryStatus?.toLowerCase() || 'sent',
+            // Map replyMessageId to replyMessage for UI
+            replyMessage: message.replyMessageId || null,
+          }));
         setMessageList(updatedList || []);
         setmesssageLoading(false);
         Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE);
@@ -253,6 +463,171 @@ const Message = () => {
       );
     } catch (err: any) {
       console.log('Error:', err.message);
+    }
+  };
+
+  const handleNewChat = () => {
+    setShowRFQOrdersModal(true);
+  };
+
+  const handleCloseModals = () => {
+    setShowRFQOrdersModal(false);
+    setShowUserTypeModal(false);
+    setSelectedRFQPO(null);
+    setPreSelectedUserType(undefined);
+  };
+
+  // Handle chat selection from RFQ/Order
+  const handleChatSelect = async (userData: any) => {
+    try {
+      // Extract user data based on user type
+      const { 
+        buyerId, buyerName, buyerImage, 
+        ppdId, ppdName, ppdImage,
+        transxId, transxName, transxImage,
+        fullName, image, userType, rfqData 
+      } = userData;
+      
+      // Determine the actual user ID and name based on user type
+      let userId = buyerId || ppdId || transxId;
+      let userName = buyerName || ppdName || transxName || fullName || 'User';
+      let userImage = buyerImage || ppdImage || transxImage || image || null;
+      
+      // Validate required fields
+      if (!userId) {
+        toast.error('Missing user information');
+        return;
+      }
+      
+      // Get current Seller user ID
+      const currentSellerId = Cookies.get('userId');
+      
+      // Create chat user object for Seller panel
+      const chatUser: any = {
+        id: '', // Temporary ID for new chat
+        sellerId: currentSellerId,
+        receiverUser: {
+          fullName: userName,
+          image: userImage
+        }
+      };
+      
+      // Add the appropriate user ID field
+      if (buyerId) {
+        chatUser.buyerId = buyerId;
+      } else if (ppdId) {
+        chatUser.ppdId = ppdId;
+      } else if (transxId) {
+        chatUser.transxId = transxId;
+      }
+
+      // Check if chat already exists
+      const existingChat = chatList.find((chat: any) => {
+        // Check for buyer chat
+        if (buyerId && chat.buyerId === buyerId && chat.sellerId === currentSellerId) {
+          return true;
+        }
+        // Check for PPD chat
+        if (ppdId && chat.ppdId === ppdId && chat.sellerId === currentSellerId) {
+          return true;
+        }
+        // Check for transx chat
+        if (transxId && chat.transxId === transxId && chat.sellerId === currentSellerId) {
+          return true;
+        }
+        return false;
+      });
+
+      if (existingChat) {
+        // Select existing chat
+        setSelectedUser(existingChat);
+        setActiveChatIndex(chatList.indexOf(existingChat));
+        setUserName({ name: userName, index: chatList.indexOf(existingChat) });
+        setIsChatOpen(true);
+        setMessageList([]); // Clear existing messages
+        
+        // Join the chat group to load messages
+        joinGroupHandler(existingChat.id);
+        
+        // Close modal
+        handleCloseModals();
+        toast.success(`Chat opened with ${userName}`);
+      } else {
+        // Create new chat entry locally first
+        const newChat = {
+          ...chatUser,
+          lastMessage: null,
+          unreadCount: 0,
+          isOnline: false,
+          lastSeen: null,
+        };
+        
+        // Set as selected user
+        setSelectedUser(newChat);
+        setUserName({ name: userName, index: -1 });
+        setMessageList([]); // Clear any existing messages
+        
+        // Close modal
+        handleCloseModals();
+        
+        // Create chat in backend
+        const CreateChatBody: any = {
+          sellerId: currentSellerId,
+        };
+        
+        // Add the appropriate user ID field to create chat body
+        if (buyerId) {
+          CreateChatBody.buyerId = buyerId;
+        } else if (ppdId) {
+          CreateChatBody.ppdId = ppdId;
+        } else if (transxId) {
+          CreateChatBody.transxId = transxId;
+        }
+        
+        Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
+        
+        // Listen for chat creation success
+        const handleChatCreated = (data: any) => {
+          if (data?.success && data?.data?.id) {
+            const createdChatId = data.data.id;
+            
+            // Update the chat with real ID
+            const updatedChat = {
+              ...newChat,
+              id: createdChatId,
+              ...data.data
+            };
+            
+            // Add to chat list
+            const updatedChatList = [updatedChat, ...chatList];
+            setChatList(updatedChatList);
+            setSelectedUser(updatedChat);
+            setActiveChatIndex(0);
+            setUserName({ name: userName, index: 0 });
+            
+            toast.success(`Chat created with ${userName}`);
+            
+            // Clean up listeners
+            Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleChatCreated);
+            Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleChatError);
+          }
+        };
+        
+        const handleChatError = (err: any) => {
+          toast.error(err?.message || 'Failed to create chat');
+          
+          // Clean up listeners
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleChatCreated);
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleChatError);
+        };
+        
+        Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, handleChatCreated);
+        Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, handleChatError);
+      }
+      
+    } catch (error) {
+      console.error('Error handling chat selection:', error);
+      toast.error('Failed to open chat');
     }
   };
 
@@ -311,6 +686,19 @@ const Message = () => {
     }
   };
 
+  // Emit typing indicator
+  const emitTyping = (type: 'typing' | 'stopTyping') => {
+    if (!selectedUser?.id) return;
+    
+    const typingData = {
+      chatId: selectedUser.id,
+      type: type,
+      senderId: Cookies.get('userId')
+    };
+    
+    Messagesocket.emit(SOCKET_MESSAGE_EVENTS.EMIT_TYPING, typingData);
+  };
+
   // Create chat Socket Emit
   const createChatHandler = async () => {
     const mySellerId = Cookies.get('userId');
@@ -359,6 +747,9 @@ const Message = () => {
       ...(mentionedRfqList?.length > 0 && {
         mentionedRFQs: mentionedRfqList,
       }),
+      ...(replyToMessage?._id && {
+        replyMessageId: replyToMessage._id,
+      }),
     };
 
     const tempMessage = {
@@ -367,11 +758,14 @@ const Message = () => {
       content: CreateMessageBody.content || null,
       mentionedRFQs: CreateMessageBody.mentionedRFQs || null,
       mentionedPOs: CreateMessageBody.mentionedPOs || null,
+      replyMessage: replyToMessage || null,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       id: crypto.randomUUID(), // Temporary ID before server response
       chatId: CreateMessageBody.chatId,
       media: CreateMessageBody.media || null,
+      status: 'sent', // Initial status
+      messageDeliveryStatus: 'SENT',
     };
 
     try {
@@ -388,15 +782,23 @@ const Message = () => {
       Messagesocket.on(
         SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
         (serverMessage: any) => {
-          if (serverMessage?.success) {
-            setMessageList((prevMessages: any) => [
-              ...prevMessages,
-              tempMessage,
-            ]);
+          if (serverMessage?.success && serverMessage?.data) {
+            // Replace temp message with actual server message
+            setMessageList((prevMessages: any) => {
+              const filteredMessages = prevMessages.filter((msg: any) => msg.id !== tempMessage.id);
+              return [...filteredMessages, {
+                ...serverMessage.data,
+                status: serverMessage.data.messageDeliveryStatus?.toLowerCase() || 'sent',
+                replyMessage: serverMessage.data.replyMessageId || null,
+              }];
+            });
           }
           Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS);
         }
       );
+      
+      // Add temp message immediately for optimistic UI
+      setMessageList((prevMessages: any) => [...prevMessages, tempMessage]);
     } catch (err: any) {
       console.log(err.message);
     }
@@ -417,6 +819,7 @@ const Message = () => {
         setMedia([]);
         setMentionedPoList([]);
         setMentionedRfqList([]);
+        setReplyToMessage(null); // Clear reply after sending
         if (messageId) {
           setMessageId('');
         }
@@ -446,6 +849,7 @@ const Message = () => {
                           chatList={chatList}
                           setSearchChatList={setSearchChatList}
                           setSearchChat={setSearchChat}
+                          onNewChat={handleNewChat}
                         />
                         {/* Chat side bar */}
                         <ChatSidebar
@@ -494,6 +898,9 @@ const Message = () => {
                           rfqdata={rfqdata}
                           router={router}
                           messageLoading={messsageLoading}
+                          setReplyToMessage={setReplyToMessage}
+                          isOtherTyping={isOtherTyping}
+                          selectedUser={selectedUser}
                         />
 
                         <div>
@@ -508,6 +915,10 @@ const Message = () => {
                             setOpenMessageOrder={setOpenMessageOrder}
                             setOpenRFD={setOpenRFD}
                             setMedia={setMedia}
+                            replyToMessage={replyToMessage}
+                            setReplyToMessage={setReplyToMessage}
+                            selectedUser={selectedUser}
+                            emitTyping={emitTyping}
                           />
                         </div>
                       </div>
@@ -539,8 +950,15 @@ const Message = () => {
           </div>
         </div>
       ) : (
-        <ChatNotFound />
+        <ChatNotFound onNewChat={handleNewChat} />
       )}
+      <RFQOrdersSelectionModal
+        isOpen={showRFQOrdersModal}
+        onClose={handleCloseModals}
+        onSelect={()=>{}}
+        onBack={() => {}} // No back button needed for first modal
+        onChatSelect={handleChatSelect}
+      />
     </Spinner>
   );
 };

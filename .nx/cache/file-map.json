@@ -165,90 +165,6 @@
   },
   "nxJsonPlugins": [],
   "projectFileMap": {
-    "seller-e2e": [
-      {
-        "file": "apps/seller-e2e/.eslintrc.json",
-        "hash": "10799368048025705622"
-      },
-      {
-        "file": "apps/seller-e2e/cypress.config.ts",
-        "hash": "10128070837426886452",
-        "deps": [
-          "npm:cypress",
-          "npm:@nx/cypress"
-        ]
-      },
-      {
-        "file": "apps/seller-e2e/project.json",
-        "hash": "12007654586698710051"
-      },
-      {
-        "file": "apps/seller-e2e/src/e2e/app.cy.ts",
-        "hash": "438097436586992337"
-      },
-      {
-        "file": "apps/seller-e2e/src/fixtures/example.json",
-        "hash": "17341819486505642070"
-      },
-      {
-        "file": "apps/seller-e2e/src/support/app.po.ts",
-        "hash": "5364106453863571025"
-      },
-      {
-        "file": "apps/seller-e2e/src/support/commands.ts",
-        "hash": "13376678162608379215"
-      },
-      {
-        "file": "apps/seller-e2e/src/support/e2e.ts",
-        "hash": "15928825062325902088"
-      },
-      {
-        "file": "apps/seller-e2e/tsconfig.json",
-        "hash": "6711070650399197251"
-      }
-    ],
-    "logistics-e2e": [
-      {
-        "file": "apps/logistics-e2e/.eslintrc.json",
-        "hash": "10799368048025705622"
-      },
-      {
-        "file": "apps/logistics-e2e/cypress.config.ts",
-        "hash": "10128070837426886452",
-        "deps": [
-          "npm:cypress",
-          "npm:@nx/cypress"
-        ]
-      },
-      {
-        "file": "apps/logistics-e2e/project.json",
-        "hash": "7918082655128923759"
-      },
-      {
-        "file": "apps/logistics-e2e/src/e2e/app.cy.ts",
-        "hash": "4674821571506914496"
-      },
-      {
-        "file": "apps/logistics-e2e/src/fixtures/example.json",
-        "hash": "17341819486505642070"
-      },
-      {
-        "file": "apps/logistics-e2e/src/support/app.po.ts",
-        "hash": "5364106453863571025"
-      },
-      {
-        "file": "apps/logistics-e2e/src/support/commands.ts",
-        "hash": "11031723810997510506"
-      },
-      {
-        "file": "apps/logistics-e2e/src/support/e2e.ts",
-        "hash": "15928825062325902088"
-      },
-      {
-        "file": "apps/logistics-e2e/tsconfig.json",
-        "hash": "6711070650399197251"
-      }
-    ],
     "shared-ui": [
       {
         "file": "libs/shared/ui/.babelrc",
@@ -434,6 +350,1369 @@
         "hash": "1225381246097103917"
       }
     ],
+    "admin-e2e": [
+      {
+        "file": "apps/admin-e2e/.eslintrc.json",
+        "hash": "10799368048025705622"
+      },
+      {
+        "file": "apps/admin-e2e/cypress.config.ts",
+        "hash": "10128070837426886452",
+        "deps": [
+          "npm:cypress",
+          "npm:@nx/cypress"
+        ]
+      },
+      {
+        "file": "apps/admin-e2e/project.json",
+        "hash": "16682454269426037301"
+      },
+      {
+        "file": "apps/admin-e2e/src/e2e/app.cy.ts",
+        "hash": "5783667693690132776"
+      },
+      {
+        "file": "apps/admin-e2e/src/fixtures/example.json",
+        "hash": "17341819486505642070"
+      },
+      {
+        "file": "apps/admin-e2e/src/support/app.po.ts",
+        "hash": "5364106453863571025"
+      },
+      {
+        "file": "apps/admin-e2e/src/support/commands.ts",
+        "hash": "11031723810997510506"
+      },
+      {
+        "file": "apps/admin-e2e/src/support/e2e.ts",
+        "hash": "15928825062325902088"
+      },
+      {
+        "file": "apps/admin-e2e/tsconfig.json",
+        "hash": "6711070650399197251"
+      }
+    ],
+    "logistics": [
+      {
+        "file": "apps/logistics/.eslintrc.json",
+        "hash": "4613609310950439083"
+      },
+      {
+        "file": "apps/logistics/app/(auth)/forgot-password/forgot-variant.tsx",
+        "hash": "11716162701430513849",
+        "deps": [
+          "npm:formik",
+          "npm:@apollo/client",
+          "npm:next",
+          "npm:react-hot-toast",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/forgot-password/page.tsx",
+        "hash": "5341820272865662946",
+        "deps": [
+          "helper",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/login/login-control.tsx",
+        "hash": "16132233575715583611",
+        "deps": [
+          "npm:@aws-amplify/ui-react",
+          "shared-ui",
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/login/login-variant.tsx",
+        "hash": "1805523047388736855",
+        "deps": [
+          "npm:react-hot-toast",
+          "npm:formik",
+          "npm:react",
+          "npm:next",
+          "npm:@apollo/client",
+          "npm:firebase"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/login/page.tsx",
+        "hash": "442652562654678415",
+        "deps": [
+          "helper",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/logout/logout-control.tsx",
+        "hash": "252319960673671376",
+        "deps": [
+          "shared-ui",
+          "npm:aws-amplify",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/logout/page.tsx",
+        "hash": "7718984757795412871",
+        "deps": [
+          "helper",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/onboarding/onboarding-control.tsx",
+        "hash": "935524452782237524",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "npm:react-phone-number-input",
+          "npm:aws-amplify",
+          "npm:react",
+          "npm:react-hot-toast",
+          "npm:react-phone-input-2"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/onboarding/onboarding-variant.tsx",
+        "hash": "10052396046258200895",
+        "deps": [
+          "npm:react-hot-toast",
+          "npm:formik",
+          "npm:next",
+          "npm:@apollo/client",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/onboarding/page.tsx",
+        "hash": "2134285470189815351",
+        "deps": [
+          "helper",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/register/page.tsx",
+        "hash": "5134491016914362323",
+        "deps": [
+          "helper",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/register/register-control.tsx",
+        "hash": "6267474048674076439",
+        "deps": [
+          "npm:@aws-amplify/ui-react",
+          "shared-ui",
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/register/register-variant.tsx",
+        "hash": "16434027180264375212",
+        "deps": [
+          "npm:formik",
+          "npm:@apollo/client",
+          "npm:next",
+          "npm:react-phone-number-input",
+          "npm:react",
+          "npm:react-hot-toast",
+          "npm:firebase",
+          "npm:react-slider-verify"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/sso/page.tsx",
+        "hash": "9696558445067809374",
+        "deps": [
+          "helper",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/sso/sso-control.tsx",
+        "hash": "4615198125438616533",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "shared-ui",
+          "npm:aws-amplify",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/update-password/page.tsx",
+        "hash": "14568480784480756642",
+        "deps": [
+          "helper",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/update-password/update-password-variant.tsx",
+        "hash": "5017800069470661640",
+        "deps": [
+          "npm:formik",
+          "npm:next",
+          "npm:@apollo/client",
+          "npm:react",
+          "npm:react-hot-toast"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/(auth)/user-selection/page.tsx",
+        "hash": "16305344035456045168",
+        "deps": [
+          "npm:next",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/api/hello/route.ts",
+        "hash": "12159998604013879547"
+      },
+      {
+        "file": "apps/logistics/app/app/dashboard/dashboard-variant.tsx",
+        "hash": "10072006698962747649",
+        "deps": [
+          "npm:react",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/app/dashboard/page.tsx",
+        "hash": "12432708120072525283",
+        "deps": [
+          "helper",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/app/onboarding/business-info.tsx",
+        "hash": "13187284729409744933",
+        "deps": [
+          "npm:react",
+          "npm:aws-amplify",
+          "npm:react-hot-toast"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/app/onboarding/freight-info.tsx",
+        "hash": "10041580052262661478",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/global.css",
+        "hash": "16218123901536368369"
+      },
+      {
+        "file": "apps/logistics/app/layout.tsx",
+        "hash": "8648144539635329374",
+        "deps": [
+          "npm:aws-amplify",
+          "npm:src/aws-exports",
+          "npm:react-hot-toast",
+          "npm:@apollo/client",
+          "npm:@aws-amplify/ui-react",
+          "npm:react-phone-number-input",
+          "npm:react-toastify"
+        ]
+      },
+      {
+        "file": "apps/logistics/app/page.module.css",
+        "hash": "5708835840392938794"
+      },
+      {
+        "file": "apps/logistics/app/page.tsx",
+        "hash": "12235804337463799854",
+        "deps": [
+          "npm:react",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/logistics/assets/background.jpeg",
+        "hash": "8237872944469175662"
+      },
+      {
+        "file": "apps/logistics/assets/custom.css",
+        "hash": "15803529693021473096"
+      },
+      {
+        "file": "apps/logistics/components/auth-control/auth-control.spec.tsx",
+        "hash": "6359714289982944263",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "apps/logistics/components/auth-control/auth-control.tsx",
+        "hash": "131467456665610417",
+        "deps": [
+          "npm:next",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/logistics/components/cartCounter/cartCounter.tsx",
+        "hash": "6968504077903597965",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "npm:aws-amplify",
+          "npm:react",
+          "npm:react-hot-toast"
+        ]
+      },
+      {
+        "file": "apps/logistics/components/footer/footer.spec.tsx",
+        "hash": "5701646668888584513",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "apps/logistics/components/footer/footer.tsx",
+        "hash": "897518062927287441",
+        "deps": [
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/logistics/components/header/header.tsx",
+        "hash": "13690493829231885714",
+        "deps": [
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/logistics/components/header/headerCartCounter.tsx",
+        "hash": "12945137106257736175",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/logistics/components/menu/menu.spec.tsx",
+        "hash": "6984999523371362899",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "apps/logistics/components/menu/menu.tsx",
+        "hash": "6139842583187817149",
+        "deps": [
+          "npm:next",
+          "npm:react-qr-code"
+        ]
+      },
+      {
+        "file": "apps/logistics/components/modal/otp.tsx",
+        "hash": "13156948649637601149",
+        "deps": [
+          "npm:react",
+          "npm:react-hot-toast",
+          "npm:@apollo/client",
+          "npm:react-otp-input"
+        ]
+      },
+      {
+        "file": "apps/logistics/components/modal/success-modal.tsx",
+        "hash": "2335704204720946856",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/logistics/constants/env.js",
+        "hash": "4375930029515435798"
+      },
+      {
+        "file": "apps/logistics/constants/error_constants.js",
+        "hash": "2511466697018866239"
+      },
+      {
+        "file": "apps/logistics/data/blog.json",
+        "hash": "13920040180492959262"
+      },
+      {
+        "file": "apps/logistics/data/cart.json",
+        "hash": "16648019579021381772"
+      },
+      {
+        "file": "apps/logistics/data/categories.json",
+        "hash": "16128064583339058368"
+      },
+      {
+        "file": "apps/logistics/data/countries.json",
+        "hash": "6996175358800638829"
+      },
+      {
+        "file": "apps/logistics/data/footer.json",
+        "hash": "7679295780302322425"
+      },
+      {
+        "file": "apps/logistics/data/onboarding.json",
+        "hash": "2409745730224881454"
+      },
+      {
+        "file": "apps/logistics/data/product-categories.json",
+        "hash": "16300716492010678037"
+      },
+      {
+        "file": "apps/logistics/data/product-subcategories.json",
+        "hash": "5239215840668446963"
+      },
+      {
+        "file": "apps/logistics/data/slider.json",
+        "hash": "4540802856120253077"
+      },
+      {
+        "file": "apps/logistics/data/success-stories.json",
+        "hash": "13629771205267891196"
+      },
+      {
+        "file": "apps/logistics/firebase.js",
+        "hash": "15523304326038226442",
+        "deps": [
+          "npm:firebase"
+        ]
+      },
+      {
+        "file": "apps/logistics/graphql/mutation/auth/index.js",
+        "hash": "10964495457972446609",
+        "deps": [
+          "npm:@apollo/client"
+        ]
+      },
+      {
+        "file": "apps/logistics/graphql/queries/index.js",
+        "hash": "8119747532832726444",
+        "deps": [
+          "npm:@apollo/client"
+        ]
+      },
+      {
+        "file": "apps/logistics/index.d.ts",
+        "hash": "17021007320214501298"
+      },
+      {
+        "file": "apps/logistics/jest.config.ts",
+        "hash": "5432458783425460267"
+      },
+      {
+        "file": "apps/logistics/next-env.d.ts",
+        "hash": "650381615855576712"
+      },
+      {
+        "file": "apps/logistics/next.config.js",
+        "hash": "14373548018130609030",
+        "deps": [
+          "npm:@nx/next"
+        ]
+      },
+      {
+        "file": "apps/logistics/project.json",
+        "hash": "10659416415794054086"
+      },
+      {
+        "file": "apps/logistics/public/.gitkeep",
+        "hash": "3244421341483603138"
+      },
+      {
+        "file": "apps/logistics/public/favicon.ico",
+        "hash": "15557014581133149043"
+      },
+      {
+        "file": "apps/logistics/styles/index.css",
+        "hash": "12001912456727383374"
+      },
+      {
+        "file": "apps/logistics/tsconfig.json",
+        "hash": "3572995794402625536"
+      },
+      {
+        "file": "apps/logistics/tsconfig.spec.json",
+        "hash": "4919308245432237962"
+      },
+      {
+        "file": "apps/logistics/validations/emailValidation.js",
+        "hash": "13611104773436122923",
+        "deps": [
+          "npm:yup"
+        ]
+      },
+      {
+        "file": "apps/logistics/validations/loginValidation.js",
+        "hash": "10889606044535817976",
+        "deps": [
+          "npm:yup"
+        ]
+      },
+      {
+        "file": "apps/logistics/validations/onboardingValidation.js",
+        "hash": "12061857965123073747",
+        "deps": [
+          "npm:yup"
+        ]
+      },
+      {
+        "file": "apps/logistics/validations/passwordValidation.js",
+        "hash": "2107956983160481230",
+        "deps": [
+          "npm:yup"
+        ]
+      },
+      {
+        "file": "apps/logistics/validations/registerValidation.js",
+        "hash": "1222071711419191506",
+        "deps": [
+          "npm:yup"
+        ]
+      },
+      {
+        "file": "apps/logistics/validations/step1validation.js",
+        "hash": "2910431840461971340",
+        "deps": [
+          "npm:yup"
+        ]
+      },
+      {
+        "file": "apps/logistics/validations/step2validation.js",
+        "hash": "15069790435001578224",
+        "deps": [
+          "npm:yup"
+        ]
+      }
+    ],
+    "admin": [
+      {
+        "file": "apps/admin/.eslintrc.json",
+        "hash": "15554278209890223215"
+      },
+      {
+        "file": "apps/admin/app/(auth)/layout.tsx",
+        "hash": "13310943196593058863"
+      },
+      {
+        "file": "apps/admin/app/(auth)/login/login-control.tsx",
+        "hash": "16615935842304433007",
+        "deps": [
+          "npm:@aws-amplify/ui-react",
+          "shared-ui",
+          "npm:aws-amplify",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/(auth)/login/page.tsx",
+        "hash": "3149354987875084247"
+      },
+      {
+        "file": "apps/admin/app/(auth)/logout/logout-control.tsx",
+        "hash": "7241056542956057927",
+        "deps": [
+          "shared-ui",
+          "npm:aws-amplify",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/(auth)/logout/page.tsx",
+        "hash": "7718984757795412871",
+        "deps": [
+          "helper",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/admin/app/(auth)/onboarding/onboarding-control.tsx",
+        "hash": "5119540380288981780",
+        "deps": [
+          "shared-ui",
+          "npm:aws-amplify",
+          "npm:react",
+          "npm:react-hot-toast",
+          "npm:react-phone-input-2"
+        ]
+      },
+      {
+        "file": "apps/admin/app/(auth)/onboarding/page.tsx",
+        "hash": "6353350402310675284",
+        "deps": [
+          "helper",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/admin/app/(auth)/register/page.tsx",
+        "hash": "8988169837063236238"
+      },
+      {
+        "file": "apps/admin/app/(auth)/register/register-control.tsx",
+        "hash": "2084979716501550264",
+        "deps": [
+          "npm:@aws-amplify/ui-react",
+          "shared-ui",
+          "npm:aws-amplify",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/(auth)/sso/page.tsx",
+        "hash": "9696558445067809374",
+        "deps": [
+          "helper",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/admin/app/(auth)/sso/sso-control.tsx",
+        "hash": "8847221592133184361",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "shared-ui",
+          "npm:aws-amplify",
+          "npm:react",
+          "npm:react-hot-toast"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/assets/styles/custom.css",
+        "hash": "9025309520934944149"
+      },
+      {
+        "file": "apps/admin/app/app/categories/CategoryList.tsx",
+        "hash": "18210558611752339237",
+        "deps": [
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react",
+          "npm:react-hot-toast"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/categories/create/CreateCategory.tsx",
+        "hash": "14768950307387732774",
+        "deps": [
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react",
+          "npm:react-hot-toast"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/categories/create/page.tsx",
+        "hash": "8608325759823152982",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/categories/edit/[id]/page.tsx",
+        "hash": "9500159310706512365",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/categories/page.tsx",
+        "hash": "13147390500232418978",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/dashboard/Dashboard.tsx",
+        "hash": "10843261206317090191",
+        "deps": [
+          "npm:aws-amplify",
+          "npm:moment",
+          "npm:react",
+          "npm:react-hot-toast",
+          "npm:bootstrap-daterangepicker",
+          "npm:react-bootstrap-daterangepicker"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/dashboard/page.tsx",
+        "hash": "3927892871745950962",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/layout.tsx",
+        "hash": "4833563322425204753",
+        "deps": [
+          "shared-ui",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/logistics/Logistics.tsx",
+        "hash": "16052199405038357821",
+        "deps": [
+          "npm:react",
+          "npm:@react-google-maps/api",
+          "npm:aws-amplify",
+          "npm:@aws-amplify/api",
+          "npm:react-bootstrap",
+          "npm:swiper"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/logistics/page.tsx",
+        "hash": "6792755078520895028",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/new-seller-users/BuyerList.tsx",
+        "hash": "6810527512197334684",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "npm:aws-amplify",
+          "npm:react",
+          "npm:react-star-ratings"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/new-seller-users/NewSellersList.tsx",
+        "hash": "14966024164522993910",
+        "deps": [
+          "npm:react",
+          "npm:react-select"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/new-seller-users/SellerList.tsx",
+        "hash": "5032762954304967924",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "npm:aws-amplify",
+          "npm:react",
+          "npm:react-star-ratings"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/new-seller-users/page.tsx",
+        "hash": "650205462101622571",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/not-authorized/page.tsx",
+        "hash": "16285955347556500231",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/orders/OrderList.tsx",
+        "hash": "15536785087029835493",
+        "deps": [
+          "npm:aws-amplify",
+          "npm:moment",
+          "npm:react",
+          "npm:react-select",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/orders/page.tsx",
+        "hash": "12931189470099164046",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/orders/view/[id]/OrderDetails.tsx",
+        "hash": "259669209955208087",
+        "deps": [
+          "npm:aws-amplify",
+          "npm:moment",
+          "npm:react",
+          "npm:react-bootstrap",
+          "npm:react-hot-toast",
+          "npm:react-select",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/orders/view/[id]/page.tsx",
+        "hash": "7076437217777665690",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/product-reviews/ProductReviews.tsx",
+        "hash": "17458776300097753183",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/product-reviews/page.tsx",
+        "hash": "9386318891491391498",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/products/ProductList.tsx",
+        "hash": "10157311692265048247",
+        "deps": [
+          "npm:@aws-amplify/ui-react",
+          "npm:aws-amplify",
+          "npm:moment",
+          "npm:next",
+          "npm:react",
+          "npm:react-bootstrap",
+          "npm:react-hot-toast",
+          "npm:react-star-ratings"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/products/page.tsx",
+        "hash": "12811641130091685519"
+      },
+      {
+        "file": "apps/admin/app/app/products/view/[id]/ViewProduct.tsx",
+        "hash": "16432102663488958185",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react",
+          "npm:react-hot-toast",
+          "npm:react-select"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/products/view/[id]/page.tsx",
+        "hash": "471478370645267481",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/profile/Profile.tsx",
+        "hash": "5690834286881729969",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "shared-ui",
+          "npm:aws-amplify",
+          "npm:react",
+          "npm:src/aws-exports",
+          "npm:react-hot-toast"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/profile/page.tsx",
+        "hash": "9559835056547710568",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/sellers/SellerList.tsx",
+        "hash": "10792398055387244099",
+        "deps": [
+          "npm:@aws-amplify/ui-react",
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react",
+          "npm:react-hot-toast",
+          "npm:react-star-ratings"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/sellers/page.tsx",
+        "hash": "6734193375597732542",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/sellers/view/[id]/ViewSeller.tsx",
+        "hash": "13608173754529785741",
+        "deps": [
+          "shared-ui",
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react",
+          "npm:react-hot-toast"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/sellers/view/[id]/page.tsx",
+        "hash": "10960196367860045686",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/subcategories/SubCategoriesList.tsx",
+        "hash": "10741791789873067684",
+        "deps": [
+          "npm:@aws-amplify/ui-react",
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react",
+          "npm:react-hot-toast"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/subcategories/create/CreateSubCategory.tsx",
+        "hash": "2284297502281290381",
+        "deps": [
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react",
+          "npm:react-hot-toast",
+          "npm:react-select"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/subcategories/create/page.tsx",
+        "hash": "11491632707644033570",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/subcategories/edit/[id]/page.tsx",
+        "hash": "17817528326802413634",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/subcategories/page.tsx",
+        "hash": "14198441474691724254"
+      },
+      {
+        "file": "apps/admin/app/app/transactions/TransactionList.tsx",
+        "hash": "6889596542903905645",
+        "deps": [
+          "npm:aws-amplify",
+          "npm:moment",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/transactions/page.tsx",
+        "hash": "12407451772195608936",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/users/UserList.tsx",
+        "hash": "6572244750948521460",
+        "deps": [
+          "npm:aws-amplify",
+          "npm:react",
+          "npm:react-hot-toast",
+          "npm:react-select"
+        ]
+      },
+      {
+        "file": "apps/admin/app/app/users/page.tsx",
+        "hash": "11246149086492741602",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/layout.tsx",
+        "hash": "17376612519557225284",
+        "deps": [
+          "shared-ui",
+          "npm:aws-amplify",
+          "npm:react-hot-toast",
+          "npm:src/aws-exports",
+          "npm:@aws-amplify/ui-react",
+          "npm:react-phone-number-input",
+          "npm:react-toastify"
+        ]
+      },
+      {
+        "file": "apps/admin/app/not-authorized/page.tsx",
+        "hash": "10098895087787056263",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/app/page.tsx",
+        "hash": "11426549796793045558"
+      },
+      {
+        "file": "apps/admin/components/admin-header/AdminHeader.tsx",
+        "hash": "4560250501031842133",
+        "deps": [
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/components/chartadmin/chartadmin.module.css",
+        "hash": "9824504850739023139"
+      },
+      {
+        "file": "apps/admin/components/chartadmin/chartadmin.spec.tsx",
+        "hash": "5690325627461479780",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "apps/admin/components/chartadmin/chartadmin.tsx",
+        "hash": "7736465847819047875",
+        "deps": [
+          "npm:react",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/admin/components/layout/layout.module.css",
+        "hash": "9824504850739023139"
+      },
+      {
+        "file": "apps/admin/components/layout/layout.spec.tsx",
+        "hash": "14695761129603013492",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "apps/admin/components/layout/layout.tsx",
+        "hash": "1717657438063927724",
+        "deps": [
+          "npm:algoliasearch",
+          "npm:react-toastify"
+        ]
+      },
+      {
+        "file": "apps/admin/components/pagination.tsx",
+        "hash": "5392158724126617601"
+      },
+      {
+        "file": "apps/admin/components/public-header/PublicHeader.tsx",
+        "hash": "17038054693475258424",
+        "deps": [
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react",
+          "npm:react-hot-toast"
+        ]
+      },
+      {
+        "file": "apps/admin/components/star/star.module.css",
+        "hash": "9824504850739023139"
+      },
+      {
+        "file": "apps/admin/components/star/star.spec.tsx",
+        "hash": "5261996402227201179",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "apps/admin/components/star/star.tsx",
+        "hash": "4077379255593345145",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/components/table-header/TableHeader.tsx",
+        "hash": "17489995165652968348",
+        "deps": [
+          "npm:react",
+          "npm:react-select",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/admin/components/table/table.module.css",
+        "hash": "9824504850739023139"
+      },
+      {
+        "file": "apps/admin/components/table/table.spec.tsx",
+        "hash": "3742825139604623523",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "apps/admin/components/table/table.tsx",
+        "hash": "9779558567204054183"
+      },
+      {
+        "file": "apps/admin/components/top-nav/top-nav.module.css",
+        "hash": "9824504850739023139"
+      },
+      {
+        "file": "apps/admin/components/top-nav/top-nav.spec.tsx",
+        "hash": "11013266686552060576",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "apps/admin/components/top-nav/top-nav.tsx",
+        "hash": "10153350087257906174",
+        "deps": [
+          "npm:aws-amplify",
+          "npm:moment",
+          "npm:../../../../src/aws-exports",
+          "npm:next",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/components/utils/utils.ts",
+        "hash": "5132018473766593393",
+        "deps": [
+          "npm:aws-amplify",
+          "npm:react-hot-toast"
+        ]
+      },
+      {
+        "file": "apps/admin/data/category.json",
+        "hash": "13396587066575760456"
+      },
+      {
+        "file": "apps/admin/data/menu.json",
+        "hash": "17088520706089559037"
+      },
+      {
+        "file": "apps/admin/data/new_seller.json",
+        "hash": "104094625585962211"
+      },
+      {
+        "file": "apps/admin/data/order_status.json",
+        "hash": "5763777168723484906"
+      },
+      {
+        "file": "apps/admin/data/product_review.json",
+        "hash": "2408909698414548948"
+      },
+      {
+        "file": "apps/admin/data/products.json",
+        "hash": "16993111286309879429"
+      },
+      {
+        "file": "apps/admin/data/seller.json",
+        "hash": "15295616305492866092"
+      },
+      {
+        "file": "apps/admin/data/shipment.json",
+        "hash": "7517766997704172169"
+      },
+      {
+        "file": "apps/admin/data/sub_category.json",
+        "hash": "3840427233207849835"
+      },
+      {
+        "file": "apps/admin/data/transactions.json",
+        "hash": "8573779009282555426"
+      },
+      {
+        "file": "apps/admin/data/users.json",
+        "hash": "16394957468997882818"
+      },
+      {
+        "file": "apps/admin/hooks/usePaginations.ts",
+        "hash": "9667479373741495875",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/admin/index.d.ts",
+        "hash": "17021007320214501298"
+      },
+      {
+        "file": "apps/admin/jest.config.ts",
+        "hash": "5963430290083124711"
+      },
+      {
+        "file": "apps/admin/next-env.d.ts",
+        "hash": "650381615855576712"
+      },
+      {
+        "file": "apps/admin/next.config.js",
+        "hash": "12969428380414939859",
+        "deps": [
+          "npm:@nx/next"
+        ]
+      },
+      {
+        "file": "apps/admin/package.json",
+        "hash": "9125075774665495698",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "npm:@aws-amplify/ui-react",
+          "npm:@nx/next",
+          "npm:algoliasearch",
+          "npm:aws-amplify",
+          "npm:moment",
+          "npm:next",
+          "npm:react",
+          "npm:react-dom",
+          "npm:react-toastify",
+          "npm:typescript"
+        ]
+      },
+      {
+        "file": "apps/admin/project.json",
+        "hash": "18188027440090302779"
+      },
+      {
+        "file": "apps/admin/public/.gitkeep",
+        "hash": "3244421341483603138"
+      },
+      {
+        "file": "apps/admin/public/Images/background.png",
+        "hash": "10805432211592082419"
+      },
+      {
+        "file": "apps/admin/public/Images/favicon.png",
+        "hash": "239919464852658509"
+      },
+      {
+        "file": "apps/admin/public/data/Table/buyers.json",
+        "hash": "11867051715562460359"
+      },
+      {
+        "file": "apps/admin/public/data/Table/categories.json",
+        "hash": "13913754082204227865"
+      },
+      {
+        "file": "apps/admin/public/data/Table/orders.json",
+        "hash": "4110898216344979151"
+      },
+      {
+        "file": "apps/admin/public/data/Table/products.json",
+        "hash": "14746442966458310237"
+      },
+      {
+        "file": "apps/admin/public/data/Table/return.json",
+        "hash": "11970181535553095044"
+      },
+      {
+        "file": "apps/admin/public/data/Table/review.json",
+        "hash": "16442741530251329032"
+      },
+      {
+        "file": "apps/admin/public/data/Table/sellers.json",
+        "hash": "6527580825056784855"
+      },
+      {
+        "file": "apps/admin/public/data/Table/transaction.json",
+        "hash": "8567670632038005538"
+      },
+      {
+        "file": "apps/admin/public/data/Table/users.json",
+        "hash": "5645756934846965423"
+      },
+      {
+        "file": "apps/admin/public/favicon.ico",
+        "hash": "15557014581133149043"
+      },
+      {
+        "file": "apps/admin/public/styles/font/bootstrap-icons.min.css",
+        "hash": "13336370231911332468"
+      },
+      {
+        "file": "apps/admin/public/styles/font/feather-icons.css",
+        "hash": "1154443056332293030"
+      },
+      {
+        "file": "apps/admin/public/styles/font/fonts/bootstrap-icons.woff2",
+        "hash": "13395723261376899051"
+      },
+      {
+        "file": "apps/admin/public/styles/font/fonts/feather-icons.woff",
+        "hash": "2730271182029528635"
+      },
+      {
+        "file": "apps/admin/tsconfig.json",
+        "hash": "6861408615045824033"
+      },
+      {
+        "file": "apps/admin/tsconfig.spec.json",
+        "hash": "4919308245432237962"
+      }
+    ],
+    "helper": [
+      {
+        "file": "libs/helper/.eslintrc.json",
+        "hash": "14921153827776288937"
+      },
+      {
+        "file": "libs/helper/README.md",
+        "hash": "6561655599395775223"
+      },
+      {
+        "file": "libs/helper/jest.config.ts",
+        "hash": "6785068460563447656"
+      },
+      {
+        "file": "libs/helper/package.json",
+        "hash": "15078921444279352419"
+      },
+      {
+        "file": "libs/helper/project.json",
+        "hash": "9122839895041818635"
+      },
+      {
+        "file": "libs/helper/src/index.ts",
+        "hash": "3006012413068793851"
+      },
+      {
+        "file": "libs/helper/src/lib/helper.spec.ts",
+        "hash": "16834787052100655820"
+      },
+      {
+        "file": "libs/helper/src/lib/helper.ts",
+        "hash": "933825688969209192",
+        "deps": [
+          "npm:algoliasearch"
+        ]
+      },
+      {
+        "file": "libs/helper/tsconfig.json",
+        "hash": "10294729341131714718"
+      },
+      {
+        "file": "libs/helper/tsconfig.lib.json",
+        "hash": "17512648156706774563"
+      },
+      {
+        "file": "libs/helper/tsconfig.spec.json",
+        "hash": "11194536110028348959"
+      }
+    ],
     "ppd": [
       {
         "file": "apps/ppd/.eslintrc.json",
@@ -536,7 +1815,7 @@
       },
       {
         "file": "apps/ppd/app/(auth)/onboarding/StepOneOnboarding.tsx",
-        "hash": "2939538866870303234",
+        "hash": "4335982435392207686",
         "deps": [
           "npm:react",
           "npm:formik",
@@ -559,7 +1838,7 @@
       },
       {
         "file": "apps/ppd/app/(auth)/onboarding/StepTwoOnboarding.tsx",
-        "hash": "4735331588668938179",
+        "hash": "3453564088773981429",
         "deps": [
           "npm:react-hot-toast",
           "npm:formik",
@@ -1263,7 +2542,7 @@
       },
       {
         "file": "apps/ppd/app/app/message/index.tsx",
-        "hash": "14435876585401047282",
+        "hash": "8481569823011045670",
         "deps": [
           "npm:react",
           "npm:@apollo/client",
@@ -1336,7 +2615,7 @@
       },
       {
         "file": "apps/ppd/app/app/order-history/[id]/page.tsx",
-        "hash": "11423693965337371754",
+        "hash": "11158601050348766769",
         "deps": [
           "npm:react",
           "npm:next",
@@ -1455,7 +2734,7 @@
       },
       {
         "file": "apps/ppd/app/app/profile/bankdetails.tsx",
-        "hash": "3430621354546009504",
+        "hash": "3290750764701591180",
         "deps": [
           "npm:react",
           "npm:@apollo/client",
@@ -1475,7 +2754,7 @@
       },
       {
         "file": "apps/ppd/app/app/profile/edit/EditBusinessInformation.tsx",
-        "hash": "1612035371101807319",
+        "hash": "18391364570039168170",
         "deps": [
           "npm:react",
           "npm:@apollo/client",
@@ -1487,7 +2766,7 @@
       },
       {
         "file": "apps/ppd/app/app/profile/edit/EditBusinessProfile.tsx",
-        "hash": "9650400595619855406",
+        "hash": "16463928128624634178",
         "deps": [
           "npm:formik",
           "npm:react-hot-toast",
@@ -1520,7 +2799,7 @@
       },
       {
         "file": "apps/ppd/app/app/profile/index.tsx",
-        "hash": "2681058878115078460",
+        "hash": "9783766886644489476",
         "deps": [
           "npm:react",
           "npm:react-hot-toast",
@@ -1733,7 +3012,7 @@
       },
       {
         "file": "apps/ppd/app/app/rfq-details/[id]/page.tsx",
-        "hash": "9479675415672330211",
+        "hash": "4979853753495087099",
         "deps": [
           "npm:next",
           "npm:react",
@@ -1794,7 +3073,7 @@
       },
       {
         "file": "apps/ppd/app/app/rfq/open-rfq.tsx",
-        "hash": "15059088912124215947",
+        "hash": "10985278016530853756",
         "deps": [
           "npm:react",
           "npm:next",
@@ -2167,7 +3446,7 @@
       },
       {
         "file": "apps/ppd/app/layout.tsx",
-        "hash": "1327738445602515855",
+        "hash": "4688619709281895120",
         "deps": [
           "npm:react",
           "npm:next",
@@ -2531,13 +3810,14 @@
       },
       {
         "file": "apps/ppd/components/aisearchBar/ChatWindow.tsx",
-        "hash": "16493994741585520597",
+        "hash": "1442416429003008407",
         "deps": [
           "npm:react",
           "npm:lucide-react",
           "npm:next",
           "npm:html-react-parser",
-          "npm:js-cookie"
+          "npm:js-cookie",
+          "npm:react-hot-toast"
         ]
       },
       {
@@ -2552,7 +3832,7 @@
       },
       {
         "file": "apps/ppd/components/aisearchBar/searchBar.css",
-        "hash": "8844408084681061100"
+        "hash": "830152798285570416"
       },
       {
         "file": "apps/ppd/components/app-promo/AppEngagementModal.tsx",
@@ -2633,7 +3913,7 @@
       },
       {
         "file": "apps/ppd/components/cards/rfq-card.tsx",
-        "hash": "11604485754500057073",
+        "hash": "16266682679986836294",
         "deps": [
           "npm:next",
           "npm:react",
@@ -2792,22 +4072,25 @@
       },
       {
         "file": "apps/ppd/components/message/chat-box.tsx",
-        "hash": "8897064833525607941",
+        "hash": "6458836149857523447",
         "deps": [
+          "npm:react",
           "npm:react-hot-toast",
           "npm:aws-amplify"
         ]
       },
       {
         "file": "apps/ppd/components/message/chat-header.tsx",
-        "hash": "2960909063216601733",
+        "hash": "10382901690359294622",
         "deps": [
-          "npm:react"
+          "npm:react",
+          "npm:js-cookie",
+          "npm:moment"
         ]
       },
       {
         "file": "apps/ppd/components/message/chat-message.tsx",
-        "hash": "13672744038599001406",
+        "hash": "14561218435948475963",
         "deps": [
           "npm:react",
           "npm:moment",
@@ -2818,18 +4101,18 @@
       },
       {
         "file": "apps/ppd/components/message/chat-not-found.tsx",
-        "hash": "4006196894051448928"
+        "hash": "12657297575244452277"
       },
       {
         "file": "apps/ppd/components/message/chat-sidebar-search.tsx",
-        "hash": "2344892008586746021",
+        "hash": "14488723092018644058",
         "deps": [
           "npm:react"
         ]
       },
       {
         "file": "apps/ppd/components/message/chat-sidebar.tsx",
-        "hash": "2946973274577660147",
+        "hash": "13908597529706916470",
         "deps": [
           "npm:react"
         ]
@@ -2880,7 +4163,7 @@
       },
       {
         "file": "apps/ppd/components/modal/PayXLoginModal.tsx",
-        "hash": "10567926645003831778",
+        "hash": "1207349255884879840",
         "deps": [
           "npm:formik"
         ]
@@ -3573,7 +4856,7 @@
       },
       {
         "file": "apps/ppd/constants/socket_constant.ts",
-        "hash": "13196309141131753881"
+        "hash": "14968912312021141652"
       },
       {
         "file": "apps/ppd/data/admin_menu.jsx",
@@ -3683,7 +4966,7 @@
       },
       {
         "file": "apps/ppd/graphql/queries/gdpr.js",
-        "hash": "17235645661182059088",
+        "hash": "1915915128104466819",
         "deps": [
           "npm:@apollo/client"
         ]
@@ -3751,7 +5034,7 @@
       },
       {
         "file": "apps/ppd/middleware.ts",
-        "hash": "13190713070257676174",
+        "hash": "11593491611298156960",
         "deps": [
           "npm:next"
         ]
@@ -3813,7 +5096,7 @@
       },
       {
         "file": "apps/ppd/styles/index.css",
-        "hash": "5274653896648739484"
+        "hash": "10122274739320644593"
       },
       {
         "file": "apps/ppd/styles/index1.css",
@@ -3864,7 +5147,7 @@
       },
       {
         "file": "apps/ppd/utils/functions.ts",
-        "hash": "7977546626727490617",
+        "hash": "2089903149465151667",
         "deps": [
           "npm:@apollo/client",
           "npm:react-hot-toast",
@@ -3886,7 +5169,7 @@
       },
       {
         "file": "apps/ppd/utils/messageSocket.tsx",
-        "hash": "13360047957765404565",
+        "hash": "9367068539857654666",
         "deps": [
           "npm:socket.io-client",
           "npm:js-cookie"
@@ -4141,64 +5424,77 @@
         "deps": [
           "npm:yup"
         ]
-      }
-    ],
-    "helper": [
-      {
-        "file": "libs/helper/.eslintrc.json",
-        "hash": "14921153827776288937"
       },
       {
-        "file": "libs/helper/README.md",
-        "hash": "6561655599395775223"
+        "file": "apps/ppd/components/message/attachment-viewer.css",
+        "hash": "16531990637536950720"
       },
       {
-        "file": "libs/helper/jest.config.ts",
-        "hash": "6785068460563447656"
-      },
-      {
-        "file": "libs/helper/package.json",
-        "hash": "15078921444279352419"
-      },
-      {
-        "file": "libs/helper/project.json",
-        "hash": "9122839895041818635"
-      },
-      {
-        "file": "libs/helper/src/index.ts",
-        "hash": "3006012413068793851"
-      },
-      {
-        "file": "libs/helper/src/lib/helper.spec.ts",
-        "hash": "16834787052100655820"
-      },
-      {
-        "file": "libs/helper/src/lib/helper.ts",
-        "hash": "933825688969209192",
+        "file": "apps/ppd/components/message/attachment-viewer.tsx",
+        "hash": "5346758851619627133",
         "deps": [
-          "npm:algoliasearch"
+          "npm:react"
         ]
       },
       {
-        "file": "libs/helper/tsconfig.json",
-        "hash": "10294729341131714718"
+        "file": "apps/ppd/components/modal/selectbankmodal.tsx",
+        "hash": "9153666627070379810",
+        "deps": [
+          "npm:react"
+        ]
       },
       {
-        "file": "libs/helper/tsconfig.lib.json",
-        "hash": "17512648156706774563"
+        "file": "apps/ppd/components/message/new-chat-modals.tsx",
+        "hash": "3293418904777892088",
+        "deps": [
+          "npm:react",
+          "npm:@apollo/client",
+          "npm:js-cookie",
+          "npm:react-hot-toast",
+          "npm:axios"
+        ]
       },
       {
-        "file": "libs/helper/tsconfig.spec.json",
-        "hash": "11194536110028348959"
+        "file": "apps/ppd/components/message/message-dropdown.tsx",
+        "hash": "8029831242912976346",
+        "deps": [
+          "npm:react",
+          "npm:axios",
+          "npm:js-cookie",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/ppd/components/message/new-chat-modals.css",
+        "hash": "3244421341483603138"
+      },
+      {
+        "file": "apps/ppd/utils/rfqProfileQuery.ts",
+        "hash": "9808873806701954139",
+        "deps": [
+          "npm:js-cookie"
+        ]
+      },
+      {
+        "file": "apps/ppd/components/message/profile-modal.css",
+        "hash": "7583522046602288115"
+      },
+      {
+        "file": "apps/ppd/components/message/profile-modal.tsx",
+        "hash": "17452506760209084616",
+        "deps": [
+          "npm:react",
+          "npm:@apollo/client"
+        ]
       }
     ],
-    "admin-e2e": [
+    "buyer-e2e": [
       {
-        "file": "apps/admin-e2e/.eslintrc.json",
+        "file": "apps/buyer-e2e/.eslintrc.json",
         "hash": "10799368048025705622"
       },
       {
-        "file": "apps/admin-e2e/cypress.config.ts",
+        "file": "apps/buyer-e2e/cypress.config.ts",
         "hash": "10128070837426886452",
         "deps": [
           "npm:cypress",
@@ -4206,31 +5502,31 @@
         ]
       },
       {
-        "file": "apps/admin-e2e/project.json",
-        "hash": "16682454269426037301"
+        "file": "apps/buyer-e2e/project.json",
+        "hash": "13561047973532953615"
       },
       {
-        "file": "apps/admin-e2e/src/e2e/app.cy.ts",
-        "hash": "5783667693690132776"
+        "file": "apps/buyer-e2e/src/e2e/app.cy.ts",
+        "hash": "5006372964753360940"
       },
       {
-        "file": "apps/admin-e2e/src/fixtures/example.json",
+        "file": "apps/buyer-e2e/src/fixtures/example.json",
         "hash": "17341819486505642070"
       },
       {
-        "file": "apps/admin-e2e/src/support/app.po.ts",
+        "file": "apps/buyer-e2e/src/support/app.po.ts",
         "hash": "5364106453863571025"
       },
       {
-        "file": "apps/admin-e2e/src/support/commands.ts",
-        "hash": "11031723810997510506"
+        "file": "apps/buyer-e2e/src/support/commands.ts",
+        "hash": "13376678162608379215"
       },
       {
-        "file": "apps/admin-e2e/src/support/e2e.ts",
+        "file": "apps/buyer-e2e/src/support/e2e.ts",
         "hash": "15928825062325902088"
       },
       {
-        "file": "apps/admin-e2e/tsconfig.json",
+        "file": "apps/buyer-e2e/tsconfig.json",
         "hash": "6711070650399197251"
       }
     ],
@@ -4327,15 +5623,16 @@
       },
       {
         "file": "apps/seller/app/(auth)/onboarding/OnboardingPage.tsx",
-        "hash": "1279442632908765784",
+        "hash": "16555079253982830915",
         "deps": [
           "npm:react",
-          "npm:@apollo/client"
+          "npm:@apollo/client",
+          "npm:js-cookie"
         ]
       },
       {
         "file": "apps/seller/app/(auth)/onboarding/StepOneOnboarding.tsx",
-        "hash": "5574778833128637780",
+        "hash": "10136423145832535386",
         "deps": [
           "npm:react",
           "npm:formik",
@@ -4345,7 +5642,7 @@
       },
       {
         "file": "apps/seller/app/(auth)/onboarding/StepThreeOnboarding.tsx",
-        "hash": "15576177836160572221",
+        "hash": "9849346319893343396",
         "deps": [
           "npm:react",
           "npm:formik",
@@ -4357,7 +5654,7 @@
       },
       {
         "file": "apps/seller/app/(auth)/onboarding/StepTwoOnboarding.tsx",
-        "hash": "3950233756045660685",
+        "hash": "9494034761524352382",
         "deps": [
           "npm:react-hot-toast",
           "npm:formik",
@@ -4985,7 +6282,7 @@
       },
       {
         "file": "apps/seller/app/app/accepted-rfq-view-quote/[id]/index.tsx",
-        "hash": "6420897184058345908",
+        "hash": "14415760610008746957",
         "deps": [
           "npm:react",
           "npm:@apollo/client",
@@ -5066,7 +6363,7 @@
       },
       {
         "file": "apps/seller/app/app/dashboard/dashboard-control.tsx",
-        "hash": "5791241466722616793",
+        "hash": "5783023444077484013",
         "deps": [
           "npm:@apollo/client",
           "npm:react",
@@ -5223,11 +6520,11 @@
       },
       {
         "file": "apps/seller/app/app/message/index.css",
-        "hash": "16305340997526459687"
+        "hash": "7503427665147347018"
       },
       {
         "file": "apps/seller/app/app/message/index.tsx",
-        "hash": "10513935088209582333",
+        "hash": "17638623518000586600",
         "deps": [
           "npm:react",
           "npm:@apollo/client",
@@ -5256,7 +6553,7 @@
       },
       {
         "file": "apps/seller/app/app/onGoing-rfq-view-quote/[id]/index.tsx",
-        "hash": "7391789797116206929",
+        "hash": "15866391435290228517",
         "deps": [
           "npm:next",
           "npm:@apollo/client",
@@ -5363,7 +6660,7 @@
       },
       {
         "file": "apps/seller/app/app/order/[id]/page.tsx",
-        "hash": "12832970406851765706",
+        "hash": "14050987849069490282",
         "deps": [
           "npm:react",
           "npm:react-bootstrap",
@@ -5509,7 +6806,7 @@
       },
       {
         "file": "apps/seller/app/app/product/create/createProductLayout.tsx",
-        "hash": "6116398815307065960",
+        "hash": "3761611533574081314",
         "deps": [
           "npm:aws-amplify",
           "npm:next",
@@ -5628,7 +6925,7 @@
       },
       {
         "file": "apps/seller/app/app/profile/edit/EditBusinessDocument.tsx",
-        "hash": "11275481442924441486",
+        "hash": "12633852752336136235",
         "deps": [
           "npm:react-hot-toast",
           "npm:formik",
@@ -5637,7 +6934,7 @@
       },
       {
         "file": "apps/seller/app/app/profile/edit/EditBusinessInfo.tsx",
-        "hash": "16038111887716489267",
+        "hash": "4437111861079819632",
         "deps": [
           "npm:react",
           "npm:@apollo/client",
@@ -5648,7 +6945,7 @@
       },
       {
         "file": "apps/seller/app/app/profile/edit/EditBusinessProfile.tsx",
-        "hash": "4397448959630857521",
+        "hash": "17946075324157211381",
         "deps": [
           "npm:formik",
           "npm:react-hot-toast",
@@ -5674,7 +6971,7 @@
       },
       {
         "file": "apps/seller/app/app/profile/index.tsx",
-        "hash": "2898603773554759446",
+        "hash": "17862191711801028589",
         "deps": [
           "shared-ui",
           "npm:react",
@@ -5782,7 +7079,7 @@
       },
       {
         "file": "apps/seller/app/app/rfq/accepted-rfq.tsx",
-        "hash": "17361111044461773549",
+        "hash": "18093181852328012552",
         "deps": [
           "npm:react",
           "npm:@apollo/client",
@@ -5825,7 +7122,7 @@
       },
       {
         "file": "apps/seller/app/app/rfq/open-rfq.tsx",
-        "hash": "1342269011207547034",
+        "hash": "4016234697041364538",
         "deps": [
           "npm:react",
           "npm:@apollo/client",
@@ -6045,7 +7342,7 @@
       },
       {
         "file": "apps/seller/app/layout.tsx",
-        "hash": "16707203586043739558",
+        "hash": "2209217634663132397",
         "deps": [
           "npm:react",
           "npm:next",
@@ -6490,7 +7787,7 @@
       },
       {
         "file": "apps/seller/components/ProductModal/productAiUpload.tsx",
-        "hash": "7298067039365797940",
+        "hash": "7799976383311422492",
         "deps": [
           "npm:react",
           "npm:react-bootstrap",
@@ -6500,7 +7797,7 @@
       },
       {
         "file": "apps/seller/components/ProductModal/productChooseMode.tsx",
-        "hash": "7889714958012313873",
+        "hash": "16421597295099882016",
         "deps": [
           "npm:react",
           "npm:react-bootstrap",
@@ -6545,13 +7842,14 @@
       },
       {
         "file": "apps/seller/components/aisearchBar/ChatWindow.tsx",
-        "hash": "5213871632423388725",
+        "hash": "17998311886863383067",
         "deps": [
           "npm:react",
           "npm:lucide-react",
           "npm:next",
           "npm:html-react-parser",
-          "npm:js-cookie"
+          "npm:js-cookie",
+          "npm:react-hot-toast"
         ]
       },
       {
@@ -6566,7 +7864,7 @@
       },
       {
         "file": "apps/seller/components/aisearchBar/searchBar.css",
-        "hash": "10721321154523182331"
+        "hash": "8489851610818224952"
       },
       {
         "file": "apps/seller/components/app-promo/AppEngagementModal.tsx",
@@ -6668,7 +7966,7 @@
       },
       {
         "file": "apps/seller/components/cards/rfq-card.tsx",
-        "hash": "11185545348521812112",
+        "hash": "13138180605432571091",
         "deps": [
           "npm:next",
           "npm:react"
@@ -6782,7 +8080,7 @@
       },
       {
         "file": "apps/seller/components/integrityTracker/trackerAddDetail.tsx",
-        "hash": "15671372516496900165",
+        "hash": "11203475473167728444",
         "deps": [
           "npm:react",
           "npm:@apollo/client",
@@ -6799,8 +8097,9 @@
       },
       {
         "file": "apps/seller/components/message/chat-box.tsx",
-        "hash": "5214162048315753321",
+        "hash": "11878440056732189684",
         "deps": [
+          "npm:react",
           "npm:react-hot-toast",
           "npm:aws-amplify",
           "npm:next"
@@ -6808,14 +8107,16 @@
       },
       {
         "file": "apps/seller/components/message/chat-header.tsx",
-        "hash": "14199983007878162060",
+        "hash": "684267342407193724",
         "deps": [
-          "npm:react"
+          "npm:react",
+          "npm:js-cookie",
+          "npm:moment"
         ]
       },
       {
         "file": "apps/seller/components/message/chat-message.tsx",
-        "hash": "5584830638381107824",
+        "hash": "13557956277817568036",
         "deps": [
           "npm:react",
           "npm:moment",
@@ -6826,18 +8127,18 @@
       },
       {
         "file": "apps/seller/components/message/chat-not-found.tsx",
-        "hash": "5250284423557067583"
+        "hash": "3950054145378171525"
       },
       {
         "file": "apps/seller/components/message/chat-sidebar-search.tsx",
-        "hash": "2344892008586746021",
+        "hash": "15635167465669696577",
         "deps": [
           "npm:react"
         ]
       },
       {
         "file": "apps/seller/components/message/chat-sidebar.tsx",
-        "hash": "14292730548394870974"
+        "hash": "9030326385592962313"
       },
       {
         "file": "apps/seller/components/modal/AlertModal.tsx",
@@ -6860,7 +8161,7 @@
       },
       {
         "file": "apps/seller/components/modal/BankListModal.tsx",
-        "hash": "10714001192499428706",
+        "hash": "17308346557863911013",
         "deps": [
           "npm:react",
           "shared-ui",
@@ -6899,7 +8200,7 @@
       },
       {
         "file": "apps/seller/components/modal/PayX-Payment-Modal.tsx",
-        "hash": "12622238941266620967",
+        "hash": "14284945256081832699",
         "deps": [
           "npm:react",
           "npm:lucide-react"
@@ -6907,7 +8208,7 @@
       },
       {
         "file": "apps/seller/components/modal/PayXLoginModal.tsx",
-        "hash": "15909570843412976097",
+        "hash": "6508861251031743470",
         "deps": [
           "npm:formik",
           "npm:@apollo/client",
@@ -6917,7 +8218,7 @@
       },
       {
         "file": "apps/seller/components/modal/PaymentOptionModal.tsx",
-        "hash": "9786140315970838298",
+        "hash": "13518396517271486935",
         "deps": [
           "npm:@apollo/client",
           "npm:react"
@@ -7731,7 +9032,7 @@
       },
       {
         "file": "apps/seller/graphql/queries/order.js",
-        "hash": "3823009308637873936",
+        "hash": "12550918385336420090",
         "deps": [
           "npm:@apollo/client"
         ]
@@ -7841,7 +9142,7 @@
       },
       {
         "file": "apps/seller/middleware.ts",
-        "hash": "5517991505714403667",
+        "hash": "7092683116405227766",
         "deps": [
           "npm:next"
         ]
@@ -8019,11 +9320,11 @@
       },
       {
         "file": "apps/seller/styles/index.css",
-        "hash": "1505320791963172862"
+        "hash": "7530250011040026334"
       },
       {
         "file": "apps/seller/styles/index1.css",
-        "hash": "8538173891488039470"
+        "hash": "13895235724805514147"
       },
       {
         "file": "apps/seller/styles/responsive.css",
@@ -8073,7 +9374,7 @@
       },
       {
         "file": "apps/seller/utils/functions.ts",
-        "hash": "15731864697656534410",
+        "hash": "5751156156727872820",
         "deps": [
           "npm:firebase",
           "npm:jwt-decode",
@@ -8123,7 +9424,7 @@
       },
       {
         "file": "apps/seller/utils/socket.tsx",
-        "hash": "13202613346374672377",
+        "hash": "3173474376737818920",
         "deps": [
           "npm:js-cookie",
           "npm:socket.io-client"
@@ -8131,14 +9432,14 @@
       },
       {
         "file": "apps/seller/utils/socketData.ts",
-        "hash": "16310122572600770384",
+        "hash": "13124701356239560455",
         "deps": [
           "npm:uuid"
         ]
       },
       {
         "file": "apps/seller/utils/socketFunctions.ts",
-        "hash": "12598978430825536512",
+        "hash": "15881501903283414385",
         "deps": [
           "npm:crypto",
           "npm:js-cookie"
@@ -8146,7 +9447,7 @@
       },
       {
         "file": "apps/seller/utils/socket_constant.ts",
-        "hash": "5240185415375622083"
+        "hash": "3578525817117194306"
       },
       {
         "file": "apps/seller/utils/useMessageSocketHook.ts",
@@ -8327,6 +9628,175 @@
         "deps": [
           "npm:yup"
         ]
+      },
+      {
+        "file": "apps/seller/components/message/product-card.tsx",
+        "hash": "2035061954789039245",
+        "deps": [
+          "npm:react",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/seller/components/message/attachment-viewer.css",
+        "hash": "16531990637536950720"
+      },
+      {
+        "file": "apps/seller/components/message/message-dropdown.tsx",
+        "hash": "16730316924985648164",
+        "deps": [
+          "npm:react",
+          "npm:axios",
+          "npm:js-cookie",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/seller/components/message/new-chat-modals.css",
+        "hash": "3244421341483603138"
+      },
+      {
+        "file": "apps/seller/components/message/new-chat-modals.tsx",
+        "hash": "4298179988755616855",
+        "deps": [
+          "npm:react",
+          "npm:@apollo/client",
+          "npm:js-cookie",
+          "npm:axios"
+        ]
+      },
+      {
+        "file": "apps/seller/components/message/attachment-viewer.tsx",
+        "hash": "13332906827605029733",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/seller/components/message/profile-modal.css",
+        "hash": "7583522046602288115"
+      },
+      {
+        "file": "apps/seller/components/message/profile-modal.tsx",
+        "hash": "6040263266422852613",
+        "deps": [
+          "npm:react",
+          "npm:@apollo/client",
+          "npm:js-cookie"
+        ]
+      },
+      {
+        "file": "apps/seller/components/modal/selectbankmodal copy.tsx",
+        "hash": "9153666627070379810",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/seller/components/message/product-card.css",
+        "hash": "11287051720813373517"
+      },
+      {
+        "file": "apps/seller/components/pagination/CustomPaginationSeller.tsx",
+        "hash": "14949066202385970767",
+        "deps": [
+          "npm:react-paginate"
+        ]
+      },
+      {
+        "file": "apps/seller/utils/rfqProfileQuery.ts",
+        "hash": "8921527004471615039",
+        "deps": [
+          "npm:js-cookie"
+        ]
+      },
+      {
+        "file": "apps/seller/assets/online-banking.png",
+        "hash": "16032346853959704825"
+      }
+    ],
+    "logistics-e2e": [
+      {
+        "file": "apps/logistics-e2e/.eslintrc.json",
+        "hash": "10799368048025705622"
+      },
+      {
+        "file": "apps/logistics-e2e/cypress.config.ts",
+        "hash": "10128070837426886452",
+        "deps": [
+          "npm:cypress",
+          "npm:@nx/cypress"
+        ]
+      },
+      {
+        "file": "apps/logistics-e2e/project.json",
+        "hash": "7918082655128923759"
+      },
+      {
+        "file": "apps/logistics-e2e/src/e2e/app.cy.ts",
+        "hash": "4674821571506914496"
+      },
+      {
+        "file": "apps/logistics-e2e/src/fixtures/example.json",
+        "hash": "17341819486505642070"
+      },
+      {
+        "file": "apps/logistics-e2e/src/support/app.po.ts",
+        "hash": "5364106453863571025"
+      },
+      {
+        "file": "apps/logistics-e2e/src/support/commands.ts",
+        "hash": "11031723810997510506"
+      },
+      {
+        "file": "apps/logistics-e2e/src/support/e2e.ts",
+        "hash": "15928825062325902088"
+      },
+      {
+        "file": "apps/logistics-e2e/tsconfig.json",
+        "hash": "6711070650399197251"
+      }
+    ],
+    "seller-e2e": [
+      {
+        "file": "apps/seller-e2e/.eslintrc.json",
+        "hash": "10799368048025705622"
+      },
+      {
+        "file": "apps/seller-e2e/cypress.config.ts",
+        "hash": "10128070837426886452",
+        "deps": [
+          "npm:cypress",
+          "npm:@nx/cypress"
+        ]
+      },
+      {
+        "file": "apps/seller-e2e/project.json",
+        "hash": "12007654586698710051"
+      },
+      {
+        "file": "apps/seller-e2e/src/e2e/app.cy.ts",
+        "hash": "438097436586992337"
+      },
+      {
+        "file": "apps/seller-e2e/src/fixtures/example.json",
+        "hash": "17341819486505642070"
+      },
+      {
+        "file": "apps/seller-e2e/src/support/app.po.ts",
+        "hash": "5364106453863571025"
+      },
+      {
+        "file": "apps/seller-e2e/src/support/commands.ts",
+        "hash": "13376678162608379215"
+      },
+      {
+        "file": "apps/seller-e2e/src/support/e2e.ts",
+        "hash": "15928825062325902088"
+      },
+      {
+        "file": "apps/seller-e2e/tsconfig.json",
+        "hash": "6711070650399197251"
       }
     ],
     "ppd-e2e": [
@@ -8369,1278 +9839,6 @@
       {
         "file": "apps/ppd-e2e/tsconfig.json",
         "hash": "6711070650399197251"
-      }
-    ],
-    "admin": [
-      {
-        "file": "apps/admin/.eslintrc.json",
-        "hash": "15554278209890223215"
-      },
-      {
-        "file": "apps/admin/app/(auth)/layout.tsx",
-        "hash": "13310943196593058863"
-      },
-      {
-        "file": "apps/admin/app/(auth)/login/login-control.tsx",
-        "hash": "16615935842304433007",
-        "deps": [
-          "npm:@aws-amplify/ui-react",
-          "shared-ui",
-          "npm:aws-amplify",
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/(auth)/login/page.tsx",
-        "hash": "3149354987875084247"
-      },
-      {
-        "file": "apps/admin/app/(auth)/logout/logout-control.tsx",
-        "hash": "7241056542956057927",
-        "deps": [
-          "shared-ui",
-          "npm:aws-amplify",
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/(auth)/logout/page.tsx",
-        "hash": "7718984757795412871",
-        "deps": [
-          "helper",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/admin/app/(auth)/onboarding/onboarding-control.tsx",
-        "hash": "5119540380288981780",
-        "deps": [
-          "shared-ui",
-          "npm:aws-amplify",
-          "npm:react",
-          "npm:react-hot-toast",
-          "npm:react-phone-input-2"
-        ]
-      },
-      {
-        "file": "apps/admin/app/(auth)/onboarding/page.tsx",
-        "hash": "6353350402310675284",
-        "deps": [
-          "helper",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/admin/app/(auth)/register/page.tsx",
-        "hash": "8988169837063236238"
-      },
-      {
-        "file": "apps/admin/app/(auth)/register/register-control.tsx",
-        "hash": "2084979716501550264",
-        "deps": [
-          "npm:@aws-amplify/ui-react",
-          "shared-ui",
-          "npm:aws-amplify",
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/(auth)/sso/page.tsx",
-        "hash": "9696558445067809374",
-        "deps": [
-          "helper",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/admin/app/(auth)/sso/sso-control.tsx",
-        "hash": "8847221592133184361",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "shared-ui",
-          "npm:aws-amplify",
-          "npm:react",
-          "npm:react-hot-toast"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/assets/styles/custom.css",
-        "hash": "9025309520934944149"
-      },
-      {
-        "file": "apps/admin/app/app/categories/CategoryList.tsx",
-        "hash": "18210558611752339237",
-        "deps": [
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react",
-          "npm:react-hot-toast"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/categories/create/CreateCategory.tsx",
-        "hash": "14768950307387732774",
-        "deps": [
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react",
-          "npm:react-hot-toast"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/categories/create/page.tsx",
-        "hash": "8608325759823152982",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/categories/edit/[id]/page.tsx",
-        "hash": "9500159310706512365",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/categories/page.tsx",
-        "hash": "13147390500232418978",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/dashboard/Dashboard.tsx",
-        "hash": "10843261206317090191",
-        "deps": [
-          "npm:aws-amplify",
-          "npm:moment",
-          "npm:react",
-          "npm:react-hot-toast",
-          "npm:bootstrap-daterangepicker",
-          "npm:react-bootstrap-daterangepicker"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/dashboard/page.tsx",
-        "hash": "3927892871745950962",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/layout.tsx",
-        "hash": "4833563322425204753",
-        "deps": [
-          "shared-ui",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/logistics/Logistics.tsx",
-        "hash": "16052199405038357821",
-        "deps": [
-          "npm:react",
-          "npm:@react-google-maps/api",
-          "npm:aws-amplify",
-          "npm:@aws-amplify/api",
-          "npm:react-bootstrap",
-          "npm:swiper"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/logistics/page.tsx",
-        "hash": "6792755078520895028",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/new-seller-users/BuyerList.tsx",
-        "hash": "6810527512197334684",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "npm:aws-amplify",
-          "npm:react",
-          "npm:react-star-ratings"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/new-seller-users/NewSellersList.tsx",
-        "hash": "14966024164522993910",
-        "deps": [
-          "npm:react",
-          "npm:react-select"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/new-seller-users/SellerList.tsx",
-        "hash": "5032762954304967924",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "npm:aws-amplify",
-          "npm:react",
-          "npm:react-star-ratings"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/new-seller-users/page.tsx",
-        "hash": "650205462101622571",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/not-authorized/page.tsx",
-        "hash": "16285955347556500231",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/orders/OrderList.tsx",
-        "hash": "15536785087029835493",
-        "deps": [
-          "npm:aws-amplify",
-          "npm:moment",
-          "npm:react",
-          "npm:react-select",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/orders/page.tsx",
-        "hash": "12931189470099164046",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/orders/view/[id]/OrderDetails.tsx",
-        "hash": "259669209955208087",
-        "deps": [
-          "npm:aws-amplify",
-          "npm:moment",
-          "npm:react",
-          "npm:react-bootstrap",
-          "npm:react-hot-toast",
-          "npm:react-select",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/orders/view/[id]/page.tsx",
-        "hash": "7076437217777665690",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/product-reviews/ProductReviews.tsx",
-        "hash": "17458776300097753183",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/product-reviews/page.tsx",
-        "hash": "9386318891491391498",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/products/ProductList.tsx",
-        "hash": "10157311692265048247",
-        "deps": [
-          "npm:@aws-amplify/ui-react",
-          "npm:aws-amplify",
-          "npm:moment",
-          "npm:next",
-          "npm:react",
-          "npm:react-bootstrap",
-          "npm:react-hot-toast",
-          "npm:react-star-ratings"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/products/page.tsx",
-        "hash": "12811641130091685519"
-      },
-      {
-        "file": "apps/admin/app/app/products/view/[id]/ViewProduct.tsx",
-        "hash": "16432102663488958185",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react",
-          "npm:react-hot-toast",
-          "npm:react-select"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/products/view/[id]/page.tsx",
-        "hash": "471478370645267481",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/profile/Profile.tsx",
-        "hash": "5690834286881729969",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "shared-ui",
-          "npm:aws-amplify",
-          "npm:react",
-          "npm:src/aws-exports",
-          "npm:react-hot-toast"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/profile/page.tsx",
-        "hash": "9559835056547710568",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/sellers/SellerList.tsx",
-        "hash": "10792398055387244099",
-        "deps": [
-          "npm:@aws-amplify/ui-react",
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react",
-          "npm:react-hot-toast",
-          "npm:react-star-ratings"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/sellers/page.tsx",
-        "hash": "6734193375597732542",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/sellers/view/[id]/ViewSeller.tsx",
-        "hash": "13608173754529785741",
-        "deps": [
-          "shared-ui",
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react",
-          "npm:react-hot-toast"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/sellers/view/[id]/page.tsx",
-        "hash": "10960196367860045686",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/subcategories/SubCategoriesList.tsx",
-        "hash": "10741791789873067684",
-        "deps": [
-          "npm:@aws-amplify/ui-react",
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react",
-          "npm:react-hot-toast"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/subcategories/create/CreateSubCategory.tsx",
-        "hash": "2284297502281290381",
-        "deps": [
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react",
-          "npm:react-hot-toast",
-          "npm:react-select"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/subcategories/create/page.tsx",
-        "hash": "11491632707644033570",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/subcategories/edit/[id]/page.tsx",
-        "hash": "17817528326802413634",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/subcategories/page.tsx",
-        "hash": "14198441474691724254"
-      },
-      {
-        "file": "apps/admin/app/app/transactions/TransactionList.tsx",
-        "hash": "6889596542903905645",
-        "deps": [
-          "npm:aws-amplify",
-          "npm:moment",
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/transactions/page.tsx",
-        "hash": "12407451772195608936",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/users/UserList.tsx",
-        "hash": "6572244750948521460",
-        "deps": [
-          "npm:aws-amplify",
-          "npm:react",
-          "npm:react-hot-toast",
-          "npm:react-select"
-        ]
-      },
-      {
-        "file": "apps/admin/app/app/users/page.tsx",
-        "hash": "11246149086492741602",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/layout.tsx",
-        "hash": "17376612519557225284",
-        "deps": [
-          "shared-ui",
-          "npm:aws-amplify",
-          "npm:react-hot-toast",
-          "npm:src/aws-exports",
-          "npm:@aws-amplify/ui-react",
-          "npm:react-phone-number-input",
-          "npm:react-toastify"
-        ]
-      },
-      {
-        "file": "apps/admin/app/not-authorized/page.tsx",
-        "hash": "10098895087787056263",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/app/page.tsx",
-        "hash": "11426549796793045558"
-      },
-      {
-        "file": "apps/admin/components/admin-header/AdminHeader.tsx",
-        "hash": "4560250501031842133",
-        "deps": [
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/components/chartadmin/chartadmin.module.css",
-        "hash": "9824504850739023139"
-      },
-      {
-        "file": "apps/admin/components/chartadmin/chartadmin.spec.tsx",
-        "hash": "5690325627461479780",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "apps/admin/components/chartadmin/chartadmin.tsx",
-        "hash": "7736465847819047875",
-        "deps": [
-          "npm:react",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/admin/components/layout/layout.module.css",
-        "hash": "9824504850739023139"
-      },
-      {
-        "file": "apps/admin/components/layout/layout.spec.tsx",
-        "hash": "14695761129603013492",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "apps/admin/components/layout/layout.tsx",
-        "hash": "1717657438063927724",
-        "deps": [
-          "npm:algoliasearch",
-          "npm:react-toastify"
-        ]
-      },
-      {
-        "file": "apps/admin/components/pagination.tsx",
-        "hash": "5392158724126617601"
-      },
-      {
-        "file": "apps/admin/components/public-header/PublicHeader.tsx",
-        "hash": "17038054693475258424",
-        "deps": [
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react",
-          "npm:react-hot-toast"
-        ]
-      },
-      {
-        "file": "apps/admin/components/star/star.module.css",
-        "hash": "9824504850739023139"
-      },
-      {
-        "file": "apps/admin/components/star/star.spec.tsx",
-        "hash": "5261996402227201179",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "apps/admin/components/star/star.tsx",
-        "hash": "4077379255593345145",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/components/table-header/TableHeader.tsx",
-        "hash": "17489995165652968348",
-        "deps": [
-          "npm:react",
-          "npm:react-select",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/admin/components/table/table.module.css",
-        "hash": "9824504850739023139"
-      },
-      {
-        "file": "apps/admin/components/table/table.spec.tsx",
-        "hash": "3742825139604623523",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "apps/admin/components/table/table.tsx",
-        "hash": "9779558567204054183"
-      },
-      {
-        "file": "apps/admin/components/top-nav/top-nav.module.css",
-        "hash": "9824504850739023139"
-      },
-      {
-        "file": "apps/admin/components/top-nav/top-nav.spec.tsx",
-        "hash": "11013266686552060576",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "apps/admin/components/top-nav/top-nav.tsx",
-        "hash": "10153350087257906174",
-        "deps": [
-          "npm:aws-amplify",
-          "npm:moment",
-          "npm:../../../../src/aws-exports",
-          "npm:next",
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/components/utils/utils.ts",
-        "hash": "5132018473766593393",
-        "deps": [
-          "npm:aws-amplify",
-          "npm:react-hot-toast"
-        ]
-      },
-      {
-        "file": "apps/admin/data/category.json",
-        "hash": "13396587066575760456"
-      },
-      {
-        "file": "apps/admin/data/menu.json",
-        "hash": "17088520706089559037"
-      },
-      {
-        "file": "apps/admin/data/new_seller.json",
-        "hash": "104094625585962211"
-      },
-      {
-        "file": "apps/admin/data/order_status.json",
-        "hash": "5763777168723484906"
-      },
-      {
-        "file": "apps/admin/data/product_review.json",
-        "hash": "2408909698414548948"
-      },
-      {
-        "file": "apps/admin/data/products.json",
-        "hash": "16993111286309879429"
-      },
-      {
-        "file": "apps/admin/data/seller.json",
-        "hash": "15295616305492866092"
-      },
-      {
-        "file": "apps/admin/data/shipment.json",
-        "hash": "7517766997704172169"
-      },
-      {
-        "file": "apps/admin/data/sub_category.json",
-        "hash": "3840427233207849835"
-      },
-      {
-        "file": "apps/admin/data/transactions.json",
-        "hash": "8573779009282555426"
-      },
-      {
-        "file": "apps/admin/data/users.json",
-        "hash": "16394957468997882818"
-      },
-      {
-        "file": "apps/admin/hooks/usePaginations.ts",
-        "hash": "9667479373741495875",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/admin/index.d.ts",
-        "hash": "17021007320214501298"
-      },
-      {
-        "file": "apps/admin/jest.config.ts",
-        "hash": "5963430290083124711"
-      },
-      {
-        "file": "apps/admin/next-env.d.ts",
-        "hash": "650381615855576712"
-      },
-      {
-        "file": "apps/admin/next.config.js",
-        "hash": "12969428380414939859",
-        "deps": [
-          "npm:@nx/next"
-        ]
-      },
-      {
-        "file": "apps/admin/package.json",
-        "hash": "9125075774665495698",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "npm:@aws-amplify/ui-react",
-          "npm:@nx/next",
-          "npm:algoliasearch",
-          "npm:aws-amplify",
-          "npm:moment",
-          "npm:next",
-          "npm:react",
-          "npm:react-dom",
-          "npm:react-toastify",
-          "npm:typescript"
-        ]
-      },
-      {
-        "file": "apps/admin/project.json",
-        "hash": "18188027440090302779"
-      },
-      {
-        "file": "apps/admin/public/.gitkeep",
-        "hash": "3244421341483603138"
-      },
-      {
-        "file": "apps/admin/public/Images/background.png",
-        "hash": "10805432211592082419"
-      },
-      {
-        "file": "apps/admin/public/Images/favicon.png",
-        "hash": "239919464852658509"
-      },
-      {
-        "file": "apps/admin/public/data/Table/buyers.json",
-        "hash": "11867051715562460359"
-      },
-      {
-        "file": "apps/admin/public/data/Table/categories.json",
-        "hash": "13913754082204227865"
-      },
-      {
-        "file": "apps/admin/public/data/Table/orders.json",
-        "hash": "4110898216344979151"
-      },
-      {
-        "file": "apps/admin/public/data/Table/products.json",
-        "hash": "14746442966458310237"
-      },
-      {
-        "file": "apps/admin/public/data/Table/return.json",
-        "hash": "11970181535553095044"
-      },
-      {
-        "file": "apps/admin/public/data/Table/review.json",
-        "hash": "16442741530251329032"
-      },
-      {
-        "file": "apps/admin/public/data/Table/sellers.json",
-        "hash": "6527580825056784855"
-      },
-      {
-        "file": "apps/admin/public/data/Table/transaction.json",
-        "hash": "8567670632038005538"
-      },
-      {
-        "file": "apps/admin/public/data/Table/users.json",
-        "hash": "5645756934846965423"
-      },
-      {
-        "file": "apps/admin/public/favicon.ico",
-        "hash": "15557014581133149043"
-      },
-      {
-        "file": "apps/admin/public/styles/font/bootstrap-icons.min.css",
-        "hash": "13336370231911332468"
-      },
-      {
-        "file": "apps/admin/public/styles/font/feather-icons.css",
-        "hash": "1154443056332293030"
-      },
-      {
-        "file": "apps/admin/public/styles/font/fonts/bootstrap-icons.woff2",
-        "hash": "13395723261376899051"
-      },
-      {
-        "file": "apps/admin/public/styles/font/fonts/feather-icons.woff",
-        "hash": "2730271182029528635"
-      },
-      {
-        "file": "apps/admin/tsconfig.json",
-        "hash": "6861408615045824033"
-      },
-      {
-        "file": "apps/admin/tsconfig.spec.json",
-        "hash": "4919308245432237962"
-      }
-    ],
-    "logistics": [
-      {
-        "file": "apps/logistics/.eslintrc.json",
-        "hash": "4613609310950439083"
-      },
-      {
-        "file": "apps/logistics/app/(auth)/forgot-password/forgot-variant.tsx",
-        "hash": "11716162701430513849",
-        "deps": [
-          "npm:formik",
-          "npm:@apollo/client",
-          "npm:next",
-          "npm:react-hot-toast",
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/forgot-password/page.tsx",
-        "hash": "5341820272865662946",
-        "deps": [
-          "helper",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/login/login-control.tsx",
-        "hash": "16132233575715583611",
-        "deps": [
-          "npm:@aws-amplify/ui-react",
-          "shared-ui",
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/login/login-variant.tsx",
-        "hash": "1805523047388736855",
-        "deps": [
-          "npm:react-hot-toast",
-          "npm:formik",
-          "npm:react",
-          "npm:next",
-          "npm:@apollo/client",
-          "npm:firebase"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/login/page.tsx",
-        "hash": "442652562654678415",
-        "deps": [
-          "helper",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/logout/logout-control.tsx",
-        "hash": "252319960673671376",
-        "deps": [
-          "shared-ui",
-          "npm:aws-amplify",
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/logout/page.tsx",
-        "hash": "7718984757795412871",
-        "deps": [
-          "helper",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/onboarding/onboarding-control.tsx",
-        "hash": "935524452782237524",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "npm:react-phone-number-input",
-          "npm:aws-amplify",
-          "npm:react",
-          "npm:react-hot-toast",
-          "npm:react-phone-input-2"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/onboarding/onboarding-variant.tsx",
-        "hash": "10052396046258200895",
-        "deps": [
-          "npm:react-hot-toast",
-          "npm:formik",
-          "npm:next",
-          "npm:@apollo/client",
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/onboarding/page.tsx",
-        "hash": "2134285470189815351",
-        "deps": [
-          "helper",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/register/page.tsx",
-        "hash": "5134491016914362323",
-        "deps": [
-          "helper",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/register/register-control.tsx",
-        "hash": "6267474048674076439",
-        "deps": [
-          "npm:@aws-amplify/ui-react",
-          "shared-ui",
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/register/register-variant.tsx",
-        "hash": "16434027180264375212",
-        "deps": [
-          "npm:formik",
-          "npm:@apollo/client",
-          "npm:next",
-          "npm:react-phone-number-input",
-          "npm:react",
-          "npm:react-hot-toast",
-          "npm:firebase",
-          "npm:react-slider-verify"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/sso/page.tsx",
-        "hash": "9696558445067809374",
-        "deps": [
-          "helper",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/sso/sso-control.tsx",
-        "hash": "4615198125438616533",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "shared-ui",
-          "npm:aws-amplify",
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/update-password/page.tsx",
-        "hash": "14568480784480756642",
-        "deps": [
-          "helper",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/update-password/update-password-variant.tsx",
-        "hash": "5017800069470661640",
-        "deps": [
-          "npm:formik",
-          "npm:next",
-          "npm:@apollo/client",
-          "npm:react",
-          "npm:react-hot-toast"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/(auth)/user-selection/page.tsx",
-        "hash": "16305344035456045168",
-        "deps": [
-          "npm:next",
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/api/hello/route.ts",
-        "hash": "12159998604013879547"
-      },
-      {
-        "file": "apps/logistics/app/app/dashboard/dashboard-variant.tsx",
-        "hash": "10072006698962747649",
-        "deps": [
-          "npm:react",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/app/dashboard/page.tsx",
-        "hash": "12432708120072525283",
-        "deps": [
-          "helper",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/app/onboarding/business-info.tsx",
-        "hash": "13187284729409744933",
-        "deps": [
-          "npm:react",
-          "npm:aws-amplify",
-          "npm:react-hot-toast"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/app/onboarding/freight-info.tsx",
-        "hash": "10041580052262661478",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/global.css",
-        "hash": "16218123901536368369"
-      },
-      {
-        "file": "apps/logistics/app/layout.tsx",
-        "hash": "8648144539635329374",
-        "deps": [
-          "npm:aws-amplify",
-          "npm:src/aws-exports",
-          "npm:react-hot-toast",
-          "npm:@apollo/client",
-          "npm:@aws-amplify/ui-react",
-          "npm:react-phone-number-input",
-          "npm:react-toastify"
-        ]
-      },
-      {
-        "file": "apps/logistics/app/page.module.css",
-        "hash": "5708835840392938794"
-      },
-      {
-        "file": "apps/logistics/app/page.tsx",
-        "hash": "12235804337463799854",
-        "deps": [
-          "npm:react",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/logistics/assets/background.jpeg",
-        "hash": "8237872944469175662"
-      },
-      {
-        "file": "apps/logistics/assets/custom.css",
-        "hash": "15803529693021473096"
-      },
-      {
-        "file": "apps/logistics/components/auth-control/auth-control.spec.tsx",
-        "hash": "6359714289982944263",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "apps/logistics/components/auth-control/auth-control.tsx",
-        "hash": "131467456665610417",
-        "deps": [
-          "npm:next",
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/logistics/components/cartCounter/cartCounter.tsx",
-        "hash": "6968504077903597965",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "npm:aws-amplify",
-          "npm:react",
-          "npm:react-hot-toast"
-        ]
-      },
-      {
-        "file": "apps/logistics/components/footer/footer.spec.tsx",
-        "hash": "5701646668888584513",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "apps/logistics/components/footer/footer.tsx",
-        "hash": "897518062927287441",
-        "deps": [
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/logistics/components/header/header.tsx",
-        "hash": "13690493829231885714",
-        "deps": [
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/logistics/components/header/headerCartCounter.tsx",
-        "hash": "12945137106257736175",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/logistics/components/menu/menu.spec.tsx",
-        "hash": "6984999523371362899",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "apps/logistics/components/menu/menu.tsx",
-        "hash": "6139842583187817149",
-        "deps": [
-          "npm:next",
-          "npm:react-qr-code"
-        ]
-      },
-      {
-        "file": "apps/logistics/components/modal/otp.tsx",
-        "hash": "13156948649637601149",
-        "deps": [
-          "npm:react",
-          "npm:react-hot-toast",
-          "npm:@apollo/client",
-          "npm:react-otp-input"
-        ]
-      },
-      {
-        "file": "apps/logistics/components/modal/success-modal.tsx",
-        "hash": "2335704204720946856",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/logistics/constants/env.js",
-        "hash": "4375930029515435798"
-      },
-      {
-        "file": "apps/logistics/constants/error_constants.js",
-        "hash": "2511466697018866239"
-      },
-      {
-        "file": "apps/logistics/data/blog.json",
-        "hash": "13920040180492959262"
-      },
-      {
-        "file": "apps/logistics/data/cart.json",
-        "hash": "16648019579021381772"
-      },
-      {
-        "file": "apps/logistics/data/categories.json",
-        "hash": "16128064583339058368"
-      },
-      {
-        "file": "apps/logistics/data/countries.json",
-        "hash": "6996175358800638829"
-      },
-      {
-        "file": "apps/logistics/data/footer.json",
-        "hash": "7679295780302322425"
-      },
-      {
-        "file": "apps/logistics/data/onboarding.json",
-        "hash": "2409745730224881454"
-      },
-      {
-        "file": "apps/logistics/data/product-categories.json",
-        "hash": "16300716492010678037"
-      },
-      {
-        "file": "apps/logistics/data/product-subcategories.json",
-        "hash": "5239215840668446963"
-      },
-      {
-        "file": "apps/logistics/data/slider.json",
-        "hash": "4540802856120253077"
-      },
-      {
-        "file": "apps/logistics/data/success-stories.json",
-        "hash": "13629771205267891196"
-      },
-      {
-        "file": "apps/logistics/firebase.js",
-        "hash": "15523304326038226442",
-        "deps": [
-          "npm:firebase"
-        ]
-      },
-      {
-        "file": "apps/logistics/graphql/mutation/auth/index.js",
-        "hash": "10964495457972446609",
-        "deps": [
-          "npm:@apollo/client"
-        ]
-      },
-      {
-        "file": "apps/logistics/graphql/queries/index.js",
-        "hash": "8119747532832726444",
-        "deps": [
-          "npm:@apollo/client"
-        ]
-      },
-      {
-        "file": "apps/logistics/index.d.ts",
-        "hash": "17021007320214501298"
-      },
-      {
-        "file": "apps/logistics/jest.config.ts",
-        "hash": "5432458783425460267"
-      },
-      {
-        "file": "apps/logistics/next-env.d.ts",
-        "hash": "650381615855576712"
-      },
-      {
-        "file": "apps/logistics/next.config.js",
-        "hash": "14373548018130609030",
-        "deps": [
-          "npm:@nx/next"
-        ]
-      },
-      {
-        "file": "apps/logistics/project.json",
-        "hash": "10659416415794054086"
-      },
-      {
-        "file": "apps/logistics/public/.gitkeep",
-        "hash": "3244421341483603138"
-      },
-      {
-        "file": "apps/logistics/public/favicon.ico",
-        "hash": "15557014581133149043"
-      },
-      {
-        "file": "apps/logistics/styles/index.css",
-        "hash": "12001912456727383374"
-      },
-      {
-        "file": "apps/logistics/tsconfig.json",
-        "hash": "3572995794402625536"
-      },
-      {
-        "file": "apps/logistics/tsconfig.spec.json",
-        "hash": "4919308245432237962"
-      },
-      {
-        "file": "apps/logistics/validations/emailValidation.js",
-        "hash": "13611104773436122923",
-        "deps": [
-          "npm:yup"
-        ]
-      },
-      {
-        "file": "apps/logistics/validations/loginValidation.js",
-        "hash": "10889606044535817976",
-        "deps": [
-          "npm:yup"
-        ]
-      },
-      {
-        "file": "apps/logistics/validations/onboardingValidation.js",
-        "hash": "12061857965123073747",
-        "deps": [
-          "npm:yup"
-        ]
-      },
-      {
-        "file": "apps/logistics/validations/passwordValidation.js",
-        "hash": "2107956983160481230",
-        "deps": [
-          "npm:yup"
-        ]
-      },
-      {
-        "file": "apps/logistics/validations/registerValidation.js",
-        "hash": "1222071711419191506",
-        "deps": [
-          "npm:yup"
-        ]
-      },
-      {
-        "file": "apps/logistics/validations/step1validation.js",
-        "hash": "2910431840461971340",
-        "deps": [
-          "npm:yup"
-        ]
-      },
-      {
-        "file": "apps/logistics/validations/step2validation.js",
-        "hash": "15069790435001578224",
-        "deps": [
-          "npm:yup"
-        ]
       }
     ],
     "buyer": [
@@ -9736,7 +9934,7 @@
       },
       {
         "file": "apps/buyer/app/(auth)/onboarding/onboarding-variant.tsx",
-        "hash": "11319474842397228807",
+        "hash": "2320544756055353752",
         "deps": [
           "npm:react-hot-toast",
           "npm:next",
@@ -9890,19 +10088,20 @@
       },
       {
         "file": "apps/buyer/app/(static)/ai-business-research/AiBuisness.tsx",
-        "hash": "883915858912039264",
+        "hash": "10175628989110338768",
         "deps": [
           "npm:react",
           "npm:next",
           "npm:lucide-react",
           "npm:react-redux",
           "npm:html-react-parser",
+          "npm:apps/buyer/components/searchbar/SearchBar.css",
           "npm:js-cookie"
         ]
       },
       {
         "file": "apps/buyer/app/(static)/ai-business-research/businessResearch.css",
-        "hash": "17915035582965038599"
+        "hash": "12518016090835577709"
       },
       {
         "file": "apps/buyer/app/(static)/ai-business-research/page.tsx",
@@ -10423,7 +10622,7 @@
       },
       {
         "file": "apps/buyer/app/(store)/product/[id]/page.tsx",
-        "hash": "15090996673322946647",
+        "hash": "6796918005541523250",
         "deps": [
           "npm:react",
           "npm:next",
@@ -10738,7 +10937,7 @@
       },
       {
         "file": "apps/buyer/app/(todo)/productdetailpage/page.tsx",
-        "hash": "4432625401171085413",
+        "hash": "1326180849657646372",
         "deps": [
           "npm:next",
           "npm:react",
@@ -10918,7 +11117,7 @@
       },
       {
         "file": "apps/buyer/app/app/dashboard/dashboard.tsx",
-        "hash": "17492389010246101463",
+        "hash": "18059764506929750757",
         "deps": [
           "npm:react",
           "npm:next",
@@ -11002,7 +11201,7 @@
       },
       {
         "file": "apps/buyer/app/app/message/index.tsx",
-        "hash": "7154478335793163428",
+        "hash": "7723078471854071350",
         "deps": [
           "npm:react",
           "npm:@apollo/client",
@@ -11123,7 +11322,7 @@
       },
       {
         "file": "apps/buyer/app/app/orders/[id]/page.tsx",
-        "hash": "9334736036498375847",
+        "hash": "3563814162843619430",
         "deps": [
           "npm:react",
           "npm:@apollo/client",
@@ -11306,7 +11505,7 @@
       },
       {
         "file": "apps/buyer/app/app/profile/my-profile.tsx",
-        "hash": "12320739796106353004",
+        "hash": "9058748166716470308",
         "deps": [
           "npm:react",
           "npm:aws-amplify",
@@ -11617,7 +11816,7 @@
       },
       {
         "file": "apps/buyer/app/app/rfq/shipment-option/confirm-shipment/ConfirmShipment.tsx",
-        "hash": "5051871544133633981",
+        "hash": "7681627219608755407",
         "deps": [
           "npm:react",
           "npm:react-redux",
@@ -11801,7 +12000,7 @@
       },
       {
         "file": "apps/buyer/app/app/rfq/view-details/ongoing/invited/[id]/page.tsx",
-        "hash": "13809349812030113895",
+        "hash": "12955354233587998655",
         "deps": [
           "npm:@apollo/client",
           "npm:formik",
@@ -11828,7 +12027,7 @@
       },
       {
         "file": "apps/buyer/app/app/rfq/view-details/ongoing/quote/[id]/[sellerId]/page.tsx",
-        "hash": "6597403090141093456",
+        "hash": "10392225912190508288",
         "deps": [
           "npm:@apollo/client",
           "shared-ui",
@@ -11844,7 +12043,7 @@
       },
       {
         "file": "apps/buyer/app/app/rfq/view-details/ppd/ppdquote/[id]/[sellerId]/page.tsx",
-        "hash": "6242297959715247123",
+        "hash": "8126295622661892903",
         "deps": [
           "npm:@apollo/client",
           "npm:formik",
@@ -11920,7 +12119,7 @@
       },
       {
         "file": "apps/buyer/app/app/rfq/view-details/transx/transquote/[id]/[sellerId]/page.tsx",
-        "hash": "11809521697829576310",
+        "hash": "13346824484270309769",
         "deps": [
           "npm:@apollo/client",
           "npm:formik",
@@ -12083,7 +12282,7 @@
       },
       {
         "file": "apps/buyer/app/layout.tsx",
-        "hash": "120795668582865505",
+        "hash": "5941939569136086152",
         "deps": [
           "npm:react",
           "npm:next",
@@ -12927,7 +13126,7 @@
       },
       {
         "file": "apps/buyer/components/ai-searchbar/searcbBar.tsx",
-        "hash": "6629512041255822681",
+        "hash": "10075466144179331744",
         "deps": [
           "npm:react",
           "npm:react-redux",
@@ -13146,6 +13345,10 @@
         "hash": "6604360892710141058"
       },
       {
+        "file": "apps/buyer/components/cards/prod-card.css",
+        "hash": "5116794158585349821"
+      },
+      {
         "file": "apps/buyer/components/cards/product-card-1.tsx",
         "hash": "5184064320120954250",
         "deps": [
@@ -13207,7 +13410,7 @@
       },
       {
         "file": "apps/buyer/components/cards/supplier-matching-card.tsx",
-        "hash": "960037606349328218",
+        "hash": "2214602578686592222",
         "deps": [
           "npm:react",
           "npm:lucide-react"
@@ -13610,7 +13813,7 @@
       },
       {
         "file": "apps/buyer/components/message/chat-box.tsx",
-        "hash": "5700111593276939594",
+        "hash": "16739507976419926747",
         "deps": [
           "npm:react-hot-toast",
           "npm:aws-amplify",
@@ -13619,14 +13822,16 @@
       },
       {
         "file": "apps/buyer/components/message/chat-header.tsx",
-        "hash": "5734544045281118183",
+        "hash": "8366635189696448851",
         "deps": [
-          "npm:react"
+          "npm:react",
+          "npm:js-cookie",
+          "npm:moment"
         ]
       },
       {
         "file": "apps/buyer/components/message/chat-message.tsx",
-        "hash": "14767079106230985339",
+        "hash": "14182338176332694340",
         "deps": [
           "npm:react",
           "npm:moment",
@@ -13637,18 +13842,18 @@
       },
       {
         "file": "apps/buyer/components/message/chat-not-found.tsx",
-        "hash": "5250284423557067583"
+        "hash": "3615851043769897070"
       },
       {
         "file": "apps/buyer/components/message/chat-sidebar-search.tsx",
-        "hash": "3790717899947923289",
+        "hash": "16709958377307437200",
         "deps": [
           "npm:react"
         ]
       },
       {
         "file": "apps/buyer/components/message/chat-sidebar.tsx",
-        "hash": "1532689376303579407",
+        "hash": "15584202775681593114",
         "deps": [
           "npm:react"
         ]
@@ -13721,7 +13926,7 @@
       },
       {
         "file": "apps/buyer/components/modal/PayX-Payment-Modal.tsx",
-        "hash": "1419579812541416680",
+        "hash": "5799536305924552936",
         "deps": [
           "npm:react",
           "npm:lucide-react"
@@ -13729,7 +13934,7 @@
       },
       {
         "file": "apps/buyer/components/modal/PayXLoginModal.tsx",
-        "hash": "4460358907107781975",
+        "hash": "2820679250100180418",
         "deps": [
           "npm:formik"
         ]
@@ -13775,7 +13980,7 @@
       },
       {
         "file": "apps/buyer/components/modal/buyer-order-filter.tsx",
-        "hash": "1190016119837330213",
+        "hash": "18002773385693584438",
         "deps": [
           "npm:react",
           "npm:moment",
@@ -13910,10 +14115,11 @@
       },
       {
         "file": "apps/buyer/components/modal/payx-confirmation.tsx",
-        "hash": "6714850783555958810",
+        "hash": "8072634147852677277",
         "deps": [
           "npm:@apollo/client",
-          "npm:react"
+          "npm:react",
+          "npm:react-hot-toast"
         ]
       },
       {
@@ -14118,7 +14324,7 @@
       },
       {
         "file": "apps/buyer/components/product-slider/ProductSlider.css",
-        "hash": "17159758276810806633"
+        "hash": "16323160933442848434"
       },
       {
         "file": "apps/buyer/components/product-slider/ProductSlider.tsx",
@@ -14248,7 +14454,7 @@
       },
       {
         "file": "apps/buyer/components/searchbar/ChatWindow.tsx",
-        "hash": "11474612843727154935",
+        "hash": "17890122304015247856",
         "deps": [
           "npm:react",
           "npm:lucide-react",
@@ -14270,7 +14476,7 @@
       },
       {
         "file": "apps/buyer/components/searchbar/searchBar.css",
-        "hash": "9735946454338039133"
+        "hash": "10224628936090713643"
       },
       {
         "file": "apps/buyer/components/secondary-market/loading.tsx",
@@ -14589,7 +14795,7 @@
       },
       {
         "file": "apps/buyer/constants/socket_constant.ts",
-        "hash": "9061495838387548548"
+        "hash": "17713071601143909509"
       },
       {
         "file": "apps/buyer/data/IndustryCategory.jsx",
@@ -14777,7 +14983,7 @@
       },
       {
         "file": "apps/buyer/graphql/queries/index.js",
-        "hash": "3704354849860013427",
+        "hash": "162085218399543543",
         "deps": [
           "npm:@apollo/client"
         ]
@@ -14859,7 +15065,7 @@
       },
       {
         "file": "apps/buyer/middleware.ts",
-        "hash": "8816153503674629892",
+        "hash": "15411087686028787493",
         "deps": [
           "npm:next"
         ]
@@ -15144,7 +15350,7 @@
       },
       {
         "file": "apps/buyer/styles/index-a.css",
-        "hash": "13734547478250285337"
+        "hash": "14698809158586653861"
       },
       {
         "file": "apps/buyer/styles/index.css",
@@ -15176,7 +15382,7 @@
       },
       {
         "file": "apps/buyer/utils/SocketData.ts",
-        "hash": "5988498964344458783",
+        "hash": "1189504837271165715",
         "deps": [
           "npm:uuid"
         ]
@@ -15201,14 +15407,14 @@
       },
       {
         "file": "apps/buyer/utils/elasticsearch.ts",
-        "hash": "15987775457458888984",
+        "hash": "7090750485469493926",
         "deps": [
           "npm:axios"
         ]
       },
       {
         "file": "apps/buyer/utils/functions.ts",
-        "hash": "17570406511401365206",
+        "hash": "10910928437891106130",
         "deps": [
           "npm:firebase",
           "npm:moment",
@@ -15247,7 +15453,7 @@
       },
       {
         "file": "apps/buyer/utils/socket.tsx",
-        "hash": "6908895150202260710",
+        "hash": "9957504285531095534",
         "deps": [
           "npm:socket.io-client",
           "npm:js-cookie"
@@ -15280,7 +15486,7 @@
       },
       {
         "file": "apps/buyer/utils/voiceNavigationRoutes.ts",
-        "hash": "4195623117409323581"
+        "hash": "8254928896259444081"
       },
       {
         "file": "apps/buyer/validations/bidValidation.ts",
@@ -15409,50 +15615,94 @@
         ]
       },
       {
-        "file": "apps/buyer/components/cards/prod-card.css",
-        "hash": "5116794158585349821"
-      }
-    ],
-    "buyer-e2e": [
-      {
-        "file": "apps/buyer-e2e/.eslintrc.json",
-        "hash": "10799368048025705622"
-      },
-      {
-        "file": "apps/buyer-e2e/cypress.config.ts",
-        "hash": "10128070837426886452",
+        "file": "apps/buyer/components/message/attachment-viewer.tsx",
+        "hash": "14140223743981267395",
         "deps": [
-          "npm:cypress",
-          "npm:@nx/cypress"
+          "npm:react"
         ]
       },
       {
-        "file": "apps/buyer-e2e/project.json",
-        "hash": "13561047973532953615"
+        "file": "apps/buyer/components/message/attachment-viewer.css",
+        "hash": "951261448941281524"
       },
       {
-        "file": "apps/buyer-e2e/src/e2e/app.cy.ts",
-        "hash": "5006372964753360940"
+        "file": "apps/buyer/assets/online-banking.png",
+        "hash": "16032346853959704825"
       },
       {
-        "file": "apps/buyer-e2e/src/fixtures/example.json",
-        "hash": "17341819486505642070"
+        "file": "apps/buyer/components/message/profile-modal.tsx",
+        "hash": "15857341448205908291",
+        "deps": [
+          "npm:react",
+          "npm:@apollo/client",
+          "npm:js-cookie"
+        ]
       },
       {
-        "file": "apps/buyer-e2e/src/support/app.po.ts",
-        "hash": "5364106453863571025"
+        "file": "apps/buyer/components/message/new-chat-modals.css",
+        "hash": "1191314083379107302"
       },
       {
-        "file": "apps/buyer-e2e/src/support/commands.ts",
-        "hash": "13376678162608379215"
+        "file": "apps/buyer/components/message/profile-modal.css",
+        "hash": "17923988784523248872"
       },
       {
-        "file": "apps/buyer-e2e/src/support/e2e.ts",
-        "hash": "15928825062325902088"
+        "file": "apps/buyer/components/message/message-status.tsx",
+        "hash": "16647384142658563614",
+        "deps": [
+          "npm:react"
+        ]
       },
       {
-        "file": "apps/buyer-e2e/tsconfig.json",
-        "hash": "6711070650399197251"
+        "file": "apps/buyer/types/message.ts",
+        "hash": "7398194742848083779"
+      },
+      {
+        "file": "apps/buyer/components/modal/selectbankmodal.tsx",
+        "hash": "16401850000297799981",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/buyer/components/message/message-status.css",
+        "hash": "372049687272639488"
+      },
+      {
+        "file": "apps/buyer/components/message/product-card.tsx",
+        "hash": "3250177081231796114",
+        "deps": [
+          "npm:react",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/buyer/components/message/product-card.css",
+        "hash": "11260817877052038422"
+      },
+      {
+        "file": "apps/buyer/components/message/new-chat-modals.tsx",
+        "hash": "6431791816107861775",
+        "deps": [
+          "npm:react",
+          "npm:@apollo/client",
+          "npm:js-cookie"
+        ]
+      },
+      {
+        "file": "apps/buyer/utils/messageStatus.ts",
+        "hash": "3260506669570846742"
+      },
+      {
+        "file": "apps/buyer/utils/rfqProfileQuery.ts",
+        "hash": "1173411994930215973",
+        "deps": [
+          "npm:js-cookie"
+        ]
+      },
+      {
+        "file": "apps/buyer/utils/socketEvents.ts",
+        "hash": "2641414382648684030"
       }
     ]
   }

@@ -1,8 +1,16 @@
 import React from 'react';
-import toast from 'react-hot-toast';
 
-// Static imports
-import CloseIcon from '../../assets/Close.png';
+import RightSidebarModal from './RightSidebarModal';
+
+interface ConfirmationModalProps {
+  successHandler: () => void;
+  title: string;
+  subtitle?: string;
+  btnName1: string;
+  btnName2: string;
+  onClose: () => void;
+  loading?: boolean;
+}
 
 const ConfirmationModal = ({
   successHandler,
@@ -12,69 +20,45 @@ const ConfirmationModal = ({
   btnName2,
   onClose,
   loading,
-}: any) => {
+}: ConfirmationModalProps) => {
   return (
-    <div>
-      <div
-        className="modal show d-block"
-        style={{ background: ' #00000080' }}
-        id="exampleModalCenter"
-        role="dialog"
-        aria-labelledby="exampleModalCenterTitle"
-        aria-hidden="true"
-      >
-        <div className="modal-dialog modal-dialog-centered" role="document">
-          <div className="modal-content position-relative">
-            <div className="modal-body" style={{ padding: '0px 30px' }}>
-              <div className="col-lg-11 mx-auto bac position-relative">
-                {/* <div className="d-flex align-items-center justify-content-center mt-8 cursor-pointer">
-                  <img
-                    src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-q7g6ha35tk.png"
-                    width="500"
-                    alt=""
-                    className="success-tick"
-                  />
-                </div> */}
-                <div className="mb-4 mt-6">
-                  <h2 className="text-center header-main-success-1">{title}</h2>
-                  <h3 className="text-center header-main-success-2 mt-3">
-                    {subtitle}
-                  </h3>
-                  <div className="d-flex gap-2">
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      onClick={successHandler}
-                      className="btn-custom mb-4 mt-6 w-50 bg-success"
-                    >
-                      {!loading ? (
-                        btnName1
-                      ) : (
-                        <>
-                          <span
-                            className="spinner-border spinner-border-sm loader-btn"
-                            role="status"
-                            aria-hidden="true"
-                          ></span>
-                          <span className="sr-only"> Loading...</span>
-                        </>
-                      )}
-                    </button>
-                    <button
-                      type="submit"
-                      onClick={onClose}
-                      className="btn-custom mb-4 mt-6 w-50 bg-danger"
-                    >
-                      {btnName2}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+    <RightSidebarModal
+      open
+      onClose={onClose}
+      title={title}
+      description={subtitle}
+    >
+      <div className="d-flex flex-column gap-4">
+        <div className="d-flex flex-column flex-sm-row gap-2">
+          <button
+            type="button"
+            disabled={loading}
+            onClick={successHandler}
+            className="btn-custom flex-fill bg-success text-white"
+          >
+            {!loading ? (
+              btnName1
+            ) : (
+              <>
+                <span
+                  className="spinner-border spinner-border-sm loader-btn me-2"
+                  role="status"
+                  aria-hidden="true"
+                ></span>
+                Loading...
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="btn-custom flex-fill bg-danger text-white"
+          >
+            {btnName2}
+          </button>
         </div>
       </div>
-    </div>
+    </RightSidebarModal>
   );
 };
 

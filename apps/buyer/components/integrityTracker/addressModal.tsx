@@ -1,5 +1,4 @@
 import React from 'react';
-import CloseIcon from '../../assets/Close.png';
 import {
   GetVerificationStatus,
   handleRequestKyc,
@@ -11,44 +10,32 @@ const AddressModal = (props: any) => {
   const [RequestKYC] = useMutation(REQUEST_KYC);
   const { onClose, buyerData } = props;
   return (
-    <div>
+    <div
+      className="modal show d-block"
+      style={{ background: '#00000080' }}
+      role="dialog"
+      aria-modal="true"
+    >
       <div
-        className="modal show d-block"
-        style={{ background: ' #00000080' }}
-        id="exampleModalCenter"
-        role="dialog"
-        aria-labelledby="exampleModalCenterTitle"
-        aria-hidden="true"
+        className="modal-dialog modal-dialog-centered warning-modal-dialog"
+        role="document"
       >
-        <div
-          className="modal-dialog filter-modal modal-dialog-centered"
-          role="document"
-        >
-          <div
-            className="modal-content position-relative"
-            style={{
-              height: '210px',
-              // width: '550px',
-            }}
-          >
-            <div
-              className="position-absolute"
-              style={{ right: '10px', top: '10px' }}
-            ></div>
+        <div className="modal-content border-0 shadow-lg rounded-4 py-4 px-3 px-sm-4 position-relative warning-modal-content">
+          <div className="modal-body px-2 px-sm-3 px-md-4">
             {props?.title ? (
               <>
-                <p className="text-center mt-4">
+                <p className="fw-semibold text-center mb-2 warning-title">
                   Please complete your{' '}
                   {GetVerificationStatus(buyerData?.businessType)} verification
-                  to access all features.
+                  to access all 
                   <br />
-                  To Complete {GetVerificationStatus(buyerData?.businessType)},
+                 features. To Complete {GetVerificationStatus(buyerData?.businessType)},
                   please click yes.
                 </p>
               </>
             ) : (
               <>
-                <p className="text-center mt-4">
+                <p className="fw-semibold text-center mb-2 warning-title">
                   {' '}
                   Please complete your{' '}
                   {GetVerificationStatus(buyerData?.businessType)} before
@@ -61,30 +48,24 @@ const AddressModal = (props: any) => {
               </>
             )}
 
-            <div
-              className="modal-body  mt-3"
-              style={{ marginTop: '', padding: '0px 30px' }}
-            >
-              <div
-                className="w-100 d-flex gap-4"
-                style={{ justifyContent: 'center' }}
+            <div className="d-flex flex-rowflex-sm-column align-items-center justify-content-center gap-3 mt-4">
+              <button
+                type="button"
+                className="btn w-100 px-4 warning-secondary-button"
+                onClick={props.onClose}
               >
-                <button
-                  className="btn-internal-4 w-25"
-                  onClick={props.onClose}
-                >
-                  No
-                </button>
-                <button
-                  className="btn-internal-5 w-25"
-                  onClick={() => {
-                    handleRequestKyc(RequestKYC);
-                    onClose();
-                  }}
-                >
-                  Yes
-                </button>
-              </div>
+                No
+              </button>
+              <button
+                type="button"
+                className="btn w-100 px-4 warning-primary-button"
+                onClick={() => {
+                  handleRequestKyc(RequestKYC);
+                  onClose();
+                }}
+              >
+                Yes
+              </button>
             </div>
           </div>
         </div>

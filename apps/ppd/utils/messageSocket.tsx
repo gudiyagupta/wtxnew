@@ -79,7 +79,7 @@ export const MessageSocketListener = (
                 unreadCount: {
                   ...chat?.unreadCount,
                   ppd:
-                    openChatId === newMsg?.chatId
+                    openChatId === newMsg?.chatId || chat?.muted?.buyer || chat?.muted?.ppd || chat?.muted?.transx
                       ? 0
                       : (chat?.unreadCount?.ppd || 0) + 1,
                 },
@@ -123,7 +123,11 @@ export const MessageSocketListener = (
       }
     });
     if (setMessageList && openChatId === newMsg?.chatId) {
-      setMessageList((prev: any[]) => [...prev, newMsg]);
+      setMessageList((prev: any[]) => [...prev, {
+        ...newMsg,
+        status: newMsg.messageDeliveryStatus?.toLowerCase() || 'sent',
+        replyMessage: newMsg.replyMessageId || null,
+      }]);
     }
     // setMessageList((prevMessages: any) => [...prevMessages, data?.data]);
   };

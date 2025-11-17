@@ -406,13 +406,15 @@ export const GetAiHistory = async (dispatch?: any) => {
   }
 };
 
-export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
+export const fetchAiQuery = async (searchQuery: string, dispatch: any, page?: string) => {
   const authToken: any = Cookies.get('accessToken');
   const SessionId: any = localStorage.getItem('SessionId');
-  const body = {
+  const body: Record<string, any> = {
     sessionId: SessionId ? SessionId : undefined,
     query: searchQuery.trim(),
   };
+  if (page) body.page = page;
+  
   try {
     const response = await axios.post(
       `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}search/products`,
@@ -445,6 +447,8 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
       current_step: response?.data?.current_step,
       suggestions: response?.data?.suggestions,
       extract_text: response?.data?.extract_text,
+      prompts: response?.data?.prompts,
+      navigation: response?.data?.navigation,
     };
     if (authToken) {
       dispatch({
@@ -695,5 +699,19 @@ export const buildPayxExtraBody = (
 
     platformFee: platformFee || 0,
   };
+};
+
+export const getUserData = async (userId: string, userType: string) => {
+  const authToken =
+    typeof window !== "undefined" ? Cookies.get("accessToken") : "";
+
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_SOCKET_URL}/userData`,
+      {
+        params: { userId, userType},
+        headers: { Authorization: `Bearer ${authToken}`, "ngrok-skip-browser-warning": "true" },
+      }
+    );
+  return response.data;
 };
 

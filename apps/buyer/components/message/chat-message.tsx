@@ -1,10 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import moment from 'moment';
 import DatePicker from 'react-datepicker';
 import toast from 'react-hot-toast';
 import { findCommonDates, formatDate } from 'apps/buyer/utils/functions';
 import { Spinner } from '@wtx/shared/ui';
 import { DOC_ICON, PDF_ICON } from 'apps/buyer/assets';
+import AttachmentViewer from './attachment-viewer';
+import MessageStatusComponent from './message-status';
+import ProductCard from './product-card';
+import './product-card.css';
 
 interface ChatComponentProps {
   media: any[];
@@ -22,6 +26,8 @@ interface ChatComponentProps {
   searchMessageList: any;
   router: any;
   messageLoading: boolean;
+  isOtherTyping?: boolean;
+  onReply?: (message: any) => void;
 }
 
 const ChatComponent: React.FC<ChatComponentProps> = ({
@@ -40,7 +46,13 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   rfqdata,
   router,
   messageLoading,
+  isOtherTyping,
+  onReply,
 }) => {
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerAttachments, setViewerAttachments] = useState<any[]>([]);
+  const [viewerInitialIndex, setViewerInitialIndex] = useState(0);
+  const messageRefs = React.useRef<{ [key: string]: HTMLDivElement | null }>({});
   const getMessageClass = () => {
     if (media?.length > 0) return 'message-fixed-height1';
     if (searchMessage?.length > 0) return '';
@@ -87,6 +99,30 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
       }
     } else {
       window.location.href = `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`;
+    }
+  };
+
+  const openAttachmentViewer = (attachments: any[], initialIndex: number = 0) => {
+    console.log('Opening attachment viewer:', { attachments, initialIndex });
+    setViewerAttachments(attachments);
+    setViewerInitialIndex(initialIndex);
+    setViewerOpen(true);
+  };
+
+  // Scroll to replied message
+  const scrollToMessage = (messageId: string) => {
+    const messageElement = messageRefs.current[messageId];
+    if (messageElement && chatContainerRef.current) {
+      // Highlight the message temporarily
+      messageElement.classList.add('highlight-message');
+      
+      // Scroll to the message
+      messageElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      
+      // Remove highlight after 2 seconds
+      setTimeout(() => {
+        messageElement.classList.remove('highlight-message');
+      }, 2000);
     }
   };
   return (
@@ -157,56 +193,70 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                     {commonMessages[date]?.map((message: any) => (
                       <div
                         key={message?.id}
-                        className={`chat-container d-flex flex-column ${
+                        ref={(el) => {
+                          const msgId = message?.id || message?._id;
+                          if (msgId) messageRefs.current[msgId] = el;
+                        }}
+                        className={`message-item chat-container d-flex flex-column position-relative ${
                           message?.sender === 'buyer'
                             ? 'align-items-end'
                             : 'align-items-start'
                         }`}
                       >
-                        {message?.media?.map((item: any, index: number) => (
-                          <div key={index} className="mx-2 position-relative">
-                            {item?.type === 'image' ? (
-                              <a href={item?.url} target="_blank">
-                                <img
-                                  alt="product_image"
-                                  src={item?.url}
-                                  height={100}
-                                  width={160}
-                                  className="object-fit-contain cursor-pointer"
-                                />
-                              </a>
-                            ) : item?.type === 'video' ? (
-                              <a
-                                href={item?.url}
-                                target="_blank"
-                                className="d-flex gap-2 mb-2"
+                        {message?.media?.length > 0 && (
+                          <div className="d-flex flex-wrap gap-2 mb-2">
+                            {message?.media?.map((item: any, index: number) => (
+                              <div 
+                                key={index} 
+                                className="attachment-preview cursor-pointer"
+                                onClick={() => openAttachmentViewer(message?.media, index)}
                               >
-                                <video
-                                  autoPlay
-                                  muted
-                                  loop
-                                  className="video-message"
-                                >
-                                  <source src={item?.url} type="video/mp4" />
-                                </video>
-                              </a>
-                            ) : (
-                              <a href={item?.url} target="_blank">
-                                <img
-                                  alt="product_image"
-                                  src={
-                                    item?.type.includes('word')
-                                      ? DOC_ICON
-                                      : PDF_ICON
-                                  }
-                                  height={100}
-                                  width={100}
-                                  className="object-fit-contain cursor-pointer"
-                                />
-                              </a>
-                            )}
+                                {item?.type === 'image' ? (
+                                  <img
+                                    alt="attachment"
+                                    src={item?.url}
+                                    height={100}
+                                    width={100}
+                                    className="rounded object-fit-contain"
+                                  />
+                                ) : item?.type === 'video' ? (
+                                  <div className="position-relative">
+                                    <video
+                                      muted
+                                      className="object-fit-contain"
+                                      height={100}
+                                      width={100}
+                                    >
+                                      <source src={item?.url} type="video/mp4" />
+                                    </video>
+                                    <div className="video-play-overlay">
+                                      <i className="bi bi-play-circle-fill text-white"></i>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="document-preview d-flex flex-column align-items-center justify-content-center bg-light rounded" 
+                                       style={{ height: '100px', width: '100px' }}>
+                                    <img
+                                      alt="document"
+                                      src={
+                                        ((item?.name || item?.url || '').toLowerCase().endsWith('.doc') ||
+                                         (item?.name || item?.url || '').toLowerCase().endsWith('.docx'))
+                                          ? DOC_ICON
+                                          : PDF_ICON
+                                      }
+                                      height={80}
+                                      width={80}
+                                      className="object-fit-contain"
+                                    />
+                                    {/* <small className="text-muted mt-1">
+                                      {(item?.name || item?.url || '').toLowerCase().endsWith('.pdf') ? 'PDF' : 'DOC'}
+                                    </small> */}
+                                  </div>
+                                )}
+                              </div>
+                            ))}
                           </div>
-                        ))}
+                        )}
 
                         <p className="mb-0 text-right">
                           {(message?.mentionedPOs?.length > 0 ||
@@ -243,7 +293,62 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                           )}
                         </p>
 
-                        {message?.content?.text && (
+                        {/* Reply Message with Integrated Reply */}
+                        {message?.replyMessageId ? (
+                          <div className="reply-message-container mb-2">
+                            {/* Replied Message Box - Clickable to scroll to original */}
+                            <div 
+                              className="replied-message-box cursor-pointer"
+                              onClick={() => {
+                                const replyMsgId = message.replyMessageId?.id || message.replyMessageId?._id;
+                                if (replyMsgId) {
+                                  scrollToMessage(replyMsgId);
+                                }
+                              }}
+                              title="Click to view original message"
+                            >
+                              <div className="replied-message-header">
+                                <span className="replied-sender-name">
+                                  {message.replyMessageId.sender === 'buyer' ? 'You' : 
+                                   message.replyMessageId.sender === 'seller' ? 'Seller' :
+                                   message.replyMessageId.sender === 'ppd' ? 'PPD' :
+                                   message.replyMessageId.sender === 'transx' ? 'TransX' : 'User'}
+                                </span>
+                                <span className="replied-timestamp">
+                                  {message.replyMessageId.updatedAt ? 
+                                    new Date(message.replyMessageId.updatedAt).toLocaleString('en-US', {
+                                      month: '2-digit',
+                                      day: '2-digit',
+                                      year: 'numeric',
+                                      hour: '2-digit',
+                                      minute: '2-digit',
+                                      hour12: true
+                                    }).replace(',', '') : 
+                                    ''}
+                                </span>
+                              </div>
+                              <div className="replied-message-content">
+                                <div className="replied-line"></div>
+                                <span className="replied-text">
+                                  {message.replyMessageId.content?.text ? (
+                                    message.replyMessageId.content.text.length > 50 
+                                      ? `${message.replyMessageId.content.text.substring(0, 50)}...`
+                                      : message.replyMessageId.content.text
+                                  ) : (
+                                    <span className="text-muted">Media message</span>
+                                  )}
+                                </span>
+                              </div>
+                            </div>
+                            
+                            {/* Current Reply Message */}
+                            {message?.content?.text && (
+                              <div className="reply-message-text">
+                                {message.content.text}
+                              </div>
+                            )}
+                          </div>
+                        ) : message?.content?.text && (
                           <div className="chat-bubble mb-2">
                             <p className="mb-0 ms-3">
                               {message?.content?.text}
@@ -251,24 +356,82 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                           </div>
                         )}
 
-                        <small className="d-block pt-0 me-1">
-                          {formatDate(message?.updatedAt, 'h:mm A')}
-                        </small>
+                        {/* Product Card Display */}
+                        {(message?.product || message?.productData) && (
+                          <div className="mb-2">
+                            <ProductCard
+                              product={message.product || message.productData}
+                              isClickable={true}
+                            />
+                          </div>
+                        )}
+
+                        <div className="d-flex align-items-center justify-content-between">
+                          <small className="pt-0 me-1">
+                            {formatDate(message?.updatedAt, 'h:mm A')}
+                          </small>
+                          <MessageStatusComponent 
+                            status={message?.status} 
+                            isOwnMessage={message?.sender === 'buyer'}
+                            showTimestamp={false}
+                          />
+                        </div>
+
+                        {/* Reply Button - Show for all messages */}
+                        {onReply && (
+                          <div className="reply-button-container">
+                            <button
+                              className="btn btn-sm btn-outline-secondary reply-button"
+                              onClick={() => onReply(message)}
+                              title="Reply to this message"
+                            >
+                              <i className="bi bi-reply me-1"></i>
+                              Reply
+                            </button>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
                 ))
               ) : (
-                <>
-                  <span className="d-flex justify-content-center">
-                    No chat found
-                  </span>
-                </>
+                <div className="text-center py-5">
+                  <i className="bi bi-chat-dots display-1 text-muted"></i>
+                  <p className="text-muted mt-3">
+                    {messageList?.length === 0 ? 'No messages yet' : 'No chat found'}
+                  </p>
+                  {messageList?.length === 0 && (
+                    <small className="text-muted">Start the conversation by sending a message</small>
+                  )}
+                </div>
+              )}
+              {/* Typing indicator from other user */}
+              {/* Typing Indicator */}
+              {isOtherTyping && (
+                <div className="d-flex align-items-center mb-2 ms-3">
+                  <div className="typing-indicator">
+                    <span className="text-muted small">
+                      Typing
+                    </span>
+                    <span className="typing-dots ms-2">
+                      <span className="dot"></span>
+                      <span className="dot"></span>
+                      <span className="dot"></span>
+                    </span>
+                  </div>
+                </div>
               )}
             </div>
           </div>
         </div>
       </Spinner>
+      
+      <AttachmentViewer
+        isOpen={viewerOpen}
+        onClose={() => setViewerOpen(false)}
+        attachments={viewerAttachments}
+        initialIndex={viewerInitialIndex}
+      />
     </div>
   );
 };

@@ -1,3 +1,4 @@
+import React, { useRef } from 'react';
 import attachFile from '../../assets/fileAttach.png';
 import sendIcon from '../../assets/sendIcon.png';
 import mentionIcon from '../../assets/Mention.png';
@@ -20,6 +21,10 @@ interface ChatBoxProps {
   setOpenMessageOrder: (open: boolean) => void;
   setOpenRFD: (open: boolean) => void;
   setMedia: React.Dispatch<React.SetStateAction<MediaItem[]>>;
+  replyToMessage?: any;
+  setReplyToMessage?: (message: any) => void;
+  selectedUser?: any;
+  emitTyping?: (type: 'typing' | 'stopTyping') => void;
 }
 
 const ChatBox: React.FC<ChatBoxProps> = ({
@@ -32,7 +37,77 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   setOpenMessageOrder,
   setOpenRFD,
   setMedia,
+  replyToMessage,
+  setReplyToMessage,
+  selectedUser,
+  emitTyping,
 }) => {
+  const typingTimeoutRef = useRef<any>(null);
+  const isTypingRef = useRef(false);
+
+  // Handle input change with typing indicator
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newValue = e.target.value;
+    setValue(newValue);
+
+    if (emitTyping) {
+      // Emit typing event if not already typing
+      if (!isTypingRef.current && newValue.length > 0) {
+        emitTyping('typing');
+        isTypingRef.current = true;
+      }
+
+      // Clear existing timeout
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+
+      // Set timeout to emit stopTyping after 2 seconds of inactivity
+      typingTimeoutRef.current = setTimeout(() => {
+        if (isTypingRef.current) {
+          emitTyping('stopTyping');
+          isTypingRef.current = false;
+        }
+      }, 2000);
+    }
+  };
+
+    // Handle input focus (when user enters input field)
+    const handleInputFocus = () => {
+      if (emitTyping && value.length > 0 && !isTypingRef.current) {
+        emitTyping('typing');
+        isTypingRef.current = true;
+      }
+    };
+  
+    // Handle input blur (when user leaves input field)
+    const handleInputBlur = () => {
+      if (emitTyping && isTypingRef.current) {
+        emitTyping('stopTyping');
+        isTypingRef.current = false;
+      }
+      
+      // Clear timeout
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+    };
+
+  // Handle send message
+  const handleSend = () => {
+    // Emit stopTyping before sending
+    if (emitTyping && isTypingRef.current) {
+      emitTyping('stopTyping');
+      isTypingRef.current = false;
+    }
+    
+    // Clear timeout
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+    }
+    
+    sendMessageHandler();
+  };
   const handleUploadImg = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const toastId = toast.loading('Uploading...');
     try {
@@ -133,6 +208,37 @@ const ChatBox: React.FC<ChatBoxProps> = ({
 
   return (
     <div className="input-group chat-box mb-3 ps-5 d-flex flex-column">
+        {/* Reply Preview */}
+        {replyToMessage && (
+        <div className="reply-preview-container mb-2 ms-5 p-2 border-start border-3 border-info bg-light rounded">
+          <div className="d-flex justify-content-between align-items-start">
+            <div className="flex-grow-1">
+              <small className="text-muted d-block mb-1 fw-bold">
+                <i className="bi bi-reply-fill me-1"></i>
+                {replyToMessage.sender === 'seller' ? 'You' : 
+                           selectedUser?.receiverUser?.fullName || 'User'} • {replyToMessage.updatedAt ? 
+                           new Date(replyToMessage.updatedAt).toLocaleString('en-US', {
+                             month: '2-digit',
+                             day: '2-digit',
+                             year: 'numeric',
+                             hour: '2-digit',
+                             minute: '2-digit',
+                             hour12: true
+                           }).replace(',', '') : ''}
+              </small>
+              <p className="mb-0 text-truncate small text-dark">
+                {replyToMessage.content?.text || 'Media message'}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn-close btn-sm ms-2"
+              onClick={() => setReplyToMessage?.(null)}
+              aria-label="Cancel reply"
+            ></button>
+          </div>
+        </div>
+      )}
       {media.length > 0 && (
         <div className="d-flex pb-5 w-100 overflow-x-scroll">
           {media.map(renderMediaItem)}
@@ -155,9 +261,11 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           type="text"
           className="form-control chat-textbox mention_class chatbox-mobile"
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={handleInputChange}
+          onFocus={handleInputFocus}
+          onBlur={handleInputBlur}
           placeholder="Write a message..."
-          onKeyUp={(event) => event.key === 'Enter' && sendMessageHandler()}
+          onKeyUp={(event) => { if (event.key === 'Enter') handleSend(); }}
         />
 
         <button className="mic-button" data-bs-toggle="dropdown">
@@ -200,7 +308,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           </label>
         </button>
 
-        <button className="input-group-buttons" onClick={sendMessageHandler}>
+        <button className="input-group-buttons" onClick={handleSend}>
           <img className="send-button" src={sendIcon.src} alt="sendIcon" />
         </button>
       </div>

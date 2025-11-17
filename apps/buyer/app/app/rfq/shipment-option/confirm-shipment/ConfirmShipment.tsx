@@ -433,7 +433,8 @@ const ConfirmShipment = () => {
                 parseFloat(totalPrice)?.toFixed(2),
                 platformfeeamount,
                );
-
+console.log("PayxExtraBody",PayxExtraBody)
+console.log("payxResponse",payxResponse)
   // Plaid logic starts here
   const config = {
     token: fetchToken,
@@ -737,7 +738,7 @@ const ConfirmShipment = () => {
             // btnName2="PayX"
             // btnName4="Direct Transfer"
             // btnName3="Cancel"
-            ordertype="rfq"
+            ordertype="shipment"
             setplatformamount={setplatformamount}
             setsendamount={setsendamount}
             setamount={setamount}

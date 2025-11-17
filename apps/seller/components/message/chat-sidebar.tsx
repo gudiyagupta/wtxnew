@@ -103,12 +103,16 @@ const ChatSidebar: React.FC<ChatListProps> = ({
             </div>
             <div className="d-flex flex-column justify-content-between align-items-end">
               <small className="align-self-baseline">{formattedTime}</small>
-              {unreadMessages > 0 ? (
-                <small className="message-count visible">
-                  {unreadMessages}
-                </small>
-              ) : null}
-              {/* {showUnread ? <small className="message-count visible">{unreadMessages}</small> : null} */}
+              <div className="d-flex align-items-center gap-1">
+                {isMuted && (
+                  <i className="bi bi-bell-slash-fill text-muted" title="Muted"></i>
+                )}
+                {unreadMessages > 0 && (
+                  <small className="message-count visible">
+                    {unreadMessages}
+                  </small>
+                )}
+              </div>
             </div>
           </li>
         );

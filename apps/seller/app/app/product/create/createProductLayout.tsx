@@ -796,6 +796,7 @@ else if (keywordsData.some((kw: any) => kw.length > 50)) {
           productInputRef.current = input;
         }
       
+
       }
        else {
         toast.error(data?.checkProductDuplication?.message);

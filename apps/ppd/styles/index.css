@@ -208,7 +208,187 @@
 }
 
 .chat-container {
+  margin-top: 10px;
   padding-left: 20px;
+}
+
+/* Reply functionality styles */
+.message-hover-container:hover .reply-button,
+.reply-message-container:hover .reply-button,
+.chat-bubble:hover .reply-button {
+  opacity: 1 !important;
+}
+
+.reply-button {
+  z-index: 10;
+  padding: 2px 8px;
+  font-size: 14px;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.reply-button:hover {
+  background-color: #e9ecef !important;
+}
+
+.reply-preview-container {
+  border-radius: 4px;
+  max-width: 400px;
+}
+
+.reply-context {
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.reply-context:hover {
+  background-color: #e9ecef !important;
+}
+
+/* Highlight message animation for reply scroll */
+.highlight-message {
+  animation: highlightMessage 2s ease-in-out;
+  border-radius: 8px;
+  background-color: rgba(13, 110, 253, 0.1);
+  border: 2px solid rgba(13, 110, 253, 0.3);
+}
+
+@keyframes highlightMessage {
+  0% {
+    background-color: rgba(13, 110, 253, 0.3);
+    border-color: rgba(13, 110, 253, 0.6);
+    transform: scale(1.02);
+  }
+  50% {
+    background-color: rgba(13, 110, 253, 0.2);
+    border-color: rgba(13, 110, 253, 0.4);
+    transform: scale(1.01);
+  }
+  100% {
+    background-color: rgba(13, 110, 253, 0.1);
+    border-color: rgba(13, 110, 253, 0.3);
+    transform: scale(1);
+  }
+}
+
+/* Integrated Reply Message Styles */
+.reply-message-container {
+  max-width: 400px;
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.integrated-reply-bubble {
+  background-color: #f8f9fa;
+  border-radius: 12px;
+  padding: 12px 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.replied-message-header {
+  gap: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.replied-sender-name {
+  font-weight: 600;
+  font-size: 12px;
+  color: #0d6efd;
+}
+
+.replied-timestamp {
+  font-size: 10px;
+  color: #6c757d;
+}
+
+.replied-message-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* Hover effect for replied message content */
+.replied-message-content:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.replied-line {
+  width: 3px;
+  min-height: 20px;
+  background-color: #0d6efd;
+  border-radius: 2px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.replied-text {
+  font-size: 13px;
+  color: #495057;
+  line-height: 1.4;
+  word-break: break-word;
+  margin-left: 4px;
+}
+
+.current-reply-content {
+  font-size: 14px;
+  color: #212529;
+  line-height: 1.5;
+  word-break: break-word;
+  margin-top: 4px;
+}
+
+/* Typing Indicator Styles */
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  background-color: #f8f9fa;
+  border-radius: 18px;
+  max-width: fit-content;
+}
+
+.typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.typing-dots .dot {
+  width: 6px;
+  height: 6px;
+  background-color: #6c757d;
+  border-radius: 50%;
+  display: inline-block;
+  animation: typing-bounce 1.4s infinite ease-in-out;
+}
+
+.typing-dots .dot:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.typing-dots .dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-dots .dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typing-bounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.7;
+  }
+  30% {
+    transform: translateY(-8px);
+    opacity: 1;
+  }
 }
 
 .mobile-chat-container {
@@ -1957,6 +2137,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 
 .tit-1 {
+  text-wrap: nowrap;
   font-size: 12px;
   font-weight: 400;
   line-height: 20px;

@@ -1,5 +1,3 @@
-import CloseIcon from '../../assets/Close.png';
-
 interface AlertModalProps {
   textLine1: string;
   textLine2?: string;
@@ -14,67 +12,44 @@ const WarningModal: React.FC<AlertModalProps> = ({
   handleClose,
 }) => {
   return (
-    <div>
+    <div
+      className="modal show d-block"
+      style={{ background: '#00000080' }}
+      role="dialog"
+      aria-modal="true"
+    >
       <div
-        className="modal show d-block"
-        style={{ background: ' #00000080' }}
-        id="exampleModalCenter"
-        role="dialog"
-        aria-labelledby="exampleModalCenterTitle"
-        aria-hidden="true"
+        className="modal-dialog modal-dialog-centered warning-modal-dialog"
+        role="document"
       >
-        <div
-          className="modal-dialog filter-modal modal-dialog-centered"
-          role="document"
-        >
-          <div
-            className="modal-content position-relative"
-            style={{
-              height: '170px',
-              width: '550px',
-            }}
-          >
-            <div
-              className="position-absolute"
-              style={{ right: '10px', top: '10px' }}
-            >
-              <img
-                src={CloseIcon?.src}
-                alt="close"
-                className="cursor-pointer"
-                onClick={handleClose}
-              />
-            </div>
-
-            <>
-              <p className="text-center mt-5">
+        <div className="modal-content border-0 shadow-lg rounded-4 py-4 px-3 px-sm-4 position-relative warning-modal-content">
+          <div className="modal-body px-2 px-sm-3 px-md-4">
+            {textLine1 && (
+              <p className="fw-semibold text-center mb-2 warning-title">
                 {textLine1}
-                <br />
+              </p>
+            )}
+
+            {textLine2 && (
+              <p className="fw-semibold text-center mb-2 warning-title">
                 {textLine2}
               </p>
-            </>
-
-            <div
-              className="modal-body"
-              style={{ marginTop: '', padding: '0px 30px' }}
-            >
-              <div
-                className="w-100 d-flex gap-4 mt-3"
-                style={{ justifyContent: 'center' }}
+            )}
+            <div className="d-flex flex-rowflex-sm-column align-items-center justify-content-center gap-3 mt-4">
+              <button
+                type="button"
+                className="btn w-100 px-4 warning-secondary-button"
+                onClick={handleClose}
               >
-                <button
-                  className="btn-internal-4 mb-2 w-25"
-                  onClick={handleClose}
-                >
-                  No
-                </button>
-                <button
-                  className="btn-internal-5 mb-2 w-25"
-                  onClick={handleAlert}
-                >
-                  Yes
-                </button>
-              </div>
+                No
+              </button>
+              <button
+                type="button"
+                className="btn w-100 px-4 warning-primary-button"
+                onClick={handleAlert}
+              >
+                Yes
+              </button>
             </div>
           </div>
         </div>

@@ -19,7 +19,7 @@ const PaginatedItems: React.FC<PaginatedItemsProps> = ({
 
   return (
     <>
-      <div className="mt-2 nb-8">
+      <div className="mt-2 nb-8 p-3">
         <ReactPaginate
           breakLabel="..."
           nextLabel="next >"

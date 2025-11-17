@@ -1,8 +1,8 @@
 'use client';
 // third party
 import React, { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Package, Building2, Send, Copy } from 'lucide-react';
+import { useRouter, usePathname } from 'next/navigation';
+import { Package, Building2, Send, Copy, Mic, MicOff, Headphones, ArrowRight } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import parse from 'html-react-parser';
 // custom
@@ -11,10 +11,22 @@ import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import BusinessCard from 'apps/buyer/components/buisnessCard/BusinessCard';
 import PackageDetailCard from 'apps/buyer/components/buisnessCard/PackageDetailCard';
 import SupplierMatchingCard from 'apps/buyer/components/cards/supplier-matching-card';
+import { getRouteConfig, VOICE_NAVIGATION_ROUTES } from 'apps/buyer/utils/voiceNavigationRoutes';
 // css
 import '../ai-product/productStyle.css';
 import './businessResearch.css';
+import 'apps/buyer/components/searchbar/searchBar.css';
 import Cookies from 'js-cookie';
+
+interface NavigationData {
+  escalation: boolean;
+  message: string;
+  instructions: {
+    redirect: boolean;
+    redirect_path?: string;
+  };
+  matched_route?: string;
+}
 
 type ChatItem = {
   query: string;
@@ -27,10 +39,13 @@ type ChatItem = {
   current_step?: string;
   suggestions?: string[];
   extract_text?: any;
+  prompts?: string[];
+  navigation?: NavigationData;
 };
 
 const AiBuisness = () => {
   const router = useRouter();
+  const pathname = usePathname();
   const dispatch = useDispatch();
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [followUpQuestion, setFollowUpQuestion] = useState('');
@@ -38,7 +53,11 @@ const AiBuisness = () => {
   const [chatHistory, setChatHistory] = useState<ChatItem[]>([]);
   const [initialLoading, setInitialLoading] = useState<boolean>(true);
   const [isPending, setIsPending] = useState<boolean>(false);
+  const [isListening, setIsListening] = useState(false);
+  const [speechSupported, setSpeechSupported] = useState(true);
   const latestRef = useRef<HTMLDivElement | null>(null);
+  const recognitionRef = useRef<any>(null);
+  const baseMessageRef = useRef<string>('');
   const buisnessSearch = chatHistory?.filter(
     (item: any) => item?.source === 'gpt' || item?.intent === 'Supplier-Matching'
   );
@@ -68,6 +87,74 @@ const AiBuisness = () => {
     }
   }, [chatHistory, isPending]);
 
+  // Initialize Speech Recognition
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      
+      if (SpeechRecognition) {
+        const recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        recognition.lang = 'en-US';
+
+        recognition.onstart = () => {
+          setIsListening(true);
+          setFollowUpQuestion((prev) => {
+            baseMessageRef.current = prev;
+            return prev;
+          });
+        };
+
+        recognition.onresult = (event: any) => {
+          let finalTranscript = '';
+          let interimTranscript = '';
+
+          for (let i = 0; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalTranscript += transcript;
+            } else {
+              interimTranscript += transcript;
+            }
+          }
+
+          const speechText = (finalTranscript || interimTranscript).trim();
+          const baseText = baseMessageRef.current.trim();
+          const combinedText = baseText ? `${baseText} ${speechText}` : speechText;
+
+          setFollowUpQuestion(combinedText);
+        };
+
+        recognition.onerror = (event: any) => {
+          console.error('Speech recognition error:', event.error);
+          setIsListening(false);
+          baseMessageRef.current = '';
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            alert('Microphone access denied. Please enable microphone permissions.');
+          }
+        };
+
+        recognition.onend = () => {
+          setIsListening(false);
+          baseMessageRef.current = '';
+        };
+
+        recognitionRef.current = recognition;
+      } else {
+        setSpeechSupported(false);
+        console.warn('Speech recognition not supported in this browser');
+      }
+    }
+  }, []);
+
+  // Function to get route key from pathname
+  const getRouteKeyFromPathname = (path: string): string | undefined => {
+    const routes = Object.entries(VOICE_NAVIGATION_ROUTES);
+    const matchedRoute = routes.find(([_, config]) => config.path === path);
+    return matchedRoute?.[0];
+  };
+
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     const q = followUpQuestion?.trim();
@@ -84,7 +171,9 @@ const AiBuisness = () => {
     setIsPending(true);
 
     try {
-      const res = await fetchAiQuery(q, dispatch);
+      const currentPage = getRouteKeyFromPathname(pathname);
+      const res = await fetchAiQuery(q, dispatch, currentPage);
+      
       if (res?.source === 'elasticsearch') return router.push('/ai-product');
       setChatHistory((prev) => {
         const arr = [...prev];
@@ -133,7 +222,9 @@ const AiBuisness = () => {
     setChatHistory((prev) => [...prev, placeholder]);
 
     try {
-      const res = await fetchAiQuery(suggestion, dispatch);
+      const currentPage = getRouteKeyFromPathname(pathname);
+      const res = await fetchAiQuery(suggestion, dispatch, currentPage);
+      
       if (res?.source === 'elasticsearch') return router.push('/ai-product');
       setChatHistory((prev) => {
         const arr = [...prev];
@@ -148,6 +239,39 @@ const AiBuisness = () => {
       });
     } finally {
       setIsPending(false);
+    }
+  };
+
+  // Handle Connect with Support button click
+  const handleSupportClick = () => {
+    router.push('/app/disputes');
+  };
+
+  // Handle redirect button click
+  const handleRedirectClick = (redirectPath: string) => {
+    const routeConfig = getRouteConfig(redirectPath);
+    if (routeConfig) {
+      router.push(routeConfig.path);
+    }
+  };
+
+  // Handle microphone button click
+  const handleMicClick = () => {
+    if (!speechSupported) {
+      alert('Speech recognition is not supported in your browser. Please use Chrome, Edge, or Safari.');
+      return;
+    }
+
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+    } else {
+      try {
+        recognitionRef.current?.start();
+      } catch (error) {
+        console.error('Error starting speech recognition:', error);
+        setIsListening(false);
+      }
     }
   };
 
@@ -225,7 +349,7 @@ const AiBuisness = () => {
                     />
                   </div>
                   {parse(it?.response)}
-                  
+
                   {/* Show suggestions if available from suggestions array */}
                   {it?.suggestions && it.suggestions.length > 0 && (
                     <div className="suggestions-container">
@@ -239,6 +363,30 @@ const AiBuisness = () => {
                         </button>
                       ))}
                     </div>
+                  )}
+                  
+                  {/* Connect with Support Button - Show when escalation is true */}
+                  {it?.navigation?.escalation && (
+                    <button 
+                      className="support-button"
+                      onClick={handleSupportClick}
+                    >
+                      <Headphones className="support-icon" />
+                      Connect with Support
+                    </button>
+                  )}
+                  
+                  {/* Redirect Button - Show only if redirect is true and route exists */}
+                  {it?.navigation?.instructions?.redirect && 
+                   it?.navigation?.instructions?.redirect_path && 
+                   getRouteConfig(it.navigation.instructions.redirect_path) && (
+                    <button 
+                      className="redirect-button"
+                      onClick={() => handleRedirectClick(it.navigation!.instructions.redirect_path!)}
+                    >
+                      Go to {it.navigation.instructions.redirect_path.replace(/_/g, ' ')}
+                      <ArrowRight size={18} />
+                    </button>
                   )}
                   
                   {/* Show supplier cards if matched_suppliers exist */}
@@ -340,11 +488,20 @@ const AiBuisness = () => {
       <form className="research-input-container" onSubmit={handleSearch}>
         <input
           type="text"
-          className="research-input "
+          className="research-input"
           value={followUpQuestion}
           onChange={(e) => setFollowUpQuestion(e.target.value)}
-          placeholder="Ask a follow-up question..."
+          placeholder={isListening ? 'Listening...' : 'Ask a follow-up question...'}
         />
+        <button 
+          type="button"
+          className={`microphone-btn ${isListening ? 'listening' : ''}`}
+          onClick={handleMicClick}
+          disabled={isPending}
+          title={isListening ? 'Stop recording' : 'Start voice input'}
+        >
+          {isListening ? <MicOff size={20} /> : <Mic size={20} />}
+        </button>
         <button type="submit" className="microphone-btn">
           <Send size={20} />
         </button>

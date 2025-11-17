@@ -331,11 +331,12 @@ export const formattedAddress = (addressVal: any): string => {
 };
 
 // ai queries
-export const fetchAiQuery = async (query: string) => {
+export const fetchAiQuery = async (query: string, page?: string) => {
   const authToken = typeof window !== "undefined" ? Cookies.get("accessToken") : "";
   const sessionId = typeof window !== "undefined" ? localStorage.getItem("SessionId") : "";
   const body: Record<string, any> = { query };
   if (sessionId) body.sessionId = sessionId;
+  if (page) body.page = page;
   const headers: Record<string, string> = {};
   if (authToken) headers.token = authToken;
 
@@ -393,4 +394,18 @@ export function slugify(name: string | undefined) {
 export function deslugify(slug: string) {
   return slug?.replace(/-/g, " ");
 }
+
+export const getUserData = async (userId: string, userType: string) => {
+  const authToken =
+    typeof window !== "undefined" ? Cookies.get("accessToken") : "";
+
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_SOCKET_URL}/userData`,
+      {
+        params: { userId, userType},
+        headers: { Authorization: `Bearer ${authToken}`, "ngrok-skip-browser-warning": "true" },
+      }
+    );
+  return response.data;
+};
 
