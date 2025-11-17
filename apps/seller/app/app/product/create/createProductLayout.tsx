@@ -770,6 +770,7 @@ else if (keywordsData.some((kw: any) => kw.length > 50)) {
         variables: {
           input: input,
           sellerId: currentSellerId,
+          ...(id && { productId: id }),
         },
       });
 
