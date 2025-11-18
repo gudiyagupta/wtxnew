@@ -356,7 +356,7 @@ const SellerController = () => {
                     <Link
                       className="dropdown-item"
                       style={{ cursor: 'pointer' }}
-                      href="/app/rfq"
+                      href="/app/new-rfq"
                     >
                       RFQ & PO
                     </Link>

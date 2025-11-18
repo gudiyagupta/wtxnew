@@ -2,139 +2,124 @@ import { gql } from '@apollo/client';
 export const GET_ALL_RFQS_LIST=gql`
 query GetAllRFQs($input: GetRFQInput!) {
   getAllRFQs(input: $input) {
-    total
-    success
     message
+    success
+    total
     items {
+      __typename
       ... on SellerRFQ {
-        acceptedQuote {
-          quoteDetails {
-            productExtraImage {
-              id
-              name
-              type
-              url
-            }
-          }
-        }
-        buyerId
-        buyerName
-        categoryId
-        currentBids
-        createdFor
-        estimateTime
-        expectedDeliveryDate
-        expiryDate
-        futureHarvestDateRange
-        futureHarvestStatus
         id
-        isFutureHarvest
-        minOrderQuantity
-        openRFQ
-        poId
-        ppdPoId
+        typename
+        buyerName
+        createdFor
+        status
+        createdAt
+        updatedAt
+        expiryDate
+        expectedDeliveryDate
         preferredLocation
-        productId
-        productImage
+        buyerId
         productName
-        productUnitPrice
         quantity
-        quoteSenderIds
+        unit
+        productImage
+        detailRequirements
+        isSampleOrder
         sellerId
         sellerName
-        status
-        unit
-        updatedAt
-        typename
+        categoryId
+        subCategoryId
+        productId
+        productUnitPrice
+        HSNCode
+        additionalNotes
+        estimateTime
+        minOrderQuantity
+        quoteSenderIds
+        currentBids
+        futureHarvestStatus
+        isFutureHarvest
+        futureHarvestDateRange
+        openRFQ
+        ppdPoId
+        poId
+        attachments {
+          id
+          name
+          type
+          url
+        }
       }
       ... on PpdrRFQ {
-        acceptedQuote {
-          quoteDetails {
-            productExtraImage {
-              id
-              name
-              type
-              url
-            }
-          }
-        }
+        id
+        typename
+        buyerName
+        createdFor
+        status
+        buyerId
+        expectedDeliveryDate
+        preferredLocation
+        quantity
+        estimateTime
+        expectedPrice
+        additionalNotes
+        productName
+        orderStatus
+        updateType
+        createdAt
+        updatedAt
+        expiryDate
         attachments {
           id
           name
           type
           url
         }
-        buyerId
-        buyerName
-        createdAt
-        createdFor
+        quoteSenderIds
         currentBids
         deleted
-        estimateTime
-        expectedDeliveryDate
-        expectedPrice
-        expiryDate
-        id
-        openRFQ
-        orderStatus
-        poId
-        ppdPoId
-        preferredLocation
-        productName
-        quantity
-        quoteSenderIds
         selectedQuoteId
-        status
-        typename
-        updateType
-        updatedAt
+        openRFQ
+        ppdPoId
+        poId
       }
       ... on TransxRFQ {
-        acceptedQuote {
-          quoteDetails {
-            productExtraImage {
-              id
-              name
-              type
-              url
-            }
-          }
-          
-        }
+        id
+        typename
+        buyerName
+        createdFor
+        status
+        buyerId
+        expectedDeliveryDate
+        preferredLocation
+        exceptedAmount
+        transportedBy
+        estimateTime
+        productName
+        transxId
+        tranxName
+        integrityTracker
+        additionalNotes
+        isBST
+        createdAt
+        updatedAt
+        expiryDate
+        quoteSenderIds
+        currentBids
+        deleted
+        selectedQuoteId
+        isBuyerToBuyerDelivery
+        isOrderDeliveredToBuyer
+        ppdPoId
+        poId
+        bstPOId
+        openRFQ
         attachments {
           id
           name
           type
           url
         }
-        bstPOId
-        buyerId
-        buyerName
-        createdAt
-        createdFor
-        currentBids
-        estimateTime
-        exceptedAmount
-        expectedDeliveryDate
-        expiryDate
-        id
-        integrityTracker
-        isBST
-        isBuyerToBuyerDelivery
-        isOrderDeliveredToBuyer
-        openRFQ
-        poId
-        ppdPoId
-        preferredLocation
-        productName
-        quoteSenderIds
-        selectedQuoteId
-        status
-        transportedBy
-        transxId
-        tranxName
-        typename
-        updatedAt
       }
     }
   }

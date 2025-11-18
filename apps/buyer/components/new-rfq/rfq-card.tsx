@@ -62,14 +62,12 @@ const getExpiryTone = (expiresOn?: string): ToneKey => {
   const diffInMs = expiry.getTime() - now.getTime();
   const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
 
+  // Expired RFQs show in red
   if (diffInDays < 0) {
     return 'Danger';
   }
 
-  if (diffInDays <= 2) {
-    return 'Warning';
-  }
-
+  // Expiring tomorrow and future RFQs show in green
   return 'Success';
 };
 
@@ -92,11 +90,6 @@ export const RfqCard = ({
     cardClasses.push(styles.rfqCardOngoing);
   }
 
-  if (rfq.status === 'expired') {
-    cardClasses.push(styles.rfqCardExpired);
-  }
-
-  const pendingBubbleValue = rfq.pendingActions ?? rfq.metrics?.quotations;
   const showApplied = typeof rfq.metrics?.applied === 'number';
 
   return (
@@ -107,9 +100,11 @@ export const RfqCard = ({
           <p className={styles.rfqSubtitle}>For {rfq.buyer}</p>
         </div>
         <div className={styles.cardActions}>
-          <div className={`${styles.expiryBadge} ${styles[`tone${expiryTone}`]}`}>
-            {formatExpiryLabel(rfq.expiresOn)}
-          </div>
+          {variant !== 'ongoing' && (
+            <div className={`${styles.expiryBadge} ${styles[`tone${expiryTone}`]}`}>
+              {formatExpiryLabel(rfq.expiresOn)}
+            </div>
+          )}
           <button className={styles.menuButton} aria-label="RFQ options">
             <MoreIcon />
           </button>
@@ -117,10 +112,19 @@ export const RfqCard = ({
       </header>
 
       <p className={styles.rfqDescription}>{rfq.description}</p>
+      
+      {rfq.quantity && (
+        <p className={styles.rfqQuantity} style={{ marginTop: '0.5rem', fontWeight: '500' }}>
+          Quantity: {rfq.quantity}
+        </p>
+      )}
 
       <div className={styles.rfqMeta}>
+      {variant !== 'ongoing' && (
+        
         <span className={`${styles.badge} ${styles[`tone${tone}`]}`}>{label}</span>
-        {variant === 'ongoing' && rfq.rfqType && (
+          )}
+        {rfq.rfqType && (
           <span className={styles.badge}>{rfq.rfqType === 'open' ? 'Open RFQ' : 'Invited RFQ'}</span>
         )}
         <span className={styles.badge}>

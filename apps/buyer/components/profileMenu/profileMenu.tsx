@@ -100,7 +100,7 @@ const ProfileDropdown = ({ buyerData, profileName, handleLogout }: any) => {
               <li>
                 <a
                   className="dropdown-item cursor-pointer"
-                  onClick={() => (window.location.href = '/app/rfq')}
+                  onClick={() => (window.location.href = '/app/new-rfq')}
                 >
                   RFQ & PO
                 </a>

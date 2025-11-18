@@ -12,6 +12,7 @@ export interface RfqItem {
   title: string;
   buyer: string;
   description: string;
+  quantity?: string; // Formatted quantity with unit
   status: RfqStatus;
   expiresOn?: string;
   createdAt: string;
