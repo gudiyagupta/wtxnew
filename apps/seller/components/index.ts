@@ -22,6 +22,8 @@ export { default as UploadCsvModal } from './modal/UploadCsvModal';
 
 // cards
 export { default as DisputeMessageCard } from './cards/dispute-message-card';
+export { default as ContentCard } from './cards/ContentCard';
+export { default as AddressCard } from './cards/AddressCard';
 
 // message
 export { default as ChatBox } from './message/chat-box';
