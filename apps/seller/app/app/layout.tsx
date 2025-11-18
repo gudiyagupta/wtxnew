@@ -22,6 +22,7 @@ export default function RootLayout({
   const [showSearch, setShowSearch] = useState(false);
   const [open, setOpen] = useState(false);
   const offcanvasRef = useRef<HTMLDivElement | null>(null);
+  const isTrainingRoute = pathname?.startsWith('/app/training');
   useEffect(() => {
     // Detect screen size once and on resize
     const checkMobile = () => setIsMobile(window.innerWidth < 768); // bootstrap md breakpoint
@@ -225,7 +226,10 @@ export default function RootLayout({
           <main className="w-100">
             <section
               className="container-fluid back-content "
-              style={{ height: '100vh' }}
+              style={{
+                height: '100vh',
+                backgroundColor: isTrainingRoute ? '#ffffff' : undefined,
+              }}
             >
               {children}
             </section>
