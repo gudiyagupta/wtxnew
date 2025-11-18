@@ -237,3 +237,80 @@
   color: #748197;
   margin: 12px 0 0;
 }
+
+.training-attachments-list {
+  display: flex;
+  gap: 16px;
+}
+
+.training-attachment-card {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #FFFfff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 14px;
+  min-height: 140px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.training-attachment-card:hover {
+  border-color: #d1d5db;
+  box-shadow: 0 8px 16px rgba(17, 24, 39, 0.08);
+}
+
+.training-attachment-card .training-attachment {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 130px;
+  object-fit: contain;
+}
+
+.training-detail-thumbnail {
+  align-items: center;
+}
+
+.training-detail-thumbnail-img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+}
+
+@media (max-width: 768px) {
+  .training-detail-page {
+    padding: 24px 0 32px;
+  }
+
+  .training-detail-card {
+    padding: 20px;
+  }
+
+  .training-detail-card-title {
+    font-size: 18px;
+  }
+
+  .training-detail-info-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px 16px;
+  }
+
+  .training-detail-info-label {
+    flex: unset;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .training-detail-info-value {
+    width: 100%;
+    font-size: 14px;
+  }
+
+  .training-attachments-list {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+}
