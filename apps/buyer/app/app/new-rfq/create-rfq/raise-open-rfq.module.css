@@ -127,6 +127,30 @@
   box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
 }
 
+/* Make asterisk red in placeholder */
+.inputControl::placeholder,
+.textareaControl::placeholder,
+.specifyInput::placeholder {
+  color: #9ca3af;
+}
+
+/* Make placeholder text red when it contains asterisk */
+.inputControl[placeholder*="*"]::placeholder,
+.textareaControl[placeholder*="*"]::placeholder,
+.specifyInput[placeholder*="*"]::placeholder {
+  color: #dc2626;
+}
+
+/* For select dropdowns, style the option */
+.specifySelect option[value=""] {
+  color: #9ca3af;
+}
+
+.specifySelect option[value=""]::after {
+  content: '*';
+  color: #dc2626;
+}
+
 .textareaControl {
   resize: vertical;
   min-height: 140px;
@@ -137,6 +161,22 @@
   font-size: 13px;
   color: #dc2626;
 }
+
+.errorMessage {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: #dc2626;
+}
+
+.errorIcon {
+  font-size: 16px;
+  color: #dc2626;
+}
+
+/* Removed inputError styles - no red borders/backgrounds on error */
 
 .sectionSubheader {
   display: flex;
@@ -281,7 +321,7 @@
 
 .trackerInline {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
 }
@@ -329,6 +369,10 @@
   font-size: 14px;
 }
 
+.specifyInput::placeholder {
+  color: #9ca3af;
+}
+
 .specifySelect {
   min-width: 120px;
   border: 1px solid #e5e7eb;
@@ -349,6 +393,12 @@
   padding: 10px 12px;
   font-size: 14px;
 }
+
+.expectedDatePicker :global(.react-datepicker__input-container input::placeholder) {
+  color: #dc2626;
+}
+
+/* Removed error styling for date pickers */
 
 .fieldLabelRow {
   display: flex;
@@ -672,13 +722,17 @@
 
 .footerDatePicker :global(.react-datepicker__input-container input) {
   width: 100%;
-  padding: 8px 44px 8px 14px;
-  border: 1px solid #DFDFDF;
-  border-radius: 999px;
-  font-size: 13px;
-  background: #ffffff;
+  border: 1px solid #e5e7eb;
   border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
 }
+
+.footerDatePicker :global(.react-datepicker__input-container input::placeholder) {
+  color: #dc2626;
+}
+
+/* Removed error styling for footer date picker */
 
 .footerDatePicker :global(.react-datepicker__calendar-icon) {
   position: absolute;

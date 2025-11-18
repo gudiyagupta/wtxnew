@@ -24,12 +24,12 @@ import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_RFQSELLER_RAISEDRFQ } from 'apps/buyer/constants/mix_panel_constant';
 import { PROHIBITED_CHARS_REGEX } from 'apps/buyer/constants/regex';
 import Cookies from 'js-cookie';
-import axios from "axios";
+import axios from 'axios';
 import { PUBLIC_AI_TOP_MATCH } from 'apps/buyer/constants/env';
 import styles from './raise-open-rfq.module.css';
 import { ArrowLeft } from 'lucide-react';
 
-type IntegrityTrackerOption = 'Yes' | 'No';
+type IntegrityTrackerOption = 'Yes' | 'No' | '';
 
 interface DeliveryAddress {
   id: string;
@@ -45,7 +45,7 @@ interface DeliveryAddress {
 
 interface RaiseOpenRfqFormValues {
   detailRequirements: string;
-  integrityTracker: IntegrityTrackerOption;
+  integrityTracker: IntegrityTrackerOption | '';
   productName: string;
   quantity: string;
   attachments: any[];
@@ -84,7 +84,7 @@ const sanitizeAddress = (
 const ViewRaisedDetails = () => {
   const router = useRouter();
   const [buyerId, setBuyerId] = useState('');
-    const [token, setToken] = useState('');
+  const [token, setToken] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [files, setFiles] = useState<any>([]);
   const [open, setOpen] = useState(false);
@@ -95,21 +95,28 @@ const ViewRaisedDetails = () => {
   const [productName, setProductName] = useState('');
   const [error, setError] = useState('');
   const [preferredLocationInput, setPreferredLocationInput] = useState('');
-  const [deliveryAddresses, setDeliveryAddresses] = useState<DeliveryAddress[]>([]);
-  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [deliveryAddresses, setDeliveryAddresses] = useState<DeliveryAddress[]>(
+    []
+  );
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
+    null
+  );
   const [showAddressForm, setShowAddressForm] = useState(false);
-  const [newAddress, setNewAddress] =
-    useState<NewDeliveryAddress>(EMPTY_DELIVERY_ADDRESS);
+  const [newAddress, setNewAddress] = useState<NewDeliveryAddress>(
+    EMPTY_DELIVERY_ADDRESS
+  );
   const [addressErrors, setAddressErrors] = useState<
     Partial<Record<keyof NewDeliveryAddress, string>>
   >({});
   const formRef = useRef<FormikProps<RaiseOpenRfqFormValues>>(null);
+  const preferredLocationInputRef = useRef<HTMLInputElement>(null);
+  const addressLine1Ref = useRef<HTMLInputElement>(null);
 
   const getBuyerID = () => {
     const userID = Cookies.get('userId') || '';
-     const Token = Cookies.get('accessToken') || '';
+    const Token = Cookies.get('accessToken') || '';
     setBuyerId(userID);
-    setToken(Token)
+    setToken(Token);
   };
   const { data: profileData } = useQuery(GET_PROFILE_INFO, {
     variables: {
@@ -121,62 +128,6 @@ const ViewRaisedDetails = () => {
   useEffect(() => {
     getBuyerID();
   }, []);
-  useEffect(() => {
-    if (!buyerData?.address) {
-      return;
-    }
-
-    const {
-      addressLine1 = '',
-      addressLine2 = '',
-      city = '',
-      state = '',
-      country = '',
-      zipCode = '',
-    } = buyerData.address || {};
-
-    if (
-      !addressLine1 &&
-      !addressLine2 &&
-      !city &&
-      !state &&
-      !country &&
-      !zipCode
-    ) {
-      return;
-    }
-
-    const derivedId = `buyer-address-${[
-      addressLine1,
-      city,
-      state,
-      zipCode,
-    ]
-      .filter(Boolean)
-      .join('-')}`;
-
-    const updatedAddress: DeliveryAddress = {
-      id: derivedId,
-      addressLine1,
-      addressLine2,
-      city,
-      state,
-      country,
-      zipCode,
-    };
-
-    setDeliveryAddresses((prev) => {
-      const exists = prev.some((item) => item.id === derivedId);
-      if (exists) {
-        return prev.map((item) =>
-          item.id === derivedId ? { ...item, ...updatedAddress } : item
-        );
-      }
-      return [updatedAddress, ...prev];
-    });
-
-    setSelectedAddressId((prev) => prev || derivedId);
-  }, [buyerData]);
 
   useEffect(() => {
     if (formRef.current) {
@@ -192,33 +143,188 @@ const ViewRaisedDetails = () => {
       );
     }
   }, [selectedAddressId]);
-  const matchTopRfq = async (values:any,rfqId:any) => {
-  try {
-    await axios.post(
-      `${PUBLIC_AI_TOP_MATCH}rfq/match`,
-      {
-        productName: productName,
-        quantity: Number(values.quantity),
-        unit: values?.unit,
-        detailRequirements: values.detailRequirements,
-        expiryDate: values.expiryDate,
-        createdAt: new Date().toISOString(),
-        id: rfqId,
-      },
-      {
-        headers: {
-          "Content-Type": "application/json",
-          // Add auth token if required
-          Authorization: `${token}`
-        },
+
+  // Initialize Google Places Autocomplete for preferred location
+  useEffect(() => {
+    if (!preferredLocationInputRef.current) return;
+
+    // Wait for Google Maps to load
+    const checkGoogle = setInterval(() => {
+      if (
+        typeof window !== 'undefined' &&
+        (window as any).google?.maps?.places
+      ) {
+        clearInterval(checkGoogle);
+        initializePreferredLocationAutocomplete();
       }
-    );
-     setOpen(true);
-  } catch (error: any) {
-    console.error("API Error:", error.response?.data || error.message);
-    throw error;
-  }
-};
+    }, 100);
+
+    function initializePreferredLocationAutocomplete() {
+      if (!preferredLocationInputRef.current) return;
+
+      const autocomplete = new (window as any).google.maps.places.Autocomplete(
+        preferredLocationInputRef.current,
+        {
+          types: ['(cities)'],
+          fields: ['formatted_address', 'name'],
+        }
+      );
+
+      autocomplete.addListener('place_changed', () => {
+        const place = autocomplete.getPlace();
+        if (place) {
+          // Use formatted_address or name
+          const locationText = place.formatted_address || place.name || '';
+          if (locationText) {
+            setPreferredLocationInput(locationText);
+            // User can press Enter to add as chip
+          }
+        }
+      });
+
+      return () => {
+        (window as any).google?.maps?.event?.clearInstanceListeners(
+          autocomplete
+        );
+      };
+    }
+
+    return () => {
+      clearInterval(checkGoogle);
+    };
+  }, []);
+
+  // Initialize Google Places Autocomplete for delivery address
+  useEffect(() => {
+    if (!showAddressForm || !addressLine1Ref.current) {
+      return;
+    }
+
+    // Wait for Google Maps to load
+    const checkGoogle = setInterval(() => {
+      if (
+        typeof window !== 'undefined' &&
+        (window as any).google?.maps?.places
+      ) {
+        clearInterval(checkGoogle);
+        initializeAddressAutocomplete();
+      }
+    }, 100);
+
+    function initializeAddressAutocomplete() {
+      if (!addressLine1Ref.current) return;
+
+      const autocomplete = new (window as any).google.maps.places.Autocomplete(
+        addressLine1Ref.current,
+        {
+          fields: ['address_components', 'formatted_address'],
+        }
+      );
+
+      autocomplete.addListener('place_changed', () => {
+        const place = autocomplete.getPlace();
+        if (place && place.address_components) {
+          const address = place.address_components;
+          const addressLineParts: string[] = [];
+          let country = '';
+          let state = '';
+          let city = '';
+          let postalCode = '';
+          let addressLine2Parts: string[] = [];
+
+          for (const item of address) {
+            const type = item.types[0];
+            switch (type) {
+              case 'street_number':
+              case 'route':
+                addressLineParts.push(item.long_name);
+                break;
+              case 'floor':
+              case 'neighborhood':
+              case 'premise':
+              case 'room':
+              case 'subpremise':
+              case 'intersection':
+              case 'landmark':
+                addressLine2Parts.push(item.long_name);
+                break;
+              case 'sublocality':
+              case 'sublocality_level_1':
+              case 'sublocality_level_2':
+              case 'sublocality_level_3':
+              case 'sublocality_level_4':
+              case 'sublocality_level_5':
+                addressLine2Parts.push(item.long_name);
+                break;
+              case 'administrative_area_level_1':
+                state = item.long_name;
+                break;
+              case 'country':
+                country = item.long_name;
+                break;
+              case 'locality':
+                city = item.long_name;
+                break;
+              case 'postal_code':
+                postalCode = item.long_name;
+                break;
+            }
+          }
+
+          const addressLine1 =
+            addressLineParts.join(' ') || place.formatted_address || '';
+          const addressLine2 = addressLine2Parts.join(' ');
+
+          setNewAddress((prev) => ({
+            ...prev,
+            addressLine1: addressLine1,
+            addressLine2: addressLine2,
+            city: city,
+            state: state,
+            country: country,
+            zipCode: postalCode,
+          }));
+        }
+      });
+
+      return () => {
+        (window as any).google?.maps?.event?.clearInstanceListeners(
+          autocomplete
+        );
+      };
+    }
+
+    return () => {
+      clearInterval(checkGoogle);
+    };
+  }, [showAddressForm]);
+  const matchTopRfq = async (values: any, rfqId: any) => {
+    try {
+      await axios.post(
+        `${PUBLIC_AI_TOP_MATCH}rfq/match`,
+        {
+          productName: productName,
+          quantity: Number(values.quantity),
+          unit: values?.unit,
+          detailRequirements: values.detailRequirements,
+          expiryDate: values.expiryDate,
+          createdAt: new Date().toISOString(),
+          id: rfqId,
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            // Add auth token if required
+            Authorization: `${token}`,
+          },
+        }
+      );
+      setOpen(true);
+    } catch (error: any) {
+      console.error('API Error:', error.response?.data || error.message);
+      throw error;
+    }
+  };
 
   const handleUploadDocx = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -345,18 +451,25 @@ const ViewRaisedDetails = () => {
         expiryDate: values.expiryDate,
       };
 
+      if (values?.expectedDeliveryDate) {
+        // Format expectedDeliveryDate as yyyy-mm-dd
+        const date = new Date(values.expectedDeliveryDate);
+        if (!isNaN(date.getTime())) {
+          const year = date.getFullYear();
+          const month = String(date.getMonth() + 1).padStart(2, '0');
+          const day = String(date.getDate()).padStart(2, '0');
+          inputPayload.expectedDeliveryDate = `${year}-${month}-${day}`;
+        }
+      }
+
       if (values?.preferredLocations?.length) {
-        inputPayload.preferredLocations = values.preferredLocations;
+        // Convert array to comma-separated string
+        inputPayload.preferredLocation = values.preferredLocations.join(', ');
       }
 
-      if (values?.deliveryAddresses?.length) {
-        inputPayload.deliveryAddresses = values.deliveryAddresses.map(
-          (address: DeliveryAddress) => sanitizeAddress(address)
-        );
-      }
-
+      // Send the selected delivery address as 'address' field
       if (selectedDeliveryAddress) {
-        inputPayload.deliveryAddress = sanitizeAddress(selectedDeliveryAddress);
+        inputPayload.address = sanitizeAddress(selectedDeliveryAddress);
       }
 
       const { data } = await createOpenRFQ({
@@ -369,7 +482,7 @@ const ViewRaisedDetails = () => {
       });
       if (data?.createOpenRFQ?.success) {
         toast.success('Open RFQ Raised Successfully!');
-        matchTopRfq(values,data?.createOpenRFQ?.rfqId)
+        matchTopRfq(values, data?.createOpenRFQ?.rfqId);
       } else {
         toast.error(data?.createOpenRFQ?.message);
       }
@@ -381,7 +494,7 @@ const ViewRaisedDetails = () => {
   };
   const initialValues: RaiseOpenRfqFormValues = {
     detailRequirements: '',
-    integrityTracker: 'Yes',
+    integrityTracker: '',
     productName: '',
     quantity: '',
     attachments: [],
@@ -392,14 +505,70 @@ const ViewRaisedDetails = () => {
     selectedDeliveryAddressId: null,
     expectedDeliveryDate: null,
   };
+
+  // Validation function
+  const validate = (values: RaiseOpenRfqFormValues) => {
+    const errors: Partial<Record<keyof RaiseOpenRfqFormValues, string>> = {};
+
+    // Requirement Title validation
+    if (!productName || !productName.trim()) {
+      errors.productName = 'This is a required field';
+    } else if (productName.length > 50) {
+      errors.productName = 'Product name must not exceed 50 characters';
+    } else if (PROHIBITED_CHARS_REGEX.test(productName)) {
+      errors.productName =
+        'Special characters like !, $, ?, etc., are not allowed in product names.';
+    }
+
+    // Requirement Description validation
+    if (!values.detailRequirements || !values.detailRequirements.trim()) {
+      errors.detailRequirements = 'This is a required field';
+    }
+
+    // Quantity validation
+    if (!values.quantity || !values.quantity.trim()) {
+      errors.quantity = 'This is a required field';
+    } else {
+      const quantityNum = Number(values.quantity);
+      if (isNaN(quantityNum) || quantityNum < 1 || quantityNum > 9999999999) {
+        errors.quantity = 'Please enter a valid quantity between 1 and 9999999999';
+      }
+    }
+
+    // Unit validation
+    if (!values.unit || !values.unit.trim()) {
+      errors.unit = 'This is a required field';
+    }
+
+    // Expiry Date validation
+    if (!values.expiryDate) {
+      errors.expiryDate = 'This is a required field';
+    }
+
+    // Delivery Address validation
+    if (!values.selectedDeliveryAddressId) {
+      errors.selectedDeliveryAddressId = 'This is a required field';
+    }
+
+    // Expected Delivery Date validation
+    if (!values.expectedDeliveryDate) {
+      errors.expectedDeliveryDate = 'This is a required field';
+    }
+
+    // Integrity Tracker validation
+    if (!values.integrityTracker) {
+      errors.integrityTracker = 'This is a required field';
+    }
+
+    return errors;
+  };
+
   return (
     <>
       <div className={styles.pageWrapper}>
         <div className={styles.inner}>
-      
-       
           <header className={styles.pageHeader}>
-          <button
+            <button
               onClick={() => router.back()}
               className={styles.backButton}
               aria-label="Go back"
@@ -407,15 +576,37 @@ const ViewRaisedDetails = () => {
               <ArrowLeft size={20} />
             </button>
             <div>
-              <h1 className={styles.pageTitle}>Looking for Sellers &amp; Farmers</h1>
-             
+              <h1 className={styles.pageTitle}>
+                Looking for Sellers &amp; Farmers
+              </h1>
             </div>
           </header>
           <Formik
             innerRef={formRef}
             initialValues={initialValues}
             enableReinitialize={false}
-            onSubmit={(values) => {
+            validate={validate}
+            validateOnBlur={true}
+            validateOnChange={false}
+            onSubmit={(values, { setSubmitting, setTouched }) => {
+              // Mark all fields as touched to show validation errors
+              setTouched({
+                productName: true,
+                detailRequirements: true,
+                quantity: true,
+                unit: true,
+                expiryDate: true,
+                selectedDeliveryAddressId: true,
+                expectedDeliveryDate: true,
+                integrityTracker: true,
+              });
+              
+              // Trigger validation for all fields
+              const validationErrors = validate(values);
+              if (Object.keys(validationErrors).length > 0) {
+                setSubmitting(false);
+                return;
+              }
               handleRaiseRequest(values);
             }}
           >
@@ -426,6 +617,7 @@ const ViewRaisedDetails = () => {
               handleChange,
               handleSubmit,
               setFieldValue,
+              setFieldTouched,
             }) => {
               const addPreferredLocation = (nextLocation: string) => {
                 const normalized = nextLocation.trim();
@@ -442,11 +634,11 @@ const ViewRaisedDetails = () => {
                 }
                 const updated = [...values.preferredLocations, normalized];
                 setFieldValue('preferredLocations', updated);
+                setPreferredLocationInput('');
               };
 
               const handlePreferredLocationSubmit = () => {
                 addPreferredLocation(preferredLocationInput);
-                setPreferredLocationInput('');
               };
 
               const handlePreferredLocationKeyDown = (
@@ -468,6 +660,7 @@ const ViewRaisedDetails = () => {
               const handleSelectAddress = (address: DeliveryAddress) => {
                 setSelectedAddressId(address.id);
                 setFieldValue('selectedDeliveryAddressId', address.id);
+                setFieldTouched('selectedDeliveryAddressId', true);
               };
 
               const handleRemoveAddress = (
@@ -564,54 +757,72 @@ const ViewRaisedDetails = () => {
                 <>
                   <form onSubmit={handleSubmit} className={styles.form}>
                     <div className={styles.fieldGroup}>
-                        <label
-                          className={styles.fieldLabel}
-                          htmlFor="productName"
-                        >
-                          Requirement Title
-                          <span className={styles.required}>*</span>
-                        </label>
-                        <input
-                          type="text"
-                          id="productName"
-                          name="productName"
-                          className={styles.inputControl}
-                          placeholder="Enter a title for your requirement"
-                          value={productName}
-                          onChange={(event) =>
-                            handleProductNameChange(event, setFieldValue)
-                          }
-                          required
-                        />
-                        {error && <p className={styles.errorText}>{error}</p>}
-                      </div>
+                      <label
+                        className={styles.fieldLabel}
+                        htmlFor="productName"
+                      >
+                        Requirement Title
+                      </label>
+                      {errors.productName && touched.productName && (
+                        <div className={styles.errorMessage}>
+                          <span className={styles.errorIcon}>⚠</span>
+                          <span>{errors.productName}</span>
+                        </div>
+                      )}
+                      <input
+                        type="text"
+                        id="productName"
+                        name="productName"
+                        className={styles.inputControl}
+                        placeholder="Enter a title for your requirement*"
+                        value={productName}
+                        onChange={(event) =>
+                          handleProductNameChange(event, setFieldValue)
+                        }
+                        onBlur={() => {
+                          setFieldValue('productName', productName);
+                          setFieldTouched('productName', true);
+                        }}
+                      />
+                    </div>
                     <section className={styles.sectionCard}>
                       <header className={styles.sectionHeader}>
                         <div>
                           <h2 className={styles.sectionTitle}>
                             Requirement Details
                           </h2>
-                         
                         </div>
                       </header>
-                
+
                       <div className={styles.fieldGroup}>
                         <label
                           className={styles.fieldLabel}
                           htmlFor="detailRequirements"
                         >
                           Requirement Description
-                          <span className={styles.required}>*</span>
                         </label>
+                        {errors.detailRequirements &&
+                          touched.detailRequirements && (
+                            <div className={styles.errorMessage}>
+                              <span className={styles.errorIcon}>⚠</span>
+                              <span>{errors.detailRequirements}</span>
+                            </div>
+                          )}
                         <textarea
                           id="detailRequirements"
                           name="detailRequirements"
                           className={styles.textareaControl}
                           rows={6}
-                          placeholder="Describe what you need, key specifications, packaging details, quality standards, or certifications."
+                          placeholder="Describe what you need, key specifications, packaging details, quality standards, or certifications.*"
                           value={values.detailRequirements}
                           onChange={handleChange}
-                          required
+                          onBlur={() => {
+                            setFieldValue(
+                              'detailRequirements',
+                              values.detailRequirements
+                            );
+                            setFieldTouched('detailRequirements', true);
+                          }}
                         />
                       </div>
                       <div className={styles.fieldGroup}>
@@ -620,7 +831,8 @@ const ViewRaisedDetails = () => {
                             Attachments
                           </label>
                           <span className={styles.helperText}>
-                            Max size: 10 MB. Supported types: .jpg, .jpeg, .png, .pdf, .mp4. Maximum of 6 files.
+                            Max size: 10 MB. Supported types: .jpg, .jpeg, .png,
+                            .pdf, .mp4. Maximum of 6 files.
                           </span>
                         </div>
                         <div className={styles.uploadArea}>
@@ -641,59 +853,70 @@ const ViewRaisedDetails = () => {
                             <div className={styles.uploadIcon}>
                               <i className="bi bi-upload"></i>
                             </div>
-                            <span className={styles.uploadText}>Upload files</span>
+                            <span className={styles.uploadText}>
+                              Upload files
+                            </span>
                           </label>
                         </div>
                         {values.attachments?.length > 0 && (
                           <div className={styles.attachmentList}>
-                            {values.attachments.map((media: any, index: number) => (
-                              <div
-                                key={media?.id || index}
-                                className={styles.attachmentCard}
-                              >
-                                <div className={styles.attachmentPreview}>
-                                  {media?.type === 'image' ? (
-                                    <img
-                                      alt={media?.name || 'attachment'}
-                                      src={media?.url}
-                                    />
-                                  ) : media?.name?.toLowerCase().includes('doc') ||
-                                    media?.name?.toLowerCase().includes('docx') ? (
-                                    <img
-                                      alt={media?.name || 'attachment'}
-                                      src="https://cdn-icons-png.flaticon.com/512/3997/3997559.png"
-                                    />
-                                  ) : media?.type === 'video' ? (
-                                    <i className="bi bi-file-earmark-play"></i>
-                                  ) : (
-                                    <img
-                                      alt={media?.name || 'attachment'}
-                                      src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
-                                    />
-                                  )}
-                                </div>
-                                <div className={styles.attachmentMeta}>
-                                  <p className={styles.attachmentName}>
-                                    {media?.name || media?.id}
-                                  </p>
-                                  <button
-                                    type="button"
-                                    className={styles.attachmentRemove}
-                                    onClick={() => {
-                                      const updatedMedias =
-                                        values.attachments?.filter(
-                                          (_: any, mediaIndex: number) =>
-                                            mediaIndex !== index
+                            {values.attachments.map(
+                              (media: any, index: number) => (
+                                <div
+                                  key={media?.id || index}
+                                  className={styles.attachmentCard}
+                                >
+                                  <div className={styles.attachmentPreview}>
+                                    {media?.type === 'image' ? (
+                                      <img
+                                        alt={media?.name || 'attachment'}
+                                        src={media?.url}
+                                      />
+                                    ) : media?.name
+                                        ?.toLowerCase()
+                                        .includes('doc') ||
+                                      media?.name
+                                        ?.toLowerCase()
+                                        .includes('docx') ? (
+                                      <img
+                                        alt={media?.name || 'attachment'}
+                                        src="https://cdn-icons-png.flaticon.com/512/3997/3997559.png"
+                                      />
+                                    ) : media?.type === 'video' ? (
+                                      <i className="bi bi-file-earmark-play"></i>
+                                    ) : (
+                                      <img
+                                        alt={media?.name || 'attachment'}
+                                        src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
+                                      />
+                                    )}
+                                  </div>
+                                  <div className={styles.attachmentMeta}>
+                                    <p className={styles.attachmentName}>
+                                      {media?.name || media?.id}
+                                    </p>
+                                    <button
+                                      type="button"
+                                      className={styles.attachmentRemove}
+                                      onClick={() => {
+                                        const updatedMedias =
+                                          values.attachments?.filter(
+                                            (_: any, mediaIndex: number) =>
+                                              mediaIndex !== index
+                                          );
+                                        setFiles(updatedMedias);
+                                        setFieldValue(
+                                          'attachments',
+                                          updatedMedias
                                         );
-                                      setFiles(updatedMedias);
-                                      setFieldValue('attachments', updatedMedias);
-                                    }}
-                                  >
-                                    <i className="bi bi-x"></i>
-                                  </button>
+                                      }}
+                                    >
+                                      <i className="bi bi-x"></i>
+                                    </button>
+                                  </div>
                                 </div>
-                              </div>
-                            ))}
+                              )
+                            )}
                           </div>
                         )}
                         {errors.attachments &&
@@ -715,20 +938,28 @@ const ViewRaisedDetails = () => {
                       <div className={styles.specifyRow}>
                         <div className={styles.specifyItem}>
                           <p className={styles.specifyLabel}>
-                            Required Quantity <span className={styles.required}>*</span>
+                            Required Quantity
                           </p>
+                          {(errors.quantity || errors.unit) &&
+                            (touched.quantity || touched.unit) && (
+                              <div className={styles.errorMessage}>
+                                <span className={styles.errorIcon}>⚠</span>
+                                <span>
+                                  {errors.quantity || errors.unit}
+                                </span>
+                              </div>
+                            )}
                           <div className={styles.specifyValueRow}>
                             <input
                               id="quantity"
                               className={styles.specifyInput}
                               name="quantity"
-                              placeholder="Enter quantity"
+                              placeholder="Enter quantity*"
                               type="number"
                               min="1"
                               max="9999999999"
                               step="1"
                               value={values.quantity}
-                              required
                               onChange={(event) => {
                                 const inputValue = event.target.value;
                                 if (
@@ -738,6 +969,10 @@ const ViewRaisedDetails = () => {
                                 ) {
                                   setFieldValue('quantity', inputValue);
                                 }
+                              }}
+                              onBlur={() => {
+                                setFieldValue('quantity', values.quantity);
+                                setFieldTouched('quantity', true);
                               }}
                               onKeyDown={(event) => {
                                 if (event.key === '.' || event.key === '-') {
@@ -750,10 +985,13 @@ const ViewRaisedDetails = () => {
                               name="unit"
                               onChange={handleChange}
                               value={values.unit || ''}
-                              required
+                              onBlur={() => {
+                                setFieldValue('unit', values.unit);
+                                setFieldTouched('unit', true);
+                              }}
                             >
                               <option value="" disabled>
-                                Unit
+                                Unit*
                               </option>
                               <option value="tons">Tons</option>
                               <option value="kilograms">Kilograms</option>
@@ -764,34 +1002,97 @@ const ViewRaisedDetails = () => {
                           </div>
                         </div>
 
-                        <div className={`${styles.specifyItem} ${styles.trackerInline}`}>
+                        <div
+                          className={`${styles.specifyItem} ${styles.trackerInline}`}
+                        >
                           <div className={styles.trackerInlineLabel}>
                             <span>Require Integrity Tracker?</span>
-                            <ToolTip text="The Integrity Tracker monitors changes, maintains accuracy, and provides alerts if shipment data is updated unexpectedly. Opting in may increase the quotation amount.">
-                              <span className={styles.tooltipTrigger}>i</span>
+                            <ToolTip text="aaa">
+                              <div>
+                                {/* <span className="form-label-custom me-2 fw-bold">
+                          Make sure you include:
+                        </span> */}
+                                <p className="form-label-custom me-2">
+                                  The Integrity Tracker is a feature that
+                                  ensures the security and accuracy of your
+                                  shipment data. By opting in, you can:
+                                </p>
+                                <p className="form-label-custom me-2 m-0">
+                                  <b>Monitor Changes</b>: Keep track of any
+                                  modifications to your shipment details in
+                                  real-time.
+                                </p>
+                                <p className="form-label-custom me-2 m-0">
+                                  <b>Ensure Accuracy</b>: Verify that your data
+                                  remains consistent and unaltered from origin
+                                  to destination.
+                                </p>
+                                <p className="form-label-custom me-2 m-0">
+                                  <b>Receive Alerts</b>: Get immediate
+                                  notifications if any unexpected changes occur,
+                                  helping to prevent potential issues.
+                                </p>
+                                <p className="form-label-custom me-2 m-0">
+                                  <b>Maintain Records</b>: Access detailed logs
+                                  for auditing and compliance purposes.
+                                </p>
+                                <p className="form-label-custom me-2 mb-2 mt-2">
+                                  Opting in enhances the reliability of your
+                                  shipment information, providing peace of mind
+                                  and safeguarding your goods.
+                                </p>
+                                <p className="form-label-custom me-2">
+                                  Note: Opting for integrity tracker may result
+                                  in higher quotation amount
+                                </p>
+                              </div>
                             </ToolTip>
                           </div>
-                          <select
-                            className={`${styles.specifySelect} ${styles.inlineSelect}`}
-                            value={values.integrityTracker}
-                            onChange={(event) => {
-                              setFieldValue(
-                                'integrityTracker',
-                                event.target.value as IntegrityTrackerOption
-                              );
-                              setOpenTracker(event.target.value === 'No');
-                            }}
-                          >
-                            <option value="Yes">Yes</option>
-                            <option value="No">No</option>
-                          </select>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
+                            {errors.integrityTracker &&
+                              touched.integrityTracker && (
+                                <div className={styles.errorMessage}>
+                                  <span className={styles.errorIcon}>⚠</span>
+                                  <span>{errors.integrityTracker}</span>
+                                </div>
+                              )}
+                            <select
+                              className={`${styles.specifySelect} ${styles.inlineSelect}`}
+                              value={values.integrityTracker}
+                              onChange={(event) => {
+                                setFieldValue(
+                                  'integrityTracker',
+                                  event.target.value as IntegrityTrackerOption
+                                );
+                                setOpenTracker(event.target.value === 'No');
+                              }}
+                              onBlur={() => {
+                                setFieldTouched('integrityTracker', true);
+                              }}
+                            >
+                              <option value="" disabled>
+                                Select*
+                              </option>
+                              <option value="Yes">Yes</option>
+                              <option value="No">No</option>
+                            </select>
+                          </div>
                         </div>
 
                         <div className={styles.specifyItem}>
-                          <p className={styles.specifyLabel}>Expected Delivery Date</p>
+                          <p className={styles.specifyLabel}>
+                            Expected Delivery Date
+                          </p>
+                          {errors.expectedDeliveryDate &&
+                            touched.expectedDeliveryDate && (
+                              <div className={styles.errorMessage}>
+                                <span className={styles.errorIcon}>⚠</span>
+                                <span>{errors.expectedDeliveryDate}</span>
+                              </div>
+                            )}
                           <div className={styles.expectedDatePicker}>
                             <ReactDatePicker
-                              placeholderText="DD/MM/YY"
+                              placeholderText="DD/MM/YY*"
                               dateFormat="dd/MM/yyyy"
                               selected={
                                 values.expectedDeliveryDate
@@ -800,6 +1101,9 @@ const ViewRaisedDetails = () => {
                               }
                               onChange={(date) => {
                                 setFieldValue('expectedDeliveryDate', date);
+                              }}
+                              onBlur={() => {
+                                setFieldTouched('expectedDeliveryDate', true);
                               }}
                               minDate={new Date()}
                             />
@@ -823,19 +1127,22 @@ const ViewRaisedDetails = () => {
                         >
                           Choose location
                         </label>
-                        <div className={styles.locationInputRow}>
+                        <div
+                          className={styles.locationInputRow}
+                          style={{ position: 'relative' }}
+                        >
                           <input
+                            ref={preferredLocationInputRef}
                             id="preferredLocationInput"
                             type="text"
                             className={styles.inputControl}
-                            placeholder="Type a city, state, or country and press Enter"
+                            placeholder="Type a city, state, or country"
                             value={preferredLocationInput}
                             onChange={(event) =>
                               setPreferredLocationInput(event.target.value)
                             }
                             onKeyDown={handlePreferredLocationKeyDown}
                           />
-                        
                         </div>
                         {values.preferredLocations.length > 0 && (
                           <div className={styles.tagList}>
@@ -856,7 +1163,6 @@ const ViewRaisedDetails = () => {
                           </div>
                         )}
                       </div>
-                     
                     </section>
 
                     <section className={styles.sectionCard}>
@@ -865,10 +1171,16 @@ const ViewRaisedDetails = () => {
                           <h2 className={styles.sectionTitle}>
                             Delivery Address
                           </h2>
-                        
                         </div>
                       </header>
 
+                      {errors.selectedDeliveryAddressId &&
+                        touched.selectedDeliveryAddressId && (
+                          <div className={styles.errorMessage}>
+                            <span className={styles.errorIcon}>⚠</span>
+                            <span>{errors.selectedDeliveryAddressId}</span>
+                          </div>
+                        )}
                       <div className={styles.addressList}>
                         {values.deliveryAddresses.length > 0 ? (
                           values.deliveryAddresses.map((address) => {
@@ -878,7 +1190,11 @@ const ViewRaisedDetails = () => {
                             ]
                               .filter(Boolean)
                               .join(', ');
-                            const regionLine = [address.city, address.state, address.country]
+                            const regionLine = [
+                              address.city,
+                              address.state,
+                              address.country,
+                            ]
                               .filter(Boolean)
                               .join(', ');
 
@@ -886,7 +1202,8 @@ const ViewRaisedDetails = () => {
                               <div
                                 key={address.id}
                                 className={`${styles.addressCard} ${
-                                  values.selectedDeliveryAddressId === address.id
+                                  values.selectedDeliveryAddressId ===
+                                  address.id
                                     ? styles.addressCardSelected
                                     : ''
                                 }`}
@@ -894,7 +1211,10 @@ const ViewRaisedDetails = () => {
                                 tabIndex={0}
                                 onClick={() => handleSelectAddress(address)}
                                 onKeyDown={(event) => {
-                                  if (event.key === 'Enter' || event.key === ' ') {
+                                  if (
+                                    event.key === 'Enter' ||
+                                    event.key === ' '
+                                  ) {
                                     event.preventDefault();
                                     handleSelectAddress(address);
                                   }
@@ -912,16 +1232,22 @@ const ViewRaisedDetails = () => {
                                   </p>
                                   <p className={styles.addressLine}>
                                     {regionLine}
-                                    {address.zipCode ? `, ${address.zipCode}` : ''}
+                                    {address.zipCode
+                                      ? `, ${address.zipCode}`
+                                      : ''}
                                   </p>
                                   {contactLine && (
-                                    <p className={styles.addressLine}>{contactLine}</p>
+                                    <p className={styles.addressLine}>
+                                      {contactLine}
+                                    </p>
                                   )}
                                   {!address.id.startsWith('buyer-address-') && (
                                     <button
                                       type="button"
                                       className={styles.removeAddressLink}
-                                      onClick={(event) => handleRemoveAddress(event, address)}
+                                      onClick={(event) =>
+                                        handleRemoveAddress(event, address)
+                                      }
                                     >
                                       Remove
                                     </button>
@@ -932,9 +1258,12 @@ const ViewRaisedDetails = () => {
                                     type="radio"
                                     name="selectedDeliveryAddress"
                                     checked={
-                                      values.selectedDeliveryAddressId === address.id
+                                      values.selectedDeliveryAddressId ===
+                                      address.id
                                     }
-                                    onChange={() => handleSelectAddress(address)}
+                                    onChange={() =>
+                                      handleSelectAddress(address)
+                                    }
                                   />
                                   <span></span>
                                 </div>
@@ -967,6 +1296,7 @@ const ViewRaisedDetails = () => {
                                 <span className={styles.required}>*</span>
                               </label>
                               <input
+                                ref={addressLine1Ref}
                                 id="newAddressLine1"
                                 type="text"
                                 className={styles.inputControl}
@@ -977,6 +1307,7 @@ const ViewRaisedDetails = () => {
                                     event.target.value
                                   )
                                 }
+                                placeholder="Start typing address..."
                               />
                               {addressErrors.addressLine1 && (
                                 <p className={styles.errorText}>
@@ -1138,24 +1469,28 @@ const ViewRaisedDetails = () => {
 
                     <div className={styles.footerBar}>
                       <div className={styles.footerDateField}>
-                        <span className={styles.visuallyHidden}>
-                          RFQ Expiry Date
-                        </span>
+                   
                         <div className={styles.footerDatePicker}>
+                        {errors.expiryDate && touched.expiryDate && (
+                          <div className={styles.errorMessage}>
+                            <span className={styles.errorIcon}>⚠</span>
+                            <span>{errors.expiryDate}</span>
+                          </div>
+                        )}
                           <ReactDatePicker
                             showIcon
-                            required
                             showTimeSelect
                             timeFormat="HH:mm:ss"
                             timeIntervals={15}
                             minDate={new Date()}
                             autoComplete="off"
-                            placeholderText="RFQ Expiry Date"
+                            placeholderText="RFQ Expiry Date*"
                             filterTime={(time) => {
                               const now = new Date();
                               const selectedDate = new Date(time);
                               const isToday =
-                                selectedDate.toDateString() === now.toDateString();
+                                selectedDate.toDateString() ===
+                                now.toDateString();
                               if (isToday) {
                                 return selectedDate.getTime() > now.getTime();
                               }
@@ -1184,11 +1519,18 @@ const ViewRaisedDetails = () => {
                               const selected = new Date(date);
                               const isToday =
                                 selected.toDateString() === now.toDateString();
-                              if (isToday && selected.getTime() <= now.getTime()) {
+                              if (
+                                isToday &&
+                                selected.getTime() <= now.getTime()
+                              ) {
                                 setFieldValue('expiryDate', now);
                                 return;
                               }
                               setFieldValue('expiryDate', selected);
+                            }}
+                            onBlur={() => {
+                              setFieldValue('expiryDate', values.expiryDate);
+                              setFieldTouched('expiryDate', true);
                             }}
                           />
                         </div>
@@ -1249,7 +1591,7 @@ const ViewRaisedDetails = () => {
             successHandler={() => {
               router.back();
               setOpen(false);
-              window.location.href = '/app/rfq';
+              window.location.href = '/app/new-rfq';
             }}
           />
         )}
