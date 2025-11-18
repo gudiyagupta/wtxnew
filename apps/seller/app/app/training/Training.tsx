@@ -1,20 +1,12 @@
 'use client';
-// third party
 import { useState } from 'react';
-import parse from 'html-react-parser';
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
-// custom
 import TableHeader from 'apps/seller/components/table-header/TableHeader';
 import { trackMixpanelEvent } from 'apps/seller/utils';
-import {
-  TRACK_TRAINING_FILTER,
-  TRACK_TRAINING_SEARCH,
-} from 'apps/seller/constants';
+import { TRACK_TRAINING_FILTER, TRACK_TRAINING_SEARCH } from 'apps/seller/constants';
 import { WTX_LOGO } from 'apps/seller/assets';
-// api
 import { GET_TRAINING_LIST } from 'apps/seller/graphql/queries/training';
-// css
 import './training.css';
 
 const Training = () => {
@@ -32,113 +24,79 @@ const Training = () => {
         platforms: 'WEB_APP',
       },
     },
-    // fetchPolicy: 'network-only',
   });
   const tutorials = data?.getTutorialDetails?.data;
+
   return (
     <>
-      <div className="container mt-4 mb-4 bg-white">
-        <div className="w-100">
-          <div className="d-flex justify-content-between align-items-center w-100 ">
-            <div className="mt-3">
-              <div className="tb-title">Training Management</div>
-            </div>
-
-            <div className="w-100 w-sm-75 mt-3">
-              <div className="w-100">
-              <TableHeader
-                searchPlaceholder="Search Training by Title"
-                SearchValue={searchParam}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                  const value = e.target.value;
-                  setSearchParam(value);
-                  trackMixpanelEvent(TRACK_TRAINING_SEARCH, {
-                    keyword: value,
-                  });
-                }}
-                dropdown={true}
-                statusOptions={['Latest to Oldest', 'Oldest to Latest']}
-                handleChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                  const value = e.target.value;
-                  setSelectFilter(value);
-                  trackMixpanelEvent(TRACK_TRAINING_FILTER, {
-                    filter: value,
-                  });
-                }}
-                isCalendar={false}
-                selctedTabIndex={0}
-              />
-            </div>
-            </div>
+      <div className="training-wrapper">
+        <div className="training-header">
+          <h1 className="training-title">Training Resources</h1>
+          <div className="training-controls">
+            <TableHeader
+              dropdown={true}
+              statusOptions={['Latest to Oldest', 'Oldest to Latest']}
+              searchPlaceholder="Search by title"
+              SearchValue={searchParam}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                const value = e.target.value;
+                setSearchParam(value);
+                trackMixpanelEvent(TRACK_TRAINING_SEARCH, { keyword: value });
+              }}
+              handleChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+                const value = e.target.value;
+                setSelectFilter(value);
+                trackMixpanelEvent(TRACK_TRAINING_FILTER, { filter: value });
+              }}
+              isCalendar={false}
+              selctedTabIndex={0}
+            />
           </div>
-
-          <hr />
-
-          <Spinner show={loading}>
-            <div className="tutorial-list row">
-              {tutorials?.length > 0 ? (
-                <>
-                  {tutorials?.map((tutorial: any, index: number) => {
-                    return (
-                     <div key={index} className="col-12 mb-4">
-  <div className="card border-0 shadow-sm h-100">
-    <div className="row g-0 align-items-center">
-      {/* Image Section */}
-      <div className="col-md-4 col-12 text-center p-3">
-        {tutorial?.thumbnail ? (
-          <img
-            src={tutorial?.thumbnail?.url}
-            alt="Thumbnail"
-            className="img-fluid"
-            style={{ objectFit: "contain", maxHeight: "200px" }}
-          />
-        ) : (
-          <img
-            src={WTX_LOGO}
-            alt="Default"
-            className="img-fluid"
-            style={{ objectFit: "contain", maxHeight: "200px" }}
-          />
-        )}
-      </div>
-
-      {/* Content Section */}
-      <div className="col-md-8 col-12 d-flex flex-column justify-content-between p-3">
-        <div>
-          <h3 className="h5 fw-bold">{tutorial?.title}</h3>
-          <p className="text-muted mb-2">
-            {tutorial?.excerpt || "No description available"}
-          </p>
         </div>
-        <button
-          onClick={() => {
-            window.location.href = `/app/training/detail?id=${tutorial?.id}`;
-          }}
-          className="training-button mt-2 align-self-start"
-        >
-          Read More
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
 
-                    );
-                  })}
-                </>
-              ) : (
-                <>
-                  <div className="col-12">
-                    <div className="text-center mt-5">
-                      <h3>No Training Resources Found</h3>
-                      <p className="text-muted">Check back later for new training content.</p>
+        <Spinner show={loading}>
+          <div className="training-table">
+            {tutorials?.length > 0 ? (
+              tutorials?.map((tutorial: any) => {
+                const imageAtatchment = tutorial?.thumbnail;
+                return (
+                  <div className="training-row " key={tutorial?.id}>
+                    <div className="training-row-info">
+                      <div className="training-row-thumb">
+                        <img
+                          alt="training_thumbnail"
+                          src={
+                            imageAtatchment?.url
+                              ? imageAtatchment?.url
+                              : WTX_LOGO
+                          }
+                        />
+                      </div>
+                      <div className="training-row-text">
+                        <p className="training-row-title">{tutorial?.title}</p>
+                        {tutorial?.excerpt && (
+                          <p className="training-row-desc">{tutorial?.excerpt}</p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="training-row-action">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          window.location.href = `/app/training/detail?id=${tutorial?.id}`;
+                        }}
+                      >
+                        Read more
+                      </button>
                     </div>
                   </div>
-                </>
-              )}
-            </div>
-          </Spinner>
-        </div>
+                );
+              })
+            ) : (
+              <div className="training-empty">No training resources found.</div>
+            )}
+          </div>
+        </Spinner>
       </div>
     </>
   );
