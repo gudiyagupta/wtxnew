@@ -218,6 +218,9 @@ const OngoingRfq = ({
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setSortBy(event.target.value as SortKey);
   };
+ const handleCardClick = (id: string) => {
+    window.location.href = `/app/new-rfq/ongoing-rfq/open?id=${id}`;
+  };
 
   return (
     <section className={styles.container}>
@@ -257,7 +260,8 @@ const OngoingRfq = ({
             <>
               <div className={styles.rfqGrid}>
                 {filteredRfqs.map((rfq) => (
-                  <RfqCard key={rfq.id} rfq={rfq} styles={styles} variant="ongoing" />
+                  <RfqCard key={rfq.id} rfq={rfq} styles={styles} variant="ongoing" 
+                  handleCardClick={handleCardClick}/>
                 ))}
               </div>
               

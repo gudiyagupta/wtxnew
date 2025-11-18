@@ -77,10 +77,12 @@ export const RfqCard = ({
   rfq,
   styles,
   variant = 'default',
+  handleCardClick,
 }: {
   rfq: RfqItem;
   styles: Record<string, string>;
   variant?: CardVariant;
+  handleCardClick: (id: string) => void;
 }) => {
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
@@ -93,7 +95,8 @@ export const RfqCard = ({
   const showApplied = typeof rfq.metrics?.applied === 'number';
 
   return (
-    <article className={cardClasses.join(' ')}>
+    <article className={`${cardClasses.join(' ')} cursor-pointer`}
+    onClick={() => handleCardClick(rfq.id)}>
       <header className={styles.rfqCardHeader}>
         <div>
           <h2 className={styles.rfqTitle}>{rfq.title}</h2>

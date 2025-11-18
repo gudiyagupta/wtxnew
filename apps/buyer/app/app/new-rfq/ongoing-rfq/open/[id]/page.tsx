@@ -1,47 +1,14 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useState, useMemo } from 'react';
+import { useQuery } from '@apollo/client';
+import moment from 'moment';
 import { ArrowLeft, Globe, Bell, Printer, MessageCircle, Building2, CreditCard, CheckCircle2 } from 'lucide-react';
 import { QuoteCard, QuoteCardData } from 'apps/buyer/components/new-rfq/quote-card';
+import { CenteredLoader } from 'apps/buyer/components';
+import { GET_RFQ_QUOTE_DETAIL } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import styles from './page.module.css';
-
-// Dummy data for the quote
-const dummyQuoteData: QuoteCardData = {
-  id: '1',
-  productName: 'Basmati Rice Cake',
-  productImage: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&h=200&fit=crop',
-  sellerName: 'Packers Processors Distributors',
-  isVerified: true,
-  rating: 4.7,
-  address: '456 Market Street, Apartment 12B',
-  aiMatch: 80,
-  estimatedDays: 5,
-  productQuotePrice: 250,
-  overallInvoiceAmount: 300,
-  currency: '$',
-  hsCode: 'N/A',
-  category: 'Baked Goods',
-  subCategory: 'Wheat-Based Snacks',
-};
-
-// Dummy payment data
-const paymentData = {
-  itemSubtotal: 290.00,
-  platformCharge: 10.00,
-  tracker: null,
-  subTotal: 300.37,
-  total: 300.00,
-  currency: 'USD',
-  bankDetails: {
-    accountNumber: '345676875676',
-    accountHolderName: 'World TradeX (US)',
-    bankName: 'Bank of America',
-    ifscCode: 'BOI0012191',
-    bankType: 'Current',
-    accountType: 'Credit',
-  },
-};
 
 // All steps in order
 const allSteps = [
@@ -61,17 +28,153 @@ const stageGroups = {
   delivery: ['Processing', 'Ready for Pickup', 'In Transport', 'Delivered'],
 };
 
-// Current status - can be changed dynamically
-const currentStatus = 'Accepted'; // Change this to test different statuses
+/**
+ * Maps API response to QuoteCardData format
+ */
+const mapToQuoteCardData = (rfqData: any, quoteData: any): QuoteCardData => {
+  const quote = quoteData || {};
+  const rfq = rfqData || {};
+  
+  // Format address from pickUpAddress
+  let address = 'N/A';
+  if (quote?.pickUpAddress) {
+    const addr = quote.pickUpAddress;
+    const parts = [
+      addr.addressLine1,
+      addr.addressLine2,
+      addr.city,
+      addr.state,
+      addr.country,
+      addr.zipCode
+    ].filter(Boolean);
+    address = parts.join(', ') || 'N/A';
+  }
+  
+  // Calculate AI match score
+  const aiMatch = quote?.totalScore ? Math.round(quote.totalScore) : 0;
+  
+  return {
+    id: quote?.id || rfq?.id || '',
+    productName: quote?.productName || rfq?.productName || 'N/A',
+    productImage: quote?.productImage || rfq?.productImage || '',
+    sellerName: quote?.sellerName || rfq?.sellerName || 'N/A',
+    sellerImage: quote?.sellerImage?.image || '',
+    isVerified: false, // Not available in current query
+    rating: 0, // Not available in current query
+    address: address,
+    aiMatch: aiMatch,
+    estimatedDays: quote?.estimateTime ? Number(quote.estimateTime) : 0,
+    productQuotePrice: quote?.productQuotePrice ? Number(quote.productQuotePrice) : 0,
+    overallInvoiceAmount: quote?.overallPrice ? Number(quote.overallPrice) : 0,
+    currency: '$',
+    hsCode: quote?.HSNCode || rfq?.HSNCode || 'N/A',
+    category: quote?.category?.name || rfq?.category?.name || 'N/A',
+    subCategory: quote?.subCategory?.name || rfq?.subCategory?.name || 'N/A',
+    isHighlighted: quote?.newQuote || quote?.quoteUpdated || false,
+  };
+};
 
 export default function QuoteDetailPage({ params }: { params: { id: string } }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<'bank' | 'payx'>('bank');
   
-  // Calculate current step index
+  const quoteId = params.id;
+  const rfqId = searchParams?.get('rfqId') || '';
+  const rfqType = 'Open'; // Based on the page context
+
+  // Fetch RFQ and Quote details
+  const { data, loading, error } = useQuery(GET_RFQ_QUOTE_DETAIL, {
+    variables: {
+      input: {
+        quoteId: quoteId || null,
+        rfqId: rfqId || null,
+        rfqType: rfqType || null,
+      },
+    },
+    skip: !quoteId && !rfqId,
+    fetchPolicy: 'network-only',
+  });
+
+  const rfqData = data?.getRFQDetails?.data;
+  const quoteData = rfqData?.quote;
+
+  // Map to QuoteCardData
+  const quoteCardData = useMemo(() => {
+    if (!rfqData || !quoteData) return null;
+    return mapToQuoteCardData(rfqData, quoteData);
+  }, [rfqData, quoteData]);
+
+  // Format date
+  const formatDate = (dateString: string) => {
+    if (!dateString) return 'N/A';
+    return moment(dateString).local().format('D-MMM-YY, HH:mm');
+  };
+
+  // Format pickup address
+  const formatPickupAddress = (pickUpAddress: any) => {
+    if (!pickUpAddress) return null;
+    const parts = [
+      pickUpAddress.addressLine1,
+      pickUpAddress.addressLine2,
+      pickUpAddress.city,
+      pickUpAddress.state,
+      pickUpAddress.country,
+      pickUpAddress.zipCode
+    ].filter(Boolean);
+    return parts.length > 0 ? parts : null;
+  };
+
+  // Calculate current step index (you can update this based on actual status)
+  const currentStatus = 'Accepted'; // This should come from API if available
   const currentStepIndex = allSteps.findIndex(step => step === currentStatus);
   const isStepCompleted = (index: number) => index <= currentStepIndex;
   const isStepActive = (index: number) => index === currentStepIndex;
+
+  // Calculate payment breakdown
+  const paymentBreakdown = useMemo(() => {
+    if (!quoteData) return null;
+    
+    const itemSubtotal = quoteData.productQuotePrice ? Number(quoteData.productQuotePrice) : 0;
+    const platformCharge = quoteData.overallPrice ? (Number(quoteData.overallPrice) - itemSubtotal) : 0;
+    const trackerCost = quoteData.trackerData?.trackerCost ? Number(quoteData.trackerData.trackerCost) : 0;
+    const subTotal = itemSubtotal + platformCharge + trackerCost;
+    const total = quoteData.overallPrice ? Number(quoteData.overallPrice) : subTotal;
+
+    return {
+      itemSubtotal,
+      platformCharge,
+      tracker: trackerCost > 0 ? trackerCost : null,
+      subTotal,
+      total,
+      currency: 'USD',
+    };
+  }, [quoteData]);
+
+  if (loading) {
+    return (
+      <div className={styles.container}>
+        <CenteredLoader message="Loading quote details..." />
+      </div>
+    );
+  }
+
+  if (error || !rfqData) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.inner}>
+          <div className={styles.errorMessage}>
+            <p>Error loading quote details. Please try again.</p>
+            <button onClick={() => router.back()} className={styles.backButton}>
+              Go Back
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const pickupAddressLines = formatPickupAddress(quoteData?.pickUpAddress);
 
   return (
     <div className={styles.container}>
@@ -86,9 +189,10 @@ export default function QuoteDetailPage({ params }: { params: { id: string } }) 
             >
               <ArrowLeft size={20} />
             </button>
-            <h1 className={styles.pageTitle}>Fresh Apple and Grapes Procurement</h1>
+            <h1 className={styles.pageTitle}>
+              {rfqData?.productName || 'RFQ Details'}
+            </h1>
           </div>
-       
         </div>
 
         {/* Status and Action Bar */}
@@ -99,10 +203,12 @@ export default function QuoteDetailPage({ params }: { params: { id: string } }) 
             </button>
             <button className={styles.statusButton}>Open RFQ</button>
             <button className={styles.statusButton}>For Seller</button>
-            <button className={styles.statusButton}>
-              <span className={styles.aiIcon}>AI</span>
-              80% AI Match
-            </button>
+            {quoteData?.totalScore && (
+              <button className={styles.statusButton}>
+                <span className={styles.aiIcon}>AI</span>
+                {Math.round(quoteData.totalScore)}% AI Match
+              </button>
+            )}
             <button className={`${styles.statusButton} ${styles.messageButton}`}>
               <MessageCircle size={16} />
               <span className={styles.messageBadge}>02</span>
@@ -180,159 +286,169 @@ export default function QuoteDetailPage({ params }: { params: { id: string } }) 
           </p>
 
           {/* Payment Content - Two Columns */}
-          <div className={styles.paymentContent}>
-            {/* Left Panel: Price Breakdown */}
-            <div className={styles.priceBreakdown}>
-              <h3 className={styles.panelTitle}>Price Breakdown</h3>
-              <div className={styles.priceList}>
-                <div className={styles.priceItem}>
-                  <span className={styles.priceLabel}>Item subtotal:</span>
-                  <span className={styles.priceValue}>
-                    {paymentData.currency} {paymentData.itemSubtotal.toFixed(2)}
-                  </span>
+          {paymentBreakdown && (
+            <div className={styles.paymentContent}>
+              {/* Left Panel: Price Breakdown */}
+              <div className={styles.priceBreakdown}>
+                <h3 className={styles.panelTitle}>Price Breakdown</h3>
+                <div className={styles.priceList}>
+                  <div className={styles.priceItem}>
+                    <span className={styles.priceLabel}>Item subtotal:</span>
+                    <span className={styles.priceValue}>
+                      {paymentBreakdown.currency} {paymentBreakdown.itemSubtotal.toFixed(2)}
+                    </span>
+                  </div>
+                  <div className={styles.priceItem}>
+                    <span className={styles.priceLabel}>Platform change:</span>
+                    <span className={styles.priceValue}>
+                      {paymentBreakdown.currency} {paymentBreakdown.platformCharge.toFixed(2)}
+                    </span>
+                  </div>
+                  <div className={styles.priceItem}>
+                    <span className={styles.priceLabel}>Tracker:</span>
+                    <span className={styles.priceValue}>
+                      {paymentBreakdown.tracker ? `${paymentBreakdown.currency} ${paymentBreakdown.tracker.toFixed(2)}` : '--'}
+                    </span>
+                  </div>
+                  <div className={styles.priceItem}>
+                    <span className={styles.priceLabel}>SubTotal:</span>
+                    <span className={styles.priceValue}>
+                      {paymentBreakdown.currency} {paymentBreakdown.subTotal.toFixed(2)}
+                    </span>
+                  </div>
                 </div>
-                <div className={styles.priceItem}>
-                  <span className={styles.priceLabel}>Platform change:</span>
-                  <span className={styles.priceValue}>
-                    {paymentData.currency} {paymentData.platformCharge.toFixed(2)}
-                  </span>
-                </div>
-                <div className={styles.priceItem}>
-                  <span className={styles.priceLabel}>Tracker:</span>
-                  <span className={styles.priceValue}>--</span>
-                </div>
-                <div className={styles.priceItem}>
-                  <span className={styles.priceLabel}>SubTotal:</span>
-                  <span className={styles.priceValue}>
-                    {paymentData.currency} {paymentData.subTotal.toFixed(2)}
+                <div className={styles.totalAmount}>
+                  <span className={styles.totalLabel}>Total</span>
+                  <span className={styles.totalValue}>
+                    {paymentBreakdown.currency} {paymentBreakdown.total.toFixed(2)}
                   </span>
                 </div>
               </div>
-              <div className={styles.totalAmount}>
-                <span className={styles.totalLabel}>Total</span>
-                <span className={styles.totalValue}>
-                  {paymentData.currency} {paymentData.total.toFixed(2)}
-                </span>
+
+              {/* Right Panel: Payment Mode Selection */}
+              <div className={styles.paymentMode}>
+                <h3 className={styles.panelTitle}>Select Payment Mode</h3>
+                
+                <div className={styles.paymentOptions}>
+                  <label className={styles.paymentOption}>
+                    <input
+                      type="radio"
+                      name="paymentMode"
+                      value="bank"
+                      checked={selectedPaymentMode === 'bank'}
+                      onChange={() => setSelectedPaymentMode('bank')}
+                      className={styles.radioInput}
+                    />
+                    <Building2 size={20} className={styles.optionIcon} />
+                    <span>Direct Bank Transfer</span>
+                  </label>
+
+                  <label className={styles.paymentOption}>
+                    <input
+                      type="radio"
+                      name="paymentMode"
+                      value="payx"
+                      checked={selectedPaymentMode === 'payx'}
+                      onChange={() => setSelectedPaymentMode('payx')}
+                      className={styles.radioInput}
+                    />
+                    <CreditCard size={20} className={styles.optionIcon} />
+                    <span>PayX</span>
+                  </label>
+                </div>
+
+                {selectedPaymentMode === 'bank' && (
+                  <div className={styles.bankDetails}>
+                    <div className={styles.bankDetailItem}>
+                      <span className={styles.bankLabel}>Account Number:</span>
+                      <span className={styles.bankValue}>345676875676</span>
+                    </div>
+                    <div className={styles.bankDetailItem}>
+                      <span className={styles.bankLabel}>Account Holder Name:</span>
+                      <span className={styles.bankValue}>World TradeX (US)</span>
+                    </div>
+                    <div className={styles.bankDetailItem}>
+                      <span className={styles.bankLabel}>Bank Name:</span>
+                      <span className={styles.bankValue}>Bank of America</span>
+                    </div>
+                    <div className={styles.bankDetailItem}>
+                      <span className={styles.bankLabel}>IFSC Code:</span>
+                      <span className={styles.bankValue}>BOI0012191</span>
+                    </div>
+                    <div className={styles.bankDetailItem}>
+                      <span className={styles.bankLabel}>Bank Type:</span>
+                      <span className={styles.bankValue}>Current</span>
+                    </div>
+                    <div className={styles.bankDetailItem}>
+                      <span className={styles.bankLabel}>Account type:</span>
+                      <span className={styles.bankValue}>Credit</span>
+                    </div>
+                  </div>
+                )}
+
+                <div className={styles.paymentNote}>
+                  <p>
+                    Please ensure you mention your RFQ or Invoice Number in the payment reference. Once payment is completed, kindly Upload the transaction id or payment receipt for confirmation.
+                  </p>
+                </div>
               </div>
             </div>
-
-            {/* Right Panel: Payment Mode Selection */}
-            <div className={styles.paymentMode}>
-              <h3 className={styles.panelTitle}>Select Payment Mode</h3>
-              
-              <div className={styles.paymentOptions}>
-                <label className={styles.paymentOption}>
-                  <input
-                    type="radio"
-                    name="paymentMode"
-                    value="bank"
-                    checked={selectedPaymentMode === 'bank'}
-                    onChange={() => setSelectedPaymentMode('bank')}
-                    className={styles.radioInput}
-                  />
-                  <Building2 size={20} className={styles.optionIcon} />
-                  <span>Direct Bank Transfer</span>
-                </label>
-
-                <label className={styles.paymentOption}>
-                  <input
-                    type="radio"
-                    name="paymentMode"
-                    value="payx"
-                    checked={selectedPaymentMode === 'payx'}
-                    onChange={() => setSelectedPaymentMode('payx')}
-                    className={styles.radioInput}
-                  />
-                  <CreditCard size={20} className={styles.optionIcon} />
-                  <span>PayX</span>
-                </label>
-              </div>
-
-              {selectedPaymentMode === 'bank' && (
-                <div className={styles.bankDetails}>
-                  <div className={styles.bankDetailItem}>
-                    <span className={styles.bankLabel}>Account Number:</span>
-                    <span className={styles.bankValue}>{paymentData.bankDetails.accountNumber}</span>
-                  </div>
-                  <div className={styles.bankDetailItem}>
-                    <span className={styles.bankLabel}>Account Holder Name:</span>
-                    <span className={styles.bankValue}>{paymentData.bankDetails.accountHolderName}</span>
-                  </div>
-                  <div className={styles.bankDetailItem}>
-                    <span className={styles.bankLabel}>Bank Name:</span>
-                    <span className={styles.bankValue}>{paymentData.bankDetails.bankName}</span>
-                  </div>
-                  <div className={styles.bankDetailItem}>
-                    <span className={styles.bankLabel}>IFSC Code:</span>
-                    <span className={styles.bankValue}>{paymentData.bankDetails.ifscCode}</span>
-                  </div>
-                  <div className={styles.bankDetailItem}>
-                    <span className={styles.bankLabel}>Bank Type:</span>
-                    <span className={styles.bankValue}>{paymentData.bankDetails.bankType}</span>
-                  </div>
-                  <div className={styles.bankDetailItem}>
-                    <span className={styles.bankLabel}>Account type:</span>
-                    <span className={styles.bankValue}>{paymentData.bankDetails.accountType}</span>
-                  </div>
-                </div>
-              )}
-
-              <div className={styles.paymentNote}>
-                <p>
-                  Please ensure you mention your RFQ or Invoice Number in the payment reference. Once payment is completed, kindly Upload the transaction id or payment receipt for confirmation.
-                </p>
-              </div>
-            </div>
-          </div>
+          )}
 
           {/* Payment Button */}
-          <div className={styles.paymentButtonContainer}>
-            <button className={styles.payButton}>
-              Pay {paymentData.currency} {paymentData.total.toFixed(2)}
-            </button>
-          </div>
+          {paymentBreakdown && (
+            <div className={styles.paymentButtonContainer}>
+              <button className={styles.payButton}>
+                Pay {paymentBreakdown.currency} {paymentBreakdown.total.toFixed(2)}
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Quote Card */}
-        <div className={styles.quoteCardWrapper}>
-          <QuoteCard quote={dummyQuoteData} />
-        </div>
+        {quoteCardData && (
+          <div className={styles.quoteCardWrapper}>
+            <QuoteCard quote={quoteCardData} />
+          </div>
+        )}
+
         {/* RFQ and Quote Summary Card */}
         <div className={styles.summaryCard}>
           <div className={styles.summaryGrid}>
             <div className={styles.summaryColumn}>
               <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>RFQ ID</span>
-                <span className={styles.summaryValue}>26ba6a</span>
+                <span className={styles.summaryValue}>{rfqData?.id?.slice(-6) || 'N/A'}</span>
               </div>
               <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>Quote ID</span>
-                <span className={styles.summaryValue}>83174a</span>
+                <span className={styles.summaryValue}>{quoteData?.id?.slice(-6) || 'N/A'}</span>
               </div>
               <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>Product Name</span>
-                <span className={styles.summaryValue}>Basmati Rice</span>
+                <span className={styles.summaryValue}>{rfqData?.productName || 'N/A'}</span>
               </div>
             </div>
             <div className={styles.summaryColumn}>
               <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>RFQ Raised Date</span>
-                <span className={styles.summaryValue}>22-Aug-25, 10:26</span>
+                <span className={styles.summaryValue}>{formatDate(rfqData?.createdAt)}</span>
               </div>
               <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>Qty for Quote</span>
-                <span className={styles.summaryValue}>150 meters</span>
+                <span className={styles.summaryValue}>
+                  {rfqData?.quantity || 'N/A'} {rfqData?.unit || ''}
+                </span>
               </div>
               <div className={styles.summaryItem}>
                 <span className={styles.summaryLabel}>Integrity Tracker required?</span>
-                <span className={styles.summaryValue}>No</span>
+                <span className={styles.summaryValue}>
+                  {rfqData?.integrityTracker === 'Yes' ? 'Yes' : 'No'}
+                </span>
               </div>
             </div>
           </div>
         </div>
-
-    
-   
 
         {/* Combined Details Card */}
         <div className={styles.combinedDetailsCard}>
@@ -343,30 +459,44 @@ export default function QuoteDetailPage({ params }: { params: { id: string } }) 
               <div className={styles.subSectionContent}>
                 <div className={styles.detailItem}>
                   <span className={styles.detailLabel}>Product Quote Price ($)</span>
-                  <span className={styles.detailValue}>503</span>
+                  <span className={styles.detailValue}>
+                    {quoteData?.productQuotePrice ? Number(quoteData.productQuotePrice).toFixed(2) : 'N/A'}
+                  </span>
                 </div>
                 <div className={styles.detailItem}>
                   <span className={styles.detailLabel}>Overall Estimated Invoice amount ($)</span>
-                  <span className={styles.detailValue}>16,000</span>
+                  <span className={styles.detailValue}>
+                    {quoteData?.overallPrice ? Number(quoteData.overallPrice).toFixed(2) : 'N/A'}
+                  </span>
                 </div>
                 <div className={styles.detailItem}>
                   <span className={styles.detailLabel}>Estimated Preparation Time (Days)</span>
-                  <span className={styles.detailValue}>20</span>
+                  <span className={styles.detailValue}>
+                    {quoteData?.estimateTime || rfqData?.estimateTime || 'N/A'}
+                  </span>
                 </div>
                 <div className={styles.detailItem}>
                   <span className={styles.detailLabel}>Related Products</span>
-                  <span className={`${styles.detailValue} ${styles.linkValue}`}>Product Name</span>
+                  <span className={`${styles.detailValue} ${styles.linkValue}`}>
+                    {quoteData?.productName || rfqData?.productName || 'N/A'}
+                  </span>
                 </div>
               </div>
             </div>
             <div className={styles.detailsSubSection}>
               <div className={styles.subSectionTitle}>Pickup Address</div>
               <div className={styles.subSectionContent}>
-                <div className={styles.addressBlock}>
-                  <p className={styles.addressLine}>258 Eastport Manor Road Juárez</p>
-                  <p className={styles.addressLine}>United States Brookhaven</p>
-                  <p className={styles.addressLine}>New York 11949</p>
-                </div>
+                {pickupAddressLines ? (
+                  <div className={styles.addressBlock}>
+                    {pickupAddressLines.map((line, index) => (
+                      <p key={index} className={styles.addressLine}>{line}</p>
+                    ))}
+                  </div>
+                ) : (
+                  <div className={styles.addressBlock}>
+                    <p className={styles.addressLine}>N/A</p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -376,51 +506,87 @@ export default function QuoteDetailPage({ params }: { params: { id: string } }) 
             <div className={styles.detailsSubSection}>
               <div className={styles.subSectionTitle}>Package dimension/weight</div>
               <div className={styles.subSectionContent}>
-                <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Length</span>
-                  <span className={styles.detailValue}>40 IN</span>
-                </div>
-                <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Width</span>
-                  <span className={styles.detailValue}>40 IN</span>
-                </div>
-                <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Height</span>
-                  <span className={styles.detailValue}>40 IN</span>
-                </div>
-                <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Weight (Per Box)</span>
-                  <span className={styles.detailValue}>40 KG</span>
-                </div>
-                <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>No. of Boxes</span>
-                  <span className={styles.detailValue}>40</span>
-                </div>
+                {quoteData?.packageDimensions ? (
+                  <>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>Length</span>
+                      <span className={styles.detailValue}>
+                        {quoteData.packageDimensions.length} {quoteData.packageDimensions.dimensionUnit || quoteData.packageDimensions.measurementUnit || 'IN'}
+                      </span>
+                    </div>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>Width</span>
+                      <span className={styles.detailValue}>
+                        {quoteData.packageDimensions.width} {quoteData.packageDimensions.dimensionUnit || quoteData.packageDimensions.measurementUnit || 'IN'}
+                      </span>
+                    </div>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>Height</span>
+                      <span className={styles.detailValue}>
+                        {quoteData.packageDimensions.height} {quoteData.packageDimensions.dimensionUnit || quoteData.packageDimensions.measurementUnit || 'IN'}
+                      </span>
+                    </div>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>Weight (Per Box)</span>
+                      <span className={styles.detailValue}>
+                        {quoteData.packageDimensions.weight} {quoteData.packageDimensions.unit || 'KG'}
+                      </span>
+                    </div>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>No. of Boxes</span>
+                      <span className={styles.detailValue}>
+                        {quoteData.packageDimensions.boxCount || 'N/A'}
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <div className={styles.detailItem}>
+                    <span className={styles.detailValue}>N/A</span>
+                  </div>
+                )}
               </div>
             </div>
             <div className={styles.detailsSubSection}>
               <div className={styles.subSectionTitle}>Tracker Requirement</div>
               <div className={styles.subSectionContent}>
-                <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>No of Pallets</span>
-                  <span className={styles.detailValue}>1</span>
-                </div>
-                <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Boxes/Pallet</span>
-                  <span className={styles.detailValue}>1</span>
-                </div>
-                <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Tracker/Pallet</span>
-                  <span className={styles.detailValue}>2</span>
-                </div>
-                <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Trackers Required</span>
-                  <span className={styles.detailValue}>1</span>
-                </div>
-                <div className={styles.detailItem}>
-                  <span className={styles.detailLabel}>Total Cost $</span>
-                  <span className={styles.detailValue}>$20.79</span>
-                </div>
+                {quoteData?.trackerData ? (
+                  <>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>No of Pallets</span>
+                      <span className={styles.detailValue}>
+                        {quoteData.trackerData.pallets || 'N/A'}
+                      </span>
+                    </div>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>Boxes/Pallet</span>
+                      <span className={styles.detailValue}>
+                        {quoteData.trackerData.boxesPerPallet || 'N/A'}
+                      </span>
+                    </div>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>Tracker/Pallet</span>
+                      <span className={styles.detailValue}>
+                        {quoteData.trackerData.trackerPerPallet || 'N/A'}
+                      </span>
+                    </div>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>Trackers Required</span>
+                      <span className={styles.detailValue}>
+                        {quoteData.trackerData.trackerRequired || 'N/A'}
+                      </span>
+                    </div>
+                    <div className={styles.detailItem}>
+                      <span className={styles.detailLabel}>Total Cost $</span>
+                      <span className={styles.detailValue}>
+                        {quoteData.trackerData.trackerCost ? `$${Number(quoteData.trackerData.trackerCost).toFixed(2)}` : 'N/A'}
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <div className={styles.detailItem}>
+                    <span className={styles.detailValue}>N/A</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -431,13 +597,14 @@ export default function QuoteDetailPage({ params }: { params: { id: string } }) 
           <div className={styles.sectionTitle}>Additional Notes</div>
           <div className={styles.notesContent}>
             <p className={styles.notesText}>
-              Our organization is currently looking to procure 2 tons of freshly harvested apples and grapes to support our upcoming bulk distribution and processing operations. We aim to partner with reliable suppliers, farmers, or distributors who can consistently deliver high-quality, farm-fresh produce that meets our grading, freshness, and packaging standards.
+              {quoteData?.additionalNotes || rfqData?.additionalNotes || 'No additional notes available.'}
             </p>
-            <p className={styles.negotiationText}>Further Negotiation Possible</p>
+            {quoteData?.furtherNegotiationPossible && (
+              <p className={styles.negotiationText}>Further Negotiation Possible</p>
+            )}
           </div>
         </div>
       </div>
     </div>
   );
 }
-

@@ -44,7 +44,7 @@ export const QuoteCard = ({ quote, handlequoteclick }: QuoteCardProps) => {
 
   return (
     <div className={`${cardClasses.join(' ')} position-relative cursor-pointer`}
-    onClick={handlequoteclick}>
+    onClick={()=>handlequoteclick(quote)}>
       {/* Verified Profile Badge - Top Left, overlapping border */}
       {quote.isVerified && (
         <div className={`${styles.verifiedBadgeContainer} position-absolute`}>
