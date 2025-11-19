@@ -13,10 +13,6 @@ import { RfqItem, RfqStatus } from 'apps/buyer/components/new-rfq/types';
 import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
 import { CustomPagination, CenteredLoader } from 'apps/buyer/components';
 
-/**
- * Maps GraphQL RFQ response to RfqItem format
- * Handles all three RFQ types: SellerRFQ, PpdrRFQ, and TransxRFQ
- */
 const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
   // Get title from productName or show N/A
   const title = rfq?.productName || 'N/A';
@@ -29,21 +25,15 @@ const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
   
   // Format quantity separately
   let formattedQuantity: string | undefined;
-  const quantity = rfq?.quantity;
-  if (quantity !== undefined && quantity !== null && quantity !== '') {
-    const quantityStr = String(quantity).trim();
-    if (quantityStr) {
-      formattedQuantity = rfq?.unit 
-        ? `${quantityStr} ${rfq.unit}`
-        : quantityStr;
-    }
-  }
+
 
   // Determine RFQ type: openRFQ = true means Open RFQ, false means Invited RFQ
   const rfqType: 'open' | 'invited' = rfq?.openRFQ === true ? 'open' : 'invited';
+  let rfqStatus = rfq?.status || '';
   
   // Calculate metrics
   const quoteSenderIds = rfq?.quoteSenderIds;
+  rfqStatus = rfq?.status;
   const metrics = {
     views: 0, // Not available in GraphQL response
     replies: Array.isArray(quoteSenderIds) ? quoteSenderIds.length : 0,
@@ -77,6 +67,7 @@ const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
     buyer,
     description,
     quantity: formattedQuantity,
+    rfqStatus: rfq?.status || '',
     status,
     expiresOn: expiryDate || undefined,
     createdAt,
@@ -87,7 +78,7 @@ const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
 };
 
 type SortKey = 'Sort By' | 'desc' | 'asc';
-type RfqTypeFilter = 'all' | 'open' | 'invited';
+type StatusFilter = 'all' | 'Raised' | 'Ongoing' | 'Cancelled' | 'Accepted';
 
 interface ActiveRfqProps {
   rfqs?: RfqItem[];
@@ -105,10 +96,29 @@ const mapSortToGraphQL = (sort: SortKey): 'NEW_TO_OLD' | 'OLD_TO_NEW' | undefine
   return 'NEW_TO_OLD';
 };
 
-const rfqTypeOptions: FilterOption<RfqTypeFilter>[] = [
-  { label: 'All RFQs', value: 'all' },
-  { label: 'Open RFQs', value: 'open' },
-  { label: 'Invited RFQs', value: 'invited' },
+// Map UI status filter to API status value
+const mapStatusToAPI = (status: StatusFilter): string[] => {
+  if (status === 'all') {
+    // Pass all statuses when 'all' is selected
+    return ['Raised', 'Ongoing_Discussion', 'Cancelled', 'Accepted'];
+  }
+  // Map UI status to API status values
+  const statusMap: Record<string, string> = {
+    'Raised': 'Raised',
+    'Ongoing': 'Ongoing_Discussion',
+    'Cancelled': 'Cancelled',
+    'Accepted': 'Accepted',
+  };
+  // Return array with single status value for API
+  return [statusMap[status] || status];
+};
+
+const statusOptions: FilterOption<StatusFilter>[] = [
+  { label: 'All ', value: 'all' },
+  { label: 'Raised', value: 'Raised' },
+  { label: 'Ongoing', value: 'Ongoing' },
+  { label: 'Cancelled', value: 'Cancelled' },
+  { label: 'Accepted', value: 'Accepted' },
 ];
 
 const sortOptions: FilterOption<SortKey>[] = [
@@ -134,7 +144,7 @@ const ActiveRfq = ({
   const [pageSize] = useState<number>(10);
   const [loading, setLoading] = useState<boolean>(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [rfqTypeFilter, setRfqTypeFilter] = useState<RfqTypeFilter>('all');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sortBy, setSortBy] = useState<SortKey>('Sort By');
 
   const { fetchRFQs } = useGetAllRFQs();
@@ -153,15 +163,16 @@ const ActiveRfq = ({
       setLoading(true);
       try {
         const graphQLSort = mapSortToGraphQL(sortBy);
+        const apiStatus = mapStatusToAPI(statusFilter);
         
-        // Always fetch active RFQs (Raised, Open status) - we filter by type on client side
-        const input = {
+        // Build input with status filter
+        const input: any = {
           buyerId,
           createdFor: ['Seller', 'PPD', 'Transx'],
           sort: graphQLSort,
-          status: ['Raised', 'Open'], // Only fetch active RFQs
+          status: apiStatus, // Always pass status array (all statuses or single status)
           size: pageSize,
-          from: currentPage * pageSize + 1, // GraphQL uses 1-based indexing, currentPage is 0-based
+          from: currentPage * pageSize + 0, // GraphQL uses 1-based indexing, currentPage is 0-based
         };
 
         const response = await fetchRFQs(input);
@@ -186,16 +197,11 @@ const ActiveRfq = ({
 
     loadRFQs();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [buyerId, sortBy, currentPage, pageSize]);
+  }, [buyerId, sortBy, currentPage, pageSize, statusFilter]);
 
-  // Client-side filtering by RFQ type and search
+  // Client-side filtering by search only (status filtering is done by API)
   const filteredRfqs = useMemo(() => {
     let result = [...rfqs];
-
-    // Filter by RFQ type (open/invited)
-    if (rfqTypeFilter !== 'all') {
-      result = result.filter((rfq) => rfq.rfqType === rfqTypeFilter);
-    }
 
     // Filter by search term
     const normalizedSearch = searchTerm.trim().toLowerCase();
@@ -208,12 +214,12 @@ const ActiveRfq = ({
     }
 
     return result;
-  }, [rfqs, rfqTypeFilter, searchTerm]);
+  }, [rfqs, searchTerm]);
 
   // Reset to page 0 when filters change
   useEffect(() => {
     setCurrentPage(0);
-  }, [rfqTypeFilter, sortBy]);
+  }, [statusFilter, sortBy]);
 
   // Function to handle page change (0-based)
   const handlePageChange = (selectedPage: number) => {
@@ -227,8 +233,8 @@ const ActiveRfq = ({
     setSearchTerm(event.target.value);
   };
 
-  const handleRfqTypeChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setRfqTypeFilter(event.target.value as RfqTypeFilter);
+  const handleStatusChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    setStatusFilter(event.target.value as StatusFilter);
   };
 
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
@@ -238,7 +244,9 @@ const ActiveRfq = ({
   const handleCreateRequirement = () => {
     window.location.href = '/app/new-rfq/create-rfq';
   };
-
+  const handleCardClick = (id: string) => {
+    window.location.href = `/app/new-rfq/ongoing-rfq/open?id=${id}`;
+  };
   return (
     <section className={styles.container}>
       {loading && rfqs.length === 0 ? (
@@ -259,9 +267,9 @@ const ActiveRfq = ({
             styles={styles}
             searchValue={searchTerm}
             onSearchChange={handleSearchChange}
-            statusValue={rfqTypeFilter}
-            onStatusChange={handleRfqTypeChange}
-            statusOptions={rfqTypeOptions}
+            statusValue={statusFilter}
+            onStatusChange={handleStatusChange}
+            statusOptions={statusOptions}
             sortValue={sortBy}
             onSortChange={handleSortChange}
             sortOptions={sortOptions}
@@ -281,11 +289,9 @@ const ActiveRfq = ({
           {noResults && (
             <div className={styles.emptyResult}>
               <h2 className={styles.emptyResultTitle}>
-                {rfqTypeFilter === 'all' 
+                {statusFilter === 'all' 
                   ? 'No RFQs Found' 
-                  : rfqTypeFilter === 'open' 
-                  ? 'No Open RFQs Found' 
-                  : 'No Invited RFQs Found'}
+                  : `No ${statusFilter} RFQs Found`}
               </h2>
             </div>
           )}
@@ -298,7 +304,8 @@ const ActiveRfq = ({
                     key={rfq.id}
                     className={rfq.status === 'expired' ? styles.rfqCardExpired : ''}
                   >
-                    <RfqCard rfq={rfq} styles={styles} />
+                    <RfqCard rfq={rfq} styles={styles}
+                    handleCardClick={handleCardClick} />
                   </div>
                 ))}
               </div>

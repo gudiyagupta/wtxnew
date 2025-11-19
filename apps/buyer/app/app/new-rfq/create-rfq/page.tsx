@@ -11,6 +11,7 @@ import ReactDatePicker from 'react-datepicker';
 // Static imports
 import ToolTip from '../../../../components/tooltip/variant';
 import { GET_PROFILE_INFO, RAISE_OPEN_RFQ } from '../../../../graphql/queries';
+import { GER_ADDRESS, SAVE_ADDRESS } from '../../../../graphql/queries/new-rfq/new-rfq';
 import SucessModal from '../../../../components/modal/success-modal';
 import datepickerImage from '../../../../assets/datepicker.png';
 
@@ -125,9 +126,63 @@ const ViewRaisedDetails = () => {
     skip: !buyerId,
   });
   const buyerData = profileData?.getBuyer?.data;
+
+  // Fetch saved addresses from API
+  const { data: addressesData, loading: addressesLoading, refetch: refetchAddresses } = useQuery(GER_ADDRESS, {
+    skip: !buyerId,
+    fetchPolicy: 'network-only',
+  });
+
+  // Mutation to save new address
+  const [saveAddressMutation] = useMutation(SAVE_ADDRESS);
+
   useEffect(() => {
     getBuyerID();
   }, []);
+
+  // Load addresses from API when data is available
+  useEffect(() => {
+    if (addressesData?.getMyAddresses?.items && addressesData.getMyAddresses.items.length > 0) {
+      const apiAddresses: DeliveryAddress[] = addressesData.getMyAddresses.items.map((addr: any) => ({
+        id: `buyer-address-${addr.id}`,
+        addressLine1: addr.addressLine1 || '',
+        addressLine2: addr.addressLine2 || '',
+        city: addr.city || '',
+        state: addr.state || '',
+        country: addr.country || '',
+        zipCode: addr.zipCode || '',
+      }));
+      
+      // Merge API addresses with manually added addresses (avoid duplicates)
+      setDeliveryAddresses((prev) => {
+        // Keep only manually added addresses (not from API and not temporary)
+        const manualAddresses = prev.filter(
+          addr => !addr.id.startsWith('buyer-address-') && !addr.id.startsWith('temp-address-')
+        );
+        // Replace temp addresses with API addresses if they match
+        const tempAddresses = prev.filter(addr => addr.id.startsWith('temp-address-'));
+        const finalAddresses = [...apiAddresses, ...manualAddresses];
+        
+        // If there are temp addresses, try to match them with new API addresses
+        if (tempAddresses.length > 0) {
+          tempAddresses.forEach((tempAddr) => {
+            const matchingApiAddr = apiAddresses.find(
+              (apiAddr) =>
+                apiAddr.addressLine1 === tempAddr.addressLine1 &&
+                apiAddr.city === tempAddr.city &&
+                apiAddr.zipCode === tempAddr.zipCode
+            );
+            if (!matchingApiAddr) {
+              // Keep temp address if not found in API (might be still syncing)
+              finalAddresses.push(tempAddr);
+            }
+          });
+        }
+        
+        return finalAddresses;
+      });
+    }
+  }, [addressesData]);
 
   useEffect(() => {
     if (formRef.current) {
@@ -669,7 +724,8 @@ const ViewRaisedDetails = () => {
               ) => {
                 event.stopPropagation();
                 const isDefault = address.id.startsWith('buyer-address-');
-                if (isDefault) {
+                const isTemp = address.id.startsWith('temp-address-');
+                if (isDefault || isTemp) {
                   toast.error(
                     'This address is linked to your profile and cannot be removed.'
                   );
@@ -701,7 +757,7 @@ const ViewRaisedDetails = () => {
                 }
               };
 
-              const handleSaveNewAddress = () => {
+              const handleSaveNewAddress = async () => {
                 const requiredFields: (keyof NewDeliveryAddress)[] = [
                   'addressLine1',
                   'city',
@@ -724,27 +780,61 @@ const ViewRaisedDetails = () => {
                   return;
                 }
 
-                const id = `manual-address-${Date.now()}`;
-                const addressToAdd: DeliveryAddress = {
-                  id,
-                  addressLine1: newAddress.addressLine1.trim(),
-                  addressLine2: newAddress.addressLine2?.trim() || '',
-                  city: newAddress.city.trim(),
-                  state: newAddress.state.trim(),
-                  country: newAddress.country.trim(),
-                  zipCode: newAddress.zipCode.trim(),
-                  contactName: newAddress.contactName?.trim(),
-                  contactPhone: newAddress.contactPhone?.trim(),
-                };
+                try {
+                  setLoading(true);
+                  
+                  // Save address to API
+                  const { data: saveAddressData } = await saveAddressMutation({
+                    variables: {
+                      input: {
+                        addressLine1: newAddress.addressLine1.trim(),
+                        addressLine2: newAddress.addressLine2?.trim() || null,
+                        city: newAddress.city.trim(),
+                        state: newAddress.state.trim(),
+                        country: newAddress.country.trim(),
+                        zipCode: newAddress.zipCode.trim(),
+                      },
+                    },
+                  });
 
-                const updated = [addressToAdd, ...values.deliveryAddresses];
-                setDeliveryAddresses(updated);
-                setFieldValue('deliveryAddresses', updated);
-                setSelectedAddressId(id);
-                setFieldValue('selectedDeliveryAddressId', id);
-                setNewAddress(EMPTY_DELIVERY_ADDRESS);
-                setAddressErrors({});
-                setShowAddressForm(false);
+                  if (saveAddressData?.addMyAddress?.success) {
+                    toast.success('Address saved successfully!');
+                    
+                    // Refetch addresses to get the new address with ID from API
+                    await refetchAddresses();
+                    
+                    // The address will be added via the useEffect that watches addressesData
+                    // For now, add it locally with a temporary ID
+                    const tempId = `temp-address-${Date.now()}`;
+                    const addressToAdd: DeliveryAddress = {
+                      id: tempId,
+                      addressLine1: newAddress.addressLine1.trim(),
+                      addressLine2: newAddress.addressLine2?.trim() || '',
+                      city: newAddress.city.trim(),
+                      state: newAddress.state.trim(),
+                      country: newAddress.country.trim(),
+                      zipCode: newAddress.zipCode.trim(),
+                      contactName: newAddress.contactName?.trim(),
+                      contactPhone: newAddress.contactPhone?.trim(),
+                    };
+
+                    const updated = [addressToAdd, ...values.deliveryAddresses];
+                    setDeliveryAddresses(updated);
+                    setFieldValue('deliveryAddresses', updated);
+                    setSelectedAddressId(tempId);
+                    setFieldValue('selectedDeliveryAddressId', tempId);
+                    setNewAddress(EMPTY_DELIVERY_ADDRESS);
+                    setAddressErrors({});
+                    setShowAddressForm(false);
+                  } else {
+                    toast.error(saveAddressData?.addMyAddress?.message || 'Failed to save address');
+                  }
+                } catch (error: any) {
+                  console.error('Error saving address:', error);
+                  toast.error(error.message || 'Failed to save address');
+                } finally {
+                  setLoading(false);
+                }
               };
 
               const handleCancelNewAddress = () => {
@@ -1182,7 +1272,11 @@ const ViewRaisedDetails = () => {
                           </div>
                         )}
                       <div className={styles.addressList}>
-                        {values.deliveryAddresses.length > 0 ? (
+                        {addressesLoading ? (
+                          <div className={styles.emptyAddressState}>
+                            <p>Loading addresses...</p>
+                          </div>
+                        ) : values.deliveryAddresses.length > 0 ? (
                           values.deliveryAddresses.map((address) => {
                             const contactLine = [
                               address.contactName,
@@ -1241,7 +1335,7 @@ const ViewRaisedDetails = () => {
                                       {contactLine}
                                     </p>
                                   )}
-                                  {!address.id.startsWith('buyer-address-') && (
+                                  {!address.id.startsWith('buyer-address-') && !address.id.startsWith('temp-address-') && (
                                     <button
                                       type="button"
                                       className={styles.removeAddressLink}

@@ -67,9 +67,9 @@ const mapQuoteToCardData = (quote: any, totalQuotes: number, rankSort: boolean =
     productQuotePrice: productQuotePrice,
     overallInvoiceAmount: overallInvoiceAmount,
     currency: '$',
-    hsCode: quote?.HSNCode || 'N/A',
-    category: quote?.category?.name || 'N/A',
-    subCategory: quote?.subCategory?.name || 'N/A',
+    hsCode: quote?.hsnCode || 'N/A',
+    category: quote?.categoryName || 'N/A',
+    subCategory: quote?.subCategoryName || 'N/A',
     isHighlighted: isHighlighted,
   };
 };
@@ -87,20 +87,9 @@ export default function OpenRfqPage() {
     rankSort: true,
   });
 
-  // Fetch RFQ details for header
-  const { data: rfqDetailData, loading: rfqDetailLoading } = useQuery(GET_ONGOING_RFQ_DETAIL, {
-    variables: {
-      input: {
-        rfqId: rfqId,
-        rfqType: 'Open',
-      },
-    },
-    skip: !rfqId,
-    fetchPolicy: 'network-only',
-  });
 
-  const rfqDetails = rfqDetailData?.getRFQDetails?.data;
 
+  
   // Fetch quotes using GET_ALL_OPEN_QUOTE
   const { loading: quotesLoading, data: quotesData } = useQuery(GET_ALL_OPEN_QUOTE, {
     variables: {
@@ -113,7 +102,8 @@ export default function OpenRfqPage() {
     skip: !rfqId,
     fetchPolicy: 'network-only',
   });
-
+  
+  const rfqDetails = quotesData?.getQuotesRFQ?.rfqDetails;
   const quotes = quotesData?.getQuotesRFQ?.items || [];
 
   // Map quotes to QuoteCardData format
@@ -203,7 +193,7 @@ export default function OpenRfqPage() {
     return days > 0 ? `${days} Days` : 'Expired';
   };
 
-  const loading = quotesLoading || rfqDetailLoading;
+  const loading = quotesLoading ;
 
   return (
     <div className={styles.container}>
@@ -231,11 +221,12 @@ export default function OpenRfqPage() {
               Active
             </button>
             <button className={styles.statusButton}>Open RFQ</button>
-            <button className={styles.statusButton}>
+            {/* <button className={styles.statusButton}>
               {quotes?.length || 0} Viewed
-            </button>
+            </button> */}
             <button className={styles.statusButton}>
-              {quotes?.filter((q: any) => q?.quoteStatus !== 'Rejected')?.length || 0} Applied
+              {rfqDetails?.currentBids || 0} Applied
+    
             </button>
           </div>
           <button className={styles.daysButton}>{getExpiryDays()}</button>

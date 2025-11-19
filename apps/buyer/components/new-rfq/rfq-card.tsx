@@ -82,7 +82,7 @@ export const RfqCard = ({
   rfq: RfqItem;
   styles: Record<string, string>;
   variant?: CardVariant;
-  handleCardClick: (id: string) => void;
+  handleCardClick?: (id: string) => void;
 }) => {
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
@@ -95,8 +95,13 @@ export const RfqCard = ({
   const showApplied = typeof rfq.metrics?.applied === 'number';
 
   return (
-    <article className={`${cardClasses.join(' ')} cursor-pointer`}
-    onClick={() => handleCardClick(rfq.id)}>
+    <article 
+      className={`${cardClasses.join(' ')} cursor-pointer`}
+      onClick={() => {
+        if (handleCardClick && rfq.rfqStatus === 'Ongoing_Discussion') {
+          handleCardClick(rfq.id);
+        }
+      }}>
       <header className={styles.rfqCardHeader}>
         <div>
           <h2 className={styles.rfqTitle}>{rfq.title}</h2>
@@ -121,8 +126,8 @@ export const RfqCard = ({
           Quantity: {rfq.quantity}
         </p>
       )}
-
-      <div className={styles.rfqMeta}>
+<div className='d-flex justify-content-between align-items-center'>
+<div className={styles.rfqMeta}>
       {variant !== 'ongoing' && (
         
         <span className={`${styles.badge} ${styles[`tone${tone}`]}`}>{label}</span>
@@ -130,15 +135,22 @@ export const RfqCard = ({
         {rfq.rfqType && (
           <span className={styles.badge}>{rfq.rfqType === 'open' ? 'Open RFQ' : 'Invited RFQ'}</span>
         )}
-        <span className={styles.badge}>
+        {/* <span className={styles.badge}>
           {rfq.metrics.views.toString().padStart(2, '0')} Viewed
-        </span>
-        {variant === 'ongoing' && showApplied && (
+        </span> */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span className={styles.badge}>
+            {rfq.rfqStatus}
+          </span>
+          {/* Notification badge for Ongoing status */}
+       
+        </div>
+        {/* {variant === 'ongoing' && showApplied && (
           <span className={styles.badge}>
             {rfq.metrics.applied!.toString().padStart(2, '0')} Applied
           </span>
-        )}
-        {variant === 'default' && (
+        )} */}
+        {/* {variant === 'default' && (
           <>
             <span className={styles.badge}>
               {rfq.metrics.replies.toString().padStart(2, '0')} Replies
@@ -147,8 +159,18 @@ export const RfqCard = ({
               {rfq.metrics.quotations.toString().padStart(2, '0')} New Quotations
             </span>
           </>
-        )}
+        )} */}
       </div>
+      <div>
+      {(rfq.rfqStatus === 'Ongoing_Discussion'  && rfq.status==='active') && 
+           rfq.pendingActions !== undefined && rfq.pendingActions > 0 && (
+            <span className={styles.notificationBadge}>
+              {rfq.pendingActions.toString().padStart(2, '0')}
+            </span>
+          )}
+      </div>
+</div>
+ 
     </article>
   );
 };

@@ -132,8 +132,14 @@ query GetQuotesRFQ($input: GetQuotesRFQInput!) {
       id
       sellerName
       sellerId
+      sellerImage {
+        image
+      }
       ppdName
       ppdId
+      ppdImage {
+        image
+      }
       productId
       productName
       productImage
@@ -141,11 +147,24 @@ query GetQuotesRFQ($input: GetQuotesRFQInput!) {
       overallPrice
       createdAt
       sellerVerified
+      hsnCode
+      estimateTime
+      pickUpAddress {
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+      }
       newQuote
       quoteUpdated
       quoteStatus
       transxName
       transxId
+      transxImage {
+        image
+      }
       averageRating
       isSampleOrder
       rank
@@ -157,7 +176,11 @@ query GetQuotesRFQ($input: GetQuotesRFQInput!) {
       notesScore
       estimateTimeScore
       isSelectedForPayment
+      categoryName
+      subCategoryName
+      farmName
     }
+    rfqDetails
     success
     message
   }
@@ -275,6 +298,33 @@ query GetRFQDetails($input: GetRFQDetailsInput!) {
         }
       }
     }
+  }
+}
+`
+export const GER_ADDRESS=gql`
+query GetMyAddresses {
+  getMyAddresses {
+    success
+    message
+    items {
+      id
+      userId
+      createdAt
+      addressLine1
+      addressLine2
+      city
+      state
+      country
+      zipCode
+    }
+  }
+}
+`
+export const SAVE_ADDRESS=gql`
+mutation AddMyAddress($input: UserAddressInput!) {
+  addMyAddress(input: $input) {
+    success
+    message
   }
 }
 `
