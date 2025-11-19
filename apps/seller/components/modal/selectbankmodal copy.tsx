@@ -1,132 +1,161 @@
 import React from 'react';
-const BankPayoutModal = ({ onClose ,UserData,setAddBankModal,      setopenplaid}: any) => {
+
+const BANK_OPTION_ICON =
+  'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-lquteh2556.png';
+
+const BankPayoutModal = ({
+  onClose,
+  UserData,
+  setAddBankModal,
+  setopenplaid,
+}: any) => {
+  const overlayStyle = {
+    position: 'fixed' as const,
+    inset: 0,
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    zIndex: 1050,
+    display: 'flex',
+    justifyContent: 'flex-end',
+    fontFamily: 'Inter, sans-serif',
+  };
+
+  const panelStyle = {
+    width: '567px',
+    height: '960px',
+    backgroundColor: '#fff',
+    boxShadow: '-12px 0 32px rgba(63, 68, 80, 0.08)',
+    display: 'flex',
+    flexDirection: 'column' as const,
+    borderTopLeftRadius: '16px',
+    borderBottomLeftRadius: '16px',
+  };
+
+  const headerStyle = {
+    padding: '28px 32px 0 32px',
+    borderBottom: '1px solid #E5E7EB',
+  };
+
+  const cardListStyle = {
+    padding: '24px 32px 32px 32px',
+  };
+
+  const optionCardStyle = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '16px',
+    border: '1px solid #E5E7EB',
+    borderRadius: '14px',
+    padding: '16px',
+    backgroundColor: '#fff',
+    cursor: 'pointer',
+    transition: 'background-color 0.2s ease',
+  };
+
+  const handleManualBankClick = () => {
+    setAddBankModal(true);
+    onClose();
+  };
+
+  const handlePayXClick = () => {
+    setopenplaid(true);
+    onClose();
+  };
+
   return (
-    <div
-      className="modal show d-block"
-      style={{
-        backgroundColor: 'rgba(0,0,0,0.5)',
-        fontFamily: 'Inter, sans-serif',
-      }}
-    >
-      <div className="modal-dialog modal-dialog-centered p-4" role="document">
-        <div
-          className="modal-content p-4 border-0 shadow-sm"
-          style={{
-            borderRadius: '12px',
-            width: '420px',
-            margin: 'auto',
-          }}
-        >
-          {/* Close Icon */}
-          <div
-            className="position-absolute"
-            style={{
-              right: '16px',
-              top: '12px',
-              cursor: 'pointer',
-              fontSize: '18px',
-              color: '#555',
-            }}
-            onClick={onClose}
-          >
-            ✕
-          </div>
-
-          {/* Modal Header */}
-          <div className="text-center">
-            <h5
-              className="fw-semibold mb-2"
-              style={{ fontSize: '20px', color: '#111' }}
-            >
-              Bank Payouts
-            </h5>
-            <p
-              className="text-dark mb-4"
-              style={{ fontSize: '14px', lineHeight: '1.4' }}
-            >
-              Select your preferred method and add bank details to receive your
-              payouts.
-            </p>
-          </div>
-
-          {/* Bank Options */}
-          <div className="d-flex flex-column gap-3 p-2">
-            {/* Option 1 */}
-            <div
-              className="d-flex align-items-center p-3 border rounded-3"
-              style={{
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                borderColor: '#e0e0e0',
-              }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.backgroundColor = '#f8f9fa')
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.backgroundColor = 'white')
-              }
-              onClick={()=>{
-                setAddBankModal(true)
-                onClose()
-              }}
-            >
-              <div className="me-3 d-flex align-items-center justify-content-center">
-                <img
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-lquteh2556.png"
-                  alt="payx"
-                  style={{
-                    width: '45px',
-                    height: '45px',
-                    borderRadius: '50%',
-                  }}
-                />
-              </div>
-              <div className="text-start">
-                <div className="fw-bold text-dark" style={{ fontSize: '15px' }}>
-                 {UserData?.isAccountAdded?"Edit":"Add"} Bank (Manual Transfer)
-                </div>
-                <small className="text-muted">
-                  Receive money through Manual Bank Transfer
-                </small>
-              </div>
+    <div style={overlayStyle}>
+      <div style={panelStyle}>
+        <div style={headerStyle}>
+          <div className="d-flex justify-content-between align-items-start gap-2 pb-3">
+            <div>
+              <h5
+                className="fw-semibold mb-1"
+                style={{ fontSize: '18px', color: '#111827' }}
+              >
+                Bank Payouts
+              </h5>
+              <p
+                className="mb-0 text-muted"
+                style={{ fontSize: '14px', lineHeight: 1.5 }}
+              >
+                Select your preferred method and add bank details to receive
+                your payouts.
+              </p>
             </div>
-
-            {/* Option 2 */}
-            <div
-              className="d-flex align-items-center p-3 border rounded-3"
+            <button
+              type="button"
+              onClick={onClose}
               style={{
+                border: 'none',
+                background: 'transparent',
+                padding: 0,
                 cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                borderColor: '#e0e0e0',
+                lineHeight: 0,
               }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.backgroundColor = '#f8f9fa')
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.backgroundColor = 'white')
-              }
-               onClick={()=>{
-               setopenplaid(true)
-                onClose()
-              }}
+              aria-label="Close bank payout modal"
             >
-              <div className="me-3 d-flex align-items-center justify-content-center">
-                <img
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-lquteh2556.png"
-                  alt="payx"
-                  style={{
-                    width: '45px',
-                    height: '45px',
-                    borderRadius: '50%',
-                  }}
-                />
+              <span style={{ fontSize: '20px', color: '#111827' }}>✕</span>
+            </button>
+          </div>
+        </div>
+
+        <div style={cardListStyle}>
+          <div
+            style={optionCardStyle}
+            onClick={handleManualBankClick}
+            onMouseEnter={(e) =>
+              (e.currentTarget.style.backgroundColor = '#F9FAFB')
+            }
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.backgroundColor = '#fff')
+            }
+          >
+            <div className="d-flex align-items-center justify-content-center">
+              <img
+                src={BANK_OPTION_ICON}
+                alt="Manual Transfer"
+                style={{ width: '46px', height: '46px' }}
+              />
+            </div>
+            <div className="text-start">
+              <div
+                className="fw-semibold text-dark"
+                style={{ fontSize: '15px' }}
+              >
+                {UserData?.isAccountAdded ? 'Edit' : 'Add'} Bank (Manual
+                Transfer)
               </div>
-              <div className="text-start">
-                  <div className="fw-bold text-dark" style={{ fontSize: '15px' }}>
-                  Add Bank (PayX)
-                </div>
-                <small className="text-muted">Receive money through PayX</small>
+              <small className="text-muted">
+                Receive money through Manual Bank Transfer
+              </small>
+            </div>
+          </div>
+
+          <div
+            className="mt-3"
+            style={optionCardStyle}
+            onClick={handlePayXClick}
+            onMouseEnter={(e) =>
+              (e.currentTarget.style.backgroundColor = '#F9FAFB')
+            }
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.backgroundColor = '#fff')
+            }
+          >
+            <div className="d-flex align-items-center justify-content-center">
+              <img
+                src={BANK_OPTION_ICON}
+                alt="PayX Transfer"
+                style={{ width: '46px', height: '46px' }}
+              />
+            </div>
+            <div className="text-start">
+              <div
+                className="fw-semibold text-dark"
+                style={{ fontSize: '15px' }}
+              >
+                Add Bank (PayX)
               </div>
+              <small className="text-muted">Receive money through PayX</small>
             </div>
           </div>
         </div>
