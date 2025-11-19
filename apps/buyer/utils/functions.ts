@@ -362,6 +362,8 @@ export const GetAiHistory = async (dispatch?: any) => {
           let response: any = '';
           if (matchedResponse?.source === 'gpt') {
             response = matchedResponse.message;
+          } else if (matchedResponse?.source === 'supplier') {
+            response = matchedResponse.message;
           } else if (
             (matchedResponse?.intent === 'ppd' ||
               matchedResponse?.intent === 'price-comparison') &&
@@ -383,6 +385,9 @@ export const GetAiHistory = async (dispatch?: any) => {
               console.error('Failed to parse elastic search response:', e);
               response = matchedResponse.message;
             }
+          } else if (matchedResponse?.source) {
+            // Fallback for any other source types
+            response = matchedResponse.message;
           }
 
           return {
