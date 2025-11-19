@@ -6,7 +6,6 @@ import * as Yup from 'yup';
 import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
 // custom
-import CloseIcon from '../../assets/Close.png';
 import ButtonSpinner from '../loader/ButtonSpinner';
 import TextEditor from '../text-editor/TextEditor';
 // api
@@ -16,6 +15,7 @@ import {
   UPDATE_MANUAL_BANK,
 } from 'apps/buyer/graphql/mutation/payx';
 import Cookies from 'js-cookie';
+import RightSidebarModal from './RightSidebarModal';
 
 interface BankDetailsModalProps {
   onClose: () => void;
@@ -125,141 +125,104 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
   };
 
   return (
-    <>
-      <div
-        className="modal show d-block"
-        id="exampleModalCenter"
-        role="dialog"
-        aria-labelledby="exampleModalCenterTitle"
-        aria-hidden="true"
-      >
-        <div className="modal-dialog modal-dialog-centered" role="document">
-          <div className="modal-content position-relative">
-            <div className="position-absolute top-0 end-0 p-2">
-              <img
-                src={CloseIcon?.src}
-                alt="close"
-                className="cursor-pointer"
-                onClick={onClose}
-              />
-            </div>
-
-            <div className="modal-header border-0 justify-content-center">
-              <h5 className="modal-title">
-                {isAccountAdded ? 'Edit Bank Details' : 'Add Bank Details'}
-              </h5>
-            </div>
-            {BankDetailDataLoading ? (
-              <>
-                <div className="d-flex justify-content-center align-items-center h-100 minH300">
-                  <div className="spinner-border primary" role="status"></div>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className=" px-4 pb-4">
-                  <Formik
-                    initialValues={initialValues}
-                    validationSchema={validationSchema}
-                    enableReinitialize
-                    onSubmit={(values) => {
-                      AccountData?.id
-                        ? handleEditBank(values)
-                        : handleAddBank(values);
-                    }}
+    <RightSidebarModal
+      open
+      onClose={onClose}
+      title={isAccountAdded ? 'Edit Bank Details' : 'Add Bank Details'}
+      description="Provide your bank information to receive payouts securely."
+      width={480}
+    >
+      {BankDetailDataLoading ? (
+        <div className="d-flex justify-content-center align-items-center minH300">
+          <div className="spinner-border primary" role="status"></div>
+        </div>
+      ) : (
+        <div className="pb-2">
+          <Formik
+            initialValues={initialValues}
+            validationSchema={validationSchema}
+            enableReinitialize
+            onSubmit={(values) => {
+              AccountData?.id
+                ? handleEditBank(values)
+                : handleAddBank(values);
+            }}
+          >
+            {({ setFieldValue, values, errors, touched }) => (
+              <Form className="d-flex flex-column gap-4">
+                <div>
+                  <label className="form-label-custom" htmlFor="country">
+                    <span className="form-label-custom">Country</span>
+                    <span className="form-label-required">*</span>
+                  </label>
+                  <select
+                    className="form-control"
+                    name="country"
+                    value={values?.country}
+                    onChange={(event) =>
+                      setFieldValue('country', event?.target?.value)
+                    }
                   >
-                    {({ setFieldValue, values, errors, touched }) => (
-                      <Form>
-                        <div className="modal-body">
-                          {/* Country Dropdown */}
-                          <div className="mb-3 custom-select-dropdown">
-                            <label
-                              className="form-label-custom"
-                              htmlFor="country"
-                            >
-                              <span className="form-label-custom">Country</span>
-                              <span className="form-label-required">*</span>
-                            </label>
-                            <select
-                              className="form-control "
-                              name="country"
-                              value={values?.country}
-                              onChange={(e) =>
-                                setFieldValue('country', e?.target?.value)
-                              }
-                            >
-                              <option value="">Select Country</option>
-                              {countriesList?.map((state: any, idx: number) => (
-                                <option key={idx} value={state?.name}>
-                                  {state?.label}
-                                </option>
-                              ))}
-                            </select>
-                            {errors?.country && touched?.country && (
-                              <div className="text-danger">
-                                {errors?.country as string}
-                              </div>
-                            )}
-                          </div>
+                    <option value="">Select Country</option>
+                    {countriesList?.map((state: any, idx: number) => (
+                      <option key={idx} value={state?.name}>
+                        {state?.label}
+                      </option>
+                    ))}
+                  </select>
+                  {errors?.country && touched?.country && (
+                    <div className="text-danger mt-1">
+                      {errors?.country as string}
+                    </div>
+                  )}
+                </div>
 
-                          {/* Text Editor */}
-                          <div className="mt-3">
-                            <label
-                              className="form-label-custom"
-                              htmlFor="details"
-                            >
-                              <span className="form-label-custom">
-                                Account Details
-                              </span>
-                              <span className="form-label-required">*</span>
-                            </label>
+                <div>
+                  <label className="form-label-custom" htmlFor="details">
+                    <span className="form-label-custom">Account Details</span>
+                    <span className="form-label-required">*</span>
+                  </label>
 
-                            <TextEditor
-                              defaultContent={values?.details}
-                              onChange={(val: string) => {
-                                setFieldValue('details', val);
-                              }}
-                              placeholder={`Account Holder Name:-<br/>
+                  <TextEditor
+                    defaultContent={values?.details}
+                    onChange={(val: string) => {
+                      setFieldValue('details', val);
+                    }}
+                    placeholder={`Account Holder Name:-<br/>
                                 Account Number:-<br/>
                                 Account Type:-<br/>
                                 Bank Name:-<br/>
                                 Routing Number:-`}
-                            />
+                  />
 
-                            {errors?.details && touched?.details && (
-                              <div className="text-danger">
-                                {errors?.details as string}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Submit Button */}
-                        <div className="w-100 mt-4">
-                          <button
-                            type="submit"
-                            className="btn-custom w-100"
-                            disabled={addBankLoading || updateBankLoading}
-                          >
-                            {addBankLoading || updateBankLoading ? (
-                              <ButtonSpinner />
-                            ) : isAccountAdded ? (
-                              'Update Bank Account'
-                            ) : (
-                              'Add Bank Account'
-                            )}
-                          </button>
-                        </div>
-                      </Form>
-                    )}
-                  </Formik>
+                  {errors?.details && touched?.details && (
+                    <div className="text-danger mt-1">
+                      {errors?.details as string}
+                    </div>
+                  )}
                 </div>
-              </>
+
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    className="btn-custom w-100"
+                    disabled={addBankLoading || updateBankLoading}
+                  >
+                    {addBankLoading || updateBankLoading ? (
+                      <ButtonSpinner />
+                    ) : isAccountAdded ? (
+                      'Update Bank Account'
+                    ) : (
+                      'Add Bank Account'
+                    )}
+                  </button>
+                </div>
+              </Form>
             )}
-          </div>
+          </Formik>
         </div>
-      </div>
-    </>
+      )}
+    </RightSidebarModal>
   );
 };
 

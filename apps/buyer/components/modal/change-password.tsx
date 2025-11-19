@@ -3,10 +3,9 @@ import React, { useState } from 'react';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
 
-// Static imports
-import CloseIcon from '../../assets/Close.png';
 import { BUYER_CHANGE_PASSWORD } from 'apps/buyer/graphql/mutation/auth';
 import changePasswordValidationSchema from 'apps/buyer/validations/changePasswordValidation';
+import RightSidebarModal from './RightSidebarModal';
 
 const ForgotPassword = (props: any) => {
   const [show, setShow] = useState({
@@ -16,6 +15,11 @@ const ForgotPassword = (props: any) => {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [changePassword] = useMutation(BUYER_CHANGE_PASSWORD);
+
+  const toggleVisibility = (field: 'old' | 'new' | 'confirm') => {
+    setShow((prev) => ({ ...prev, [field]: !prev[field] }));
+  };
+
   const handleRaiseRequest = async (values: any) => {
     try {
       setIsLoading(true);
@@ -48,223 +52,172 @@ const ForgotPassword = (props: any) => {
         toast.success(data?.changePassword?.message);
         props.onClose();
       }
-      setIsLoading(false);
     } catch (err: any) {
       toast.error(err.message);
-      setIsLoading(false);
     }
+    setIsLoading(false);
   };
 
   return (
-    <div>
-      <div
-        className="modal show d-block"
-        style={{ background: ' #00000080' }}
-        id="exampleModalCenter"
-        role="dialog"
-        aria-labelledby="exampleModalCenterTitle"
-        aria-hidden="true"
+    <RightSidebarModal
+      open
+      onClose={props.onClose}
+      title="Change Password"
+      description="Update your password to keep your account secure."
+    >
+      <Formik
+        initialValues={{
+          oldPassword: '',
+          newPassword: '',
+          confirmPassword: '',
+        }}
+        enableReinitialize
+        onSubmit={(values) => {
+          handleRaiseRequest(values);
+        }}
+        validationSchema={changePasswordValidationSchema}
       >
-        <div className="modal-dialog modal-dialog-centered" role="document">
-          <div className="modal-content position-relative">
-            <div
-              className="position-absolute"
-              style={{ right: '10px', top: '8px' }}
-            >
-              <img
-                src={CloseIcon.src}
-                alt="close"
-                className="cursor-pointer"
-                onClick={props.onClose}
-              />
+        {({ values, errors, touched, handleChange, handleSubmit }) => (
+          <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
+            <div>
+              <label className="form-label-custom" htmlFor="oldPassword">
+                <span className="form-label-custom">
+                  Current Password <span className="form-label-required">*</span>
+                </span>
+              </label>
+              <div className="input-group flex-nowrap">
+                <input
+                  type={show.old ? 'text' : 'password'}
+                  id="oldPassword"
+                  className="form-control custom-input border-end-0"
+                  placeholder="Current Password"
+                  name="oldPassword"
+                  disabled={isLoading}
+                  onChange={handleChange}
+                  value={values.oldPassword}
+                />
+                <span
+                  onClick={(event) => {
+                    event.preventDefault();
+                    toggleVisibility('old');
+                  }}
+                  className="input-group-text cursor-pointer forgot-password bg-transparent"
+                  id="addon-wrapping"
+                  style={{ backgroundColor: '#fff' }}
+                >
+                  <i
+                    className={`feather-icon icon-${
+                      !show?.old ? 'eye-off' : 'eye'
+                    } me-2 eyeIcon`}
+                  ></i>
+                </span>
+              </div>
+              {errors.oldPassword && touched.oldPassword && (
+                <p className="text-danger mb-0">{errors?.oldPassword}</p>
+              )}
             </div>
-            <div className="modal-header">
-              <h5 className="" id="exampleModalLongTitle">
-                Change Password
-              </h5>
+
+            <div>
+              <label className="form-label-custom" htmlFor="newPassword">
+                <span className="form-label-custom">
+                  New Password <span className="form-label-required">*</span>
+                </span>
+              </label>
+              <div className="input-group flex-nowrap">
+                <input
+                  type={show.new ? 'text' : 'password'}
+                  disabled={isLoading}
+                  id="newPassword"
+                  className="form-control custom-input border-end-0"
+                  placeholder="New Password"
+                  name="newPassword"
+                  onChange={handleChange}
+                  value={values.newPassword}
+                />
+                <span
+                  onClick={(event) => {
+                    event.preventDefault();
+                    toggleVisibility('new');
+                  }}
+                  className="input-group-text cursor-pointer forgot-password bg-transparent"
+                  id="addon-wrapping"
+                >
+                  <i
+                    className={`feather-icon icon-${
+                      !show?.new ? 'eye-off' : 'eye'
+                    } me-2 eyeIcon`}
+                  ></i>
+                </span>
+              </div>
+              {errors.newPassword && touched.newPassword && (
+                <p className="text-danger mb-0">{errors?.newPassword}</p>
+              )}
             </div>
-            <div
-              className="modal-body"
-              style={{ marginTop: '20px', padding: '0px 30px' }}
-            >
-              <Formik
-                initialValues={{
-                  oldPassword: '',
-                  newPassword: '',
-                  confirmPassword: '',
-                }}
-                enableReinitialize
-                onSubmit={(values) => {
-                  handleRaiseRequest(values);
-                }}
-                validationSchema={changePasswordValidationSchema}
+
+            <div>
+              <label className="form-label-custom" htmlFor="confirmPassword">
+                <span className="form-label-custom">
+                  Confirm New Password{' '}
+                  <span className="form-label-required">*</span>
+                </span>
+              </label>
+              <div className="input-group flex-nowrap">
+                <input
+                  type={show.confirm ? 'text' : 'password'}
+                  id="confirmPassword"
+                  disabled={isLoading}
+                  className="form-control custom-input border-end-0"
+                  placeholder="Confirm Password"
+                  name="confirmPassword"
+                  onChange={handleChange}
+                  value={values.confirmPassword}
+                />
+                <span
+                  onClick={(event) => {
+                    event.preventDefault();
+                    toggleVisibility('confirm');
+                  }}
+                  className="input-group-text cursor-pointer forgot-password bg-transparent"
+                  id="addon-wrapping"
+                >
+                  <i
+                    className={`feather-icon icon-${
+                      !show?.confirm ? 'eye-off' : 'eye'
+                    } me-2 eyeIcon`}
+                  ></i>
+                </span>
+              </div>
+              {errors.confirmPassword && touched.confirmPassword && (
+                <p className="text-danger mb-0">
+                  {errors?.confirmPassword as string}
+                </p>
+              )}
+            </div>
+
+            <div className="pt-2">
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="btn-custom w-100"
               >
-                {({
-                  values,
-                  errors,
-                  touched,
-                  handleChange,
-                  handleSubmit,
-                  setFieldValue,
-                }) => (
+                {!isLoading ? (
+                  'Update Password'
+                ) : (
                   <>
-                    <form onSubmit={handleSubmit}>
-                      <div>
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">
-                            Current Password{' '}
-                            <span className="form-label-required">*</span>
-                          </span>
-                        </label>
-                        <div className="input-group flex-nowrap">
-                          <input
-                            type={`${!show?.old ? 'password' : 'text'}`}
-                            id="oldPassword"
-                            className="form-control custom-input border-end-0"
-                            placeholder="Current Password"
-                            name="oldPassword"
-                            disabled={isLoading}
-                            onChange={handleChange}
-                            value={values.oldPassword}
-                          />
-                          <span
-                            onClick={(e) => {
-                              e.preventDefault();
-                              setShow({ ...show, old: !show.old });
-                            }}
-                            className="input-group-text cursor-pointer forgot-password bg-transparent"
-                            id="addon-wrapping"
-                            style={{ backgroundColor: '#fff' }}
-                          >
-                            <i
-                              className={`feather-icon icon-${
-                                !show?.old ? 'eye-off' : 'eye'
-                              } me-2 eyeIcon`}
-                            ></i>
-                          </span>
-                        </div>
-                        {errors.oldPassword &&
-                          touched.oldPassword &&
-                          errors.oldPassword && (
-                            <p className="text-danger">{errors?.oldPassword}</p>
-                          )}
-                      </div>
-                      <div>
-                        <label
-                          className="form-label-custom mt-2"
-                          htmlFor="email"
-                        >
-                          <span className="form-label-custom">
-                            New Password{' '}
-                            <span className="form-label-required">*</span>
-                          </span>
-                        </label>
-                        <div className="input-group flex-nowrap">
-                          <input
-                            type={`${!show?.new ? 'password' : 'text'}`}
-                            disabled={isLoading}
-                            id="newPassword"
-                            className="form-control custom-input border-end-0"
-                            placeholder="New Password"
-                            name="newPassword"
-                            onChange={handleChange}
-                            value={values.newPassword}
-                          />
-                          <span
-                            onClick={(e) => {
-                              e.preventDefault();
-                              setShow({ ...show, new: !show.new });
-                            }}
-                            className="input-group-text cursor-pointer forgot-password bg-transparent"
-                            id="addon-wrapping"
-                          >
-                            <i
-                              className={`feather-icon icon-${
-                                !show?.new ? 'eye-off' : 'eye'
-                              } me-2 eyeIcon`}
-                            ></i>
-                          </span>
-                        </div>
-                        {errors.newPassword &&
-                          touched.newPassword &&
-                          errors.newPassword && (
-                            <p className="text-danger">{errors?.newPassword}</p>
-                          )}
-                      </div>
-                      <div>
-                        <label
-                          className="form-label-custom mt-2"
-                          htmlFor="email"
-                        >
-                          <span className="form-label-custom">
-                            Confirm New Password{' '}
-                            <span className="form-label-required">*</span>
-                          </span>
-                        </label>
-                        <div className="input-group flex-nowrap">
-                          <input
-                            type={`${!show?.confirm ? 'password' : 'text'}`}
-                            id="confirmPassword"
-                            disabled={isLoading}
-                            className="form-control custom-input border-end-0"
-                            placeholder="Confirm Password"
-                            name="confirmPassword"
-                            onChange={handleChange}
-                            value={values.confirmPassword}
-                          />
-                          <span
-                            onClick={(e) => {
-                              e.preventDefault();
-                              setShow({ ...show, confirm: !show.confirm });
-                            }}
-                            className="input-group-text cursor-pointer forgot-password bg-transparent"
-                            id="addon-wrapping"
-                          >
-                            <i
-                              className={`feather-icon icon-${
-                                !show?.confirm ? 'eye-off' : 'eye'
-                              } me-2 eyeIcon`}
-                            ></i>
-                          </span>
-                        </div>
-                        {errors.confirmPassword &&
-                          touched.confirmPassword &&
-                          errors.confirmPassword && (
-                            <p className="text-danger">
-                              {errors?.confirmPassword}
-                            </p>
-                          )}
-                      </div>
-                      <div className="w-100">
-                        <button
-                          type="submit"
-                          disabled={isLoading}
-                          className="btn-custom mb-8 mt-6 w-100"
-                          data-dismiss="modal"
-                        >
-                          {!isLoading ? (
-                            'Update Password'
-                          ) : (
-                            <>
-                              <span
-                                className="spinner-border spinner-border-sm loader-btn"
-                                role="status"
-                                aria-hidden="true"
-                              ></span>
-                              <span className="sr-only"> Loading...</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </form>
+                    <span
+                      className="spinner-border spinner-border-sm loader-btn me-2"
+                      role="status"
+                      aria-hidden="true"
+                    ></span>
+                    Loading...
                   </>
                 )}
-              </Formik>
+              </button>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
+          </form>
+        )}
+      </Formik>
+    </RightSidebarModal>
   );
 };
 
