@@ -292,7 +292,7 @@ const AdditionalBusinessInfo = (props: any) => {
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">Company Website</span>
+          <span className="form-label-custom">Company Website </span>
         </label>
         <input
           type="text"
@@ -310,7 +310,7 @@ const AdditionalBusinessInfo = (props: any) => {
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">About your business</span>
+          <span className="form-label-custom">About your business </span>
           <span className="form-label-required">*</span>
           <Tooltip>Briefly describe what your business does, the products you sell, and your main market focus (e.g., farmer growing organic vegetables, dairy producer supplying local markets, or exporter of grains).</Tooltip>
         </label>

@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import PublicHeader from 'apps/seller/components/public-header/public-header';
 
-const HIDE_HEADER_PREFIXES = ['/user-selection'];
+const HIDE_HEADER_PREFIXES = ['/user-selection', '/onboarding'];
 
 export default function ConditionalPublicHeader() {
   const pathname = usePathname();
