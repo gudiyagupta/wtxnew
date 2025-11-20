@@ -9,6 +9,7 @@ export interface GetAllRFQsInput {
   status?: string[];
   size?: number;
   from?: number;
+  search?: string | null;
 }
 export const useGetAllRFQs = () => {
   const [getAllRFQs, { data, loading, error, refetch }] = useLazyQuery(
