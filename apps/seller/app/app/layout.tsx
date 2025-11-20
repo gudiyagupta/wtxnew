@@ -1,14 +1,14 @@
 'use client';
 // third party
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 // custom
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import SellerController from './seller-controller';
 import { WTX_LOGO } from 'apps/seller/assets';
 import SearchBar from 'apps/seller/components/aisearchBar/SearchBar';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Bot, X } from 'lucide-react';
+import { Bot, X } from 'lucide-react';
 import '../../components/chatbotButton/chatbotbutton.css';
 import AppTopBanner from 'apps/seller/components/app-promo/AppTopBanner';
 
@@ -18,23 +18,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const normalizedPath = pathname?.replace(/\/$/, '') ?? '';
-  const title =
-    normalizedPath === '/app/review'
-      ? 'Customer Ratings & Reviews'
-      : normalizedPath.startsWith('/app/review/')
-      ? 'Product Review'
-      : null;
-  const showBackButton = title !== null && normalizedPath !== '/app/review';
-  const showReviewHeader = Boolean(title);
-
-
   const [isMobile, setIsMobile] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [open, setOpen] = useState(false);
   const offcanvasRef = useRef<HTMLDivElement | null>(null);
-  const isTrainingRoute = pathname?.startsWith('/app/training') || pathname?.startsWith('/app/review');
+  const isTrainingRoute = pathname?.startsWith('/app/training')|| pathname?.startsWith('/app/review');
   useEffect(() => {
     // Detect screen size once and on resize
     const checkMobile = () => setIsMobile(window.innerWidth < 768); // bootstrap md breakpoint
@@ -75,10 +63,10 @@ export default function RootLayout({
                   className="text-inherit d-block d-xl-none me-1"
                   role="button"
                   onClick={() => setOpen(true)}
-                // data-bs-toggle="offcanvas"
-                // href="#offcanvasExample"
-                // role="button"
-                // aria-controls="offcanvasExample"
+                  // data-bs-toggle="offcanvas"
+                  // href="#offcanvasExample"
+                  // role="button"
+                  // aria-controls="offcanvasExample"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -91,21 +79,6 @@ export default function RootLayout({
                     <path d="M2 3.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5zm10.646 2.146a.5.5 0 0 1 .708.708L11.707 8l1.647 1.646a.5.5 0 0 1-.708.708l-2-2a.5.5 0 0 1 0-.708l2-2zM2 6.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z"></path>
                   </svg>
                 </a>
-              {showReviewHeader && (
-                <div className="d-flex align-items-center gap-2">
-                  {showBackButton && (
-                    <button
-                      type="button"
-                      className="btn btn-link p-0 text-decoration-none d-flex align-items-center text-dark fs-5"
-                      aria-label="Go back"
-                      onClick={() => router.back()}
-                    >
-                      <ArrowLeft size={20} strokeWidth={2.5} className="text-dark" />
-                    </button>
-                  )}
-                  <span className="fw-semibold text-dark fs-5">{title}</span>
-                </div>
-              )}
               </div>
               <SellerController />
             </div>
@@ -175,7 +148,7 @@ export default function RootLayout({
             ref={offcanvasRef}
             className={`navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac ${
               open ? 'show' : ''
-              }`}
+            }`}
             style={{
               display: open ? 'block' : 'none', // hide completely
               zIndex: open ? 1055 : -1,
@@ -190,8 +163,8 @@ export default function RootLayout({
                   type="button"
                   onClick={() => setOpen(false)}
                   className="btn-close"
-                // data-bs-dismiss="offcanvas"
-                // aria-label="Close"
+                  // data-bs-dismiss="offcanvas"
+                  // aria-label="Close"
                 ></button>
               </div>
               <div
@@ -213,7 +186,7 @@ export default function RootLayout({
                         role="region"
                         aria-label="scrollable content"
                         style={{ height: '100%', overflow: 'hidden' }}
-                        onClick={() => setOpen(false)}
+                        onClick={() => setOpen(false)}  
                       >
                         <AdminMenu />
                       </div>
@@ -263,7 +236,7 @@ export default function RootLayout({
           </main>
         </div>
       </div>
-      {pathname !== '/' && (
+       {pathname !== '/' && (
         <div className="ai-search-bar position-fixed bottom-0 end-0 mb-5 me-3">
           <SearchBar />
         </div>
