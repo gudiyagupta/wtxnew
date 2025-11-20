@@ -8,6 +8,8 @@ import Star from '../../../../components/star/star';
 import { GET_REVIEW_BY_PRODUCT_ID } from '../../../../graphql/queries/review';
 import { formatDate } from 'apps/seller/utils/functions';
 import styles from './page.module.css';
+import { ArrowLeft } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 interface PageProps {
   params: {
@@ -16,6 +18,7 @@ interface PageProps {
 }
 
 const ReviewDetailsPage = ({ params }: PageProps) => {
+  const router = useRouter();
   const productId = params?.productId;
   const [loading, setLoading] = useState<boolean>(false);
   const [productReviewList, setProductReviewList] = useState<any[]>([]);
@@ -38,15 +41,18 @@ const ReviewDetailsPage = ({ params }: PageProps) => {
   return (
     <Spinner show={loading}>
       <div className={styles.page}>
-        {/* <div className={styles.headerRow}>
-          <span aria-hidden className={styles.backArrow}>&larr;</span>
+        <div className={styles.headerRow}>
+          <button
+                      type="button"
+                      className="btn btn-link p-0 text-decoration-none d-flex align-items-center text-dark fs-5"
+                      aria-label="Go back"
+                      onClick={() => router.back()}
+                    >
+                      <ArrowLeft size={20} strokeWidth={2.5} className="text-dark" />
+                    </button>
           <h4 className={styles.pageTitle}>Product Review</h4>
-          <div className={styles.headerSpacer} />
-          <div className={styles.languageChip}>
-            <i className="bi bi-globe2" aria-hidden />
-            <span>ENGLISH</span>
-          </div>
-        </div> */}
+          
+        </div>
 
         {productReviewList?.length ? (
           productReviewList.map((item: any, index: number) => (
