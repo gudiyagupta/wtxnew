@@ -2041,7 +2041,7 @@ console.log("formdata",formData)
                                     type="submit"
                                     disabled={loading || sendFormLoading}
                                     style={{
-                                      background: loading || sendFormLoading ? '#9ca3af' : '#2563eb',
+                                      background: loading || sendFormLoading ? '#9ca3af' : 'rgb(30 56 97)',
                                       border: 'none',
                                       borderRadius: '8px',
                                       padding: '10px 24px',

@@ -788,3 +788,156 @@ export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
     }
   }
 `;
+
+export const GET_COMBINED_RFQS = gql`
+  query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
+    getCombinedRFQs(input: $input) {
+      success
+      message
+      total
+      items {
+        ... on SellerOpenRFQ {
+          id
+          typename
+          buyerName
+          unit
+          detailRequirements
+          createdFor
+          status
+          createdAt
+          updatedAt
+          changeRequest {
+            message
+            read
+          }
+          buyerId
+          currentBids
+          deleted
+          expiryDate
+          integrityTracker
+          productName
+          quantity
+          attachments
+          isSampleOrder
+          sampleUnit
+          sampleQuantityMax
+          samplePricePerPiece
+          sampleDescription
+          sampleTotalPrice
+          address {
+            addressLine1
+            addressLine2
+            city
+            country
+            countryCode
+            label
+            latitude
+            longitude
+            postalCode
+            state
+            stateCode
+            zipCode
+          }
+          expectedDeliveryDate
+          preferredLocation
+          quoteId
+          sellerId
+          sellerName
+          categoryId
+          subCategoryId
+          productId
+          productUnitPrice
+          HSNCode
+          additionalNotes
+          estimateTime
+          minOrderQuantity
+          productImage
+          productExtraImage
+          customizationDetails
+          quoteSenderIds
+          acceptedQuote {
+            quoteDetails {
+              newQuote
+              quoteUpdated
+              updatedAt
+              overallPrice
+              furtherNegotiationPossible
+              estimateTime
+              sellerName
+              productName
+              quoteStatus
+              sellerId
+              productImage
+              sellerImage
+              productExtraImage
+              id
+              orderStatus
+              trackerData
+            }
+            sellerId
+            quoteId
+          }
+          openRFQ
+          isFutureHarvest
+          futureHarvestStatus
+          futureHarvestDateRange
+          updateType
+          orderStatus
+          trackerData
+          cancelUsersObject
+          selectedQuoteId
+          sellerPoId
+          cancelledQuoteSenderIds
+        }
+        ... on SellerInvitedRFQ {
+          id
+          typename
+          buyerName
+          unit
+          detailRequirements
+          createdFor
+          status
+          createdAt
+          updatedAt
+          buyerId
+          currentBids
+          deleted
+          expiryDate
+          integrityTracker
+          productName
+          quantity
+          attachments
+          isSampleOrder
+          sampleUnit
+          sampleQuantityMax
+          samplePricePerPiece
+          sampleDescription
+          sampleTotalPrice
+          quoteId
+          sellerId
+          sellerName
+          categoryId
+          subCategoryId
+          productId
+          productUnitPrice
+          HSNCode
+          additionalNotes
+          estimateTime
+          minOrderQuantity
+          productImage
+          productExtraImage
+          customizationDetails
+          quoteSenderIds
+          openRFQ
+          isFutureHarvest
+          futureHarvestStatus
+          futureHarvestDateRange
+          updateType
+          reason
+          cancelUsersObject
+          cancelledQuoteSenderIds
+        }
+      }
+    }
+  }
+`;

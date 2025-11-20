@@ -84,6 +84,12 @@ export const RfqCard = ({
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
 
+  const handleSubmitQuotation = () => {
+    if (rfq.id) {
+      window.location.href = `/app/open-rfq-quote-form/${rfq.id}`;
+    }
+  };
+
   return (
     <article className={styles.rfqCard}>
       <header className={styles.rfqCardHeader}>
@@ -92,13 +98,11 @@ export const RfqCard = ({
           <p className={styles.rfqSubtitle}>For {rfq.buyer}</p>
         </div>
         <ActionButton
-        label='Submit Quotation'
-   
-        variant='primary'
-      
-        styles={styles}
-        
-      />
+          label='Submit Quotation'
+          variant='primary'
+          onClick={handleSubmitQuotation}
+          styles={styles}
+        />
       
       </header>
 
