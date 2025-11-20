@@ -22,7 +22,7 @@ export default function RootLayout({
   const [showSearch, setShowSearch] = useState(false);
   const [open, setOpen] = useState(false);
   const offcanvasRef = useRef<HTMLDivElement | null>(null);
-  const isTrainingRoute = pathname?.startsWith('/app/training');
+  const isTrainingRoute = pathname?.startsWith('/app/training')|| pathname?.startsWith('/app/review');
   useEffect(() => {
     // Detect screen size once and on resize
     const checkMobile = () => setIsMobile(window.innerWidth < 768); // bootstrap md breakpoint
