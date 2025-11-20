@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, useEffect, useMemo, useState } from 'react';
+import { ChangeEvent, useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
 import styles from './active-rfq.module.css';
 import { EmptyState } from 'apps/buyer/components/new-rfq/empty-rfq';
@@ -175,6 +175,14 @@ const ActiveRfq = ({
           from: currentPage * pageSize + 0, // GraphQL uses 1-based indexing, currentPage is 0-based
         };
 
+        // Add search parameter only if user has entered a search term
+        const trimmedSearch = searchTerm.trim();
+        if (trimmedSearch) {
+          input.search = trimmedSearch;
+        } else {
+          input.search = null;
+        }
+
         const response = await fetchRFQs(input);
         
         if (response && response.success && response.items && Array.isArray(response.items)) {
@@ -197,29 +205,12 @@ const ActiveRfq = ({
 
     loadRFQs();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [buyerId, sortBy, currentPage, pageSize, statusFilter]);
+  }, [buyerId, sortBy, currentPage, pageSize, statusFilter, searchTerm]);
 
-  // Client-side filtering by search only (status filtering is done by API)
-  const filteredRfqs = useMemo(() => {
-    let result = [...rfqs];
-
-    // Filter by search term
-    const normalizedSearch = searchTerm.trim().toLowerCase();
-    if (normalizedSearch) {
-      result = result.filter((rfq) => {
-        const haystack =
-          `${rfq.title} ${rfq.buyer} ${rfq.description}`.toLowerCase();
-        return haystack.includes(normalizedSearch);
-      });
-    }
-
-    return result;
-  }, [rfqs, searchTerm]);
-
-  // Reset to page 0 when filters change
+  // Reset to page 0 when filters or search change
   useEffect(() => {
     setCurrentPage(0);
-  }, [statusFilter, sortBy]);
+  }, [statusFilter, sortBy, searchTerm]);
 
   // Function to handle page change (0-based)
   const handlePageChange = (selectedPage: number) => {
@@ -227,7 +218,9 @@ const ActiveRfq = ({
   };
 
   const hasRfqData = rfqs.length > 0;
-  const noResults = !loading && hasRfqData && filteredRfqs.length === 0;
+  const isSearchEmpty = !searchTerm.trim();
+  const showEmptyState = !loading && !hasRfqData && isSearchEmpty;
+  const showNoResults = !loading && !hasRfqData && !isSearchEmpty;
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
@@ -253,12 +246,22 @@ const ActiveRfq = ({
         <div className={styles.inner}>
           <CenteredLoader />
         </div>
-      ) : hasRfqData ? (
+      ) : showEmptyState ? (
+        <>
+          <EmptyState
+            onCreate={handleCreateRequirement}
+            onBrowse={() => {
+              window.location.href = '/app/products';
+            }}
+            styles={styles}
+          />
+        </>
+      ) : (
         <div className={styles.inner}>
           <header className={styles.header}>
             <div>
               <h3 className={styles.pageTitle}>
-                {formatCountLabel(filteredRfqs.length)}
+                {formatCountLabel(totalCount)}
               </h3>
             </div>
           </header>
@@ -286,20 +289,18 @@ const ActiveRfq = ({
             }
           />
 
-          {noResults && (
+          {showNoResults && (
             <div className={styles.emptyResult}>
               <h2 className={styles.emptyResultTitle}>
-                {statusFilter === 'all' 
-                  ? 'No RFQs Found' 
-                  : `No ${statusFilter} RFQs Found`}
+                No RFQs Found
               </h2>
             </div>
           )}
 
-          {hasRfqData && !noResults && (
+          {hasRfqData && (
             <>
               <div className={styles.rfqGrid}>
-                {filteredRfqs.map((rfq) => (
+                {rfqs.map((rfq) => (
                   <div
                     key={rfq.id}
                     className={rfq.status === 'expired' ? styles.rfqCardExpired : ''}
@@ -311,7 +312,7 @@ const ActiveRfq = ({
               </div>
               
               {/* Pagination Controls */}
-              {filteredRfqs.length > 0 && totalCount > pageSize && (
+              {rfqs.length > 0 && totalCount > pageSize && (
                 <div style={{ marginTop: '2rem', padding: '1rem' }}>
                   <CustomPagination
                     totalItems={totalCount}
@@ -324,16 +325,6 @@ const ActiveRfq = ({
             </>
           )}
         </div>
-      ) : (
-        <>
-          <EmptyState
-            onCreate={handleCreateRequirement}
-            onBrowse={() => {
-              window.location.href = '/app/products';
-            }}
-            styles={styles}
-          />
-        </>
       )}
     </section>
   );

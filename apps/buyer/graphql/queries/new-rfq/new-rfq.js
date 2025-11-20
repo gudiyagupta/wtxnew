@@ -39,7 +39,6 @@ query GetAllRFQs($input: GetRFQInput!) {
         currentBids
         futureHarvestStatus
         isFutureHarvest
-        futureHarvestDateRange
         openRFQ
         ppdPoId
         poId
@@ -203,6 +202,7 @@ query GetRFQDetails($input: GetRFQDetailsInput!) {
       category {
         name
       }
+        
       categoryId
       country
       createdAt
@@ -242,6 +242,9 @@ query GetRFQDetails($input: GetRFQDetailsInput!) {
         HSNCode
         additionalNotes
         category {
+          name
+        }
+           subCategory {
           name
         }
         deliveryScore

@@ -14,7 +14,7 @@ import { getMatchScore } from 'apps/buyer/utils/functions';
 import styles from './page.module.css';
 
 type StatusValue = 'all' | 'active' | 'pending' | 'closed';
-type SortValue = 'relevance' | 'price-low' | 'price-high' | 'rating' | 'match-score';
+type SortKey = 'Sort By' | 'asc' | 'desc';
 
 /**
  * Maps GraphQL quote response to QuoteCardData format
@@ -74,6 +74,17 @@ const mapQuoteToCardData = (quote: any, totalQuotes: number, rankSort: boolean =
   };
 };
 
+// Map UI sort to GraphQL sort format
+const mapSortToGraphQL = (sort: SortKey): 'NEW_TO_OLD' | 'OLD_TO_NEW' | undefined => {
+  if (sort === 'Sort By' || sort === 'asc') {
+    return 'NEW_TO_OLD';
+  }
+  if (sort === 'desc') {
+    return 'OLD_TO_NEW';
+  }
+  return 'NEW_TO_OLD';
+};
+
 export default function OpenRfqPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -81,7 +92,7 @@ export default function OpenRfqPage() {
 
   const [searchValue, setSearchValue] = useState('');
   const [statusValue, setStatusValue] = useState<StatusValue>('all');
-  const [sortValue, setSortValue] = useState<SortValue>('relevance');
+  const [sortValue, setSortValue] = useState<SortKey>('Sort By');
   const [filterInput, setFilterInput] = useState<any>({
     sort: 'NEW_TO_OLD',
     rankSort: true,
@@ -110,12 +121,28 @@ export default function OpenRfqPage() {
   const mappedQuotes = useMemo(() => {
     if (!quotes || quotes.length === 0) return [];
     
-    return quotes
-      .filter((quote: any) => quote?.quoteStatus !== 'Rejected')
-      .map((quote: any) => mapQuoteToCardData(quote, quotes.length, filterInput?.rankSort));
-  }, [quotes, filterInput?.rankSort]);
+    // Filter out rejected quotes
+    let filteredQuotes = quotes.filter((quote: any) => quote?.quoteStatus !== 'Rejected');
+    
+    // Sort by date based on filterInput.sort (client-side fallback)
+    // Map sortValue to determine sort direction if filterInput.sort is not available
+    const graphQLSort = filterInput?.sort || mapSortToGraphQL(sortValue) || 'NEW_TO_OLD';
+    
+    filteredQuotes = [...filteredQuotes].sort((a: any, b: any) => {
+      const dateA = a?.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const dateB = b?.createdAt ? new Date(b.createdAt).getTime() : 0;
+      
+      if (graphQLSort === 'OLD_TO_NEW') {
+        return dateA - dateB; // Oldest first
+      } else {
+        return dateB - dateA; // Newest first (NEW_TO_OLD)
+      }
+    });
+    
+    return filteredQuotes.map((quote: any) => mapQuoteToCardData(quote, quotes.length, filterInput?.rankSort));
+  }, [quotes, filterInput?.rankSort, filterInput?.sort, sortValue]);
 
-  // Filter and sort quotes based on UI filters
+  // Filter quotes based on UI filters
   const filteredSuppliers = useMemo(() => {
     let result = [...mappedQuotes];
 
@@ -130,28 +157,10 @@ export default function OpenRfqPage() {
       );
     }
 
-    // Sort based on sortValue
-    switch (sortValue) {
-      case 'price-low':
-        result.sort((a, b) => a.productQuotePrice - b.productQuotePrice);
-        break;
-      case 'price-high':
-        result.sort((a, b) => b.productQuotePrice - a.productQuotePrice);
-        break;
-      case 'rating':
-        result.sort((a, b) => b.rating - a.rating);
-        break;
-      case 'match-score':
-        result.sort((a, b) => (b.aiMatch || 0) - (a.aiMatch || 0));
-        break;
-      default:
-        // Default: sort by AI match score (highest first)
-        result.sort((a, b) => (b.aiMatch || 0) - (a.aiMatch || 0));
-        break;
-    }
+    // Note: Sorting is handled both by backend (via filterInput.sort) and client-side (as fallback in mappedQuotes)
 
     return result;
-  }, [mappedQuotes, searchValue, sortValue]);
+  }, [mappedQuotes, searchValue]);
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchValue(event.target.value);
@@ -162,7 +171,15 @@ export default function OpenRfqPage() {
   };
 
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setSortValue(event.target.value as SortValue);
+    const newSortValue = event.target.value as SortKey;
+    setSortValue(newSortValue);
+    // Map UI sort value to GraphQL format
+    const graphQLSort = mapSortToGraphQL(newSortValue);
+    // Update filterInput to trigger backend query with new sort
+    setFilterInput({
+      ...filterInput,
+      sort: graphQLSort,
+    });
   };
 
   const statusOptions = [
@@ -173,11 +190,9 @@ export default function OpenRfqPage() {
   ];
 
   const sortOptions = [
-    { label: 'Sort By', value: 'relevance' },
-    { label: 'Price: Low to High', value: 'price-low' },
-    { label: 'Price: High to Low', value: 'price-high' },
-    { label: 'Highest Rating', value: 'rating' },
-    { label: 'Best Match', value: 'match-score' },
+    { label: 'Sort By', value: 'Sort By' },
+    { label: 'Latest To Oldest', value: 'asc' },
+    { label: 'Oldest To Latest', value: 'desc' },
   ];
 
   const handlequoteclick = (quote: QuoteCardData) => {
@@ -197,7 +212,12 @@ export default function OpenRfqPage() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.inner}>
+      {
+        loading
+        ? <CenteredLoader />
+        : (
+          <>
+            <div className={styles.inner}>
         {/* Header Section */}
         <div className={styles.header}>
           <div className={styles.headerLeft}>
@@ -279,9 +299,7 @@ export default function OpenRfqPage() {
         />
 
         {/* Supplier Cards Grid */}
-        {loading ? (
-          <CenteredLoader message="Loading quotes..." />
-        ) : (
+      
           <div className={styles.suppliersGrid}>
             {filteredSuppliers.length > 0 ? (
               filteredSuppliers.map((supplier) => (
@@ -297,8 +315,12 @@ export default function OpenRfqPage() {
               </div>
             )}
           </div>
-        )}
+      
       </div>
+          </>
+        )
+      }
+    
     </div>
   );
 }

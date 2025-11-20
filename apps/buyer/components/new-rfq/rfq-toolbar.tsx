@@ -25,7 +25,7 @@ export interface RfqToolbarProps<
   onSearchChange: (event: ChangeEvent<HTMLInputElement>) => void;
   statusValue: StatusValue;
   onStatusChange: (event: ChangeEvent<HTMLSelectElement>) => void;
-  statusOptions: FilterOption<StatusValue>[];
+  statusOptions?: FilterOption<StatusValue>[];
   sortValue: SortValue;
   onSortChange: (event: ChangeEvent<HTMLSelectElement>) => void;
   sortOptions: FilterOption<SortValue>[];
@@ -66,7 +66,7 @@ export const RfqToolbar = <
           onChange={onStatusChange}
           className={styles.select}
         >
-          {statusOptions.map((option) => (
+          {statusOptions?.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>
