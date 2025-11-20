@@ -1,24 +1,47 @@
 import { useMutation } from '@apollo/client';
-import React, { useState } from 'react';
+import React, { useMemo } from 'react';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
 
 import { BUYER_CHANGE_PASSWORD } from 'apps/buyer/graphql/mutation/auth';
 import changePasswordValidationSchema from 'apps/buyer/validations/changePasswordValidation';
 import RightSidebarModal from './RightSidebarModal';
+import { DynamicFormFields, FieldConfig } from 'apps/buyer/components/common';
 
 const ForgotPassword = (props: any) => {
-  const [show, setShow] = useState({
-    old: false,
-    new: false,
-    confirm: false,
-  });
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = React.useState(false);
   const [changePassword] = useMutation(BUYER_CHANGE_PASSWORD);
 
-  const toggleVisibility = (field: 'old' | 'new' | 'confirm') => {
-    setShow((prev) => ({ ...prev, [field]: !prev[field] }));
-  };
+  // Define form fields configuration
+  const formFields: FieldConfig[] = useMemo(() => [
+    {
+      name: 'oldPassword',
+      label: 'Current Password',
+      type: 'password',
+      showLabel: false,
+      isRequired: true,
+      showPasswordToggle: true,
+      fullWidth: true,
+    },
+    {
+      name: 'newPassword',
+      label: 'New Password',
+      type: 'password',
+      showLabel: false,
+      isRequired: true,
+      showPasswordToggle: true,
+      fullWidth: true,
+    },
+    {
+      name: 'confirmPassword',
+      label: 'Confirm New Password',
+      type: 'password',
+      showLabel: false,
+      isRequired: true,
+      showPasswordToggle: true,
+      fullWidth: true,
+    },
+  ], []);
 
   const handleRaiseRequest = async (values: any) => {
     try {
@@ -79,120 +102,12 @@ const ForgotPassword = (props: any) => {
       >
         {({ values, errors, touched, handleChange, handleSubmit }) => (
           <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
-            <div>
-              <label className="form-label-custom" htmlFor="oldPassword">
-                <span className="form-label-custom">
-                  Current Password <span className="form-label-required">*</span>
-                </span>
-              </label>
-              <div className="input-group flex-nowrap">
-                <input
-                  type={show.old ? 'text' : 'password'}
-                  id="oldPassword"
-                  className="form-control custom-input border-end-0"
-                  placeholder="Current Password"
-                  name="oldPassword"
-                  disabled={isLoading}
-                  onChange={handleChange}
-                  value={values.oldPassword}
-                />
-                <span
-                  onClick={(event) => {
-                    event.preventDefault();
-                    toggleVisibility('old');
-                  }}
-                  className="input-group-text cursor-pointer forgot-password bg-transparent"
-                  id="addon-wrapping"
-                  style={{ backgroundColor: '#fff' }}
-                >
-                  <i
-                    className={`feather-icon icon-${
-                      !show?.old ? 'eye-off' : 'eye'
-                    } me-2 eyeIcon`}
-                  ></i>
-                </span>
-              </div>
-              {errors.oldPassword && touched.oldPassword && (
-                <p className="text-danger mb-0">{errors?.oldPassword}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="form-label-custom" htmlFor="newPassword">
-                <span className="form-label-custom">
-                  New Password <span className="form-label-required">*</span>
-                </span>
-              </label>
-              <div className="input-group flex-nowrap">
-                <input
-                  type={show.new ? 'text' : 'password'}
-                  disabled={isLoading}
-                  id="newPassword"
-                  className="form-control custom-input border-end-0"
-                  placeholder="New Password"
-                  name="newPassword"
-                  onChange={handleChange}
-                  value={values.newPassword}
-                />
-                <span
-                  onClick={(event) => {
-                    event.preventDefault();
-                    toggleVisibility('new');
-                  }}
-                  className="input-group-text cursor-pointer forgot-password bg-transparent"
-                  id="addon-wrapping"
-                >
-                  <i
-                    className={`feather-icon icon-${
-                      !show?.new ? 'eye-off' : 'eye'
-                    } me-2 eyeIcon`}
-                  ></i>
-                </span>
-              </div>
-              {errors.newPassword && touched.newPassword && (
-                <p className="text-danger mb-0">{errors?.newPassword}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="form-label-custom" htmlFor="confirmPassword">
-                <span className="form-label-custom">
-                  Confirm New Password{' '}
-                  <span className="form-label-required">*</span>
-                </span>
-              </label>
-              <div className="input-group flex-nowrap">
-                <input
-                  type={show.confirm ? 'text' : 'password'}
-                  id="confirmPassword"
-                  disabled={isLoading}
-                  className="form-control custom-input border-end-0"
-                  placeholder="Confirm Password"
-                  name="confirmPassword"
-                  onChange={handleChange}
-                  value={values.confirmPassword}
-                />
-                <span
-                  onClick={(event) => {
-                    event.preventDefault();
-                    toggleVisibility('confirm');
-                  }}
-                  className="input-group-text cursor-pointer forgot-password bg-transparent"
-                  id="addon-wrapping"
-                >
-                  <i
-                    className={`feather-icon icon-${
-                      !show?.confirm ? 'eye-off' : 'eye'
-                    } me-2 eyeIcon`}
-                  ></i>
-                </span>
-              </div>
-              {errors.confirmPassword && touched.confirmPassword && (
-                <p className="text-danger mb-0">
-                  {errors?.confirmPassword as string}
-                </p>
-              )}
-            </div>
+            <DynamicFormFields
+              fields={formFields}
+              fieldSpacing="gap-3"
+              layout="vertical"
+              disabled={isLoading}
+            />
 
             <div className="pt-2">
               <button

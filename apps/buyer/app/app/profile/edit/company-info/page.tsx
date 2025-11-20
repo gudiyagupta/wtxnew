@@ -6,6 +6,8 @@ import { useMutation, useQuery } from '@apollo/client';
 import PhoneInput from 'react-phone-number-input';
 import { Spinner } from '@wtx/shared/ui';
 import clsx from 'clsx';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
 import styles from './page.module.css';
 // Static imports
@@ -19,6 +21,7 @@ import countriesList from '../../../../../data/countries.json';
 import Cookies from 'js-cookie';
 
 export default function RegisterControl() {
+  const router = useRouter();
   // List out of all categories api call
 
   const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
@@ -477,10 +480,22 @@ export default function RegisterControl() {
       <Spinner show={getProfileLoader}>
         <div className={styles.page}>
           <header className={styles.pageHeader}>
-            <h1 className={styles.pageTitle}>Edit Profile</h1>
-            <p className={styles.pageSubtitle}>
-              Update your personal and business information.
-            </p>
+            <div className={styles.headerContent}>
+              <button
+                type="button"
+                onClick={() => router.push('/app/profile')}
+                className={styles.backButton}
+                aria-label="Go back"
+              >
+                <ArrowLeft size={20} />
+              </button>
+              <div className={styles.titleWrapper}>
+                <h1 className={styles.pageTitle}>Edit Profile</h1>
+                <p className={styles.pageSubtitle}>
+                  Update your personal and business information.
+                </p>
+              </div>
+            </div>
           </header>
           <Formik
             initialValues={initialValues}

@@ -11,6 +11,43 @@
   margin: 0 auto 24px;
 }
 
+.headerContent {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.titleWrapper {
+  flex: 1;
+  min-width: 0;
+}
+
+.backButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.backButton:hover {
+  background: #f8fafc;
+  border-color: #183b59;
+  color: #183b59;
+}
+
+.backButton:active {
+  transform: scale(0.95);
+}
+
 .pageTitle {
   margin: 0;
   font-size: 1.75rem;
@@ -104,12 +141,15 @@
   gap: 16px 20px;
   padding: 14px 20px;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  overflow: hidden;
 }
 
 .fieldGroup {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
+  width: 100%;
 }
 
 .fieldGroupWide {
@@ -144,6 +184,9 @@
   font-size: 0.95rem;
   color: #0f172a;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
 }
 
 .input,
@@ -176,6 +219,9 @@
   height: 46px;
   align-items: center;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
 }
 
 .phoneInput input {
@@ -184,6 +230,10 @@
   font-size: 0.95rem;
   font-family: inherit;
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
 }
 
 .error {
@@ -262,6 +312,7 @@
 
   .sectionCard {
     padding: 20px;
+    overflow: hidden;
   }
 
   .profileBlock {
@@ -271,6 +322,30 @@
 
   .fieldGrid {
     grid-template-columns: 1fr;
+    padding: 14px 12px;
+    gap: 16px;
+  }
+
+  .label {
+    padding: 0px 0px;
+  }
+
+  .input,
+  .select,
+  .textarea,
+  .phoneInput {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .headerContent {
+    gap: 12px;
+  }
+
+  .backButton {
+    width: 36px;
+    height: 36px;
+    margin-top: 2px;
   }
 }
 

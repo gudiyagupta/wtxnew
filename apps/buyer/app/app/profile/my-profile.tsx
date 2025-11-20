@@ -627,7 +627,7 @@ const BuyerProfile = () => {
             <div className={clsx(profileStyles.pairedColumn, profileStyles.withDivider)}>
               <div className={profileStyles.columnHeader}>
                 <h4 className={profileStyles.columnTitle}>Company Information</h4>
-                {isVerificationPending && (
+                {isVerificationPending && buyerData?.onboardedStatus && (
                   <div className={profileStyles.columnActions}>
                     <button
                       type="button"
