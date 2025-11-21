@@ -1,10 +1,14 @@
+'use client';
+
 import { SELLER_ONBOARDING_BG } from 'apps/seller/assets';
+import { ArrowLeft } from 'lucide-react';
 import styles from './PageStepWrapper.module.css';
 
 interface PageStepWrapperProps {
   currentStep: number;
   totalSteps: number;
   completedCount?: number | undefined; 
+  onBack?: () => void;
   children: React.ReactNode;
 }
 
@@ -12,7 +16,8 @@ const PageStepWrapper: React.FC<PageStepWrapperProps> = ({
   currentStep,
   totalSteps,
   children,
-  completedCount
+  completedCount,
+  onBack,
 }) => {
   // progressbar percent
   const percentage = Math.round(((completedCount ?? 0) / totalSteps) * 100);
@@ -36,7 +41,20 @@ const PageStepWrapper: React.FC<PageStepWrapperProps> = ({
 
       <div className={styles.content}>
         <div className={styles.card}>
-          <h3 className={styles.title}>Seller Onboarding</h3>
+          <div className={styles.headerRow}>
+            {onBack && (
+              <button
+                type="button"
+                className={styles.backButton}
+                aria-label="Go back"
+                onClick={onBack}
+              >
+                <ArrowLeft size={20} strokeWidth={2.5} />
+              </button>
+            )}
+            <h4 className={styles.pageTitle}>Seller Onboarding</h4>
+          </div>
+          <div className={styles.headerDivider} />
           <div className={styles.metaRow}>
             <span className={styles.stepLabel}>
               Step {currentStep} of {totalSteps}
