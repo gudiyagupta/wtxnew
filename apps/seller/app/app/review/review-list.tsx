@@ -280,7 +280,7 @@ const ReviewList = () => {
           </div>
         </div>
       </div>
-3    </section>
+  </section>
   );
 };
 

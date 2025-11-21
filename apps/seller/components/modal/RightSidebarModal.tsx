@@ -56,13 +56,16 @@ const RightSidebarModal = ({
     return null;
   }
 
-  const widthStyle =
-    typeof width !== 'undefined'
-      ? ({
-          '--modal-width':
-            typeof width === 'number' ? `${width}px` : width,
-        } as React.CSSProperties)
-      : undefined;
+  const resolvedWidth =
+    typeof width === 'undefined'
+      ? '420px'
+      : typeof width === 'number'
+      ? `${width}px`
+      : width;
+
+  const widthStyle = {
+    '--modal-width': resolvedWidth,
+  } as React.CSSProperties;
 
   const handleOverlayClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget) {
