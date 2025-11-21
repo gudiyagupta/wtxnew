@@ -51,7 +51,7 @@ import DeleteAccountModal from 'apps/seller/components/modal/gdpr/DeleteAccountM
 import ManageAccountModal from 'apps/seller/components/modal/gdpr/ManageAccountModal';
 import { GDPR_DELETE_USER } from 'apps/seller/graphql/queries/gdpr';
 import { MixpanelUserReset } from 'apps/seller/utils';
-import BankPayoutModal from 'apps/seller/components/modal/selectbankmodal copy';
+import BankPayoutModal from 'apps/seller/components/modal/BankPayoutModal';
 import { STEP_WISE_ONBOARDING_ACTION } from 'apps/seller/graphql/mutation/auth';
 
 const UserProfile = () => {
