@@ -129,6 +129,7 @@ const OnboardingPage = () => {
         currentStep={step}
         totalSteps={totalSteps}
         completedCount={completedCount}
+        onBack={step > 1 ? () => goToStep(step - 1) : undefined}
       >
         {renderStep()}
       </PageStepWrapper>

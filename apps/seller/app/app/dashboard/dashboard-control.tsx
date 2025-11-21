@@ -28,9 +28,16 @@ const DashboardControl = () => {
   const [showOnboardingAlert, SetShowOnboardingAlert] =
     useState<boolean>(false);
       const [showCreationModal, setShoeCreationModal] = useState<boolean>(false);
-  const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
-    line1: '',
-    line2: '',
+  const [alertText, setAlertText] = useState<{
+    title: string;
+    line1: string;
+    line2?: string;
+    ctaLabel?: string;
+  }>({
+    title: 'KYC Verification',
+    line1: 'KYC verification is required to activate your profile.',
+    line2: 'Click Start to continue.',
+    ctaLabel: 'Start',
   });
   
   // Stock management state
@@ -115,8 +122,13 @@ const DashboardControl = () => {
     if (!isOnboardingComplete) {
       SetShowOnboardingAlert(true);
       setAlertText({
-        line1: 'Please complete your onboarding.',
-        line2: 'To complete onboarding, please click Yes.',
+        title: 'Complete Onboarding',
+        line1:
+          type === 'product'
+            ? 'Please complete your onboarding before creating a product.'
+            : 'Please complete your onboarding to continue.',
+        line2: 'Click Start to continue.',
+        ctaLabel: 'Start',
       });
       return false;
     }
@@ -126,8 +138,13 @@ const DashboardControl = () => {
     if (!isKycDone) {
       SetShowOnboardingAlert(true);
       setAlertText({
-        line1: type==='product'?'Please complete your KYB before creating a product.':'Please complete your KYB verification to access all features.',
-        line2: 'To complete KYB, please click Yes.',
+        title: 'KYC Verification',
+        line1:
+          type === 'product'
+            ? 'Please complete your KYB before creating a product.'
+            : 'KYC verification is required to activate your profile.',
+        line2: 'Click Start to continue.',
+        ctaLabel: 'Start',
       });
       return false;
     }
@@ -597,6 +614,9 @@ const DashboardControl = () => {
       />
           {showOnboardingAlert && (
             <AlertWarningModal
+              variant="kyc"
+              title={alertText.title}
+              primaryCtaLabel={alertText.ctaLabel || 'Start'}
               handleAlert={() => {
                 SetShowOnboardingAlert(false);
                 window.location.href = '/app/profile';

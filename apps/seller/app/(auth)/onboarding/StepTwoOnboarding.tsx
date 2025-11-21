@@ -12,7 +12,6 @@ import {
 } from 'apps/seller/components';
 import stepTwoValidationSchema from 'apps/seller/validations/onboarding/stepTwoValidation';
 import { StepOnboardingProps } from './interface';
-import { BACK_ARROW_ICON } from 'apps/seller/assets';
 import { businessTypeDropdown, industryTypeDropdown } from './constant';
 
 const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
@@ -230,45 +229,30 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
             </div>
 
             {/* skip & next button */}
-            <div className="mt-5 d-flex flex-column flex-sm-row justify-content-between gap-3">
+            <div className="mt-5 d-flex flex-column flex-sm-row gap-3 w-100">
               <button
-                className="btn_light_blue d-flex align-items-center justify-content-center"
-                onClick={() => handleStepChange(currentStep - 1)}
+                className="btn_light_blue flex-fill text-nowrap"
+                type="button"
+                onClick={handleSkipStep}
                 disabled={stepWiseOnboardingLoading}
               >
-                <img
-                  src={BACK_ARROW_ICON?.src}
-                  alt="Back"
-                  className="me-2 h25px"
-                />
-                Back
+                {skipStep && stepWiseOnboardingLoading ? (
+                  <ButtonSpinner />
+                ) : (
+                  'Skip & Go next'
+                )}
               </button>
-              {/* skip & next button */}
-              <div className="d-flex flex-column flex-sm-row gap-3 w-100">
-                <button
-                  className="btn_light_blue flex-fill text-nowrap"
-                  type="button"
-                  onClick={handleSkipStep}
-                  disabled={stepWiseOnboardingLoading}
-                >
-                  {skipStep && stepWiseOnboardingLoading ? (
-                    <ButtonSpinner />
-                  ) : (
-                    'Skip & Go next'
-                  )}
-                </button>
-                <button
-                  className="btn_dark_blue flex-fill text-nowrap"
-                  type="submit"
-                  disabled={stepWiseOnboardingLoading}
-                >
-                  {!skipStep && stepWiseOnboardingLoading ? (
-                    <ButtonSpinner />
-                  ) : (
-                    'Next'
-                  )}
-                </button>
-              </div>
+              <button
+                className="btn_dark_blue flex-fill text-nowrap"
+                type="submit"
+                disabled={stepWiseOnboardingLoading}
+              >
+                {!skipStep && stepWiseOnboardingLoading ? (
+                  <ButtonSpinner />
+                ) : (
+                  'Next'
+                )}
+              </button>
             </div>
           </form>
         )}

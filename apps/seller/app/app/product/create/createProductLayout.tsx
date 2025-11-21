@@ -2753,6 +2753,9 @@ console.log("AIDATA",AIData)
       
       {showOnboardingAlert && (
         <AlertWarningModal
+          variant="kyc"
+          title="Complete Onboarding"
+          primaryCtaLabel="Start"
           handleAlert={() => {
             SetShowOnboardingAlert(false);
             window.location.href = '/app/profile';
@@ -2761,7 +2764,7 @@ console.log("AIDATA",AIData)
             SetShowOnboardingAlert(false);
           }}
           textLine1="Please complete your onboarding before listing product."
-          textLine2="To complete onboarding, please click yes."
+          textLine2="Click Start to continue."
         />
       )}
         {continueModal && (
