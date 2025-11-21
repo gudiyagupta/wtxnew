@@ -203,8 +203,17 @@ export default function RegisterControl() {
           window.location.href="/account-reactivate"
           return;
         }
-        if (data?.sellerSignin?.onboardedStatus) {
+        // Check for stored redireifct path from AI chat
+       if(data?.sellerSignin?.onboardedStatus){
+        const storedRedirectPath = sessionStorage.getItem('aiRedirectPath');
+        
+        if (storedRedirectPath) {
+          sessionStorage.removeItem('aiRedirectPath'); // Clear after use
+          window.location.href = storedRedirectPath;
+        }
+        else{
           router.push('/app/dashboard');
+        }
         } else {
           window.location.href = '/onboarding';
         }

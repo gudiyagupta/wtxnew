@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 import './searchBar.css'
 import Cookies from 'js-cookie'
+import { GetAiHistory } from 'apps/seller/utils'
 
 const ChatWindow = dynamic(() => import('./ChatWindow'), { ssr: false })
 
@@ -21,6 +22,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
   const [searchQuery, setSearchQuery] = useState('')
   const [isChatOpen, setIsChatOpen] = useState(false)
   const [isExpanded, setIsExpanded] = useState(!isCollapsible)
+  const [hasHistory, setHasHistory] = useState(false)
 
   const containerRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -62,11 +64,34 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault()
     const q = searchQuery.trim()
+    
+    // Check if there's chat history
+    const authToken = getLoggedUser()
+    if (authToken) {
+      try {
+        const history = await GetAiHistory()
+        if (history && history.length > 0) {
+          setHasHistory(true)
+          if (isCollapsible) {
+            setIsExpanded(false)
+          }
+          setIsChatOpen(true)
+          return
+        }
+      } catch (error) {
+        console.error('Error fetching chat history:', error)
+      }
+    }
+    
+    // If no history and no query, just expand and focus
     if (!q) {
       setIsExpanded(true)
       inputRef.current?.focus()
       return
     }
+    
+    // If no history but has query, proceed with normal flow
+    setHasHistory(false)
     if (isCollapsible) {
       setIsExpanded(false)
     }
@@ -85,6 +110,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
     setIsChatOpen(false)
     // if (!getLoggedUser()) sessionStorage.clear()
     setSearchQuery('')
+    setHasHistory(false)
     if (isCollapsible) setIsExpanded(false)
     else setIsExpanded(true) 
   }
@@ -127,9 +153,10 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
 
       {isChatOpen && (
         <ChatWindow
-          initialMessage={searchQuery}
+          initialMessage={hasHistory ? '' : searchQuery}
           onClose={handleCloseChatWindow}
           setsearchQuery={setSearchQuery}
+          showHistoryOnly={hasHistory}
         />
       )}
     </>
