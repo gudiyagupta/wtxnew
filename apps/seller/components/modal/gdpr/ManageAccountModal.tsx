@@ -20,7 +20,7 @@ const ManageAccountModal = ({
       onClose={() => handleClose?.()}
       title="Manage Your Account"
       description="Control your account data and deletion preferences."
-      width={567}
+      width={420}
     >
       <div className="d-flex flex-column gap-4">
         <div className="d-flex flex-wrap gap-2">
