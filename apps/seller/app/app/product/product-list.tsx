@@ -9,22 +9,14 @@ import toast from 'react-hot-toast';
 import productListData from '../../../data/product_list.json';
 import TableHeader from '../../../components/table-header/TableHeader';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
-import {
-  capitalizeString,
-  formatDate,
-  getKycStatus,
-  trackMixpanelEvent,
-} from 'apps/seller/utils';
+import { capitalizeString, getKycStatus, trackMixpanelEvent } from 'apps/seller/utils';
 import { UploadCsvModal } from 'apps/seller/components';
 import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
 import ValidateCsvModal from 'apps/seller/components/modal/ValidateCsvModal';
 // queries
 import { GET_PRODUCTS } from '../../../graphql/queries/product';
-import {
-  GET_ONBOARDING_PROGRESS,
-  GET_USER_DETAILS,
-} from 'apps/seller/graphql/queries/profile';
+import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { CLOSE_SESSION, CONFIRM_SESSION } from 'apps/seller/graphql/mutation';
 // context
 import { useProduct } from './useProduct';
@@ -32,13 +24,13 @@ import {
   TRACK_PRODUCT_BULK_UPLOAD_CLICK,
   TRACK_PRODUCT_BULK_UPLOAD_CONFIRM,
   TRACK_PRODUCT_CREATE_CLICK,
-  TRACK_PRODUCT_EDIT_PRODUCT_CLICK,
   TRACK_PRODUCT_FILTER,
   TRACK_PRODUCT_SEARCH,
 } from 'apps/seller/constants';
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import ProductChooseModeModal from 'apps/seller/components/ProductModal/productChooseMode';
+import './product.css';
 
 const ProductList = () => {
   // states
@@ -313,108 +305,147 @@ const ProductList = () => {
       toast.error(error?.message || 'Upload failed.');
     }
   };
-  const columns =
-    productListData?.data[productListData?.data?.length - 1]?.tableColumn || [];
+  const productGridColumns = [
+    { key: 'image', label: 'Image', sortable: false, width: '96px' },
+    {
+      key: 'productName',
+      label: 'Name',
+      sortable: true,
+      sortKey: 'name',
+      width: '220px',
+    },
+    {
+      key: 'productType',
+      label: 'Product Type',
+      sortable: true,
+      sortKey: 'isFutureHarvest',
+      width: '150px',
+    },
+    {
+      key: 'harvestStatus',
+      label: 'Product Status',
+      sortable: true,
+      sortKey: 'futureHarvestStatus',
+      width: '160px',
+    },
+    {
+      key: 'farmName',
+      label: 'Farm Name',
+      sortable: true,
+      sortKey: 'farmName',
+      width: '150px',
+    },
+    {
+      key: 'productCategoryName',
+      label: 'Product Cate.',
+      sortable: true,
+      sortKey: 'productCategory',
+      width: '160px',
+    },
+    {
+      key: 'approvalStatus',
+      label: 'Approval Status',
+      sortable: true,
+      sortKey: 'approvalStatus',
+      width: '150px',
+    },
+  ];
+
+  const handleSort = (column: {
+    sortable?: boolean;
+    sortKey?: string;
+  }) => {
+    if (!column.sortable || !column.sortKey) return;
+    setKeyName(column.sortKey);
+    sortTable(column.sortKey);
+    setStatusToggle((prev) => !prev);
+  };
+
+  const recordsLabel = `${productList?.length ?? 0} Records Found`;
 
   return (
     <>
+      <h2 className="product-page-title mb-3">Products</h2>
+      <div className="mb-3">
+        <TableHeader
+          dropdown={true}
+          statusOptions={
+            productListData?.data[productListData?.data?.length - 2].options ||
+            []
+          }
+          searchPlaceholder="Search By Product Name"
+          onChange={(e: any) => {
+            setSearchParam(e.target.value);
+            // track mixpanel event
+            trackMixpanelEvent(TRACK_PRODUCT_SEARCH);
+          }}
+          handleChange={(e: any) => {
+            setSelectFilter(e.target.value);
+            // track mixpanel event
+            trackMixpanelEvent(TRACK_PRODUCT_FILTER);
+          }}
+        />
+      </div>
       <AdminPageHeader
         name="Products"
+        showTitle={false}
         buttonName={'Create Product'}
         subButton="Bulk Product Upload"
         handleSubButton={handleUploadBulkProduct}
         handleButton={handleCreateProductClick}
+        recordsLabel={recordsLabel}
       />
       <div className="row ">
         <div className="col-xl-12 col-12 mb-5">
           <div className="card h-100 disputes-card card-lg py-3 table-data-card">
-            <TableHeader
-              dropdown={true}
-              statusOptions={
-                productListData?.data[productListData?.data?.length - 2]
-                  .options || []
-              }
-              searchPlaceholder="Search By Product Name"
-              onChange={(e: any) => {
-                setSearchParam(e.target.value);
-                // track mixpanel event
-                trackMixpanelEvent(TRACK_PRODUCT_SEARCH);
-              }}
-              handleChange={(e: any) => {
-                setSelectFilter(e.target.value);
-                // track mixpanel event
-                trackMixpanelEvent(TRACK_PRODUCT_FILTER);
-              }}
-            />
-
             <Spinner show={isLoading || productLoading}>
               <div className="card-body pt-2 responsive-table">
                 <div className="table-responsive">
-                  <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
-                    <thead className="bg-primary-subtle">
-              <tr>
-              {columns.map((column) => (
-                  <th
-                    key={column.key || column.name}
-                    className="align-middle text-nowrap"
-                    style={{ width: "165px" }}
-                  >
-                    <span>{column.name}</span>
-                    <span
-                      className="cursor-pointer ms-2"
-                      onClick={() => {
-                        setKeyName(column.key);
-                        sortTable(column.key);
-                        setStatusToggle(!statusToggle);
-                      }}
-                    >
-                      <i className="fa fa-fw fa-sort"></i>
-                    </span>
-                  </th>
-                ))}
-            </tr>
-          
-                      {/* <tr>
-                        {productListData?.data[
-                          productListData?.data?.length - 1
-                        ].tableColumn?.map((column: any) => (
-                          <th key={column?.name}>
-                            <span>{column?.name}</span>
-                            <span
-                              className={`${
-                                !column?.status && 'd-none'
-                              } cursor-pointer`}
-                              style={{ marginLeft: '5px' }}
-                              onClick={() => {
-                                setKeyName(column?.key);
-                                sortTable(column?.key);
-                              }}
-                            >
-                              <i
-                                className="fa fa-fw fa-sort"
-                                onClick={() => setStatusToggle(!statusToggle)}
-                              ></i>
-                            </span>
-                          </th>
-                        ))}
-                      </tr> */}
-                    </thead>
-                    <tbody>
-                      {currentItems.length !== 0 ? (
-                        currentItems.map((product: any) => {
-                          return (
-                            <tr
-                              key={product?.id}
-                              className="cursor-pointer"
-                              onClick={
-                                () =>
-                                  (window.location.href = `/app/product/${product?.id}`)
-                                // GTI
-                                // routerr.push(`/app/product/edit/${product?.id}`)
+                  <div className="product-grid-wrapper">
+                    <table className="table product-grid-table text-nowrap mb-0">
+                      <thead>
+                        <tr>
+                          {productGridColumns.map((column) => (
+                            <th
+                              key={column.key}
+                              className="align-middle text-nowrap"
+                              style={
+                                column.width ? { width: column.width } : {}
                               }
                             >
+                              <div className="d-flex align-items-center gap-2">
+                                <span>{column.label}</span>
+                                {column.sortable && (
+                                  <button
+                                    type="button"
+                                    className="btn btn-link p-0 product-grid-sort"
+                                    onClick={() => handleSort(column)}
+                                  >
+                                    <i className="fa fa-fw fa-sort"></i>
+                                  </button>
+                                )}
+                              </div>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {currentItems.length !== 0 ? (
+                          currentItems.map((product: any) => {
+                            return (
+                              <tr
+                                key={product?.id}
+                                className="cursor-pointer"
+                                onClick={
+                                  () =>
+                                    (window.location.href = `/app/product/${product?.id}`)
+                                  // GTI
+                                  // routerr.push(`/app/product/edit/${product?.id}`)
+                                }
+                              >
                               {/* product image */}
                               <td
+                                className="product-grid-image-cell"
                                 onClick={(e) => {
                                   e.preventDefault();
                                   e.stopPropagation();
@@ -434,13 +465,12 @@ const ProductList = () => {
                                     'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
                                   }
                                   alt={product?.image}
-                                  style={{ width: '50px', height: '40px' }}
-                                  className="img-fluid"
+                                  className="product-grid-image"
                                 />
                               </td>
                               {/* product name */}
                               <td
-                                className="text-reset"
+                                className="product-grid-name text-reset"
                                 onClick={(e) => {
                                   e.preventDefault();
                                   e.stopPropagation();
@@ -455,91 +485,48 @@ const ProductList = () => {
                                     : product?.productName
                                   : 'N/A'}
                               </td>
-                              <td>
+                              <td className="product-grid-cell">
                                 {product?.isFutureHarvest
                                   ? 'Future Listing'
                                   : 'Current Listing'}
                               </td>
-                              <td>
+                              <td className="product-grid-cell">
                                 {product?.futureHarvestStatus === 'pending'
                                   ? 'Not Harvested'
                                   : 'Harvested'}
                               </td>
                               {/* farm name */}
-                              <td>
+                              <td className="product-grid-cell">
                                 {product?.farmName ? product?.farmName : 'N/A'}
                               </td>
                               {/* category name */}
-                              <td>
+                              <td className="product-grid-cell">
                                 {product?.productCategoryName
                                   ? product?.productCategoryName
                                   : 'N/A'}
                               </td>
                               {/* Approval Status */}
-                              <td>
+                              <td className="product-grid-cell">
                                 {product?.productStatus
                                   ? capitalizeString(product?.productStatus)
                                   : 'N/A'}
                               </td>
-                              {/* unit price */}
-                              <td>
-                                {product?.unitPrice
-                                  ? product?.unitPrice
-                                  : 'N/A'}
-                              </td>
-                              {/* unit type */}
-                              <td>
-                                {product?.unitType ? product?.unitType : 'N/A'}
-                              </td>
-                              {/* stock */}
-                              <td>{product?.stock ? product?.stock : 'N/A'}</td>
-                              {/* status */}
-                              <td>
-                                {' '}
-                                {product?.status ? (
-                                  <span className="text-success">Active</span>
-                                ) : (
-                                  <span className="text-danger">Inactive</span>
-                                )}
-                              </td>
-                              {/* created at */}
-                              <td>
-                                {product?.createdAt
-                                  ? formatDate(product?.createdAt)
-                                  : 'N/A'}
-                              </td>
-                              {/* action */}
-                              <td
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  window.location.href = `/app/product/edit/${product?.id}`;
-                                  // track mixpanel event
-                                  trackMixpanelEvent(
-                                    TRACK_PRODUCT_EDIT_PRODUCT_CLICK,
-                                    {
-                                      id: product?.id,
-                                    }
-                                  );
-                                }}
-                              >
-                                <i className="bi bi-pencil"></i>
-                              </td>
-                            </tr>
-                          );
-                        })
-                      ) : (
-                        <tr className="text-center py-3">
-                          <td colSpan={11}>
-                            <h3 className="m-0 text-muted py-4">
-                              <i className="fa fa-warning me-2" />
-                              No Products Available
-                            </h3>
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
+                              </tr>
+                            );
+                          })
+                        ) : (
+                          <tr className="text-center py-3">
+                            <td colSpan={productGridColumns.length}>
+                              <h3 className="m-0 text-muted py-4">
+                                <i className="fa fa-warning me-2" />
+                                No Products Available
+                              </h3>
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
                 {/* pagination */}
                 {productList && productList?.length > 0 && (

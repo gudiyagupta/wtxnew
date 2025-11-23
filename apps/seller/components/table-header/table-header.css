@@ -1,0 +1,97 @@
+.seller-table-header {
+  padding: 0 1.5rem;
+}
+
+.seller-table-header__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.seller-table-header__search {
+  flex: 1 1 280px;
+}
+
+.seller-table-header__input {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #d0d5dd;
+  padding: 12px 16px 12px 42px;
+  font-size: 0.9375rem;
+  background-color: #ffffff;
+  color: #101828;
+}
+
+.seller-table-header__input::placeholder {
+  color: #98a2b3;
+}
+
+.seller-table-header__search-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.seller-table-header__select-wrapper {
+  min-width: 140px;
+}
+
+.seller-table-header__select {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #d0d5dd;
+  padding: 12px 44px 12px 16px;
+  background-color: #ffffff;
+  background-image: linear-gradient(45deg, transparent 50%, #667085 50%),
+    linear-gradient(135deg, #667085 50%, transparent 50%);
+  background-position: calc(100% - 18px) calc(50% + 2px),
+    calc(100% - 10px) calc(50% + 2px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  appearance: none;
+  font-size: 0.9375rem;
+  color: #101828;
+}
+
+.seller-table-header__calendar {
+  min-width: 240px;
+}
+
+.seller-table-header__datepicker {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #d0d5dd;
+  padding: 10px 12px;
+}
+
+.seller-table-header__control {
+  border-radius: 999px;
+  border: 1px solid #d0d5dd;
+  background-color: #ffffff;
+  color: #101828;
+  padding: 10px 20px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.seller-table-header__control:hover {
+  border-color: #103c64;
+  color: #103c64;
+}
+
+.seller-table-header__control--primary {
+  background-color: #103c64;
+  border-color: #103c64;
+  color: #ffffff;
+}
+
+.seller-table-header__control--primary:hover {
+  background-color: #0c2f4d;
+}
