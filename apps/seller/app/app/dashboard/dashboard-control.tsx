@@ -308,7 +308,7 @@ const DashboardControl = () => {
           <div className="table-responsive-xl mb-6 mb-lg-0 mt-5 overflow-hidden dashboard-card">
             <div className="row pb-3 pb-lg-0 ">
               <div className="col-lg-4 col-12 mb-6">
-                <div className="card h-100 card-lg">
+                <div className="card h-100 card-lg bg-slate-50 border border-slate-200">
                   <div className="card-body p-6">
                     <div className="d-flex justify-content-between align-items-center mb-6">
                       <div>
@@ -331,7 +331,7 @@ const DashboardControl = () => {
                 </div>
               </div>
               <div className="col-lg-4 col-12 mb-6">
-                <div className="card h-100 card-lg">
+                <div className="card h-100 card-lg bg-slate-50 border border-slate-200">
                   <div className="card-body p-6">
                     <div className="d-flex justify-content-between align-items-center mb-6">
                       <div>
@@ -354,7 +354,7 @@ const DashboardControl = () => {
                 </div>
               </div>
               <div className="col-lg-4 col-12 mb-6">
-                <div className="card h-100 card-lg">
+                <div className="card h-100 card-lg bg-slate-50 border border-slate-200">
                   <div className="card-body p-6">
                     <div className="d-flex justify-content-between align-items-center mb-6">
                       <div>
