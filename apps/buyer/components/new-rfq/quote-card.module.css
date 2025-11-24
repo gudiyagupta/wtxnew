@@ -60,6 +60,7 @@
   align-items: center;
   gap: 16px;
   width: 100%;
+  position: relative;
 }
 
 .productImageWrapper {
@@ -209,6 +210,42 @@
   justify-content: center;
 }
 
+/* Pay Button Section */
+.payButtonSection {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.payButton {
+  padding: 10px 24px;
+  background: #22c55e;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'DM Sans', sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(34, 197, 94, 0.2);
+  min-width: 120px;
+}
+
+.payButton:hover {
+  background: #16a34a;
+  box-shadow: 0 4px 8px rgba(34, 197, 94, 0.3);
+  transform: translateY(-1px);
+}
+
+.payButton:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(34, 197, 94, 0.2);
+}
+
 /* Details Section */
 .detailsSection {
   margin-top: 16px;
@@ -297,6 +334,18 @@
     width: 100%;
     justify-content: flex-start;
     margin-top: 8px;
+  }
+
+  .payButtonSection {
+    width: 100%;
+    justify-content: center;
+    margin-top: 12px;
+    margin-left: 0;
+  }
+
+  .payButton {
+    width: 100%;
+    max-width: 200px;
   }
 
   .detailsSection {

@@ -53,7 +53,8 @@ const MovingCard = (props: any) => {
           const next = prev - 1;
           if (next <= 0) {
             clearInterval(timer);
-            window.location.href = '/app/rfq';
+            window.location.href = '/app/new-rfq';
+            //  window.location.href = '/app/rfq';
           }
           return Math.max(next, 0);
         });

@@ -142,6 +142,7 @@ query GetQuotesRFQ($input: GetQuotesRFQInput!) {
       productId
       productName
       productImage
+        productQuotePrice
       productRating
       overallPrice
       createdAt
@@ -226,6 +227,7 @@ query GetRFQDetails($input: GetRFQDetailsInput!) {
       productName
       productUnitPrice
       quantity
+      
       quoteId
       sellerBankAccountAdded
       sellerName
@@ -332,9 +334,28 @@ mutation AddMyAddress($input: UserAddressInput!) {
   }
 }
 `
-export const SELECT_PAYMENT_CLIC=gql`
+export const SELECT_PAYMENT_CLICK=gql`
 mutation SelectQuoteForPayment($input: SelectQuoteForPaymentInput!) {
   selectQuoteForPayment(input: $input) {
+    success
+    message
+  }
+}
+`
+export const UNSELECT_PAYMENT_CLICK=gql`
+mutation UnSelectQuoteForPayment($input: SelectQuoteForPaymentInput!) {
+  unSelectQuoteForPayment(input: $input) {
+    success
+    message
+  }
+}
+`
+export const GET_CURRENT_ORDER_STATUS=gql`
+query GetCurrentOrderStatus($rfqId: String, $rfqType: RfqType) {
+  getCurrentOrderStatus(rfqId: $rfqId, rfqType: $rfqType) {
+    data {
+      orderStatus
+    }
     success
     message
   }

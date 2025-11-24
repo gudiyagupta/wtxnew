@@ -145,11 +145,15 @@ export const RfqCard = ({
           {/* Notification badge for Ongoing status */}
        
         </div>
-        {/* {variant === 'ongoing' && showApplied && (
+        {rfq.rfqStatus === 'Ongoing_Discussion'  && rfq.status==='active'&& (
           <span className={styles.badge}>
-            {rfq.metrics.applied!.toString().padStart(2, '0')} Applied
+            {rfq.pendingActions !== undefined && rfq.pendingActions > 0 && (
+              <span>
+                {rfq.pendingActions!.toString().padStart(2, '0')} Applied
+              </span>
+            )}
           </span>
-        )} */}
+        )}
         {/* {variant === 'default' && (
           <>
             <span className={styles.badge}>

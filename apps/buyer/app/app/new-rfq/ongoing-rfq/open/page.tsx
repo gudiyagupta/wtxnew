@@ -61,6 +61,7 @@ const mapQuoteToCardData = (quote: any, totalQuotes: number, rankSort: boolean =
     sellerImage: quote?.sellerImage?.image || '',
     isVerified: quote?.sellerVerified || false,
     rating: rating,
+    isSelectedForPayment: quote?.isSelectedForPayment || false,
     address: address,
     aiMatch: aiMatch,
     estimatedDays: estimatedDays,
@@ -307,6 +308,7 @@ export default function OpenRfqPage() {
                   key={supplier.id}
                   quote={supplier}
                   handlequoteclick={handlequoteclick}
+                  showpay={true}
                 />
               ))
             ) : (

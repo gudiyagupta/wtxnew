@@ -20,14 +20,17 @@ export interface QuoteCardData {
   category?: string;
   subCategory?: string;
   isHighlighted?: boolean;
+  isSelectedForPayment?: boolean;
 }
 
 interface QuoteCardProps {
   quote: QuoteCardData;
   handlequoteclick?:any;
+  onPayClick?: () => void;
+  showpay?: boolean;
 }
 
-export const QuoteCard = ({ quote, handlequoteclick }: QuoteCardProps) => {
+export const QuoteCard = ({ quote, handlequoteclick, onPayClick,showpay}: QuoteCardProps) => {
   const cardClasses = [styles.quoteCard];
   // Add light green border for verified sellers
   if (quote.isVerified) {
@@ -158,6 +161,21 @@ export const QuoteCard = ({ quote, handlequoteclick }: QuoteCardProps) => {
                 </div>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Pay Button - Right Side */}
+        {quote.isSelectedForPayment  && showpay && (
+          <div className={`${styles.payButtonSection} flex-shrink-0`}>
+            <button
+              className={styles.payButton}
+              onClick={(e) => {
+                e.stopPropagation();
+                onPayClick?.();
+              }}
+            >
+              Pay {quote.currency || '$'} {quote.overallInvoiceAmount}
+            </button>
           </div>
         )}
       </div>
