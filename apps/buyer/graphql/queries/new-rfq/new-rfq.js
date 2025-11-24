@@ -193,6 +193,7 @@ query GetRFQDetails($input: GetRFQDetailsInput!) {
     data {
       HSNCode
       additionalNotes
+      isSelectedForPayment
       attachments {
         url
         name
@@ -326,6 +327,14 @@ query GetMyAddresses {
 export const SAVE_ADDRESS=gql`
 mutation AddMyAddress($input: UserAddressInput!) {
   addMyAddress(input: $input) {
+    success
+    message
+  }
+}
+`
+export const SELECT_PAYMENT_CLIC=gql`
+mutation SelectQuoteForPayment($input: SelectQuoteForPaymentInput!) {
+  selectQuoteForPayment(input: $input) {
     success
     message
   }
