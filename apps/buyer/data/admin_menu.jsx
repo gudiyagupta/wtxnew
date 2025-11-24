@@ -33,7 +33,7 @@ const items = [
     name: 'Order History',
     iconBlack: orderBlack,
     iconWhite: orderWhite,
-    href: '/app/orders',
+    href: '/app/active-order',
   },
   {
     name: 'Training Resources',
