@@ -67,7 +67,7 @@ export function AdminMenu() {
 
   const orderItems = [
     { name: 'Active Orders', href: orderItem?.href || '/app/active-order', icon: 'cart' },
-    { name: 'Completed Order', href: (orderItem?.href || '/app/orders') + '/completed', icon: 'cart-check' },
+    { name: 'Completed Order', href:  '/app/completed-order' , icon: 'cart-check' },
     { name: 'Pending Review', href: (orderItem?.href || '/app/orders') + '/pending-review', icon: 'star' },
   ];
 
