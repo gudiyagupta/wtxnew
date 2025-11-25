@@ -2,19 +2,18 @@
 import React, { useEffect, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import { useQuery } from '@apollo/client';
-import moment from 'moment';
 
 //static imports
 import paymentJson from '../../../data/paymentList.json';
 import PaymentHistory from '../../../components/modal/payment-history';
 import { GET_PAYMENT_DETAILS } from '../../../graphql/queries/payment';
-import TableHeader from '../../../components/table-header/TableHeader';
-import PaginatedItems from '../../../../seller/components/pagination/pagination';
 import {
   formatDate,
   removeEmptyKeys,
 } from '../../../../seller/utils/functions';
 import Cookies from 'js-cookie';
+import PaginatedItems from '../../../../seller/components/pagination/pagination';
+import './payment-list.css';
 
 const PaymentList = () => {
   const [currentSeller, setCurrentSeller] = useState<any>();
@@ -24,7 +23,6 @@ const PaymentList = () => {
 
   const [totalPayments, setTotalPayments] = useState<any>();
   const [spinner, showSpinner] = useState<boolean>(false);
-  const [count, setCount] = useState<number | null>(null);
   const [selectFilter, setSelectFilter] = useState<any>({
     status: '',
     field: 'createdAt',
@@ -51,27 +49,6 @@ const PaymentList = () => {
     fetchPayments(null, null);
   }, [selectFilter]);
 
-  const getData = async (nextToken: string | null = null) => {
-    let count = 0;
-    do {
-      const result: any = await numberOfOrders(nextToken);
-      count += result?.count;
-      nextToken = result?.nextToken;
-    } while (nextToken);
-    setCount(count);
-  };
-
-  const numberOfOrders = async (token: string | null) => {
-    // const res = await API.graphql<any>({
-    //   query: searchPayments,
-    //   variables: { limit: 1000, nextToken: token },
-    // });
-    // return {
-    //   count: res?.data?.searchPayments?.items?.length,
-    //   nextToken: res?.data?.searchPayments?.nextToken,
-    // };
-  };
-
   const sortTable = (keyName: string) => {
     setSelectFilter({
       ...selectFilter,
@@ -82,11 +59,6 @@ const PaymentList = () => {
 
   const handleClose = () => {
     setShowPaymentHistory(false);
-  };
-
-  const handlePaymentClick = (paymentData: any) => {
-    setSelectedPayment(paymentData);
-    setShowPaymentHistory(true);
   };
 
   // api call - get payment list
@@ -138,34 +110,16 @@ const PaymentList = () => {
     try {
       if (data) {
         setTotalPayments(data.getPaymentDetailsBySellerId.data.length);
-        const updatedProductList = data?.getPaymentDetailsBySellerId?.data.map(
-          (item: any) => {
-            if (item?.createdAt) {
-              return {
-                ...item,
-                createdAt: moment(item?.createdAt)
-                  .local()
-                  .format('D-MMM-YY, HH:mm'),
-              };
-            } else {
-              return item;
-            }
-          }
-        );
-        showSpinner(false);
+        const updatedProductList = data?.getPaymentDetailsBySellerId?.data;
         setListPayments(updatedProductList);
+        setItemOffset(0);
       }
     } catch (error) {
       console.log(error);
+    } finally {
       showSpinner(false);
     }
   };
-
-  useEffect(() => {
-    if (currentSeller) {
-      getData(null);
-    }
-  }, [currentSeller]);
 
   // pagination
   const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
@@ -174,46 +128,69 @@ const PaymentList = () => {
     ? listPayments.slice(indexOfFirstItem, indexOfLastItem)
     : [];
 
+  const filterOptions =
+    paymentJson?.data?.[paymentJson?.data?.length - 2]?.options || [];
+  const selectedFilterValue =
+    selectFilter?.status &&
+    paymentJson?.data?.find((item) => item.value === selectFilter.status)
+      ?.search_value;
+
   return (
-    <div className="row ">
+    <div className="row payment-list-page">
       <div className="col-xl-12 col-12 mb-5">
-        <div className="card h-100 disputes-card card-lg py-3">
-          <TableHeader
-            dropdown={true}
-            statusOptions={
-              paymentJson?.data[paymentJson?.data?.length - 2].options || []
-            }
-            handleChange={(e: any) => {
-              handleSelectedFilterValue(e.target.value);
-            }}
-          />
-          <div className="card-body  pt-2">
+        <div className="payment-card">
+          <div className="payment-header">
+            <p className="payment-records">
+              {totalPayments ? `${totalPayments} Records Found` : 'No Records Found'}
+            </p>
+            <div className="payment-filter">
+              <select
+                className="payment-filter__select"
+                onChange={(e: any) => handleSelectedFilterValue(e.target.value)}
+                value={selectedFilterValue || 'all'}
+              >
+                {filterOptions.map((option: any) => (
+                  <option key={option} value={option.toLowerCase()}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="payment-table-wrapper">
             <div className="table-responsive">
-              <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
-                <Spinner show={spinner}>
-                  <thead className="bg-primary-subtle">
+              <Spinner show={spinner}>
+                <table className="payment-table">
+                  <thead>
                     <tr>
                       {paymentJson?.data[
                         paymentJson?.data.length - 1
                       ]?.tableColumn?.map((column) => (
-                        <th
-                          key={column?.name}
-                          className={`${
-                            column.name !== 'Buyer Name' && 'text-center'
-                          }`}
-                        >
-                          <span>{column?.name}</span>
-                          <span
-                            className={`${
-                              !column?.status && 'd-none'
-                            } cursor-pointer`}
-                            style={{ marginLeft: '5px' }}
-                            onClick={() => {
-                              sortTable(column?.key);
-                            }}
-                          >
-                            <i className="fa fa-fw fa-sort"></i>
-                          </span>
+                        <th key={column?.name}>
+                          <div className="payment-table__head">
+                            <span>{column?.name}</span>
+                            {column?.status && (
+                              <button
+                                type="button"
+                                className="payment-sort"
+                                onClick={() => sortTable(column?.key)}
+                              >
+                                <svg
+                                  width="14"
+                                  height="10"
+                                  viewBox="0 0 14 18"
+                                  fill="currentColor"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  aria-hidden="true"
+                                  focusable="false"
+                                >
+                                  <path d="M7 0 0 7h14L7 0Z" />
+                                  <path d="M7 18 0 11h14l-7 7Z" />
+                                </svg>
+                              </button>
+                            )}
+                          </div>
                         </th>
                       ))}
                     </tr>
@@ -223,39 +200,24 @@ const PaymentList = () => {
                       currentItems?.map((paymnet: any) => {
                         return (
                           <tr key={paymnet?.id}>
-                            {/* <td>
-                              {paymnet?.user?.name
-                                ? paymnet?.user?.name
-                                : 'User'}
-                            </td> */}
-                            <td className="text-center">
-                              {paymnet?.orderNumber || 'N/A'}
+                            <td>{paymnet?.orderNumber || 'N/A'}</td>
+                            <td>$ {paymnet?.amount ?? '--'}</td>
+                            <td>{paymnet?.currency || 'USD'}</td>
+                            <td className="payment-status">
+                              {paymnet?.status?.charAt?.(0)?.toUpperCase() +
+                                paymnet?.status?.substring?.(1).toLowerCase()}
                             </td>
-                            <td className="text-center">$ {paymnet?.amount}</td>
-                            <td className="text-center">
-                              {paymnet?.currency || 'USD'}
-                            </td>
-                            <td
-                              className="text-center card_link"
-                              // onClick={() => handlePaymentClick(paymnet)}
-                            >
-                              <a>
-                                {paymnet?.status?.charAt?.(0)?.toUpperCase() +
-                                  paymnet?.status?.substring?.(1).toLowerCase()}
-                              </a>
-                            </td>
-                            <td className="text-center">
-                              {formatDate(paymnet?.createdAt)}
-                            </td>
-                            <td
-                              className="link_button view-link cursor-pointer"
-                              onClick={() => {
-                                window.location.href = `/app/payment/${paymnet?.id}`;
-                                // GTI
-                                // routerr.push(`/app/orders/${product?.id}`);
-                              }}
-                            >
-                              View
+                            <td>{formatDate(paymnet?.createdAt)}</td>
+                            <td className="payment-action">
+                              <button
+                                type="button"
+                                className="payment-view-btn"
+                                onClick={() => {
+                                  window.location.href = `/app/payment/${paymnet?.id}`;
+                                }}
+                              >
+                                View
+                              </button>
                             </td>
                           </tr>
                         );
@@ -263,31 +225,28 @@ const PaymentList = () => {
                     ) : (
                       <tr className="text-center py-3">
                         <td colSpan={8}>
-                          <h3 className="m-0 text-muted py-4">
-                            <i className="fa fa-warning me-2" />
-                            No Payments Available
-                          </h3>
+                          <p className="payment-empty">No Payments Available</p>
                         </td>
                       </tr>
                     )}
                   </tbody>
-                </Spinner>
-              </table>
+                </table>
+              </Spinner>
             </div>
           </div>
 
-          {/* pagination */}
           {currentItems && currentItems?.length > 0 && (
-            <PaginatedItems
-              itemsPerPage={itemsPerPage}
-              items={listPayments}
-              setItemOffset={setItemOffset}
-              currentPage={itemOffset}
-            />
+            <div className="payment-pagination">
+              <PaginatedItems
+                itemsPerPage={itemsPerPage}
+                items={listPayments}
+                setItemOffset={setItemOffset}
+                currentPage={itemOffset}
+              />
+            </div>
           )}
         </div>
 
-        {/* popup */}
         {showPaymentHistory && (
           <PaymentHistory
             onClose={handleClose}

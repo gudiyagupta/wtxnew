@@ -2,12 +2,11 @@
 
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
-import { GET_TRANSACTIONS_DETAIL } from 'apps/buyer/graphql/queries';
 import moment from 'moment';
 import { useRouter } from 'next/navigation';
-import parse from 'html-react-parser';
 import { GET_PAYMENT_DETAILS_BY_ID } from 'apps/seller/graphql/queries/payment';
 import Cookies from 'js-cookie';
+import styles from './transaction-detail.module.css';
 
 type Props = {
   params: { id: string };
@@ -39,109 +38,103 @@ export default function Id({ params }: Props) {
   const getTransactionStatus = (value: any) => {
     switch (value) {
       case 'INITIATED':
-        return { name: 'Initiated', className: 'status_open' };
+        return { name: 'Initiated', variant: 'pending' };
       case 'PENDING':
-        return { name: 'pending', className: 'status_open' };
+        return { name: 'Pending', variant: 'pending' };
       case 'FAILED':
-        return { name: 'Failed', className: 'status_open' };
+        return { name: 'Failed', variant: 'error' };
       case 'REJECTED':
-        return { name: 'Rejected', className: 'status_open' };
+        return { name: 'Rejected', variant: 'error' };
       case 'CANCELLED':
-        return { name: 'Cancelled', className: 'status_open' };
+        return { name: 'Cancelled', variant: 'error' };
       case 'IN_ESCROW':
-        return { name: 'In Escrow', className: 'status_pickup' };
+        return { name: 'In Escrow', variant: 'escrow' };
       case 'PROCESSING':
-        return { name: 'Processing', className: 'status_transnit' };
+        return { name: 'Processing', variant: 'pending' };
       case 'PAID':
-        return { name: 'Paid', className: 'badge bg-success' };
+        return { name: 'Paid', variant: 'success' };
       case 'REFUNDED':
-        return { name: 'Refunded', className: 'status_pickup' };
+        return { name: 'Refunded', variant: 'neutral' };
       default:
-        return;
+        return { name: value ?? 'N/A', variant: 'neutral' };
     }
   };
+
+  const status = getTransactionStatus(transactionDetail?.transactionStatus);
+  const formattedDate = transactionDetail?.createdAt
+    ? moment(transactionDetail?.createdAt).format('MMM DD, YYYY h:mm A')
+    : 'N/A';
+  const formattedAmount =
+    transactionDetail?.amount !== undefined && transactionDetail?.amount !== null
+      ? `$ ${transactionDetail?.amount}`
+      : 'N/A';
+
   return (
     <Spinner show={transactionLoader}>
-      <div className="container mt-4 mb-4 bg-white">
-        <div className="h-100 pb-10">
-          <div className="d-flex justify-content-between detail-top-box2 px-3">
-            <div
-              className="d-flex align-items-center cursor-pointer back-arrow-container mt-3"
-              onClick={() => router.back()}
+      <div className={styles.page}>
+        <header className={styles.header}>
+          <button
+            type="button"
+            className={styles.backButton}
+            onClick={() => router.back()}
+            aria-label="Go back"
+          >
+            <svg
+              aria-hidden="true"
+              className={styles.backIcon}
+              viewBox="0 0 24 24"
+              focusable="false"
             >
-              <i
-                className="fa fa-angle-left back-arrow arrow-icon"
-                aria-hidden="true"
-              ></i>
-              <h5 className="back-button m-0">Transaction Detail</h5>
+              <path
+                d="M15 18l-6-6 6-6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+          <div className={styles.titleGroup}>
+            <div className={styles.title}>Transaction Detail</div>
+            <div className={styles.subtitle}>
+              PO ID: {transactionDetail?.orderNumber ?? 'N/A'}
             </div>
           </div>
-          <div className="p-2">
-            <div className="d-flex align-items-center mb-2 mb-md-0 mt-2">
-              <div className="id-title">
-                PO ID: {transactionDetail?.orderNumber}
-              </div>
+        </header>
 
-              <span
-                className={`badge ms-2 ${
-                  getTransactionStatus(transactionDetail?.transactionStatus)
-                    ?.className
-                }`}
-              >
-                {
-                  getTransactionStatus(transactionDetail?.transactionStatus)
-                    ?.name
-                }
+        <section className={styles.card}>
+          <div className={styles.cardHeader}>
+            <span className={styles.cardTitle}>
+              Transaction ID : {transactionDetail?.referenceId || 'N/A'}
+            </span>
+          </div>
+
+          <div className={styles.cardBody}>
+            <div className={styles.labelColumn}>
+              <span>Transaction Date</span>
+              <span>Transaction Amount</span>
+              <span>Status</span>
+            </div>
+            <div className={styles.valueColumn}>
+              <span>{formattedDate}</span>
+              <span className={styles.amount}>{formattedAmount}</span>
+              <span>
+                {transactionDetail?.transactionStatus ? (
+                  <span
+                    className={`${styles.statusBadge} ${
+                      styles[status?.variant] || ''
+                    }`}
+                  >
+                    {status?.name}
+                  </span>
+                ) : (
+                  'N/A'
+                )}
               </span>
             </div>
           </div>
-
-          <div className="container">
-            <div className="transaction-box">
-              <div className="row">
-                <div className="col-md-6 transaction-detail">
-                  <>
-                    {transactionDetail?.payOutData && (
-                      <>
-                        <p>
-                          Name:{' '}
-                          {transactionDetail?.payOutData?.fullName || 'N/A'}
-                        </p>
-                        <p>
-                          Email: {transactionDetail?.payOutData?.email || 'N/A'}
-                        </p>
-                      </>
-                    )}
-                  </>
-                  <p>
-                    Transaction ID : {transactionDetail?.referenceId || 'N/A'}
-                  </p>
-
-                  <p>
-                    Transaction Date :{' '}
-                    {moment(transactionDetail?.createdAt)?.format('lll') ||
-                      'N/A'}
-                  </p>
-
-                  <p>Transaction Amount : $ {transactionDetail?.amount}</p>
-                </div>
-                {transactionDetail?.payOutData?.accountDetails && (
-                  <div className="col-md-6 bank-detail">
-                    <p>
-                      <strong>Bank Details :</strong>
-                    </p>
-                    <p>
-                      {' '}
-                      {(transactionDetail?.payOutData?.accountDetails &&
-                        parse(transactionDetail?.payOutData?.accountDetails)) ||
-                        'N/A'}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+        </section>
       </div>
     </Spinner>
   );
