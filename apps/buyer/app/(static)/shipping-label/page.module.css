@@ -1,0 +1,764 @@
+/* Container */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  background: #f8f9fa;
+  min-height: calc(100vh - 140px);
+}
+
+/* Page Header */
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.pageTitle {
+  font-size: 24px;
+  font-weight: 700;
+  color: #2d3748;
+  margin: 0;
+}
+
+.downloadButton {
+  background: #2d3748;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.downloadButton:hover {
+  background: #1a202c;
+  color: #ffffff;
+}
+
+/* Shipping Label Card */
+.shippingCard {
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.shippingLabelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: #1a365d;
+  color: #ffffff;
+}
+
+.boxId {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.logoContainer {
+  display: flex;
+  align-items: center;
+}
+
+.logoImage {
+  width: auto;
+  height: 40px;
+  object-fit: contain;
+}
+
+.shippingLabelContent {
+  padding: 24px;
+}
+
+/* Invoice Card */
+.invoiceCard {
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.invoiceHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 24px;
+  gap: 24px;
+}
+
+.invoiceHeaderLeft {
+  flex: 1;
+}
+
+.invoiceLogoContainer {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.invoiceContent {
+  padding: 0 24px 24px 24px;
+}
+
+/* Section Titles */
+.sectionTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2d3748;
+  margin-bottom: 16px;
+}
+
+.sectionSubTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2d3748;
+  margin-bottom: 12px;
+}
+
+.sectionDivider {
+  height: 1px;
+  background-color: #e5e7eb;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+/* Info Section */
+.infoSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.infoRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 6px 0;
+  gap: 16px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.infoRow:last-child {
+  border-bottom: none;
+}
+
+.infoLabel {
+  font-size: 14px;
+  color: #6b7280;
+  font-weight: 400;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.infoValue {
+  font-size: 14px;
+  color: #000000;
+  font-weight: 400;
+  text-align: right;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  flex: 1;
+}
+
+.transactionInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.transactionInfo .infoRow {
+  border-bottom: none;
+  padding: 4px 0;
+}
+
+/* Purchase Order Details Horizontal Layout */
+.purchaseOrderDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.purchaseOrderRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 24px;
+}
+
+.purchaseOrderLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.purchaseOrderRight {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+  flex: 1;
+}
+
+.purchaseOrderLeft .infoLabel,
+.purchaseOrderRight .infoLabel {
+  font-size: 14px;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.purchaseOrderLeft .infoValue,
+.purchaseOrderRight .infoValue {
+  font-size: 14px;
+  color: #000000;
+  font-weight: 400;
+  text-align: left;
+}
+
+.purchaseOrderRight .infoValue {
+  text-align: right;
+}
+
+/* Order Details and Transport Details Wrapper */
+.orderTransportWrapper {
+  display: flex;
+  gap: 0;
+  width: 100%;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.orderTransportColumn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px;
+  border-right: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+
+.orderTransportColumn:last-child {
+  border-right: none;
+}
+
+.orderTransportColumn .sectionSubTitle {
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2d3748;
+}
+
+.orderTransportColumn .sectionDivider {
+  margin-bottom: 0;
+  height: 1px;
+  background-color: #e5e7eb;
+}
+
+.orderTransportColumn .infoSection {
+  margin-top: 12px;
+}
+
+.orderTransportColumn .infoRow {
+  padding: 8px 0;
+  border-bottom: none;
+}
+
+/* Address Wrapper */
+.addressWrapper {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+}
+
+.addressColumn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.addressContent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.addressRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0;
+}
+
+.addressLabel {
+  font-size: 14px;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.addressValue {
+  font-size: 14px;
+  color: #000000;
+  font-weight: 400;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Order Details Card */
+.orderDetailsCard {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.orderDetailsHeader {
+  background: #f3f4f6;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.orderDetailsHeader .sectionSubTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2d3748;
+}
+
+.orderDetailsContent {
+  padding: 0;
+}
+
+.orderTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+  background: #ffffff;
+}
+
+.orderTable thead {
+  background: #f3f4f6;
+}
+
+.orderTable th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2d3748;
+  border-right: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+  background: #f3f4f6;
+  white-space: nowrap;
+}
+
+.orderTable th:last-child {
+  border-right: none;
+}
+
+.orderTable th.itemColumn {
+  width: 40%;
+  text-align: left;
+}
+
+.orderTable th:nth-child(2) {
+  text-align: left;
+  width: 15%;
+}
+
+.orderTable th:nth-child(3),
+.orderTable th:nth-child(4) {
+  text-align: right;
+  width: 22.5%;
+}
+
+.orderTable tbody tr {
+  border-bottom: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+
+.orderTable tbody tr:last-child {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.orderTable td {
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #101828;
+  border-right: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+
+.orderTable td:last-child {
+  border-right: none;
+}
+
+.orderTable td.itemColumn {
+  text-align: left;
+}
+
+.orderTable td.qtyColumn {
+  text-align: left;
+}
+
+.orderTable td.priceColumn {
+  text-align: right;
+}
+
+.orderTable td.amountColumn {
+  text-align: right;
+}
+
+/* Order and Payment Wrapper - Side by Side Layout */
+.orderPaymentWrapper {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+  align-items: flex-start;
+}
+
+.orderTableColumn {
+  flex: 1.5;
+  min-width: 0;
+}
+
+.paymentColumn {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Summary Section - Below the table, aligned with Amount column */
+.summarySection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 8px 0;
+  gap: 24px;
+}
+
+.summaryLabel {
+  font-size: 14px;
+  color: #2d3748;
+  font-weight: 400;
+  text-align: right;
+}
+
+.summaryValue {
+  font-size: 14px;
+  color: #2d3748;
+  font-weight: 400;
+  text-align: right;
+  min-width: 120px;
+}
+
+.summaryBold {
+  font-weight: 700 !important;
+}
+
+/* Payment Details Card */
+.paymentDetailsCard {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.paymentDetailsHeader {
+  background: #f3f4f6;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.paymentDetailsHeader .sectionSubTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2d3748;
+}
+
+.paymentDetailsContent {
+  padding: 0;
+}
+
+.paymentTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+  background: #ffffff;
+  table-layout: fixed;
+}
+
+.paymentTable tbody tr {
+  border-bottom: 1px solid #f3f4f6;
+  background: #ffffff;
+}
+
+.paymentTable tbody tr:last-child {
+  border-bottom: none;
+}
+
+.paymentTable td {
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #101828;
+  border: none;
+  background: #ffffff;
+  vertical-align: middle;
+}
+
+.paymentLabel {
+  font-size: 14px;
+  color: #2d3748;
+  font-weight: 400;
+  text-align: left;
+  width: 60%;
+  padding-right: 16px;
+}
+
+.paymentValue {
+  font-size: 14px;
+  color: #2d3748;
+  font-weight: 400;
+  text-align: right;
+  width: 40%;
+  padding-left: 16px;
+  white-space: nowrap;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container {
+    padding: 16px;
+  }
+
+  .pageHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pageTitle {
+    font-size: 20px;
+  }
+
+  .shippingLabelHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+
+  .boxId {
+    font-size: 16px;
+  }
+
+  .logoImage {
+    height: 32px;
+  }
+
+  .shippingLabelContent {
+    padding: 16px;
+  }
+
+  .invoiceHeader {
+    flex-direction: column;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .invoiceContent {
+    padding: 0 16px 16px 16px;
+  }
+
+  .sectionTitle {
+    font-size: 14px;
+  }
+
+  .sectionSubTitle {
+    font-size: 13px;
+  }
+
+  .orderTransportWrapper {
+    flex-direction: column;
+    border: 1px solid #e5e7eb;
+  }
+
+  .orderTransportColumn {
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 12px 16px;
+  }
+
+  .orderTransportColumn:last-child {
+    border-bottom: none;
+  }
+
+  .purchaseOrderRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .purchaseOrderRight {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .purchaseOrderRight .infoValue {
+    text-align: left;
+  }
+
+  .addressWrapper {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .addressColumn {
+    width: 100%;
+  }
+
+  .orderPaymentWrapper {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .orderTableColumn,
+  .paymentColumn {
+    width: 100%;
+  }
+
+  .infoRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .infoValue {
+    text-align: left;
+    width: 100%;
+  }
+
+  .orderDetailsCard,
+  .paymentDetailsCard {
+    border-radius: 6px;
+  }
+
+  .orderDetailsHeader,
+  .paymentDetailsHeader {
+    padding: 10px 12px;
+  }
+
+  .orderTable,
+  .paymentTable {
+    font-size: 12px;
+  }
+
+  .orderTable th,
+  .orderTable td,
+  .paymentTable td {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .summarySection {
+    padding: 10px 12px;
+  }
+
+  .summaryRow {
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .summaryLabel {
+    text-align: right;
+  }
+
+  .summaryValue {
+    text-align: right;
+    min-width: 100px;
+  }
+
+  .paymentTable {
+    overflow-x: auto;
+  }
+
+  .summaryRow,
+  .paymentRow {
+    flex-wrap: wrap;
+  }
+
+  .summaryValue,
+  .paymentValue {
+    text-align: left;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 12px;
+  }
+
+  .pageTitle {
+    font-size: 18px;
+  }
+
+  .shippingLabelContent {
+    padding: 12px;
+  }
+
+  .invoiceHeader {
+    padding: 12px;
+  }
+
+  .invoiceContent {
+    padding: 0 12px 12px 12px;
+  }
+
+  .sectionTitle {
+    font-size: 13px;
+  }
+
+  .orderDetailsHeader,
+  .paymentDetailsHeader {
+    padding: 8px 10px;
+  }
+
+  .orderTable th,
+  .orderTable td,
+  .paymentTable td {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .summarySection {
+    padding: 8px 10px;
+  }
+}
+

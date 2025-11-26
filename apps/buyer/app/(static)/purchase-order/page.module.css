@@ -1,0 +1,697 @@
+/* Purchase Order Card */
+.poCard {
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  margin-bottom: 24px;
+}
+
+/* Purchase Order Header */
+.poHeaderCard {
+  border: 1px solid #e5e7eb;
+}
+
+.poHeaderBody {
+  padding: 16px 20px;
+}
+
+.poHeaderContent {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 16px;
+}
+
+.poHeaderLogo {
+  display: flex;
+  align-items: center;
+}
+
+.poLogoImage {
+  width: 192px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.poHeaderId {
+  font-size: 16px;
+  color: #4a5568;
+  font-weight: 700;
+  text-align: right;
+}
+
+.poCard .card-body {
+  padding: 24px;
+}
+
+/* Section Titles */
+.sectionTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2d3748;
+  margin-bottom: 16px;
+}
+
+.sectionDivider {
+  height: 1px;
+  background-color: #e5e7eb;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.sectionSubTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2d3748;
+  margin-bottom: 12px;
+}
+
+/* To/From Section */
+.addressInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.addressItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.addressLabel {
+  font-size: 14px;
+  color: #718096;
+  font-weight: 400;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.addressValue {
+  font-size: 14px;
+  color: #2d3748;
+  font-weight: 400;
+  text-align: right;
+  flex: 1;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* To/From Table Layout */
+.toFromTable {
+  display: flex;
+  width: 100%;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.toFromColumn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #e5e7eb;
+}
+
+.toFromColumn:last-child {
+  border-right: none;
+}
+
+.toFromHeader {
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #2d3748;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.toFromContent {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+}
+
+.toFromRow {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 6px 0;
+  border-bottom: 1px solid #f3f4f6;
+  gap: 12px;
+}
+
+.toFromRow:last-child {
+  border-bottom: none;
+}
+
+.toFromLabel {
+  font-size: 14px;
+  color: #6b7280;
+  font-weight: 400;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.toFromValue {
+  font-size: 14px;
+  color: #000000;
+  font-weight: 400;
+  text-align: right;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  flex: 1;
+}
+
+/* Order Details Section */
+.orderDetailsContent {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Order Information Horizontal Layout */
+.orderInfoHorizontal {
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 16px;
+}
+
+.orderInfoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 100px;
+  flex: 1;
+  padding: 0 12px;
+  border-right: 1px solid #e5e7eb;
+}
+
+.orderInfoItem:last-child {
+  border-right: none;
+}
+
+.orderInfoLabel {
+  font-size: 14px;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.orderInfoValue {
+  font-size: 14px;
+  color: #000000;
+  font-weight: 700;
+}
+
+.detailItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  gap: 16px;
+}
+
+.detailLabel {
+  font-size: 14px;
+  color: #718096;
+  font-weight: 400;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.detailValue {
+  font-size: 14px;
+  color: #2d3748;
+  font-weight: 400;
+  text-align: right;
+  flex: 1;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.sectionBlock {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.infoContent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.infoLine {
+  font-size: 14px;
+  color: #4a5568;
+  line-height: 1.6;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Contact Info */
+.contactInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contactItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  gap: 16px;
+}
+
+.contactLabel {
+  font-size: 14px;
+  color: #718096;
+  font-weight: 400;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.contactValue {
+  font-size: 14px;
+  color: #2d3748;
+  font-weight: 400;
+  text-align: right;
+  flex: 1;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Order Details and Payment Side by Side Layout */
+.orderPaymentWrapper {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+  margin-top: 0;
+}
+
+.orderDetailsColumn {
+  flex: 1;
+  border-right: 1px solid #e5e7eb;
+  padding-right: 24px;
+}
+
+.paymentColumn {
+  flex: 1;
+  padding-left: 24px;
+}
+
+/* Payment Section */
+.paymentContent {
+  width: 100%;
+}
+
+.paymentStatusSection {
+  margin-bottom: 0;
+}
+
+.paymentStatusInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.paymentStatusText {
+  font-size: 14px;
+  color: #2d3748;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.paymentMethodText {
+  font-size: 14px;
+  color: #2d3748;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.paymentDateText {
+  font-size: 14px;
+  color: #2d3748;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.paymentSummarySection {
+  margin-top: 16px;
+  padding-top: 16px;
+}
+
+.paymentSummaryList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.paymentSummaryItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  gap: 16px;
+}
+
+.paymentSummarySeparator {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  gap: 16px;
+  color: #6b7280;
+}
+
+.paymentSummarySubtotal {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 12px;
+  margin-top: 8px;
+}
+
+.paymentSummaryLabel {
+  font-size: 14px;
+  color: #2d3748;
+  font-weight: 400;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.paymentSummaryAmount {
+  font-size: 14px;
+  color: #2d3748;
+  font-weight: 400;
+  text-align: right;
+  flex: 1;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.paymentSummaryTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  margin-top: 12px;
+  gap: 16px;
+}
+
+.paymentSummaryTotalLabel {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2d3748;
+  flex-shrink: 0;
+}
+
+.paymentSummaryTotalAmount {
+  font-size: 18px;
+  font-weight: 700;
+  color: #2d3748;
+  text-align: right;
+  flex: 1;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Tracker Info Table */
+.trackerTableWrapper {
+  overflow-x: auto;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.trackerTable {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.trackerTable thead {
+  background: #ffffff;
+}
+
+.trackerTable th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  color: #344054;
+  border-bottom: 1px solid #e5e7eb;
+  border-right: 1px solid #e5e7eb;
+  white-space: nowrap;
+  background: #ffffff;
+}
+
+.trackerTable th:last-child {
+  border-right: none;
+}
+
+.trackerTable tbody tr {
+  border-bottom: 1px solid #e5e7eb;
+  transition: background 0.2s ease;
+}
+
+.trackerTable tbody tr:hover {
+  background: #f9fafb;
+}
+
+.trackerTable tbody tr:last-child {
+  border-bottom: none;
+}
+
+.tableCell {
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #101828;
+  white-space: nowrap;
+  border-right: 1px solid #e5e7eb;
+}
+
+.trackerTable tbody td:last-child {
+  border-right: none;
+}
+
+/* Page Header */
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.pageTitle {
+  font-size: 24px;
+  font-weight: 700;
+  color: #2d3748;
+  margin: 0;
+}
+
+.downloadButton {
+  background: #2d3748;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.downloadButton:hover {
+  background: #1a202c;
+  color: #ffffff;
+}
+
+/* Container */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  background: #f8f9fa;
+  min-height: calc(100vh - 140px);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .poCard .card-body {
+    padding: 16px !important;
+  }
+
+  .sectionTitle {
+    font-size: 14px;
+  }
+
+  .sectionSubTitle {
+    font-size: 13px;
+  }
+
+  .addressItem,
+  .detailItem,
+  .contactItem {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .addressValue,
+  .detailValue,
+  .contactValue {
+    text-align: left;
+    width: 100%;
+  }
+
+  .orderInfoHorizontal {
+    gap: 0;
+    flex-direction: column;
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .orderInfoItem {
+    min-width: 80px;
+    flex: none;
+    padding: 8px 0;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .orderInfoItem:last-child {
+    border-bottom: none;
+  }
+
+  .toFromTable {
+    flex-direction: column;
+  }
+
+  .toFromColumn {
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .toFromColumn:last-child {
+    border-bottom: none;
+  }
+
+  .toFromRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .toFromValue {
+    text-align: left;
+  }
+
+  .orderPaymentWrapper {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .orderDetailsColumn {
+    border-right: none;
+    padding-right: 0;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+  }
+
+  .paymentColumn {
+    padding-left: 0;
+  }
+
+  .poHeaderContent {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .poHeaderId {
+    text-align: left;
+    width: 100%;
+  }
+
+  .poLogoImage {
+    width: 160px;
+    height: 36px;
+  }
+
+  .paymentSummaryItem,
+  .paymentSummaryTotal {
+    flex-wrap: wrap;
+  }
+
+  .paymentSummaryAmount,
+  .paymentSummaryTotalAmount {
+    text-align: left;
+    width: 100%;
+  }
+
+  .trackerTableWrapper {
+    overflow-x: scroll;
+  }
+
+  .trackerTable {
+    min-width: 600px;
+  }
+
+  .pageHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pageTitle {
+    font-size: 20px;
+  }
+
+  .container {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .poCard .card-body {
+    padding: 12px !important;
+  }
+
+  .sectionTitle {
+    font-size: 13px;
+  }
+
+  .trackerTable th,
+  .tableCell {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .trackerTable {
+    min-width: 500px;
+  }
+
+  .pageTitle {
+    font-size: 18px;
+  }
+
+  .container {
+    padding: 12px;
+  }
+}
+
