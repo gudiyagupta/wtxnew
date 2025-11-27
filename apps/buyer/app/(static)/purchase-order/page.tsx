@@ -7,6 +7,7 @@ import ToFromSection from './components/ToFromSection';
 import OrderDetailsSection, { POType } from './components/OrderDetailsSection';
 import PaymentSection from './components/PaymentSection';
 import TrackerInfoTable from './components/TrackerInfoTable';
+import SellerRatingSection from './components/SellerRatingSection';
 import styles from './page.module.css';
 
 // Dummy data based on the image
@@ -261,6 +262,11 @@ export default function PurchaseOrderPage() {
               <PaymentSection paymentData={currentData.paymentData} />
             </div>
           </div>
+
+          {/* Seller Rating Section - Only for GOX PO */}
+          {poType === 'GOX' && 'trackerItems' in currentData && (
+            <SellerRatingSection />
+          )}
 
           {/* Tracker Info Table - Only for GOX PO */}
           {poType === 'GOX' && 'trackerItems' in currentData && (
