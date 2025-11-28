@@ -21,7 +21,7 @@ export default function LanguageDropdown() {
   };
 
   return (
-    <li className="nav-item dropdown ms-3 position-relative">
+    <li className="nav-item dropdown ms-3 position-relative ">
       <button
         className="btn btn-link nav-link p-0 border-0 d-flex align-items-center"
         id="langCurrencyDropdown"

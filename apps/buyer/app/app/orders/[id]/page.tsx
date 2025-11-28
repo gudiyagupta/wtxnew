@@ -57,6 +57,7 @@ import {
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
 import Cookies from 'js-cookie';
+import { useConvertedPrice } from 'apps/buyer/utils/currency';
 
 type Props = {
   params: { id: string };
@@ -206,7 +207,7 @@ export default function Id({ params }: Props) {
       setShowNft(true);
     }
   };
-
+  const { convertPrice } = useConvertedPrice();
   // function to handle ready for pickup buyer
   const handleReadyForPickUpBuyer = async (id: string) => {
     if (!id) {
@@ -807,26 +808,13 @@ export default function Id({ params }: Props) {
                             </span>
                           </td>
                         )}
-                        <td>${order?.item?.price || order?.total || 'N/A'}</td>
-                        <td>
-                          {order?.item?.quantity} {order?.item?.unit}
-                        </td>
+                        <td>{convertPrice(order?.item?.price || convertPrice(order?.total) || 'N/A')}</td>
+                        <td>{order?.item?.quantity} {order?.item?.unit}</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
               </div>
-              {/* Price Breakdown */}
-              <PriceBreakDownCard
-                orderType="primary"
-                poType="Order"
-                IntegrityTracker={order?.integrityTracker}
-                TrackerFee={order?.trackerFee}
-                platformFee={order?.paymentFees}
-                trackerCost={order?.trackerData?.trackerCost}
-                total={order?.total}
-                orderAmoount={order?.subTotal}
-              />
               {/* sub order */}
               {!order?.isBST && (
                 <div className="mt-4 ms-3">

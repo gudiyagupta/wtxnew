@@ -7,11 +7,13 @@ import mixpanel from 'mixpanel-browser';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_VIEWED } from 'apps/buyer/constants/mix_panel_constant';
 import items from 'apps/buyer/data/admin_menu';
+import { useConvertedPrice } from 'apps/buyer/utils/currency';
 
 const ProductCard3 = (props: any) => {
   const router = useRouter();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [galleryImages, setGalleryImages] = useState([]);
+  const { convertPrice } = useConvertedPrice();
   const ImgArray = props?.items?.itemImageSrc?.map((item: any) => {
     return item?.url;
   });
@@ -105,9 +107,9 @@ const ProductCard3 = (props: any) => {
             >
               Price:{' '}
               <span className="text-strike-through">
-                $ {props?.items?.price}
+                {convertPrice(props?.items?.price)}
               </span>
-              <span className="ms-2 fw-bold">$ {props?.items?.discount}</span>
+              <span className="ms-2 fw-bold">{convertPrice(props?.items?.discount)}</span>
             </p>
           ) : (
             <p
@@ -115,7 +117,7 @@ const ProductCard3 = (props: any) => {
               onClick={() => router.push(`/product/${props?.items?.Id}`)}
             >
               {props?.items?.price
-                ? `Price: $${props?.items?.price}`
+                ? `Price: ${convertPrice(props?.items?.price)}`
                 : 'Price: N/A'}
             </p>
           )}
