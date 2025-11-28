@@ -197,7 +197,7 @@ const ActiveRfq = ({
       return null;
     }
     const input: any = {
-      typeName: null,
+      // typeName: null,
       status: 'Raised', // Always pass 'Raised' as per requirements
       sort: sortBy === 'Sort By' ? 'NEW_TO_OLD' : sortBy,
       size: pageSize,
@@ -217,66 +217,37 @@ const ActiveRfq = ({
     variables: {
       input: queryInput,
     },
-    skip: !currentSeller || !queryInput,
+    // skip: !currentSeller || !queryInput,
   });
+
+  
 
   // Map GraphQL data to RfqItem format
   const graphqlRfqs = useMemo(() => {
     if (!data?.getCombinedRFQs) {
-      console.log('No getCombinedRFQs in data');
       return [];
     }
     
-    // Log the entire response structure
-    console.log('=== Full GraphQL Response ===');
-    console.log('Full data object:', data);
-    console.log('getCombinedRFQs:', data.getCombinedRFQs);
-    console.log('Items:', data.getCombinedRFQs.items);
-    console.log('Items type:', typeof data.getCombinedRFQs.items);
-    console.log('Is Array:', Array.isArray(data.getCombinedRFQs.items));
     
     if (!data.getCombinedRFQs.items) {
-      console.log('No items in response');
       return [];
     }
     
     const items = data.getCombinedRFQs.items;
     // Ensure items is an array
     if (!Array.isArray(items)) {
-      console.log('Items is not an array:', items);
       return [];
     }
     
     // Log for debugging - show full first item structure
     if (items.length > 0) {
       const firstItem = items[0];
-      console.log('=== First Item Analysis ===');
-      console.log('First Item:', firstItem);
-      console.log('First Item Type:', typeof firstItem);
-      console.log('First Item Constructor:', firstItem?.constructor?.name);
-      console.log('First Item Keys:', Object.keys(firstItem || {}));
-      console.log('First Item Stringified:', JSON.stringify(firstItem, null, 2));
-      
-      // Try to access properties directly
-      if (firstItem) {
-        console.log('Direct property access:');
-        console.log('  id:', firstItem.id);
-        console.log('  productName:', firstItem.productName);
-        console.log('  buyerName:', firstItem.buyerName);
-        console.log('  status:', firstItem.status);
-      }
+
     }
     
     const mappedItems = mapGraphQLRfqsToRfqItems(items);
     
-    // Log mapped result
-    if (mappedItems.length > 0) {
-      console.log('=== Mapped RFQs ===');
-      console.log('Mapped Count:', mappedItems.length);
-      console.log('First Mapped Item:', mappedItems[0]);
-    } else {
-      console.log('No items were mapped');
-    }
+
     
     return mappedItems;
   }, [data]);
