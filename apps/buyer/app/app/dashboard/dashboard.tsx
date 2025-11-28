@@ -22,6 +22,7 @@ import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import Cookies from 'js-cookie';
 import WarningModal from 'apps/buyer/components/modal/WarningModal';
 import IntercomDemo from 'apps/buyer/components/intercom';
+import { useConvertedPrice } from 'apps/buyer/utils/currency';
 
 const Dashboard = () => {
   const router = useRouter();
@@ -60,6 +61,7 @@ const Dashboard = () => {
     },
     skip: !userId, // Skip query execution until userId is set
   });
+  const { convertPrice } = useConvertedPrice();
   useEffect(() => {
     // Fetch userid
     const userid = Cookies.get('userId') || '';
@@ -252,7 +254,7 @@ const Dashboard = () => {
                             ? 'Action Needed'
                             : product?.transportedBy}
                         </td>
-                        <td>{`$ ${product?.total}`}</td>
+                        <td>{` ${convertPrice(product?.total)}`}</td>
                         <td>{moment(product?.createdAt).format('lll')}</td>
                         <td>{product?.orderStatus || 'N/A'}</td>
                         <td

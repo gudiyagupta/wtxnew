@@ -1,3 +1,5 @@
+import { useConvertedPrice } from "apps/buyer/utils/currency";
+
 export const PriceBreakDownCard = ({
   orderType,
   IntegrityTracker,
@@ -9,6 +11,7 @@ export const PriceBreakDownCard = ({
   orderAmoount,
   type,
 }: any) => {
+  const { convertPrice } = useConvertedPrice();
   return (
     <>
       <div className="container mt-4">
@@ -18,7 +21,7 @@ export const PriceBreakDownCard = ({
             <div className="d-flex justify-content-between py-1">
               <span>Order Amount</span>
               {poType === 'Order' ? (
-                <span>$ {orderAmoount}</span>
+                <span> {convertPrice(orderAmoount)}</span>
               ) : (
                 <span>
                   ${' '}
@@ -32,20 +35,20 @@ export const PriceBreakDownCard = ({
           {orderType === 'primary' && IntegrityTracker && (
             <div className="d-flex justify-content-between py-1">
               <span>Tracker Cost</span>
-              <span>$ {trackerCost}</span>
+              <span>{convertPrice(trackerCost)}</span>
             </div>
           )}
           {orderType === 'secondary' && platformFee > 0 ? (
             <div className="d-flex justify-content-between py-1">
               <span>Dsr fee </span>
-              <span>$ {platformFee}</span>
+              <span> {convertPrice(platformFee)}</span>
             </div>
           ) : (
             <>
               {platformFee > 0 && (
                 <div className="d-flex justify-content-between py-1">
                   <span>Platform fee</span>
-                  <span>$ {platformFee}</span>
+                  <span> {convertPrice(platformFee)}</span>
                 </div>
               )}
             </>
@@ -53,7 +56,7 @@ export const PriceBreakDownCard = ({
           <hr />
           <div className="d-flex justify-content-between fw-bold py-1">
             <span>To Pay</span>
-            <span className="text-success">$ {total}</span>
+            <span className="text-success"> {convertPrice(total)}</span>
           </div>
         </div>
       </div>

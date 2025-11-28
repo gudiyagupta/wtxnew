@@ -14,6 +14,7 @@ import datepickerImage from '../../../../../assets/datepicker.png';
 import ConfirmationModal from '../../../../../components/modal/confirmation-modal';
 import { GET_RAISED_RFQ_DETAIL } from '../../../../../graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
+import { useConvertedPrice } from 'apps/buyer/utils/currency';
 
 type Props = {
   params: { id: string };
@@ -30,6 +31,7 @@ export default function Id({ params }: Props) {
       },
     },
   });
+  const { convertPrice } = useConvertedPrice();
   const RaisedOpenDetail = data?.getRFQDetails?.data;
 
   const initialState = {
@@ -119,8 +121,8 @@ export default function Id({ params }: Props) {
                         <div className="col-md-4 p-0 m-0"></div>
                         <div className="col-md-8 p-0 m-0 d-flex align-items-center justify-space-between flex-column flex-sm-row">
                           <h6 className="d-flex me-5 rfq-title3">
-                            USD{' '}
-                            {Math.round(
+                            
+                            {convertPrice(
                               RaisedOpenDetail?.productUnitPrice || 'N/A'
                             )}
                             /
@@ -130,8 +132,8 @@ export default function Id({ params }: Props) {
                           </h6>
                           <Counter ProductID={RfqId} />
                           <h6 className="d-flex ms-5 me-5 rfq-title3">
-                            USD{' '}
-                            {Math.round(
+                            
+                            {convertPrice(
                               RaisedOpenDetail?.productUnitPrice *
                                 RaisedOpenDetail?.quantity
                             )}
