@@ -123,7 +123,11 @@ export const MessageSocketListener = (
       }
     });
     if (setMessageList && openChatId === newMsg?.chatId) {
-      setMessageList((prev: any[]) => [...prev, newMsg]);
+      setMessageList((prev: any[]) => [...prev, {
+        ...newMsg,
+        status: newMsg.messageDeliveryStatus?.toLowerCase() || 'sent',
+        replyMessage: newMsg.replyMessageId || null,
+      }]);
     }
     // setMessageList((prevMessages: any) => [...prevMessages, data?.data]);
   };

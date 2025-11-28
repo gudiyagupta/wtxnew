@@ -333,15 +333,17 @@ const RFQCard = (props: any) => {
             >
               Message
             </button>
-            <button
-              className="btn-internal-1"
-              key={index}
-              // style={{ marginRight: '10px' }}
-              onClick={onView}
-              id={id}
-            >
-              Send Quote
-            </button>
+            {!data?.isExpired && (
+              <button
+                className="btn-internal-1"
+                key={index}
+                // style={{ marginRight: '10px' }}
+                onClick={onView}
+                id={id}
+              >
+                Send Quote
+              </button>
+            )}
           </div>
         )}
         {type === 'cancel-po' && (
@@ -852,9 +854,11 @@ const RFQCard = (props: any) => {
               >
                 Message
               </button>
-              <button className="btn-internal-1" onClick={onView}>
-                Send Quote
-              </button>
+              {!data?.isExpired && (
+                <button className="btn-internal-1" onClick={onView}>
+                  Send Quote
+                </button>
+              )}
             </div>
           </div>
         )}

@@ -27,6 +27,17 @@ const InvitedRfq = ({ invitedSearchParam, invitedfilterr }: any) => {
 
   const [showOnboardingAlert, SetShowOnboardingAlert] =
     useState<boolean>(false);
+  const [alertText, setAlertText] = useState<{
+    title: string;
+    line1: string;
+    line2?: string;
+    ctaLabel?: string;
+  }>({
+    title: 'Complete Onboarding',
+    line1: 'Please complete your onboarding before sending a quote.',
+    line2: 'Click Start to continue.',
+    ctaLabel: 'Start',
+  });
 
   const { data: onboardingProgressData } = useQuery(GET_ONBOARDING_PROGRESS, {
     fetchPolicy: 'network-only',
@@ -115,63 +126,60 @@ const InvitedRfq = ({ invitedSearchParam, invitedfilterr }: any) => {
   };
 
   const formatRFQList = (list: any[]) =>
-    list.map((item: any) => ({
-      id: `${item.id}`,
-      title: 'RFQ ID:',
-      image: `${item.productImage ?? ''}`,
-      title_value: `${item.id}`,
-      subtitle1: `${item.productName}`,
-      subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item.quantity} ${item.unit}`,
-      subtitle3: 'Amount:',
-      subtitle3_value:
-        ` $${(item?.productUnitPrice * item?.quantity).toFixed(2)}` || ' N/A',
-      isSampleOrder: item?.isSampleOrder,
-      items: [
-        {
-          key: 'RFQ Posted By: ',
-          value: item?.buyerName
-            ? `${item.buyerName.slice(0, 20)}${
-                item.buyerName.length > 50 ? '...' : ''
-              }`
-            : 'N/A',
-        },
-        {
-          key: 'Send Quotation by: ',
-          value: `${
-            item?.expiryDate
-              ? formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm')
-              : 'N/A'
-          }`,
-        },
-      ],
-      features: [
-        {
-          key: 'Expected Ready for pick up',
-          value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
-        },
-        {
-          key: 'RFQ Posted On',
-          value: item?.createdAt
-            ? formatDate(item?.createdAt, 'D-MMM-YY, HH:mm')
-            : 'N/A',
-        },
-      ],
-      labels: [
-        {
-          name:
-            item?.expiryDate !== null &&
-            currentDate > new Date(item?.expiryDate)
-              ? 'Expired'
-              : 'Active',
-          type:
-            item?.expiryDate !== null &&
-            currentDate > new Date(item?.expiryDate)
-              ? 'error'
-              : 'success',
-        },
-      ],
-    }));
+    list.map((item: any) => {
+      const isExpired = item?.expiryDate !== null && currentDate > new Date(item?.expiryDate);
+      
+      return {
+        id: `${item.id}`,
+        title: 'RFQ ID:',
+        image: `${item.productImage ?? ''}`,
+        title_value: `${item.id}`,
+        subtitle1: `${item.productName}`,
+        subtitle2: 'Quantity Ordered: ',
+        subtitle2_value: `${item.quantity} ${item.unit}`,
+        subtitle3: 'Amount:',
+        subtitle3_value:
+          ` $${(item?.productUnitPrice * item?.quantity).toFixed(2)}` || ' N/A',
+        isSampleOrder: item?.isSampleOrder,
+        isExpired: isExpired,
+        items: [
+          {
+            key: 'RFQ Posted By: ',
+            value: item?.buyerName
+              ? `${item.buyerName.slice(0, 20)}${
+                  item.buyerName.length > 50 ? '...' : ''
+                }`
+              : 'N/A',
+          },
+          {
+            key: 'Send Quotation by: ',
+            value: `${
+              item?.expiryDate
+                ? formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm')
+                : 'N/A'
+            }`,
+          },
+        ],
+        features: [
+          {
+            key: 'Expected Ready for pick up',
+            value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
+          },
+          {
+            key: 'RFQ Posted On',
+            value: item?.createdAt
+              ? formatDate(item?.createdAt, 'D-MMM-YY, HH:mm')
+              : 'N/A',
+          },
+        ],
+        labels: [
+          {
+            name: isExpired ? 'Expired' : 'Active',
+            type: isExpired ? 'error' : 'success',
+          },
+        ],
+      };
+    });
 
   const handlePageChange = (page: number) => {
     if (page !== currentPage && userId) {
@@ -189,6 +197,12 @@ const InvitedRfq = ({ invitedSearchParam, invitedfilterr }: any) => {
     ) {
       return true;
     } else {
+      setAlertText({
+        title: 'Complete Onboarding',
+        line1: 'Please complete your onboarding before sending a quote.',
+        line2: 'Click Start to continue.',
+        ctaLabel: 'Start',
+      });
       return false;
     }
   };
@@ -234,6 +248,9 @@ const InvitedRfq = ({ invitedSearchParam, invitedfilterr }: any) => {
       {/* onboarding alert modal */}
       {showOnboardingAlert && (
         <AlertWarningModal
+          variant="kyc"
+          title={alertText.title}
+          primaryCtaLabel={alertText.ctaLabel || 'Start'}
           handleAlert={() => {
             SetShowOnboardingAlert(false);
             window.location.href = '/app/profile';
@@ -241,9 +258,8 @@ const InvitedRfq = ({ invitedSearchParam, invitedfilterr }: any) => {
           handleClose={() => {
             SetShowOnboardingAlert(false);
           }}
-          textLine1="Please complete your onboarding before sending
-quote."
-          textLine2="To complete onboarding, please click yes."
+          textLine1={alertText.line1}
+          textLine2={alertText.line2}
         />
       )}
     </div>

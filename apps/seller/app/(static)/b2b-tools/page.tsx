@@ -187,7 +187,7 @@ const Tools = () => {
     <div className="col-12 col-md-4">
       <FeatureCard
         title="Protection"
-        description="Accept customer payments through WorldTradeX "
+        description="Accept customer payments through World TradeX "
       />
     </div>
     <div className="col-12 col-md-4">

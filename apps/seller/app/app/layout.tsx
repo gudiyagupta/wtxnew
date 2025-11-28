@@ -225,7 +225,9 @@ export default function RootLayout({
           <main className="w-100">
             <section
               className="container-fluid back-content "
-              style={{ height: '100vh' }}
+              style={{
+                height: '100vh',
+              }}
             >
               {children}
             </section>

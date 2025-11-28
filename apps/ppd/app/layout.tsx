@@ -182,6 +182,9 @@ import { MixpanelUserReset, trackMixpanelEvent } from '../utils/mixPanel';
 import { PPD_AUTH_LOGOUT } from '../constants/mix_panel_constant';
 import Script from 'next/script';
 import { PUBLIC_GDPR_URL } from '../constants';
+import { HelpProvider } from '../contexts/HelpContext';
+import HelpModal from '../components/help/HelpModal';
+import DraggableHelpButton from '../components/help/DraggableHelpButton';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -407,21 +410,27 @@ export default function RootLayout({
             }
           >
         <ApolloProvider client={client}>
-          {/* Mobile-only app banner at the very top for all routes */}
-          {!pathname.includes('/app') && !pathname.includes('/storefront') && (<AppTopBanner brand="ppd" />)}
-          <main>
-          {/* {width < 800 && !pathNameArray?.includes(pathname)  ? (
-            <div className="mobile-warning">
-              For the best experience with World Trade X, we recommend using the
-              web view.
-            </div> */}
-          {/* ) : ( */}
-            {children}
-          {/* )} */}
-          </main>
-          {/* App engagement modal - mobile web only */}
-          {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
-          <Toaster />
+          <HelpProvider appType="PPD" platform="WEB_APP">
+            {/* Mobile-only app banner at the very top for all routes */}
+            {!pathname.includes('/app') && !pathname.includes('/storefront') && (<AppTopBanner brand="ppd" />)}
+            <main>
+            {/* {width < 800 && !pathNameArray?.includes(pathname)  ? (
+              <div className="mobile-warning">
+                For the best experience with World Trade X, we recommend using the
+                web view.
+              </div> */}
+            {/* ) : ( */}
+              {children}
+            {/* )} */}
+            </main>
+            {/* App engagement modal - mobile web only */}
+            {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
+            <Toaster />
+            
+            {/* Help System Components */}
+            <HelpModal />
+            <DraggableHelpButton />
+          </HelpProvider>
         </ApolloProvider>
         </PersistGate>
         </Provider>

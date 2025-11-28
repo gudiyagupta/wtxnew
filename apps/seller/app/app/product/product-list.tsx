@@ -61,9 +61,16 @@ const ProductList = () => {
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [showOnboardingAlert, SetShowOnboardingAlert] =
     useState<boolean>(false);
-  const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
+  const [alertText, setAlertText] = useState<{
+    title: string;
+    line1: string;
+    line2?: string;
+    ctaLabel?: string;
+  }>({
+    title: 'KYC Verification',
     line1: '',
     line2: '',
+    ctaLabel: 'Start',
   });
   const [itemsPerPage] = useState(10); // Set the number of items per page
   let productInput: any = {
@@ -213,8 +220,10 @@ const ProductList = () => {
     if (!isOnboardingComplete) {
       SetShowOnboardingAlert(true);
       setAlertText({
+        title: 'Complete Onboarding',
         line1: 'Please complete your onboarding before creating a product.',
-        line2: 'To complete onboarding, please click Yes.',
+        line2: 'Click Start to continue.',
+        ctaLabel: 'Start',
       });
       return false;
     }
@@ -224,8 +233,10 @@ const ProductList = () => {
     if (!isKycDone) {
       SetShowOnboardingAlert(true);
       setAlertText({
+        title: 'KYC Verification',
         line1: 'Please complete your KYB before creating a product.',
-        line2: 'To complete KYB, please click Yes.',
+        line2: 'Click Start to continue.',
+        ctaLabel: 'Start',
       });
       return false;
     }
@@ -599,6 +610,9 @@ const ProductList = () => {
       {/* onboarding alert modal */}
       {showOnboardingAlert && (
         <AlertWarningModal
+          variant="kyc"
+          title={alertText.title}
+          primaryCtaLabel={alertText.ctaLabel || 'Start'}
           handleAlert={() => {
             SetShowOnboardingAlert(false);
             window.location.href = '/app/profile';

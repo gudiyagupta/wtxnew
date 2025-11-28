@@ -23,7 +23,7 @@ const LayoutComponents: any = {
           <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
         </div>
         <div className="space-y-8 mt-4">
-          <AboutSection aboutUs={aboutUs} media={media} />
+          <AboutSection aboutUs={aboutUs} media={media} layoutType="layout-1" />
         </div>
       </main>
     </>
@@ -34,7 +34,7 @@ const LayoutComponents: any = {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
-          <AboutSection aboutUs={aboutUs} media={media} />
+          <AboutSection aboutUs={aboutUs} media={media} layoutType="layout-2" />
         </div>
       </main>
     </>
@@ -60,7 +60,7 @@ const LayoutComponents: any = {
         </div>
       </header>
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        <AboutSection aboutUs={aboutUs} media={media} />
+        <AboutSection aboutUs={aboutUs} media={media} layoutType="layout-3" />
         <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
       </main>
     </>
@@ -70,7 +70,7 @@ const LayoutComponents: any = {
       <SellerHeader seller={sellerData} />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <AboutSection aboutUs={aboutUs} media={media} />
+          <AboutSection aboutUs={aboutUs} media={media} layoutType="layout-4" />
           <KYCSection seller={businessInfo} certificatesData={certificatesAndAwards} />
         </div>
       </main>
@@ -78,7 +78,7 @@ const LayoutComponents: any = {
   ),
 };
 
-const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: any }) => {
+const AboutSection = ({ aboutUs, media, layoutType }: { aboutUs: string; media?: any; layoutType?: string }) => {
   console.log(media, aboutUs);
 
   return (
@@ -91,17 +91,17 @@ const AboutSection = ({ aboutUs, media }: { aboutUs: string; media?: any }) => {
         </p>
       )}
 
-      {Array.isArray(media) && media.length > 0 && (
-        <div className="mt-4">
-          {media[0]?.type === 'image' ? (
+      {media && (
+        <div className={`mt-4 ${layoutType === 'layout-3' ? 'w-1/2' : ''}`}>
+          {media.type === 'image' ? (
             <img
-              src={media[0]?.url}
+              src={media.url}
               alt="Media"
               className="rounded shadow border max-h-48 w-full object-contain"
             />
           ) : (
             <video
-              src={media[0]?.url}
+              src={media.url}
               controls
               className="rounded shadow border max-h-48 w-full"
             />

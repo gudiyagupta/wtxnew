@@ -49,7 +49,7 @@ const Rfq = () => {
               />
             </div>
             <div className="w-100 w-lg-50 mt-4 mt-lg-0">
-              <h1 className="display-5">What is WorldTradeX RFQ?</h1>
+              <h1 className="display-5">What is World TradeX RFQ?</h1>
               <p>
                 RFQ flow in WorldtradeX allows sellers to take the initiative to
                 connect with buyers. Prospective buyers post descriptions of
@@ -148,7 +148,7 @@ const Rfq = () => {
         <div className="container py-13">
           <div className="d-flex flex-column flex-lg-row justify-content-between align-items-center gap-4">
             <div className="order-2 order-lg-1 w-100 w-lg-50 mt-4 mt-lg-0">
-              <h1 className="display-5">How WorldTradeX RFQ boosts your business</h1>
+              <h1 className="display-5">How World TradeX RFQ boosts your business</h1>
               <p className="fs fw pt-2">
                 The RFQ helps B2B sellers take their businesses to the next
                 level by providing high-quality leads, forging valuable

@@ -28,9 +28,16 @@ const DashboardControl = () => {
   const [showOnboardingAlert, SetShowOnboardingAlert] =
     useState<boolean>(false);
       const [showCreationModal, setShoeCreationModal] = useState<boolean>(false);
-  const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
-    line1: '',
-    line2: '',
+  const [alertText, setAlertText] = useState<{
+    title: string;
+    line1: string;
+    line2?: string;
+    ctaLabel?: string;
+  }>({
+    title: 'KYC Verification',
+    line1: 'KYC verification is required to activate your profile.',
+    line2: 'Click Start to continue.',
+    ctaLabel: 'Start',
   });
   
   // Stock management state
@@ -109,14 +116,19 @@ const DashboardControl = () => {
     return months?.indexOf(a[0]) - months?.indexOf(b[0]);
   });
 
-  const handleCheckOnboarding = () => {
+  const handleCheckOnboarding = (type?:any) => {
     const isOnboardingComplete = SellerDetail && SellerDetail?.onboardedStatus;
 
     if (!isOnboardingComplete) {
       SetShowOnboardingAlert(true);
       setAlertText({
-        line1: 'Please complete your onboarding.',
-        line2: 'To complete onboarding, please click Yes.',
+        title: 'Complete Onboarding',
+        line1:
+          type === 'product'
+            ? 'Please complete your onboarding before creating a product.'
+            : 'Please complete your onboarding to continue.',
+        line2: 'Click Start to continue.',
+        ctaLabel: 'Start',
       });
       return false;
     }
@@ -126,8 +138,13 @@ const DashboardControl = () => {
     if (!isKycDone) {
       SetShowOnboardingAlert(true);
       setAlertText({
-        line1: 'Please complete your KYB verification to access all features.',
-        line2: 'To complete KYB, please click Yes.',
+        title: 'KYC Verification',
+        line1:
+          type === 'product'
+            ? 'Please complete your KYB before creating a product.'
+            : 'KYC verification is required to activate your profile.',
+        line2: 'Click Start to continue.',
+        ctaLabel: 'Start',
       });
       return false;
     }
@@ -193,13 +210,13 @@ const DashboardControl = () => {
 
   const handleUpdateStock = (product: any) => {
     setSelectedProduct(product);
-    setNewStockQuantity(product.currentStock);
+    setNewStockQuantity(0);
     setShowUpdateStockModal(true);
   };
 
   const handleStockUpdate = async () => {
-    if (!selectedProduct || newStockQuantity < 0) {
-      console.error('Invalid product or stock quantity');
+    if (!selectedProduct || newStockQuantity <= 0) {
+      toast.error('Please enter a valid stock quantity greater than 0');
       return;
     }
 
@@ -268,7 +285,7 @@ const DashboardControl = () => {
               className="btn btn-primary mb-2"
               onClick={(e) => {
                 e.preventDefault();
-                const isAllowed: boolean = handleCheckOnboarding();
+                const isAllowed: boolean = handleCheckOnboarding('product');
                 if (isAllowed) {
                   setShoeCreationModal(true)
                   // window.location.href = '/app/product/create';
@@ -291,7 +308,7 @@ const DashboardControl = () => {
           <div className="table-responsive-xl mb-6 mb-lg-0 mt-5 overflow-hidden dashboard-card">
             <div className="row pb-3 pb-lg-0 ">
               <div className="col-lg-4 col-12 mb-6">
-                <div className="card h-100 card-lg">
+                <div className="card h-100 card-lg bg-slate-50 border border-slate-200">
                   <div className="card-body p-6">
                     <div className="d-flex justify-content-between align-items-center mb-6">
                       <div>
@@ -314,7 +331,7 @@ const DashboardControl = () => {
                 </div>
               </div>
               <div className="col-lg-4 col-12 mb-6">
-                <div className="card h-100 card-lg">
+                <div className="card h-100 card-lg bg-slate-50 border border-slate-200">
                   <div className="card-body p-6">
                     <div className="d-flex justify-content-between align-items-center mb-6">
                       <div>
@@ -337,7 +354,7 @@ const DashboardControl = () => {
                 </div>
               </div>
               <div className="col-lg-4 col-12 mb-6">
-                <div className="card h-100 card-lg">
+                <div className="card h-100 card-lg bg-slate-50 border border-slate-200">
                   <div className="card-body p-6">
                     <div className="d-flex justify-content-between align-items-center mb-6">
                       <div>
@@ -597,6 +614,9 @@ const DashboardControl = () => {
       />
           {showOnboardingAlert && (
             <AlertWarningModal
+              variant="kyc"
+              title={alertText.title}
+              primaryCtaLabel={alertText.ctaLabel || 'Start'}
               handleAlert={() => {
                 SetShowOnboardingAlert(false);
                 window.location.href = '/app/profile';

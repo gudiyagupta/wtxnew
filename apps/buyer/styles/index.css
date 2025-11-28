@@ -111,6 +111,12 @@
 #country_dropdown {
   padding: 13px 8px;
 }
+
+.btn.btn-custom-radius {
+  border-radius: 10px !important;
+}
+
+
 .btn:focus {
   box-shadow: none;
 }

@@ -47,12 +47,14 @@ interface ChatWindowProps {
   initialMessage: string;
   onClose: () => void;
   setsearchQuery: (query: string) => void;
+  showHistoryOnly?: boolean;
 }
 
 const ChatWindow: React.FC<ChatWindowProps> = ({
   initialMessage,
   onClose,
   setsearchQuery,
+  showHistoryOnly = false,
 }) => {
   const pathname = usePathname();
   const router = useRouter();
@@ -131,12 +133,15 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
 
   // Set initial message in the chat and trigger a query to fetch data
   useEffect(() => {
-    if (historyLoaded && initialMessage) {
+    if (historyLoaded && !showHistoryOnly && initialMessage) {
       handleSendMessage(initialMessage);
+      setsearchQuery('');
+    } else if (historyLoaded && showHistoryOnly) {
+      // Just clear the search query if showing history only
       setsearchQuery('');
     }
     // eslint-disable-next-line
-  }, [historyLoaded, initialMessage, setsearchQuery]);
+  }, [historyLoaded, initialMessage, setsearchQuery, showHistoryOnly]);
 
   // Initialize Speech Recognition
   useEffect(() => {
@@ -296,7 +301,21 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   const handleRedirectClick = (redirectPath: string) => {
     const routeConfig = getRouteConfig(redirectPath);
     if (routeConfig) {
-      router.push(routeConfig.path);
+      // Check if user is logged in
+      const authToken =
+        typeof window !== 'undefined' ? Cookies.get('accessToken') : '';
+      
+      if (!authToken) {
+        // Store redirect path in sessionStorage for post-login redirect
+        if (typeof window !== 'undefined') {
+          sessionStorage.setItem('aiRedirectPath', routeConfig.path);
+        }
+        // Redirect to login
+        router.push('/login');
+      } else {
+        // User is logged in, proceed with redirect
+        router.push(routeConfig.path);
+      }
     }
   };
 

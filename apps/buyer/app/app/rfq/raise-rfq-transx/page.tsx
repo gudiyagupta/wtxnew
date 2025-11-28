@@ -823,24 +823,33 @@ const RaiseRFQ = () => {
                                   selectedOrder?.orderStatus === 'DELIVERED'
                                     ? selectedOrder?.deliveryAddress?.zipCode
                                     : selectedOrder?.pickupAddress?.zipCode,
-                                deliveryAddress: {
-                                  addressLine1:
-                                    selectedOrder?.deliveryAddress
-                                      ?.addressLine1 || '',
-                                  addressLine2:
-                                    selectedOrder?.deliveryAddress
-                                      ?.addressLine2 || '',
-                                  country:
-                                    selectedOrder?.deliveryAddress?.country ||
-                                    '',
-                                  state:
-                                    selectedOrder?.deliveryAddress?.state || '',
-                                  zipCode:
-                                    selectedOrder?.deliveryAddress?.zipCode ||
-                                    '',
-                                  city:
-                                    selectedOrder?.deliveryAddress?.city || '',
-                                },
+                                deliveryAddress: selectedOrder?.orderStatus === 'DELIVERED'
+                                  ? {
+                                      addressLine1: '',
+                                      addressLine2: '',
+                                      country: '',
+                                      state: '',
+                                      zipCode: '',
+                                      city: '',
+                                    }
+                                  : {
+                                      addressLine1:
+                                        selectedOrder?.deliveryAddress
+                                          ?.addressLine1 || '',
+                                      addressLine2:
+                                        selectedOrder?.deliveryAddress
+                                          ?.addressLine2 || '',
+                                      country:
+                                        selectedOrder?.deliveryAddress?.country ||
+                                        '',
+                                      state:
+                                        selectedOrder?.deliveryAddress?.state || '',
+                                      zipCode:
+                                        selectedOrder?.deliveryAddress?.zipCode ||
+                                        '',
+                                      city:
+                                        selectedOrder?.deliveryAddress?.city || '',
+                                    },
                               }));
 
                               setSellerStatus(selectedOrder?.orderStatus);

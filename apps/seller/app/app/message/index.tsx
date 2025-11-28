@@ -764,6 +764,8 @@ const Message = () => {
       id: crypto.randomUUID(), // Temporary ID before server response
       chatId: CreateMessageBody.chatId,
       media: CreateMessageBody.media || null,
+      status: 'sent', // Initial status
+      messageDeliveryStatus: 'SENT',
     };
 
     try {
@@ -780,15 +782,23 @@ const Message = () => {
       Messagesocket.on(
         SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
         (serverMessage: any) => {
-          if (serverMessage?.success) {
-            setMessageList((prevMessages: any) => [
-              ...prevMessages,
-              tempMessage,
-            ]);
+          if (serverMessage?.success && serverMessage?.data) {
+            // Replace temp message with actual server message
+            setMessageList((prevMessages: any) => {
+              const filteredMessages = prevMessages.filter((msg: any) => msg.id !== tempMessage.id);
+              return [...filteredMessages, {
+                ...serverMessage.data,
+                status: serverMessage.data.messageDeliveryStatus?.toLowerCase() || 'sent',
+                replyMessage: serverMessage.data.replyMessageId || null,
+              }];
+            });
           }
           Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS);
         }
       );
+      
+      // Add temp message immediately for optimistic UI
+      setMessageList((prevMessages: any) => [...prevMessages, tempMessage]);
     } catch (err: any) {
       console.log(err.message);
     }

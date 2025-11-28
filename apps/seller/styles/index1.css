@@ -113,6 +113,7 @@
   color: #000000;
 }
 .tit-1 {
+  text-wrap: nowrap;
   font-size: 14px;
   font-weight: 400;
   line-height: 20px;
@@ -389,7 +390,6 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   color: black;
 }
 .back-content {
-  background-color: #eeeeee;
   padding-top: 91px;
   padding-bottom: 30px;
 }

@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import parse from 'html-react-parser';
 // custom
 import CenteredLoader from 'apps/buyer/components/analyzer-loader/CenteredLoader';
-import { fetchAiQuery } from 'apps/buyer/utils/functions';
+import { fetchAiQuery, GetAiHistory } from 'apps/buyer/utils/functions';
 import BusinessCard from 'apps/buyer/components/buisnessCard/BusinessCard';
 import PackageDetailCard from 'apps/buyer/components/buisnessCard/PackageDetailCard';
 import SupplierMatchingCard from 'apps/buyer/components/cards/supplier-matching-card';
@@ -58,6 +58,7 @@ const AiBuisness = () => {
   const latestRef = useRef<HTMLDivElement | null>(null);
   const recognitionRef = useRef<any>(null);
   const baseMessageRef = useRef<string>('');
+  const isInitialLoadRef = useRef<boolean>(true);
   const buisnessSearch = chatHistory?.filter(
     (item: any) => item?.source === 'gpt' || item?.intent === 'Supplier-Matching'
   );
@@ -76,9 +77,18 @@ const AiBuisness = () => {
     }
 
     setInitialLoading(false);
+    // Mark initial load as complete after a short delay to ensure DOM is ready
+    setTimeout(() => {
+      isInitialLoadRef.current = false;
+    }, 100);
   }, [AiData]);
 
   useEffect(() => {
+    // Don't scroll on initial load
+    if (isInitialLoadRef.current) {
+      return;
+    }
+    
     if (latestRef?.current) {
       latestRef?.current?.scrollIntoView({
         behavior: 'smooth',
@@ -154,6 +164,10 @@ const AiBuisness = () => {
     const matchedRoute = routes.find(([_, config]) => config.path === path);
     return matchedRoute?.[0];
   };
+
+  useEffect(() => {
+    GetAiHistory(dispatch);
+  }, [dispatch]);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -324,7 +338,24 @@ const AiBuisness = () => {
                   {/* Show login button */}
                   <div className='text-center mt-4'>
                     <button
-                      onClick={() => router.push('/login')}
+                      onClick={() => {
+                        // Store redirect path for after login
+                        const token = getToken();
+                        if (!token) {
+                          // Generate or get visitorTempId
+                          let visitorTempId = sessionStorage.getItem('visitorTempId');
+                          if (!visitorTempId) {
+                            visitorTempId = `visitor_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                            sessionStorage.setItem('visitorTempId', visitorTempId);
+                            // Set cookie with same ID
+                            document.cookie = `visitorTempId=${visitorTempId}; path=/; max-age=3600`; // 1 hour expiry
+                          }
+                          
+                          // Store current path as redirect path
+                          sessionStorage.setItem('redirectPath', pathname);
+                        }
+                        router.push('/login');
+                      }}
                       className="btn btn-dark btn-sm btn-lg"
                     >
                       Login to Continue
@@ -349,6 +380,21 @@ const AiBuisness = () => {
                     />
                   </div>
                   {parse(it?.response)}
+
+                  {/* Show suggestions if available from suggestions array */}
+                  {it?.suggestions && it.suggestions.length > 0 && (
+                    <div className="suggestions-container">
+                      {it.suggestions.map((suggestion, suggestionIdx) => (
+                        <button
+                          key={suggestionIdx}
+                          className="suggestion-button"
+                          onClick={() => handleSuggestionClick(suggestion)}
+                        >
+                          {suggestion}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   
                   {/* Connect with Support Button - Show when escalation is true */}
                   {it?.navigation?.escalation && (

@@ -190,7 +190,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
       setRfqCurrentPage(0);
       fetchRFQs(searchTerm);
     }, 500),
-    []
+    [userData?.chatUser]
   );
 
   const debouncedOrdersSearch = useCallback(
@@ -228,6 +228,19 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
   // Extract data from API response or use fallback
   const rawUserData = displayUserData.basicInfo || displayUserData || {};
   
+  // Determine user type from chat context since API doesn't return it
+  const getUserType = () => {
+    if (!userData?.chatUser) return rawUserData.userType || "Unknown";
+    
+    const chatUser = userData.chatUser;
+    if (chatUser.sellerId) return 'seller';
+    if (chatUser.ppdId) return 'ppd';
+    if (chatUser.transxId) return 'transx';
+    if (chatUser.buyerId) return 'buyer';
+    
+    return rawUserData.userType || "Unknown";
+  };
+  
   // Map backend data to display format
   const userInfo = {
     name: rawUserData.fullName || "Unknown User",
@@ -236,7 +249,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
       "Unknown Location",
     companyName: rawUserData.step1Data?.registeredBusinessName || "Unknown",
     joinedDate: rawUserData.createdAt ? new Date(rawUserData.createdAt).toLocaleDateString() : "Unknown",
-    userType: rawUserData.userType || "Unknown",
+    userType: getUserType(),
     mainProducts: rawUserData.step2Data?.typeOfIndustry ? [rawUserData.step2Data.typeOfIndustry] : [],
     email: rawUserData.step2Data?.businessEmailId || rawUserData.email || "Unknown",
     phone: rawUserData.step2Data?.businessPhoneNumber || rawUserData.phoneNo || "Unknown",
@@ -255,7 +268,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
     companyImagesVideos: rawUserData.step3Data?.companyImagesVideos || [],
     businessRegistrationCertificate: rawUserData.step3Data?.businessRegistrationCertificate || [],
     awardsRecognition: rawUserData.step3Data?.awardsRecognition || [],
-    servicesProvided: rawUserData.step2Data?.servicesProvided || "Not specified", // For GoX
+    servicesProvided: rawUserData.step2Data?.servicesProvided || "Not specified", 
+    serviceProvidedIn: rawUserData.step1Data?.serviceProvidedIn || [], 
     rfqs: [],
     orders: []
   };
@@ -378,6 +392,16 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
               </div>
             </div>
           )}
+          {/* Service Provided In - Only for TransX/GoX/Hub Owner */}
+          {(userInfo.userType === 'transx' || userInfo.userType === 'HUB_OWNER') && userInfo.serviceProvidedIn && userInfo.serviceProvidedIn.length > 0 && (
+            <div className="d-flex align-items-center mb-3">
+              <i className="bi bi-globe-americas text-primary me-2"></i>
+              <div>
+                <small className="text-muted d-block">Service Provided In</small>
+                <span>{userInfo.serviceProvidedIn.join(', ')}</span>
+              </div>
+            </div>
+          )}
         </div>
         <div className="col-md-6">
           <div className="d-flex align-items-center mb-3">
@@ -390,17 +414,20 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
           <div className="d-flex align-items-center mb-3">
             <i className="bi bi-shop text-primary me-2"></i>
             <div>
-              <small className="text-muted d-block">Type of Business</small>
+              <small className="text-muted d-block">{userInfo.userType === 'buyer' ? 'User Type' : 'Type of Business'}</small>
               <span>{userInfo.typeOfBusiness || 'Not specified'}</span>
             </div>
           </div>
-          <div className="d-flex align-items-center mb-3">
-            <i className="bi bi-box-seam text-primary me-2"></i>
-            <div>
-              <small className="text-muted d-block">Type of Industry</small>
-              <span>{userInfo.typeOfIndustry || 'Not specified'}</span>
+          {/* Type of Industry - Hide for Buyer */}
+          {userInfo.userType !== 'buyer' && (
+            <div className="d-flex align-items-center mb-3">
+              <i className="bi bi-box-seam text-primary me-2"></i>
+              <div>
+                <small className="text-muted d-block">Type of Industry</small>
+                <span>{userInfo.typeOfIndustry || 'Not specified'}</span>
+              </div>
             </div>
-          </div>
+          )}
           <div className="d-flex align-items-center">
             <i className="bi bi-globe text-primary me-2"></i>
             <div>
@@ -545,7 +572,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
     return (
       <div className="profile-content">
         <div className="d-flex justify-content-between align-items-center mb-4">
-          <h4 className="mb-0">RFQs</h4>
+          <h4 className="mb-0">Quote</h4>
           {/* <span className="text-muted">{rfqsData.length} Total</span> */}
         </div>
 
@@ -786,7 +813,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
                     className={`nav-link ${activeTab === 'rfqs' ? 'active' : ''}`}
                     onClick={() => setActiveTab('rfqs')}
                   >
-                    RFQs
+                    Quote
                   </button>
                 </li>
                 <li className="nav-item">

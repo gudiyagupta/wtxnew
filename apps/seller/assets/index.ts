@@ -22,6 +22,7 @@ export { default as AT_ICON } from './at_icon.png';
 export { default as LINK_ICON } from './link_icon.png';
 export { default as USDA_LOGO } from './USDA_logo.png';
 export { default as BACK_ARROW_ICON } from './back_arrow_icon.png';
+export { default as SELLER_ONBOARDING_BG } from './auth/hero.jpg';
 export { default as EXCEL_ICON } from './xls.png';
 export { default as NO_IMAGE_AVAILABLE_ICON } from './no-picture-available-icon.png';
 // Get to know Us

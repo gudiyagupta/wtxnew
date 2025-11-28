@@ -93,7 +93,7 @@ const rootReducer = (state: State = initialState, action: Action): State => {
       if (action?.source === 'history') {
         return {
           ...state,
-          AiQueryData: [...state.AiQueryData, ...action.payload],
+          AiQueryData: action.payload,
         };
       }
     }

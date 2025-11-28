@@ -27,9 +27,16 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
   const [totalPages, setTotalPages] = useState(1);
   const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
 
-  const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
+  const [alertText, setAlertText] = useState<{
+    title: string;
+    line1: string;
+    line2?: string;
+    ctaLabel?: string;
+  }>({
+    title: 'KYC Verification',
     line1: '',
-    line2: ''
+    line2: '',
+    ctaLabel: 'Start',
   })
     const {
       loading: bankLoader,
@@ -163,45 +170,42 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
   };
 
   const formatRFQList = (list: any[]) =>
-    list.map((item: any) => ({
-      id: `${item.id}`,
-      title: 'RFQ ID:',
-      image: item?.attachments?.[0]?.type === 'image' ? item?.attachments?.[0]?.url : WTX_LOGO,
-      title_value: `${item.id}`,
-      subtitle1: `${item.productName}`,
-      subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item.quantity} ${item.unit}`,
-      items: [
-        {
-          key: 'RFQ Posted By: ',
-          value: item.buyerData?.name || item.buyerName || 'N/A',
-        },
-      ],
-      features: [
-        {
-          key: 'Current Bids',
-          value: item?.currentBids?.toString() || '0',
-        },
-        {
-          key: 'RFQ Posted On',
-          value: formatDate(item.createdAt, 'D-MMM-YY, HH:mm'),
-        },
-      ],
-      labels: [
-        {
-          name:
-            item?.expiryDate !== null &&
-              currentDate > new Date(item?.expiryDate)
-              ? 'Expired'
-              : 'Active',
-          type:
-            item?.expiryDate !== null &&
-              currentDate > new Date(item?.expiryDate)
-              ? 'error'
-              : 'success',
-        },
-      ],
-    }));
+    list.map((item: any) => {
+      const isExpired = item?.expiryDate !== null && currentDate > new Date(item?.expiryDate);
+      
+      return {
+        id: `${item.id}`,
+        title: 'RFQ ID:',
+        image: item?.attachments?.[0]?.type === 'image' ? item?.attachments?.[0]?.url : WTX_LOGO,
+        title_value: `${item.id}`,
+        subtitle1: `${item.productName}`,
+        subtitle2: 'Quantity Ordered: ',
+        subtitle2_value: `${item.quantity} ${item.unit}`,
+        isExpired: isExpired,
+        items: [
+          {
+            key: 'RFQ Posted By: ',
+            value: item.buyerData?.name || item.buyerName || 'N/A',
+          },
+        ],
+        features: [
+          {
+            key: 'Current Bids',
+            value: item?.currentBids?.toString() || '0',
+          },
+          {
+            key: 'RFQ Posted On',
+            value: formatDate(item.createdAt, 'D-MMM-YY, HH:mm'),
+          },
+        ],
+        labels: [
+          {
+            name: isExpired ? 'Expired' : 'Active',
+            type: isExpired ? 'error' : 'success',
+          },
+        ],
+      };
+    });
   useEffect(() => {
     const id = Cookies.get('userId') || '';
     if (!id) return;
@@ -233,8 +237,10 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
     if (!isOnboardingComplete) {
       SetShowOnboardingAlert(true)
       setAlertText({
+        title: 'Complete Onboarding',
         line1: 'Please complete your onboarding before sending a quote.',
-        line2: 'To complete onboarding, please click Yes.'
+        line2: 'Click Start to continue.',
+        ctaLabel: 'Start',
       })
       return false
     }
@@ -244,17 +250,21 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
     if (!isKycDone) {
       SetShowOnboardingAlert(true)
       setAlertText({
+        title: 'KYC Verification',
         line1: 'Please complete your KYB before sending a quote.',
-        line2: 'To complete KYB, please click Yes.'
+        line2: 'Click Start to continue.',
+        ctaLabel: 'Start',
       })
       return false
     }
     const isBankAccountAdded = SellerDetail && SellerDetail?.isAccountAdded
-    if (!isBankAccountAdded && bankListData?.fetchPlaidDetail?.accounts?.length === 0) {
+    if (!isBankAccountAdded && !bankListData?.fetchPlaidDetail?.accounts) {
       SetShowOnboardingAlert(true)
       setAlertText({
+        title: 'Add Bank Account',
         line1: 'Please add your bank account before sending a quote.',
-        line2: 'To add bank account, please click Yes.'
+        line2: 'Click Add to continue.',
+        ctaLabel: 'Add',
       })
       return false
     }
@@ -301,6 +311,9 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
       {/* onboarding alert modal */}
       {showOnboardingAlert && (
         <AlertWarningModal
+          variant="kyc"
+          title={alertText.title}
+          primaryCtaLabel={alertText.ctaLabel || 'Start'}
           handleAlert={() => {
             SetShowOnboardingAlert(false)
             window.location.href = '/app/profile'

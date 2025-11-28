@@ -948,7 +948,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                   </p>
                                 </div>
                               </div>
-                              {rfqDetails?.isFutureHarvest === null || rfqDetails?.isFutureHarvest === false && (<div className="row">
+                              {rfqDetails?.isFutureHarvest === true && (<div className="row">
                                 <div className="col-md-6 col-6">
                                   <p className="tit-8">
                                     Harvested Date Range

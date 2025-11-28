@@ -571,6 +571,10 @@
   padding: 10px !important;
 }
 
+.btn {
+  border-radius: 10px !important;
+}
+
 .btn-absol {
   position: absolute;
   top: 0px;
@@ -922,7 +926,7 @@
   /* padding: 8px 15px !important; */
   border-radius: 4px;
   gap: 4px;
-  background: white;
+  /* background: white; */
   cursor: unset !important;
   border: none;
   font-size: 12px;

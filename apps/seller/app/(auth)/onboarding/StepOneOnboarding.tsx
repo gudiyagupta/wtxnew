@@ -171,7 +171,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   return (
     <>
       {/* title */}
-      <h4 className="fw-bold info-title text-center">Business Information</h4>
+      <h4 className="fw-bold info-title ">Business Information</h4>
 
       <Formik
         initialValues={stepOneInitialValues}
@@ -198,16 +198,14 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                     <span>
                       <Hash size={16} className="me-1" />
                       USDA Farm Number
-                      <span className="text-danger">*</span>
                       <Tooltip>For U.S. farmers only. Enter your USDA Farm Service Agency number. Sellers outside the U.S. can leave this blank.</Tooltip>
                     </span>
                   }
                   // label="USDA Farm Number"
                   name="usdaNumber"
-                  placeHolder="Enter USDA farm number"
+                  placeHolder="USDA Farm Number"
                   className="form-control"
                   type="number"
-                  showLabel
                   isRequired={false}
                   showInputBelow
                   onKeyDown={(e: any) => {
@@ -216,6 +214,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                     }
                   }}
                   onWheel={(e: any) => e.currentTarget.blur()}
+                  
                 />
 
                 {/* Registered Business Name - Required */}
@@ -228,10 +227,9 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                     </span>
                   }
                   name="registeredBusinessName"
-                  placeHolder="Enter your registered business name"
+                  placeHolder="Registered Business Name"
                   className="form-control"
                   type="string"
-                  showLabel
                   showInputBelow
                 />
 
@@ -248,10 +246,10 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                     label="Address Line"
                     name="addressLine"
                     id="address_line"
-                    placeHolder="123 business street"
+                    placeHolder="Address Line"
                     className="form-control"
                     type="string"
-                    showLabel
+                    showLabel={false}
                     showInputBelow
                     countryOptions={countryOptions}
                     handleCountryChange={handleCountryChange}
@@ -262,33 +260,32 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                     {/* Country */}
                     <Field
                       component={CustomDropdown}
-                      label="Country"
                       name="country"
                       value={values?.country}
                       placeHolder="Country"
                       className="form-control"
                       type="string"
-                      showLabel
                       showInputBelow
                       options={countryOptions}
+                      isRequired={false}
                       handleChange={(e: any) => {
                         handleChange(e);
                         handleCountryChange(e?.target?.value);
                       }}
+                      showSelect={false}
                     />
 
                     {/* Province/State */}
                     <Field
                       component={CustomDropdown}
-                      label="Province/State"
                       name="provinceState"
                       value={values?.provinceState}
                       placeHolder="Province/State"
                       className="form-control"
                       type="string"
-                      showLabel
                       showInputBelow
                       options={stateOptions}
+                      isRequired={false}
                       handleChange={(e: any) => {
                         handleChange(e);
                         handleStateChange(e?.target?.value, values?.country);
@@ -307,9 +304,9 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                       placeHolder="City"
                       className="form-control"
                       type="string"
-                      showLabel
                       showInputBelow
                       options={cityOptions}
+                      isRequired={false}
                       handleChange={handleChange}
                     />
 
@@ -321,7 +318,6 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                       placeHolder="Zip/Postal Code"
                       className="form-control"
                       type="string"
-                      showLabel
                       showInputBelow
                     />
                   </div>
@@ -330,6 +326,18 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
 
               {/* skip & next button */}
               <div className="mt-5 d-flex flex-wrap gap-3 w-100">
+                 <button
+                  className="flex-grow-1 btn_light_blue"
+                  type="button"
+                  onClick={handleSkipStep}
+                  disabled={stepWiseOnboardingLoading}
+                >
+                  {skipStep && stepWiseOnboardingLoading ? (
+                    <ButtonSpinner />
+                  ) : (
+                    'Skip & Go Next'
+                  )}
+                </button>
                 {/* Next */}
                 <button
                   className="flex-grow-1 btn_dark_blue"
@@ -342,19 +350,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                     'Next'
                   )}
                 </button>
-                {/* Skip & Go Next */}
-                <button
-                  className="flex-grow-1 btn_light_blue"
-                  type="button"
-                  onClick={handleSkipStep}
-                  disabled={stepWiseOnboardingLoading}
-                >
-                  {skipStep && stepWiseOnboardingLoading ? (
-                    <ButtonSpinner />
-                  ) : (
-                    'Skip & Go Next'
-                  )}
-                </button>
+                
               </div>
             </form>
           </>

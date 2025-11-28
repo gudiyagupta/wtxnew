@@ -757,7 +757,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
                   <span>Search</span>
                 </div>
                 <div className="category-examples green">
-                  <span className='green'>"Search products"</span>
+                  {/* <span className='green'>"Search products"</span> */}
                   {/* <span className='green'>"Find suppliers"</span> */}
                   <span className='green'>"Show recent RFQs"</span>
                 </div>

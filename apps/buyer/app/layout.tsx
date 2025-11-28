@@ -137,6 +137,9 @@ import Script from 'next/script';
 import AppEngagementModal from '../components/app-promo/AppEngagementModal';
 import { PUBLIC_GDPR_URL } from '../constants/env';
 import { CurrencyProvider } from '../hooks/currencycontext';
+import { HelpProvider } from '../contexts/HelpContext';
+import HelpModal from '../components/help/HelpModal';
+import DraggableHelpButton from '../components/help/DraggableHelpButton';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -158,6 +161,19 @@ export default function RootLayout({
   const platform = searchParams.get('platform');
   const [showSearch, setShowSearch] = useState(false);
   const [hide, setHide] = useState(false);
+
+  const authSegments = new Set([
+    'login',
+    'register',
+    'onboarding',
+    'forgot-password',
+    'update-password',
+    'user-selection',
+    'logout',
+    'sso',
+  ]);
+  const currentSegment = pathname?.split('/')?.[1] || '';
+  const isAuthRoute = authSegments.has(currentSegment);
 
   useEffect(() => {
     setHide(platform === 'flutter');
@@ -256,7 +272,7 @@ export default function RootLayout({
       <head>
           <meta
           name="description"
-          content="WorldTradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
+          content="World TradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
         />
        
         <link
@@ -328,6 +344,7 @@ export default function RootLayout({
         ></script>
       </head>
       <body>
+     
         <Provider store={store}>
           <PersistGate
             persistor={persistor}
@@ -342,6 +359,7 @@ export default function RootLayout({
           >
             <ApolloProvider client={client}>
                 <CurrencyProvider>
+            <HelpProvider appType="BUYER" platform="WEB_APP">
               {/* Show loader overlay until initialDelayDone is true */}
               {!initialDelayDone ? (
                 <div
@@ -352,23 +370,45 @@ export default function RootLayout({
                 </div>
               ) : (
                 <>
-                  {!hide && <Header />}
-                  <main className={`${pathname.includes('/app') ? 'mt-18 mt-sm-15' : `${pathname === '/' ? 'mt-10 mt-sm-0' : `${!hide ? 'mt-18 mt-sm-0' : ''}`}`}`}>
+                  {!hide && !isAuthRoute && <Header />}
+                  <main
+                    className={
+                      isAuthRoute
+                        ? ''
+                        : pathname.includes('/app')
+                        ? 'mt-18 mt-sm-15'
+                        : pathname === '/'
+                        ? 'mt-10 mt-sm-0'
+                        : !hide
+                        ? 'mt-10 mt-sm-0'
+                        : ''
+                    }
+                  >
                     {children}
                   </main>
                   {/* App engagement modal - mobile web only */}
-                  {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
-                  <Toaster containerStyle={{ zIndex: 9999999999 }} />
-                  {!pathname.includes('/app') && !hide && <Footer />}
-                  {!pathname.includes('/ai') && pathname !== '/' && (
-                    <div className="ai-search-bar mb-5">{!hide && <SearchBar />}</div>
+                  {width < 600 && !isAuthRoute && (
+                    <AppEngagementModal cooldownHours={5 / 60} />
                   )}
-                </>
+                  <Toaster containerStyle={{ zIndex: 9999999999 }} />
+                  {!pathname.includes('/app') && !hide && !isAuthRoute && <Footer />}
+                  {!pathname.includes('/ai') && pathname !== '/' && (
+                    <div className="ai-search-bar mb-5">
+                      {!hide && <SearchBar />}
+                    </div>
+                  )}
+                
+            
+                   <HelpModal />
+                   <DraggableHelpButton />
+                   </>
               )}
+              </HelpProvider>
               </CurrencyProvider>
             </ApolloProvider>
           </PersistGate>
         </Provider>
+     
       </body>
     </html>
   );

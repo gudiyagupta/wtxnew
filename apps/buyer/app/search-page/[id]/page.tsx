@@ -30,7 +30,6 @@ const SearchPage = (props: any) => {
   const [searchValue, setSearchValue] = useState<any>(NewId);
   const [CountryData, setCountryData] = useState<any>('');
   const [minRating, setMinRating] = useState('');
-   const [totalHits, setTotalHits] = useState<number>(0);
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [minOrder, setMinOrder] = useState('');
@@ -128,12 +127,12 @@ const SearchPage = (props: any) => {
       };
 
       const result = await searchProducts(searchValue, searchFilters);
-      
+
       // Process products
       const list = result.products?.map((item: any) => {
-      // const products = response.data.hits.hits.map((hit: any) => hit._source);
-      //  setTotalHits(response?.data?.hits?.total?.value);
-      // const list = products?.map((item: any) => {
+        // const products = response.data.hits.hits.map((hit: any) => hit._source);
+        //  setTotalHits(response?.data?.hits?.total?.value);
+        // const list = products?.map((item: any) => {
         return {
           title: item?.name,
           price: `${item?.unitPrice}`,
@@ -146,11 +145,12 @@ const SearchPage = (props: any) => {
           thumbnailImageSrc: item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png',
           itemImageSrc: item?.images,
           isHarvest: item?.isFutureHarvest,
-          type: item?.isFutureHarvest ? 'Future Listing' : 'Current Listing',
+          type: item?.isFutureHarvest === false || item?.isFutureHarvest === null ? 'Current Listing' : 'Future Listing',
           status:
-            item?.futureHarvestStatus?.status === 'harvested'
+            item?.isFutureHarvest === false || item?.isFutureHarvest === null
               ? 'Harvested'
               : 'Not Harvested',
+
         };
       });
 
@@ -158,11 +158,11 @@ const SearchPage = (props: any) => {
       setTotalResults(result.totalHits || 0);
 
       // Handle spell correction - show for every spell correction suggestion from API
-      if (result.spellCorrection && 
-          result.spellCorrection.toLowerCase() !== searchValue.toLowerCase()) {
+      if (result.spellCorrection &&
+        result.spellCorrection.toLowerCase() !== searchValue.toLowerCase()) {
         setSpellCorrection(result.spellCorrection);
         setShowSpellCorrection(true);
-        
+
         // Log for debugging
         console.log('Spell correction detected:', {
           original: searchValue,
@@ -202,7 +202,7 @@ const SearchPage = (props: any) => {
 
     return () => clearTimeout(timeoutId);
   }, [searchValue, resetClick, currentPage, minRating, minPrice, maxPrice, minOrder, selectedCountries, listingType, productType]);
-   const handlePageChange = (selectedPage: any) => {
+  const handlePageChange = (selectedPage: any) => {
     setCurrentPage(selectedPage);
   };
   return (
@@ -398,7 +398,7 @@ const SearchPage = (props: any) => {
                     <option value="meters">Meters</option>
                     <option value="units">Units</option>
                     <option value="liters">Litres</option>
-                     <option value="count">Count</option>
+                    <option value="count">Count</option>
                   </select>
                 </div>
               </div>
@@ -546,7 +546,7 @@ const SearchPage = (props: any) => {
               </div>
             </div>
           </div>
-          
+
           {/* Did You Mean Banner */}
           {showSpellCorrection && spellCorrection && (
             <div className="spell-correction-banner mb-4">
@@ -592,7 +592,7 @@ const SearchPage = (props: any) => {
                             };
 
                             const result = await searchProducts(spellCorrection, searchFilters);
-                            
+
                             // Process products
                             const list = result.products?.map((item: any) => {
                               return {
@@ -607,11 +607,12 @@ const SearchPage = (props: any) => {
                                 thumbnailImageSrc: item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png',
                                 itemImageSrc: item?.images,
                                 isHarvest: item?.isFutureHarvest,
-                                type: item?.isFutureHarvest ? 'Future Listing' : 'Current Listing',
+                                type: item?.isFutureHarvest === false || item?.isFutureHarvest === null ? 'Current Listing' : 'Future Listing',
                                 status:
-                                  item?.futureHarvestStatus?.status === 'harvested'
+                                  item?.isFutureHarvest === false || item?.isFutureHarvest === null
                                     ? 'Harvested'
                                     : 'Not Harvested',
+
                               };
                             });
 
@@ -626,28 +627,28 @@ const SearchPage = (props: any) => {
                             setLoading(false);
                           }
                         };
-                        
+
                         searchWithCorrection();
                       }}
-                      style={{color: '#0066cc', textDecoration: 'underline'}}
+                      style={{ color: '#0066cc', textDecoration: 'underline' }}
                     >
                       {spellCorrection}
                     </button>
-                    ' 
+                    '
                     {/* <i className="fa fa-arrow-right ms-1"></i> */}
                   </span>
                 </div>
                 <button
                   className="btn btn-sm btn-outline-secondary"
                   onClick={() => setShowSpellCorrection(false)}
-                  style={{fontSize: '12px'}}
+                  style={{ fontSize: '12px' }}
                 >
                   ✕
                 </button>
               </div>
             </div>
           )}
-          
+
           {/* Search Results Header */}
           {!loading && !initialLoad && searchValue && (
             <div className="search-results-header mb-3">
@@ -664,7 +665,7 @@ const SearchPage = (props: any) => {
               </div>
             </div>
           )}
-          
+
           <Spinner show={loading}>
             {ProductListData && ProductListData?.length > 0 ? (
               <>
@@ -699,10 +700,10 @@ const SearchPage = (props: any) => {
                       Next
                     </button>
                   </div> */}
-                      {ProductListData?.length !== 0 && (
+                  {ProductListData?.length !== 0 && (
                     <div className="mt-7">
                       <CustomPagination
-                        totalItems={totalHits}
+                        totalItems={totalResults}
                         currentPage={currentPage}
                         pageSize={pageSize}
                         onPageChange={handlePageChange}
@@ -717,7 +718,7 @@ const SearchPage = (props: any) => {
                   <i className="fa fa-search fa-3x text-muted mb-3" />
                   <h3 className="text-muted mb-2">No Products Found</h3>
                   <p className="text-muted mb-3">
-                    {searchValue ? 
+                    {searchValue ?
                       `We couldn't find any products matching "${searchValue}". Try adjusting your search terms or filters.` :
                       'Start by searching for products or adjusting your filters.'
                     }

@@ -26,7 +26,7 @@ const SsoProfileModal = (props: any) => {
 
             <>
               <p className="text-center mt-5">
-                You already have a WorldTradeX account. Would you like to use your existing details to
+                You already have a World TradeX account. Would you like to use your existing details to
                 speed up your onboarding on this platform?
               </p>
             </>

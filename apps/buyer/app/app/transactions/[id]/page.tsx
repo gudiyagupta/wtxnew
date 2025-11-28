@@ -11,6 +11,7 @@ import { GET_BANK_ACCOUNT_DETAIL } from 'apps/buyer/graphql/mutation/payx';
 import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
 import { handleDownload } from 'apps/buyer/utils/functions';
 import Cookies from 'js-cookie';
+import styles from './transaction-detail.module.css';
 
 type Props = {
   params: { id: string };
@@ -78,31 +79,131 @@ export default function Id({ params }: Props) {
 
   return (
     <Spinner show={transactionLoader}>
-      <div className="container mt-10 mt-md-4 mb-4 bg-white">
-        <div className="h-100 pb-10">
-          <div className="d-flex justify-content-between detail-top-box2 px-3">
-            <div
-              className="d-flex align-items-center cursor-pointer back-arrow-container mt-3"
-              onClick={() => router.back()}
-            >
-              <i
-                className="fa fa-angle-left back-arrow arrow-icon"
-                aria-hidden="true"
-              ></i>
-              <h5 className="back-button m-0">Transaction Detail</h5>
+      <div className={styles.pageWrapper}>
+        <header className={styles.header}>
+          <button
+            type="button"
+            className={styles.backButton}
+            onClick={() => router.back()}
+          > 
+            <span className={styles.backIcon} aria-hidden="true">
+              ←
+            </span>
+            <span className='d-flex flex-column align-items-start'>
+            Transaction Detail 
+            <span className={styles.poId}>PO ID: {transactionDetail?.orderId}</span>
+            </span>
+          </button>
+        </header>
+
+        <section className={styles.summaryCard}>
+          <div className={styles.summaryHeader}>
+            <h2 className={styles.summaryTitle}>
+              Transaction ID : {transactionDetail?.referenceId}
+            </h2>
+          </div>
+
+          <div className={styles.summaryBody}>
+            <div className={`${styles.summaryCell} ${styles.summaryCellDivider}`}>
+              <h3 className={styles.summaryHeading}>From</h3>
+              <div className={`${styles.summaryList} ${styles.summaryListHtml}`}>
+                {transactionDetail?.senderId === UserId
+                  ? AccountData?.paymentDetails &&
+                    parse(AccountData?.paymentDetails)
+                  : transactionDetail?.payOutData?.accountDetails &&
+                    parse(transactionDetail?.payOutData?.accountDetails)}
+              </div>
+            </div>
+            <div className={styles.summaryCell}>
+              <h3 className={styles.summaryHeading}>To</h3>
+              <div
+                className={
+                  transactionDetail?.senderId === UserId
+                    ? `${styles.summaryList} ${styles.summaryListHtml}`
+                    : styles.summaryList
+                }
+              >
+                {transactionDetail?.senderId === UserId ? (
+                  bankData?.length > 0 ? (
+                    parse(bankData?.[0]?.accountDetails)
+                  ) : (
+                    <div className={styles.summaryRow}>
+                      <span className={styles.summaryLabel}>Details</span>
+                      <span className={styles.summaryValue}>Not available</span>
+                    </div>
+                  )
+                ) : (
+                  [
+                    {
+                      label: 'Account Number',
+                      value: transactionDetail?.payOutData?.accountNumber,
+                    },
+                    {
+                      label: 'Account Holder Name',
+                      value: transactionDetail?.payOutData?.fullName,
+                    },
+                    {
+                      label: 'Bank Name',
+                      value: transactionDetail?.payOutData?.bankName,
+                    },
+                    {
+                      label: 'IFSC Code',
+                      value: transactionDetail?.payOutData?.ifscCode,
+                    },
+                    {
+                      label: 'Bank Type',
+                      value: transactionDetail?.payOutData?.bankType,
+                    },
+                    {
+                      label: 'Account type',
+                      value: transactionDetail?.payOutData?.accountType,
+                    },
+                  ].map((item, index) => (
+                    <div className={styles.summaryRow} key={index}>
+                      <span className={styles.summaryLabel}>{item.label}</span>
+                      <span className={styles.summaryValue}>
+                        {item.value ?? '—'}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
           </div>
-          <div className="p-2">
-            <div className="d-flex align-items-center mb-2 mb-md-0 mt-2">
-              <div className="id-title">
-                PO ID: {transactionDetail?.orderId}
-              </div>
+        </section>
 
+        <section className={styles.breakdownCard}>
+          <div className={styles.sectionHeader}>
+            <h3 className={styles.sectionTitle}>Price Breakdown</h3>
+          </div>
+
+          <div className={styles.breakdownGrid}>
+            <div className={styles.breakdownLabel}>Platform fee</div>
+            <div className={styles.breakdownValue}>
+              ${transactionDetail?.fees ?? 0}
+            </div>
+
+            <div className={styles.breakdownLabel}>To Pay</div>
+            <div className={styles.breakdownValue}>
+              ${transactionDetail?.amount ?? 0}
+            </div>
+
+            <div className={styles.breakdownLabel}>Date</div>
+            <div className={styles.breakdownValue}>{moment(transactionDetail?.createdAt)?.format('lll')}</div>
+
+            <div className={styles.breakdownLabel}>Status</div>
+            <div>
               <span
-                className={`badge ms-2 ${
-                  getTransactionStatus(transactionDetail?.transactionStatus)
-                    ?.className
-                }`}
+                className={[
+                  styles.statusBadge,
+                  styles.statusSoft,
+                  styles[
+                    getTransactionStatus(transactionDetail?.transactionStatus)
+                      ?.className || 'status_open'
+                  ],
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
               >
                 {
                   getTransactionStatus(transactionDetail?.transactionStatus)
@@ -111,137 +212,20 @@ export default function Id({ params }: Props) {
               </span>
             </div>
           </div>
-          {/* Buyer */}
-          {transactionDetail?.senderId === UserId ? (
-            <div className="container mt-5">
-              <div className="card shadow-sm rounded">
-                <div className="card-body">
-                  <div className="mb-4">
-                    <strong>Transaction ID:</strong>{' '}
-                    {transactionDetail?.referenceId}
-                  </div>
-                  <div className="row mb-4">
-                    <div className="col-md-6">
-                      <h6 className="text-muted">From</h6>
-                      {AccountData?.paymentDetails &&
-                        parse(AccountData?.paymentDetails)}
-                    </div>
 
-                    <div className="col-md-6">
-                      <h6 className="text-muted">To</h6>
-                      {bankData?.length > 0 &&
-                        parse(bankData?.[0]?.accountDetails)}
-                    </div>
-                  </div>
-
-                  <hr />
-
-                  <div className="row mb-2">
-                    <div className="col-sm-4">
-                      <strong>Amount:</strong>
-                    </div>
-                    <PriceBreakDownCard
-                      orderType="primary"
-                      type="transaction"
-                      IntegrityTracker={transactionDetail?.integrityTracker}
-                      TrackerFee={transactionDetail?.trackerFee}
-                      platformFee={transactionDetail?.fees}
-                      trackerCost={transactionDetail?.trackerData?.trackerCost}
-                      total={transactionDetail?.amount}
-                      orderAmoount={transactionDetail?.subTotal}
-                    />
-                    {/* <div className="col-sm-8">${transactionDetail?.amount}</div> */}
-                  </div>
-
-                  <div className="row mb-2">
-                    <div className="col-sm-4">
-                      <strong>Date:</strong>
-                    </div>
-                    <div className="col-sm-8">
-                      {' '}
-                      {moment(transactionDetail?.createdAt)?.format('lll')}
-                    </div>
-                  </div>
-
-                  <div className="row">
-                    <div className="col-sm-4">
-                      <strong>Status:</strong>
-                    </div>
-                    <div className="col-sm-8">
-                      <span
-                        className={`badge ms-2 ${
-                          getTransactionStatus(
-                            transactionDetail?.transactionStatus
-                          )?.className
-                        }`}
-                      >
-                        {
-                          getTransactionStatus(
-                            transactionDetail?.transactionStatus
-                          )?.name
-                        }
-                      </span>
-                    </div>
-                  </div>
-                  <div className="mb-2">
-                    <strong>Payment Receipt:</strong>
-                    <button
-                      id="receiptLink"
-                      onClick={() => handleDownload(transactionDetail?.image)}
-                      className="btn btn-outline-primary btn-sm ms-2"
-                    >
-                      Download Receipt
-                    </button>
-                  </div>
-                </div>
-              </div>
+          {transactionDetail?.image && (
+            <div className={styles.actionsRow}>
+              <span className={styles.receiptLabel}>Payment Receipt</span>
+              <button
+                type="button"
+                className={styles.primaryButton}
+                onClick={() => handleDownload(transactionDetail?.image)}
+              >
+                Download Receipt
+              </button>
             </div>
-          ) : transactionDetail?.receipientId === UserId ? (
-            <div className="container">
-              <div className="transaction-box">
-                <div className="row">
-                  <div className="col-md-6 transaction-detail">
-                    <p>Name: {transactionDetail?.payOutData?.fullName}</p>
-                    <p>Email: {transactionDetail?.payOutData?.email}</p>
-                    <p>
-                      Transaction ID :{' '}
-                      {transactionDetail?.payOutData?.payoutTransactionId}
-                    </p>
-                    <p>
-                      Transaction Date :{' '}
-                      {moment(
-                        transactionDetail?.payOutData?.payoutDate
-                      )?.format('lll')}
-                    </p>
-                    <PriceBreakDownCard
-                      orderType="primary"
-                      type="transaction"
-                      IntegrityTracker={transactionDetail?.integrityTracker}
-                      TrackerFee={transactionDetail?.trackerFee}
-                      platformFee={transactionDetail?.fees}
-                      trackerCost={transactionDetail?.trackerData?.trackerCost}
-                      total={transactionDetail?.amount}
-                      orderAmoount={transactionDetail?.subTotal}
-                    />
-                    {/* <p>Transaction Amount : $ {transactionDetail?.amount}</p> */}
-                  </div>
-                  <div className="col-md-6 bank-detail">
-                    <p>
-                      <strong>Bank Details :</strong>
-                    </p>
-                    <p>
-                      {' '}
-                      {transactionDetail?.payOutData?.accountDetails &&
-                        parse(transactionDetail?.payOutData?.accountDetails)}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : (
-            ''
           )}
-        </div>
+        </section>
       </div>
     </Spinner>
   );

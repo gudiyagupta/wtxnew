@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Tabs from '../../../components/custom-tab/index';
 import RfqTabData from '.';
 import OrderList from './OrderList';
@@ -8,13 +8,15 @@ import SecondaryList from './SecondaryList';
 
 const OrderHistoryTab = () => {
   const [selectedMainTabIndex, setselectedMainTabIndex] = useState('0');
+  const [primaryCount, setPrimaryCount] = useState(0);
+  const [secondaryCount, setSecondaryCount] = useState(0);
   const [options, setOptions] = useState([
     {
-      name: 'Primary Orders',
+      label: 'Primary Orders',
       status: false,
     },
     {
-      name: 'Secondary Orders',
+      label: 'Secondary Orders',
       status: false,
     },
   ]);
@@ -32,22 +34,32 @@ const OrderHistoryTab = () => {
     const getTabIndex = window.localStorage.getItem('OrderMainTabIndex') || '0';
     setselectedMainTabIndex(getTabIndex);
   }, [options]);
+
+  const tabOptions = useMemo(
+    () =>
+      options.map((opt: any, index: number) => ({
+        ...opt,
+        name: `${opt.label} (${index === 0 ? primaryCount : secondaryCount})`,
+      })),
+    [options, primaryCount, secondaryCount]
+  );
+
   return (
     <div className="table-tabs rounded poContainer mt-10 mt-md-0">
       <Tabs
-        options={options}
+        options={tabOptions}
         updateState={updateOptions}
         selectedTab={selectedMainTabIndex}
         // type="Main-tab"
       />
       {(options[0]?.status || selectedMainTabIndex === '0') && (
         <>
-          <OrderList />
+          <OrderList onCountChange={setPrimaryCount} />
         </>
       )}
       {(options[1]?.status || selectedMainTabIndex === '1') && (
         <>
-          <SecondaryList />
+          <SecondaryList onCountChange={setSecondaryCount} />
         </>
       )}
     </div>

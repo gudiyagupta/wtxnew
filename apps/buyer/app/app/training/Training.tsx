@@ -36,90 +36,76 @@ const Training = () => {
   const tutorials = data?.getTutorialDetails?.data;
   return (
     <>
-      <div className="container-fluid mt-4 mb-4 bg-white">
-        <div className="px-2 px-md-4 mt-10 mt-md-0">
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
-            <div className="">
-              <div className="tb-title">Training Resources</div>
-            </div>
-
-            <div>
-              <TableHeader
-                dropdown={true}
-                statusOptions={['Latest to Oldest', 'Oldest to Latest']}
-                searchPlaceholder="Search By Title"
-                onChange={(e: any) => {
-                  setSearchParam(e.target.value);
-                }}
-                handleChange={(e: any) => {
-                  setSelectFilter(e.target.value);
-                  trackMixpanelEvent(BUYER_TRAINING_MANAGEMENT_FILTER, {
-                    filterKeyword: e.target.value,
-                  });
-                }}
-              />
-            </div>
+      <div className="training-wrapper">
+        <div className="training-header">
+          <h1 className="training-title">Training Resources</h1>
+          <div className="training-controls">
+            <TableHeader
+              dropdown={true}
+              statusOptions={['Latest to Oldest', 'Oldest to Latest']}
+              searchPlaceholder="Search by title"
+              onChange={(e: any) => {
+                setSearchParam(e.target.value);
+              }}
+              handleChange={(e: any) => {
+                setSelectFilter(e.target.value);
+                trackMixpanelEvent(BUYER_TRAINING_MANAGEMENT_FILTER, {
+                  filterKeyword: e.target.value,
+                });
+              }}
+            />
           </div>
-
-          <hr />
-
-          <Spinner show={loading}>
-            <div className="tutorial-list">
-              {tutorials?.length > 0 ? (
-                <>
-                  {tutorials?.map((tutorial: any, index: any) => {
-                    const imageAtatchment = tutorial?.thumbnail;
-                    return (
-                      <div
-                        className={`tutorial-card d-flex flex-column flex-lg-row  ${'card-left'}`}
-                        key={tutorial?.id}
-                      >
-                        <div className="attachment-container">
-                          <div>
-                            <img
-                              alt="product_image"
-                              src={
-                                imageAtatchment?.url
-                                  ? imageAtatchment?.url
-                                  : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
-                              }
-                              height={200}
-                              width={300}
-                              className="rounded border border-secondary object-fit-contain"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="text-container">
-                          <h3>{tutorial?.title}</h3>
-                          <p>{tutorial?.excerpt && tutorial?.excerpt}</p>
-                          <p
-                            onClick={() => {
-                              window.location.href = `/app/training/detail?id=${tutorial?.id}`;
-                              trackMixpanelEvent(
-                                BUYER_TRAINING_MANAGEMENT_VIEW_DETAIL,
-                                {
-                                  tutorialId: tutorial?.id,
-                                }
-                              );
-                            }}
-                            className="btn btn-dark text-white w-lg-20"
-                          >
-                            Read More
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </>
-              ) : (
-                <>
-                  <h3 className="text-center mt-5">Data Not Found!</h3>
-                </>
-              )}
-            </div>
-          </Spinner>
         </div>
+
+        <Spinner show={loading}>
+          <div className="training-table">
+            {tutorials?.length > 0 ? (
+              tutorials?.map((tutorial: any) => {
+                const imageAtatchment = tutorial?.thumbnail;
+                return (
+                  <div className="training-row " key={tutorial?.id}>
+                    <div className="training-row-info">
+                      <div className="training-row-thumb">
+                        <img
+                          alt="training_thumbnail"
+                          src={
+                            imageAtatchment?.url
+                              ? imageAtatchment?.url
+                              : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
+                          }
+                        />
+                      </div>
+                      <div className="training-row-text">
+                        <p className="training-row-title">{tutorial?.title}</p>
+                        {tutorial?.excerpt && (
+                          <p className="training-row-desc">{tutorial?.excerpt}</p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="training-row-action">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          window.location.href = `/app/training/detail?id=${tutorial?.id}`;
+                          trackMixpanelEvent(
+                            BUYER_TRAINING_MANAGEMENT_VIEW_DETAIL,
+                            {
+                              tutorialId: tutorial?.id,
+                            }
+                          );
+                        }}
+                      >
+                        Read more
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="training-empty">No training resources found.</div>
+            )}
+          </div>
+        </Spinner>
       </div>
     </>
   );

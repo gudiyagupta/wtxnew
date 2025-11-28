@@ -68,7 +68,7 @@ const OpenRFQ = (props: any) => {
       return false
     }
     const isBankAccountAdded = ppdUserDetail && ppdUserDetail?.isAccountAdded
-    if (!isBankAccountAdded && bankListData?.fetchPlaidDetail?.accounts?.length === 0) {
+    if (!isBankAccountAdded && !bankListData?.fetchPlaidDetail?.accounts) {
       SetShowOnboardingAlert(true)
       setAlertText({
         line1: 'Please add your bank account before sending a quote.',
@@ -91,6 +91,9 @@ const OpenRFQ = (props: any) => {
   }[] = [];
 
   apiData?.forEach((item: any, index: number) => {
+    const isExpired = item._source?.expiryDate !== null && 
+                     currentDate > new Date(item._source?.expiryDate);
+    
     const newItem = {
       title: 'RFQ ID:',
       image: `${item?._source?.attachments?.[0]?.type === 'image'
@@ -105,6 +108,7 @@ const OpenRFQ = (props: any) => {
       buyerId: item?._source?.buyerId,
       buyerName: item?._source?.buyerName,
       buyerImage: '',
+      isExpired: isExpired,
       items: [
         {
           key: 'RFQ Posted By: ',
@@ -131,19 +135,10 @@ const OpenRFQ = (props: any) => {
       ],
       labels: [
         {
-          name:
-
-            item?.expiryDate !== null &&
-              currentDate > new Date(item?.expiryDate)
-              ? 'Expired'
-              : 'Active',
-          type:
-            item?.expiryDate !== null &&
-              currentDate > new Date(item?.expiryDate)
-              ? 'error'
-              : 'success',
-        },
-      ],
+          name: isExpired ? 'Expired' : 'Active',
+          type: isExpired ? 'error' : 'success'
+        }
+      ]
     };
     newArray.push(newItem);
   });
