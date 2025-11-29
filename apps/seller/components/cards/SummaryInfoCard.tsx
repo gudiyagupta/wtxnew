@@ -23,6 +23,10 @@ interface SummaryInfoCardProps {
   metrics?: SummaryMetric[];
   metricColumns?: SummaryMetric[][];
   className?: string;
+  address?: string;
+  onViewProfile?: () => void;
+  showSeeMore?: boolean;
+  onSeeMore?: () => void;
 }
 
 const STAR_COUNT = 5;
@@ -37,6 +41,10 @@ const SummaryInfoCard = ({
   metrics,
   metricColumns,
   className,
+  address,
+  onViewProfile,
+  showSeeMore = false,
+  onSeeMore,
 }: SummaryInfoCardProps) => {
   const roundedRating =
     typeof rating === 'number' && !Number.isNaN(rating)
@@ -45,6 +53,7 @@ const SummaryInfoCard = ({
 
   return (
     <div className={clsx(styles.card, className)}>
+      {/* Top Section - Buyer Company Details */}
       <div className={styles.header}>
         <div className={styles.identity}>
           <div className={styles.avatarWrapper}>
@@ -61,13 +70,9 @@ const SummaryInfoCard = ({
             )}
           </div>
           <div className={styles.identityCopy}>
-            <p className={styles.title}>{title}</p>
-            {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
-            {typeof roundedRating === 'number' && (
-              <div className={styles.ratingRow}>
-                <span className={styles.ratingValue}>
-                  {ratingLabel ?? roundedRating.toFixed(1)}
-                </span>
+            <div className={styles.titleRow}>
+              <p className={styles.title}>{title}</p>
+              {typeof roundedRating === 'number' && (
                 <div className={styles.starRow} aria-label="buyer rating">
                   {Array.from({ length: STAR_COUNT }).map((_, idx) => (
                     <span
@@ -81,41 +86,47 @@ const SummaryInfoCard = ({
                     </span>
                   ))}
                 </div>
-              </div>
-            )}
+              )}
+            </div>
+            {address && <p className={styles.address}>{address}</p>}
           </div>
         </div>
-        {rightMeta && rightMeta.length > 0 && (
-          <div className={styles.rightMeta}>
-            {rightMeta.map((meta, idx) => (
-              <p key={idx} className={styles.metaLine}>
-                {meta.label}{' '}
-                <span className={styles.metaHighlight}>{meta.value}</span>
-              </p>
-            ))}
-          </div>
+        {onViewProfile && (
+          <button className={styles.viewProfileButton} onClick={onViewProfile}>
+            View Profile
+          </button>
         )}
       </div>
-      <div className={styles.metricsSection}>
-        {(metricColumns || (metrics ? [metrics] : [])).map(
-          (column, colIdx) => (
-            <div
-              key={colIdx}
-              className={clsx(
-                styles.metricsColumn,
-                colIdx > 0 && styles.metricsColumnDivider
-              )}
-            >
-              {column?.map((metric, idx) => (
-                <div key={idx} className={styles.metricRow}>
-                  <span className={styles.metricLabel}>{metric.label}</span>
-                  <span className={styles.metricValue}>
-                    {metric.value ?? 'N/A'}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )
+
+      {/* Bottom Section - RFQ Details */}
+      <div className={styles.rfqDetailsSection}>
+        <div className={styles.rfqDetailsGrid}>
+          {/* First Column - Labels and Values combined (like third column) */}
+          <div className={styles.rfqColumn}>
+            {(metricColumns?.[0] || (metrics ? [metrics[0], metrics[1], metrics[2]] : [])).map((metric, idx) => (
+              <div key={idx} className={styles.rfqDetailRow}>
+                <span className={styles.rfqLabel}>{metric?.label}</span>
+                <span className={styles.rfqValue}>{metric?.value ?? 'N/A'}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Second Column - Labels and Values */}
+          <div className={styles.rfqColumn}>
+            {(metricColumns?.[1] || (metrics ? metrics.slice(3) : [])).map((metric, idx) => (
+              <div key={idx} className={styles.rfqDetailRow}>
+                <span className={styles.rfqLabel}>{metric?.label}</span>
+                <span className={styles.rfqValue}>{metric?.value ?? 'N/A'}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {showSeeMore && (
+          <button className={styles.seeMoreButton} onClick={onSeeMore}>
+            See More
+            <i className="bi bi-chevron-down"></i>
+          </button>
         )}
       </div>
     </div>

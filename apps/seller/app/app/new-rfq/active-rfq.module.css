@@ -137,16 +137,19 @@
 }
 
 .actionButtonprimary {
-  background: #0fac6a;
-  border-color: #0fac6a;
+  background: #1FC16B;
+  border-color: #1FC16B;
   color: #ffffff;
-  box-shadow: 0 12px 20px -10px rgba(15, 172, 106, 0.6);
+  box-shadow: 0 4px 12px rgba(31, 193, 107, 0.35);
+  font-size: 14px;
+  padding: 10px 24px;
 }
 
 .actionButtonprimary:hover:not(:disabled) {
-  background: #099258;
-  border-color: #099258;
+  background: #1FC16B;
+  border-color: #1FC16B;
   transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(31, 193, 107, 0.4);
 }
 
 .actionButtonsecondary {
@@ -230,6 +233,25 @@
   justify-content: center;
 }
 
+.loadingContainer {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 60px 32px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+}
+
+.loadingText {
+  margin-top: 16px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #667085;
+}
+
 .emptyResult {
   background: #ffffff;
   border-radius: 16px;
@@ -263,6 +285,37 @@
   border-radius: 18px;
   padding: 24px 28px;
   border: 1px solid #eef2f6;
+  position: relative;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+  box-shadow: 0 2px 8px rgba(31, 193, 107, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.rfqCardNew {
+  border: 2px solid #a6f4c5;
+  box-shadow: 0 4px 12px rgba(166, 244, 197, 0.3), 0 2px 6px rgba(31, 193, 107, 0.15);
+}
+
+.rfqCardExpired {
+  opacity: 0.6;
+  filter: blur(1px);
+  pointer-events: none;
+}
+
+.newBadge {
+  position: absolute;
+  top: -22px;
+  left: 20px;
+  background: #1FC16B;
+  color: #ffffff;
+  padding: 5px 14px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  z-index: 1;
+  box-shadow: 0 2px 6px rgba(31, 193, 107, 0.4);
+  line-height: 1.2;
 }
 
 .rfqCardHeader {
@@ -270,6 +323,47 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
+  margin-top: 8px;
+}
+
+.rfqCardHeaderLeft {
+  flex: 1;
+  min-width: 0;
+}
+
+.rfqCardHeaderRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.primaryActionButton {
+  background: #16a34a;
+  color: #ffffff;
+  border-radius: 999px;
+  border: none;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(22, 163, 74, 0.25);
+  white-space: nowrap;
+}
+
+.primaryActionButton:hover {
+  background: #15803d;
+}
+
+.rfqTimeAgo {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #099258;
+  line-height: 1.4;
 }
 
 .rfqTitle {
@@ -277,6 +371,7 @@
   font-size: 20px;
   font-weight: 600;
   color: #101828;
+  line-height: 1.4;
 }
 
 .rfqSubtitle {
@@ -286,12 +381,52 @@
   color: #667085;
 }
 
+.rfqMenuButton {
+  background: transparent;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  color: #667085;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  font-size: 20px;
+  line-height: 1;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.rfqMenuButton:hover {
+  background-color: #f2f4f7;
+  color: #101828;
+}
+
+.rfqMenuButton:focus {
+  outline: 2px solid #0fac6a;
+  outline-offset: 2px;
+}
+
 .expiryBadge {
-  /* padding: 6px 12px; */
-  border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
-  /* color: #099258; */
+  color: #101828;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.expiryExpired {
+  color: #b42318;
+}
+
+.expiryExpiring {
+  color: #099258;
+}
+
+.expiryNeutral {
+  color: #101828;
 }
 
 .rfqDescription {
@@ -301,11 +436,20 @@
   color: #475467;
 }
 
-.rfqMeta {
+.rfqCardFooter {
   margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rfqMeta {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  align-items: center;
 }
 
 .badge {
@@ -313,42 +457,44 @@
   align-items: center;
   justify-content: center;
   padding: 6px 14px;
-  border-radius: 5px;
+  border-radius: 8px;
   border: 1px solid #e6e6e8;
-  background-color: ffffff;
+  background-color: #ffffff;
   color: #393939;
   gap: 2px;
   font-size: 13px;
   font-weight: 600;
   text-transform: capitalize;
+  line-height: 1.2;
+  min-height: 28px;
 }
 
 .toneSuccess {
-  background: #fff;
+  background: #ffffff;
   border-color: #a6f4c5;
   color: #099258;
 }
 
 .toneWarning {
-  background: #fff6ed;
+  background: #ffffff;
   border-color: #fed7aa;
   color: #b93815;
 }
 
 .toneInfo {
-  background: #eef4ff;
-  border-color: #c7d7fe;
-  color: #1849a9;
+  background: #ffffff;
+  border-color: #0088FF;
+  color: #0088FF;
 }
 
 .toneNeutral {
-  background: #f2f4f7;
+  background: #ffffff;
   border-color: #d0d5dd;
   color: #475467;
 }
 
 .toneDanger {
-  background: #fef3f2;
+  background: #ffffff;
   border-color: #f4aaaa;
   color: #b42318;
 }
@@ -401,10 +547,28 @@
   .rfqCardHeader {
     flex-direction: column;
     align-items: flex-start;
+    gap: 12px;
+  }
+
+  .rfqCardHeaderRight {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .rfqCardFooter {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
   }
 
   .rfqGrid {
     gap: 16px;
+  }
+
+  .newBadge {
+    left: 16px;
+    font-size: 11px;
+    padding: 3px 10px;
   }
 }
 

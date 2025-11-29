@@ -792,9 +792,6 @@ export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
 export const GET_COMBINED_RFQS = gql`
 query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
   getCombinedRFQs(input: $input) {
-    success
-    message
-    total
     items {
       id
       typename
@@ -805,10 +802,6 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       status
       createdAt
       updatedAt
-      changeRequest {
-        message
-        read
-      }
       buyerId
       currentBids
       deleted
@@ -888,6 +881,10 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       trackerData
       selectedQuoteId
       sellerPoId
+      changeRequest {
+        message
+        read
+      }
     }
   }
 }

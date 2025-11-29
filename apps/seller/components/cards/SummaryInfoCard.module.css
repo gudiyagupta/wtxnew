@@ -1,66 +1,86 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
 
 .card {
-  border: 1px solid #eceff3;
-  border-radius: 18px;
+  border-top: 2px solid #E6E6E8;
+  border-bottom: 2px solid #E6E6E8;
+  border-left: 1px solid #E6E6E8;
+  border-right: 1px solid #E6E6E8;
+  border-radius: 0;
   background: #fff;
-  /* padding: 20px 24px; */
   box-shadow: 0 4px 16px rgb(15 23 42 / 4%);
   font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
 }
 
 .header {
   display: flex;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: center;
-  padding: 14px 20px;
-  border-bottom: 1px solid #f1f3f6;
+  align-items: flex-start;
+  padding: 20px 24px;
+  border-bottom: 1px solid #E6E6E8;
+  background: #fff;
 }
 
 .identity {
   display: flex;
   gap: 16px;
-  align-items: center;
+  align-items: flex-start;
+  flex: 1;
 }
 
 .avatarWrapper {
   width: 64px;
   height: 64px;
-  border-radius: 14px;
+  border-radius: 8px;
   overflow: hidden;
-  background: #f4f6fb;
+  background: #000;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  color: #475569;
+  color: #fff;
   text-transform: uppercase;
+  flex-shrink: 0;
 }
 
 .avatar {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 14px;
+  border-radius: 8px;
 }
 
 .avatarFallback {
   font-size: 1.2rem;
+  color: #fff;
 }
 
 .identityCopy {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
+  flex: 1;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .title {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   font-weight: 700;
   color: #111827;
+}
+
+.address {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
 .subtitle {
@@ -70,9 +90,9 @@
 }
 
 .ratingRow {
-  display: flex;
+  display: inline-flex;
+  gap: 2px;
   align-items: center;
-  gap: 8px;
 }
 
 .ratingValue {
@@ -91,12 +111,45 @@
 }
 
 .star {
-  font-size: 0.9rem;
+  font-size: 1rem;
   color: #e5e7eb;
 }
 
 .starFull {
   color: #fbbf24;
+}
+
+.viewProfileButton {
+  background:#ffffff;
+ 
+  border: 1px solid #0088FF;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+ 
+  white-space: nowrap;
+  flex-shrink: 0;
+  height: auto;
+  color:#0088FF;;
+  line-height: 1.4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 136, 255, 0.2);
+}
+
+.viewProfileButton:hover {
+  color:#ffffff;
+  background: #0070cc;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 136, 255, 0.3);
+}
+
+.viewProfileButton:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0, 136, 255, 0.2);
 }
 
 .rightMeta {
@@ -112,6 +165,74 @@
 .metaHighlight {
   font-weight: 700;
   color: #111827;
+}
+
+.rfqDetailsSection {
+  padding: 18px 28px 20px;
+  background: #fff;
+  position: relative;
+  border-top: 1px solid #E6E6E8;
+  border-bottom-left-radius: 18px;
+  border-bottom-right-radius: 18px;
+}
+
+.rfqDetailsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.rfqColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rfqDetailRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+  position: relative;
+}
+
+.rfqLabel {
+  font-weight: 500;
+  color: #6b7280;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.rfqValue {
+  font-weight: 500;
+  color: #111827;
+  font-size: 0.9rem;
+}
+
+
+.seeMoreButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: #0088FF;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 8px 0;
+  margin-top: 16px;
+  transition: color 0.2s ease;
+}
+
+.seeMoreButton:hover {
+  color: #0070cc;
+}
+
+.seeMoreButton i {
+  font-size: 0.8rem;
 }
 
 .metricsGrid {
@@ -146,7 +267,6 @@
   display: flex;
   justify-content: space-between;
   padding: 4px 20px;
-  /* border-top: 1px solid #f4f6fb; */
   font-size: 0.98rem;
   color: #4b5563;
   gap: 16px;
@@ -171,6 +291,22 @@
   .header {
     flex-direction: column;
     align-items: flex-start;
+    gap: 16px;
+  }
+
+  .viewProfileButton {
+    width: 100%;
+  }
+
+  .rfqDetailsGrid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .supplierIcon {
+    position: static;
+    transform: none;
+    margin-left: auto;
   }
 
   .rightMeta {

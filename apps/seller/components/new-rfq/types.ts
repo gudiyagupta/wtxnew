@@ -15,5 +15,13 @@ export interface RfqItem {
   expiresOn?: string;
   createdAt: string;
   metrics: RfqMetrics;
+  // Optional extended fields used by ongoing RFQ cards and details
+  quantity?: number;
+  unit?: string;
+  integrityTracker?: boolean | null;
+  productQuotePrice?: number;
+  totalEstimatedValue?: number;
+  estimatedPreparationTimeDays?: number;
+  hasChangeRequest?: boolean;
 }
 

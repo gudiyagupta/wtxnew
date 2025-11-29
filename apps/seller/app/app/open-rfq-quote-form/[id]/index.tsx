@@ -1,6 +1,6 @@
 'use client';
 // third party
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
@@ -40,10 +40,14 @@ import StockWarningModal from '../../../../components/modal/StockWarningModal';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
+  const searchParams = useSearchParams();
+  const mode = searchParams.get('mode');
+  const isOngoingUpdate = mode === 'ongoingUpdate';
   const {
     currentSeller,
     setcurrentSeller,
     sendForm,
+    updateOngoingQuote,
     productListData,
     productId,
     setProductId,
@@ -93,6 +97,8 @@ const RfqOpenSendQuote = (props: any) => {
   const [addresses, setAddresses] = useState<any[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [showAddAddressForm, setShowAddAddressForm] = useState(false);
+  const [showProductMenu, setShowProductMenu] = useState(false);
+  const [supportingDocs, setSupportingDocs] = useState<any[]>([]);
   const [newAddressData, setNewAddressData] = useState({
     addressLine1: '',
     addressLine2: '',
@@ -128,6 +134,26 @@ const RfqOpenSendQuote = (props: any) => {
       fetchDetails(matchedItem);
     }
   }, [matchedItem]);
+
+  // Close product menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (showProductMenu) {
+        const target = event.target as HTMLElement;
+        if (!target.closest('[data-product-menu]')) {
+          setShowProductMenu(false);
+        }
+      }
+    };
+
+    if (showProductMenu) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showProductMenu]);
 
   const fetchDetails = (matchedItem: any) => {
     setShowSpinner(true);
@@ -167,6 +193,33 @@ const RfqOpenSendQuote = (props: any) => {
     TrackersRequired: '',
     trackerCost: '',
   });
+
+  // UI-only: basis for tracker requirement (Per Box / Per Pallet)
+  const [requiredTrackersOn, setRequiredTrackersOn] = useState<'per_box' | 'per_pallet'>('per_box');
+
+  // Supporting documents handlers (UI only)
+  const handleAddSupportingDocs = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.onchange = (e: any) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      setSupportingDocs((prev: any[]) => [
+        ...prev,
+        ...files.map((file: any) => ({
+          id: `${Date.now()}-${file.name}-${Math.random().toString(36).slice(2)}`,
+          file,
+        })),
+      ]);
+    };
+    input.click();
+  };
+
+  const handleRemoveSupportingDoc = (id: string) => {
+    setSupportingDocs((prev: any[]) => prev.filter((doc) => doc.id !== id));
+  };
 
   const [packages, setPackages] = useState<Package[]>([
     {
@@ -663,31 +716,53 @@ console.log("formdata",formData)
     setLoading(true);
     const toastId = toast.loading('Loading...');
     try {
-      // api calling - send open RFQ quote
-      const { data } = await sendForm({
-        variables: dataToSubmit,
-      });
+      let responseData: any;
 
-      // track mixpanel event
-      trackMixpanelEvent(TRACK_OPEN_RFQ_QUOTE_SUBMIT, {
-        success: data?.insertOpenRFQQuote?.success,
-      });
+      if (isOngoingUpdate) {
+        // Update existing ongoing RFQ quote
+        const { data } = await updateOngoingQuote({
+          variables: {
+            rfqId: id,
+            sellerId: currentSeller,
+            input: dataToSubmit.input,
+          },
+        });
+        responseData = data?.insertOngoingDiscussionRFQDetailsById;
 
-      if (data?.insertOpenRFQQuote?.success === false) {
-        toast.dismiss(toastId);
-        if (!data?.insertOpenRFQQuote?.isBankAdded) {
-          setShoBankConfimation(true);
+        if (responseData?.success === false) {
+          toast.dismiss(toastId);
+          toast.error(responseData?.message || 'Failed to update quote');
         } else {
-          toast.error(data?.insertOpenRFQQuote?.message);
+          toast.dismiss(toastId);
+          toast.success(responseData?.message || 'Quote updated successfully');
         }
       } else {
-        toast.dismiss(toastId);
-        toast.success(data?.insertOpenRFQQuote?.message);
-        AddSellerQuoteRecommendation({
+        // api calling - send open RFQ quote
+        const { data } = await sendForm({
+          variables: dataToSubmit,
+        });
+
+        // track mixpanel event
+        trackMixpanelEvent(TRACK_OPEN_RFQ_QUOTE_SUBMIT, {
+          success: data?.insertOpenRFQQuote?.success,
+        });
+
+        if (data?.insertOpenRFQQuote?.success === false) {
+          toast.dismiss(toastId);
+          if (!data?.insertOpenRFQQuote?.isBankAdded) {
+            setShoBankConfimation(true);
+          } else {
+            toast.error(data?.insertOpenRFQQuote?.message);
+          }
+        } else {
+          toast.dismiss(toastId);
+          toast.success(data?.insertOpenRFQQuote?.message);
+          AddSellerQuoteRecommendation({
             rfqId: id,
             quoteId: data?.insertOpenRFQQuote?.quoteId,
-           rfqType: 'Seller'
-        })
+            rfqType: 'Seller',
+          });
+        }
       }
       setLoading(false);
     } catch (err: any) {
@@ -827,7 +902,7 @@ console.log("formdata",formData)
     productDetailData?.getProductDetailsById?.data,
   ]);
 
-  // api call - get total cost
+  // api call - get total cost based on tracker inputs
   useEffect(() => {
     setTrackerDetailsError('');
     if (
@@ -850,7 +925,7 @@ console.log("formdata",formData)
     formData?.TrackersRequired,
   ]);
 
-  // update value of tracker required
+  // update value of trackers required based on pallets and trackers per pallet
   useEffect(() => {
     if (formData?.noOfPallets && formData?.TrackerPerPallet) {
       setFormData((prev: any) => ({
@@ -936,6 +1011,7 @@ console.log("formdata",formData)
                           rfqDetails={rfqDetails}
                           attachments={attachments}
                           businessDetails={businessDetails}
+                          businessAddress={businessAddress}
                         />
                       ) : (
                         <>
@@ -964,7 +1040,7 @@ console.log("formdata",formData)
                               <div style={{
                                 border: '1px solid #eceff3',
                                 borderRadius: '18px',
-                                background: '#fff',
+                                background: '#F3F5F7',
                                 boxShadow: '0 4px 16px rgb(15 23 42 / 4%)',
                                 fontFamily: "'DM Sans', sans-serif",
                                 marginTop: '16px',
@@ -982,162 +1058,19 @@ console.log("formdata",formData)
                                     color: '#111827',
                                     fontFamily: "'DM Sans', sans-serif",
                                   }}>
-                                    Apply RFQ Enter Product Details
+                                    Post your Quotation
                                   </h3>
                                 </div>
 
                                 {/* Card Body */}
                                 <div style={{
                                   padding: '20px 24px',
+                                  background: '#F3F5F7',
                                 }}>
                                   <div className="row">
                                     <div className="col-12 col-md-12 col-lg-12">
-                                      {/* Select Product Dropdown */}
+                                      {/* Three Input Fields - Arranged Horizontally (Moved to top) */}
                                       <div className="row mb-3">
-                                        <div className="col-md-12">
-                                          <label className="tit-2-a">
-                                            Select Product
-                                            <span className="text-danger">*</span>
-                                          </label>
-                                          <Select
-                                            name="product"
-                                            placeholder="Select Product"
-                                            options={productList}
-                                            value={productList?.find(
-                                              (item: any) => item?.id === productId
-                                            )}
-                                            onChange={(e: any) => {
-                                              setFormData((prev: any) => ({
-                                                ...prev,
-                                                product: e?.id,
-                                              }));
-                                              setProductId(e?.id);
-                                            }}
-                                          />
-                                          {errors.product && touched.product && (
-                                            <p className="text-danger">
-                                              {errors.product}
-                                            </p>
-                                          )}
-                                        </div>
-                                      </div>
-
-                                      {/* Product Details Row - Horizontal Layout */}
-                                      {productId && productDetailData?.getProductDetailsById?.data && (
-                                        <div className="row mb-4">
-                                          <div className="col-12">
-                                            <div style={{
-                                              backgroundColor: '#fff',
-                                              borderRadius: '8px',
-                                              border: '1px solid #e5e7eb',
-                                              padding: '12px 16px',
-                                              display: 'flex',
-                                              alignItems: 'center',
-                                              gap: '16px',
-                                              flexWrap: 'wrap',
-                                              position: 'relative',
-                                            }}>
-                                              {/* Product Image Placeholder */}
-                                              <div style={{
-                                                width: '30px',
-                                                height: '30px',
-                                                backgroundColor: '#e0e0e0',
-                                                borderRadius: '4px',
-                                                flexShrink: 0,
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                overflow: 'hidden',
-                                              }}>
-                                                {productDetailData?.getProductDetailsById?.data?.image ? (
-                                                  <img
-                                                    src={productDetailData?.getProductDetailsById?.data?.image}
-                                                    alt="Product"
-                                                    style={{
-                                                      width: '100%',
-                                                      height: '100%',
-                                                      objectFit: 'cover',
-                                                    }}
-                                                  />
-                                                ) : null}
-                                              </div>
-
-                                              {/* Product Name */}
-                                              <div style={{ minWidth: '120px', flex: '1 1 auto' }}>
-                                                <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
-                                                  Product name
-                                                </div>
-                                                <div style={{ fontSize: '14px', fontWeight: 500, color: '#111827' }}>
-                                                  {productDetailData?.getProductDetailsById?.data?.productName || 'N/A'}
-                                                </div>
-                                              </div>
-
-                                              {/* Category */}
-                                              <div style={{ minWidth: '100px', flex: '1 1 auto' }}>
-                                                <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
-                                                  Category
-                                                </div>
-                                                <div style={{ fontSize: '14px', fontWeight: 500, color: '#111827' }}>
-                                                  {selectedCategory || 'N/A'}
-                                                </div>
-                                              </div>
-
-                                              {/* Sub Category */}
-                                              <div style={{ minWidth: '100px', flex: '1 1 auto' }}>
-                                                <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
-                                                  Sub Category
-                                                </div>
-                                                <div style={{ fontSize: '14px', fontWeight: 500, color: '#111827' }}>
-                                                  {selectedSubCategory || 'N/A'}
-                                                </div>
-                                              </div>
-
-                                              {/* HS Code */}
-                                              <div style={{ minWidth: '80px', flex: '1 1 auto' }}>
-                                                <div style={{ fontSize: '12px', color: '#6b7280', marginBottom: '4px' }}>
-                                                  HS Code
-                                                </div>
-                                                <div style={{ fontSize: '14px', fontWeight: 500, color: '#111827' }}>
-                                                  {formData?.hsnCode || hsnCode || 'N/A'}
-                                                </div>
-                                              </div>
-
-                                              {/* Trash Icon */}
-                                              <div
-                                                style={{
-                                                  cursor: 'pointer',
-                                                  flexShrink: 0,
-                                                  marginLeft: 'auto',
-                                                }}
-                                                onClick={() => {
-                                                  setProductId('');
-                                                  setFormData((prev: any) => ({
-                                                    ...prev,
-                                                    product: '',
-                                                    category: '',
-                                                    subCategory: '',
-                                                    hsnCode: '',
-                                                  }));
-                                                  setSelectedCategory('');
-                                                  setSelectedCategoryId('');
-                                                  setSelectedSubCategory('');
-                                                  setSelectedSubCategoryId('');
-                                                  setHsnCode('');
-                                                }}
-                                              >
-                                                <img
-                                                  src={trash.src}
-                                                  alt="Remove product"
-                                                  style={{ width: '20px', height: '20px' }}
-                                                />
-                                              </div>
-                                            </div>
-                                          </div>
-                                        </div>
-                                      )}
-
-                                      {/* Three Input Fields - Arranged Horizontally */}
-                                      <div className="row mb-2">
                                         <div className="col-12 col-md-4 mb-3 mb-md-0">
                                           <label className="tit-2-a">
                                             Product Quote Price ($)
@@ -1235,6 +1168,236 @@ console.log("formdata",formData)
                                             )}
                                         </div>
                                       </div>
+
+                                      {/* Select Product Dropdown */}
+                                      <div className="row mb-3">
+                                        <div className="col-md-12">
+                                          <label className="tit-2-a">
+                                            Select Product
+                                            <span className="text-danger">*</span>
+                                          </label>
+                                          <Select
+                                            name="product"
+                                            placeholder="Select Product"
+                                            options={productList}
+                                            value={productList?.find(
+                                              (item: any) => item?.id === productId
+                                            )}
+                                            onChange={(e: any) => {
+                                              setFormData((prev: any) => ({
+                                                ...prev,
+                                                product: e?.id,
+                                              }));
+                                              setProductId(e?.id);
+                                            }}
+                                          />
+                                          {errors.product && touched.product && (
+                                            <p className="text-danger">
+                                              {errors.product}
+                                            </p>
+                                          )}
+                                        </div>
+                                      </div>
+
+                                      {/* Product Card - New Design */}
+                                      {productId && productDetailData?.getProductDetailsById?.data && (
+                                        <div className="row mb-4">
+                                          <div className="col-12">
+                                            <div style={{
+                                              backgroundColor: '#fff',
+                                              borderRadius: '12px',
+                                              border: '1px solid #e5e7eb',
+                                              padding: '16px',
+                                              display: 'flex',
+                                              alignItems: 'center',
+                                              gap: '16px',
+                                              position: 'relative',
+                                            }}>
+                                              {/* Product Image - Larger Square */}
+                                              <div style={{
+                                                width: '80px',
+                                                height: '80px',
+                                                backgroundColor: '#f3f4f6',
+                                                borderRadius: '8px',
+                                                flexShrink: 0,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                overflow: 'hidden',
+                                              }}>
+                                                {productDetailData?.getProductDetailsById?.data?.image ? (
+                                                  <img
+                                                    src={productDetailData?.getProductDetailsById?.data?.image}
+                                                    alt="Product"
+                                                    style={{
+                                                      width: '100%',
+                                                      height: '100%',
+                                                      objectFit: 'cover',
+                                                    }}
+                                                  />
+                                                ) : (
+                                                  <div style={{
+                                                    width: '100%',
+                                                    height: '100%',
+                                                    backgroundColor: '#e5e7eb',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    color: '#9ca3af',
+                                                    fontSize: '24px',
+                                                  }}>
+                                                    📦
+                                                  </div>
+                                                )}
+                                              </div>
+
+                                              {/* Product Info Section */}
+                                              <div style={{ 
+                                                flex: '1 1 auto',
+                                                minWidth: 0,
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                gap: '4px',
+                                              }}>
+                                                {/* Product Name - Bold */}
+                                                <div style={{ 
+                                                  fontSize: '16px', 
+                                                  fontWeight: 700, 
+                                                  color: '#111827',
+                                                  lineHeight: '1.4',
+                                                }}>
+                                                  {productDetailData?.getProductDetailsById?.data?.productName || 'N/A'}
+                                                </div>
+                                                
+                                                {/* Product Details - HSN Code, Category, SubCategory */}
+                                                <div style={{ 
+                                                  fontSize: '14px', 
+                                                  color: '#6b7280',
+                                                  lineHeight: '1.4',
+                                                }}>
+                                                  {[
+                                                    formData?.hsnCode || hsnCode || productDetailData?.getProductDetailsById?.data?.attributes?.hsnCode,
+                                                    selectedCategory,
+                                                    selectedSubCategory
+                                                  ].filter(Boolean).join(', ') || 'N/A'}
+                                                </div>
+                                              </div>
+
+                                              {/* Right Section - Rating and Actions */}
+                                              <div style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '12px',
+                                                flexShrink: 0,
+                                              }}>
+                                                {/* Rating Badge - Always Display */}
+                                                <div style={{
+                                                  display: 'flex',
+                                                  alignItems: 'center',
+                                                  gap: '4px',
+                                                  backgroundColor: '#fff',
+                                                  border: '1px solid #e5e7eb',
+                                                  padding: '6px 12px',
+                                                  borderRadius: '8px',
+                                                  fontSize: '14px',
+                                                  fontWeight: 600,
+                                                  color: '#111827',
+                                                  boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
+                                                }}>
+                                                  <span>
+                                                    {(productDetailData?.getProductDetailsById?.data?.rating || 
+                                                      productDetailData?.getProductDetailsById?.data?.ratingValue || 
+                                                      4.7)?.toFixed(1)}
+                                                  </span>
+                                                  <span style={{ color: '#000', fontSize: '16px', lineHeight: '1' }}>★</span>
+                                                </div>
+
+                                                {/* Three Dots Menu Icon with Dropdown */}
+                                                <div style={{ position: 'relative' }} data-product-menu>
+                                                  <button
+                                                    type="button"
+                                                    style={{
+                                                      background: 'transparent',
+                                                      border: 'none',
+                                                      cursor: 'pointer',
+                                                      padding: '4px',
+                                                      display: 'flex',
+                                                      alignItems: 'center',
+                                                      justifyContent: 'center',
+                                                      color: '#6b7280',
+                                                      fontSize: '20px',
+                                                    }}
+                                                    onClick={(e) => {
+                                                      e.stopPropagation();
+                                                      setShowProductMenu(!showProductMenu);
+                                                    }}
+                                                  >
+                                                    <i className="bi bi-three-dots-vertical"></i>
+                                                  </button>
+
+                                                  {/* Dropdown Menu */}
+                                                  {showProductMenu && (
+                                                    <div
+                                                      style={{
+                                                        position: 'absolute',
+                                                        right: 0,
+                                                        top: '100%',
+                                                        marginTop: '8px',
+                                                        backgroundColor: '#fff',
+                                                        border: '1px solid #e5e7eb',
+                                                        borderRadius: '8px',
+                                                        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                                                        zIndex: 1000,
+                                                        minWidth: '150px',
+                                                      }}
+                                                      onClick={(e) => e.stopPropagation()}
+                                                    >
+                                                      <button
+                                                        type="button"
+                                                        style={{
+                                                          width: '100%',
+                                                          padding: '10px 16px',
+                                                          background: 'transparent',
+                                                          border: 'none',
+                                                          textAlign: 'left',
+                                                          cursor: 'pointer',
+                                                          color: '#dc2626',
+                                                          fontSize: '14px',
+                                                          transition: 'background-color 0.2s',
+                                                        }}
+                                                        onMouseEnter={(e) => {
+                                                          e.currentTarget.style.backgroundColor = '#fef2f2';
+                                                        }}
+                                                        onMouseLeave={(e) => {
+                                                          e.currentTarget.style.backgroundColor = 'transparent';
+                                                        }}
+                                                        onClick={() => {
+                                                          setProductId('');
+                                                          setFormData((prev: any) => ({
+                                                            ...prev,
+                                                            product: '',
+                                                            category: '',
+                                                            subCategory: '',
+                                                            hsnCode: '',
+                                                          }));
+                                                          setSelectedCategory('');
+                                                          setSelectedCategoryId('');
+                                                          setSelectedSubCategory('');
+                                                          setSelectedSubCategoryId('');
+                                                          setHsnCode('');
+                                                          setShowProductMenu(false);
+                                                        }}
+                                                      >
+                                                        Remove Product
+                                                      </button>
+                                                    </div>
+                                                  )}
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      )}
                                     </div>
                                   </div>
                                 </div>
@@ -1454,9 +1617,12 @@ console.log("formdata",formData)
                                     borderBottom: index < packages.length - 1 ? '1px solid #e5e7eb' : 'none',
                                   }}
                                 >
-                                  {/* Dimension Row */}
-                                  <div className="d-flex flex-wrap align-items-center" style={{ gap: '12px', marginBottom: '16px' }}>
-                                    {/* Unit Dropdown */}
+                                  {/* Package Dimensions & Weight - Single Row */}
+                                  <div
+                                    className="d-flex flex-wrap align-items-center"
+                                    style={{ gap: '12px', marginBottom: '8px' }}
+                                  >
+                                    {/* Dimension Unit Dropdown */}
                                     <select
                                       className="form-select"
                                       style={{
@@ -1493,7 +1659,7 @@ console.log("formdata",formData)
                                       }
                                       onWheel={(e) => e.currentTarget.blur()}
                                       style={{
-                                        flex: '1',
+                                        flex: '1 1 120px',
                                         minWidth: '120px',
                                         border: '1px solid #e5e7eb',
                                         borderRadius: '8px',
@@ -1518,7 +1684,7 @@ console.log("formdata",formData)
                                       }
                                       onWheel={(e) => e.currentTarget.blur()}
                                       style={{
-                                        flex: '1',
+                                        flex: '1 1 120px',
                                         minWidth: '120px',
                                         border: '1px solid #e5e7eb',
                                         borderRadius: '8px',
@@ -1543,31 +1709,13 @@ console.log("formdata",formData)
                                       }
                                       onWheel={(e) => e.currentTarget.blur()}
                                       style={{
-                                        flex: '1',
+                                        flex: '1 1 120px',
                                         minWidth: '120px',
                                         border: '1px solid #e5e7eb',
                                         borderRadius: '8px',
                                       }}
                                     />
 
-                                    {/* Delete icon for desktop */}
-                                    {index > 0 && (
-                                      <img
-                                        src={trash.src}
-                                        alt="delete"
-                                        onClick={() => removePackage(index)}
-                                        className="cursor-pointer"
-                                        style={{
-                                          width: '20px',
-                                          height: '20px',
-                                          marginLeft: 'auto',
-                                        }}
-                                      />
-                                    )}
-                                  </div>
-
-                                  {/* Weight & No. of Box Row */}
-                                  <div className="d-flex flex-wrap align-items-center" style={{ gap: '12px' }}>
                                     {/* Weight Unit Dropdown */}
                                     <select
                                       className="form-select"
@@ -1604,7 +1752,7 @@ console.log("formdata",formData)
                                       }}
                                       onWheel={(e) => e.currentTarget.blur()}
                                       style={{
-                                        flex: '1',
+                                        flex: '1 1 120px',
                                         minWidth: '120px',
                                         border: '1px solid #e5e7eb',
                                         borderRadius: '8px',
@@ -1629,54 +1777,46 @@ console.log("formdata",formData)
                                       }
                                       onWheel={(e) => e.currentTarget.blur()}
                                       style={{
-                                        flex: '1',
+                                        flex: '1 1 120px',
                                         minWidth: '120px',
                                         border: '1px solid #e5e7eb',
                                         borderRadius: '8px',
                                       }}
                                     />
-                                  </div>
 
-                                  {/* Delete icon for mobile */}
-                                  {index > 0 && (
-                                    <div className="d-flex justify-content-end d-md-none mt-2">
+                                    {/* Delete icon */}
+                                    {index > 0 && (
                                       <img
                                         src={trash.src}
+                                        alt="delete"
                                         onClick={() => removePackage(index)}
                                         className="cursor-pointer"
                                         style={{
                                           width: '20px',
                                           height: '20px',
+                                          marginLeft: 'auto',
                                         }}
                                       />
-                                    </div>
-                                  )}
+                                    )}
+                                  </div>
                                 </div>
                               ))}
 
-                              {/* Add another package button */}
+                              {/* Add another package link */}
                               <button
                                 type="button"
                                 onClick={() => addPackage()}
                                 style={{
-                                  background: '#f3f4f6',
-                                  border: '1px solid #e5e7eb',
-                                  borderRadius: '8px',
-                                  padding: '10px 16px',
-                                  color: '#374151',
+                                  background: 'transparent',
+                                  border: 'none',
+                                  padding: 0,
+                                  color: '#0088FF',
                                   fontWeight: 500,
                                   cursor: 'pointer',
-                                  display: 'flex',
+                                  display: 'inline-flex',
                                   alignItems: 'center',
-                                  gap: '8px',
-                                  marginTop: '16px',
-                                  alignSelf: 'flex-start',
-                                }}
-                                onMouseEnter={(e) => {
-                                  e.currentTarget.style.background = '#e5e7eb';
-                                }}
-                                onMouseLeave={(e) => {
-                                  e.currentTarget.style.background = '#f3f4f6';
+                                  gap: '6px',
+                                  marginTop: '12px',
                                 }}
                               >
                                 <span style={{ fontSize: '18px' }}>+</span>
@@ -1701,12 +1841,34 @@ console.log("formdata",formData)
                               }
                             >
                               {rfqDetails?.integrityTracker === false && (
-                                <div className='bg-secondary py-1 px-2 rounded text-white mb-3'>
+                                <div className="bg-secondary py-1 px-2 rounded text-white mb-3">
                                   Buyer has set <strong>Integrity Tracker</strong> as 'No'. If you add trackers, you will be responsible for the charges.
                                 </div>
                               )}
 
+                              {/* Tracker fields - single responsive row */}
                               <div className="d-flex flex-wrap align-items-center" style={{ gap: '12px' }}>
+                                {/* Required Trackers On */}
+                                <div className="flex-fill" style={{ minWidth: '180px' }}>
+                                  <label className="form-label mb-1" style={{ fontSize: '14px', fontWeight: 500 }}>
+                                    Required Trackers on
+                                  </label>
+                                  <select
+                                    className="form-select"
+                                    value={requiredTrackersOn}
+                                    onChange={(e) =>
+                                      setRequiredTrackersOn(e.target.value as 'per_box' | 'per_pallet')
+                                    }
+                                    style={{
+                                      border: '1px solid #e5e7eb',
+                                      borderRadius: '8px',
+                                    }}
+                                  >
+                                    <option value="per_box">Per Box</option>
+                                    <option value="per_pallet">Per Pallet</option>
+                                  </select>
+                                </div>
+
                                 {/* No of Pallets */}
                                 <div className="flex-fill" style={{ minWidth: '120px' }}>
                                   <label htmlFor="noOfPallets" className="form-label mb-1" style={{ fontSize: '14px', fontWeight: 500 }}>
@@ -1720,7 +1882,7 @@ console.log("formdata",formData)
                                     step={1}
                                     value={formData?.noOfPallets}
                                     onKeyDown={(event) => {
-                                      if (event.key == '.' || event.key === '-') {
+                                      if (event.key === '.' || event.key === '-') {
                                         event.preventDefault();
                                       }
                                     }}
@@ -1751,7 +1913,7 @@ console.log("formdata",formData)
                                     step={1}
                                     value={formData.BoxesPerPallet}
                                     onKeyDown={(event) => {
-                                      if (event.key == '.' || event.key === '-') {
+                                      if (event.key === '.' || event.key === '-') {
                                         event.preventDefault();
                                       }
                                     }}
@@ -1782,7 +1944,7 @@ console.log("formdata",formData)
                                     step={1}
                                     value={formData.TrackerPerPallet}
                                     onKeyDown={(event) => {
-                                      if (event.key == '.' || event.key === '-') {
+                                      if (event.key === '.' || event.key === '-') {
                                         event.preventDefault();
                                       }
                                     }}
@@ -1800,20 +1962,19 @@ console.log("formdata",formData)
                                   />
                                 </div>
 
-                                {/* Trackers Required */}
-                                <div className="flex-fill" style={{ minWidth: '120px' }}>
-                                  <label htmlFor="TrackerRequired" className="form-label mb-1" style={{ fontSize: '14px', fontWeight: 500 }}>
-                                    Trackers Required
+                                {/* Total Number of Tracker Required */}
+                                <div className="flex-fill" style={{ minWidth: '220px' }}>
+                                  <label className="form-label mb-1" style={{ fontSize: '14px', fontWeight: 500 }}>
+                                    Total Number of Tracker Required
                                   </label>
                                   <input
                                     type="number"
-                                    id="TrackerRequired"
                                     className="form-control"
                                     min={1}
                                     step={1}
                                     value={formData.TrackersRequired}
                                     onKeyDown={(event) => {
-                                      if (event.key == '.' || event.key === '-') {
+                                      if (event.key === '.' || event.key === '-') {
                                         event.preventDefault();
                                       }
                                     }}
@@ -1831,27 +1992,65 @@ console.log("formdata",formData)
                                   />
                                 </div>
 
-                                {/* Total Cost */}
-                                <div className="flex-fill" style={{ minWidth: '150px' }}>
+                                {/* Cost */}
+                                <div className="flex-fill" style={{ minWidth: '160px' }}>
                                   <label className="form-label mb-1" style={{ fontSize: '14px', fontWeight: 500 }}>
-                                    Total Cost
+                                    Cost
                                   </label>
                                   <div
-                                    className="form-control"
                                     style={{
-                                      background: '#f3f4f6',
-                                      border: '1px solid #e5e7eb',
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      padding: '6px 16px',
                                       borderRadius: '8px',
-                                      padding: '6px 12px',
-                                      color: '#374151',
-                                      fontWeight: 500,
+                                      border: '1px solid #e5e7eb',
+                                      backgroundColor: '#ffffff',
+                                      minWidth: '120px',
+                                      fontSize: '14px',
+                                      fontWeight: 600,
+                                      color: '#111827',
                                     }}
                                   >
-                                    $ = {formData?.trackerCost
+                                    ${' '}
+                                    {formData?.trackerCost
                                       ? parseFloat(formData?.trackerCost).toFixed(2)
                                       : '0.00'}
                                   </div>
                                 </div>
+                              </div>
+
+                              {/* Inventory banner */}
+                              <div
+                                style={{
+                                  marginTop: '16px',
+                                  padding: '10px 16px',
+                                  borderRadius: '8px',
+                                  backgroundColor: '#FFF7D1',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  gap: '8px',
+                                  fontSize: '14px',
+                                  color: '#4b5563',
+                                }}
+                              >
+                                <span>0 Trackers available in your inventory</span>
+                                <button
+                                  type="button"
+                                  style={{
+                                    border: 'none',
+                                    background: 'transparent',
+                                    padding: 0,
+                                    color: '#0088FF',
+                                    fontWeight: 500,
+                                    cursor: 'pointer',
+                                  }}
+                                  // TODO: Wire this up to tracker purchase flow
+                                  onClick={() => {}}
+                                >
+                                  Purchase Tracker
+                                </button>
                               </div>
 
                               {trackerDetailsError && (
@@ -1895,40 +2094,28 @@ console.log("formdata",formData)
                                 <label className="form-label mb-2" style={{ color: '#6b7280', fontSize: '14px' }}>
                                   Attach any supporting document (optional)
                                 </label>
+
+                                {/* Upload area */}
                                 <div
                                   style={{
                                     border: '1px solid #e5e7eb',
                                     borderRadius: '8px',
-                                    padding: '24px',
+                                    padding: '16px 20px',
                                     background: '#fff',
                                     display: 'flex',
-                                    justifyContent: 'center',
+                                    justifyContent: 'flex-start',
                                     alignItems: 'center',
-                                    minHeight: '100px',
+                                    minHeight: '72px',
                                   }}
                                 >
                                   <button
                                     type="button"
-                                    onClick={() => {
-                                      // File upload functionality can be added here
-                                      const input = document.createElement('input');
-                                      input.type = 'file';
-                                      input.multiple = true;
-                                      input.onchange = (e: any) => {
-                                        // Handle file upload
-                                        const files = e.target.files;
-                                        if (files && files.length > 0) {
-                                          // Process files here
-                                          console.log('Files selected:', files);
-                                        }
-                                      };
-                                      input.click();
-                                    }}
+                                    onClick={handleAddSupportingDocs}
                                     style={{
                                       background: '#fff',
                                       border: '1px solid #e5e7eb',
                                       borderRadius: '8px',
-                                      padding: '10px 20px',
+                                      padding: '8px 16px',
                                       color: '#374151',
                                       fontWeight: 500,
                                       cursor: 'pointer',
@@ -1963,6 +2150,44 @@ console.log("formdata",formData)
                                     Add Document
                                   </button>
                                 </div>
+
+                                {/* Uploaded documents preview (below upload button) */}
+                                {supportingDocs.length > 0 && (
+                                  <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                    {supportingDocs.map((doc: any) => (
+                                      <div
+                                        key={doc.id}
+                                        style={{
+                                          display: 'flex',
+                                          alignItems: 'center',
+                                          justifyContent: 'space-between',
+                                          border: '1px solid #e5e7eb',
+                                          borderRadius: '8px',
+                                          padding: '10px 14px',
+                                          background: '#fff',
+                                        }}
+                                      >
+                                        <span
+                                          style={{
+                                            fontSize: '14px',
+                                            color: '#111827',
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis',
+                                            whiteSpace: 'nowrap',
+                                          }}
+                                        >
+                                          {doc.file?.name}
+                                        </span>
+                                        <img
+                                          src={trash.src}
+                                          alt="Remove document"
+                                          onClick={() => handleRemoveSupportingDoc(doc.id)}
+                                          style={{ width: '18px', height: '18px', cursor: 'pointer', marginLeft: '12px' }}
+                                        />
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
                               </div>
                             </ContentCard>
                               {/* Footer Section with Further Negotiation and Action Buttons */}

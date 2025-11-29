@@ -33,13 +33,21 @@ type GraphQLRfqItem = {
 
 // Mapping function to transform GraphQL response to RfqItem
 export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
-  // Normalize status to match RfqStatus type
+  // Normalize status to match RfqStatus type based on typename
   const normalizeStatus = (status: string | undefined, typename?: string): RfqStatus => {
-    if (!status) {
-      // Check typename as fallback
-      if (typename?.toLowerCase() === 'openrfq') {
+    // Use typename as primary source for determining status
+    if (typename) {
+      const normalizedTypeName = typename.toLowerCase();
+      if (normalizedTypeName === 'invitedrfq') {
+        return 'Invited';
+      }
+      if (normalizedTypeName === 'openrfq') {
         return 'Open';
       }
+    }
+    
+    // Fallback to status field if typename is not available
+    if (!status) {
       return 'Open';
     }
     
@@ -47,11 +55,6 @@ export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
     
     // Map "Raised" status to "Open" (Raised RFQs are open for quotes)
     if (normalized === 'raised') {
-      return 'Open';
-    }
-    
-    // Check typename as fallback
-    if (typename?.toLowerCase() === 'openrfq') {
       return 'Open';
     }
     
@@ -95,64 +98,14 @@ export const mapGraphQLRfqsToRfqItems = (
 
 interface ActiveRfqProps {
   rfqs?: RfqItem[];
-  showCreateButton?: boolean;
 }
 
-const defaultRfqList: RfqItem[] = [
-  {
-    id: 'rfq-001',
-    title: 'Salt Product to Distribution',
-    buyer: 'Seller Food Chain',
-    description:
-      'I am looking for a vendor who can handle packaging work. Please find the attached document outlining the requirements and expected turnaround.',
-    status: 'Open',
-    expiresOn: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
-    createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-    metrics: {
-      views: 29,
-      replies: 2,
-      quotations: 2,
-    },
-  },
-  {
-    id: 'rfq-002',
-    title: 'Mango Product to Distribution',
-    buyer: 'Seller Food Chain',
-    description:
-      'I am looking for a vendor who can handle packaging work. Please find the attached document outlining the requirements and expected turnaround.',
-    status: 'Open',
-    expiresOn: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
-    createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-    metrics: {
-      views: 29,
-      replies: 2,
-      quotations: 2,
-    },
-  },
-  {
-    id: 'rfq-003',
-    title: 'Apple Product to Distribution',
-    buyer: 'Seller Food Chain',
-    description:
-      'I am looking for a vendor who can handle packaging work. Please find the attached document outlining the requirements and expected turnaround.',
-    status: 'Invited',
-    expiresOn: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
-    createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-    metrics: {
-      views: 29,
-      replies: 2,
-      quotations: 2,
-    },
-  },
-];
+type StatusFilterType = 'all' | 'OpenRFQ' | 'InvitedRFQ';
 
-const statusOptions: FilterOption<'all' | RfqStatus>[] = [
+const statusOptions: FilterOption<StatusFilterType>[] = [
   { label: 'All Status', value: 'all' },
-  { label: 'Active', value: 'Open' },
-  { label: 'Draft', value: 'draft' },
-  { label: 'Pending', value: 'pending' },
-  { label: 'Awarded', value: 'awarded' },
-  { label: 'Expired', value: 'expired' },
+  { label: 'Open RFQ', value: 'OpenRFQ' },
+  { label: 'Invited RFQ', value: 'InvitedRFQ' },
 ];
 
 const sortOptions: FilterOption<SortKey>[] = [
@@ -161,20 +114,15 @@ const sortOptions: FilterOption<SortKey>[] = [
   { label: 'Oldest To Latest', value: 'OLD_TO_NEW' },
 ];
 
-const formatCountLabel = (count: number) => {
-  const suffix =
-    count === 1
-      ? 'New Request for Quotation Found for You'
-      : 'New Request for Quotation Found for You';
-  return ` ${suffix} `;
+const formatCountLabel = () => {
+  return 'New Request for Quotation Found for You';
 };
 
 const ActiveRfq = ({
   rfqs: propRfqs,
-  showCreateButton = true,
 }: ActiveRfqProps) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | RfqStatus>('all');
+  const [statusFilter, setStatusFilter] = useState<StatusFilterType>('all');
   const [sortBy, setSortBy] = useState<SortKey>('NEW_TO_OLD');
   const [currentSeller, setCurrentSeller] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
@@ -197,60 +145,51 @@ const ActiveRfq = ({
       return null;
     }
     const input: any = {
-      // typeName: null,
-      status: 'Raised', // Always pass 'Raised' as per requirements
+      status: 'Raised', // Mandatory status
       sort: sortBy === 'Sort By' ? 'NEW_TO_OLD' : sortBy,
       size: pageSize,
       sellerId: currentSeller,
-      search: searchTerm || null,
       from: from,
-      createdAt: {
-        lte: null,
-        gte: null,
-      },
     };
+
+    // Add typeName filter if status filter is not 'all'
+    if (statusFilter !== 'all') {
+      input.typeName = statusFilter;
+    }
+
+    // Add search key if search term exists
+    if (searchTerm && searchTerm.trim() !== '') {
+      input.search = searchTerm.trim();
+    }
+
     return input;
-  }, [currentSeller, sortBy, searchTerm, pageSize, from]);
+  }, [currentSeller, sortBy, searchTerm, pageSize, from, statusFilter]);
 
   // Fetch RFQs from GraphQL
   const { data, loading, error } = useQuery(GET_COMBINED_RFQS, {
     variables: {
       input: queryInput,
     },
-    // skip: !currentSeller || !queryInput,
   });
-
-  
 
   // Map GraphQL data to RfqItem format
   const graphqlRfqs = useMemo(() => {
-    if (!data?.getCombinedRFQs) {
+    // If there's an error, return empty array
+    if (error) {
       return [];
     }
     
-    
-    if (!data.getCombinedRFQs.items) {
+    if (!data?.getCombinedRFQs?.items) {
       return [];
     }
     
     const items = data.getCombinedRFQs.items;
-    // Ensure items is an array
     if (!Array.isArray(items)) {
       return [];
     }
     
-    // Log for debugging - show full first item structure
-    if (items.length > 0) {
-      const firstItem = items[0];
-
-    }
-    
-    const mappedItems = mapGraphQLRfqsToRfqItems(items);
-    
-
-    
-    return mappedItems;
-  }, [data]);
+    return mapGraphQLRfqsToRfqItems(items);
+  }, [data, error]);
 
   // Get total count from API
   const totalItems = data?.getCombinedRFQs?.total || 0;
@@ -264,14 +203,15 @@ const ActiveRfq = ({
   }, [statusFilter, sortBy, searchTerm]);
 
   const hasRfqData = rfqs.length > 0;
-  const noResults = !loading && rfqs.length === 0;
+  // Show no results if: not loading, no data, or there's an error
+  const noResults = !loading && (rfqs.length === 0 || error);
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
   };
 
   const handleStatusChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setStatusFilter(event.target.value as 'all' | RfqStatus);
+    setStatusFilter(event.target.value as StatusFilterType);
   };
 
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
@@ -288,7 +228,7 @@ const ActiveRfq = ({
         <header className={styles.header}>
           <div>
             <h3 className={styles.pageTitle}>
-              {formatCountLabel(totalItems || rfqs.length)}
+              {formatCountLabel()}
             </h3>
           </div>
         </header>
@@ -305,31 +245,17 @@ const ActiveRfq = ({
           sortOptions={sortOptions}
         />
 
-        {!currentSeller && !propRfqs && (
-          <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>Please log in to view RFQs</h2>
-          </div>
-        )}
-
-        {error && !propRfqs && (
-          <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>
-              Error loading RFQs: {error.message}
-            </h2>
-          </div>
-        )}
-
-        {loading && !propRfqs && currentSeller && (
-          <div className={styles.emptyResult}>
+        {loading && !propRfqs && (
+          <div className={styles.loadingContainer}>
             <Spinner show={loading}>
-              <div>Loading RFQs...</div>
+              <div className={styles.loadingText}>Loading RFQs...</div>
             </Spinner>
           </div>
         )}
 
-        {!loading && !error && noResults && (
+        {!loading && noResults && !propRfqs && (
           <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No active RFQs Found</h2>
+            <h2 className={styles.emptyResultTitle}>No active RFQ found</h2>
           </div>
         )}
 
@@ -350,6 +276,7 @@ const ActiveRfq = ({
             )}
           </>
         )}
+
       </div>
     </section>
   );

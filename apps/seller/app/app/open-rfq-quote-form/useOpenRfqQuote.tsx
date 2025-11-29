@@ -4,6 +4,7 @@ import { useMutation, useQuery } from '@apollo/client';
 import {
   GET_TOTAL_COST,
   OPEN_RFQ_SEND_QUOTE_FORM,
+  ONGOING_RFQ_UPDATE,
 } from 'apps/seller/graphql/mutation/rfq';
 import { GET_OPEN_RFQ_LIST } from 'apps/seller/graphql/queries/rfq';
 import {
@@ -20,7 +21,11 @@ const useOpenRfqQuote = () => {
   const [productId, setProductId] = useState('');
 
   // send quote - open RFQ
-  const [sendForm, {loading: sendFormLoading}] = useMutation(OPEN_RFQ_SEND_QUOTE_FORM);
+  const [sendForm, { loading: sendFormLoading }] =
+    useMutation(OPEN_RFQ_SEND_QUOTE_FORM);
+
+  // update quote - ongoing RFQ
+  const [updateOngoingQuote] = useMutation(ONGOING_RFQ_UPDATE);
 
   // get total cost
   const [getTotalCost] = useMutation(GET_TOTAL_COST);
@@ -88,6 +93,7 @@ const useOpenRfqQuote = () => {
     currentSeller,
     setcurrentSeller,
     sendForm,
+    updateOngoingQuote,
     getTotalCost,
     productListData,
     productId,
