@@ -30,6 +30,7 @@ import {
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import ProductChooseModeModal from 'apps/seller/components/ProductModal/productChooseMode';
+import ProductAIUploadModal from 'apps/seller/components/ProductModal/productAiUpload';
 import './product.css';
 
 const ProductList = () => {
@@ -48,6 +49,10 @@ const ProductList = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchParam, setSearchParam] = useState<string>('');
   const [showCreationModal, setShoeCreationModal] = useState<boolean>(false);
+  const [showAiUploadModal, setShowAiUploadModal] = useState<boolean>(false);
+  const [aiUploadType, setAiUploadType] = useState<'image' | 'docs' | null>(
+    null
+  );
   const [selectFilter, setSelectFilter] = useState<any>('all');
   const [statusToggle, setStatusToggle] = useState<boolean>(false);
   const [itemOffset, setItemOffset] = useState<number>(0);
@@ -244,6 +249,33 @@ const ProductList = () => {
     }
   };
 
+  const handleSelectCreationMode = (mode: 'ai' | 'manual') => {
+    if (mode === 'ai') {
+      setShoeCreationModal(false);
+      setShowAiUploadModal(true);
+      return;
+    }
+    setShoeCreationModal(false);
+    window.location.href = '/app/product/create?mode=manual';
+  };
+
+  const handleAiUploadSuccess = (data: any) => {
+    try {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('ai_product_data', JSON.stringify(data));
+        if (aiUploadType) {
+          localStorage.setItem('ai_product_upload_type', aiUploadType);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to persist AI upload data', err);
+    } finally {
+      setShowAiUploadModal(false);
+      setAiUploadType(null);
+      window.location.href = '/app/product/create?mode=ai';
+    }
+  };
+
   // handle upload bulk product
   const handleUploadBulkProduct = () => {
     const isAllowed: boolean = handleCheckOnboarding();
@@ -349,6 +381,49 @@ const ProductList = () => {
       sortKey: 'approvalStatus',
       width: '150px',
     },
+    {
+      key: 'unitPrice',
+      label: 'Unit Price',
+      sortable: true,
+      sortKey: 'productUnitPrice',
+      width: '150px',
+    },
+    {
+      key: 'unitType',
+      label: 'Unit Type',
+      sortable: true,
+      sortKey: 'productUnitType',
+      width: '160px',
+    },
+    {
+      key: 'stock',
+      label: 'Stock',
+      sortable: true,
+      sortKey: 'productStock',
+      width: '150px',
+    },
+    {
+      key: 'productStatus',
+      label: 'Status',
+      sortable: true,
+      sortKey: 'productStatus',
+      width: '150px',
+    },
+    {
+      key: 'productCreatedAt',
+      label: 'Created At.',
+      sortable: true,
+      sortKey: 'productCreatedAt',
+      width: '160px',
+    },
+    {
+      key: 'action',
+      label: 'Action',
+      sortable: true,
+      sortKey: 'action',
+      width: '150px',
+    }
+
   ];
 
   const handleSort = (column: {
@@ -361,7 +436,8 @@ const ProductList = () => {
     setStatusToggle((prev) => !prev);
   };
 
-  const recordsLabel = `${productList?.length ?? 0} Records Found`;
+  const recordsLabel = `${productList?.length ?? 0} Records Found `;
+
 
   return (
     <>
@@ -403,7 +479,7 @@ const ProductList = () => {
                 <div className="table-responsive">
                   <div className="product-grid-wrapper">
                     <table className="table product-grid-table text-nowrap mb-0">
-                      <thead>
+                      <thead style={{backgroundColor:"white"}}>
                         <tr>
                           {productGridColumns.map((column) => (
                             <th
@@ -421,7 +497,7 @@ const ProductList = () => {
                                     className="btn btn-link p-0 product-grid-sort"
                                     onClick={() => handleSort(column)}
                                   >
-                                    <i className="fa fa-fw fa-sort"></i>
+                                    <i className="fa fa-fw fa-sort" style={{color:"black"}}></i>
                                   </button>
                                 )}
                               </div>
@@ -511,6 +587,47 @@ const ProductList = () => {
                                   ? capitalizeString(product?.productStatus)
                                   : 'N/A'}
                               </td>
+                                {/*Unit price*/}
+                              <td className="product-grid-cell">
+                                {product?.unitPrice ? product?.unitPrice : 'N/A'}
+                              </td>
+                              {/* unit type */}
+                              <td className="product-grid-cell">
+                                {product?.unitType
+                                  ? product?.unitType
+                                  : 'N/A'}
+                              </td>
+                              {/* unit type */}
+                              <td className="product-grid-cell">
+                                {product?.stock
+                                  ? product?.stock
+                                  : 'N/A'}
+                              </td>
+                              {/* product Status */}
+                              <td className="product-grid-cell">
+                                {product?.status
+                                  ? (<span style={{color:"green"}}>Active</span>)
+                                  : (<span style={{color:"red"}}>Inactive</span>)}
+                              </td>
+                              {/**Created At */}
+                                <td className="product-grid-cell">
+                                {product?.createdAt
+                                  ? product?.createdAt
+                                  : "NA"}
+                              </td>
+                                {/**Action */}
+                                <td className="product-grid-cell">
+                                  <button
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      window.location.href = `/app/product/edit/${product?.id}`;
+                                    }}
+                                    style={{border:"none", backgroundColor:"transparent"}}
+                                  >
+                                    <i className="bi bi-pencil"></i>
+                                  </button>
+                              </td>
                               </tr>
                             );
                           })
@@ -592,9 +709,19 @@ const ProductList = () => {
         onClose={() => {
           setShoeCreationModal(false);
         }}
+        onSelectMode={handleSelectCreationMode}
       />
 
       {/* onboarding alert modal */}
+      <ProductAIUploadModal
+        show={showAiUploadModal}
+        onHide={() => {
+          setShowAiUploadModal(false);
+          setAiUploadType(null);
+        }}
+        onSuccess={handleAiUploadSuccess}
+        setaitype={(type) => setAiUploadType(type)}
+      />
       {showOnboardingAlert && (
         <AlertWarningModal
           variant="kyc"

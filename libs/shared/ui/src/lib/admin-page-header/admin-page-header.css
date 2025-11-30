@@ -36,7 +36,7 @@
 
 .admin-page-header__primary,
 .admin-page-header__secondary {
-  border-radius: 999px;
+  border-radius: 10px;
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.25rem;

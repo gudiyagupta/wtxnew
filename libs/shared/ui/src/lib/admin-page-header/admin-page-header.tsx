@@ -24,7 +24,7 @@ export function AdminPageHeader({
   const shouldShowActions = buttonName || subButton;
 
   return (
-    <div className="admin-page-header px-4 px-xl-5 mb-3">
+    <div className="admin-page-header  mb-3 mt-3" style={{marginTop:"10px"}}>
       <div className="admin-page-header__body">
         <div className="admin-page-header__meta">
           {name && showTitle && (

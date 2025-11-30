@@ -41,7 +41,7 @@ export function TableHeader(props: any) {
   };
 
   return (
-    <div className="seller-table-header w-100">
+    <div className="seller-table-header w-100 ">
       <div className="seller-table-header__row">
         {props?.searchPlaceholder && (
           <div className="seller-table-header__search">
