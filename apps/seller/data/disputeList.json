@@ -4,10 +4,10 @@
       { 
         "name": "Ticket ID",
         "key": "ticketID",
-        "status": true
+        "status": false
       },
       { 
-        "name": "Issue Type",
+        "name": "Subject",
         "key": "subject",
         "status": false
       },
