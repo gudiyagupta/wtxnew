@@ -1,0 +1,841 @@
+diff --git a/apps/seller/app/app/product/product-list.tsx b/apps/seller/app/app/product/product-list.tsx
+index 1cadcb2e7..810dbec80 100644
+--- a/apps/seller/app/app/product/product-list.tsx
++++ b/apps/seller/app/app/product/product-list.tsx
+@@ -9,22 +9,14 @@ import toast from 'react-hot-toast';
+ import productListData from '../../../data/product_list.json';
+ import TableHeader from '../../../components/table-header/TableHeader';
+ import PaginatedItems from '../../../../seller/components/pagination/pagination';
+-import {
+-  capitalizeString,
+-  formatDate,
+-  getKycStatus,
+-  trackMixpanelEvent,
+-} from 'apps/seller/utils';
++import { capitalizeString, getKycStatus, trackMixpanelEvent } from 'apps/seller/utils';
+ import { UploadCsvModal } from 'apps/seller/components';
+ import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
+ import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
+ import ValidateCsvModal from 'apps/seller/components/modal/ValidateCsvModal';
+ // queries
+ import { GET_PRODUCTS } from '../../../graphql/queries/product';
+-import {
+-  GET_ONBOARDING_PROGRESS,
+-  GET_USER_DETAILS,
+-} from 'apps/seller/graphql/queries/profile';
++import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+ import { CLOSE_SESSION, CONFIRM_SESSION } from 'apps/seller/graphql/mutation';
+ // context
+ import { useProduct } from './useProduct';
+@@ -32,13 +24,13 @@ import {
+   TRACK_PRODUCT_BULK_UPLOAD_CLICK,
+   TRACK_PRODUCT_BULK_UPLOAD_CONFIRM,
+   TRACK_PRODUCT_CREATE_CLICK,
+-  TRACK_PRODUCT_EDIT_PRODUCT_CLICK,
+   TRACK_PRODUCT_FILTER,
+   TRACK_PRODUCT_SEARCH,
+ } from 'apps/seller/constants';
+ import Cookies from 'js-cookie';
+ import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+ import ProductChooseModeModal from 'apps/seller/components/ProductModal/productChooseMode';
++import './product.css';
+ 
+ const ProductList = () => {
+   // states
+@@ -313,108 +305,147 @@ const ProductList = () => {
+       toast.error(error?.message || 'Upload failed.');
+     }
+   };
+-  const columns =
+-    productListData?.data[productListData?.data?.length - 1]?.tableColumn || [];
++  const productGridColumns = [
++    { key: 'image', label: 'Image', sortable: false, width: '96px' },
++    {
++      key: 'productName',
++      label: 'Name',
++      sortable: true,
++      sortKey: 'name',
++      width: '220px',
++    },
++    {
++      key: 'productType',
++      label: 'Product Type',
++      sortable: true,
++      sortKey: 'isFutureHarvest',
++      width: '150px',
++    },
++    {
++      key: 'harvestStatus',
++      label: 'Product Status',
++      sortable: true,
++      sortKey: 'futureHarvestStatus',
++      width: '160px',
++    },
++    {
++      key: 'farmName',
++      label: 'Farm Name',
++      sortable: true,
++      sortKey: 'farmName',
++      width: '150px',
++    },
++    {
++      key: 'productCategoryName',
++      label: 'Product Cate.',
++      sortable: true,
++      sortKey: 'productCategory',
++      width: '160px',
++    },
++    {
++      key: 'approvalStatus',
++      label: 'Approval Status',
++      sortable: true,
++      sortKey: 'approvalStatus',
++      width: '150px',
++    },
++  ];
++
++  const handleSort = (column: {
++    sortable?: boolean;
++    sortKey?: string;
++  }) => {
++    if (!column.sortable || !column.sortKey) return;
++    setKeyName(column.sortKey);
++    sortTable(column.sortKey);
++    setStatusToggle((prev) => !prev);
++  };
++
++  const recordsLabel = `${productList?.length ?? 0} Records Found`;
+ 
+   return (
+     <>
++      <h2 className="product-page-title mb-3">Products</h2>
++      <div className="mb-3">
++        <TableHeader
++          dropdown={true}
++          statusOptions={
++            productListData?.data[productListData?.data?.length - 2].options ||
++            []
++          }
++          searchPlaceholder="Search By Product Name"
++          onChange={(e: any) => {
++            setSearchParam(e.target.value);
++            // track mixpanel event
++            trackMixpanelEvent(TRACK_PRODUCT_SEARCH);
++          }}
++          handleChange={(e: any) => {
++            setSelectFilter(e.target.value);
++            // track mixpanel event
++            trackMixpanelEvent(TRACK_PRODUCT_FILTER);
++          }}
++        />
++      </div>
+       <AdminPageHeader
+         name="Products"
++        showTitle={false}
+         buttonName={'Create Product'}
+         subButton="Bulk Product Upload"
+         handleSubButton={handleUploadBulkProduct}
+         handleButton={handleCreateProductClick}
++        recordsLabel={recordsLabel}
+       />
+       <div className="row ">
+         <div className="col-xl-12 col-12 mb-5">
+           <div className="card h-100 disputes-card card-lg py-3 table-data-card">
+-            <TableHeader
+-              dropdown={true}
+-              statusOptions={
+-                productListData?.data[productListData?.data?.length - 2]
+-                  .options || []
+-              }
+-              searchPlaceholder="Search By Product Name"
+-              onChange={(e: any) => {
+-                setSearchParam(e.target.value);
+-                // track mixpanel event
+-                trackMixpanelEvent(TRACK_PRODUCT_SEARCH);
+-              }}
+-              handleChange={(e: any) => {
+-                setSelectFilter(e.target.value);
+-                // track mixpanel event
+-                trackMixpanelEvent(TRACK_PRODUCT_FILTER);
+-              }}
+-            />
+-
+             <Spinner show={isLoading || productLoading}>
+               <div className="card-body pt-2 responsive-table">
+                 <div className="table-responsive">
+-                  <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
+-                    <thead className="bg-primary-subtle">
+-              <tr>
+-              {columns.map((column) => (
+-                  <th
+-                    key={column.key || column.name}
+-                    className="align-middle text-nowrap"
+-                    style={{ width: "165px" }}
+-                  >
+-                    <span>{column.name}</span>
+-                    <span
+-                      className="cursor-pointer ms-2"
+-                      onClick={() => {
+-                        setKeyName(column.key);
+-                        sortTable(column.key);
+-                        setStatusToggle(!statusToggle);
+-                      }}
+-                    >
+-                      <i className="fa fa-fw fa-sort"></i>
+-                    </span>
+-                  </th>
+-                ))}
+-            </tr>
+-          
+-                      {/* <tr>
+-                        {productListData?.data[
+-                          productListData?.data?.length - 1
+-                        ].tableColumn?.map((column: any) => (
+-                          <th key={column?.name}>
+-                            <span>{column?.name}</span>
+-                            <span
+-                              className={`${
+-                                !column?.status && 'd-none'
+-                              } cursor-pointer`}
+-                              style={{ marginLeft: '5px' }}
+-                              onClick={() => {
+-                                setKeyName(column?.key);
+-                                sortTable(column?.key);
+-                              }}
+-                            >
+-                              <i
+-                                className="fa fa-fw fa-sort"
+-                                onClick={() => setStatusToggle(!statusToggle)}
+-                              ></i>
+-                            </span>
+-                          </th>
+-                        ))}
+-                      </tr> */}
+-                    </thead>
+-                    <tbody>
+-                      {currentItems.length !== 0 ? (
+-                        currentItems.map((product: any) => {
+-                          return (
+-                            <tr
+-                              key={product?.id}
+-                              className="cursor-pointer"
+-                              onClick={
+-                                () =>
+-                                  (window.location.href = `/app/product/${product?.id}`)
+-                                // GTI
+-                                // routerr.push(`/app/product/edit/${product?.id}`)
++                  <div className="product-grid-wrapper">
++                    <table className="table product-grid-table text-nowrap mb-0">
++                      <thead>
++                        <tr>
++                          {productGridColumns.map((column) => (
++                            <th
++                              key={column.key}
++                              className="align-middle text-nowrap"
++                              style={
++                                column.width ? { width: column.width } : {}
+                               }
+                             >
++                              <div className="d-flex align-items-center gap-2">
++                                <span>{column.label}</span>
++                                {column.sortable && (
++                                  <button
++                                    type="button"
++                                    className="btn btn-link p-0 product-grid-sort"
++                                    onClick={() => handleSort(column)}
++                                  >
++                                    <i className="fa fa-fw fa-sort"></i>
++                                  </button>
++                                )}
++                              </div>
++                            </th>
++                          ))}
++                        </tr>
++                      </thead>
++                      <tbody>
++                        {currentItems.length !== 0 ? (
++                          currentItems.map((product: any) => {
++                            return (
++                              <tr
++                                key={product?.id}
++                                className="cursor-pointer"
++                                onClick={
++                                  () =>
++                                    (window.location.href = `/app/product/${product?.id}`)
++                                  // GTI
++                                  // routerr.push(`/app/product/edit/${product?.id}`)
++                                }
++                              >
+                               {/* product image */}
+                               <td
++                                className="product-grid-image-cell"
+                                 onClick={(e) => {
+                                   e.preventDefault();
+                                   e.stopPropagation();
+@@ -434,13 +465,12 @@ const ProductList = () => {
+                                     'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                                   }
+                                   alt={product?.image}
+-                                  style={{ width: '50px', height: '40px' }}
+-                                  className="img-fluid"
++                                  className="product-grid-image"
+                                 />
+                               </td>
+                               {/* product name */}
+                               <td
+-                                className="text-reset"
++                                className="product-grid-name text-reset"
+                                 onClick={(e) => {
+                                   e.preventDefault();
+                                   e.stopPropagation();
+@@ -455,91 +485,48 @@ const ProductList = () => {
+                                     : product?.productName
+                                   : 'N/A'}
+                               </td>
+-                              <td>
++                              <td className="product-grid-cell">
+                                 {product?.isFutureHarvest
+                                   ? 'Future Listing'
+                                   : 'Current Listing'}
+                               </td>
+-                              <td>
++                              <td className="product-grid-cell">
+                                 {product?.futureHarvestStatus === 'pending'
+                                   ? 'Not Harvested'
+                                   : 'Harvested'}
+                               </td>
+                               {/* farm name */}
+-                              <td>
++                              <td className="product-grid-cell">
+                                 {product?.farmName ? product?.farmName : 'N/A'}
+                               </td>
+                               {/* category name */}
+-                              <td>
++                              <td className="product-grid-cell">
+                                 {product?.productCategoryName
+                                   ? product?.productCategoryName
+                                   : 'N/A'}
+                               </td>
+                               {/* Approval Status */}
+-                              <td>
++                              <td className="product-grid-cell">
+                                 {product?.productStatus
+                                   ? capitalizeString(product?.productStatus)
+                                   : 'N/A'}
+                               </td>
+-                              {/* unit price */}
+-                              <td>
+-                                {product?.unitPrice
+-                                  ? product?.unitPrice
+-                                  : 'N/A'}
+-                              </td>
+-                              {/* unit type */}
+-                              <td>
+-                                {product?.unitType ? product?.unitType : 'N/A'}
+-                              </td>
+-                              {/* stock */}
+-                              <td>{product?.stock ? product?.stock : 'N/A'}</td>
+-                              {/* status */}
+-                              <td>
+-                                {' '}
+-                                {product?.status ? (
+-                                  <span className="text-success">Active</span>
+-                                ) : (
+-                                  <span className="text-danger">Inactive</span>
+-                                )}
+-                              </td>
+-                              {/* created at */}
+-                              <td>
+-                                {product?.createdAt
+-                                  ? formatDate(product?.createdAt)
+-                                  : 'N/A'}
+-                              </td>
+-                              {/* action */}
+-                              <td
+-                                onClick={(e) => {
+-                                  e.preventDefault();
+-                                  e.stopPropagation();
+-                                  window.location.href = `/app/product/edit/${product?.id}`;
+-                                  // track mixpanel event
+-                                  trackMixpanelEvent(
+-                                    TRACK_PRODUCT_EDIT_PRODUCT_CLICK,
+-                                    {
+-                                      id: product?.id,
+-                                    }
+-                                  );
+-                                }}
+-                              >
+-                                <i className="bi bi-pencil"></i>
+-                              </td>
+-                            </tr>
+-                          );
+-                        })
+-                      ) : (
+-                        <tr className="text-center py-3">
+-                          <td colSpan={11}>
+-                            <h3 className="m-0 text-muted py-4">
+-                              <i className="fa fa-warning me-2" />
+-                              No Products Available
+-                            </h3>
+-                          </td>
+-                        </tr>
+-                      )}
+-                    </tbody>
+-                  </table>
++                              </tr>
++                            );
++                          })
++                        ) : (
++                          <tr className="text-center py-3">
++                            <td colSpan={productGridColumns.length}>
++                              <h3 className="m-0 text-muted py-4">
++                                <i className="fa fa-warning me-2" />
++                                No Products Available
++                              </h3>
++                            </td>
++                          </tr>
++                        )}
++                      </tbody>
++                    </table>
++                  </div>
+                 </div>
+                 {/* pagination */}
+                 {productList && productList?.length > 0 && (
+diff --git a/apps/seller/app/app/product/product.css b/apps/seller/app/app/product/product.css
+index ad361f7b4..e79b08cb3 100644
+--- a/apps/seller/app/app/product/product.css
++++ b/apps/seller/app/app/product/product.css
+@@ -18,3 +18,76 @@ table.product-details-table
+   background-color: #ffffff !important;
+   color: #001e2b !important;
+ }
++
++.product-grid-wrapper {
++  border: 1px solid #1a8dff;
++  border-radius: 14px;
++  overflow: hidden;
++  background-color: #ffffff;
++}
++
++.product-grid-table {
++  border-collapse: separate;
++  border-spacing: 0;
++}
++
++.product-grid-table thead th {
++  background-color: #f6f8fc;
++  border-bottom: 1px solid #e4e8f0;
++  font-size: 13px;
++  font-weight: 600;
++  color: #101828;
++  padding: 14px 18px;
++}
++
++.product-grid-table tbody td {
++  border-bottom: 1px solid #eff1f4;
++  font-size: 13px;
++  padding: 18px;
++  color: #475467;
++  height: 70px;
++}
++
++.product-grid-table > tbody > tr:nth-child(odd) > td,
++.product-grid-table > tbody > tr:nth-child(even) > td {
++  background-color: #ffffff !important;
++}
++
++.product-grid-table tbody tr:last-child td {
++  border-bottom: none;
++}
++
++.product-grid-sort {
++  color: #0d99ff !important;
++  font-size: 12px;
++}
++
++.product-grid-image-cell {
++  width: 96px;
++}
++
++.product-grid-image {
++  width: 48px;
++  height: 48px;
++  border-radius: 8px;
++  object-fit: cover;
++  border: 1px solid #e4e7ec;
++  background-color: #ffffff;
++}
++
++.product-grid-name {
++  font-weight: 600;
++  color: #101828 !important;
++  max-width: 240px;
++}
++
++.product-grid-cell,
++.product-grid-name {
++  vertical-align: middle;
++}
++
++.product-page-title {
++  font-size: 22px;
++  font-weight: 600;
++  color: #0f172a;
++}
+diff --git a/apps/seller/components/table-header/TableHeader.tsx b/apps/seller/components/table-header/TableHeader.tsx
+index de076360e..8b7909a56 100644
+--- a/apps/seller/components/table-header/TableHeader.tsx
++++ b/apps/seller/components/table-header/TableHeader.tsx
+@@ -9,6 +9,7 @@ import Filter from './filter.png';
+ import SEARCHBAR_ICON from './Search.png';
+ // css
+ import 'react-datepicker/dist/react-datepicker.css';
++import './table-header.css';
+ 
+ export interface TableHeaderProps {
+   searchPlaceholder?: string;
+@@ -40,139 +41,125 @@ export function TableHeader(props: any) {
+   };
+ 
+   return (
+- <div className="w-100">
+-  <div className="px-6 pe-sm-0">
+-    {/* Wrap in flex for desktop, column for mobile */}
+-    <div className="d-flex flex-column flex-md-row justify-content-end mobile-filters px-4 gap-2">
+-      
+-      {/* form */}
+-      {props?.searchPlaceholder && (
+-        <div className="w-100 w-md-auto">
+-          <form className="d-flex" role="search" onSubmit={handleFormSubmit}>
+-            <div className="position-relative w-100">
+-              <input
+-                className="form-control search-input ps-7"
+-                type="search"
+-                placeholder={props.searchPlaceholder}
+-                aria-label="Search"
+-                onChange={handleOnChange}
+-                value={props?.SearchValue}
+-              />
+-              <Image
+-                src={SEARCHBAR_ICON}
+-                className="searchbar_icon"
+-                alt="search"
+-                width={16}
+-                height={16}
+-              />
+-            </div>
+-          </form>
+-        </div>
+-      )}
++    <div className="seller-table-header w-100">
++      <div className="seller-table-header__row">
++        {props?.searchPlaceholder && (
++          <div className="seller-table-header__search">
++            <form role="search" onSubmit={handleFormSubmit}>
++              <div className="position-relative">
++                <input
++                  className="seller-table-header__input"
++                  type="search"
++                  placeholder={props.searchPlaceholder}
++                  aria-label="Search"
++                  onChange={handleOnChange}
++                  value={props?.SearchValue ?? ''}
++                />
++                <Image
++                  src={SEARCHBAR_ICON}
++                  className="seller-table-header__search-icon"
++                  alt="search"
++                  width={16}
++                  height={16}
++                />
++              </div>
++            </form>
++          </div>
++        )}
+ 
+-      {/* select option */}
+-      {props?.dropdown && (
+-        <div className="w-100 w-md-auto">
+-          <select
+-            className="form-select"
+-            onChange={(e: any) => handleFilterChange(e)}
+-          >
+-            {props?.statusOptions?.map((option: any) => (
+-              <option key={option} value={option.toLowerCase()}>
+-                {option}
+-              </option>
+-            ))}
+-          </select>
+-        </div>
+-      )}
++        {props?.dropdown && (
++          <div className="seller-table-header__select-wrapper">
++            <select
++              className="seller-table-header__select"
++              onChange={(e: any) => handleFilterChange(e)}
++              defaultValue={props?.statusOptions?.[0]?.toLowerCase()}
++            >
++              {props?.statusOptions?.map((option: any) => (
++                <option key={option} value={option.toLowerCase()}>
++                  {option}
++                </option>
++              ))}
++            </select>
++          </div>
++        )}
+ 
+-      {/* calendar */}
+-      {props?.isCalendar && (
+-        <div className="w-100 w-md-auto">
+-          <DatePicker
+-            className="w-100"
+-            showIcon
+-            icon={
+-              <svg
+-                xmlns="http://www.w3.org/2000/svg"
+-                width="1em"
+-                height="1em"
+-                viewBox="0 0 48 48"
+-              >
+-                <mask id="ipSApplication0">
+-                  <g
+-                    fill="none"
+-                    stroke="#fff"
+-                    strokeLinejoin="round"
+-                    strokeWidth="4"
+-                  >
+-                    <path
+-                      strokeLinecap="round"
+-                      d="M40.04 22v20h-32V22"
+-                    ></path>
+-                    <path
+-                      fill="#fff"
+-                      d="M5.842 13.777C4.312 17.737 7.263 22 11.51 22c3.314 0 6.019-2.686 6.019-6a6 6 0 0 0 6 6h1.018a6 6 0 0 0 6-6c0 3.314 2.706 6 6.02 6c4.248 0 7.201-4.265 5.67-8.228L39.234 6H8.845l-3.003 7.777Z"
+-                    ></path>
+-                  </g>
+-                </mask>
+-                <path
+-                  fill="currentColor"
+-                  d="M0 0h48v48H0z"
+-                  mask="url(#ipSApplication0)"
+-                ></path>
+-              </svg>
+-            }
+-            selected={startDate}
+-            onChange={(date: any) => setStartDate(date)}
+-          />
+-        </div>
+-      )}
++        {props?.isCalendar && (
++          <div className="seller-table-header__calendar">
++            <DatePicker
++              className="seller-table-header__datepicker"
++              showIcon
++              icon={
++                <svg
++                  xmlns="http://www.w3.org/2000/svg"
++                  width="1em"
++                  height="1em"
++                  viewBox="0 0 48 48"
++                >
++                  <mask id="ipSApplication0">
++                    <g
++                      fill="none"
++                      stroke="#fff"
++                      strokeLinejoin="round"
++                      strokeWidth="4"
++                    >
++                      <path strokeLinecap="round" d="M40.04 22v20h-32V22"></path>
++                      <path
++                        fill="#fff"
++                        d="M5.842 13.777C4.312 17.737 7.263 22 11.51 22c3.314 0 6.019-2.686 6.019-6a6 6 0 0 0 6 6h1.018a6 6 0 0 0 6-6c0 3.314 2.706 6 6.02 6c4.248 0 7.201-4.265 5.67-8.228L39.234 6H8.845l-3.003 7.777Z"
++                      ></path>
++                    </g>
++                  </mask>
++                  <path
++                    fill="currentColor"
++                    d="M0 0h48v48H0z"
++                    mask="url(#ipSApplication0)"
++                  ></path>
++                </svg>
++              }
++              selected={startDate}
++              onChange={(date: any) => setStartDate(date)}
++            />
++          </div>
++        )}
+ 
+-      {/* buttons */}
+-      {props?.assign && (
+-        <div className="w-100 w-md-auto">
++        {props?.assign && (
+           <button
+-            className="btn-assign w-100 w-md-auto"
++            className="seller-table-header__control"
+             onClick={() => setOpen1(true)}
+           >
+             {props.assign}
+           </button>
+-        </div>
+-      )}
++        )}
+ 
+-      {props?.add && (
+-        <div className="w-100 w-md-auto">
+-          <button className="btn-add w-100 w-md-auto" onClick={props?.onAdd}>
+-            <span>
++        {props?.add && (
++          <button
++            className="seller-table-header__control seller-table-header__control--primary"
++            onClick={props?.onAdd}
++          >
++            <span className="me-2 d-inline-flex align-items-center">
+               <img src={Plus?.src} alt="add" />
+-            </span>{" "}
++            </span>
+             {props.add}
+           </button>
+-        </div>
+-      )}
++        )}
+ 
+-      {props?.customFilter && (
+-        <div className="w-100 w-md-auto">
++        {props?.customFilter && (
+           <button
+-            className="btn-filter w-100 w-md-auto"
++            className="seller-table-header__control"
+             onClick={
+               props?.selctedTabIndex == 1 || props?.selctedTabIndex == 2
+                 ? props?.onFilter2
+                 : props?.onFilter
+             }
+           >
+-            <span style={{ marginRight: "5px" }}>
++            <span className="me-2 d-inline-flex align-items-center">
+               <img src={Filter?.src} alt="add" />
+             </span>
+             Filters
+           </button>
+-        </div>
+-      )}
++        )}
++      </div>
+     </div>
+-  </div>
+-</div>
+-
+   );
+ }
+ 
+diff --git a/apps/seller/styles/index1.css b/apps/seller/styles/index1.css
+index 0d2a03570..eaaa416eb 100644
+--- a/apps/seller/styles/index1.css
++++ b/apps/seller/styles/index1.css
+@@ -390,7 +390,6 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
+   color: black;
+ }
+ .back-content {
+-  background-color: #eeeeee;
+   padding-top: 91px;
+   padding-bottom: 30px;
+ }
+diff --git a/libs/shared/ui/src/lib/admin-page-header/admin-page-header.tsx b/libs/shared/ui/src/lib/admin-page-header/admin-page-header.tsx
+index b61251398..99dbd4168 100644
+--- a/libs/shared/ui/src/lib/admin-page-header/admin-page-header.tsx
++++ b/libs/shared/ui/src/lib/admin-page-header/admin-page-header.tsx
+@@ -1,39 +1,66 @@
+ 'use client';
+-import Link from 'next/link';
++import './admin-page-header.css';
+ 
+ export interface AdminPageHeaderProps {
+-  name?: string
+-  buttonName?: string
+-  link?: string
+-  subButton?: string
+-  handleButton?: () => void
+-  handleSubButton?: () => void
++  name?: string;
++  showTitle?: boolean;
++  buttonName?: string;
++  link?: string;
++  subButton?: string;
++  handleButton?: () => void;
++  handleSubButton?: () => void;
++  recordsLabel?: string;
+ }
+ 
+-export function AdminPageHeader(props: AdminPageHeaderProps) {
++export function AdminPageHeader({
++  name,
++  showTitle = true,
++  buttonName,
++  subButton,
++  handleButton,
++  handleSubButton,
++  recordsLabel,
++}: AdminPageHeaderProps) {
++  const shouldShowActions = buttonName || subButton;
++
+   return (
+-    <div className="row mb-3 px-5">
+-      <div className="col-md-12">
+-        <div className="d-md-flex justify-content-between align-items-center">
+-          <div>
+-            <h2>{props.name}</h2>
+-          </div>
+-          <div className='d-flex  mt-2'>
+-          {
+-            props?.subButton && <div className='mx-5 cursor-pointer'>
+-              <button className="btn btn-outline-secondary sub_button cursor-pointer" onClick={props?.handleSubButton}>{props?.subButton}</button>
+-            </div>
+-          }
+-          {
+-            props.buttonName && <div>
+-              <button className="btn btn-dark mb-1" onClick={props?.handleButton}>{props?.buttonName}</button>
+-            </div>
+-          }
+-          </div>
++    <div className="admin-page-header px-4 px-xl-5 mb-3">
++      <div className="admin-page-header__body">
++        <div className="admin-page-header__meta">
++          {name && showTitle && (
++            <h2 className="admin-page-header__title mb-1">{name}</h2>
++          )}
++          {recordsLabel && (
++            <p className="admin-page-header__records mb-0">
++              {recordsLabel}
++            </p>
++          )}
+         </div>
++        {shouldShowActions && (
++          <div className="admin-page-header__actions">
++            {subButton && (
++              <button
++                type="button"
++                className="admin-page-header__secondary"
++                onClick={handleSubButton}
++              >
++                {subButton}
++              </button>
++            )}
++            {buttonName && (
++              <button
++                type="button"
++                className="admin-page-header__primary"
++                onClick={handleButton}
++              >
++                {buttonName}
++              </button>
++            )}
++          </div>
++        )}
+       </div>
+     </div>
+   );
+ }
+ 
+-export default AdminPageHeader;
+\ No newline at end of file
++export default AdminPageHeader;

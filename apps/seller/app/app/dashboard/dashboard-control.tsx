@@ -14,7 +14,6 @@ import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 import Cookies from 'js-cookie';
 import { UPDATE_STOCK } from 'apps/seller/graphql/mutation';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
-import ProductChooseModeModal from 'apps/seller/components/ProductModal/productChooseMode';
 import UpdateStockModal from 'apps/seller/components/modal/UpdateStockModal';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import toast from 'react-hot-toast';
@@ -27,7 +26,6 @@ const DashboardControl = () => {
   const currentYear = new Date().getFullYear();
   const [showOnboardingAlert, SetShowOnboardingAlert] =
     useState<boolean>(false);
-      const [showCreationModal, setShoeCreationModal] = useState<boolean>(false);
   const [alertText, setAlertText] = useState<{
     title: string;
     line1: string;
@@ -287,8 +285,7 @@ const DashboardControl = () => {
                 e.preventDefault();
                 const isAllowed: boolean = handleCheckOnboarding('product');
                 if (isAllowed) {
-                  setShoeCreationModal(true)
-                  // window.location.href = '/app/product/create';
+                  window.location.href = '/app/product';
                 }
               }}
             >
@@ -606,12 +603,6 @@ const DashboardControl = () => {
               title={true}
             />
           )} */}
-         <ProductChooseModeModal
-        show={showCreationModal}
-        onClose={() => {
-          setShoeCreationModal(false);
-        }}
-      />
           {showOnboardingAlert && (
             <AlertWarningModal
               variant="kyc"
