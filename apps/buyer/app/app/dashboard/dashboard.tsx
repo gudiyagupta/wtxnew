@@ -5,10 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 
-import {
-  GET_PROFILE_INFO,
-  GET_DASHBOARD_DATA,
-} from '../../../graphql/queries';
+import { GET_PROFILE_INFO, GET_DASHBOARD_DATA } from '../../../graphql/queries';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_DASHBOARD_VIEW } from 'apps/buyer/constants/mix_panel_constant';
 import { getKycStatus, handleRequestKyc } from 'apps/buyer/utils/functions';
@@ -212,7 +209,9 @@ const Dashboard = () => {
           <div className="stats-grid">
             {stats.map((stat) => (
               <div key={stat.label} className="stat-box">
-                <div className="stat-value">{stat.value.toString().padStart(2, '0')}</div>
+                <div className="stat-value">
+                  {stat.value.toString().padStart(2, '0')}
+                </div>
                 <div className="stat-label">{stat.label}</div>
               </div>
             ))}
@@ -234,15 +233,21 @@ const Dashboard = () => {
                     </div>
                     <div className="rfq-stats">
                       <div className="rfq-stat">
-                        <p className="stat-num">{rfq.viewed.toString().padStart(2, '0')}</p>
+                        <p className="stat-num">
+                          {rfq.viewed.toString().padStart(2, '0')}
+                        </p>
                         <p className="stat-caption">Viewed</p>
                       </div>
                       <div className="rfq-stat rfq-stat-divider">
-                        <p className="stat-num">{rfq.applied.toString().padStart(2, '0')}</p>
+                        <p className="stat-num">
+                          {rfq.applied.toString().padStart(2, '0')}
+                        </p>
                         <p className="stat-caption">Applied</p>
                       </div>
                       <div className="rfq-stat rfq-stat-divider">
-                        <p className="stat-num">{rfq.newProposal.toString().padStart(2, '0')}</p>
+                        <p className="stat-num">
+                          {rfq.newProposal.toString().padStart(2, '0')}
+                        </p>
                         <p className="stat-caption">New Proposal</p>
                       </div>
                     </div>
@@ -254,10 +259,9 @@ const Dashboard = () => {
                       <span className="chip">Open RFQ</span>
                       <span className="chip">For Seller</span>
                     </div>
-                   <span className="chip chip-muted">
+                    <span className="chip chip-muted">
                       Expiring in&nbsp;{rfq.expiresIn}
-                  </span>
-
+                    </span>
                   </div>
                 </div>
               ))}
@@ -270,10 +274,16 @@ const Dashboard = () => {
                 <p className="section-pill">Recently Viewed</p>
               </div>
               <div className="nav-buttons">
-                <button className="icon-btn" onClick={() => scrollRecent('left')}>
+                <button
+                  className="icon-btn"
+                  onClick={() => scrollRecent('left')}
+                >
                   <FiChevronLeft size={18} />
                 </button>
-                <button className="icon-btn" onClick={() => scrollRecent('right')}>
+                <button
+                  className="icon-btn"
+                  onClick={() => scrollRecent('right')}
+                >
                   <FiChevronRight size={18} />
                 </button>
               </div>
@@ -282,7 +292,11 @@ const Dashboard = () => {
               {recentlyViewed.map((item) => (
                 <div key={item.id} className="recent-card">
                   <div className="recent-image-wrap">
-                    <img src={item.image} alt={item.title} className="recent-image" />
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="recent-image"
+                    />
                     <span className="rating-pill">
                       <i className="fa fa-star me-1" /> {item.rating}
                     </span>
@@ -297,7 +311,9 @@ const Dashboard = () => {
                       <div className="recent-price-block">
                         <div className="recent-price-row">
                           <span className="price-main">${item.price}</span>
-                          <span className="price-strike">${item.previousPrice}</span>
+                          <span className="price-strike">
+                            ${item.previousPrice}
+                          </span>
                           <span className="price-unit">{item.unit}</span>
                         </div>
                         <p className="recent-meta">{item.minOrder}</p>
