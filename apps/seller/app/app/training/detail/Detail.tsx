@@ -1,15 +1,16 @@
 'use client';
 import { useQuery } from '@apollo/client';
 import parse from 'html-react-parser';
-import Breadcrumb from 'apps/seller/components/breadcrumb/breadcrumb';
 import { GET_TUTORIAL_BY_ID } from 'apps/seller/graphql/mutation/trainingModule';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import React from 'react';
 import { Spinner } from '@wtx/shared/ui';
+import { BACK_ARROW_ICON } from 'apps/seller/assets';
 import '../training.css';
 
 const Detail = () => {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const id = searchParams.get('id');
 
   const { data, loading } = useQuery(GET_TUTORIAL_BY_ID, {
@@ -107,19 +108,26 @@ const Detail = () => {
       <Spinner show={loading}>
         <div className="training-detail-page">
           <div className="training-detail-wrapper">
-            <Breadcrumb
-              items={[
-                { label: 'Training Management', href: '/app/training' },
-                { label: 'View Detail' },
-              ]}
-            />
+            <div className="training-detail-header">
+              <button
+                type="button"
+                aria-label="Back to Training Resources"
+                className="training-detail-back-button"
+                onClick={() => router.push('/app/training')}
+              >
+                <img src={BACK_ARROW_ICON.src ?? BACK_ARROW_ICON} alt="Back" />
+              </button>
+              <h2 className="training-detail-heading">
+                Training Resources Detail
+              </h2>
+            </div>
 
-            <div className="training-detail-card">
-              <div className="training-detail-card-title">
-                {tutorialData?.title || 'N/A'}
-              </div>
-
-              <div className="training-detail-info">
+            <div className="training-detail-card training-detail-card--main">
+              <div className="training-detail-card-head">
+                <div className="training-detail-card-title">
+                  {tutorialData?.title || 'N/A'}
+                </div>
+                <div className="training-detail-divider" />
                 {tutorialData?.thumbnail?.url && (
                   <div className="training-detail-info-row training-detail-thumbnail">
                     <span className="training-detail-info-label">
