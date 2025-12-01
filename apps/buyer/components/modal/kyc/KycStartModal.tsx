@@ -1,9 +1,11 @@
 import Image from 'next/image';
 import kycStartIllustration from '../../../assets/auth/kycstart.png';
+import { GetVerificationStatus } from 'apps/buyer/utils/functions';
 
 interface KycStartModalProps {
   open: boolean;
   loading?: boolean;
+  businessType?: string | null;
   onClose: () => void;
   onStart: () => void | Promise<void>;
 }
@@ -11,12 +13,15 @@ interface KycStartModalProps {
 export default function KycStartModal({
   open,
   loading = false,
+  businessType,
   onClose,
   onStart,
 }: KycStartModalProps) {
   if (!open) {
     return null;
   }
+
+  const verificationType = GetVerificationStatus(businessType);
 
   const handleStart = async () => {
     await onStart();
@@ -25,22 +30,70 @@ export default function KycStartModal({
   return (
     <div className="kyc-modal-backdrop" role="dialog" aria-modal="true">
       <div className="kyc-modal-card position-relative">
-        <button
-          type="button"
-          className="kyc-close-btn"
-          onClick={onClose}
-          aria-label="Close"
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            width: '100%',
+            marginBottom: '8px',
+          }}
         >
-          ×
-        </button>
-        <h3 className="kyc-modal-title mb-3">KYC Verification</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Go back"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '36px',
+              height: '36px',
+              border: 'none',
+              background: 'none',
+              padding: 0,
+              cursor: 'pointer',
+              color: '#1f2933',
+              flexShrink: 0,
+            }}
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M19 12H5M5 12L12 19M5 12L12 5"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+          <h3
+            style={{
+              flex: 1,
+              textAlign: 'center',
+              fontSize: '18px',
+              fontWeight: 600,
+              color: '#1f2933',
+              margin: 0,
+            }}
+          >
+            {verificationType} Verification
+          </h3>
+          <div style={{ width: '36px', flexShrink: 0 }}></div>
+        </div>
         <p className="kyc-modal-subtitle mb-4">
-          KYC verification is required to activate your profile.
+          {verificationType} verification is required to activate your profile.
         </p>
         <div className="kyc-modal-illustration mb-4">
           <Image
             src={kycStartIllustration}
-            alt="KYC verification illustration"
+            alt={`${verificationType} verification illustration`}
             fill
             sizes="240px"
             priority

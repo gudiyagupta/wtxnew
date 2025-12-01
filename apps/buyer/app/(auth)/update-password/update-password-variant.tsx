@@ -80,15 +80,15 @@ export default function RegisterControl() {
         <AuthLayout>
           {/* Page Title */}
           <div className="text-center mb-3">
-            <h5 className="fw-bold fs-3 mb-0 auth-page-title-custom">
-              Set New Password
+            <h5 className="fw-bold fs-3 my-8 auth-page-title-custom">
+              New Password
             </h5>
           </div>
 
           {/* Instruction Text */}
-          <p className="auth-instruction-text mb-4">
+          {/* <p className="auth-instruction-text mb-4">
             Must be at least 8 characters
-          </p>
+          </p> */}
 
           {/* Form */}
           <Formik
@@ -203,7 +203,7 @@ export default function RegisterControl() {
                     className="auth-btn-primary"
                   >
                     {!loading ? (
-                      'Reset Password'
+                      'Proceed'
                     ) : (
                       <>
                         <span

@@ -46,6 +46,9 @@ const OrderHistoryTab = () => {
 
   return (
     <div className="table-tabs rounded poContainer mt-10 mt-md-0">
+      <h3 className="mb-3 ">
+        Order History
+      </h3>
       <Tabs
         options={tabOptions}
         updateState={updateOptions}
