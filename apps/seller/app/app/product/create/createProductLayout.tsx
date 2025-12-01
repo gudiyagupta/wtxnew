@@ -56,6 +56,7 @@ import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import ProductAIUploadModal from 'apps/seller/components/ProductModal/productAiUpload';
 import { Button } from 'react-bootstrap';
+import { FaChevronDown, FaPlus, FaTrash } from 'react-icons/fa6';
 
 const components = {
   DropdownIndicator: null,
@@ -223,7 +224,7 @@ const CreateProductLayout = () => {
     sampleUnit: '', // unit type
     sampleQuantityMax: '', // int
     sampleDescription: '', // string
-    listingType: 'current',
+    listingType: 'Select Listing',
     // harvestStatus: '',
     futureStartDate: null, // required for future
     futureEndDate: null,
@@ -1554,7 +1555,7 @@ const handleGenerateDescription= async () => {
                                       }));
                                     }}
                                   >
-                                    <option value="">Select Listing</option>
+                                    <option value="" style={{color: '#393939'}} className="placeholder-option">Select Listing</option>
                                     <option value="current">
                                       Current Listing
                                     </option>
@@ -1631,80 +1632,6 @@ const handleGenerateDescription= async () => {
                                   </div>
                                 )}
                               </div>
-
-                              {/* Show checkbox only if Future Listing */}
-                              {/* {formData.listingType === 'future' && (
-                                <>
-                                  <div>
-                                    <label className="form-label">
-                                      Select Status Type{' '}
-                                      <span className="text-danger">*</span>
-                                    </label>
-                                  </div>
-
-                                  <div className="col-lg-6">
-                                    <div className="form-check mb-3">
-                                      <input
-                                        type="radio"
-                                        className="form-check-input"
-                                        id="harvested"
-                                        name="harvestStatus"
-                                        value="harvested"
-                                        checked={
-                                          formData.harvestStatus === 'harvested'
-                                        }
-                                        disabled={id !== undefined}
-                                        onChange={(e) =>
-                                          setFormData((prev: any) => ({
-                                            ...prev,
-                                            harvestStatus: e.target.value,
-                                          }))
-                                        }
-                                      />
-                                      <label
-                                        className="form-check-label"
-                                        htmlFor="harvested"
-                                      >
-                                        Harvested
-                                      </label>
-                                    </div>
-                                  </div>
-
-                                  <div className="col-lg-6">
-                                    <div className="form-check mb-3">
-                                      <input
-                                        type="radio"
-                                        className="form-check-input"
-                                        id="pending"
-                                        name="harvestStatus"
-                                        value="pending"
-                                        checked={
-                                          formData.harvestStatus === 'pending'
-                                        }
-                                        disabled={id !== undefined}
-                                        onChange={(e) =>
-                                          setFormData((prev: any) => ({
-                                            ...prev,
-                                            harvestStatus: e.target.value,
-                                          }))
-                                        }
-                                      />
-                                      <label
-                                        className="form-check-label"
-                                        htmlFor="notHarvested"
-                                      >
-                                        Not Harvested
-                                      </label>
-                                    </div>
-                                  </div>
-                                  {errors.harvestStatus &&
-                                    touched.harvestStatus && (
-                                      <p className="text-danger">
-                                        {errors.harvestStatus}
-                                      </p>
-                                    )}
-                                </>
-                              )} */}
 
                               {/* Show future date only if harvested checkbox is checked */}
                               {formData.listingType === 'future' && (
@@ -1828,32 +1755,37 @@ const handleGenerateDescription= async () => {
                                   <label className="form-label visually-hidden">
                                     Category
                                   </label>
-                                  <select
-                                    className="form-select pi-input"
-                                    aria-label="Default select example"
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        category: e.target.value,
-                                      }));
-                                      handleGetSubCategoryList(
-                                        e.target.value
-                                      );
-                                    }}
-                                    defaultValue={selectedCategory}
-                                    disabled
-                                  >
-                                    <option value="">Select Category</option>
-                                    {categoryList?.map((item, index) => (
-                                      <option
-                                        value={item.id}
-                                        key={index}
-                                        selected={item.id === selectedCategory}
-                                      >
-                                        {item.name ? item.name : ''}
-                                      </option>
-                                    ))}
-                                  </select>
+                                  <div className="pi-select-icon-wrapper">
+                                    <select
+                                      className="form-select pi-input pi-select-with-icon"
+                                      aria-label="Default select example"
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          category: e.target.value,
+                                        }));
+                                        handleGetSubCategoryList(
+                                          e.target.value
+                                        );
+                                      }}
+                                      defaultValue={selectedCategory}
+                                      disabled
+                                    >
+                                      <option value="" className="placeholder-option"
+                                        style={{color: '#393939'}}
+                                      >Select Category</option>
+                                      {categoryList?.map((item, index) => (
+                                        <option
+                                          value={item.id}
+                                          key={index}
+                                          selected={item.id === selectedCategory}
+                                        >
+                                          {item.name ? item.name : ''}
+                                        </option>
+                                      ))}
+                                    </select>
+                                    <FaChevronDown className="pi-select-icon" />
+                                  </div>
                                   {errors.category && touched.category && (
                                     <p className="text-danger mt-2 mb-0">
                                       {errors.category}
@@ -1866,38 +1798,43 @@ const handleGenerateDescription= async () => {
                                     Subcategory
                                   </label>
 
-                                  <select
-                                    className="form-select pi-input"
-                                    aria-label="Default select example"
-                                    name="subCategory"
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        subCategory: e.target.value,
-                                      }));
-                                    }}
-                                    defaultValue={selectedSubCategory}
-                                    disabled
-                                  >
-                                    {selectedSubCategory !== '' ? (
-                                      ''
-                                    ) : (
-                                      <option value="">Select Subcategory</option>
-                                    )}
+                                  <div className="pi-select-icon-wrapper">
+                                    <select
+                                      className="form-select pi-input pi-select-with-icon"
+                                      aria-label="Default select example"
+                                      name="subCategory"
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          subCategory: e.target.value,
+                                        }));
+                                      }}
+                                      defaultValue={selectedSubCategory}
+                                      disabled
+                                    >
+                                      {selectedSubCategory !== '' ? (
+                                        ''
+                                      ) : (
+                                        <option value="" 
+                                          style={{color: '#393939'}}
+                                        >Select Subcategory</option>
+                                      )}
 
-                                    {subCategoryList &&
-                                      subCategoryList?.map((item, index) => (
-                                        <option
-                                          value={item.id}
-                                          key={index}
-                                          selected={
-                                            item.id === selectedSubCategory
-                                          }
-                                        >
-                                          {item.name ? item.name : ''}
-                                        </option>
-                                      ))}
-                                  </select>
+                                      {subCategoryList &&
+                                        subCategoryList?.map((item, index) => (
+                                          <option
+                                            value={item.id}
+                                            key={index}
+                                            selected={
+                                              item.id === selectedSubCategory
+                                            }
+                                          >
+                                            {item.name ? item.name : ''}
+                                          </option>
+                                        ))}
+                                    </select>
+                                    <FaChevronDown className="pi-select-icon" />
+                                  </div>
 
                                   {errors.subCategory &&
                                     touched.subCategory && (
@@ -1924,7 +1861,7 @@ const handleGenerateDescription= async () => {
                                   defaultValue={selectedFarmName}
                                   disabled={disableForm}
                                 >
-                                  <option value="">Select your farm</option>
+                                  <option value="" className="placeholder-option" style={{color: '#393939'}}>Select your farm</option>
                                   {farmDetail?.map((item, index) => (
                                     <option
                                       value={item.id}
@@ -2432,7 +2369,9 @@ const handleGenerateDescription= async () => {
                                           defaultValue={selectedStorageType}
                                           disabled={disableForm}
                                         >
-                                          <option value="">Select Store type</option>
+                                          <option value="" style={{color: '#393939'}} className="placeholder-option" disabled selected hidden >
+                                            Select Store type
+                                          </option>
                                           {storageList?.map((item, idx) => (
                                             <option
                                               value={item.id}
@@ -2610,8 +2549,10 @@ const handleGenerateDescription= async () => {
                                       <p className="ai-card__title">{item.title}</p>
                                       <p className="ai-card__desc">{item.description}</p>
                                     </div>
-                                    <button type="button" className="ai-icon-btn" disabled>
-                                      +
+                                    <button type="button"  disabled
+                                      style={{border:"none", background:"transparent", color:"black"}}
+                                    >
+                                      <FaPlus size={15}/>
                                     </button>
                                   </div>
                                 ))}
@@ -2628,9 +2569,11 @@ const handleGenerateDescription= async () => {
                                         <p className="ai-card__title">{item.title}</p>
                                         <p className="ai-card__desc">{item.description}</p>
                                       </div>
-                                      <button type="button" className="ai-icon-btn" disabled>
-                                        🗑
-                                      </button>
+                                        <button type="button"  disabled
+                                        style={{color:"red", border:"none", background:"transparent", outline: "none"}}
+                                        >
+                                        <FaTrash size={15} style={{ strokeWidth: 0.5 }} />
+                                        </button>
                                     </div>
                                   ))}
                                 </div>
@@ -2645,7 +2588,7 @@ const handleGenerateDescription= async () => {
 
                       <div className="d-flex justify-content-end mt-5 mb-4 gap-3">
                         <button
-                          className="btn btn-light action-cancel-btn"
+                          className="action-cancel-btn"
                           type="button"
                           onClick={() => router.push('/app/product')}
                           disabled={createProductLoading || updateProductLoading || productRequestLoading}
@@ -2653,7 +2596,7 @@ const handleGenerateDescription= async () => {
                           Cancel
                         </button>
                         <button
-                          className="btn btn-dark"
+                          className="action-cancel-btn" style={{backgroundColor:"#183B59", color:"white", textWrap:"nowrap", paddingLeft:"24px", paddingRight:"24px", width:"fit-content"}}
                           disabled={
                             createProductLoading ||
                             updateProductLoading ||
