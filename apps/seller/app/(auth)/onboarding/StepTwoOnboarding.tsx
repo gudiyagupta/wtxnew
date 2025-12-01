@@ -118,7 +118,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
     <>
       {/* title */}
       <h4 className="fw-bold info-title">
-        Additional Business Information 
+        Additional Business Identification 
       </h4>
 
       <Formik

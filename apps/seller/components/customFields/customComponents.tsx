@@ -168,11 +168,17 @@ export const CustomDropdown: React.FC<any> = ({
                 {placeHolder}
               </option>
             )}
-            {options?.map((item: any) => (
-              <option key={item.id} value={item.name}>
-                {item?.label}
-              </option>
-            ))}
+            {options?.map((item: any) => {
+              const optionValue = item?.value ?? item?.name ?? item?.label ?? '';
+              const optionLabel = item?.label ?? item?.name ?? item?.value ?? '';
+              const optionKey = item?.id ?? optionValue ?? optionLabel;
+
+              return (
+                <option key={optionKey} value={optionValue}>
+                  {optionLabel}
+                </option>
+              );
+            })}
           </select>
         </div>
         {showError && error && touch && <p className="text-danger">{error}</p>}

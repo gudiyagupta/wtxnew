@@ -61,6 +61,12 @@ const PageStepWrapper: React.FC<PageStepWrapperProps> = ({
             </span>
             <span className={styles.progressLabel}>{percentage}% Complete</span>
           </div>
+          <div className={styles.progressTrack} aria-hidden="true">
+            <div
+              className={styles.progressFill}
+              style={{ width: `${percentage}%` }}
+            />
+          </div>
           <div className={styles.divider} />
           <div className={styles.cardBody}>{children}</div>
         </div>

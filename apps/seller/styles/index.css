@@ -1561,3 +1561,7 @@
 .cursor-not-allowed{
   cursor: not-allowed!important;
 }
+
+.btn.btn-custom-radius {
+  border-radius: 10px !important;
+}

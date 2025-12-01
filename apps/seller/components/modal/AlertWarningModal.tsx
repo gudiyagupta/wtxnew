@@ -22,6 +22,9 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
   primaryCtaLabel,
 }) => {
   if (variant === 'kyc') {
+    const description =
+      textLine1 || textLine2 ? `${textLine1 || ''} ${textLine2 || ''}`.trim() : '';
+
     return (
       <div className={styles.backdrop} role="dialog" aria-modal="true">
         <div className={styles.card}>
@@ -31,21 +34,14 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
             onClick={handleClose}
             aria-label="Close"
           >
-            ×
+            X
           </button>
-          <h3 className={styles.title}>{title || 'KYC Verification'}</h3>
-          <p className={styles.subtitle}>
-            {textLine1}
-            {textLine2 && (
-              <>
-                <br />
-                {textLine2}
-              </>
-            )}
-          </p>
+          <h3 className={styles.title}>{title || 'KYB Verification'}</h3>
+          <div className={styles.titleDivider} />
           <div className={styles.illustration}>
-            <img src={kycIllustration?.src} alt="KYC verification" />
+            <img src={kycIllustration?.src} alt="KYB verification" />
           </div>
+          {description && <p className={styles.subtitle}>{description}</p>}
           <button
             type="button"
             className={styles.primaryButton}
