@@ -1,8 +1,8 @@
 'use client';
 // third party
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { getIn } from 'formik';
-import { AlertTriangle, Eye, EyeOff } from 'lucide-react';
+import { AlertTriangle, Eye, EyeOff, HelpCircle } from 'lucide-react';
 import { FieldInputProps, FormikProps } from 'formik';
 
 export interface DynamicInputProps {
@@ -23,6 +23,9 @@ export interface DynamicInputProps {
   showError?: boolean;
   isRequired?: boolean;
   errorMessage?: string; // Custom error message, defaults to "This is a required field"
+  
+  // Tooltip
+  tooltip?: string | React.ReactNode;
   
   // Password visibility toggle
   showPasswordToggle?: boolean;
@@ -78,6 +81,7 @@ const DynamicInput: React.FC<DynamicInputProps> = ({
   showError = true,
   isRequired = false,
   errorMessage,
+  tooltip,
   showPasswordToggle = false,
   passwordVisible: controlledPasswordVisible,
   onPasswordToggle,
@@ -108,6 +112,11 @@ const DynamicInput: React.FC<DynamicInputProps> = ({
 }) => {
   // Internal password visibility state (if not controlled)
   const [internalPasswordVisible, setInternalPasswordVisible] = useState(false);
+  
+  // Tooltip state
+  const [showTooltip, setShowTooltip] = useState(false);
+  const [tooltipAbove, setTooltipAbove] = useState(false);
+  const tooltipIconRef = useRef<HTMLButtonElement>(null);
   
   // Use controlled or internal password visibility
   const isPasswordType = type === 'password';
@@ -144,6 +153,23 @@ const DynamicInput: React.FC<DynamicInputProps> = ({
       setInternalPasswordVisible(newVisible);
     }
   };
+  
+  // Handle tooltip hover
+  const handleTooltipMouseEnter = () => {
+    if (!tooltipIconRef.current) return;
+    const iconRect = tooltipIconRef.current.getBoundingClientRect();
+    const tooltipHeight = 150;
+    const spaceBelow = window.innerHeight - iconRect.bottom;
+    setTooltipAbove(spaceBelow < tooltipHeight + 16);
+    setShowTooltip(true);
+  };
+  
+  const handleTooltipMouseLeave = () => {
+    setShowTooltip(false);
+  };
+  
+  // Check if we need to show any icon on the right
+  const hasRightIcon = (shouldShowPasswordToggle && !hasError) || tooltip;
   
   // Determine input type (for password toggle)
   const inputType = shouldShowPasswordToggle && passwordVisible ? 'text' : type;
@@ -234,7 +260,7 @@ const DynamicInput: React.FC<DynamicInputProps> = ({
   
   return (
     <div className={containerClasses}>
-      {/* Label (if showLabel is true) */}
+      {/* Label (if showLabel is true and not fullWidth) */}
       {showLabel && !fullWidth && (
         <div className={labelCol}>
           <label className={`form-label-custom ${labelClassName}`.trim()} htmlFor={id || name}>
@@ -247,6 +273,14 @@ const DynamicInput: React.FC<DynamicInputProps> = ({
       
       {/* Input wrapper */}
       <div className={`${inputWrapperClasses} ${fullWidth ? 'position-relative' : ''}`}>
+        {/* Label for fullWidth mode */}
+        {showLabel && fullWidth && (
+          <label className={`onboarding-label ${labelClassName}`.trim()} htmlFor={id || name}>
+            {label}
+            {isRequired && <span className="required-indicator">*</span>}
+          </label>
+        )}
+        
         {/* Error message with icon */}
         {hasError && (
           <div 
@@ -259,29 +293,83 @@ const DynamicInput: React.FC<DynamicInputProps> = ({
         )}
         
         {/* Input field */}
-        <div className={shouldShowPasswordToggle && !hasError ? 'position-relative' : ''}>
-          <input {...inputProps} />
+        <div className={hasRightIcon ? 'position-relative' : ''}>
+          <input 
+            {...inputProps} 
+            style={{
+              ...inputProps.style,
+              ...(hasRightIcon ? { paddingRight: shouldShowPasswordToggle && tooltip ? '70px' : '40px' } : {})
+            }}
+          />
           
-          {/* Password toggle button - hidden when error is shown */}
-          {shouldShowPasswordToggle && !hasError && (
-            <button
-              type="button"
-              className="btn position-absolute end-0 top-50 translate-middle-y p-2 border-0 bg-transparent"
-              onClick={handlePasswordToggle}
-              tabIndex={-1}
+          {/* Right side icons container */}
+          {hasRightIcon && (
+            <div 
+              className="position-absolute d-flex align-items-center gap-1"
               style={{ 
-                zIndex: 10, 
-                right: '12px',
-                transform: 'translateY(-50%)'
+                right: '12px', 
+                top: '50%', 
+                transform: 'translateY(-50%)',
+                zIndex: 10 
               }}
-              disabled={disabled}
             >
-              {passwordVisible ? (
-                <EyeOff size={18} className="text-secondary" />
-              ) : (
-                <Eye size={18} className="text-secondary" />
+              {/* Password toggle button */}
+              {shouldShowPasswordToggle && !hasError && (
+                <button
+                  type="button"
+                  className="btn p-1 border-0 bg-transparent d-flex align-items-center justify-content-center"
+                  onClick={handlePasswordToggle}
+                  tabIndex={-1}
+                  disabled={disabled}
+                  style={{ width: '24px', height: '24px' }}
+                >
+                  {passwordVisible ? (
+                    <Eye size={18} className="text-secondary" />
+                  ) : (
+                    <EyeOff size={18} className="text-secondary" />
+                  )}
+                </button>
               )}
-            </button>
+              
+              {/* Tooltip icon */}
+              {tooltip && (
+                <div className="position-relative">
+                  <button
+                    ref={tooltipIconRef}
+                    type="button"
+                    className="btn p-0 border-0 bg-transparent d-flex align-items-center justify-content-center"
+                    onMouseEnter={handleTooltipMouseEnter}
+                    onMouseLeave={handleTooltipMouseLeave}
+                    onClick={(e) => e.preventDefault()}
+                    tabIndex={-1}
+                    style={{ width: '24px', height: '24px' }}
+                  >
+                    <HelpCircle size={18} className="text-white" style={{ fill: '#1f2933', color: '#fff' }} />
+                  </button>
+                  
+                  {/* Tooltip content */}
+                  {showTooltip && (
+                    <div
+                      className="position-absolute bg-white border rounded shadow-sm p-2"
+                      style={{
+                        right: 0,
+                        [tooltipAbove ? 'bottom' : 'top']: '100%',
+                        marginTop: tooltipAbove ? 0 : '8px',
+                        marginBottom: tooltipAbove ? '8px' : 0,
+                        minWidth: '200px',
+                        maxWidth: '280px',
+                        fontSize: '13px',
+                        color: '#5b6475',
+                        zIndex: 1000,
+                        lineHeight: '1.4',
+                      }}
+                    >
+                      {tooltip}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           )}
         </div>
       </div>

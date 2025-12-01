@@ -15,10 +15,10 @@ import {
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 import Cookies from 'js-cookie';
-import Tooltip from 'apps/buyer/components/tooltip/DynamicTooltip';
 import { REQUEST_KYC } from '../../../graphql/mutation/shufti-pro';
 import { handleRequestKyc } from 'apps/buyer/utils/functions';
 import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
+import { DynamicInput, DynamicSelect } from 'apps/buyer/components/common';
 import '../components/auth-layout.css';
 interface CountryState {
   name: string;
@@ -52,6 +52,7 @@ export default function RegisterControl() {
   const router = useRouter();
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
   const [showKycModal, setShowKycModal] = useState(false);
+  const [selectedBusinessType, setSelectedBusinessType] = useState<string>('');
 
   // List out of all categories api call
   const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
@@ -383,6 +384,7 @@ export default function RegisterControl() {
           expires: 1,
           secure: true,
         });
+        setSelectedBusinessType(business_type);
         setShowKycModal(true);
         setLoading(false);
         return;
@@ -528,42 +530,26 @@ export default function RegisterControl() {
                   <section className="onboarding-section">
             
                     <div className="field-stack">
-                      <label className="onboarding-label" htmlFor="name">
-                        Business name<span className="required-indicator">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        id="name"
-                        placeholder='Business Name'
-                        className="auth-form-input "
+                      <DynamicInput
                         name="name"
-                        onChange={handleChange}
-                        value={values.name}
+                        label="Business Name"
+                        isRequired
+                        fullWidth
+                        inputClassName="auth-form-input"
+                        field={{ name: 'name', value: values.name, onChange: handleChange, onBlur: handleBlur }}
+                        form={{ touched, errors } as any}
                       />
-                      {errors.name && touched.name && errors.name && (
-                        <p className="validation-text">{errors?.name}</p>
-                      )}
                     </div>
                     <div className="field-stack mt-2">
-                      <label className="onboarding-label" htmlFor="description">
-                        Business description
-                        <Tooltip>
-                          Describe your buying needs and role (e.g., retailer sourcing foods, distributor of beverages, manufacturer buying raw materials).
-                        </Tooltip>
-                      </label>
-                      <textarea
-                        id="description"
-                        placeholder='Business Description'
-                        className="auth-form-input onboarding-textarea"
+                      <DynamicInput
                         name="description"
-                        onChange={handleChange}
-                        value={values.description}
+                        label="Business Description"
+                        fullWidth
+                        inputClassName="auth-form-input"
+                        tooltip="Describe your buying needs and role (e.g., retailer sourcing foods, distributor of beverages, manufacturer buying raw materials)."
+                        field={{ name: 'description', value: values.description, onChange: handleChange, onBlur: handleBlur }}
+                        form={{ touched, errors } as any}
                       />
-                      {errors.description &&
-                        touched.description &&
-                        errors.description && (
-                          <p className="validation-text">{errors?.description}</p>
-                        )}
                     </div>
                   </section>
 
@@ -575,140 +561,101 @@ export default function RegisterControl() {
                       </p>
                     </div>
                     <div className="field-stack">
-                      <label className="onboarding-label" htmlFor="addressLine1">
-                        Address line
-                        <span className="required-indicator">*</span>
-                      </label>
-                      <input
-                        type="text"
+                      <DynamicInput
+                        name="address.addressLine1"
                         id="addressLine1"
-                        className="auth-form-input "
-                        placeholder="2 Street"
-                        name={`address.addressLine1`}
-                        value={values?.address?.addressLine1}
-                        onChange={handleChange}
+                        label="Address Line"
+                        isRequired
+                        fullWidth
+                        inputClassName="auth-form-input"
+                        field={{ name: 'address.addressLine1', value: values?.address?.addressLine1, onChange: handleChange, onBlur: handleBlur }}
+                        form={{ touched, errors } as any}
                       />
-                      {touched.address?.addressLine1 &&
-                        errors.address?.addressLine1 && (
-                          <p className="validation-text">
-                            {errors.address.addressLine1}
-                          </p>
-                        )}
                     </div>
                     <div className="field-stack mt-2">
-                      <label className="onboarding-label" htmlFor="addressLine2">
-                        Address line 2
-                      </label>
-                      <input
-                        type="text"
+                      <DynamicInput
+                        name="address.addressLine2"
                         id="addressLine2"
-                        className="auth-form-input "
-                        placeholder="Nevada Store"
-                        name={`address.addressLine2`}
-                        onChange={handleChange}
-                        value={values?.address?.addressLine2}
+                        label="Address Line 2"
+                        fullWidth
+                        inputClassName="auth-form-input"
+                        field={{ name: 'address.addressLine2', value: values?.address?.addressLine2, onChange: handleChange, onBlur: handleBlur }}
+                        form={{ touched, errors } as any}
                       />
                     </div>
                     <div className="row g-3 mt-2">
                       <div className="col-12 col-md-6 field-stack">
-                        <label className="onboarding-label" htmlFor="country">
-                          Country<span className="required-indicator">*</span>
-                        </label>
-                        <select
+                        <DynamicSelect
+                          name="address.country"
                           id="country"
-                          className="auth-form-input onboarding-select"
-                          name={`address.country`}
-                          onChange={(e) => {
-                            handleCountryChange(e, setFieldValue);
-                            setFieldValue('address.country', e.target.value);
+                          label="Country"
+                          isRequired
+                          fullWidth
+                          // selectClassName="auth-form-input"
+                          options={countriesAndStates?.map((item: any) => ({ label: item?.name, value: item?.name })) || []}
+                          field={{ 
+                            name: 'address.country', 
+                            value: values?.address?.country, 
+                            onChange: (e: any) => {
+                              handleCountryChange(e, setFieldValue);
+                              setFieldValue('address.country', e.target.value);
+                            }, 
+                            onBlur: handleBlur 
                           }}
-                          value={values?.address?.country}
-                        >
-                          <option value="">Select</option>
-                          {countriesAndStates?.map((item: any, index: number) => (
-                            <option key={index} value={item?.name}>
-                              {item?.name}
-                            </option>
-                          ))}
-                        </select>
-                        {touched.address?.country &&
-                          errors.address?.country && (
-                            <p className="validation-text">
-                              {errors.address.country}
-                            </p>
-                          )}
+                          form={{ touched, errors } as any}
+                        />
                       </div>
-                      <div className="col-12 col-md-6 field-stack ">
-                        <label className="onboarding-label" htmlFor="state">
-                          Province/State<span className="required-indicator">*</span>
-                        </label>
-                        <select
+                      <div className="col-12 col-md-6 field-stack">
+                        <DynamicSelect
+                          name="address.state"
                           id="state"
-                          className="auth-form-input onboarding-select "
-                          name={`address.state`}
-                          value={values?.address?.state}
-                          onChange={(e) => {
-                            getCities(e.target.value, values?.address?.country);
-                            setFieldValue('address.state', e.target.value);
+                          label="Province/State"
+                          isRequired
+                          fullWidth
+                          // selectClassName="auth-form-input"
+                          options={
+                            countriesAndStates
+                              ?.find((item1: any) => item1.name === values.address?.country)
+                              ?.states?.map((item: { name: string }) => ({ label: item?.name, value: item?.name })) || []
+                          }
+                          field={{ 
+                            name: 'address.state', 
+                            value: values?.address?.state, 
+                            onChange: (e: any) => {
+                              getCities(e.target.value, values?.address?.country);
+                              setFieldValue('address.state', e.target.value);
+                            }, 
+                            onBlur: handleBlur 
                           }}
-                        >
-                          <option value="">Select</option>
-                          {countriesAndStates
-                            ?.find((item1: any) => item1.name === values.address?.country)
-                            ?.states?.map((item: { name: string }, index: number) => (
-                              <option key={index} value={item?.name}>
-                                {item?.name}
-                              </option>
-                            ))}
-                        </select>
-                        {touched.address?.state && errors.address?.state && (
-                          <p className="validation-text">{errors.address.state}</p>
-                        )}
+                          form={{ touched, errors } as any}
+                        />
                       </div>
                     </div>
                     <div className="row g-3 mt-2">
                       <div className="col-12 col-md-6 field-stack">
-                        <label className="onboarding-label" htmlFor="city">
-                          City<span className="required-indicator">*</span>
-                        </label>
-                        <select
+                        <DynamicSelect
+                          name="address.city"
                           id="city"
-                          className="auth-form-input onboarding-select"
-                          name={`address.city`}
-                          value={values?.address?.city}
-                          onChange={handleChange}
-                        >
-                          <option value="">Select</option>
-                          {cities?.map((item: any, index: number) => (
-                            <option key={index} value={item}>
-                              {item}
-                            </option>
-                          ))}
-                        </select>
-                        {touched.address?.city && errors.address?.city && (
-                          <p className="validation-text">{errors.address.city}</p>
-                        )}
+                          label="City"
+                          isRequired
+                          fullWidth
+                          // selectClassName="auth-form-input"
+                          options={cities?.map((item: any) => ({ label: item, value: item })) || []}
+                          field={{ name: 'address.city', value: values?.address?.city, onChange: handleChange, onBlur: handleBlur }}
+                          form={{ touched, errors } as any}
+                        />
                       </div>
                       <div className="col-12 col-md-6 field-stack">
-                        <label className="onboarding-label" htmlFor="zipCode">
-                          Zip/Postal code<span className="required-indicator">*</span>
-                        </label>
-                        <input
-                          type="text"
+                        <DynamicInput
+                          name="address.zipCode"
                           id="zipCode"
-                          className="auth-form-input"
-                          placeholder="22002"
-                          name={`address.zipCode`}
-                          value={values?.address?.zipCode}
-                          onBlur={handleBlur}
-                          onChange={handleChange}
+                          label="Zip/Postal Code"
+                          isRequired
+                          fullWidth
+                          inputClassName="auth-form-input"
+                          field={{ name: 'address.zipCode', value: values?.address?.zipCode, onChange: handleChange, onBlur: handleBlur }}
+                          form={{ touched, errors } as any}
                         />
-                        {touched.address?.zipCode &&
-                          errors.address?.zipCode && (
-                            <p className="validation-text">
-                              {errors.address.zipCode}
-                            </p>
-                          )}
                       </div>
                     </div>
                   </section>
@@ -717,36 +664,31 @@ export default function RegisterControl() {
                     <div className="section-heading mb-3">
                      
                       <p className="section-description mb-0">
-                      Let’s get your additional business details.
+                      Let's get your additional business details.
                       </p>
                     </div>
                     <div className="field-stack">
-                      <label className="onboarding-label" htmlFor="business_type">
-                        User type<span className="required-indicator">*</span>
-                      </label>
-                      <select
-                        id="business_type"
-                        className="auth-form-input onboarding-select "
+                      <DynamicSelect
                         name="business_type"
-                        onChange={handleChange}
-                        value={values.business_type}
-                      >
-                        <option value="">Select</option>
-                        <option value="Other">Other</option>
-                        <option value="Farmer">Farmer</option>
-                        <option value="Producer">Producer</option>
-                        <option value="Distributor">Distributor</option>
-                        <option value="Reseller">Reseller</option>
-                        <option value="Retailer">Retailer</option>
-                        <option value="Company">Trading Company</option>
-                        <option value="Manufacturer">Manufacturer</option>
-                        <option value="Individual">Individual</option>
-                      </select>
-                      {errors.business_type &&
-                        touched.business_type &&
-                        errors.business_type && (
-                          <p className="validation-text">{errors?.business_type}</p>
-                        )}
+                        id="business_type"
+                        label="User Type"
+                        isRequired
+                        fullWidth
+                        // selectClassName="auth-form-input"
+                        options={[
+                          { label: 'Other', value: 'Other' },
+                          { label: 'Farmer', value: 'Farmer' },
+                          { label: 'Producer', value: 'Producer' },
+                          { label: 'Distributor', value: 'Distributor' },
+                          { label: 'Reseller', value: 'Reseller' },
+                          { label: 'Retailer', value: 'Retailer' },
+                          { label: 'Trading Company', value: 'Company' },
+                          { label: 'Manufacturer', value: 'Manufacturer' },
+                          { label: 'Individual', value: 'Individual' },
+                        ]}
+                        field={{ name: 'business_type', value: values.business_type, onChange: handleChange, onBlur: handleBlur }}
+                        form={{ touched, errors } as any}
+                      />
                     </div>
 
                     <div className="field-stack mt-2">
@@ -840,9 +782,10 @@ export default function RegisterControl() {
           </div>
         </div>
       </div>
-      <KycStartModal
+      {/* <KycStartModal
         open={showKycModal}
         loading={kycLoading}
+        businessType={selectedBusinessType}
         onClose={() => {
           setShowKycModal(false);
           router.push('/app/dashboard');
@@ -857,7 +800,7 @@ export default function RegisterControl() {
             setKycLoading(false);
           }
         }}
-      />
+      /> */}
       <Toaster />
     </>
   );

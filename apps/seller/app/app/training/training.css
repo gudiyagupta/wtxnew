@@ -248,17 +248,11 @@
 }
 
 .training-detail-info-row {
-  display: grid;
-  grid-template-columns: 236px 1fr;
-  align-items: flex-start;
-  gap: 3px;
-  padding: 1px 0;
-  background: transparent;
-  border: none;
-}
-
-.training-detail-info-row + .training-detail-info-row {
-  border-top: none;
+  display: flex;
+  justify-content: space-between!important;
+  gap: 16px;
+  padding: 6px 18px;
+  background: #ffffff;
 }
 
 

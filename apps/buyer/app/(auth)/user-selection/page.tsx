@@ -86,7 +86,7 @@ export default function RegisterControl() {
 
 
       {/* Instruction Text */}
-      <p className="auth-instruction-text">
+      <p className="auth-instruction-text mt-4">
         Fill in your details to register and begin <br/> your journey in global trade.
       </p>
 
@@ -120,7 +120,7 @@ export default function RegisterControl() {
       </div>
 
       {/* Login Link */}
-      <div className="text-center mt-4">
+      <div className="text-center mt-16">
         <p className="mb-0 auth-footer-text">
           I already have an account?{' '}
           <span

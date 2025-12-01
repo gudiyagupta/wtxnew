@@ -4,12 +4,33 @@ import React, { useState, useEffect } from 'react';
 import { Field, FormikProps } from 'formik';
 // custom
 import DynamicInput, { DynamicInputProps } from './DynamicInput';
+import DynamicSelect, { DynamicSelectProps, SelectOption } from './DynamicSelect';
+import DynamicTextarea, { DynamicTextareaProps } from './DynamicTextarea';
 
-export interface FieldConfig extends Omit<DynamicInputProps, 'field' | 'form' | 'name' | 'passwordVisible' | 'onPasswordToggle'> {
+// Base field config that's common to all field types
+interface BaseFieldConfig {
   name: string;
-  // Additional field-specific overrides
+  fieldType?: 'input' | 'select' | 'textarea';
   customRender?: (field: any, form: FormikProps<any>) => React.ReactNode;
 }
+
+// Input field config
+interface InputFieldConfig extends BaseFieldConfig, Omit<DynamicInputProps, 'field' | 'form' | 'name' | 'passwordVisible' | 'onPasswordToggle'> {
+  fieldType?: 'input';
+}
+
+// Select field config
+interface SelectFieldConfig extends BaseFieldConfig, Omit<DynamicSelectProps, 'field' | 'form' | 'name'> {
+  fieldType: 'select';
+  options: SelectOption[];
+}
+
+// Textarea field config
+interface TextareaFieldConfig extends BaseFieldConfig, Omit<DynamicTextareaProps, 'field' | 'form' | 'name'> {
+  fieldType: 'textarea';
+}
+
+export type FieldConfig = InputFieldConfig | SelectFieldConfig | TextareaFieldConfig;
 
 export interface DynamicFormFieldsProps {
   fields: FieldConfig[];
@@ -117,8 +138,37 @@ const DynamicFormFields: React.FC<DynamicFormFieldsProps> = ({
           );
         }
 
+        // Determine field type and render accordingly
+        const fieldType = (fieldConfig as any).fieldType || 'input';
+
+        if (fieldType === 'select') {
+          const { options, ...selectProps } = inputProps as any;
+          return (
+            <Field
+              key={name}
+              name={name}
+              component={DynamicSelect}
+              disabled={isDisabled}
+              options={options || []}
+              {...selectProps}
+            />
+          );
+        }
+
+        if (fieldType === 'textarea') {
+          return (
+            <Field
+              key={name}
+              name={name}
+              component={DynamicTextarea}
+              disabled={isDisabled}
+              {...inputProps}
+            />
+          );
+        }
+
         // Add password visibility props if it's a password field
-        const passwordProps = inputProps.type === 'password' && inputProps.showPasswordToggle
+        const passwordProps = (inputProps as any).type === 'password' && (inputProps as any).showPasswordToggle
           ? {
               passwordVisible: passwordVisibility[name] || false,
               onPasswordToggle: (visible: boolean) => handlePasswordToggle(name, visible),

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 
@@ -17,11 +17,13 @@ import {
   BUYER_DASHBOARD_VIEW,
   BUYER_DASHBOARD_VIEW_ORDER,
 } from 'apps/buyer/constants/mix_panel_constant';
-import { getKycStatus } from 'apps/buyer/utils/functions';
-import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
+import { getKycStatus, handleRequestKyc } from 'apps/buyer/utils/functions';
+import { REQUEST_KYC } from '../../../graphql/mutation/shufti-pro';
+import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
 import Cookies from 'js-cookie';
 import WarningModal from 'apps/buyer/components/modal/WarningModal';
 import IntercomDemo from 'apps/buyer/components/intercom';
+import 'apps/buyer/app/(auth)/components/auth-layout.css';
 import { useConvertedPrice } from 'apps/buyer/utils/currency';
 
 const Dashboard = () => {
@@ -29,7 +31,8 @@ const Dashboard = () => {
   const [orders, setOrders] = useState<any[]>([]);
   const [buyerId, setBuyerId] = useState('');
   const [userId, setUserId] = useState('');
-  const [showAddressPopUp, setShowAddressPopup] = useState(false);
+  const [showKycModal, setShowKycModal] = useState(false);
+  const [kycLoading, setKycLoading] = useState(false);
   const [ShowOnboardingModal, setShowOnboardingModal] = useState<boolean>(false)
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
@@ -46,6 +49,8 @@ const Dashboard = () => {
 
   const { data: dashboardData, loading: dashboardLoader } =
     useQuery(GET_DASHBOARD_DATA);
+
+  const [RequestKYC] = useMutation(REQUEST_KYC);
 
   // const getBuyerID = () => {
   //   const userID = window.localStorage.getItem('userId') || '';
@@ -76,17 +81,18 @@ const Dashboard = () => {
 
   const buyerData = profileData?.getBuyer?.data;
   useEffect(() => {
-  if (!buyerData) return;
+    if (!buyerData) return;
 
-  if (!buyerData?.onboardedStatus) {
-    setShowOnboardingModal(true);
-    return;
-  }
+    if (!buyerData?.onboardedStatus) {
+      setShowOnboardingModal(true);
+      return;
+    }
 
-  if (getKycStatus(buyerData.kyc)) {
-    setShowAddressPopup(true);
-  }
-}, [buyerData]);
+    // If KYC is not completed, prompt user with KYC start modal
+    if (getKycStatus(buyerData.kyc)) {
+      setShowKycModal(true);
+    }
+  }, [buyerData]);
   useEffect(() => {
     if (getData?.orders) {
       setOrders(getData?.orders);
@@ -288,15 +294,7 @@ const Dashboard = () => {
         </div>
       </div>
     </div>
-
-    {showAddressPopUp && (
-      <AddressModal
-        title={true}
-        onClose={() => setShowAddressPopup(false)}
-        buyerData={buyerData}
-      />
-    )}
-     {ShowOnboardingModal && (
+    {ShowOnboardingModal && (
           <WarningModal
             handleAlert={() => {
               setShowOnboardingModal(false);
@@ -308,7 +306,27 @@ const Dashboard = () => {
             textLine1="Please complete your onboarding."
             textLine2="To complete onboarding, please click yes."
           />
-        )}
+      )}
+
+    {/* KYC modal - shown when KYC not completed */}
+    <KycStartModal
+      open={showKycModal}
+      loading={kycLoading}
+      businessType={buyerData?.businessType}
+      onClose={() => {
+        setShowKycModal(false);
+      }}
+      onStart={async () => {
+        try {
+          setKycLoading(true);
+          await handleRequestKyc(RequestKYC);
+          setShowKycModal(false);
+          router.push('/app/dashboard');
+        } finally {
+          setKycLoading(false);
+        }
+      }}
+    />
   </>
 </Spinner>
 
