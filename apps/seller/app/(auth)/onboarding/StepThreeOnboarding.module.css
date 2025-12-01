@@ -3,29 +3,6 @@
   border-radius: 18px;
   padding: 1rem 1.25rem;
   background: #ffffff;
-  max-height: 28rem;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #d0d5dd transparent;
-}
-
-.sectionsCard::-webkit-scrollbar {
-  width: 6px;
-}
-
-.sectionsCard::-webkit-scrollbar-track {
-  background: transparent;
-  border-radius: 999px;
-}
-
-.sectionsCard::-webkit-scrollbar-thumb {
-  background: #d0d5dd;
-  border-radius: 999px;
-  border: 2px solid transparent;
-}
-
-.sectionsCard::-webkit-scrollbar-thumb:hover {
-  background: #98a2b3;
 }
 
 .sectionRow {

@@ -34,9 +34,9 @@ const DashboardControl = () => {
     line2?: string;
     ctaLabel?: string;
   }>({
-    title: 'KYC Verification',
-    line1: 'KYC verification is required to activate your profile.',
-    line2: 'Click Start to continue.',
+    title: 'KYB Verification',
+    line1: 'KYB verification is required to activate your profile.',
+    line2: '',
     ctaLabel: 'Start',
   });
   
@@ -138,12 +138,12 @@ const DashboardControl = () => {
     if (!isKycDone) {
       SetShowOnboardingAlert(true);
       setAlertText({
-        title: 'KYC Verification',
+        title: 'KYB Verification',
         line1:
           type === 'product'
             ? 'Please complete your KYB before creating a product.'
-            : 'KYC verification is required to activate your profile.',
-        line2: 'Click Start to continue.',
+            : 'KYB verification is required to activate your profile.',
+        line2: '',
         ctaLabel: 'Start',
       });
       return false;

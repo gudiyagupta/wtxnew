@@ -66,7 +66,6 @@
 .card {
   width: 100%;
   max-width: 583px;
-  max-height: 44rem;
   opacity: 1;
   background: #ffffff;
   border-radius: 20px;
@@ -74,6 +73,10 @@
   box-shadow: 0 25px 60px rgba(15, 23, 42, 0.15);
   padding: clamp(1.75rem, 4vw, 2rem);
   padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  max-height: min(80vh, 44rem);
+  overflow: hidden;
 }
 
 .metaRow {
@@ -145,8 +148,44 @@
   margin-bottom: 1.5rem;
 }
 
+.progressTrack {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  background: #eef1f6;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #183b59, #2a4b73);
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
 .cardBody {
   margin-top: 0.5rem;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 0.25rem;
+  scrollbar-width: thin;
+  scrollbar-color: #e6e8ef transparent;
+}
+
+.cardBody::-webkit-scrollbar {
+  width: 6px;
+}
+
+.cardBody::-webkit-scrollbar-thumb {
+  background: #e6e8ef;
+  border-radius: 999px;
+}
+
+.cardBody::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 @media (max-width: 991px) {
@@ -170,6 +209,8 @@
     border-radius: 18px;
     min-height: auto;
     padding: 1.5rem;
+    max-height: none;
+    overflow: visible;
   }
 
   .title {

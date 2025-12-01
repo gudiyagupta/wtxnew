@@ -173,8 +173,6 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                     component={DocumentUploadField}
                     title="Company logo"
                     description="Add company logo to strengthen your profile (optional)"
-                    optional
-                  
                     multiple={false}
                     maxFiles={1}
                     accept=".png,.jpg,.jpeg"

@@ -171,7 +171,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   return (
     <>
       {/* title */}
-      <h4 className="fw-bold info-title ">Business Information</h4>
+      <h4 className="fw-bold info-title ">Business Identification</h4>
 
       <Formik
         initialValues={stepOneInitialValues}
@@ -272,7 +272,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                         handleChange(e);
                         handleCountryChange(e?.target?.value);
                       }}
-                      showSelect={false}
+                      showSelect
                     />
 
                     {/* Province/State */}
