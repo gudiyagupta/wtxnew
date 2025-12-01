@@ -1,0 +1,267 @@
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 12px;
+}
+
+.backArrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 22px;
+  color: #111827;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease-in-out;
+}
+
+.backArrow:hover,
+.backArrow:focus-visible {
+  transform: translateX(-2px);
+}
+
+.pageTitle {
+  margin: 0;
+  color: #111827;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.subTitle {
+  margin: 4px 0 0;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.detailCard {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px 16px 16px;
+  margin-bottom: 16px;
+}
+
+.statusRow {
+  margin-bottom: 12px;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #d0d5dd;
+  background: #ffffff;
+  font-weight: 700;
+  color: #111827;
+  font-size: 13px;
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.infoColumn {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #ffffff;
+}
+
+.infoColumn:not(:first-child) {
+  border-left: 1px solid #e5e7eb;
+}
+
+.infoRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.label {
+  color: #6b7280;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.value {
+  color: #111827;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: 0;
+  text-align: right;
+  word-break: break-word;
+}
+
+.sectionCard {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.sectionHeader {
+  padding: 14px 16px 10px;
+  font-weight: 800;
+  color: #111827;
+  font-size: 18px;
+  margin: 0;
+}
+
+.sectionDivider {
+  height: 1px;
+  background: #e5e7eb;
+}
+
+.attachmentWrap {
+  padding: 14px 16px 18px;
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+}
+
+.attachmentGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  width: 100%;
+}
+
+.attachmentItem {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 10px;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.attachmentImage {
+  width: 120px;
+  height: 96px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+}
+
+.previewLink {
+  display: inline-flex;
+}
+
+.fileLink {
+  color: #183b59;
+  font-weight: 700;
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.fileLink:hover {
+  text-decoration: underline;
+}
+
+.attachmentName {
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.emptyText {
+  margin: 0;
+  color: #9ca3af;
+  font-weight: 600;
+}
+
+.messageList {
+  padding: 12px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.replyRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+  padding-bottom: 12px;
+}
+
+.replyButton {
+  background: #183b59;
+  color: #ffffff;
+  border: 1px solid #183b59;
+  border-radius: 10px;
+  width: 85px;
+  height: 39px;
+  padding: 8px 12px;
+  font-weight: 700;
+  min-width: unset;
+  box-shadow: none;
+  transition: all 0.15s ease-in-out;
+}
+
+.replyButton:hover {
+  background: #0f274b;
+  border-color: #0f274b;
+}
+
+@media (max-width: 900px) {
+  .infoGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .infoColumn:not(:first-child) {
+    border-left: none;
+    border-top: 1px solid #e5e7eb;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 12px 12px 28px;
+  }
+
+  .header {
+    align-items: center;
+  }
+
+  .pageTitle {
+    font-size: 20px;
+  }
+
+  .detailCard,
+  .sectionCard {
+    padding: 14px 14px 16px;
+  }
+
+  .attachmentWrap {
+    padding: 14px;
+  }
+}

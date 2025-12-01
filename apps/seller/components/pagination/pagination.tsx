@@ -8,6 +8,8 @@ interface PaginatedItemsProps {
   items: any;
   setItemOffset: any;
   currentPage: number;
+  previousLabel?: React.ReactNode;
+  nextLabel?: React.ReactNode;
 }
 
 const PaginatedItems: React.FC<PaginatedItemsProps> = ({
@@ -15,6 +17,8 @@ const PaginatedItems: React.FC<PaginatedItemsProps> = ({
   items,
   setItemOffset,
   currentPage,
+  previousLabel = '‹',
+  nextLabel = '›',
 }) => {
   const pageCount: number = Math.ceil(items?.length / itemsPerPage);
   const handlePageClick = (event: { selected: number }): void => {
@@ -26,11 +30,11 @@ const PaginatedItems: React.FC<PaginatedItemsProps> = ({
       <div className="mt-6 nb-8">
         <ReactPaginate
           breakLabel="..."
-          nextLabel="next >"
+          nextLabel={nextLabel}
           onPageChange={handlePageClick}
           // pageRangeDisplayed={5}
           pageCount={pageCount}
-          previousLabel="< previous"
+          previousLabel={previousLabel}
           renderOnZeroPageCount={null}
           breakClassName={'break-me'}
           // marginPagesDisplayed={2}

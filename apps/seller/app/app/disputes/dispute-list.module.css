@@ -1,0 +1,309 @@
+.page {
+  margin-top: 28px;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.pageTitle {
+  margin: 0;
+  color: #111827;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.controlsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.searchWrapper {
+  position: relative;
+  flex: 1;
+  min-width: 240px;
+  max-width: 423px;
+}
+
+.searchInput {
+  width: 423px;
+  height: 46px;
+  border: 1px solid #d8dade;
+  border-radius: 10px;
+  padding: 10px 10px 10px 36px;
+  font-size: 14px;
+  color: #0f172a;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: all 0.15s ease;
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: #8bb6e2;
+  box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.12);
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.primaryButton {
+  width: 242px;
+  height: 41px;
+  border-radius: 10px;
+  padding: 7px 15px;
+  gap: 10px;
+  background: #183b59;
+  color: #ffffff;
+  border: 1px solid #183b59;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(24, 59, 89, 0.18);
+  transition: all 0.15s ease;
+}
+
+.primaryButton:hover {
+  background: #0f274b;
+  border-color: #0f274b;
+}
+
+.recordsText {
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 6px 0 16px;
+}
+
+.card {
+  border: 1px solid #e8ecf4;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(24, 59, 89, 0.08);
+  background: #ffffff;
+}
+
+.cardBody {
+  padding: 12px 20px 20px;
+}
+
+.tableContainer {
+  border: 1px solid #e7eaf0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.table {
+  width: 100%;
+  margin-bottom: 0;
+  --bs-table-bg: transparent;
+  --bs-table-striped-bg: transparent;
+  --bs-table-hover-bg: transparent;
+  background: #ffffff;
+}
+
+.table thead tr {
+  background: transparent;
+}
+
+.table th {
+  border-bottom: 1px solid #e8ebf0;
+  font-weight: 700;
+  color: #111827;
+  font-size: 14px;
+  padding: 14px 16px;
+  white-space: nowrap;
+  background: transparent;
+}
+
+.actionHeader {
+  width: 120px;
+  text-align: center;
+  padding: 14px 16px;
+}
+
+.headerContent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sortButton {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #9ca3af;
+  display: inline-flex;
+  align-items: center;
+}
+
+.sortButton:hover {
+  color: #0f274b;
+}
+
+.sortIcon {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1;
+  gap: 0;
+}
+
+.sortIcon i {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.sortActive {
+  color: #183b59 !important;
+}
+
+.table td {
+  border-top: 1px solid #f0f2f5;
+  color: #1f2937;
+  font-weight: 500;
+  font-size: 14px;
+  padding: 14px 16px;
+  vertical-align: middle;
+  background: transparent;
+}
+
+.tableRow:last-child td {
+  border-bottom: 0;
+}
+
+.ticketId {
+  font-weight: 700;
+  color: #111827;
+}
+
+.statusText {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.actionCell {
+  width: 120px;
+  text-align: center;
+  vertical-align: middle;
+  padding: 14px 16px;
+}
+
+.viewButton {
+  width: 65px;
+  height: 41px;
+  border-radius: 10px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: #dfdfdf;
+  background: #ffffff;
+  color: #183b59;
+  font-weight: 700;
+  transition: all 0.15s ease;
+  margin: 0;
+  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.viewButton:hover {
+  background: #0f274b;
+  color: #ffffff;
+  border-color: #0f274b;
+}
+
+.paginationWrap {
+  margin-top: 22px;
+  display: flex;
+  justify-content: center;
+}
+
+.paginationWrap :global(.custom-pagination) {
+  display: flex;
+  gap: 10px;
+  padding: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.paginationWrap :global(.custom-pagination > li) {
+  margin: 0;
+}
+
+.paginationWrap :global(.custom-pagination > li > a) {
+  text-decoration: none;
+  color: #4b5563 !important;
+  background-color: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 7px 15px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.paginationWrap :global(.custom-pagination > li.previous > a),
+.paginationWrap :global(.custom-pagination > li.next > a) {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: #ffffff;
+  border-color: #d0d5dd;
+  color: #111827 !important;
+}
+
+.paginationWrap :global(.custom-pagination > li.previous > a:hover),
+.paginationWrap :global(.custom-pagination > li.next > a:hover) {
+  background-color: #e5e7eb;
+}
+
+.paginationWrap :global(.custom-pagination > li > a:hover) {
+  background-color: #e5e7eb;
+  color: #111827 !important;
+}
+
+.paginationWrap :global(.custom-pagination > li.selected > a) {
+  font-weight: 700;
+  background-color: #183b59;
+  color: #ffffff !important;
+  border-color: #183b59;
+}
+
+.paginationWrap :global(.custom-pagination > li.disabled > a) {
+  color: #9ca3af !important;
+  background-color: #f7f7f7;
+  border-color: #e5e7eb;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .primaryButton {
+    width: 100%;
+    text-align: center;
+  }
+
+  .controlsRow {
+    align-items: stretch;
+  }
+
+  .actionCell {
+    text-align: left;
+  }
+}
