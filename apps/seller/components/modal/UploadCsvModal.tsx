@@ -1,15 +1,15 @@
 'use client';
 // third party
-import { Field, Formik } from 'formik';
+import React, { useRef, useState } from 'react';
+import { Formik } from 'formik';
 import toast from 'react-hot-toast';
 import { useLazyQuery, useMutation } from '@apollo/client';
-import { useState } from 'react';
 // custom
-import ModalHeader from './ModalHeader';
-import { CustomFileInput } from '../customFields/customComponents';
 import { CSV_TEMPLATE } from 'apps/seller/constants/env';
 import { handleDownload, trackMixpanelEvent } from 'apps/seller/utils';
 import RequiredFormatModal from './RequiredFormatModal';
+import RightSidebarModal from './RightSidebarModal';
+import styles from './UploadCsvModal.module.css';
 // queries
 import { GENERATE_SELLER_DATA_CSV } from 'apps/seller/graphql/queries';
 import { VALIDATE_CSV } from 'apps/seller/graphql/mutation';
@@ -31,15 +31,12 @@ const UploadCsvModal: React.FC<Props> = ({
   handleClose,
   onValidateSuccess,
 }) => {
-  const initialValues = {
-    productCSV: null,
-  };
-
   const { setParsedProducts, setSessionId, setInvalidProductsCSVLink } =
     useProduct();
 
   const [csvFile, setCsvFile] = useState<any>(null);
   const [showRequiredFormatModal, setShowRequiredFormatModal] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // api - validate csv
   const [validateCSV, { loading: validateLoading }] = useMutation(VALIDATE_CSV);
@@ -145,133 +142,211 @@ const UploadCsvModal: React.FC<Props> = ({
     }
   };
 
+  const handleSampleTemplateDownload = () => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_PRODUCT_DOWNLOAD_SAMPLE_CSV, {
+      success: !!CSV_TEMPLATE,
+    });
+
+    if (CSV_TEMPLATE) {
+      handleDownload(CSV_TEMPLATE, 'Sample_Bulk_Product_Template.csv');
+    } else {
+      toast.error('CSV template URL is not available.');
+    }
+  };
+
+  const fields = [
+    'product_id',
+    'product_name',
+    'product_type',
+    'category',
+    'brand',
+    'short_description',
+    'long_description',
+    'tags',
+    'main_image',
+    'gallery_images',
+    'video_url',
+    'alt_text',
+  ];
+
   return (
-    <div>
-      <div
-        className="modal show d-block"
-        id="exampleModalCenter"
-        role="dialog"
-        aria-labelledby="exampleModalCenterTitle"
-        aria-hidden="true"
+    <>
+      <RightSidebarModal
+        open
+        onClose={handleClose}
+        width={567}
+        className={styles.panel}
+        contentClassName={styles.modalContent}
+        showCloseButton={false}
+        ariaLabel="Bulk product upload"
       >
-        <div className="modal-dialog modal-dialog-centered" role="document">
-          <div className="modal-content position-relative">
-            <ModalHeader
-              title="Bulk Product Upload"
-              handleClose={handleClose}
-            />
-            <Formik
-              initialValues={initialValues}
-              enableReinitialize
-              onSubmit={() => {}}
+        <Formik initialValues={{ productCSV: null }} onSubmit={() => {}}>
+          {({ setFieldValue }) => (
+            <form
+              className={styles.container}
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleValidateCsv();
+              }}
             >
-              {({ setFieldValue, handleSubmit }) => (
-                <form onSubmit={handleSubmit}>
-                  <div className="modal-body">
-                    {/* upload */}
-                    <Field
-                      component={CustomFileInput}
-                      label="Upload CSV"
-                      name="productCSV"
-                      className="form-control mb-3"
-                      acceptance="text/csv, .csv"
-                      showLabel
-                      setFieldValue={setFieldValue}
-                      onChange={(e: any) => handleUploadCSV(e)}
-                    />
+              <div className={styles.header}>
+                <h2 className={styles.title}>Bulk Product Upload</h2>
+                <button
+                  type="button"
+                  className={styles.closeButton}
+                  aria-label="Close"
+                  onClick={handleClose}
+                >
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
 
-                    {/* Download Existing Products & Farms CSV */}
-                    <div className="mb-2 d-flex align-items-center">
-                      Download a list of{' '}
-                      <span
-                        className="text-info cursor-pointer ms-1 me-1"
-                        onClick={() => {
-                          toast.loading('Generating...', {
-                            id: 'generate-csv',
-                          });
-                          generateCSV();
-                        }}
-                      >
-                        existing products and your farms
-                      </span>{' '}
-                      for reference
-                    </div>
+              <div className={styles.body}>
+                <div className={styles.topRow}>
+                  <span className={styles.sectionLabel}>Validate & Review</span>
+                  <button
+                    type="button"
+                    className={styles.linkButton}
+                    onClick={handleSampleTemplateDownload}
+                  >
+                    <i
+                      className="bi bi-download me-2"
+                      aria-hidden="true"
+                    ></i>
+                    Sample CSV Template
+                  </button>
+                </div>
 
-                    {/* download template */}
-                    <div>
-                      Download a
-                      <span
-                        className="text-info cursor-pointer ms-1 me-1"
-                        onClick={() => {
-                          // track mixpanel event
-                          trackMixpanelEvent(
-                            TRACK_PRODUCT_DOWNLOAD_SAMPLE_CSV,
-                            {
-                              success: !!CSV_TEMPLATE,
-                            }
-                          );
+                <div className={styles.uploadCard}>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="text/csv, .csv"
+                    className="d-none"
+                    onChange={(e) => {
+                      handleUploadCSV(e);
+                      setFieldValue(
+                        'productCSV',
+                        e.target.files ? e.target.files[0] : null
+                      );
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className={styles.chooseButton}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <i
+                      className="bi bi-cloud-upload me-2"
+                      aria-hidden="true"
+                    ></i>
+                    Choose File
+                  </button>
+                  {csvFile && (
+                    <p className={styles.fileName} title={csvFile?.name}>
+                      {csvFile?.name}
+                    </p>
+                  )}
+                </div>
 
-                          if (CSV_TEMPLATE) {
-                            handleDownload(
-                              CSV_TEMPLATE,
-                              'Sample_Bulk_Product_Template.csv'
-                            );
-                          } else {
-                            toast.error('CSV template URL is not available.');
-                          }
-                        }}
-                      >
-                        sample CSV template
-                      </span>
-                      to see an example of the format required.
-                    </div>
-
-                    {/* note */}
-                    <div className="mt-5 text-dark">
-                      Note :
-                      <ol>
-                        <li>
-                          You can upload multiple products via CSV. Please
-                          follow the required format below.
-                        </li>
-                        <li>
-                          Only one image per product is supported, provided as a
-                          publicly accessible URL.
-                        </li>
-                      </ol>
-                    </div>
-
-                    {/* Required Columns Table */}
-                    <span
-                      className="cursor-pointer d-flex align-item-center gap-2"
-                      onClick={() => setShowRequiredFormatModal(true)}
-                    >
-                      <i className="bi bi-info-circle fs-4"></i>
-                      <span className="mt-1">
-                        View required columns & format
-                      </span>
-                    </span>
-                    {/* validate Button */}
-                    <button
-                      className="btn btn-dark mx-auto d-block mt-4"
-                      onClick={handleValidateCsv}
-                      disabled={validateLoading}
-                    >
-                      {validateLoading ? 'Validating...' : 'Validate & Review'}
-                    </button>
+                <div className={styles.reviewCard}>
+                  <div className={styles.cardHeading}>Validate & Review</div>
+                  <div className={styles.fieldList}>
+                    {fields.map((field) => (
+                      <div className={styles.fieldRow} key={field}>
+                        <span className={styles.fieldLabel}>{field}</span>
+                        <span className={styles.fieldValue}>--</span>
+                        <i
+                          className="bi bi-chevron-down text-muted"
+                          aria-hidden="true"
+                        ></i>
+                      </div>
+                    ))}
                   </div>
-                </form>
-              )}
-            </Formik>
-            {showRequiredFormatModal && (
-              <RequiredFormatModal
-                onClose={() => setShowRequiredFormatModal(false)}
-              />
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+                </div>
+
+                <div className={styles.actions}>
+                  <button
+                    type="button"
+                    className={styles.cancelButton}
+                    onClick={handleClose}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className={styles.primaryButton}
+                    disabled={validateLoading}
+                  >
+                    {validateLoading ? 'Validating...' : 'Upload'}
+                  </button>
+                </div>
+
+                <div className={styles.infoCard}>
+                  <p className={styles.infoText}>
+                    Download a list of{' '}
+                    <button
+                      type="button"
+                      className={styles.inlineLink}
+                      onClick={() => {
+                        toast.loading('Generating...', {
+                          id: 'generate-csv',
+                        });
+                        generateCSV();
+                      }}
+                    >
+                      existing products and your farms
+                    </button>{' '}
+                    for reference
+                  </p>
+                  <p className={styles.infoText}>
+                    Download a{' '}
+                    <button
+                      type="button"
+                      className={styles.inlineLink}
+                      onClick={handleSampleTemplateDownload}
+                    >
+                      sample CSV template
+                    </button>{' '}
+                    to see an example of the format required.
+                  </p>
+                  <div className={styles.notes}>
+                    <span className={styles.notesLabel}>Notes:</span>
+                    <ol className={styles.noteList}>
+                      <li>
+                        You can upload multiple products via CSV. Please follow
+                        the required format below.
+                      </li>
+                      <li>
+                        Only one image per product is supported, provided as a
+                        publicly accessible URL.
+                      </li>
+                    </ol>
+                  </div>
+                  <button
+                    type="button"
+                    className={styles.infoLink}
+                    onClick={() => setShowRequiredFormatModal(true)}
+                  >
+                    <i
+                      className="bi bi-info-circle me-2"
+                      aria-hidden="true"
+                    ></i>
+                    View required columns & format
+                  </button>
+                </div>
+              </div>
+            </form>
+          )}
+        </Formik>
+      </RightSidebarModal>
+      {showRequiredFormatModal && (
+        <RequiredFormatModal
+          onClose={() => setShowRequiredFormatModal(false)}
+        />
+      )}
+    </>
   );
 };
 

@@ -1,0 +1,280 @@
+.modalContent {
+  padding: 0;
+  height: 100%;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+  color: #101828;
+}
+
+.panel {
+  background: #ffffff;
+  height: calc(100vh + 3px);
+  margin-top: -3px;
+  position: relative;
+  opacity: 1;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.closeButton {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #475467;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.closeButton:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.body {
+  padding: 12px 24px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sectionLabel {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.linkButton {
+  border: none;
+  background: none;
+  color: #0f4db3;
+  font-weight: 600;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.uploadCard {
+  background: #E6E6E8;
+  border: 1px dashed #d0d5dd;
+  border-radius: 12px;
+  padding: 28px 20px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.chooseButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-weight: 700;
+  color: #344054;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chooseButton:hover {
+  border-color: #98a2b3;
+  box-shadow: 0 8px 18px rgba(16, 24, 40, 0.08);
+}
+
+.fileName {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #475467;
+  word-break: break-all;
+}
+
+.reviewCard {
+  background: #ffffff;
+  border: 1px solid #eaecf0;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(16, 24, 40, 0.08);
+}
+
+.cardHeading {
+  padding: 16px 16px 6px;
+  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 2.25;
+  letter-spacing: 0;
+  color: #0f172a;
+  border-bottom: 1px solid #f2f4f7;
+  padding-bottom: 10px;
+  margin-bottom: 2px;
+}
+
+.fieldList {
+  padding: 0 6px 10px;
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr 80px 24px;
+  column-gap: 12px;
+  align-items: center;
+  padding: 10px 10px;
+  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 2.5;
+  letter-spacing: 0;
+}
+
+.fieldRow + .fieldRow {
+  border-top: 1px solid #f2f4f7;
+}
+
+.fieldLabel {
+  color: #0f172a;
+  text-transform: lowercase;
+}
+
+.fieldValue {
+  color: #98a2b3;
+  margin: 0;
+  justify-self: center;
+  text-align: center;
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.cancelButton {
+  border: 1px solid #d0d5dd;
+  background: #ffffff;
+  color: #344054;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-weight: 700;
+  min-width: 110px;
+}
+
+.primaryButton {
+  border: none;
+  background: #0f3352;
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-weight: 700;
+  min-width: 110px;
+  box-shadow: 0 12px 18px rgba(15, 51, 82, 0.22);
+}
+
+.primaryButton:disabled {
+  background: #94a3b8;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.infoCard {
+  margin-top: 4px;
+  background: #ffffff;
+  border: 1px solid #eaecf0;
+  border-radius: 12px;
+  padding: 16px 16px 14px;
+  color: #475467;
+  font-size: 14px;
+  box-shadow: 0 12px 28px rgba(16, 24, 40, 0.08);
+}
+
+.infoText {
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+
+.inlineLink {
+  border: none;
+  background: none;
+  color: #0f4db3;
+  font-weight: 700;
+  padding: 0;
+  cursor: pointer;
+}
+
+.notes {
+  margin-top: 8px;
+}
+
+.notesLabel {
+  font-weight: 700;
+  color: #111827;
+}
+
+.noteList {
+  padding-left: 18px;
+  margin: 6px 0 0;
+  color: #475467;
+}
+
+.infoLink {
+  margin-top: 10px;
+  border: none;
+  background: none;
+  color: #0f4db3;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .body {
+    padding: 12px 16px 20px;
+  }
+
+  .topRow {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+}
