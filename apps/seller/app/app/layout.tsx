@@ -133,7 +133,7 @@ export default function RootLayout({
                 <div
                   className="simplebar-scrollbar"
                   style={{
-                    height: '744px',
+                    // height: '744px',
                     transform: 'translate3d(0px, 0px, 0px)',
                     display: 'block',
                   }}

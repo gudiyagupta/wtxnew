@@ -140,6 +140,10 @@
   gap: 8px;
 }
 
+.columnHeaderNoBorder {
+  border-bottom: none;
+}
+
 .infoGrid {
   display: grid;
   gap: 16px 24px;
@@ -415,4 +419,3 @@
     border-top: 1px solid #e2e8f0;
   }
 }
-

@@ -28,9 +28,8 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
       <div className="col-lg-12 mt-5">
         {/* Sample Product Available */}
         <div className="col-lg-12">
-          <div className="d-flex justify-content-between align-items-center">
-            <h4 className="mb-0">Sample Product Details</h4>
-            <div className="form-check form-switch ms-auto">
+          <div className="sample-toggle-row">
+            <div className="form-check form-switch">
               <input
                 className="form-check-input"
                 type="checkbox"
@@ -45,6 +44,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
                 disabled={disableForm}
               />
             </div>
+            <h4 className="mb-0 sample-toggle-title">Sample Product Details</h4>
           </div>
         </div>
 

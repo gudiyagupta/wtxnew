@@ -216,6 +216,14 @@ const TransactionList = () => {
           </div>
 
 
+          {!loading && (
+            <div className="mb-2" style={{ fontSize: '14px', color: '#6c757d' }}>
+              {listTransactions?.length === 1
+                ? '1 record found'
+                : `${listTransactions?.length || 0} records found`}
+            </div>
+          )}
+
           {loading ? (
             <h2>Loading...</h2>
           ) : (

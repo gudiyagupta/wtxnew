@@ -27,6 +27,17 @@ const InvitedRfq = ({ invitedSearchParam, invitedfilterr }: any) => {
 
   const [showOnboardingAlert, SetShowOnboardingAlert] =
     useState<boolean>(false);
+  const [alertText, setAlertText] = useState<{
+    title: string;
+    line1: string;
+    line2?: string;
+    ctaLabel?: string;
+  }>({
+    title: 'Complete Onboarding',
+    line1: 'Please complete your onboarding before sending a quote.',
+    line2: 'Click Start to continue.',
+    ctaLabel: 'Start',
+  });
 
   const { data: onboardingProgressData } = useQuery(GET_ONBOARDING_PROGRESS, {
     fetchPolicy: 'network-only',
@@ -186,6 +197,12 @@ const InvitedRfq = ({ invitedSearchParam, invitedfilterr }: any) => {
     ) {
       return true;
     } else {
+      setAlertText({
+        title: 'Complete Onboarding',
+        line1: 'Please complete your onboarding before sending a quote.',
+        line2: 'Click Start to continue.',
+        ctaLabel: 'Start',
+      });
       return false;
     }
   };
@@ -231,6 +248,9 @@ const InvitedRfq = ({ invitedSearchParam, invitedfilterr }: any) => {
       {/* onboarding alert modal */}
       {showOnboardingAlert && (
         <AlertWarningModal
+          variant="kyc"
+          title={alertText.title}
+          primaryCtaLabel={alertText.ctaLabel || 'Start'}
           handleAlert={() => {
             SetShowOnboardingAlert(false);
             window.location.href = '/app/profile';
@@ -238,9 +258,8 @@ const InvitedRfq = ({ invitedSearchParam, invitedfilterr }: any) => {
           handleClose={() => {
             SetShowOnboardingAlert(false);
           }}
-          textLine1="Please complete your onboarding before sending
-quote."
-          textLine2="To complete onboarding, please click yes."
+          textLine1={alertText.line1}
+          textLine2={alertText.line2}
         />
       )}
     </div>

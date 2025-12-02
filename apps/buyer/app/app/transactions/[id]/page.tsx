@@ -192,7 +192,7 @@ export default function Id({ params }: Props) {
             <div className={styles.breakdownValue}>{moment(transactionDetail?.createdAt)?.format('lll')}</div>
 
             <div className={styles.breakdownLabel}>Status</div>
-            <div>
+            <div className={styles.breakdownValue}>
               <span
                 className={[
                   styles.statusBadge,

@@ -3626,21 +3626,22 @@ export const GET_DASHBOARD_DATA = gql`
 
 export const GET_TRANSACTIONS = gql`
   query GetTransactions($transactionStatus: PaymentStatusKey) {
-    getTransactions(transactionStatus: $transactionStatus) {
-      success
-      message
-      items {
-        orderId
-        amount
-        currency
-        transactionStatus
-        createdAt
-        id
-        referenceId
-        image
-      }
+  getTransactions(transactionStatus: $transactionStatus) {
+    success
+    message
+    items {
+      orderId
+      amount
+      currency
+      transactionStatus
+      createdAt
+      id
+      referenceId
+      image
+      paymentBy
     }
   }
+}
 `;
 export const GET_TRANSACTIONS_DETAIL = gql`
   query GetTransactionById($transactionId: String!) {

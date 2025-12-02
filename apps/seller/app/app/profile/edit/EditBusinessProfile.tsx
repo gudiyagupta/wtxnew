@@ -172,7 +172,7 @@ const EditBusinessProfile: React.FC<EditProfileProps> = ({ details }) => {
                 <label className="form-label-custom" htmlFor="name">
                   <FaPhone className='me-1' />
                   <span className="form-label-custom fw-semibold">
-                    Business Phone
+                    Business Phone 
                   </span>
                 </label>
                 <PhoneInputWithCountrySelect

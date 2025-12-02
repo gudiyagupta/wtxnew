@@ -1,8 +1,14 @@
-/* eslint-disable*/
+﻿/* eslint-disable*/
 'use client';
 import { Storage } from 'aws-amplify';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { KeyboardEventHandler, useEffect, useRef, useState } from 'react';
+import {
+  KeyboardEventHandler,
+  forwardRef,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import toast from 'react-hot-toast';
 import Select from 'react-select';
 import { Formik } from 'formik';
@@ -12,6 +18,7 @@ import DatePicker from 'react-datepicker';
 import { DATEPICKER_ICON } from 'apps/seller/assets';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
+import './createProductLayout.css';
 // custom
 import AddFarm from '../../../../components/modal/add-farm';
 import { Spinner } from '@wtx/shared/ui';
@@ -49,6 +56,7 @@ import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import ProductAIUploadModal from 'apps/seller/components/ProductModal/productAiUpload';
 import { Button } from 'react-bootstrap';
+import { FaChevronDown, FaPlus, FaTrash } from 'react-icons/fa6';
 
 const components = {
   DropdownIndicator: null,
@@ -58,6 +66,58 @@ const createOption = (label: string) => ({
   label,
   value: label,
 });
+
+type DateInputProps = {
+  value?: string;
+  placeholder: string;
+  iconSrc: string;
+  disabled?: boolean;
+  onClick?: () => void;
+};
+
+const LogisticsDateInput = forwardRef<HTMLInputElement, DateInputProps>(
+  ({ value, placeholder, iconSrc, disabled, onClick }, ref) => {
+    const showPlaceholder =
+      !value || value.trim() === '' || value.trim() === ' ';
+
+    return (
+      <div
+        className={`logistics-input-shell logistics-input-shell--date ${
+          showPlaceholder ? 'is-empty' : ''
+        } ${disabled ? 'is-disabled' : ''}`}
+        onClick={disabled ? undefined : onClick}
+      >
+        <input
+          className="logistics-input"
+          ref={ref}
+          readOnly
+          disabled={disabled}
+          value={showPlaceholder ? '' : value}
+          placeholder=""
+        />
+        {showPlaceholder && (
+          <span className="logistics-date-placeholder">{placeholder}</span>
+        )}
+        <img
+          src={iconSrc}
+          alt=""
+          className="logistics-date-icon"
+          onClick={disabled ? undefined : onClick}
+        />
+      </div>
+    );
+  }
+);
+
+LogisticsDateInput.displayName = 'LogisticsDateInput';
+
+const parseDateString = (value?: string) => {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const parsed = new Date(trimmed);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+};
 
 const CreateProductLayout = () => {
   const { id } = useParams();
@@ -164,13 +224,13 @@ const CreateProductLayout = () => {
     sampleUnit: '', // unit type
     sampleQuantityMax: '', // int
     sampleDescription: '', // string
-    listingType: 'current',
+    listingType: 'Select Listing',
     // harvestStatus: '',
     futureStartDate: null, // required for future
     futureEndDate: null,
   });
 
-  const [medias, setMedias] = useState([]);
+  const [medias, setMedias] = useState<Array<{ id: any; name: any; type: string; url: any }>>([]);
 
   const [attributes, setAttributes] = useState([
     {
@@ -264,6 +324,42 @@ const CreateProductLayout = () => {
     },
   ]);
 
+  const mockAiSuggestions = [
+    {
+      title: 'Do you offer discounts for large orders?',
+      description:
+        'Yes, we offer tiered pricing discounts based on order volume, with significant savings for orders exceeding 1,000 units.',
+    },
+    {
+      title: 'Do you offer discounts for large orders?',
+      description:
+        'Yes, we offer tiered pricing discounts based on order volume, with significant savings for orders exceeding 1,000 units.',
+    },
+  ];
+
+  const mockSelectedPrompts = [
+    {
+      title: 'Do you offer discounts for large orders?',
+      description:
+        'Yes, we offer tiered pricing discounts based on order volume, with significant savings for orders exceeding 1,000 units.',
+    },
+    {
+      title: 'What is the minimum order quantity for bulk purchases?',
+      description:
+        'The minimum order quantity for bulk purchases is 500 units, allowing for efficient logistics and cost-effective pricing.',
+    },
+    {
+      title: 'Are there any import/export restrictions for your products?',
+      description:
+        "Our products comply with all relevant import/export regulations. However, buyers should verify specific restrictions based on their country's agricultural import policies.",
+    },
+    {
+      title: 'How do you handle transportation and logistics?',
+      description:
+        'We partner with reliable logistics providers to ensure timely delivery. All shipments are tracked, and we can accommodate both local and international shipping.',
+    },
+  ];
+
   const handleAdminProducts = () => {
     const adminProducts = adminProductListData?.listProductAddedByAdmin?.data;
 
@@ -356,138 +452,111 @@ const CreateProductLayout = () => {
       .catch((error) => console.log('error', error));
   };
 
-  const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
-      let toastId;
-      try {
-        toastId = toast.loading('Uploading...');
-        const file = e.target.files[0];
-        const stored = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
-          }`,
-          file,
-          { contentType: file.type }
-        );
-        const url = await Storage.get(stored.key, { level: 'public' });
-        const splitUrl = url.split('?')[0];
-        return {
-          type: file?.type.substring(0, file?.type.indexOf('/')),
-          url: splitUrl,
-          name: file.name,
-        };
-      } catch (error) {
-        toast.error('Failed to Upload.Try again !');
-      } finally {
-        toast.dismiss(toastId);
-      }
+  const handleUploadFile = async (file: File) => {
+    let toastId;
+    try {
+      toastId = toast.loading('Uploading...');
+      const fileExtension = file.name.split('.').pop();
+      const stored = await Storage.put(
+        `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExtension}`,
+        file,
+        { contentType: file.type }
+      );
+      const url = await Storage.get(stored.key, { level: 'public' });
+      const splitUrl = url.split('?')[0];
+      return {
+        type: file?.type.substring(0, file?.type.indexOf('/')),
+        url: splitUrl,
+        name: file.name,
+      };
+    } catch (error) {
+      toast.error('Failed to Upload.Try again !');
+    } finally {
+      toast.dismiss(toastId);
     }
   };
 
   const handleChangeImage = async (e: any) => {
-    if (
-      e.target.name === 'productImage' ||
-      e.target.name === 'imageVideos' ||
-      e.target.name === 'certificates'
-    ) {
-      const file = e.target.files[0];
-      if (e.target.name === 'productImage') {
-        if (file) {
-          if (!file.type.startsWith('image')) {
-            toast.error('Invalid file type. Please select an image file.');
-            return;
-          }
-        }
-      } else if (e.target.name === 'imageVideos') {
-        if (file) {
-          if (
-            !file.type.startsWith('image') &&
-            !file.type.startsWith('video')
-          ) {
-            toast.error(
-              'Invalid file type. Please select either an image or video file.'
-            );
-            return;
-          }
-        }
-      } else if (e.target.name === 'certificates') {
-        if (file) {
-          if (
-            !file.type.startsWith('image') &&
-            !file.type.startsWith('application')
-          ) {
-            toast.error(
-              'Invalid file type. Please select either an image or pdf file.'
-            );
-            return;
-          }
-        }
+    const { files, name } = e.target;
+    if (!files || files.length === 0) return;
+
+    if (name === 'productMedia') {
+      const selectedFiles = Array.from(files as FileList) as File[];
+      const invalidFile = selectedFiles.find(
+        (file) => !file.type.startsWith('image')
+      );
+      if (invalidFile) {
+        toast.error('Invalid file type. Please select image files only.');
+        return;
       }
 
-      const result: any = await handleUploadFile(e);
-      if (result) {
-        const { type, url, name } = result;
-        if (e.target.name === 'productImage') {
-          setFormData((prev: any) => ({ ...prev, [e.target.name]: url }));
-        } else if (e.target.name === 'imageVideos') {
-          if (url) {
-            const temp: any = [];
-            if (formData?.imageVideos?.length > 0) {
-              formData?.imageVideos?.forEach((item: any) => {
-                if (item) {
-                  temp.push({
-                    id: item?.url,
-                    name: item?.url.split('/')[
-                      item?.url.split('/')?.length - 1
-                    ],
-                    type: item?.type,
-                    url: item?.url,
-                  });
-                }
+      const uploads = await Promise.all(
+        selectedFiles.map((file) => handleUploadFile(file))
+      );
+      const validUploads = uploads.filter(Boolean);
+      if (validUploads.length === 0) return;
+
+      const existingMedia = formData?.imageVideos ? [...formData.imageVideos] : [];
+      const newMedia = validUploads
+        .filter((item: any) => item?.url)
+        .map((item: any) => ({
+          id: item.url,
+          name: item.url.split('/')[item.url.split('/')?.length - 1],
+          type: 'image',
+          url: item.url,
+        }));
+
+      // Set cover image only if not already set
+      if (!formData.productImage && newMedia.length > 0) {
+        setFormData((prev: any) => ({ ...prev, productImage: newMedia[0].url }));
+      }
+
+      const updatedMedia = [...existingMedia, ...newMedia];
+      setMedias(updatedMedia);
+      setFormData((prev: any) => ({
+        ...prev,
+        imageVideos: updatedMedia,
+      }));
+      fileref.current.value = null;
+      return;
+    }
+
+    if (name === 'certificates') {
+      const file = files[0];
+      if (!file) return;
+      if (
+        !file.type.startsWith('image') &&
+        !file.type.startsWith('application')
+      ) {
+        toast.error(
+          'Invalid file type. Please select either an image or pdf file.'
+        );
+        return;
+      }
+
+      const result: any = await handleUploadFile(file);
+      if (result?.url) {
+        const { type, url } = result;
+        const temp: any = [];
+        if (formData?.certificates?.length > 0) {
+          formData?.certificates?.forEach((item: any) => {
+            if (item) {
+              temp.push({
+                id: item?.url,
+                name: item?.url.split('/')[item?.url.split('/')?.length - 1],
+                type: item?.type,
+                url: item?.url,
               });
             }
-            temp.push({
-              id: url,
-              name: url.split('/')[url.split('/')?.length - 1],
-              type: type,
-              url: url,
-            });
-            setMedias(temp);
-            setFormData((prev: any) => ({ ...prev, [e.target.name]: temp }));
-          }
-        } else if (e.target.name === 'certificates') {
-          if (url) {
-            const temp: any = [];
-            if (formData?.certificates?.length > 0) {
-              formData?.certificates?.forEach((item: any) => {
-                if (item) {
-                  temp.push({
-                    id: item?.url,
-                    name: item?.url.split('/')[
-                      item?.url.split('/')?.length - 1
-                    ],
-                    type: item?.type,
-                    url: item?.url,
-                  });
-                }
-              });
-            }
-            temp.push({
-              id: url,
-              name: url.split('/')[url.split('/')?.length - 1],
-              type: type,
-              url: url,
-            });
-            setFormData((prev: any) => ({ ...prev, [e.target.name]: temp }));
-          }
+          });
         }
-      } else {
-        if (e.target.name === 'productImage') {
-          setFormData((prev: any) => ({
-            ...prev,
-            productImage: formData.productImage,
-          }));
-        }
+        temp.push({
+          id: url,
+          name: url.split('/')[url.split('/')?.length - 1],
+          type: type,
+          url: url,
+        });
+        setFormData((prev: any) => ({ ...prev, [name]: temp }));
       }
     }
   };
@@ -820,10 +889,37 @@ else if (keywordsData.some((kw: any) => kw.length > 50)) {
     CertificateRef.current.value = null;
   };
 
-  const removeImageVideo = (id: any) => {
-    const filter = formData.imageVideos?.filter((item: any) => item !== id);
-    setFormData((prev: any) => ({ ...prev, imageVideos: filter }));
-    VideoRef.current.value = null;
+  const removeImageVideo = (media: any) => {
+    setFormData((prev: any) => {
+      const filtered = prev.imageVideos?.filter(
+        (item: any) => item?.url !== media?.url
+      );
+      const nextCover =
+        prev.productImage === media?.url
+          ? filtered && filtered.length > 0
+            ? filtered[0].url
+            : null
+          : prev.productImage;
+
+      return {
+        ...prev,
+        imageVideos: filtered,
+        productImage: nextCover,
+      };
+    });
+    if (VideoRef?.current) {
+      VideoRef.current.value = null;
+    }
+    if (fileref?.current) {
+      fileref.current.value = null;
+    }
+  };
+
+  const setCoverImage = (url: string) => {
+    setFormData((prev: any) => ({
+      ...prev,
+      productImage: url,
+    }));
   };
 
   const { data: getProductDetails } = useQuery(GET_PRODUCT_DETAILS, {
@@ -1312,7 +1408,7 @@ const handleGenerateDescription= async () => {
     setAidescriptionloading(false);
   }
 };
-console.log("AIDATA",AIData)
+
   return (
     <>
       <Spinner show={spinner}>
@@ -1358,21 +1454,98 @@ console.log("AIDATA",AIData)
                   handleSubmit,
                   setFieldValue,
                 }) => {
+                  const imagePreviews = (() => {
+                    const list: any[] = formData?.imageVideos ? [...formData.imageVideos] : [];
+                    if (
+                      formData.productImage &&
+                      !list.some((item: any) => item?.url === formData.productImage)
+                    ) {
+                      list.unshift({
+                        id: formData.productImage,
+                        url: formData.productImage,
+                        type: 'image',
+                        name: formData.productImage.split('/')[
+                          formData.productImage.split('/')?.length - 1
+                        ],
+                      });
+                    }
+                    return list;
+                  })();
                   return (
                     <form onSubmit={handleSubmit}>
+                      <div className="card p-5 product-card mb-4">
+                        <div className="row">
+                          <div className="col-lg-12">
+                            <h4 className="mb-4">Product Images</h4>
+                          </div>
+                          <div className="col-lg-12 pb-3">
+                            <div className="cp-image-grid">
+                              <label
+                                className="cp-image-tile cp-upload-tile"
+                                htmlFor="productMediaUpload"
+                              >
+                                <div className="cp-upload-plus">+</div>
+                                <div>Upload Image</div>
+                              </label>
+
+                              {imagePreviews?.map((item: any, index: number) => (
+                                <div key={index} className="cp-image-tile cp-preview-tile">
+                                  <img alt="product_image" src={item?.url} />
+                                  {formData.productImage === item?.url ? (
+                                    <span className="cp-cover-pill">Cover</span>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      className="cp-cover-btn"
+                                      onClick={() => setCoverImage(item?.url)}
+                                      disabled={disableForm}
+                                    >
+                                      Mark as cover
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    className="cp-remove-tile cp-delete-btn"
+                                    onClick={() => removeImageVideo(item)}
+                                    aria-disabled={disableForm}
+                                  >
+                                    <i className="bi bi-trash"></i>
+                                  </button>
+                                </div>
+                              ))}
+
+                              <input
+                                id="productMediaUpload"
+                                className="d-none"
+                                type="file"
+                                name="productMedia"
+                                accept="image/*"
+                                multiple
+                                ref={fileref}
+                                onChange={handleChangeImage}
+                                disabled={disableForm}
+                              />
+                            </div>
+                            {errors.productImage && touched.productImage && (
+                              <p className="text-danger mt-2 mb-0">
+                                {errors.productImage}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
                       <div className="row">
-                        <div className="col-lg-7">
+                        <div className="col-12">
                           <div className="card p-5 product-card">
                             <div className="row">
                               <h4 className="mb-4">Product Information</h4>
-                              <div className="col-lg-12">
-                                <div className="form-group pb-3">
-                                  <label className="form-label">
-                                    Select Listing{' '}
-                                    <span className="text-danger">*</span>
+                              <div className="pi-grid-two">
+                                <div className="form-group pb-3 mb-0">
+                                  <label className="form-label visually-hidden">
+                                    Select Listing
                                   </label>
                                   <select
-                                    className="form-select"
+                                    className="form-select pi-input"
                                     aria-label="Default select example"
                                     value={formData.listingType}
                                     onChange={(e) => {
@@ -1382,6 +1555,7 @@ console.log("AIDATA",AIData)
                                       }));
                                     }}
                                   >
+                                    <option value="" style={{color: '#393939'}} className="placeholder-option">Select Listing</option>
                                     <option value="current">
                                       Current Listing
                                     </option>
@@ -1391,86 +1565,73 @@ console.log("AIDATA",AIData)
                                   </select>
                                   {errors.listingType &&
                                     touched.listingType && (
-                                      <p className="text-danger">
+                                      <p className="text-danger mt-2 mb-0">
                                         {errors.listingType}
                                       </p>
                                     )}
                                 </div>
-                              </div>
 
-                              {/* Show checkbox only if Future Listing */}
-                              {/* {formData.listingType === 'future' && (
-                                <>
-                                  <div>
-                                    <label className="form-label">
-                                      Select Status Type{' '}
-                                      <span className="text-danger">*</span>
+                                {/* product name dropdown */}
+                                {/* productStatus !== 'accepted' && */}
+                                {productStatus !== 'pending' && (
+                                  <div className="form-group pb-3 mb-0">
+                                    <label className="form-label visually-hidden">
+                                      Product Name
                                     </label>
+                                    <Select
+                                      className="pi-input-select"
+                                      classNamePrefix="pi-select"
+                                      value={selectedAdminProduct}
+                                      onChange={(e) => {
+                                        handleSelectAdminProduct(e);
+                                      }}
+                                      placeholder="Product Name"
+                                      options={adminProductNamesList}
+                                      // isDisabled={!id}
+                                      isDisabled={disbaledproduct}
+                                    />
+                                    {errors.productName &&
+                                      touched.productName && (
+                                        <p className="text-danger mt-2 mb-0">
+                                          {errors.productName}
+                                        </p>
+                                      )}
                                   </div>
-
-                                  <div className="col-lg-6">
-                                    <div className="form-check mb-3">
-                                      <input
-                                        type="radio"
-                                        className="form-check-input"
-                                        id="harvested"
-                                        name="harvestStatus"
-                                        value="harvested"
-                                        checked={
-                                          formData.harvestStatus === 'harvested'
-                                        }
-                                        disabled={id !== undefined}
-                                        onChange={(e) =>
+                                )}
+                                {/* enter product name */}
+                                {(requestApproval ||
+                                  productStatus === 'pending') && (
+                                  <div className="form-group pb-3 mb-0">
+                                    <label className="form-label visually-hidden">
+                                      Enter Product Name
+                                    </label>
+                                    <input
+                                      className="form-control pi-input"
+                                      type="text"
+                                      name="productName"
+                                      value={formData?.productName}
+                                      placeholder="Product Name"
+                                      disabled={disableForm}
+                                      onChange={(e) => {
+                                        const inputValue = e.target.value;
+                                        // prevent to enter char > 50
+                                        if (inputValue.length <= 50) {
                                           setFormData((prev: any) => ({
                                             ...prev,
-                                            harvestStatus: e.target.value,
-                                          }))
+                                            productName: inputValue,
+                                          }));
                                         }
-                                      />
-                                      <label
-                                        className="form-check-label"
-                                        htmlFor="harvested"
-                                      >
-                                        Harvested
-                                      </label>
-                                    </div>
+                                      }}
+                                    />
+                                    {errors.productName &&
+                                      touched.productName && (
+                                        <p className="text-danger mt-2 mb-0">
+                                          {errors.productName}
+                                        </p>
+                                      )}
                                   </div>
-
-                                  <div className="col-lg-6">
-                                    <div className="form-check mb-3">
-                                      <input
-                                        type="radio"
-                                        className="form-check-input"
-                                        id="pending"
-                                        name="harvestStatus"
-                                        value="pending"
-                                        checked={
-                                          formData.harvestStatus === 'pending'
-                                        }
-                                        disabled={id !== undefined}
-                                        onChange={(e) =>
-                                          setFormData((prev: any) => ({
-                                            ...prev,
-                                            harvestStatus: e.target.value,
-                                          }))
-                                        }
-                                      />
-                                      <label
-                                        className="form-check-label"
-                                        htmlFor="notHarvested"
-                                      >
-                                        Not Harvested
-                                      </label>
-                                    </div>
-                                  </div>
-                                  {errors.harvestStatus &&
-                                    touched.harvestStatus && (
-                                      <p className="text-danger">
-                                        {errors.harvestStatus}
-                                      </p>
-                                    )}
-                                </>
-                              )} */}
+                                )}
+                              </div>
 
                               {/* Show future date only if harvested checkbox is checked */}
                               {formData.listingType === 'future' && (
@@ -1587,83 +1748,16 @@ console.log("AIDATA",AIData)
                               )}
                             </div>
 
-                            <div className="row mt-1">
-                              {/* product name dropdown */}
-                              {/* productStatus !== 'accepted' && */}
-                              {productStatus !== 'pending' && (
-                                <div
-                                  className={`${
-                                    requestApproval ? 'col-lg-6' : 'col-lg-12'
-                                  } form-group pb-3`}
-                                >
-                                  <label className="form-label">
-                                    Product Name{' '}
-                                    <span className="text-danger">*</span>
-                                  </label>
-                                  <Select
-                                    value={selectedAdminProduct}
-                                    onChange={(e) => {
-                                      handleSelectAdminProduct(e);
-                                    }}
-                                    placeholder="Select Product"
-                                    options={adminProductNamesList}
-                                    // isDisabled={!id}
-                                    isDisabled={disbaledproduct}
-                                  />
-                                  {errors.productName &&
-                                    touched.productName && (
-                                      <p className="text-danger">
-                                        {errors.productName}
-                                      </p>
-                                    )}
-                                </div>
-                              )}
-                              {/* enter product name */}
-                              {(requestApproval ||
-                                productStatus === 'pending') && (
-                                <div className="col-lg-6 form-group pb-3">
-                                  <label className="form-label">
-                                    Enter Product Name{' '}
-                                    <span className="text-danger">*</span>
-                                  </label>
-                                  <input
-                                    className="form-control "
-                                    type="text"
-                                    name="productName"
-                                    value={formData?.productName}
-                                    disabled={disableForm}
-                                    onChange={(e) => {
-                                      const inputValue = e.target.value;
-                                      // prevent to enter char > 50
-                                      if (inputValue.length <= 50) {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          productName: inputValue,
-                                        }));
-                                      }
-                                    }}
-                                  />
-                                  {errors.productName &&
-                                    touched.productName && (
-                                      <p className="text-danger">
-                                        {errors.productName}
-                                      </p>
-                                    )}
-                                </div>
-                              )}
-                            </div>
-
                             {/* category */}
                             {!requestApproval && (
-                              <div className="row">
-                                <div className="col-lg-6">
-                                  <div className="form-group pb-3">
-                                    <label className="form-label">
-                                      Category{' '}
-                                      <span className="text-danger">*</span>
-                                    </label>
+                              <div className="pi-grid-two mt-2">
+                                <div className="form-group pb-3 mb-0">
+                                  <label className="form-label visually-hidden">
+                                    Category
+                                  </label>
+                                  <div className="pi-select-icon-wrapper">
                                     <select
-                                      className="form-select"
+                                      className="form-select pi-input pi-select-with-icon"
                                       aria-label="Default select example"
                                       onChange={(e) => {
                                         setFormData((prev: any) => ({
@@ -1674,41 +1768,39 @@ console.log("AIDATA",AIData)
                                           e.target.value
                                         );
                                       }}
-                                      // defaultValue={getProductDetails?.getProductDetailsById?.data?.productCategoryName}
-                                      // selected={selectedCategory}
                                       defaultValue={selectedCategory}
                                       disabled
                                     >
-                                      <option value="">Select Category</option>
+                                      <option value="" className="placeholder-option"
+                                        style={{color: '#393939'}}
+                                      >Select Category</option>
                                       {categoryList?.map((item, index) => (
                                         <option
                                           value={item.id}
                                           key={index}
-                                          selected={
-                                            item.id === selectedCategory
-                                          }
+                                          selected={item.id === selectedCategory}
                                         >
                                           {item.name ? item.name : ''}
                                         </option>
                                       ))}
                                     </select>
-                                    {errors.category && touched.category && (
-                                      <p className="text-danger">
-                                        {errors.category}
-                                      </p>
-                                    )}
+                                    <FaChevronDown className="pi-select-icon" />
                                   </div>
+                                  {errors.category && touched.category && (
+                                    <p className="text-danger mt-2 mb-0">
+                                      {errors.category}
+                                    </p>
+                                  )}
                                 </div>
 
-                                <div className="col-lg-6">
-                                  <div className="form-group pb-3">
-                                    <label className="form-label">
-                                      Subcategory{' '}
-                                      <span className="text-danger">*</span>
-                                    </label>
+                                <div className="form-group pb-3 mb-0">
+                                  <label className="form-label visually-hidden">
+                                    Subcategory
+                                  </label>
 
+                                  <div className="pi-select-icon-wrapper">
                                     <select
-                                      className="form-select"
+                                      className="form-select pi-input pi-select-with-icon"
                                       aria-label="Default select example"
                                       name="subCategory"
                                       onChange={(e) => {
@@ -1723,9 +1815,9 @@ console.log("AIDATA",AIData)
                                       {selectedSubCategory !== '' ? (
                                         ''
                                       ) : (
-                                        <option value="">
-                                          Select subcategory
-                                        </option>
+                                        <option value="" 
+                                          style={{color: '#393939'}}
+                                        >Select Subcategory</option>
                                       )}
 
                                       {subCategoryList &&
@@ -1741,74 +1833,72 @@ console.log("AIDATA",AIData)
                                           </option>
                                         ))}
                                     </select>
-
-                                    {errors.subCategory &&
-                                      touched.subCategory && (
-                                        <p className="text-danger">
-                                          {errors.subCategory}
-                                        </p>
-                                      )}
+                                    <FaChevronDown className="pi-select-icon" />
                                   </div>
+
+                                  {errors.subCategory &&
+                                    touched.subCategory && (
+                                      <p className="text-danger mt-2 mb-0">
+                                        {errors.subCategory}
+                                      </p>
+                                    )}
                                 </div>
                               </div>
                             )}
-                            <div className="row">
-                              <div className="col-lg-12">
-                                <div className="form-group pb-3">
-                                  <label className="form-label">
-                                    Farm Name
-                                    <span className="text-danger">*</span>
-                                  </label>
-                                  <select
-                                    className="form-select"
-                                    aria-label="Default select example"
-                                    onChange={(e) => {
-                                      handleSelectFarm(e);
-                                    }}
-                                    id="farmName"
-                                    // defaultValue={getProductDetails?.getProductDetailsById?.data?.farmName}
-                                    name="farmName"
-                                    defaultValue={selectedFarmName}
-                                    disabled={disableForm}
-                                  >
-                                    <option value="">Select your farm</option>
-                                    {farmDetail?.map((item, index) => (
-                                      <option
-                                        value={item.id}
-                                        key={index}
-                                        selected={item.id === selectedFarmName}
-                                      >
-                                        {item.farmName ? item.farmName : ''}
-                                      </option>
-                                    ))}
-                                    <option value="Add Farm">
-                                      Add New Farm
+                            <div className="mt-2">
+                              <div className="form-group pb-3 mb-0">
+                                <label className="form-label visually-hidden">
+                                  Farm Name
+                                </label>
+                                <select
+                                  className="form-select pi-input"
+                                  aria-label="Default select example"
+                                  onChange={(e) => {
+                                    handleSelectFarm(e);
+                                  }}
+                                  id="farmName"
+                                  name="farmName"
+                                  defaultValue={selectedFarmName}
+                                  disabled={disableForm}
+                                >
+                                  <option value="" className="placeholder-option" style={{color: '#393939'}}>Select your farm</option>
+                                  {farmDetail?.map((item, index) => (
+                                    <option
+                                      value={item.id}
+                                      key={index}
+                                      selected={item.id === selectedFarmName}
+                                    >
+                                      {item.farmName ? item.farmName : ''}
                                     </option>
-                                  </select>
-                                  {errors.farmName && touched.farmName && (
-                                    <p className="text-danger">
-                                      {errors.farmName}
-                                    </p>
-                                  )}
-                                </div>
+                                  ))}
+                                  <option value="Add Farm">Add New Farm</option>
+                                </select>
+                                {errors.farmName && touched.farmName && (
+                                  <p className="text-danger mt-2 mb-0">
+                                    {errors.farmName}
+                                  </p>
+                                )}
                               </div>
+                            </div>
 
-                              <div className="col-lg-12">
-                                <div className="form-group pb-3">
-                                  <label
-                                    className="form-label-custom"
-                                    htmlFor="name"
+                            <div className="mt-2">
+                              <div className="form-group pb-3 mb-0">
+                                <div className="d-flex align-items-center gap-1 mb-2">
+                                  <span className="form-label-custom me-1">
+                                    Product Description
+                                  </span>
+                                </div>
+                                <div className="pi-editor-shell position-relative">
+                                  <button
+                                    type="button"
+                                    className="pi-ghost-btn pi-ai-btn"
+                                    onClick={handleGenerateDescription}
+                                    disabled={AIDescriptionLoading}
                                   >
-                                    <span className="form-label-custom me-1">
-                                      Product Description
-                                    </span>
-                                    <span className="text-danger">*{' '}</span>
-                                    <Tooltip>
-                                      Add detailed, formatted product info
-                                      (grade, variety, specs, certifications).
-                                      Max 5000 chars.
-                                    </Tooltip>
-                                  </label>
+                                    {AIDescriptionLoading
+                                      ? 'Generating...'
+                                      : 'Generate Description using AI'}
+                                  </button>
                                   <TextEditor
                                     defaultContent={values?.description}
                                     type="product"
@@ -1820,234 +1910,71 @@ console.log("AIDATA",AIData)
                                       }));
                                     }}
                                   />
+                                </div>
 
-                                  {/* <textarea
-                                    className="form-control "
-                                    name="description"
-                                    value={formData?.description}
+                                {errors.description && touched.description && (
+                                  <p className="text-danger mt-2 mb-0">
+                                    {errors.description}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="row">
+                        <div className="col-12 mt-4">
+                          <div className="card product-card trade-card">
+                            <div className="trade-card__header">
+                              <h4>Trade Information</h4>
+                            </div>
+                            <div className="trade-grid">
+                              <div className="trade-field">
+                                <label className="visually-hidden" htmlFor="unitType">
+                                  Units
+                                </label>
+                                <div className="trade-input-shell">
+                                  <select
+                                    className="trade-input"
+                                    id="unitType"
+                                    name="unitType"
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        description: e.target.value,
+                                        unitType: e.target.value,
                                       }));
                                     }}
+                                    defaultValue={selectedUnitType}
                                     disabled={disableForm}
-                                  ></textarea> */}
-                                  {errors.description &&
-                                    touched.description && (
-                                      <p className="text-danger">
-                                        {errors.description}
-                                      </p>
-                                    )}
-                      <div className="d-flex justify-content-end mt-3">
-          <button
-            type="button"
-             className="btn btn-dark"
-            onClick={handleGenerateDescription}
-            disabled={AIDescriptionLoading}
-          >
-            {AIDescriptionLoading ? "Generating..." : "Generate Description using AI"}
-          </button>
-        </div>
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className="col-lg-12">
-                              <div className="form-group pb-3">
-                                <label className="form-label">
-                                  Product Cover Image{' '}
-                                  <span className="text-danger">*</span>
-                                </label>
-                                <input
-                                  className="form-control file_choose"
-                                  type="file"
-                                  name="productImage"
-                                  accept="image/*"
-                                  ref={fileref}
-                                  onChange={handleChangeImage}
-                                  disabled={disableForm}
-                                />
-                                {errors.productImage &&
-                                  touched.productImage && (
-                                    <p className="text-danger">
-                                      {errors.productImage}
-                                    </p>
-                                  )}
-                              </div>
-                            </div>
-
-                            <div className="col-lg-12 pb-3 d-flex flex-wrap gap-2">
-                              {formData?.productImage && (
-                                <div className="position-relative ">
-                                  <a
-                                    href={formData?.productImage}
-                                    target="_blank"
-                                    aria-disabled={disableForm}
                                   >
-                                    <img
-                                      alt="product_image"
-                                      src={formData?.productImage}
-                                      height={100}
-                                      width={160}
-                                      style={{
-                                        cursor: 'pointer',
-                                        objectFit: 'cover',
-                                        borderRadius: 7,
-                                      }}
-                                    />
-                                  </a>
-                                  {formData.productImage && (
-                                    <i
-                                      className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                      // key={item?.id}
-                                      onClick={() => {
-                                        setFormData((prevFormData: any) => ({
-                                          ...prevFormData,
-                                          productImage: null,
-                                        }));
-                                        fileref.current.value = null;
-                                      }}
-                                      aria-disabled={disableForm}
-                                    ></i>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                            <div className="col-lg-12">
-                              <div className="form-group pb-3">
-                                <label className="form-label">
-                                  Other Images and Videos
-                                </label>
-                                <input
-                                  className="form-control file_choose"
-                                  type="file"
-                                  accept="image/*,video/*"
-                                  ref={VideoRef}
-                                  name="imageVideos"
-                                  onChange={handleChangeImage}
-                                  disabled={disableForm}
-                                />
-                              </div>
-                            </div>
-
-                            <div className="col-lg-12 pb-3 d-flex flex-wrap gap-2">
-                              {formData?.imageVideos?.map(
-                                (item: any, index: any) =>
-                                  item?.type === 'image' ? (
-                                    <div
-                                      key={index}
-                                      className="position-relative "
-                                    >
-                                      <a href={item?.url} target="_blank">
-                                        <img
-                                          alt="product_image"
-                                          src={item?.url}
-                                          height={100}
-                                          width={160}
-                                          style={{
-                                            cursor: 'pointer',
-                                            objectFit: 'cover',
-                                            borderRadius: 7,
-                                          }}
-                                        />
-                                      </a>
-                                      <i
-                                        className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                        onClick={() => removeImageVideo(item)}
-                                        aria-disabled={disableForm}
-                                      ></i>
-                                    </div>
-                                  ) : (
-                                    <div
-                                      key={index}
-                                      className="position-relative"
-                                    >
-                                      <a
-                                        href={item?.url}
-                                        target="_blank"
+                                    <option value=""> </option>
+                                    {unitsDropdownOption?.map((item, index: number) => (
+                                      <option
+                                        value={item?.value}
                                         key={index}
+                                        selected={item?.value === selectedUnitType}
+                                        disabled={disableForm}
                                       >
-                                        <video
-                                          autoPlay
-                                          muted
-                                          loop
-                                          className="d-block "
-                                          style={{
-                                            width: '160px',
-                                            height: '100px',
-                                          }}
-                                        >
-                                          <source
-                                            src={item?.url}
-                                            type="video/mp4"
-                                          />
-                                        </video>
-                                      </a>
-                                      <i
-                                        className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                        onClick={() => removeImageVideo(item)}
-                                        aria-disabled={disableForm}
-                                      ></i>
-                                    </div>
-                                  )
-                              )}
-                            </div>
-
-                            <div className="row mt-3">
-                              <h4>Trade Information</h4>
-                              <div className="col-lg-6">
-                                <div className="form-group pb-3">
-                                  <label className="form-label">
-                                    Units<span className="text-danger">*</span>
-                                  </label>
-                                  <div className="custom-select-dropdown">
-                                    <select
-                                      className="form-control"
-                                      name="unitType"
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          unitType: e.target.value,
-                                        }));
-                                      }}
-                                      defaultValue={selectedUnitType}
-                                      disabled={disableForm}
-                                    >
-                                      <option value="">Select Units</option>
-                                      {unitsDropdownOption?.map(
-                                        (item, index: number) => (
-                                          <option
-                                            value={item?.value}
-                                            key={index}
-                                            selected={
-                                              item?.value === selectedUnitType
-                                            }
-                                            disabled={disableForm}
-                                          >
-                                            {item?.label ? item?.label : ''}
-                                          </option>
-                                        )
-                                      )}
-                                    </select>
-                                  </div>
-                                  {errors.unitType && touched.unitType && (
-                                    <p className="text-danger">
-                                      {errors.unitType}
-                                    </p>
-                                  )}
+                                        {item?.label ? item?.label : ''}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <span className="trade-input-label">Select Units</span>
                                 </div>
+                                {errors.unitType && touched.unitType && (
+                                  <p className="text-danger">{errors.unitType}</p>
+                                )}
                               </div>
-                              <div className="col-lg-6">
-                                <div className="form-group pb-3">
-                                  <label className="form-label">
-                                    Available Quantity{' '}
-                                    <span className="text-danger">*</span>
-                                  </label>
+                              <div className="trade-field">
+                                <label className="visually-hidden" htmlFor="availableQuantity">
+                                  Available Quantity
+                                </label>
+                                <div className="trade-input-shell">
                                   <input
-                                    placeholder="e.g. 1 to 9999999999"
-                                    className="form-control"
+                                    className="trade-input"
                                     type="number"
+                                    id="availableQuantity"
                                     name="availableQuantity"
                                     value={formData?.availableQuantity}
                                     min="1"
@@ -2055,11 +1982,9 @@ console.log("AIDATA",AIData)
                                     step="1"
                                     onChange={(e) => {
                                       const inputValue = e.target.value;
-                                      // Check if the input is not negative
                                       if (
                                         inputValue === '' ||
-                                        (parseInt(inputValue) >= 1 &&
-                                          parseInt(inputValue) <= 9999999999)
+                                        (parseInt(inputValue) >= 1 && parseInt(inputValue) <= 9999999999)
                                       ) {
                                         setFormData((prev: any) => ({
                                           ...prev,
@@ -2068,47 +1993,34 @@ console.log("AIDATA",AIData)
                                       }
                                     }}
                                     onKeyDown={(event) => {
-                                      if (
-                                        event.key == '.' ||
-                                        event.key === '-'
-                                      ) {
+                                      if (event.key == '.' || event.key === '-') {
                                         event.preventDefault();
                                       }
                                     }}
                                     disabled={disableForm}
                                   />
-                                  {errors.availableQuantity &&
-                                    touched.availableQuantity && (
-                                      <p className="text-danger">
-                                        {errors.availableQuantity}
-                                      </p>
-                                    )}
+                                  <span className="trade-input-label">Available Quantity</span>
                                 </div>
+                                {errors.availableQuantity && touched.availableQuantity && (
+                                  <p className="text-danger">{errors.availableQuantity}</p>
+                                )}
                               </div>
-                              <div className="col-lg-6 quantity_container">
-                                <div className="form-group pb-3">
-                                  <label className="form-label">
-                                    Minimum Quantity{' '}
-                                    <span className="text-msg">
-                                      (In above selected Unit)
-                                    </span>
-                                    <span className="text-danger">*</span>
-                                  </label>
+                              <div className="trade-field">
+                                <label className="visually-hidden" htmlFor="minQuantity">
+                                  Minimum Quantity
+                                </label>
+                                <div className="trade-input-shell">
                                   <input
-                                    className="form-control"
+                                    className="trade-input"
                                     type="number"
+                                    id="minQuantity"
                                     name="minQuantity"
                                     value={formData?.minQuantity}
                                     min="1"
                                     disabled={disableForm}
                                     onChange={(e) => {
                                       const inputValue = e.target.value;
-                                      // Check if the input is not negative
-                                      if (
-                                        parseFloat(inputValue) >= 0 ||
-                                        inputValue === '' ||
-                                        inputValue === '-'
-                                      ) {
+                                      if (parseFloat(inputValue) >= 0 || inputValue === '' || inputValue === '-') {
                                         setFormData((prev: any) => ({
                                           ...prev,
                                           minQuantity: inputValue,
@@ -2116,150 +2028,100 @@ console.log("AIDATA",AIData)
                                       }
                                     }}
                                   />
-                                  {errors.minQuantity &&
-                                    touched.minQuantity && (
-                                      <p className="text-danger">
-                                        {errors.minQuantity}
-                                      </p>
-                                    )}
-                                  {error.quantity && (
-                                    <p className="text-danger">
-                                      {error.quantity}
-                                    </p>
-                                  )}
+                                  <span className="trade-input-label">Minimum Quantity (In above selected unit)</span>
                                 </div>
+                                {errors.minQuantity && touched.minQuantity && (
+                                  <p className="text-danger">{errors.minQuantity}</p>
+                                )}
+                                {error.quantity && <p className="text-danger">{error.quantity}</p>}
                               </div>
-                              <>
-                                <div className="col-lg-6">
-                                  <div className="form-group pb-3">
-                                    <label className="form-label">
-                                      Actual Price{' '}
-                                      <span className="text-danger">*</span>
-                                    </label>
-                                    <input
-                                      className="form-control"
-                                      type="text"
-                                      name="actualPrice"
-                                      value={formData?.actualPrice}
-                                      disabled={disableForm}
-                                      onChange={(e) => {
-                                        let inputValue = e.target.value;
-                                        // Remove any non-numeric characters except period
-                                        inputValue = inputValue.replace(
-                                          /[^0-9.]/g,
-                                          ''
-                                        );
-                                        // Check if there is more than one decimal point
-                                        const decimalCount =
-                                          inputValue.split('.').length - 1;
-                                        if (decimalCount <= 1) {
-                                          // Check if there are more than two digits after the decimal point
-                                          const decimalIndex =
-                                            inputValue.indexOf('.');
-                                          if (
-                                            decimalIndex !== -1 &&
-                                            inputValue.substring(
-                                              decimalIndex + 1
-                                            ).length > 2
-                                          ) {
-                                            // If there are more than two digits, truncate the input
-                                            inputValue = inputValue.substring(
-                                              0,
-                                              decimalIndex + 3
-                                            );
-                                          }
-                                          setFormData((prev: any) => ({
-                                            ...prev,
-                                            actualPrice: inputValue,
-                                          }));
+                              <div className="trade-field">
+                                <label className="visually-hidden" htmlFor="actualPrice">
+                                  Actual Price
+                                </label>
+                                <div className="trade-input-shell">
+                                  <input
+                                    className="trade-input"
+                                    type="text"
+                                    id="actualPrice"
+                                    name="actualPrice"
+                                    value={formData?.actualPrice}
+                                    disabled={disableForm}
+                                    onChange={(e) => {
+                                      let inputValue = e.target.value;
+                                      inputValue = inputValue.replace(/[^0-9.]/g, '');
+                                      const decimalCount = inputValue.split('.').length - 1;
+                                      if (decimalCount <= 1) {
+                                        const decimalIndex = inputValue.indexOf('.');
+                                        if (
+                                          decimalIndex !== -1 &&
+                                          inputValue.substring(decimalIndex + 1).length > 2
+                                        ) {
+                                          inputValue = inputValue.substring(0, decimalIndex + 3);
                                         }
-                                      }}
-                                    />
-                                    {errors.actualPrice &&
-                                      touched.actualPrice && (
-                                        <p className="text-danger">
-                                          {errors.actualPrice}
-                                        </p>
-                                      )}
-                                  </div>
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          actualPrice: inputValue,
+                                        }));
+                                      }
+                                    }}
+                                  />
+                                  <span className="trade-input-label">Actual Price</span>
                                 </div>
-                                <div className="col-lg-6">
-                                  <div className="form-group pb-3">
-                                    <label className="form-label">
-                                      Discounted Price{' '}
-                                    </label>
-                                    <input
-                                      className="form-control"
-                                      type="text" // Change type to text to allow custom input handling
-                                      name="discountedPrice"
-                                      value={formData?.discountedPrice}
-                                      disabled={disableForm}
-                                      onChange={(e) => {
-                                        let inputValue = e.target.value;
-                                        // Remove any non-numeric characters except period
-                                        inputValue = inputValue.replace(
-                                          /[^0-9.]/g,
-                                          ''
-                                        );
-                                        // Check if there is more than one decimal point
-                                        const decimalCount =
-                                          inputValue.split('.').length - 1;
-                                        if (decimalCount <= 1) {
-                                          // Check if there are more than two digits after the decimal point
-                                          const decimalIndex =
-                                            inputValue.indexOf('.');
-                                          if (
-                                            decimalIndex !== -1 &&
-                                            inputValue.substring(
-                                              decimalIndex + 1
-                                            ).length > 2
-                                          ) {
-                                            // If there are more than two digits, truncate the input
-                                            inputValue = inputValue.substring(
-                                              0,
-                                              decimalIndex + 3
-                                            );
-                                          }
-                                          setFormData((prev: any) => ({
-                                            ...prev,
-                                            discountedPrice: inputValue,
-                                          }));
-                                        }
-                                      }}
-                                    />
-
-                                    {/* <input
-                                    className="form-control"
-                                    type="number"
+                                {errors.actualPrice && touched.actualPrice && (
+                                  <p className="text-danger">{errors.actualPrice}</p>
+                                )}
+                              </div>
+                              <div className="trade-field">
+                                <label className="visually-hidden" htmlFor="discountedPrice">
+                                  Discounted Price
+                                </label>
+                                <div className="trade-input-shell">
+                                  <input
+                                    className="trade-input"
+                                    type="text"
+                                    id="discountedPrice"
                                     name="discountedPrice"
                                     value={formData?.discountedPrice}
+                                    disabled={disableForm}
                                     onChange={(e) => {
-                                      const inputValue = e.target.value;
-                                      // Check if the input is not negative
-
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        discountedPrice: inputValue,
-                                      }));
+                                      let inputValue = e.target.value;
+                                      inputValue = inputValue.replace(/[^0-9.]/g, '');
+                                      const decimalCount = inputValue.split('.').length - 1;
+                                      if (decimalCount <= 1) {
+                                        const decimalIndex = inputValue.indexOf('.');
+                                        if (
+                                          decimalIndex !== -1 &&
+                                          inputValue.substring(decimalIndex + 1).length > 2
+                                        ) {
+                                          inputValue = inputValue.substring(0, decimalIndex + 3);
+                                        }
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          discountedPrice: inputValue,
+                                        }));
+                                      }
                                     }}
-                                  /> */}
-                                  </div>
-                                  {error.discountedPrice && (
-                                    <p className="text-danger">
-                                      {error.discountedPrice}
-                                    </p>
-                                  )}
+                                  />
+                                  <span className="trade-input-label">Discounted Price</span>
                                 </div>
-                              </>
+                                {error.discountedPrice && (
+                                  <p className="text-danger">{error.discountedPrice}</p>
+                                )}
+                              </div>
                             </div>
-
-                            <div className="col-lg-12 mt-4">
-                              <div className="form-group pb-3">
-                                <label className="form-label">
-                                  Product Certificates
-                                </label>
+                            <div className="trade-certificates">
+                              <span className="trade-certificates__label">Product Certificates</span>
+                              <div
+                                className={'trade-dropzone' + (disableForm ? ' disabled' : '')}
+                                onClick={() => {
+                                  if (!disableForm) {
+                                    CertificateRef?.current?.click();
+                                  }
+                                }}
+                              >
                                 <input
-                                  className="form-control file_choose"
+                                  className="trade-file-input"
                                   type="file"
                                   accept="image/*,.pdf"
                                   ref={CertificateRef}
@@ -2267,235 +2129,239 @@ console.log("AIDATA",AIData)
                                   onChange={handleChangeImage}
                                   disabled={disableForm}
                                 />
+                                <button
+                                  type="button"
+                                  className="trade-upload-btn"
+                                  onClick={() => {
+                                    if (!disableForm) {
+                                      CertificateRef?.current?.click();
+                                    }
+                                  }}
+                                  disabled={disableForm}
+                                >
+                                  <i className="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                                  <span>Upload File</span>
+                                </button>
                               </div>
-                            </div>
-                            <div className="col-lg-12 pb-3 d-flex gap-1">
-                              {formData?.certificates?.map(
-                                (item: any, i: any) => (
-                                  <div key={i}>
-                                    {item?.type === 'image' ? (
-                                      <div className="position-relative ">
-                                        <a href={item?.url} target="_blank">
-                                          <img
-                                            alt="docx"
-                                            src={item?.url}
-                                            height={50}
-                                            width={80}
-                                            style={{
-                                              cursor: 'pointer',
-                                              objectFit: 'cover',
-                                              borderRadius: 7,
-                                            }}
-                                          />
-                                        </a>
-                                        <i
-                                          className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                          onClick={() =>
-                                            removeCertificate(item)
-                                          }
-                                        ></i>
-                                      </div>
-                                    ) : (
-                                      <div className="position-relative ">
-                                        <a href={item?.url} target="_blank">
-                                          <img
-                                            alt="docx"
-                                            src={
-                                              'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                            }
-                                            height={50}
-                                            width={50}
-                                            style={{
-                                              cursor: 'pointer',
-                                              objectFit: 'contain',
-                                              borderRadius: 7,
-                                            }}
-                                          />
-                                        </a>
-                                        <i
-                                          className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                          onClick={() =>
-                                            removeCertificate(item)
-                                          }
-                                        ></i>
-                                      </div>
-                                    )}
-                                  </div>
-                                )
-                              )}
-                            </div>
-
-                            <div className="row mt-3">
-                              <h4>Logistics Information</h4>
-                              <div className="col-lg-12">
-                                <div className="form-group pb-3">
-                                  <label className="form-label">
-                                    Expected Pick up duration (Hours){''}
-                                    <span className="text-danger">*</span>
-                                  </label>
-                                  <div className="col-lg-4">
-                                    <div className="form-group pb-3">
-                                      <div className="d-flex justify-content-center align-items-center">
-                                        <input
-                                          placeholder="4"
-                                          className="form-control"
-                                          // maxLength={2}
-                                          maxLength={2}
-                                          type="number"
-                                          name="minDuration"
-                                          value={formData?.minDuration}
-                                          min="1"
-                                          disabled={disableForm}
-                                          onChange={(e) => {
-                                            const inputValue = e.target.value;
-                                            // Check if the input is not negative
-                                            if (
-                                              parseFloat(inputValue) >= 0 ||
-                                              inputValue === '' ||
-                                              inputValue === '-'
-                                            ) {
-                                              setFormData((prev: any) => ({
-                                                ...prev,
-                                                minDuration: inputValue,
-                                              }));
-                                            }
-                                          }}
-                                          required
-                                        />
-                                        <p className="m-4"> To</p>
-                                        <input
-                                          placeholder="8"
-                                          className="form-control"
-                                          type="number"
-                                          name="maxDuration"
-                                          maxLength={2}
-                                          min="1"
-                                          disabled={disableForm}
-                                          onChange={(e) => {
-                                            const inputValue = e.target.value;
-                                            // Check if the input is not negative
-                                            if (
-                                              parseFloat(inputValue) >= 0 ||
-                                              inputValue === '' ||
-                                              inputValue === '-'
-                                            ) {
-                                              setFormData((prev: any) => ({
-                                                ...prev,
-                                                maxDuration: inputValue,
-                                              }));
-                                            }
-                                          }}
-                                          value={formData?.maxDuration}
-                                          required
-                                        />
-                                      </div>
+                              {formData?.certificates?.length > 0 && (
+                                <div className="trade-certificates__list">
+                                  {formData?.certificates?.map((item: any, i: any) => (
+                                    <div key={i}>
+                                      {item?.type === 'image' ? (
+                                        <div className="position-relative ">
+                                          <a href={item?.url} target="_blank">
+                                            <img
+                                              alt="docx"
+                                              src={item?.url}
+                                              height={50}
+                                              width={80}
+                                              style={{
+                                                cursor: 'pointer',
+                                                objectFit: 'cover',
+                                                borderRadius: 7,
+                                              }}
+                                            />
+                                          </a>
+                                          <i
+                                            className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                            onClick={() => removeCertificate(item)}
+                                          ></i>
+                                        </div>
+                                      ) : (
+                                        <div className="position-relative ">
+                                          <a href={item?.url} target="_blank">
+                                            <img
+                                              alt="docx"
+                                              src={'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'}
+                                              height={50}
+                                              width={50}
+                                              style={{
+                                                cursor: 'pointer',
+                                                objectFit: 'contain',
+                                                borderRadius: 7,
+                                              }}
+                                            />
+                                          </a>
+                                          <i
+                                            className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                            onClick={() => removeCertificate(item)}
+                                          ></i>
+                                        </div>
+                                      )}
                                     </div>
-                                  </div>
-                                  {(errors.minDuration &&
-                                    touched.minDuration) ||
-                                  (errors.maxDuration &&
-                                    touched.maxDuration) ? (
-                                    <p className="text-danger">
-                                      {errors.minDuration || errors.maxDuration}
-                                    </p>
-                                  ) : null}
-                                  {/* {errors.maxDuration && touched.maxDuration && (
-                                  <p className="text-danger">
-                                    {errors.maxDuration}
-                                  </p>
-                                )} */}
+                                  ))}
                                 </div>
-                              </div>
+                              )}
                             </div>
                           </div>
                         </div>
+                      </div>
 
-                        <div className="col-lg-5">
-                          <div className="card p-5 product-card">
-                            <div className="col-lg-12">
-                              <div className="row">
-                                {attributes?.map((item: any, index: any) => (
-                                  <div className="col-lg-6 mt-4" key={index}>
-                                    <div className="form-group  pb-3">
-                                      <label className="form-label">
-                                        {item?.name}{' '}
-                                        {item?.name === 'Shelf Life'
-                                          ? '(days)'
-                                          : ' '}{' '}
-                                        {(item?.type === 'date' ||
-                                          item?.name === 'Storage Type' ||
-                                          item?.name === 'Manufacture Date' ||
-                                          item?.name === 'Expiry Date') && (
-                                          <span className="text-danger">*</span>
-                                        )}
-                                      </label>
-                                      {item?.type === 'date' ? (
-                                        <>
-                                          {item?.name ===
-                                          'Manufactured Date' ? (
-                                            <>
-                                              <input
-                                                className="form-control cursor-pointer"
-                                                // required
-                                                type="date"
-                                                value={item.value}
-                                                max={getCurrentDate()}
-                                                onChange={(e) => {
-                                                  let temp = [...attributes];
-                                                  temp[index].value =
-                                                    e.target.value;
-                                                  setAttributes(temp);
-                                                }}
-                                                disabled={disableForm}
-                                              />
-                                              {error.manufacturerDate && (
-                                                <p className="text-danger">
-                                                  {error.manufacturerDate}
-                                                </p>
-                                              )}
-                                            </>
-                                          ) : item?.name === 'Expiry Date' ? (
-                                            <>
-                                              <input
-                                                className="form-control cursor-pointer"
-                                                type="date"
-                                                min={getMinExpiryDate()}
-                                                value={item.value}
-                                                onChange={(e) => {
-                                                  let temp = [...attributes];
-                                                  temp[index].value =
-                                                    e.target.value;
-                                                  setAttributes(temp);
-                                                }}
-                                                name="expiryDate"
-                                                disabled={disableForm}
-                                              />
-                                              {error.expiryDate && (
-                                                <p className="text-danger">
-                                                  {error.expiryDate}
-                                                </p>
-                                              )}
-                                            </>
-                                          ) : (
-                                            ''
-                                          )}
-                                        </>
-                                      ) : item?.type === 'storage_type' ? (
-                                        <>
+
+                      <div className="row mt-3">
+                        <div className="col-12 mt-4">
+                          <div className="card product-card logistics-card">
+                            <div className="logistics-card__header">
+                              <h4>Logistics Information</h4>
+                            </div>
+
+                            <div className="logistics-duration">
+                              <div className="logistics-duration__label">
+                                Expected pick up duration (Hours)
+                                <span className="text-danger ms-1">*</span>
+                              </div>
+                              <div className="logistics-duration__inputs">
+                                <div className="logistics-input-shell logistics-input-shell--compact">
+                                  <input
+                                    className="logistics-input"
+                                    type="number"
+                                    name="minDuration"
+                                    value={formData?.minDuration}
+                                    min="1"
+                                    maxLength={2}
+                                    disabled={disableForm}
+                                    onChange={(e) => {
+                                      const inputValue = e.target.value;
+                                      if (
+                                        parseFloat(inputValue) >= 0 ||
+                                        inputValue === '' ||
+                                        inputValue === '-'
+                                      ) {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          minDuration: inputValue,
+                                        }));
+                                      }
+                                    }}
+                                    placeholder="3"
+                                    required
+                                  />
+                                </div>
+                                <span className="logistics-duration__to">To</span>
+                                <div className="logistics-input-shell logistics-input-shell--compact">
+                                  <input
+                                    className="logistics-input"
+                                    type="number"
+                                    name="maxDuration"
+                                    value={formData?.maxDuration}
+                                    min="1"
+                                    maxLength={2}
+                                    disabled={disableForm}
+                                    onChange={(e) => {
+                                      const inputValue = e.target.value;
+                                      if (
+                                        parseFloat(inputValue) >= 0 ||
+                                        inputValue === '' ||
+                                        inputValue === '-'
+                                      ) {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          maxDuration: inputValue,
+                                        }));
+                                      }
+                                    }}
+                                    placeholder="7"
+                                    required
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                            {(errors.minDuration && touched.minDuration) ||
+                            (errors.maxDuration && touched.maxDuration) ? (
+                              <p className="text-danger">
+                                {errors.minDuration || errors.maxDuration}
+                              </p>
+                            ) : null}
+
+                            <div className="logistics-grid">
+                              {attributes?.map((item: any, index: any) => {
+                                const placeholderText = (() => {
+                                  switch (item?.name) {
+                                    case 'Manufactured Date':
+                                      return 'Manufactured Date';
+                                    case 'Expiry Date':
+                                      return 'Expiry Date';
+                                    case 'Shelf Life':
+                                      return 'Shelf Life (days)';
+                                    case 'Storage Type':
+                                      return 'Select Store type';
+                                    case 'Place of Origin':
+                                      return 'Place of Origin';
+                                    case 'Product Type':
+                                      return 'Product Type';
+                                    case 'Cultivation Type':
+                                      return 'Cultivation Type';
+                                    case 'Variety':
+                                      return 'Variety';
+                                    case 'Packing':
+                                      return 'Packing';
+                                    case 'HS Code':
+                                      return 'HS Code';
+                                    default:
+                                      return (
+                                        item?.placeholder ||
+                                        item?.name ||
+                                        item?.label ||
+                                        ''
+                                      );
+                                  }
+                                })();
+
+                                const inlinePlaceholder = (() => {
+                                  if (item?.name === 'SKU') return 'Enter SKU';
+                                  if (item?.name === 'Brand') return 'Enter Brand';
+                                  return placeholderText;
+                                })();
+
+                                return (
+                                  <div className="logistics-field" key={index}>
+                                    {item?.type === 'date' ? (
+                                      <DatePicker
+                                        selected={parseDateString(item?.value)}
+                                        onChange={(date: Date | null) => {
+                                          const formattedDate = date
+                                            ? moment(date).format('YYYY-MM-DD')
+                                            : '';
+                                          const temp = [...attributes];
+                                          temp[index].value = formattedDate;
+                                          setAttributes(temp);
+                                        }}
+                                        maxDate={
+                                          item?.name === 'Manufactured Date'
+                                            ? new Date(getCurrentDate())
+                                            : undefined
+                                        }
+                                        minDate={
+                                          item?.name === 'Expiry Date'
+                                            ? new Date(getMinExpiryDate())
+                                            : undefined
+                                        }
+                                        placeholderText={placeholderText}
+                                        dateFormat="yyyy-MM-dd"
+                                        disabled={disableForm}
+                                        popperPlacement="bottom-end"
+                                        isClearable
+                                        customInput={
+                                          <LogisticsDateInput
+                                            placeholder={placeholderText}
+                                            iconSrc={DATEPICKER_ICON.src}
+                                            disabled={disableForm}
+                                          />
+                                        }
+                                      />
+                                    ) : item?.type === 'storage_type' ? (
+                                      <div className="logistics-input-shell">
                                         <select
-                                          className="form-select"
-                                          aria-label="Default select example"
+                                          className="logistics-input logistics-select"
                                           onChange={(selectedOption) => {
                                             let temp = [...attributes];
                                             if (
                                               selectedOption &&
-                                              typeof selectedOption.target
-                                                .value === 'string'
+                                              typeof selectedOption.target.value === 'string'
                                             ) {
-                                              temp[index].value =
-                                                selectedOption.target.value;
+                                              temp[index].value = selectedOption.target.value;
                                               setAttributes(temp);
-                                              setError({...error, storageType: ''});
+                                              setError({ ...error, storageType: '' });
                                             }
                                           }}
                                           id="storageType"
@@ -2503,41 +2369,33 @@ console.log("AIDATA",AIData)
                                           defaultValue={selectedStorageType}
                                           disabled={disableForm}
                                         >
-                                          <option value="">
-                                            Select Storage Type
+                                          <option value="" style={{color: '#393939'}} className="placeholder-option" disabled selected hidden >
+                                            Select Store type
                                           </option>
-                                          {storageList?.map((item, index) => (
+                                          {storageList?.map((item, idx) => (
                                             <option
                                               value={item.id}
-                                              key={index}
-                                              selected={
-                                                item.id === selectedStorageType
-                                              }
+                                              key={idx}
+                                              selected={item.id === selectedStorageType}
                                             >
                                               {item.type ? item.type : ''}
                                             </option>
                                           ))}
                                         </select>
-                                        {error.storageType && (
-                                          <p className="text-danger">
-                                            {error.storageType}
-                                          </p>
-                                        )}
-                                        </>
-                                      ) : item?.type === 'shelf_life' ? (
+                                      </div>
+                                    ) : item?.type === 'shelf_life' ? (
+                                      <div className="logistics-input-shell">
                                         <input
-                                          placeholder={item.placeholder}
-                                          className="form-control"
+                                          className="logistics-input"
                                           type="number"
                                           value={item?.value}
                                           min="0"
                                           disabled={disableForm}
+                                          placeholder={placeholderText}
                                           onChange={(e) => {
                                             const inputValue = e.target.value;
-                                            // Check if the input is not negative and not zero
                                             if (
-                                              (parseFloat(inputValue) > 0 ||
-                                                inputValue === '') &&
+                                              (parseFloat(inputValue) > 0 || inputValue === '') &&
                                               inputValue !== '-' &&
                                               inputValue !== '0'
                                             ) {
@@ -2546,139 +2404,102 @@ console.log("AIDATA",AIData)
                                               setAttributes(temp);
                                             }
                                           }}
-
-                                          // onChange={(e) => {
-                                          //   const inputValue = e.target.value;
-                                          //   // Check if the input is not negative
-                                          //   if (
-                                          //     parseFloat(inputValue) >= 0 ||
-                                          //     inputValue === '' ||
-                                          //     inputValue === '-'
-                                          //   ) {
-                                          //     let temp = [...attributes];
-                                          //     temp[index].value = inputValue;
-                                          //     setAttributes(temp);
-                                          //   }
-                                          // }}
                                         />
-                                      ) : item?.label === 'customAttributes' ? (
-                                        <>
-                                          <input
-                                            placeholder={item.placeholder}
-                                            className="form-control"
-                                            type="text"
-                                            value={item?.value}
-                                            disabled={disableForm}
-                                            onChange={(e) => {
-                                              let temp = [...attributes];
-                                              temp[index].value =
-                                                e.target.value;
-                                              setAttributes(temp);
-                                            }}
-                                          />
-                                          {error.attribute && (
-                                            <p className="text-danger">
-                                              {error.attribute}
-                                            </p>
-                                          )}
-                                        </>
-                                      ) : item?.label === 'value' ? (
-                                        <>
-                                          <input
-                                            placeholder={item.placeholder}
-                                            className="form-control"
-                                            type="text"
-                                            value={item?.value}
-                                            disabled={disableForm}
-                                            onChange={(e) => {
-                                              let temp = [...attributes];
-                                              temp[index].value =
-                                                e.target.value;
-                                              setAttributes(temp);
-                                            }}
-                                          />
-                                          {error.value && (
-                                            <p className="text-danger">
-                                              {error.value}
-                                            </p>
-                                          )}
-                                        </>
-                                      ) : (
-                                        <>
-                                          <input
-                                            placeholder={item.placeholder}
-                                            className="form-control"
-                                            type={
-                                              item?.label === 'hsnCode'
-                                                ? 'number'
-                                                : 'text'
-                                            }
-                                            value={item?.value}
-                                            disabled={disableForm}
-                                            onChange={(e) => {
-                                              let temp = [...attributes];
-                                              temp[index].value =
-                                                e.target.value;
-                                              setAttributes(temp);
-                                            }}
-                                            onKeyPress={(e) => {
-                                              if (item?.label === 'hsnCode') {
-                                                // allow only digits for hsnCode
-                                                const charCode = e.charCode;
-                                                if (
-                                                  charCode < 48 ||
-                                                  charCode > 57
-                                                ) {
-                                                  e.preventDefault();
-                                                }
-                                                // prevent if legnth > 14 for hsnCode
-                                                if (
-                                                  item?.value &&
-                                                  item?.value?.length > 13
-                                                ) {
-                                                  e.preventDefault();
-                                                }
+                                      </div>
+                                    ) : item?.label === 'customAttributes' ? (
+                                      <div className="logistics-input-shell">
+                                        <input
+                                          className="logistics-input"
+                                          type="text"
+                                          value={item?.value}
+                                          disabled={disableForm}
+                                          placeholder="Attribute"
+                                          onChange={(e) => {
+                                            let temp = [...attributes];
+                                            temp[index].value = e.target.value;
+                                            setAttributes(temp);
+                                          }}
+                                        />
+                                      </div>
+                                    ) : item?.label === 'value' ? (
+                                      <div className="logistics-input-shell">
+                                        <input
+                                          className="logistics-input"
+                                          type="text"
+                                          value={item?.value}
+                                          disabled={disableForm}
+                                          placeholder="Value"
+                                          onChange={(e) => {
+                                            let temp = [...attributes];
+                                            temp[index].value = e.target.value;
+                                            setAttributes(temp);
+                                          }}
+                                        />
+                                      </div>
+                                    ) : (
+                                      <div className="logistics-input-shell">
+                                        <input
+                                          className="logistics-input"
+                                          type={item?.label === 'hsnCode' ? 'number' : 'text'}
+                                          value={item?.value}
+                                          disabled={disableForm}
+                                          placeholder={
+                                            item?.label === 'hsnCode'
+                                              ? 'HS Code'
+                                              : inlinePlaceholder
+                                          }
+                                          onChange={(e) => {
+                                            let temp = [...attributes];
+                                            temp[index].value = e.target.value;
+                                            setAttributes(temp);
+                                          }}
+                                          onKeyPress={(e) => {
+                                            if (item?.label === 'hsnCode') {
+                                              const charCode = e.charCode;
+                                              if (charCode < 48 || charCode > 57) {
+                                                e.preventDefault();
                                               }
-                                            }}
-                                          />
-                                        </>
-                                      )}
-                                    </div>
+                                              if (item?.value && item?.value?.length > 13) {
+                                                e.preventDefault();
+                                              }
+                                            }
+                                          }}
+                                        />
+                                      </div>
+                                    )}
                                   </div>
-                                ))}
-                              </div>
-                            </div>
-                            <div className="col-lg-12">
-                              <div className="form-group mt-2">
-                                <label className="form-label">
-                                  Product Keywords{' '}
-                                  <span className="text-danger">*</span>
-                                </label>
-                                <CreatableSelect
-                                  components={components}
-                                  inputValue={inputValue}
-                                  isClearable
-                                  isMulti
-                                  menuIsOpen={false}
-                                  onChange={(newValue) => setKeywords(newValue)}
-                                  onInputChange={(newValue) =>
-                                    setInputValue(newValue)
-                                  }
-                                  onKeyDown={handleKeyDown}
-                                  placeholder="Type keyword and press enter"
-                                  value={keywords}
-                                  className="product_keyword"
-                                  isDisabled={disableForm}
-                                />
-                                {error.productKeywords && (
-                                  <p className="text-danger">
-                                    {error.productKeywords}
-                                  </p>
-                                )}
-                              </div>
+                                );
+                              })}
                             </div>
 
-                            {/* sample product */}
+                            <div className="logistics-field logistics-field--full">
+                              <CreatableSelect
+                                components={components}
+                                inputValue={inputValue}
+                                isClearable
+                                isMulti
+                                menuIsOpen={false}
+                                onChange={(newValue) => setKeywords(newValue)}
+                                onInputChange={(newValue) => setInputValue(newValue)}
+                                onKeyDown={handleKeyDown}
+                                placeholder="Product Keyword"
+                                value={keywords}
+                                className="product_keyword logistics-keyword-input"
+                                classNamePrefix="product-keyword"
+                                isDisabled={disableForm}
+                              />
+                              {error.productKeywords && (
+                                <p className="text-danger">{error.productKeywords}</p>
+                              )}
+                            </div>
+
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="row mt-3">
+                        <div className="col-12 mt-4">
+                          <div className="card product-card logistics-card sample-card">
                             <SampleProductComponent
                               disableForm={disableForm}
                               formData={formData}
@@ -2687,16 +2508,95 @@ console.log("AIDATA",AIData)
                               errors={errors}
                               touched={touched}
                             />
-                         
-                          
                           </div>
                         </div>
                       </div>
 
-                      {/* {productStatus === 'accepted' && ( */}
-                      <div className="d-flex justify-content-center mt-5 mb-4">
+                      <div className="row mt-3">
+                        <div className="col-12 mt-4">
+                          <div className="card ai-card">
+                            <div className="ai-header">
+                              <h4>AI Prompt Management</h4>
+                              <div className="ai-toggle">
+                                <div className="form-check form-switch">
+                                  <input
+                                    className="form-check-input"
+                                    type="checkbox"
+                                    id="aiPromptEnable"
+                                    disabled
+                                  />
+                                </div>
+                                <span className="ai-toggle__label">Enable/Disable</span>
+                              </div>
+                            </div>
+
+                            <div className="ai-grid">
+                              <div className="ai-column">
+                                <h5 className="ai-column__title">AI Prompts Suggestions</h5>
+                                <div className="ai-textarea">
+                                  <textarea
+                                    placeholder="Tell us about your product"
+                                    rows={4}
+                                    disabled
+                                  />
+                                  <button type="button" className="ai-primary-btn" disabled>
+                                    Generate New Prompts
+                                  </button>
+                                </div>
+                                {mockAiSuggestions.map((item, idx) => (
+                                  <div key={idx} className="ai-suggestion-card">
+                                    <div>
+                                      <p className="ai-card__title">{item.title}</p>
+                                      <p className="ai-card__desc">{item.description}</p>
+                                    </div>
+                                    <button type="button"  disabled
+                                      style={{border:"none", background:"transparent", color:"black"}}
+                                    >
+                                      <FaPlus size={15}/>
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+
+                              <div className="ai-column">
+                                <div className="ai-selected-header">
+                                  <h5 className="ai-column__title">10 Product Prompts Selected</h5>
+                                </div>
+                                <div className="ai-selected-list">
+                                  {mockSelectedPrompts.map((item, idx) => (
+                                    <div key={idx} className="ai-selected-card">
+                                      <div>
+                                        <p className="ai-card__title">{item.title}</p>
+                                        <p className="ai-card__desc">{item.description}</p>
+                                      </div>
+                                        <button type="button"  disabled
+                                        style={{color:"red", border:"none", background:"transparent", outline: "none"}}
+                                        >
+                                        <FaTrash size={15} style={{ strokeWidth: 0.5 }} />
+                                        </button>
+                                    </div>
+                                  ))}
+                                </div>
+                                <button type="button" className="ai-add-btn" disabled>
+                                  + Add Custom Prompt
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="d-flex justify-content-end mt-5 mb-4 gap-3">
                         <button
-                          className="btn btn-dark"
+                          className="action-cancel-btn"
+                          type="button"
+                          onClick={() => router.push('/app/product')}
+                          disabled={createProductLoading || updateProductLoading || productRequestLoading}
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          className="action-cancel-btn" style={{backgroundColor:"#183B59", color:"white", textWrap:"nowrap", paddingLeft:"24px", paddingRight:"24px", width:"fit-content"}}
                           disabled={
                             createProductLoading ||
                             updateProductLoading ||
@@ -2753,6 +2653,9 @@ console.log("AIDATA",AIData)
       
       {showOnboardingAlert && (
         <AlertWarningModal
+          variant="kyc"
+          title="Complete Onboarding"
+          primaryCtaLabel="Start"
           handleAlert={() => {
             SetShowOnboardingAlert(false);
             window.location.href = '/app/profile';
@@ -2761,7 +2664,7 @@ console.log("AIDATA",AIData)
             SetShowOnboardingAlert(false);
           }}
           textLine1="Please complete your onboarding before listing product."
-          textLine2="To complete onboarding, please click yes."
+          textLine2="Click Start to continue."
         />
       )}
         {continueModal && (

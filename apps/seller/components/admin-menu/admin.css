@@ -1,20 +1,387 @@
 /* Sidebar Nav Fix for Wrapping */
+.sidebar-menu-content {
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: #F7F7F7;
+  width: 100%;
+  max-height: calc(100vh - 120px); /* Account for logo area */
+}
+
+/* Ensure parent containers also have background */
+.navbar-vertical-nav .navbar-vertical {
+  background-color: #F7F7F7;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.navbar-vertical-nav {
+  background-color: #F7F7F7;
+  height: 100vh;
+}
+
+/* Ensure proper scrolling */
+.sidebar-menu-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-menu-content::-webkit-scrollbar-track {
+  background: #F7F7F7;
+}
+
+.sidebar-menu-content::-webkit-scrollbar-thumb {
+  background: #d0d0d0;
+  border-radius: 3px;
+}
+
+.sidebar-menu-content::-webkit-scrollbar-thumb:hover {
+  background: #b0b0b0;
+}
+
 .nav-link {
   display: flex;
-  align-items: flex-start;
-  padding: 8px 12px;
-  white-space: normal; /* allow wrapping */
+  align-items: center;
+  padding: 12px 16px;
+  white-space: nowrap;
+  color: #393939;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  border-radius: 6px;
+  margin: 2px 8px;
+  position: relative;
+  background-color: transparent;
+  font-family: 'DM Sans', sans-serif;
+  min-height: 44px;
+}
+
+.nav-link:hover {
+  background-color: #e9ecef;
+  color: #393939;
 }
 
 .nav-link-icon {
-  flex-shrink: 0; /* keep icon fixed */
-  margin-right: 8px;
+  flex-shrink: 0;
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-size: 18px;
+  color: #393939;
+  transition: color 0.2s ease;
 }
 
 .nav-link-text {
-  white-space: normal !important; /* allow multiple lines */
+  white-space: normal;
   word-wrap: break-word;
   word-break: break-word;
-  max-width: 200px; /* match sidebar width */
+  flex: 1;
+  line-height: 44px;
+  font-size: 16px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  color: #393939;
+  letter-spacing: 0%;
+  transition: color 0.2s ease;
+}
+
+/* Active Menu Item - Enhanced Highlighting */
+.nav-item.menu-background {
+  background-color: #E9E9E9 !important;
+}
+
+.nav-item.menu-background .nav-link {
+  background-color: #E9E9E9 !important;
+  color: #393939 !important;
+  font-weight: 500 !important;
+}
+
+.menu-active {
+  color: #393939 !important;
+  font-weight: 500 !important;
+}
+
+.nav-item.menu-background .nav-link-icon {
+  color: #393939 !important;
+}
+
+.nav-item.menu-background .nav-link-text {
+  color: #393939 !important;
+  font-weight: 500 !important;
+  font-family: 'DM Sans', sans-serif !important;
+}
+
+/* Message Badge */
+.message-badge {
+  background-color: #dc3545;
+  color: white;
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 20px;
+  text-align: center;
   line-height: 1.4;
+}
+
+/* Menu Sections */
+.menu-section {
+  margin-bottom: 4px;
+}
+
+/* Menu Categories */
+.menu-category {
+  margin: 12px 0;
+  padding: 0 8px;
+}
+
+.menu-category-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6c757d;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  padding: 4px 8px;
+}
+
+.menu-category .navbar-nav {
+  margin: 0;
+}
+
+/* App Store Section */
+.app-store-section {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid #e0e0e0;
+  margin-bottom: 16px;
+  background-color: #F7F7F7;
+}
+
+.app-store-badges-horizontal {
+  flex-direction: row !important;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+
+.app-store-badges-horizontal .app-store-badge {
+  flex: 1;
+  min-width: 0;
+  max-width: 140px;
+}
+
+.app-store-image {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  max-width: 100%;
+}
+
+.app-store-label {
+  font-size: 12px;
+  color: #6c757d;
+  margin-bottom: 12px;
+  padding: 0 8px;
+  text-align: center;
+}
+
+.app-store-badges {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.app-store-badge {
+  display: block;
+  padding: 0;
+  background-color: transparent;
+  text-decoration: none;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  text-align: center;
+  overflow: hidden;
+}
+
+.app-store-badge:hover {
+  transform: translateY(-1px);
+  opacity: 0.9;
+}
+
+.app-store-badge-ios {
+  background-color: transparent;
+}
+
+.app-store-badge-ios:hover {
+  background-color: transparent;
+}
+
+.app-store-badge-android {
+  background-color: transparent;
+}
+
+.app-store-badge-android:hover {
+  background-color: transparent;
+}
+
+/* Responsive Design */
+@media (max-width: 1199.98px) {
+  .nav-link {
+    padding: 10px 12px;
+    margin: 2px 4px;
+  }
+
+  .nav-link-icon {
+    margin-right: 10px;
+    font-size: 16px;
+  }
+
+  .nav-link-text {
+    font-size: 13px;
+  }
+
+  .menu-category-title {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .sidebar-menu-content {
+    padding: 8px 0;
+  }
+
+  .nav-link {
+    padding: 12px 16px;
+    margin: 2px 0;
+  }
+
+  .nav-link-icon {
+    margin-right: 12px;
+    font-size: 18px;
+    width: 22px;
+    height: 22px;
+  }
+
+  .nav-link-text {
+    font-size: 14px;
+  }
+
+  .menu-category {
+    margin: 12px 0;
+    padding: 0 4px;
+  }
+
+  .menu-category-title {
+    font-size: 11px;
+    padding: 0 12px;
+    margin-bottom: 6px;
+  }
+
+  .message-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+
+  .app-store-section {
+    padding-top: 20px;
+    margin-bottom: 12px;
+  }
+
+  .app-store-badges {
+    gap: 6px;
+    padding: 0 4px;
+  }
+
+  .app-store-badge {
+    padding: 10px 12px;
+  }
+
+  .app-store-text {
+    font-size: 10px;
+  }
+}
+
+/* Ensure proper scrolling on mobile and desktop */
+.navbar-vertical .simplebar-wrapper {
+  flex: 1 !important;
+  min-height: 0 !important;
+  overflow: hidden;
+  position: relative;
+  height: auto !important;
+}
+
+.simplebar-wrapper {
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden;
+  position: relative;
+}
+
+.simplebar-mask {
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+.simplebar-offset {
+  height: 100% !important;
+}
+
+.simplebar-content-wrapper {
+  height: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  position: relative;
+}
+
+.simplebar-content-wrapper::-webkit-scrollbar {
+  width: 6px;
+}
+
+.simplebar-content-wrapper::-webkit-scrollbar-track {
+  background: #F7F7F7;
+}
+
+.simplebar-content-wrapper::-webkit-scrollbar-thumb {
+  background: #d0d0d0;
+  border-radius: 3px;
+}
+
+.simplebar-content-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #b0b0b0;
+}
+
+@media (max-width: 767.98px) {
+  .navbar-vertical .simplebar-wrapper {
+    max-height: calc(100vh - 100px) !important;
+  }
+  
+  .simplebar-content-wrapper {
+    max-height: 100% !important;
+    overflow-y: auto !important;
+  }
+  
+  .sidebar-menu-content {
+    max-height: 100%;
+    overflow-y: auto;
+  }
+}
+
+/* Fix for nested ul in categories */
+.menu-category .navbar-nav .nav-item {
+  list-style: none;
+}
+
+/* Logout button styling */
+.nav-item.cursor-pointer {
+  cursor: pointer;
+}
+
+.nav-item.cursor-pointer .nav-link {
+  cursor: pointer;
 }

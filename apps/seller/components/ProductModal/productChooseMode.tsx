@@ -1,116 +1,104 @@
 import React from 'react';
-import { Modal, Tooltip, } from 'react-bootstrap';
-import { Edit3, CheckCircle2, Check ,PencilOff ,SquarePen,Lightbulb,BadgeAlert, X } from 'lucide-react';
+import { Offcanvas } from 'react-bootstrap';
+import { Check, X } from 'lucide-react';
 import './productCreation.css';
-import manual from "../../assets/manual.jpg"
-import ai from "../../assets/ai.svg"
 
 interface Props {
   show: boolean;
   onClose: () => void;
+  onSelectMode?: (mode: 'ai' | 'manual') => void;
 }
 
-export default function ProductChooseModeModal({ show, onClose }: Props) {
+export default function ProductChooseModeModal({
+  show,
+  onClose,
+  onSelectMode,
+}: Props) {
+  const handleSelect = (mode: 'ai' | 'manual') => {
+    if (onSelectMode) {
+      onSelectMode(mode);
+      return;
+    }
+    window.location.href =
+      mode === 'ai'
+        ? '/app/product/create?mode=ai'
+        : '/app/product/create?mode=manual';
+  };
+
   return (
-    <Modal show={show} onHide={onClose} centered size="lg">
-  
-      <Modal.Body style={{ position: 'relative' }}>
-        {/* Close button at top right */}
-        <button
-          onClick={onClose}
-          className='position-absolute top-0 end-0 p-2 cursor-pointer'
-          style={{border : 'none', background: 'none'}}
-          aria-label="Close"
-        >
-          <X size={24} color="#666" />
-        </button>
+    <Offcanvas
+      show={show}
+      onHide={onClose}
+      placement="end"
+      backdrop
+      scroll={false}
+      className="pcm-offcanvas"
+    >
+      <Offcanvas.Body className="pcm-body">
+        <div className="d-flex justify-content-between align-items-start">
+          <h5 className="pcm-title mb-3">Select Product Mode</h5>
+          <button
+            onClick={onClose}
+            className="pc-close pcm-close p-2 border-0 bg-transparent"
+            aria-label="Close"
+          >
+            <X size={22} color="#666" />
+          </button>
+        </div>
 
-        <h5 className="text-center fw-bold mb-4 mt-2">
+        <div className="pcm-separator" />
+
+        <p className="pcm-subtitle">
           How would you like to add your product?
-        </h5>
-        <p className='mt-2 text-center'>Choose the method that works best for you. Ai mode can automatically extract product<br/>
-        information from images, while manual modes give you full control.</p>
-        <div className="d-flex flex-column flex-md-row gap-3">
-          
-          {/* AI Mode */}
-          <div className="pc-mode-card ">
-            <div className='d-flex flex-column align-items-center'>
+        </p>
 
-            <div >
-              <img src={ai.src} alt=""
-              width="22"
-              height="22"/>
-             
-               
-           
-            </div>
-            <div className="pc-mode-title">AI Mode</div>
-            <p>Upload or capture a product image and let Ai <br/>automatically fill in all the details for you.</p>
-            </div>
-            <div className="pc-points">
-              <p><Check size={16} color="green" className="me-1" /> Automatic product recognition</p>
-              <p><Check size={16} color="green" className="me-1" /> OCR for packaged products</p>
-              <p><Check size={16} color="green" className="me-1" /> Auto-filled descriptions</p>
-              <p><Check size={16} color="green" className="me-1" /> Time-saving & accurate</p>
-            </div>
-            <div className='mb-3'>
-              <div className="Ai-class">
-                <Lightbulb size={16} color="black"/>
-                <div>Recommended for most users</div>
-              </div>
-              </div>
-            <div className="d-grid">
+        <div className="pcm-cards">
+          <div className="pcm-card">
+            <div className="d-flex justify-content-between align-items-start">
+              <h6 className="pcm-card-title mb-0">AI Mode</h6>
               <button
-                className="btn btn-dark mb-1"
-                onClick={() => {
-                  window.location.href = '/app/product/create?mode=ai';
+                className="pcm-select-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleSelect('ai');
+                  console.log('AI Mode selected');
                 }}
               >
-                Use AI Mode
+                Select
               </button>
-             
             </div>
+            <div className="pcm-card-separator" />
+            <ul className="pcm-list">
+              <li><Check size={16} /> Automatic product recognition</li>
+              <li><Check size={16} /> OCR for packaged products</li>
+              <li><Check size={16} /> Auto-filled descriptions</li>
+              <li><Check size={16} /> Time-saving & accurate</li>
+            </ul>
           </div>
 
-          {/* Manual Mode */}
-          <div className="pc-mode-card ">
-            <div className='d-flex flex-column align-items-center'>
-
-            <div >
-              <img src={manual.src} alt=""
-              width="22"
-              height="22"/>
-             
-            </div>
-            <div className="pc-mode-title">Manual Mode</div>
-              <p>Fill in all product details yourself with complete <br/>control over every field and specifications.</p>
-            </div>
-            <div className="pc-points">
-              <p><Check size={16} color="green" className="me-1" /> Complete control over details</p>
-              <p><Check size={16} color="green" className="me-1" /> Custom product descriptions</p>
-              <p><Check size={16} color="green" className="me-1" /> Perfect for unique products</p>
-              <p><Check size={16} color="green" className="me-1" /> AI assisted descriptions available</p>
-            </div>
-         <div className='mb-3'>
-              <div className="Ai-class">
-                <BadgeAlert size={16} color="black"/>
-                <div>Best for highly customized products</div>
-              </div>
-              </div>
-            <div className="d-grid">
+          <div className="pcm-card">
+            <div className="d-flex justify-content-between align-items-start">
+              <h6 className="pcm-card-title mb-0">Manual Mode</h6>
               <button
-                className="btn btn-dark mb-1"
-                onClick={() => {
-                  window.location.href = '/app/product/create?mode=manual';
+                className="pcm-select-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleSelect('manual');
                 }}
               >
-                Use Manual Mode
+                Select
               </button>
-             
             </div>
+            <div className="pcm-card-separator" />
+            <ul className="pcm-list">
+              <li><Check size={16} /> Complete control over details</li>
+              <li><Check size={16} /> Custom product descriptions</li>
+              <li><Check size={16} /> Perfect for unique products</li>
+              <li><Check size={16} /> AI assisted descriptions available</li>
+            </ul>
           </div>
         </div>
-      </Modal.Body>
-    </Modal>
+      </Offcanvas.Body>
+    </Offcanvas>
   );
 }

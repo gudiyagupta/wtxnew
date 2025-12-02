@@ -4,16 +4,23 @@ export interface RfqMetrics {
   views: number;
   replies: number;
   quotations: number;
+  applied?: number;
 }
 
 export interface RfqItem {
   id: string;
   title: string;
+  isSampleOrder?: boolean;
   buyer: string;
   description: string;
+  quantity?: string; // Formatted quantity with unit
   status: RfqStatus;
+  rfqStatus: string;
   expiresOn?: string;
   createdAt: string;
   metrics: RfqMetrics;
+  rfqType?: 'open' | 'invited';
+  pendingActions?: number;
+  highlight?: boolean;
 }
 

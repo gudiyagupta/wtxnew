@@ -1,5 +1,4 @@
-
-
+import { EllipsisVertical } from 'lucide-react';
 import { RfqItem, RfqStatus } from './types';
 
 type ToneKey = 'Success' | 'Warning' | 'Info' | 'Neutral' | 'Danger';
@@ -62,54 +61,116 @@ const getExpiryTone = (expiresOn?: string): ToneKey => {
   const diffInMs = expiry.getTime() - now.getTime();
   const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
 
+  // Expired RFQs show in red
   if (diffInDays < 0) {
     return 'Danger';
   }
 
-  if (diffInDays <= 2) {
-    return 'Warning';
-  }
-
+  // Expiring tomorrow and future RFQs show in green
   return 'Success';
 };
+
+type CardVariant = 'default' | 'ongoing';
 
 export const RfqCard = ({
   rfq,
   styles,
+  variant = 'default',
+  handleCardClick,
 }: {
   rfq: RfqItem;
   styles: Record<string, string>;
+  variant?: CardVariant;
+  handleCardClick?: (id: string) => void;
 }) => {
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
+  const cardClasses = [styles.rfqCard];
+
+  if (variant === 'ongoing' && rfq.highlight) {
+    cardClasses.push(styles.rfqCardOngoing);
+  }
 
   return (
-    <article className={styles.rfqCard}>
+    <article
+      className={`${cardClasses.join(' ')} cursor-pointer`}
+      onClick={() => {
+        if (handleCardClick && rfq.rfqStatus === 'Ongoing_Discussion') {
+          handleCardClick(rfq?.id);
+        }
+      }}
+    >
       <header className={styles.rfqCardHeader}>
         <div>
-          <h2 className={styles.rfqTitle}>{rfq.title}</h2>
-          <p className={styles.rfqSubtitle}>For {rfq.buyer}</p>
+          <h2 className={styles.rfqTitle}>{rfq?.title}</h2>
+          <p className={styles.rfqSubtitle}>For {rfq?.buyer}</p>
         </div>
-        <div className={`${styles.expiryBadge} ${styles[`tone${expiryTone}`]}`}>
-          {formatExpiryLabel(rfq.expiresOn)}
+        <div className={styles.cardActions}>
+          <div>
+            {rfq.rfqStatus === 'Ongoing_Discussion' &&
+              rfq.status === 'active' &&
+              rfq.pendingActions !== undefined &&
+              rfq.pendingActions > 0 && (
+                <span className={styles.notificationBadge}>
+                  {rfq?.pendingActions}
+                </span>
+              )}
+          </div>
+          <button className={styles.menuButton} aria-label="RFQ options">
+            {/* <MoreIcon /> */}
+            <EllipsisVertical size={20} />
+          </button>
         </div>
       </header>
 
       <p className={styles.rfqDescription}>{rfq.description}</p>
 
-      <div className={styles.rfqMeta}>
-        <span className={`${styles.badge} ${styles[`tone${tone}`]}`}>{label}</span>
-        <span className={styles.badge}>
-          {rfq.metrics.views.toString().padStart(2, '0')}  Viewed
-        </span>
-        <span className={styles.badge}>
-          {rfq.metrics.replies.toString().padStart(2, '0')} Replies
-        </span>
-        <span className={styles.badge}>
-          {rfq.metrics.quotations.toString().padStart(2, '0')}  New Quotations
-        </span>
+      <div className="d-flex justify-content-between align-items-center">
+        <div className={styles.rfqMeta}>
+          {variant !== 'ongoing' && (
+            <span className={`${styles.badge} ${styles[`tone${tone}`]}`}>
+              {label}
+            </span>
+          )}
+          {rfq.rfqType && (
+            <span className={styles.badge}>
+              {rfq.rfqType === 'open' ? 'Open' : 'Invited '}
+            </span>
+          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span className={styles.badge}>{rfq.rfqStatus}</span>
+            {/* Notification badge for Ongoing status */}
+          </div>
+          <span className={styles.badge}>{rfq?.metrics?.views} Viewed</span>
+
+          {rfq.pendingActions !== undefined && rfq.pendingActions > 0 && (
+            <span className={styles.badge}>
+              <span>{rfq?.pendingActions} Applied</span>
+            </span>
+          )}
+
+          <>
+            {/* <span className={styles.badge}>
+              {rfq?.metrics?.replies} Replies
+            </span> */}
+            <span className={styles.badge}>
+              {rfq?.metrics?.quotations} New Quotations
+            </span>
+            {rfq?.isSampleOrder && (
+              <span className={styles.badge}>Sample Order</span>
+            )}
+          </>
+        </div>
+        <div>
+          {variant !== 'ongoing' && (
+            <div
+              className={`${styles.expiryBadge} ${styles[`tone${expiryTone}`]}`}
+            >
+              {formatExpiryLabel(rfq?.expiresOn)}
+            </div>
+          )}
+        </div>
       </div>
     </article>
   );
 };
-

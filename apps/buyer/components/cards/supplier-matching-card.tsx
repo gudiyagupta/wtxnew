@@ -3,6 +3,7 @@ import { Eye, MessageCircle, Store } from 'lucide-react';
 import { slugify } from 'apps/buyer/utils/functions';
 import Star from 'apps/buyer/components/star/star';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
+import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import { useRouter } from 'next/navigation';
 
 interface SupplierMatchingCardProps {
@@ -44,6 +45,7 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
     const parsed = parseFloat(String(value));
     return isNaN(parsed) ? 0 : parsed;
   };
+  const { convertPrice } = useConvertedPrice();
 
   // Helper function to format price
   const formatPrice = (price: string | number | null | undefined): string => {
@@ -184,14 +186,14 @@ const SupplierMatchingCard: React.FC<SupplierMatchingCardProps> = ({ supplier, i
               {hasDiscount ? (
                 <>
                   <span style={{ textDecoration: 'line-through', color: '#666' }}>
-                    {formatPrice(supplier.unitPrice)}
+                    {convertPrice(formatPrice(supplier.unitPrice))}
                   </span>
                   <span style={{ color: '#28a745', marginLeft: '8px', fontWeight: 'bold' }}>
-                    {formatPrice(supplier.discountedPrice)}
+                    {convertPrice(formatPrice(supplier.discountedPrice))}
                   </span>
                 </>
               ) : (
-                formatPrice(supplier.unitPrice)
+                convertPrice(formatPrice(supplier.unitPrice))
               )}
               {supplier.unitType && (
                 <span style={{ marginLeft: '4px', color: '#666', fontSize: '0.9em' }}>

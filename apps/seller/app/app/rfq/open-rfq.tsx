@@ -27,9 +27,16 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
   const [totalPages, setTotalPages] = useState(1);
   const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
 
-  const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
+  const [alertText, setAlertText] = useState<{
+    title: string;
+    line1: string;
+    line2?: string;
+    ctaLabel?: string;
+  }>({
+    title: 'KYC Verification',
     line1: '',
-    line2: ''
+    line2: '',
+    ctaLabel: 'Start',
   })
     const {
       loading: bankLoader,
@@ -230,8 +237,10 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
     if (!isOnboardingComplete) {
       SetShowOnboardingAlert(true)
       setAlertText({
+        title: 'Complete Onboarding',
         line1: 'Please complete your onboarding before sending a quote.',
-        line2: 'To complete onboarding, please click Yes.'
+        line2: 'Click Start to continue.',
+        ctaLabel: 'Start',
       })
       return false
     }
@@ -241,8 +250,10 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
     if (!isKycDone) {
       SetShowOnboardingAlert(true)
       setAlertText({
+        title: 'KYC Verification',
         line1: 'Please complete your KYB before sending a quote.',
-        line2: 'To complete KYB, please click Yes.'
+        line2: 'Click Start to continue.',
+        ctaLabel: 'Start',
       })
       return false
     }
@@ -250,8 +261,10 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
     if (!isBankAccountAdded && !bankListData?.fetchPlaidDetail?.accounts) {
       SetShowOnboardingAlert(true)
       setAlertText({
+        title: 'Add Bank Account',
         line1: 'Please add your bank account before sending a quote.',
-        line2: 'To add bank account, please click Yes.'
+        line2: 'Click Add to continue.',
+        ctaLabel: 'Add',
       })
       return false
     }
@@ -298,6 +311,9 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
       {/* onboarding alert modal */}
       {showOnboardingAlert && (
         <AlertWarningModal
+          variant="kyc"
+          title={alertText.title}
+          primaryCtaLabel={alertText.ctaLabel || 'Start'}
           handleAlert={() => {
             SetShowOnboardingAlert(false)
             window.location.href = '/app/profile'

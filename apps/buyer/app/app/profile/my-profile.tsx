@@ -39,6 +39,7 @@ import {
 import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
 // css
 import 'react-toastify/dist/ReactToastify.css';
+import 'apps/buyer/app/(auth)/components/auth-layout.css';
 import ManageAccountModal from 'apps/buyer/components/modal/gdpr/ManageAccountModal';
 import DeleteAccountModal from 'apps/buyer/components/modal/gdpr/DeleteAccountModal';
 import { GDPR_DELETE_USER } from 'apps/buyer/graphql/queries/gdpr';
@@ -47,6 +48,7 @@ import BankPayoutModal from 'apps/buyer/components/modal/selectbankmodal';
 import clsx from 'clsx';
 import profileStyles from 'apps/buyer/components/profile/profile.module.css';
 import { ProfileCard, ProfileInfoGrid } from 'apps/buyer/components/profile/profile-card';
+import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
 
 const BuyerProfile = () => {
   const [updateBuyer] = useMutation(UPDATE_BUYER);
@@ -71,6 +73,8 @@ const BuyerProfile = () => {
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [showKycModal, setShowKycModal] = useState<boolean>(false);
+  const [kycLoading, setKycLoading] = useState<boolean>(false);
   const [SignIn] = useMutation(LOGIN_PAYX_USER, {
     context: { clientName: 'payx' }, // Set the endpoint context
   });
@@ -627,7 +631,7 @@ const BuyerProfile = () => {
             <div className={clsx(profileStyles.pairedColumn, profileStyles.withDivider)}>
               <div className={profileStyles.columnHeader}>
                 <h4 className={profileStyles.columnTitle}>Company Information</h4>
-                {isVerificationPending && (
+                {isVerificationPending && buyerData?.onboardedStatus && (
                   <div className={profileStyles.columnActions}>
                     <button
                       type="button"
@@ -635,7 +639,7 @@ const BuyerProfile = () => {
                         profileStyles.button,
                         profileStyles.buttonPrimary
                       )}
-                      onClick={() => handleRequestKyc(RequestKYC)}
+                      onClick={() => setShowKycModal(true)}
                     >
                       Verify Profile
                     </button>
@@ -772,6 +776,21 @@ const BuyerProfile = () => {
         isloading={isLoading}
         onConfirmDelete={() => {
           handledeleteAction();
+        }}
+      />
+      <KycStartModal
+        open={showKycModal}
+        loading={kycLoading}
+        businessType={buyerData?.businessType}
+        onClose={() => setShowKycModal(false)}
+        onStart={async () => {
+          try {
+            setKycLoading(true);
+            await handleRequestKyc(RequestKYC);
+            setShowKycModal(false);
+          } finally {
+            setKycLoading(false);
+          }
         }}
       />
     </Spinner>

@@ -136,6 +136,7 @@ import { clearAllCookies } from '../utils/functions';
 import Script from 'next/script';
 import AppEngagementModal from '../components/app-promo/AppEngagementModal';
 import { PUBLIC_GDPR_URL } from '../constants/env';
+import { CurrencyProvider } from '../hooks/currencycontext';
 import { HelpProvider } from '../contexts/HelpContext';
 import HelpModal from '../components/help/HelpModal';
 import DraggableHelpButton from '../components/help/DraggableHelpButton';
@@ -313,6 +314,10 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap"
           rel="stylesheet"
         ></link>
+        <link
+          href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        ></link>
 
         {/* <script
           src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
@@ -357,6 +362,7 @@ export default function RootLayout({
             }
           >
             <ApolloProvider client={client}>
+                <CurrencyProvider>
             <HelpProvider appType="BUYER" platform="WEB_APP">
               {/* Show loader overlay until initialDelayDone is true */}
               {!initialDelayDone ? (
@@ -402,6 +408,7 @@ export default function RootLayout({
                    </>
               )}
               </HelpProvider>
+              </CurrencyProvider>
             </ApolloProvider>
           </PersistGate>
         </Provider>

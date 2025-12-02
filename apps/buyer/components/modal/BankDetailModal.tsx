@@ -129,7 +129,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
       open
       onClose={onClose}
       title={isAccountAdded ? 'Edit Bank Details' : 'Add Bank Details'}
-      description="Provide your bank information to receive payouts securely."
+      // description="Provide your bank information to receive payouts securely."
       width={480}
     >
       {BankDetailDataLoading ? (
@@ -150,6 +150,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
           >
             {({ setFieldValue, values, errors, touched }) => (
               <Form className="d-flex flex-column gap-4">
+                <span>Provide your bank information to receive payouts securely.</span>
                 <div>
                   <label className="form-label-custom" htmlFor="country">
                     <span className="form-label-custom">Country</span>
