@@ -37,6 +37,8 @@ query GetAllRFQs($input: GetRFQInput!) {
         minOrderQuantity
         quoteSenderIds
         currentBids
+         totalNewQuote
+        totalView
         futureHarvestStatus
         isFutureHarvest
         openRFQ
@@ -76,6 +78,8 @@ query GetAllRFQs($input: GetRFQInput!) {
         }
         quoteSenderIds
         currentBids
+         totalNewQuote
+        totalView
         deleted
         selectedQuoteId
         openRFQ
@@ -105,6 +109,8 @@ query GetAllRFQs($input: GetRFQInput!) {
         expiryDate
         quoteSenderIds
         currentBids
+         totalNewQuote
+        totalView
         deleted
         selectedQuoteId
         isBuyerToBuyerDelivery
@@ -355,12 +361,26 @@ query GetCurrentOrderStatus($rfqId: String, $rfqType: RfqType) {
   getCurrentOrderStatus(rfqId: $rfqId, rfqType: $rfqType) {
     data {
       orderStatus
+      timeline
     }
     success
     message
   }
 }
 `
+export const GET_CURRENT_ORDER_STATUS_BY_ORDER_ID=gql`
+query GetCurrentOrderStatus($orderId: String) {
+  getCurrentOrderStatus(orderId: $orderId) {
+    data {
+      orderStatus
+      timeline
+    }
+    success
+    message
+  }
+}
+`
+
 export const GET_ACTIVE_ORDERS=gql`
 query SearchOrders($input: OrdersListInput!) {
   searchOrders(input: $input) {

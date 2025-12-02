@@ -12,7 +12,11 @@ import {
 import { CenteredLoader } from 'apps/buyer/components';
 import { GET_RFQ_QUOTE_DETAIL, SELECT_PAYMENT_CLICK, UNSELECT_PAYMENT_CLICK } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import PaymentSection from 'apps/buyer/components/rfq-components/payment-section';
+import RFQStatusTracker from 'apps/buyer/components/rfq-components/rfq-status-tracker';
 import RFQDetailsSection from 'apps/buyer/components/rfq-components/rfq-details-section';
+import ChangeRequestSection from 'apps/buyer/components/rfq-components/change-request-section';
+import { GET_CURRENT_ORDER_STATUS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import styles from './page.module.css';
 import rfqStyles from 'apps/buyer/components/rfq-components/new-rfq.module.css';
 import { toast } from 'react-hot-toast';
@@ -29,7 +33,6 @@ import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
 
 // Import modals
 import CancelOpenRfq from 'apps/buyer/components/modal/cancel-rfq-modal';
-import Request from 'apps/buyer/components/modal/change-request-modal';
 import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
 import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
 import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
@@ -78,6 +81,7 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any): QuoteCardData => {
 
   return {
     id: quote?.id || rfq?.id || '',
+    productId: quote?.productId || rfq?.productId || '',
     productName: quote?.productName || rfq?.productName || 'N/A',
     productImage: quote?.productImage || rfq?.productImage || '',
     sellerName: quote?.sellerName || rfq?.sellerName || 'N/A',
@@ -85,6 +89,7 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any): QuoteCardData => {
     isVerified: false, // Not available in current query
     rating: 0, // Not available in current query
     address: address,
+    farmName: quote?.farmName || rfq?.farmName || '',
     isSelectedForPayment: rfq?.isSelectedForPayment || false,
     aiMatch: aiMatch,
     estimatedDays: quote?.estimateTime ? Number(quote.estimateTime) : 0,
@@ -97,6 +102,7 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any): QuoteCardData => {
     category: quote?.category?.name || rfq?.category?.name || 'N/A',
     subCategory: quote?.subCategory?.name || rfq?.subCategory?.name || 'N/A',
     isHighlighted: quote?.newQuote || quote?.quoteUpdated || false,
+    quotationDate: quote?.createdAt || quote?.quoteCreatedAt || rfq?.createdAt || '',
   };
 };
 
@@ -114,12 +120,12 @@ export default function QuoteDetailPage({
   const [DirectOpen, setDirectOpen] = useState(false);
   const [isComponentVisible, setIsComponentVisible] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [requestOpen, setRequestOpen] = useState(false);
   const [PayxOpen, setPAyxOpen] = useState(false);
   const [optionMethod, setOptionMethod] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [showAcceptConfirmation, setShowAcceptConfirmation] = useState(false);
+  const [showChangeRequest, setShowChangeRequest] = useState(false);
   const [PoIDData, setPoIdData] = useState('');
   const [transferLoader, setTranferLoader] = useState(false);
   const [countdown, setCountdown] = useState(0);
@@ -132,6 +138,8 @@ export default function QuoteDetailPage({
   const [payxResponse, setPayxResponse] = useState<any>([]);
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<'bank' | 'payx'>('bank');
   const [showUploadReceiptModal, setShowUploadReceiptModal] = useState(false);
+  const [showPaymentSection, setShowPaymentSection] = useState(false);
+  const [showPayButton, setShowPayButton] = useState(true);
 
   const quoteId = params.id;
   const rfqId = searchParams?.get('rfqId') || '';
@@ -409,6 +417,52 @@ export default function QuoteDetailPage({
     }
   }, [QuoteDetail]);
 
+  // Get Current Order Status for Status Tracker
+  const { data: orderStatusData } = useQuery(
+    GET_CURRENT_ORDER_STATUS,
+    {
+      variables: {
+        rfqId: rfqId || quoteId || null,
+        rfqType: rfqType || null,
+      },
+      skip: !rfqId && !quoteId,
+      fetchPolicy: 'network-only',
+    }
+  );
+
+  // Get Platform Fee for Total Calculation
+  const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
+  const Feedetail = platformFeeData?.getPlatFormFee?.data;
+  const platformFeeItem = Feedetail?.find(
+    (fee: any) => fee.feeType === 'Platform Fee'
+  );
+
+  // Calculate Total Amount
+  const totalAmount = useMemo(() => {
+    if (!QuoteDetail || !platformFeeItem) return 0;
+
+    const baseAmount = QuoteDetail?.trackerData?.trackerCost && Rfq_Quote_Detail?.integrityTracker
+      ? parseFloat(QuoteDetail?.trackerData?.trackerCost) + parseFloat(QuoteDetail?.overallPrice || '0')
+      : parseFloat(QuoteDetail?.overallPrice || '0');
+    
+    const actualOrder = Rfq_Quote_Detail?.integrityTracker && QuoteDetail?.trackerData?.trackerCost
+      ? baseAmount - parseFloat(QuoteDetail?.trackerData?.trackerCost)
+      : baseAmount;
+    
+    const trackerFee = Rfq_Quote_Detail?.integrityTracker && QuoteDetail?.trackerData?.trackerCost
+      ? parseFloat(QuoteDetail?.trackerData?.trackerCost)
+      : 0;
+    
+    const TotalPlatformFee = ((actualOrder * platformFeeItem?.feeValue) / 100);
+    const totalToPay = actualOrder + TotalPlatformFee;
+    const total = totalToPay + trackerFee;
+
+    return total;
+  }, [QuoteDetail, Rfq_Quote_Detail, platformFeeItem]);
+
+  // Get current order status
+  const currentOrderStatus = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
+
   // Map to QuoteCardData
   const quoteCardData = useMemo(() => {
     if (!rfqData || !quoteData) return null;
@@ -542,25 +596,17 @@ export default function QuoteDetailPage({
               </button>
               <button className={styles.statusButton}>Open RFQ</button>
               <button className={styles.statusButton}>For Seller</button>
-              {quoteData?.totalScore && (
-                <button className={styles.statusButton}>
-                  <span className={styles.aiIcon}>AI</span>
-                  {Math.round(quoteData.totalScore)}% AI Match
-                </button>
-              )}
-              <button
-                className={`${styles.statusButton} ${styles.messageButton}`}
-              >
-                <MessageCircle size={16} />
-                <span className={styles.messageBadge}>02</span>
-                02 Message
-              </button>
-              {quoteData?.furtherNegotiationPossible &&
+             
+             
+            
+            </div>
+            <div className={styles.actionButtons}>
+            {quoteData?.furtherNegotiationPossible &&
                 !rfqData?.isSelectedForPayment && (
                   <button
                     className={styles.statusButton}
                     onClick={() => {
-                      setRequestOpen(true);
+                      setShowChangeRequest(true);
                       trackMixpanelEvent(
                         BUYER_RFQ_SELLER_ONGOING_CHANGE_REQUEST,
                         {
@@ -577,8 +623,6 @@ export default function QuoteDetailPage({
               <button className={styles.statusButton} aria-label="Print">
                 <Printer size={16} />
               </button>
-            </div>
-            <div className={styles.actionButtons}>
               {!rfqData?.isSelectedForPayment && (
                 <button
                   className={`${styles.actionButton} ${styles.acceptButton}`}
@@ -613,26 +657,40 @@ export default function QuoteDetailPage({
             </div>
           </div>
 
+          {/* Status Tracker with Pay Button - Always show when selected for payment */}
+          {rfqData?.isSelectedForPayment && (
+            <RFQStatusTracker
+              currentStatus={currentOrderStatus}
+              rfqId={rfqId || quoteId}
+              rfqType={rfqType}
+              isSelectedForPayment={rfqData?.isSelectedForPayment}
+              totalAmount={totalAmount}
+              currency="$"
+              showPayButton={showPayButton && !showPaymentSection}
+              onPayButtonClick={() => {
+                // Hide Pay button and show payment section below
+                setShowPayButton(false);
+                setShowPaymentSection(true);
+              }}
+              poId={PoIDData || Rfq_Quote_Detail?.poId}
+              onStatusUpdate={() => {
+                refetchRFQDetails();
+              }}
+            />
+          )}
+
           {/* Payment Completion Section */}
-          {rfqData?.isSelectedForPayment  && (
+          {rfqData?.isSelectedForPayment && showPaymentSection && (
             <PaymentSection
-             
-             
-              
               onPaymentModeChange={(mode) => setSelectedPaymentMode(mode)}
               selectedPaymentMode={selectedPaymentMode}
               onPayClick={(paymentMode: 'bank' | 'payx') => {
-              
-               
-                  if (paymentMode === 'bank') {
-                  
-                    setShowUploadReceiptModal(true);
-                  } else if (paymentMode === 'payx') {
-                   
-                    setPAyxOpen(true);
-                  }
+                if (paymentMode === 'bank') {
+                  setShowUploadReceiptModal(true);
+                } else if (paymentMode === 'payx') {
+                  setPAyxOpen(true);
                 }
-              }
+              }}
               // API integration props
               orderId={QuoteDetail?.id}
               rfqId={rfqId || quoteId}
@@ -652,11 +710,129 @@ export default function QuoteDetailPage({
               setsendamount={setsendamount}
               setplatformamount={setplatformamount}
               poId={PoIDData || Rfq_Quote_Detail?.poId}
+              hideStatusTracker={true}
               onStatusUpdate={() => {
                 // Refetch RFQ details after status update
                 refetchRFQDetails();
               }}
             />
+          )}
+
+          {/* Change Request Section */}
+          {showChangeRequest && quoteData?.furtherNegotiationPossible && !rfqData?.isSelectedForPayment && (
+            <ChangeRequestSection
+              quoteId={QuoteDetail?.id || ''}
+              quoteData={QuoteDetail}
+              onCancel={() => {
+                setShowChangeRequest(false);
+              }}
+              onSuccess={() => {
+                setShowChangeRequest(false);
+                refetchRFQDetails();
+              }}
+            />
+          )}
+
+          {/* Profile Section */}
+          {quoteData && (
+            <div className={styles.profileSection}>
+              {/* Verified Profile Badge */}
+              <div className={styles.verifiedBadgeContainer}>
+                <div className={styles.verifiedBadge}>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={styles.checkmarkIcon}
+                  >
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span className={styles.verifiedText}>Verified Profile</span>
+                </div>
+              </div>
+
+              {/* Profile Card */}
+              <div className={styles.profileCard}>
+                {/* Logo Section */}
+                <div className={styles.logoSection}>
+                  <div className={styles.logoPlaceholder}>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      className={styles.flameIcon}
+                    >
+                      <path
+                        d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z"
+                        fill="url(#flameGradient)"
+                      />
+                      <defs>
+                        <linearGradient id="flameGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                          <stop offset="0%" stopColor="#FF8C00" />
+                          <stop offset="100%" stopColor="#FFD700" />
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                  </div>
+                </div>
+
+                {/* Company Info Section */}
+                <div className={styles.companyInfoSection}>
+                  <div className={styles.companyHeader}>
+                    <h3 className={styles.companyName}>
+                      {quoteCardData?.farmName || quoteData?.sellerName || rfqData?.sellerName || 'Company Name'}
+                    </h3>
+                    <div className={styles.ratingStars}>
+                      {[...Array(5)].map((_, i) => (
+                        <svg
+                          key={`star-${i}`}
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="#FFB800"
+                          className={styles.starIcon}
+                        >
+                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                        </svg>
+                      ))}
+                    </div>
+                  </div>
+                  <p className={styles.companyAddress}>
+                    {quoteData?.pickUpAddress
+                      ? [
+                          quoteData.pickUpAddress.addressLine1,
+                          quoteData.pickUpAddress.addressLine2,
+                          quoteData.pickUpAddress.city,
+                          quoteData.pickUpAddress.state,
+                          quoteData.pickUpAddress.country,
+                          quoteData.pickUpAddress.zipCode,
+                        ]
+                          .filter(Boolean)
+                          .join(' ')
+                      : quoteCardData?.address || 'Address not available'}
+                  </p>
+                </div>
+
+                {/* View Profile Button */}
+                <div className={styles.viewProfileButtonSection}>
+                  <button
+                    className={styles.viewProfileButton}
+                    onClick={() => {
+                      // Navigate to seller profile page
+                      if (quoteData?.sellerId) {
+                       
+                        window.location.href = `/product/${quoteData.productId}/${quoteData.sellerId}`;
+                      
+                      }
+                    }}
+                  >
+                    View Profile
+                  </button>
+                </div>
+              </div>
+            </div>
           )}
 
           {/* Quote Card */}
@@ -692,17 +868,6 @@ export default function QuoteDetailPage({
           rfqId={rfqId || quoteId}
           rfqType="Invited"
           onClose={() => setOpen(false)}
-        />
-      )}
-
-      {requestOpen && (
-        <Request
-          refetch={() => {
-            router.back();
-          }}
-          quoteData={QuoteDetail}
-          quoteId={QuoteDetail?.id}
-          onClose={() => setRequestOpen(false)}
         />
       )}
 
@@ -796,6 +961,7 @@ export default function QuoteDetailPage({
           showRedirectButton={showRedirectButton}
           redirectToRFQ={redirectToRFQ}
           setCountdown={setCountdown}
+          type="new-rfq"
           apiSuccess={apiSuccess}
           setShowNFTCard={setShowNFTCard}
         />

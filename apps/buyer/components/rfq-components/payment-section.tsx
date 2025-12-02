@@ -3,11 +3,11 @@
 import React, { useState, useMemo } from 'react';
 import { Building2, CreditCard } from 'lucide-react';
 import { useQuery } from '@apollo/client';
-import parse from 'html-react-parser';
 import styles from './new-rfq.module.css';
 import RFQStatusTracker from './rfq-status-tracker';
 import { GET_CURRENT_ORDER_STATUS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
-import { GET_PLATFORM_FEE, GET_ADMIN_BANK_DETAIL } from 'apps/buyer/graphql/queries/direct-bank';
+import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
+import DirectBankModal from '../modal/Direct-bank-Modal ';
 
 interface PaymentBreakdown {
   itemSubtotal: number;
@@ -47,6 +47,7 @@ interface PaymentSectionProps {
   setplatformamount?: (amount: string) => void;
   poId?: string; // PO ID for updating order status
   onStatusUpdate?: () => void; // Callback after status update
+  hideStatusTracker?: boolean; // Hide status tracker if already shown above
 }
 
 export default function PaymentSection({
@@ -68,8 +69,10 @@ export default function PaymentSection({
   setplatformamount,
   poId,
   onStatusUpdate,
+  hideStatusTracker = false,
 }: PaymentSectionProps) {
   const [paymentMode, setPaymentMode] = useState<'bank' | 'payx'>(selectedPaymentMode);
+  const [showBankModal, setShowBankModal] = useState(false);
 
   // API: Get Current Order Status for Track Order Section
   const { data: orderStatusData, loading: orderStatusLoading } = useQuery(
@@ -92,20 +95,6 @@ export default function PaymentSection({
     (fee: any) => fee.feeType === 'Platform Fee'
   );
   const dsrFeeItem = Feedetail?.find((fee: any) => fee.feeType === 'dsrFee');
-
-  // API: Get Bank Details for Direct Bank Transfer
-  const { loading: bankDetailsLoading, data: bankDetailsData } = useQuery(
-    GET_ADMIN_BANK_DETAIL,
-    {
-      variables: {
-        country: country || null,
-      },
-      skip: paymentMode !== 'bank',
-    }
-  );
-
-  const bankData = bankDetailsData?.adminBankDetails?.bankList;
-  const bankAccountDetails = bankData?.length > 0 ? bankData[0]?.accountDetails : null;
 
 
   // Calculate price breakdown using platform fee API (matching PayxConfirmationModal logic)
@@ -170,6 +159,20 @@ export default function PaymentSection({
     onPaymentModeChange?.(mode);
   };
 
+  const handlePayClick = () => {
+    if (paymentMode === 'bank') {
+      setShowBankModal(true);
+    } else {
+      onPayClick?.(paymentMode);
+    }
+  };
+
+  const handleBankModalSubmit = (data: { transactionId: string; receiptUrl: string }) => {
+    // Handle bank payment submission with receipt data
+    // You can extend onPayClick to accept receipt data if needed
+    onPayClick?.('bank');
+  };
+
   return (
     <div className={styles.paymentSection}>
       <div className={styles.paymentHeader}>
@@ -180,18 +183,20 @@ export default function PaymentSection({
       </div>
       
       {/* Status Tracker Component */}
-      <RFQStatusTracker 
-        currentStatus={finalCurrentStatus}
-        orderId={orderId}
-        rfqId={rfqId}
-        rfqType={rfqType}
-        poId={poId}
-        onPostSecondaryMarket={() => {
-          // Navigate to secondary market listing page
-          window.location.href = '/app/secondary-market';
-        }}
-        onStatusUpdate={onStatusUpdate}
-      />
+      {!hideStatusTracker && (
+        <RFQStatusTracker 
+          currentStatus={finalCurrentStatus}
+          orderId={orderId}
+          rfqId={rfqId}
+          rfqType={rfqType}
+          poId={poId}
+          onPostSecondaryMarket={() => {
+            // Navigate to secondary market listing page
+            window.location.href = '/app/secondary-market';
+          }}
+          onStatusUpdate={onStatusUpdate}
+        />
+      )}
       
       <p className={styles.paymentInstruction}>
         {paymentInstruction}
@@ -290,38 +295,11 @@ export default function PaymentSection({
             </label>
           </div>
 
-          {/* Bank Details - Show when Direct Bank Transfer is selected */}
-          {paymentMode === 'bank' && (
-            <div className={styles.bankDetails}>
-              {bankDetailsLoading ? (
-                <div style={{ padding: '20px', textAlign: 'center' }}>Loading bank details...</div>
-              ) : bankAccountDetails ? (
-                <div className={styles.bankDetailsContent}>
-                  {parse(bankAccountDetails)}
-                </div>
-              ) : (
-                <div style={{ padding: '20px', textAlign: 'center', color: '#999' }}>
-                  Bank details not available
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Payment Note - Show only when Direct Bank Transfer is selected AND bank details are available */}
-          {paymentMode === 'bank' && bankAccountDetails && (
-            <div className={styles.paymentNote}>
-              <p>
-                Please ensure you mention your RFQ or Invoice Number in the payment reference. 
-                Once payment is completed, kindly Upload the transaction id or payment receipt for confirmation.
-              </p>
-            </div>
-          )}
-
           {/* Payment Button */}
           <div className={styles.paymentButtonContainer}>
             <button 
               className={styles.payButton}
-              onClick={() => onPayClick?.(paymentMode)}
+              onClick={handlePayClick}
               disabled={platformFeeLoading}
             >
               Pay {finalPaymentBreakdown?.currency || '$'} {finalPaymentBreakdown?.total.toFixed(2) || '0.00'}
@@ -329,6 +307,15 @@ export default function PaymentSection({
           </div>
         </div>
       </div>
+
+      {/* Bank Details Modal */}
+      {showBankModal && (
+        <DirectBankModal
+          onClose={() => setShowBankModal(false)}
+          country={country}
+          onSubmit={handleBankModalSubmit}
+        />
+      )}
     </div>
   );
 }

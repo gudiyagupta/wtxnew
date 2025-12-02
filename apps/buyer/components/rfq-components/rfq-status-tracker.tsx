@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
-import { GET_CURRENT_ORDER_STATUS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
-import { UPDATE_ORDER_STATUS } from 'apps/buyer/graphql/queries/order';
+import { GET_CURRENT_ORDER_STATUS, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { UPDATE_ONHOLD_STATUS } from 'apps/buyer/graphql/queries/order';
 import toast from 'react-hot-toast';
 import styles from './new-rfq.module.css';
 
@@ -35,6 +35,12 @@ interface RFQStatusTrackerProps {
   onPostSecondaryMarket?: () => void;
   onStartProcessing?: () => void;
   onStatusUpdate?: () => void; // Callback after status update
+  // Payment button props
+  isSelectedForPayment?: boolean;
+  totalAmount?: number;
+  currency?: string;
+  onPayButtonClick?: () => void;
+  showPayButton?: boolean;
 }
 
 // Map API status values to display steps
@@ -48,6 +54,7 @@ const mapApiStatusToStep = (apiStatus: string): string => {
     'ACCEPTED': 'Accepted',
     'COMMISSIONING_STAGE': 'Accepted',
     'PAYMENT_INITIATED': 'Payment Initiated',
+    'PAYMENT_PROCESSING': 'Payment Verified', // Payment Processing maps to Payment Verified step
     'PAYMENT_VERIFIED': 'Payment Verified',
     'ON_HOLD': 'On Hold',
     'PROCESSING': 'Processing',
@@ -76,27 +83,50 @@ export default function RFQStatusTracker({
   onPostSecondaryMarket,
   onStartProcessing,
   onStatusUpdate,
+  isSelectedForPayment = false,
+  totalAmount,
+  currency = '$',
+  onPayButtonClick,
+  showPayButton = true,
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);
-  // API: Get Current Order Status
-  const { data: orderStatusData, loading: orderStatusLoading, refetch: refetchOrderStatus } = useQuery(
-    GET_CURRENT_ORDER_STATUS,
+  
+  // API: Get Current Order Status by Order ID (for order detail pages)
+  const { data: orderStatusDataByOrderId, loading: orderStatusLoadingByOrderId, refetch: refetchOrderStatusByOrderId } = useQuery(
+    GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,
     {
       variables: {
-        // orderId: orderId || null,
-        rfqId: rfqId || null,
-        rfqType: rfqType || null,
+        orderId: orderId || null,
       },
-      skip: !orderId && !rfqId,
+      skip: !orderId, // Only call when orderId is provided
       fetchPolicy: 'network-only',
     }
   );
 
-  // API: Update Order Status
-  const [updateOrderStatusAction] = useMutation(UPDATE_ORDER_STATUS);
+  // API: Get Current Order Status by RFQ ID (for RFQ pages)
+  const { data: orderStatusDataByRfqId, loading: orderStatusLoadingByRfqId, refetch: refetchOrderStatusByRfqId } = useQuery(
+    GET_CURRENT_ORDER_STATUS,
+    {
+      variables: {
+        rfqId: rfqId || null,
+        rfqType: rfqType || null,
+      },
+      skip: !rfqId || !!orderId, // Skip if orderId is provided or rfqId is not provided
+      fetchPolicy: 'network-only',
+    }
+  );
 
-  // Get status from API or use prop
+  // Use the appropriate data based on which query was called
+  const orderStatusData = orderId ? orderStatusDataByOrderId : orderStatusDataByRfqId;
+  const orderStatusLoading = orderId ? orderStatusLoadingByOrderId : orderStatusLoadingByRfqId;
+  const refetchOrderStatus = orderId ? refetchOrderStatusByOrderId : refetchOrderStatusByRfqId;
+
+  // API: Update OnHold Status
+  const [updateOnholdStatusAction] = useMutation(UPDATE_ONHOLD_STATUS);
+
+  // Get status and timeline from API or use prop
   const apiStatus = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
+  const timeline = orderStatusData?.getCurrentOrderStatus?.data?.timeline;
   const statusToUse = apiStatus || currentStatus;
   
   // Determine if we have a valid status to highlight
@@ -110,30 +140,111 @@ export default function RFQStatusTracker({
     ? 'Accepted' 
     : mappedStatus;
 
-  // Calculate current step index
-  const currentStepIndex = normalizedStatus 
-    ? allSteps.findIndex(step => 
-        step.toLowerCase() === normalizedStatus.toLowerCase()
-      )
-    : -1;
+  // Calculate current step index based on timeline or status
+  let currentStepIndex = -1;
+  
+  if (timeline) {
+    // Determine active step from timeline
+    if (timeline.DELIVERED === true) currentStepIndex = 7;
+    else if (timeline.IN_TRANSIT === true) currentStepIndex = 6;
+    else if (timeline.READY_FOR_PICKUP_SELLER === true) currentStepIndex = 5;
+    else if (timeline.PROCESSING === true) currentStepIndex = 4;
+    else if (timeline.ON_HOLD === true) currentStepIndex = 3;
+    else if (timeline.PAYMENT_PROCESSING === true) currentStepIndex = 2; // Payment Verified
+    else if (timeline.PAYMENT_INITIATED === true) currentStepIndex = 1;
+    else if (timeline.ACCEPTED === true) currentStepIndex = 0;
+  } else {
+    // Fallback to status-based calculation
+    currentStepIndex = normalizedStatus 
+      ? allSteps.findIndex(step => 
+          step.toLowerCase() === normalizedStatus.toLowerCase()
+        )
+      : -1;
+  }
   
   // If status is null or not found, set activeStepIndex to -1 (no highlighting)
   const activeStepIndex = hasValidStatus && currentStepIndex >= 0 ? currentStepIndex : -1;
   
-  const isStepCompleted = (index: number) => activeStepIndex >= 0 && index < activeStepIndex;
+  // Use timeline data if available to determine completed steps
+  const isStepCompleted = (index: number) => {
+    if (timeline) {
+      // Check completed steps based on timeline
+      switch (index) {
+        case 0: // Accepted
+          return timeline.ACCEPTED === true;
+        case 1: // Payment Initiated
+          return timeline.PAYMENT_INITIATED === true;
+        case 2: // Payment Verified
+          return timeline.PAYMENT_PROCESSING === true || timeline.ON_HOLD === true;
+        case 3: // On Hold
+          return timeline.ON_HOLD === true;
+        case 4: // Processing
+          return timeline.PROCESSING === true;
+        case 5: // Ready To Pick-up
+          return timeline.READY_FOR_PICKUP_SELLER === true;
+        case 6: // In Transit
+          return timeline.IN_TRANSIT === true;
+        case 7: // Delivered
+          return timeline.DELIVERED === true;
+        default:
+          return false;
+      }
+    }
+    // Fallback to index-based completion
+    return activeStepIndex >= 0 && index < activeStepIndex;
+  };
+  
   const isStepActive = (index: number) => activeStepIndex >= 0 && index === activeStepIndex;
 
-  // Calculate progress fill width
+  // Determine payment conditions based on timeline and status
+  const shouldShowPayButton = () => {
+    if (timeline) {
+      // Don't show pay button if payment is already verified/processed
+      if (timeline.PAYMENT_PROCESSING === true || timeline.ON_HOLD === true) {
+        return false;
+      }
+      // Show pay button if:
+      // 1. ACCEPTED is true but PAYMENT_INITIATED is false (ready to initiate payment)
+      // 2. PAYMENT_INITIATED is true (payment initiated but not completed)
+      return (timeline.ACCEPTED === true && timeline.PAYMENT_INITIATED === false) ||
+             timeline.PAYMENT_INITIATED === true ||
+             statusToUse === 'PAYMENT_INITIATED';
+    }
+    // Fallback: show if selected for payment and status allows it
+    return isSelectedForPayment && (normalizedStatus === 'Accepted' || normalizedStatus === 'Payment Initiated');
+  };
+
+  // Determine if On Hold actions should be shown
+
+
+  // Calculate progress fill width based on timeline or status
   const calculateProgressWidth = () => {
-    // If no valid status, don't show any progress fill
+    if (timeline) {
+      // Find the highest completed step index
+      let highestCompletedIndex = -1;
+      
+      if (timeline.ACCEPTED === true) highestCompletedIndex = 0;
+      if (timeline.PAYMENT_INITIATED === true) highestCompletedIndex = 1;
+      if (timeline.PAYMENT_PROCESSING === true) highestCompletedIndex = 2; // Payment Verified
+      if (timeline.ON_HOLD === true) highestCompletedIndex = 3; // On Hold
+      if (timeline.PROCESSING === true) highestCompletedIndex = 4;
+      if (timeline.READY_FOR_PICKUP_SELLER === true) highestCompletedIndex = 5;
+      if (timeline.IN_TRANSIT === true) highestCompletedIndex = 6;
+      if (timeline.DELIVERED === true) highestCompletedIndex = 7;
+      
+      if (highestCompletedIndex < 0) return '0%';
+      if (highestCompletedIndex === 0) {
+        return `${(1 / (allSteps.length - 1)) * 100}%`;
+      }
+      const progress = ((highestCompletedIndex + 0.5) / (allSteps.length - 1)) * 100;
+      return `${Math.min(progress, 100)}%`;
+    }
+    
+    // Fallback to status-based calculation
     if (activeStepIndex < 0) return '0%';
-    // Calculate based on step position - fill up to and including the active step marker
-    // For the first step (index 0), show a small progress, for others fill proportionally
     if (activeStepIndex === 0) {
-      // Show progress up to the first marker (approximately 12.5% of total width for 8 steps)
       return `${(1 / (allSteps.length - 1)) * 100}%`;
     }
-    // Fill up to the active step position
     const progress = ((activeStepIndex + 0.5) / (allSteps.length - 1)) * 100;
     return `${Math.min(progress, 100)}%`;
   };
@@ -182,8 +293,29 @@ export default function RFQStatusTracker({
         </div>
       </div>
 
-      {/* Payment Verified Action Section */}
-      {normalizedStatus === 'On Hold' && (
+      {/* Pay Button Section - Show based on timeline and status */}
+      {shouldShowPayButton() && 
+       showPayButton && 
+       totalAmount !== undefined && (
+        <div className={styles.paymentActionSection}>
+          <p className={styles.paymentActionMessage}>
+            {statusToUse === 'PAYMENT_INITIATED' 
+              ? 'Payment has been initiated. Please complete the payment to proceed.'
+              : "Let's process your payment to move to the next step."}
+          </p>
+          <button
+            className={styles.payButton}
+            onClick={() => {
+              onPayButtonClick?.();
+            }}
+          >
+            Pay {currency} {totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </button>
+        </div>
+      )}
+
+      {/* Payment Verified Action Section - Show when On Hold based on timeline or status */}
+      {orderStatusData?.getCurrentOrderStatus?.data?.orderStatus === 'PAYMENT_INITIATED' && (
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>
             Payment Verified. You can now start processing this order.
@@ -206,16 +338,19 @@ export default function RFQStatusTracker({
                 
                 setIsProcessing(true);
                 try {
-                  const { data } = await updateOrderStatusAction({
+                  const { data } = await updateOnholdStatusAction({
                     variables: {
-                      poId: poId,
+                      input: {
+                        id: poId,
+                        orderStatus: 'OPEN',
+                      },
                     },
                   });
 
-                  if (!data?.updateOrderStatus?.success) {
-                    toast.error(data?.updateOrderStatus?.message || 'Failed to update order status');
+                  if (!data?.updateOrder?.success) {
+                    toast.error(data?.updateOrder?.message || 'Failed to update order status');
                   } else {
-                    toast.success(data?.updateOrderStatus?.message || 'Order status updated to Processing');
+                    toast.success(data?.updateOrder?.message || 'Order status updated to Processing');
                     // Refetch order status to update the tracker
                     await refetchOrderStatus();
                     // Call custom handler if provided

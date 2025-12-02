@@ -140,48 +140,188 @@
   border-color: #d0d5dd;
 }
 
-/* Description Section */
-.descriptionSection {
+/* RFQ Details Section */
+.rfqDetailsSection {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 24px;
   margin-top: 8px;
 }
 
-.descriptionText {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: #475467;
+.rfqDetailsTitle {
+  margin: 0 0 24px 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #101828;
   font-family: 'DM Sans', sans-serif;
 }
 
-/* Requirements Section */
-.requirementsSection {
+.rfqDetailsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-  padding: 20px;
-  background: #f9fafb;
-  border-radius: 12px;
-  border: 1px solid #e5e7eb;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-bottom: 24px;
 }
 
-.requirementItem {
+.rfqDetailsLeft,
+.rfqDetailsRight {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 16px;
 }
 
-.requirementLabel {
+.rfqDetailRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rfqDetailLabel {
   font-size: 13px;
   font-weight: 500;
   color: #6b7280;
   font-family: 'DM Sans', sans-serif;
 }
 
-.requirementValue {
+.rfqDetailValue {
   font-size: 15px;
+  font-weight: 500;
+  color: #101828;
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.5;
+}
+
+.rfqIdContainer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Expanded Details */
+.expandedDetails {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.preferredLocationSection,
+.procurementSection,
+.attachmentsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 18px;
   font-weight: 600;
   color: #101828;
   font-family: 'DM Sans', sans-serif;
+}
+
+.preferredLocationText {
+  margin: 0;
+  font-size: 15px;
+  color: #475467;
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.6;
+}
+
+.procurementDescription {
+  margin: 0;
+  font-size: 15px;
+  color: #475467;
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.6;
+}
+
+.keyRequirements {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.requirementRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.requirementKey {
+  font-size: 14px;
+  font-weight: 600;
+  color: #101828;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.requirementVal {
+  font-size: 14px;
+  color: #475467;
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.5;
+}
+
+.attachmentsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.attachmentLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #101828;
+  text-decoration: none;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.2s ease;
+}
+
+.attachmentLink:hover {
+  background: #f3f4f6;
+  border-color: #d0d5dd;
+}
+
+.attachmentIcon {
+  color: #6b7280;
+  flex-shrink: 0;
+}
+
+/* Show More/Less Button */
+.showMoreButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #0fac6a;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.showMoreButton:hover {
+  color: #0d9560;
+}
+
+.showMoreButton:focus {
+  outline: none;
+  color: #0d9560;
 }
 
 /* Toolbar Styles */
@@ -319,9 +459,13 @@
     width: 100%;
   }
 
-  .requirementsSection {
+  .rfqDetailsGrid {
     grid-template-columns: 1fr;
-    padding: 16px;
+    gap: 24px;
+  }
+
+  .rfqDetailsSection {
+    padding: 20px;
   }
 
   .toolbar {
@@ -352,13 +496,22 @@
     font-size: 18px;
   }
 
-  .descriptionText {
+  .rfqDetailsTitle {
+    font-size: 18px;
+  }
+
+  .sectionTitle {
+    font-size: 16px;
+  }
+
+  .rfqDetailValue,
+  .procurementDescription,
+  .preferredLocationText {
     font-size: 14px;
   }
 
-  .requirementLabel,
-  .requirementValue {
-    font-size: 13px;
+  .rfqDetailsSection {
+    padding: 16px;
   }
 }
 

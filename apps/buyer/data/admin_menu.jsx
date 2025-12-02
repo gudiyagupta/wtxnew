@@ -18,10 +18,16 @@ const items = [
     href: '/app/dashboard',
   },
   {
-    name: 'RFQ & PO',
+    name: 'New RFQ',
     iconBlack: rfqBlack,
     iconWhite: rfqWhite,
     href: '/app/new-rfq',
+  },
+  {
+    name: 'RFQ & PO',
+    iconBlack: rfqBlack,
+    iconWhite: rfqWhite,
+    href: '/app/rfq',
   },
   {
     name: 'Search products',

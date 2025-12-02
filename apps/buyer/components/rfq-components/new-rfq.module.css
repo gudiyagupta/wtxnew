@@ -430,6 +430,53 @@
     width: 100%;
   }
 
+  /* Payment Action Section */
+  .paymentActionSection {
+    margin-top: 24px;
+    padding: 20px;
+    background: #ffffff;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .paymentActionMessage {
+    font-size: 14px;
+    font-weight: 500;
+    color: #6b7280;
+    margin: 0;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.5;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .paymentActionSection .payButton {
+    padding: 12px 32px;
+    background: #374151;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+
+  .paymentActionSection .payButton:hover {
+    background: #1f2937;
+  }
+
+  .paymentActionSection .payButton:active {
+    transform: scale(0.98);
+  }
+
   /* Payment Verified Section */
   .paymentVerifiedSection {
     margin-top: 24px;
@@ -929,7 +976,7 @@
 
   /* Payment Note */
   .paymentNote {
-    background: #fef3c7;
+    background: #ffffff;
     border-radius: 8px;
     padding: 12px 16px;
     margin-bottom: 20px;
@@ -938,7 +985,7 @@
   .paymentNote p {
     margin: 0;
     font-size: 13px;
-    color: #92400e;
+    color: #404040;
     line-height: 1.5;
     font-family: 'DM Sans', sans-serif;
   }
@@ -951,7 +998,7 @@
 
   .payButton {
     padding: 12px 32px;
-    background: #22c55e;
+    background: #404040;
     color: #ffffff;
     border: none;
     border-radius: 8px;
@@ -963,58 +1010,11 @@
   }
 
   .payButton:hover {
-    background: #16a34a;
+    background: #404040;
   }
 
   .payButton:active {
     transform: scale(0.98);
-  }
-
-  /* RFQ Details Section - Summary Card */
-  .summaryCard {
-    background: #ffffff;
-    border-radius: 12px;
-    border: 1px solid #e5e7eb;
-    padding: 24px;
-    margin-bottom: 24px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  }
-
-  .summaryGrid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px 32px;
-  }
-
-  .summaryColumn {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .summaryItem {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .summaryLabel {
-    font-size: 14px;
-    color: #6b7280;
-    font-weight: 500;
-    font-family: 'DM Sans', sans-serif;
-    flex: 1;
-  }
-
-  .summaryValue {
-    font-size: 14px;
-    color: #101828;
-    font-weight: 600;
-    font-family: 'DM Sans', sans-serif;
-    text-align: right;
-    flex: 1;
   }
 
   /* Combined Details Card */
@@ -1022,24 +1022,9 @@
     background: #ffffff;
     border-radius: 12px;
     border: 1px solid #e5e7eb;
-    padding: 24px;
+    padding: 16px;
     margin-bottom: 24px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  }
-
-  .detailsTopSection {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
-    margin-bottom: 24px;
-    padding-bottom: 24px;
-    border-bottom: 1px solid #e5e7eb;
-  }
-
-  .detailsBottomSection {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
   }
 
   .detailsSubSection {
@@ -1051,22 +1036,22 @@
     font-size: 16px;
     font-weight: 600;
     color: #101828;
-    margin: 0 0 20px 0;
+    margin: 0 0 12px 0;
     font-family: 'DM Sans', sans-serif;
   }
 
   .subSectionContent {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 4px;
   }
 
   .detailItem {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 0;
-    min-height: 32px;
+    padding: 4px 0;
+    min-height: 24px;
   }
 
   .detailLabel {
@@ -1094,6 +1079,49 @@
     text-decoration: underline;
   }
 
+  /* Transport Details Layout */
+  .transportHeader {
+    margin-bottom: 12px;
+  }
+
+  .transportTitle {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #101828;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .transportGrid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 24px;
+    position: relative;
+  }
+
+  .transportGrid::before {
+    content: '';
+    position: absolute;
+    left: 60%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: #e5e7eb;
+    transform: translateX(-50%);
+  }
+
+  .transportLeft {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .transportRight {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
   .linkValue:hover {
     color: #16a34a;
   }
@@ -1102,7 +1130,7 @@
   .addressBlock {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
   }
 
   .addressLine {
@@ -1110,7 +1138,15 @@
     font-size: 14px;
     color: #101828;
     font-family: 'DM Sans', sans-serif;
-    line-height: 1.6;
+    line-height: 1.5;
+  }
+
+  .buyerPhone {
+    margin: 0;
+    font-size: 14px;
+    color: #101828;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.5;
   }
 
   /* Notes Section */
@@ -1155,7 +1191,7 @@
 
   .notesContent span {
     font-size: 14px;
-    color: #22c55e;
+    color: #101828;
     font-weight: 600;
     font-family: 'DM Sans', sans-serif;
   }
@@ -1166,13 +1202,12 @@
       grid-template-columns: 1fr;
     }
 
-    .summaryGrid {
+    .transportGrid {
       grid-template-columns: 1fr;
     }
 
-    .detailsTopSection,
-    .detailsBottomSection {
-      grid-template-columns: 1fr;
+    .transportGrid::before {
+      display: none;
     }
   }
 
@@ -1193,7 +1228,7 @@
     .summaryCard,
     .combinedDetailsCard,
     .notesSection {
-      padding: 16px;
+      padding: 12px;
     }
 
     .paymentButtonContainer {
@@ -1241,7 +1276,7 @@
     .summaryCard,
     .combinedDetailsCard,
     .notesSection {
-      padding: 12px;
+      padding: 10px;
     }
   }
   

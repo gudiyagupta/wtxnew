@@ -124,7 +124,7 @@ const ActiveOrderPage = () => {
       buyerId: userId,
       limit: pageSize,
       skip: currentPage * pageSize,
-      asc: sortBy === 'asc' ? true : sortBy === 'desc' ? false : true,
+      asc: sortBy === 'asc' ? true : sortBy === 'desc' ? false : false,
     };
 
     if (statusFilter !== 'all') {

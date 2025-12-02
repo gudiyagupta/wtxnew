@@ -10,6 +10,7 @@ export interface RfqMetrics {
 export interface RfqItem {
   id: string;
   title: string;
+  isSampleOrder?: boolean;
   buyer: string;
   description: string;
   quantity?: string; // Formatted quantity with unit

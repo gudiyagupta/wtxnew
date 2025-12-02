@@ -16,33 +16,33 @@ import { CustomPagination, CenteredLoader } from 'apps/buyer/components';
 const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
   // Get title from productName or show N/A
   const title = rfq?.productName || 'N/A';
-  
+
   // Get buyer name or show N/A
   const buyer = rfq?.buyerName || 'N/A';
-  
+
   // Create description from detailRequirements only (quantity will be separate)
   const description = rfq?.detailRequirements?.trim() || 'N/A';
-  
-  // Format quantity separately
-  let formattedQuantity: string | undefined;
 
+  // Format quantity separately
 
   // Determine RFQ type: openRFQ = true means Open RFQ, false means Invited RFQ
-  const rfqType: 'open' | 'invited' = rfq?.openRFQ === true ? 'open' : 'invited';
+  const rfqType: 'open' | 'invited' =
+    rfq?.openRFQ === true ? 'open' : 'invited';
   let rfqStatus = rfq?.status || '';
-  
+
   // Calculate metrics
-  const quoteSenderIds = rfq?.quoteSenderIds;
+
   rfqStatus = rfq?.status;
   const metrics = {
-    views: 0, // Not available in GraphQL response
-    replies: Array.isArray(quoteSenderIds) ? quoteSenderIds.length : 0,
-    quotations: rfq?.currentBids || 0,
-    applied: Array.isArray(quoteSenderIds) ? quoteSenderIds.length : 0,
+    views: rfq?.totalView || 0, // Not available in GraphQL response
+    replies: rfq?.currentBids || 0,
+    quotations: rfq?.totalNewQuote || 0,
+    applied: rfq?.currentBids || 0,
   };
 
   // Get createdAt - SellerRFQ doesn't have it, use updatedAt as fallback
-  const createdAt = rfq?.createdAt || rfq?.updatedAt || new Date().toISOString();
+  const createdAt =
+    rfq?.createdAt || rfq?.updatedAt || new Date().toISOString();
 
   // Determine status based on expiry date
   let status: RfqStatus = 'active';
@@ -66,7 +66,8 @@ const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
     title,
     buyer,
     description,
-    quantity: formattedQuantity,
+
+    isSampleOrder: rfq?.isSampleOrder || false,
     rfqStatus: rfq?.status || '',
     status,
     expiresOn: expiryDate || undefined,
@@ -86,7 +87,9 @@ interface ActiveRfqProps {
 }
 
 // Map UI sort to GraphQL sort format
-const mapSortToGraphQL = (sort: SortKey): 'NEW_TO_OLD' | 'OLD_TO_NEW' | undefined => {
+const mapSortToGraphQL = (
+  sort: SortKey
+): 'NEW_TO_OLD' | 'OLD_TO_NEW' | undefined => {
   if (sort === 'Sort By' || sort === 'asc') {
     return 'NEW_TO_OLD';
   }
@@ -104,10 +107,10 @@ const mapStatusToAPI = (status: StatusFilter): string[] => {
   }
   // Map UI status to API status values
   const statusMap: Record<string, string> = {
-    'Raised': 'Raised',
-    'Ongoing': 'Ongoing_Discussion',
-    'Cancelled': 'Cancelled',
-    'Accepted': 'Accepted',
+    Raised: 'Raised',
+    Ongoing: 'Ongoing_Discussion',
+    Cancelled: 'Cancelled',
+    Accepted: 'Accepted',
   };
   // Return array with single status value for API
   return [statusMap[status] || status];
@@ -164,7 +167,7 @@ const ActiveRfq = ({
       try {
         const graphQLSort = mapSortToGraphQL(sortBy);
         const apiStatus = mapStatusToAPI(statusFilter);
-        
+
         // Build input with status filter
         const input: any = {
           buyerId,
@@ -184,9 +187,14 @@ const ActiveRfq = ({
         }
 
         const response = await fetchRFQs(input);
-        
-        if (response && response.success && response.items && Array.isArray(response.items)) {
-          const mappedItems: RfqItem[] = response.items.map((item: any) => 
+
+        if (
+          response &&
+          response.success &&
+          response.items &&
+          Array.isArray(response.items)
+        ) {
+          const mappedItems: RfqItem[] = response.items.map((item: any) =>
             mapGraphQLRFQToRfqItem(item)
           );
           setRfqs(mappedItems);
@@ -291,9 +299,7 @@ const ActiveRfq = ({
 
           {showNoResults && (
             <div className={styles.emptyResult}>
-              <h2 className={styles.emptyResultTitle}>
-                No RFQs Found
-              </h2>
+              <h2 className={styles.emptyResultTitle}>No RFQs Found</h2>
             </div>
           )}
 
@@ -303,14 +309,19 @@ const ActiveRfq = ({
                 {rfqs.map((rfq) => (
                   <div
                     key={rfq.id}
-                    className={rfq.status === 'expired' ? styles.rfqCardExpired : ''}
+                    className={
+                      rfq.status === 'expired' ? styles.rfqCardExpired : ''
+                    }
                   >
-                    <RfqCard rfq={rfq} styles={styles}
-                    handleCardClick={handleCardClick} />
+                    <RfqCard
+                      rfq={rfq}
+                      styles={styles}
+                      handleCardClick={handleCardClick}
+                    />
                   </div>
                 ))}
               </div>
-              
+
               {/* Pagination Controls */}
               {rfqs.length > 0 && totalCount > pageSize && (
                 <div style={{ marginTop: '2rem', padding: '1rem' }}>
@@ -321,7 +332,7 @@ const ActiveRfq = ({
                     onPageChange={handlePageChange}
                   />
                 </div>
-               )} 
+              )}
             </>
           )}
         </div>

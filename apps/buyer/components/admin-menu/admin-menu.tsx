@@ -48,6 +48,7 @@ export function AdminMenu() {
   // Get existing menu items and map them
   const dashboardItem = items.find((item: any) => item.name === 'Dashboard');
   const rfqItem = items.find((item: any) => item.name === 'RFQ & PO');
+  const newRfqItem = items.find((item: any) => item.name === 'New RFQ');
   const orderItem = items.find((item: any) => item.name === 'Order History');
   const trainingItem = items.find((item: any) => item.name === 'Training Resources');
   const transactionItem = items.find((item: any) => item.name === 'Transaction History');
@@ -56,7 +57,8 @@ export function AdminMenu() {
   // Menu structure based on image - exact match
   const mainMenuItems = [
     { name: 'Dashboard', href: dashboardItem?.href || '/app/dashboard', icon: 'grid-3x3-gap' },
-    { name: 'Manage RFQs', href: rfqItem?.href || '/app/new-rfq', icon: 'file-earmark-text', badge: 3 },
+    { name: 'Manage RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: 'file-earmark-text' },
+    { name: 'RFQ', href: rfqItem?.href || '/app/rfq', icon: 'file-earmark-text' },
     { name: 'Messages', href: '/app/message', icon: 'chat-dots', badge: unreadCount > 0 ? unreadCount : null },
   ];
 
