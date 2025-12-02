@@ -1,13 +1,13 @@
 'use client';
 import { useQuery } from '@apollo/client';
 import parse from 'html-react-parser';
-import Breadcrumb from 'apps/buyer/components/breadcrumb/breadcrumb';
 import { GET_TUTORIAL_BY_ID } from 'apps/buyer/graphql/queries';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import React from 'react';
 import '../trainingMod.css';
 
 const Detail = () => {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
 
@@ -106,12 +106,51 @@ const Detail = () => {
   return (
     <div className="training-detail-page">
       <div className="training-detail-wrapper">
-        <Breadcrumb
-          items={[
-            { label: 'Training Resources', href: '/app/training' },
-            { label: 'View Detail' },
-          ]}
-        />
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            marginBottom: '24px',
+            gap: '12px',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => router.back()}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '36px',
+              height: '36px',
+              border: 'none',
+              background: 'none',
+              padding: 0,
+              cursor: 'pointer',
+              color: '#1f2933',
+            }}
+            aria-label="Go back"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M19 12H5M5 12L12 19M5 12L12 5"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+          <h3 style={{ margin: 0, fontSize: '20px', fontWeight: 600, color: '#1f2933' }}>
+            Training detail
+          </h3>
+        </div>
 
         <div className="training-detail-card">
           <div className="training-detail-card-title">

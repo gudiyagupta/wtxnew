@@ -14,7 +14,6 @@ import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 import Cookies from 'js-cookie';
 import { UPDATE_STOCK } from 'apps/seller/graphql/mutation';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
-import ProductChooseModeModal from 'apps/seller/components/ProductModal/productChooseMode';
 import UpdateStockModal from 'apps/seller/components/modal/UpdateStockModal';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import toast from 'react-hot-toast';
@@ -27,10 +26,16 @@ const DashboardControl = () => {
   const currentYear = new Date().getFullYear();
   const [showOnboardingAlert, SetShowOnboardingAlert] =
     useState<boolean>(false);
-      const [showCreationModal, setShoeCreationModal] = useState<boolean>(false);
-  const [alertText, setAlertText] = useState<{ line1: string; line2: string }>({
-    line1: '',
+  const [alertText, setAlertText] = useState<{
+    title: string;
+    line1: string;
+    line2?: string;
+    ctaLabel?: string;
+  }>({
+    title: 'KYB Verification',
+    line1: 'KYB verification is required to activate your profile.',
     line2: '',
+    ctaLabel: 'Start',
   });
   
   // Stock management state
@@ -115,8 +120,13 @@ const DashboardControl = () => {
     if (!isOnboardingComplete) {
       SetShowOnboardingAlert(true);
       setAlertText({
-        line1: 'Please complete your onboarding.',
-        line2: 'To complete onboarding, please click Yes.',
+        title: 'Complete Onboarding',
+        line1:
+          type === 'product'
+            ? 'Please complete your onboarding before creating a product.'
+            : 'Please complete your onboarding to continue.',
+        line2: 'Click Start to continue.',
+        ctaLabel: 'Start',
       });
       return false;
     }
@@ -126,8 +136,13 @@ const DashboardControl = () => {
     if (!isKycDone) {
       SetShowOnboardingAlert(true);
       setAlertText({
-        line1: type==='product'?'Please complete your KYB before creating a product.':'Please complete your KYB verification to access all features.',
-        line2: 'To complete KYB, please click Yes.',
+        title: 'KYB Verification',
+        line1:
+          type === 'product'
+            ? 'Please complete your KYB before creating a product.'
+            : 'KYB verification is required to activate your profile.',
+        line2: '',
+        ctaLabel: 'Start',
       });
       return false;
     }
@@ -270,8 +285,7 @@ const DashboardControl = () => {
                 e.preventDefault();
                 const isAllowed: boolean = handleCheckOnboarding('product');
                 if (isAllowed) {
-                  setShoeCreationModal(true)
-                  // window.location.href = '/app/product/create';
+                  window.location.href = '/app/product';
                 }
               }}
             >
@@ -291,7 +305,7 @@ const DashboardControl = () => {
           <div className="table-responsive-xl mb-6 mb-lg-0 mt-5 overflow-hidden dashboard-card">
             <div className="row pb-3 pb-lg-0 ">
               <div className="col-lg-4 col-12 mb-6">
-                <div className="card h-100 card-lg">
+                <div className="card h-100 card-lg bg-slate-50 border border-slate-200">
                   <div className="card-body p-6">
                     <div className="d-flex justify-content-between align-items-center mb-6">
                       <div>
@@ -314,7 +328,7 @@ const DashboardControl = () => {
                 </div>
               </div>
               <div className="col-lg-4 col-12 mb-6">
-                <div className="card h-100 card-lg">
+                <div className="card h-100 card-lg bg-slate-50 border border-slate-200">
                   <div className="card-body p-6">
                     <div className="d-flex justify-content-between align-items-center mb-6">
                       <div>
@@ -337,7 +351,7 @@ const DashboardControl = () => {
                 </div>
               </div>
               <div className="col-lg-4 col-12 mb-6">
-                <div className="card h-100 card-lg">
+                <div className="card h-100 card-lg bg-slate-50 border border-slate-200">
                   <div className="card-body p-6">
                     <div className="d-flex justify-content-between align-items-center mb-6">
                       <div>
@@ -589,14 +603,11 @@ const DashboardControl = () => {
               title={true}
             />
           )} */}
-         <ProductChooseModeModal
-        show={showCreationModal}
-        onClose={() => {
-          setShoeCreationModal(false);
-        }}
-      />
           {showOnboardingAlert && (
             <AlertWarningModal
+              variant="kyc"
+              title={alertText.title}
+              primaryCtaLabel={alertText.ctaLabel || 'Start'}
               handleAlert={() => {
                 SetShowOnboardingAlert(false);
                 window.location.href = '/app/profile';

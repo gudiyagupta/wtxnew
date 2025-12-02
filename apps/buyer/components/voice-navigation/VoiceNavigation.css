@@ -56,6 +56,12 @@
   box-sizing: border-box !important;
   font-family: inherit !important;
 }
+
+@media (max-width: 600px) {
+  .voice-nav-overlay {
+    align-items: flex-end !important;
+  }
+}
   
   @keyframes fadeIn {
     from { opacity: 0; }
@@ -89,6 +95,22 @@
   top: auto !important;
   bottom: auto !important;
 }
+
+@media (max-width: 600px) {
+  .voice-nav-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    height: auto !important;
+    border-radius: 24px 24px 0 0 !important;
+    margin: 0 !important;
+    animation: slideUpMobile 0.3s ease;
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+  }
+}
   
   @keyframes slideUp {
     from { 
@@ -98,6 +120,17 @@
     to { 
       opacity: 1;
       transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes slideUpMobile {
+    from { 
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    to { 
+      opacity: 1;
+      transform: translateY(0);
     }
   }
   
@@ -497,40 +530,244 @@
   }
   
   /* Responsive */
-  @media (max-width: 640px) {
+  @media (max-width: 600px) {
     .voice-nav-modal {
-      width: 95%;
-      margin: 20px;
+      width: 100% !important;
+      margin: 0 !important;
     }
   
     .voice-nav-content {
-      padding: 24px 20px;
+      padding: 12px 16px 16px;
+      max-height: none;
+      overflow: visible;
+    }
+
+    .voice-nav-header {
+      padding: 12px 16px 10px;
+    }
+
+    .voice-nav-title {
+      font-size: 16px;
+    }
+
+    .voice-nav-permission h3,
+    .voice-nav-permission-denied h3,
+    .voice-nav-listening h3,
+    .voice-nav-processing h3,
+    .voice-nav-confirmation h3,
+    .voice-nav-error h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .voice-nav-permission p,
+    .voice-nav-permission-denied p,
+    .voice-nav-listening p,
+    .voice-nav-processing p,
+    .voice-nav-confirmation p,
+    .voice-nav-error p {
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .permission-icon svg,
+    .permission-icon .mic-icon {
+      width: 48px !important;
+      height: 48px !important;
+    }
+
+    .permission-note {
+      padding: 10px 12px;
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+
+    .permission-actions {
+      gap: 10px;
+    }
+
+    .voice-nav-request-permission,
+    .voice-nav-cancel,
+    .voice-nav-try-again {
+      padding: 10px 16px;
+      font-size: 14px;
     }
   
+    /* Listening state mobile adjustments */
+    .voice-nav-listening {
+      padding: 8px 0;
+    }
+
+    .voice-nav-mic-container {
+      margin-bottom: 12px;
+    }
+
     .voice-nav-mic-button {
-      width: 100px;
-      height: 100px;
+      width: 64px;
+      height: 64px;
     }
-  
+
+    .voice-nav-mic-button svg {
+      width: 24px;
+      height: 24px;
+    }
+
     .pulse-ring:nth-child(1) {
-      width: 120px;
-      height: 120px;
-      top: -60px;
-      left: -60px;
+      width: 90px;
+      height: 90px;
+      top: -45px;
+      left: -45px;
     }
   
     .pulse-ring:nth-child(2) {
-      width: 150px;
-      height: 150px;
-      top: -75px;
-      left: -75px;
+      width: 110px;
+      height: 110px;
+      top: -55px;
+      left: -55px;
     }
   
     .pulse-ring:nth-child(3) {
-      width: 180px;
-      height: 180px;
-      top: -90px;
-      left: -90px;
+      width: 130px;
+      height: 130px;
+      top: -65px;
+      left: -65px;
+    }
+
+    .listening-status {
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .listening-status svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .voice-nav-subtitle {
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+
+    .voice-nav-pattern {
+      margin-bottom: 8px;
+      gap: 3px;
+    }
+
+    .voice-bar {
+      width: 3px;
+      height: 16px;
+    }
+
+    .voice-nav-transcript {
+      margin-bottom: 12px;
+      padding: 8px 10px;
+    }
+
+    .voice-nav-transcript h4 {
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .voice-nav-transcript p {
+      font-size: 13px;
+    }
+
+    .voice-nav-categories {
+      gap: 8px;
+      margin-bottom: 0;
+    }
+
+    .category-section,
+    .category-section-2 {
+      padding: 8px;
+    }
+
+    .category-header {
+      font-size: 12px;
+      margin-bottom: 4px;
+      gap: 4px;
+    }
+
+    .category-header svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .category-examples {
+      gap: 4px;
+    }
+
+    .category-examples span {
+      font-size: 10px;
+      padding: 2px 6px;
+    }
+
+    /* Processing state mobile */
+    .voice-nav-processing {
+      padding: 24px 0;
+    }
+
+    .processing-spinner {
+      margin-bottom: 16px;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+    }
+
+    /* Confirmation state mobile */
+    .voice-nav-confirmation {
+      padding: 16px 0;
+    }
+
+    .confirmation-icon {
+      margin-bottom: 12px;
+    }
+
+    .checkmark {
+      width: 48px;
+      height: 48px;
+      font-size: 24px;
+    }
+
+    .command-display {
+      margin-bottom: 16px;
+      padding: 12px;
+    }
+
+    .command-text,
+    .action-text {
+      font-size: 14px;
+      padding: 8px 12px;
+    }
+
+    .countdown-section {
+      margin-bottom: 16px;
+    }
+
+    .countdown-circle {
+      width: 48px;
+      height: 48px;
+    }
+
+    .countdown-number {
+      font-size: 20px;
+    }
+
+    /* Error state mobile */
+    .voice-nav-error {
+      padding: 16px 0;
+    }
+
+    .error-icon {
+      margin-bottom: 12px;
+    }
+
+    .warning-triangle {
+      width: 48px;
+      height: 48px;
+      font-size: 24px;
     }
   }
   
@@ -929,13 +1166,14 @@
   }
   
   /* Responsive adjustments for error state */
-  @media (max-width: 640px) {
+  @media (max-width: 600px) {
     .error-actions,
     .permission-actions,
     .confirmation-actions,
     .listening-actions {
-      flex-direction: column;
+      flex-direction: row;
       width: 100%;
+      gap: 10px;
     }
   
     .voice-nav-try-again,
@@ -945,17 +1183,29 @@
     .voice-nav-retry,
     .voice-nav-stop,
     .voice-nav-process {
-      width: 100%;
+      flex: 1;
       justify-content: center;
+      padding: 10px 12px;
+      font-size: 14px;
     }
   
     .voice-nav-categories {
-      flex-direction: column;
-      gap: 12px;
+      flex-direction: row;
+      gap: 8px;
     }
   
     .category-examples span {
-      font-size: 11px;
-      padding: 4px 8px;
+      font-size: 10px;
+      padding: 3px 6px;
+    }
+
+    .category-icon-voice {
+      width: 16px;
+      height: 16px;
+    }
+
+    .category-icon-voice svg {
+      width: 14px;
+      height: 14px;
     }
   }

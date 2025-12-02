@@ -11,6 +11,7 @@ import { MixpanelUserReset, trackMixpanelEvent } from 'apps/buyer/utils/mixPanel
 import { BUYER_LOGOUT, BUYER_PREFERRED_LANGUAGE } from 'apps/buyer/constants/mix_panel_constant';
 import { Globe } from 'lucide-react';
 import { AiOutlineUser } from "react-icons/ai";
+import LanguageDropdown from '../currency/language-currency';
 
 
 function AuthControl() {
@@ -156,11 +157,15 @@ function AuthControl() {
               </div>}
               <div className="d-flex align-items-center gap-3">
                 {/* Language Selector */}
-                <div className="d-flex align-items-center gap-2">
+                <div className='list-unstyled'>
+
+                <LanguageDropdown/>
+                </div>
+                {/* <div className="d-flex align-items-center gap-2">
                   <Globe size={16} className="text-black" />
                   <div id="google_translate_element"></div>
-                  {/* <span className="fw-bold text-black text-uppercase">ENG</span> */}
-                </div>
+                  
+                </div> */}
 
                 {/* Sign In */}
                 <Link 

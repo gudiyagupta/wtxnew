@@ -2,9 +2,11 @@ import { BUYER_PRODUCT_VIEWED } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import React from 'react';
 import "./prod-card.css"
+import { useConvertedPrice } from 'apps/buyer/utils/currency';
 
 export const ProductCard1 = (props: any) => {
   const { item, limit, category, subCategory } = props;
+  const { convertPrice } = useConvertedPrice();
   return (
     <div
     ref={props?.prodref}
@@ -61,14 +63,14 @@ export const ProductCard1 = (props: any) => {
                    <div className="price-section">
   {item?.discountedPrice > 0 ? (
     <>
-      <span className="current-price">${item?.discountedPrice}</span>
+      <span className="current-price">{convertPrice(item?.discountedPrice)}</span>
       {item?.unitPrice && (
-        <span className="original-price">${item?.unitPrice}</span>
+        <span className="original-price">{convertPrice(item?.unitPrice)}</span>
       )}
     </>
   ) : (
     item?.unitPrice && (
-      <span className="current-price">${item?.unitPrice}</span>
+      <span className="current-price">{convertPrice(item?.unitPrice)}</span>
     )
   )}
   <span className="price-unit">Per {item?.unitType}</span>

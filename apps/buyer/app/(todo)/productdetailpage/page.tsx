@@ -48,6 +48,7 @@ import {
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import AlertModal from 'apps/buyer/components/modal/AlertModal';
 import Cookies from 'js-cookie';
+import { useConvertedPrice } from 'apps/buyer/utils/currency';
 
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
@@ -456,7 +457,7 @@ export default function ProductDetailsPage() {
     // Cleanup listeners on unmount or socket change
     return cleanup;
   }, [socket]);
-
+  const { convertPrice } = useConvertedPrice();
   return (
     <>
       {loading ? (
@@ -518,10 +519,10 @@ export default function ProductDetailsPage() {
                     <h6 className="mb-2">
                       Highest Bid:{' '}
                       <span className="fw-bold">
-                        $
-                        {SecondaryProductDetail.highestBid === '0'
-                          ? SecondaryProductDetail?.auctionDetails?.startingBid
-                          : SecondaryProductDetail?.highestBid || 'N/A'}
+                        
+                        {convertPrice(  SecondaryProductDetail.highestBid === '0'
+                          ? convertPrice(SecondaryProductDetail?.auctionDetails?.startingBid)
+                          : convertPrice(SecondaryProductDetail?.highestBid) || 'N/A')}
                       </span>
                     </h6>
                     <h6 className=" mb-0">
@@ -566,8 +567,7 @@ export default function ProductDetailsPage() {
                     {SecondaryProductDetail?.poDetails?.item?.unit}
                   </h5>
                   <h5 className="border-top border-bottom border-secondary py-3">
-                    Price: $
-                    {SecondaryProductDetail?.fixedPriceDetails?.price || 'N/A'}
+                    Price: {convertPrice(SecondaryProductDetail?.fixedPriceDetails?.price) || 'N/A'}
                   </h5>
                   <button
                     onClick={() => {

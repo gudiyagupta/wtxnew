@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
-      <AdminPageHeader name="Payment Details" />
+      <AdminPageHeader name="Payments" />
       <PaymentList />
     </>
   );

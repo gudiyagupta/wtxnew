@@ -1,10 +1,15 @@
 import CloseIcon from '../../assets/Close.png';
+import kycIllustration from '../../assets/auth/kycstart.png';
+import styles from './AlertWarningModal.module.css';
 
 interface AlertModalProps {
   textLine1: string;
   textLine2?: string;
   handleAlert: () => void;
   handleClose: () => void;
+  variant?: 'default' | 'kyc';
+  title?: string;
+  primaryCtaLabel?: string;
 }
 
 const AlertWarningModal: React.FC<AlertModalProps> = ({
@@ -12,7 +17,45 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
   textLine2,
   handleAlert,
   handleClose,
+  variant = 'default',
+  title,
+  primaryCtaLabel,
 }) => {
+  if (variant === 'kyc') {
+    const description =
+      textLine1 || textLine2 ? `${textLine1 || ''} ${textLine2 || ''}`.trim() : '';
+
+    return (
+      <div className={styles.backdrop} role="dialog" aria-modal="true">
+        <div className={styles.card}>
+          <button
+            type="button"
+            className={styles.closeButton}
+            onClick={handleClose}
+            aria-label="Close"
+          >
+            X
+          </button>
+          <h3 className={styles.title}>{title || 'KYB Verification'}</h3>
+          <div className={styles.titleDivider} />
+          <div className={styles.illustration}>
+            <img src={kycIllustration?.src} alt="KYB verification" />
+          </div>
+          {description && <p className={styles.subtitle}>{description}</p>}
+          <button
+            type="button"
+            className={styles.primaryButton}
+            onClick={handleAlert}
+          >
+            {primaryCtaLabel || 'Start'}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const primaryLabel = primaryCtaLabel || 'Yes';
+
   return (
     <div>
       <div
@@ -72,7 +115,7 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
                   className="btn-internal-5 mb-2 w-25"
                   onClick={handleAlert}
                 >
-                  Yes
+                  {primaryLabel}
                 </button>
               </div>
             </div>

@@ -132,13 +132,18 @@ export const CustomDropdown: React.FC<any> = ({
 }) => {
   const touch = getIn(touched, field?.name);
   const error = getIn(errors, field?.name);
+  const selectValue =
+    field?.value === undefined || field?.value === null ? '' : field?.value;
+  const hasSelectedValue = selectValue !== '';
 
   return (
     <div className={`row mt-3 ${showInputBelow ? 'flex-column' : ''}`}>
-      {showLabel && (
+      {showLabel && label && (
         <div className={showInputBelow ? 'col-12 mb-1' : 'col-4'}>
           <label className="form-label-custom " htmlFor={name}>
-            <span className="form-label-custom fw-semibold">
+            <span
+              className={`form-label-custom ${isRequired ? 'fw-semibold' : 'fw-normal'}`}
+            >
               {icon && <span className="me-1">{icon}</span>}
               {label} {isRequired && <span className="text-danger">*</span>}
             </span>
@@ -153,15 +158,27 @@ export const CustomDropdown: React.FC<any> = ({
             id={name}
             className="form-control custom-input"
             {...field}
+            value={selectValue}
+            style={{ color: hasSelectedValue ? '#111322' : '#98a2b3' }}
             {...props}
             onChange={handleChange}
           >
-            {showSelect && <option disabled selected hidden value="">{placeHolder}</option>}
-            {options?.map((item: any) => (
-              <option key={item.id} value={item.name}>
-                {item?.label}
+            {showSelect && (
+              <option disabled hidden value="">
+                {placeHolder}
               </option>
-            ))}
+            )}
+            {options?.map((item: any) => {
+              const optionValue = item?.value ?? item?.name ?? item?.label ?? '';
+              const optionLabel = item?.label ?? item?.name ?? item?.value ?? '';
+              const optionKey = item?.id ?? optionValue ?? optionLabel;
+
+              return (
+                <option key={optionKey} value={optionValue}>
+                  {optionLabel}
+                </option>
+              );
+            })}
           </select>
         </div>
         {showError && error && touch && <p className="text-danger">{error}</p>}

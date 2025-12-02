@@ -280,6 +280,9 @@ export const searchProducts = async (searchQuery: string, filters: any = {}) => 
       {
         createdAt: { order: "desc" }
       }
+    ,
+        { isRealProduct: { order: "desc", missing: "_last" } }
+    
     ]
   };
  

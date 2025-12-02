@@ -5,6 +5,11 @@ import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import PhoneInput from 'react-phone-number-input';
 import { Spinner } from '@wtx/shared/ui';
+import clsx from 'clsx';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
+import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
+import styles from './page.module.css';
 // Static imports
 import validationSchema from '../../../../../validations/updateProfileValidation';
 import { UPDATE_BUYER } from '../../../../../graphql/mutation/index';
@@ -16,6 +21,7 @@ import countriesList from '../../../../../data/countries.json';
 import Cookies from 'js-cookie';
 
 export default function RegisterControl() {
+  const router = useRouter();
   // List out of all categories api call
 
   const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
@@ -82,6 +88,8 @@ export default function RegisterControl() {
   });
 
   const [loading, setLoading] = useState(false);
+  const profileImage =
+    buyerData?.image || NO_IMAGE_AVAILABLE_ICON?.src || '';
 
   const getBuyerID = () => {
     const userID = Cookies.get('userId') || '';
@@ -335,6 +343,30 @@ export default function RegisterControl() {
   }, []);
 
   useEffect(() => {
+    if (
+      countriesAndStates?.length &&
+      initialValues?.address?.country
+    ) {
+      const selectedCountryData = countriesAndStates.find(
+        (item: any) => item?.name === initialValues?.address?.country
+      );
+      setStates(selectedCountryData?.states || []);
+    }
+  }, [countriesAndStates, initialValues?.address?.country]);
+
+  useEffect(() => {
+    if (
+      initialValues?.address?.country &&
+      initialValues?.address?.state
+    ) {
+      getCities(
+        initialValues?.address?.state,
+        initialValues?.address?.country
+      );
+    }
+  }, [initialValues?.address?.country, initialValues?.address?.state]);
+
+  useEffect(() => {
     if (address?.city) {
       fetchCity(address?.country, address?.state);
     }
@@ -446,520 +478,499 @@ export default function RegisterControl() {
   return (
     <>
       <Spinner show={getProfileLoader}>
-        <div className="col-12 col-md-12 col-xl-12">
-          <div className="row col-12 z-index-100 d-flex">
-            <div className="col-lg-12">
-              <div
-                className="mb-10 mt-1 ms-3"
-                style={{ borderBottom: '1px solid #E0E0E0' }}
+        <div className={styles.page}>
+          <header className={styles.pageHeader}>
+            <div className={styles.headerContent}>
+              <button
+                type="button"
+                onClick={() => router.push('/app/profile')}
+                className={styles.backButton}
+                aria-label="Go back"
               >
-                <h2 className="d-flex align-items-end">
-                  <span>Edit Profile</span>
-                </h2>
-              </div>
-              <div className="row col-12 col-md-10 col-xl-6 z-index-100 d-flex rounded ms-0 mt-n5">
-                <Formik
-                  initialValues={initialValues}
-                  enableReinitialize
-                  validationSchema={validationSchema}
-                  onSubmit={(values) => {
-                    submitForm(values);
-                  }}
-                >
-                  {({
-                    values,
-                    errors,
-                    touched,
-                    handleChange,
-                    handleSubmit,
-                    handleBlur,
-                    setFieldValue,
-                    isValid,
-                    dirty,
-                  }: /* and other goodies */
-                  any) => (
-                    <form onSubmit={handleSubmit}>
-                      <label
-                        htmlFor="textarea-input"
-                        className="form-big-label mb-3"
-                      >
-                        Profile Information
-                      </label>
-                      <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">Full Name</span>
-                          <span className="form-label-required">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          id="full_name"
-                          className="form-control custom-input"
-                          // placeholder="email@example.com"
-                          name="full_name"
-                          onChange={handleChange}
-                          // onBlur={handleBlur}
-                          value={values.full_name}
-                        />
-                        {errors.full_name &&
-                          touched.full_name &&
-                          errors.full_name && (
-                            <p className="text-danger">{errors.full_name}</p>
-                          )}
-                      </div>
-
-                      <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">Country</span>
-                          <span className="form-label-required">*</span>
-                        </label>
-                        <select
-                          className="form-control"
-                          name="country"
-                          onChange={handleChange}
-                          value={values.country}
-                          required
-                        >
-                          <option value="">Select</option>
-                          {countriesList?.map((country: any) => (
-                            <option key={country.code} value={country.code}>
-                              {country.name}
-                            </option>
-                          ))}
-                        </select>
-                        {errors.country &&
-                          touched.country &&
-                          errors.country && (
-                            <p className="text-danger">{errors.country}</p>
-                          )}
-                      </div>
-
-                      <div className="mb-4 col-lg-12 d-flex custom-pinput">
-                        <div className="w-100">
-                          <label className="form-label-custom" htmlFor="email">
-                            <span className="form-label-custom">
-                              Phone Number
-                            </span>
-                            <span className="form-label-required">*</span>
-                          </label>
-                          <PhoneInput
-                            name="mobileNumber"
-                            // placeholder="Enter phone number"
-                            placeholder="Eg. 9999065439"
-                            defaultCountry="US"
-                            value={values.mobileNumber}
-                            onChange={(e) => setFieldValue('mobileNumber', e)}
-                          />
-                          {errors.mobileNumber &&
-                            touched.mobileNumber &&
-                            errors.mobileNumber && (
-                              <p className="text-danger">
-                                {errors?.mobileNumber}
-                              </p>
-                            )}
-                        </div>
-                      </div>
-
-                      <label
-                        htmlFor="textarea-input"
-                        className="form-big-label mb-3"
-                      >
-                        Company Information
-                      </label>
-                      <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom">
-                            Business Name
-                          </span>
-                          <span className="form-label-required">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          id="name"
-                          className="form-control custom-input"
-                          name="name"
-                          onChange={handleChange}
-                          disabled
-                          // onBlur={handleBlur}
-                          value={values.name}
-                        />
-                        {errors.name && touched.name && errors.name && (
-                          <p className="text-danger">{errors?.name}</p>
-                        )}
-                      </div>
-
-                      <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">
-                            Business Description
-                          </span>
-                          <span> (Optional)</span>
-                        </label>
-                        <textarea
-                          name="description"
-                          onChange={handleChange}
-                          // onBlur={handleBlur}
-                          value={values.description}
-                          className="form-control mt-2"
-                          id="textarea-input"
-                          rows={8}
-                          placeholder="Enter Description"
-                        />
-                        {errors.description &&
-                          touched.description &&
-                          errors.description && (
-                            <p className="text-danger">{errors?.description}</p>
-                          )}
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="textarea-input"
-                          className="form-big-label mb-3"
-                        >
-                          Business Address
-                        </label>
-                        <div className="mb-3">
-                          <input
-                            type="text"
-                            id="addressLine1"
-                            className="form-control"
-                            placeholder="2 Street"
-                            name={`address.addressLine1`}
-                            value={values?.address?.addressLine1}
-                            onChange={(e) => {
-                              handleChange(e);
-                              setInitialValues((prevValues) => ({
-                                ...prevValues,
-                                address: {
-                                  ...prevValues.address,
-                                  addressLine1: e.target.value,
-                                },
-                              }));
-                            }}
-                            // onChange={handleChange}
-                            onBlur={handleBlur}
-                          />
-                        </div>
-                        <div className="mb-3">
-                          <input
-                            type="text"
-                            id="addressLine2"
-                            className="form-control"
-                            placeholder="Nevada Store"
-                            name={`address.addressLine2`}
-                            onChange={(e) => {
-                              handleChange(e);
-                              setInitialValues((prevValues) => ({
-                                ...prevValues,
-                                address: {
-                                  ...prevValues.address,
-                                  addressLine2: e.target.value,
-                                },
-                              }));
-                            }}
-                            value={values?.address?.addressLine2}
-                            // onChange={handleChange}
-                          />
-                        </div>
-                        <div className="mb-3 custom-select-dropdown">
-                          <select
-                            className="form-control"
-                            name={`address.country`}
-                            // onChange={(e: any) => {
-                            //   handleChange(e);
-                            //   handleCountryChange(e);
-                            // }}
-                            onChange={(e) => {
-                              handleChange(e);
-                              handleCountryChange(e);
-                              setInitialValues((prevValues) => ({
-                                ...prevValues,
-                                address: {
-                                  ...prevValues.address,
-                                  country: e.target.value,
-                                },
-                              }));
-                            }}
-                            value={values?.address?.country}
-                          >
-                            <option value="">Select</option>
-                            {countriesAndStates?.map(
-                              (item: any, index: number) => (
-                                <option key={index} value={item?.name}>
-                                  {item?.name}
-                                </option>
-                              )
-                            )}
-                          </select>
-                        </div>
-                        <div className="mb-3 custom-select-dropdown">
-                          <select
-                            className="form-control"
-                            name={`address.state`}
-                            value={values?.address?.state}
-                            onChange={(e) => {
-                              handleChange(e);
-                              getCities(
-                                e.target.value,
-                                initialValues?.address?.country
-                              );
-                              // fetchCity(
-                              //       values?.addresss?.country,
-                              //       e.target.value
-                              //     );
-                              setInitialValues((prevValues) => ({
-                                ...prevValues,
-                                address: {
-                                  ...prevValues.address,
-                                  state: e.target.value,
-                                  // city: '',
-                                },
-                              }));
-                            }}
-                            // onChange={async (e: any) => {
-                            //   handleChange(e);
-                            //   await fetchCity(
-                            //     values?.addresss?.country,
-                            //     e.target.value
-                            //   );
-                            //   setInitialValues((prevValues) => ({
-                            //     ...prevValues,
-                            //     address: {
-                            //       ...prevValues.address,
-                            //       city: '',
-                            //     },
-                            //   }));
-                            // formik.setFieldValue('city', '');
-                            // }}
-                          >
-                            <option value="">Select</option>
-                            {countriesAndStates
-                              ?.find(
-                                (item1: any) =>
-                                  item1.name === values.address?.country
-                              )
-                              ?.states?.map((item: any) => (
-                                <option key={item?.id} value={item?.name}>
-                                  {item?.name}
-                                </option>
-                              ))}
-                          </select>
-                        </div>
-                        <div className="mb-3 custom-select-dropdown">
-                          <select
-                            className="form-control"
-                            name={`address.city`}
-                            value={values?.address?.city}
-                            onChange={(e) => {
-                              handleChange(e);
-
-                              setInitialValues((prevValues) => ({
-                                ...prevValues,
-                                address: {
-                                  ...prevValues.address,
-                                  city: e.target.value,
-                                },
-                              }));
-                            }}
-                            // onChange={handleChange}
-                          >
-                            <option value="">Select</option>
-                            {cities?.map((item: any, index: number) => (
-                              <option key={index} value={item}>
-                                {item}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        <div className="mb-3">
-                          <input
-                            type="text"
-                            id="zipCode"
-                            className="form-control"
-                            name={`address.zipCode`}
-                            placeholder="22002"
-                            value={values?.address?.zipCode}
-                            onChange={(e) => {
-                              handleChange(e);
-
-                              setInitialValues((prevValues) => ({
-                                ...prevValues,
-                                address: {
-                                  ...prevValues.address,
-                                  zipCode: e.target.value,
-                                },
-                              }));
-                            }}
-                            // onChange={handleChange}
-                            // onBlur={formik.handleBlur}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">User Type</span>
-                          <span className="form-label-required">*</span>
-                        </label>
-                          <input
-                          type="text"
-                          id="business_type"
-                          className="form-control custom-input"
-                          name="business_type"
-                          onChange={handleChange}
-                          disabled
-                          // onBlur={handleBlur}
-                          value={values.business_type}
-                        />
-                       {errors.business_type &&
-                          touched.business_type &&
-                          errors.business_type && (
-                            <p className="text-danger">
-                              {errors?.business_type}
-                            </p>
-                          )}
-                        {/* <select
-                          className="form-control"
-                          name="business_type"
-                          onChange={handleChange}
-                          disabled
-                          // onBlur={handleBlur}
-                          value={values.business_type}
-           
-                        >
-                          <option value="">Select</option>
-                          <option value="Other">Other</option>
-                          <option value="Farmer">Farmer</option>
-                          <option value="Producer">Producer</option>
-                          <option value="Distributor">Distributor</option>
-                          <option value="Reseller">Reseller</option>
-                          <option value="Retailer">Retailer</option>
-                          <option value="Trading">Trading</option>
-                          <option value="Manufacturer">Manufacturer</option>
-                          <option value="Individual">Individual</option>
-                        </select> */}
-                       
-                      </div>
-                      {values.business_type === 'Other' && (
-                        <div className="mb-3">
-                          <input
-                            type="text"
-                            id="description"
-                            required
-                            className="form-control custom-input"
-                            placeholder="Enter business type"
-                            name="other_reason"
-                            onChange={handleChange}
-                            // onBlur={handleBlur}
-                            value={values.other_reason}
-                          />
-                          {errors.other_reason &&
-                            touched.other_reason &&
-                            errors.other_reason && (
-                              <p className="text-danger">
-                                {errors?.other_reason}
-                              </p>
-                            )}
-                        </div>
-                      )}
-                      <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">
-                            Categories of Interest
-                          </span>
-                          {/* <span className="form-label-required">*</span> */}
-                        </label>
-                        <div className="d-flex flex-wrap justify-content-start">
-                          {categories?.map((category: any, index: any) => {
-                            return (
-                              <button
-                                key={index}
-                                className={`btn-outline-secondary mb-2 me-2 chip-btn ${
-                                  values.categories.includes(category?.id)
-                                    ? 'chip-btn-selected'
-                                    : ''
-                                }`}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  handleSelectCategories(
-                                    category?.id,
-                                    setFieldValue,
-                                    values.categories
-                                  );
-                                }}
-                              >
-                                {category?.name}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        {errors.categories &&
-                          touched.categories &&
-                          errors.categories && (
-                            <p className="text-danger">{errors?.categories}</p>
-                          )}
-                      </div>
-
-                      <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">Main Market</span>
-                          <span className="form-label-required">*</span>
-                        </label>
-                        <div className="d-flex flex-wrap justify-content-start">
-                          {markets?.map((market: any, index: any) => {
-                            return (
-                              <button
-                                key={index}
-                                className={`btn-outline-secondary mb-2 me-2 chip-btn ${
-                                  values.markets.includes(market)
-                                    ? 'chip-btn-selected'
-                                    : ''
-                                }`}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  handleSelectMarkets(
-                                    market,
-                                    setFieldValue,
-                                    values.markets
-                                  );
-                                }}
-                              >
-                                {market}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        {errors.markets &&
-                          touched.markets &&
-                          errors.markets && (
-                            <p className="text-danger">{errors?.markets}</p>
-                          )}
-                      </div>
-                      <div className="d-grid gap-2">
-                        <button
-                          type="submit"
-                          disabled={loading || !(isValid && dirty)}
-                          className="btn-custom mb-10 mt-6"
-                        >
-                          {!loading ? (
-                            'Update'
-                          ) : (
-                            <>
-                              <span
-                                className="spinner-border spinner-border-sm loader-btn"
-                                role="status"
-                                aria-hidden="true"
-                              ></span>
-                              <span className="sr-only"> Loading...</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </form>
-                  )}
-                </Formik>
+                <ArrowLeft size={20} />
+              </button>
+              <div className={styles.titleWrapper}>
+                <h1 className={styles.pageTitle}>Edit Profile</h1>
+                <p className={styles.pageSubtitle}>
+                  Update your personal and business information.
+                </p>
               </div>
             </div>
-          </div>
+          </header>
+          <Formik
+            initialValues={initialValues}
+            enableReinitialize
+            validationSchema={validationSchema}
+            onSubmit={(values) => {
+              submitForm(values);
+            }}
+          >
+            {({
+              values,
+              errors,
+              touched,
+              handleChange,
+              handleSubmit,
+              handleBlur,
+              setFieldValue,
+              isValid,
+              dirty,
+            }: any) => (
+              <form className={styles.form} onSubmit={handleSubmit}>
+                <section className={styles.sectionCard}>
+                  <div className={styles.sectionHeader}>
+                    <h2 className={styles.sectionTitle}>Profile</h2>
+                  </div>
+                  <div className={styles.profileBlock}>
+                    <div className={styles.avatarWrapper}>
+                      <img
+                        src={profileImage}
+                        alt="Profile avatar"
+                        className={styles.avatarImage}
+                      />
+                    </div>
+                    <div className={styles.profileDetails}>
+                      <p className={styles.profileName}>
+                        {values.full_name || buyerData?.fullName || 'Buyer'}
+                      </p>
+                      {buyerData?.email && (
+                        <p className={styles.profileEmail}>{buyerData.email}</p>
+                      )}
+                    </div>
+                  </div>
+                </section>
+
+                <section className={styles.sectionCard}>
+                  <div className={styles.sectionHeader}>
+                    <h2 className={styles.sectionTitle}>Personal Details</h2>
+                  </div>
+                  <div className={styles.fieldGrid}>
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.label} htmlFor="full_name">
+                        Full Name<span className={styles.required}>*</span>
+                      </label>
+                      <input
+                        type="text"
+                        id="full_name"
+                        className={styles.input}
+                        name="full_name"
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        value={values.full_name}
+                      />
+                      {errors.full_name && touched.full_name && (
+                        <p className={styles.error}>{errors.full_name}</p>
+                      )}
+                    </div>
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.label} htmlFor="country">
+                        Country<span className={styles.required}>*</span>
+                      </label>
+                      <select
+                        className={clsx(styles.input, styles.select)}
+                        name="country"
+                        onChange={handleChange}
+                        value={values.country}
+                        required
+                      >
+                        <option value="">Select</option>
+                        {countriesList?.map((country: any) => (
+                          <option key={country.code} value={country.code}>
+                            {country.name}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.country && touched.country && (
+                        <p className={styles.error}>{errors.country}</p>
+                      )}
+                    </div>
+                    <div
+                      className={clsx(styles.fieldGroup, styles.fieldGroupWide)}
+                    >
+                      <label className={styles.label} htmlFor="mobileNumber">
+                        Phone Number<span className={styles.required}>*</span>
+                      </label>
+                      <PhoneInput
+                        name="mobileNumber"
+                        placeholder="Eg. 9999065439"
+                        defaultCountry="US"
+                        className={styles.phoneInput}
+                        value={values.mobileNumber}
+                        onChange={(e) => setFieldValue('mobileNumber', e)}
+                      />
+                      {errors.mobileNumber && touched.mobileNumber && (
+                        <p className={styles.error}>{errors?.mobileNumber}</p>
+                      )}
+                    </div>
+                  </div>
+                </section>
+
+                <section className={styles.sectionCard}>
+                  <div className={styles.sectionHeader}>
+                    <h2 className={styles.sectionTitle}>Company Information</h2>
+                  </div>
+                  <div className={styles.fieldGrid}>
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.label} htmlFor="name">
+                        Business Name<span className={styles.required}>*</span>
+                      </label>
+                      <input
+                        type="text"
+                        id="name"
+                        className={styles.input}
+                        name="name"
+                        onChange={handleChange}
+                        disabled
+                        value={values.name}
+                      />
+                      {errors.name && touched.name && (
+                        <p className={styles.error}>{errors?.name}</p>
+                      )}
+                    </div>
+                    <div
+                      className={clsx(styles.fieldGroup, styles.fieldGroupWide)}
+                    >
+                      <label className={styles.label} htmlFor="description">
+                        Business Description{' '}
+                        <span className={styles.optional}>(Optional)</span>
+                      </label>
+                      <textarea
+                        name="description"
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        value={values.description}
+                        className={styles.textarea}
+                        id="description"
+                        placeholder="Enter description"
+                      />
+                      {errors.description && touched.description && (
+                        <p className={styles.error}>{errors?.description}</p>
+                      )}
+                    </div>
+                  </div>
+                </section>
+
+                <section className={styles.sectionCard}>
+                  <div className={styles.sectionHeader}>
+                    <h2 className={styles.sectionTitle}>Business Address</h2>
+                  </div>
+                  <div className={styles.fieldGrid}>
+                    <div
+                      className={clsx(styles.fieldGroup, styles.fieldGroupWide)}
+                    >
+                      <label className={styles.label} htmlFor="addressLine1">
+                        Address Line 1
+                      </label>
+                      <input
+                        type="text"
+                        id="addressLine1"
+                        className={styles.input}
+                        placeholder="Street address"
+                        name={`address.addressLine1`}
+                        value={values?.address?.addressLine1}
+                        onChange={(e) => {
+                          handleChange(e);
+                          setInitialValues((prevValues) => ({
+                            ...prevValues,
+                            address: {
+                              ...prevValues.address,
+                              addressLine1: e.target.value,
+                            },
+                          }));
+                        }}
+                        onBlur={handleBlur}
+                      />
+                    </div>
+                    <div
+                      className={clsx(styles.fieldGroup, styles.fieldGroupWide)}
+                    >
+                      <label className={styles.label} htmlFor="addressLine2">
+                        Address Line 2
+                      </label>
+                      <input
+                        type="text"
+                        id="addressLine2"
+                        className={styles.input}
+                        placeholder="Apartment, suite, etc."
+                        name={`address.addressLine2`}
+                        onChange={(e) => {
+                          handleChange(e);
+                          setInitialValues((prevValues) => ({
+                            ...prevValues,
+                            address: {
+                              ...prevValues.address,
+                              addressLine2: e.target.value,
+                            },
+                          }));
+                        }}
+                        value={values?.address?.addressLine2}
+                      />
+                    </div>
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.label} htmlFor="address.country">
+                        Country
+                      </label>
+                      <select
+                        className={clsx(styles.input, styles.select)}
+                        name={`address.country`}
+                        onChange={(e) => {
+                          handleChange(e);
+                          handleCountryChange(e);
+                          setInitialValues((prevValues) => ({
+                            ...prevValues,
+                            address: {
+                              ...prevValues.address,
+                              country: e.target.value,
+                            },
+                          }));
+                        }}
+                        value={values?.address?.country}
+                      >
+                        <option value="">Select</option>
+                        {countriesAndStates?.map(
+                          (item: any, index: number) => (
+                            <option key={index} value={item?.name}>
+                              {item?.name}
+                            </option>
+                          )
+                        )}
+                      </select>
+                    </div>
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.label} htmlFor="address.state">
+                        State
+                      </label>
+                      <select
+                        className={clsx(styles.input, styles.select)}
+                        name={`address.state`}
+                        value={values?.address?.state}
+                        onChange={(e) => {
+                          handleChange(e);
+                          getCities(
+                            e.target.value,
+                            initialValues?.address?.country
+                          );
+                          setInitialValues((prevValues) => ({
+                            ...prevValues,
+                            address: {
+                              ...prevValues.address,
+                              state: e.target.value,
+                            },
+                          }));
+                        }}
+                      >
+                        <option value="">Select</option>
+                        {states?.map((item: any, index: number) => (
+                          <option key={index} value={item?.name}>
+                            {item?.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.label} htmlFor="address.city">
+                        City
+                      </label>
+                      <select
+                        className={clsx(styles.input, styles.select)}
+                        name={`address.city`}
+                        value={values?.address?.city}
+                        onChange={(e) => {
+                          handleChange(e);
+                          setInitialValues((prevValues) => ({
+                            ...prevValues,
+                            address: {
+                              ...prevValues.address,
+                              city: e.target.value,
+                            },
+                          }));
+                        }}
+                      >
+                        <option value="">Select</option>
+                        {cities?.map((item: any, index: number) => (
+                          <option key={index} value={item}>
+                            {item}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.label} htmlFor="address.zipCode">
+                        Zip Code
+                      </label>
+                      <input
+                        type="text"
+                        id="zipCode"
+                        className={styles.input}
+                        placeholder="358896"
+                        name={`address.zipCode`}
+                        value={values?.address?.zipCode}
+                        onChange={(e) => {
+                          handleChange(e);
+                          setInitialValues((prevValues) => ({
+                            ...prevValues,
+                            address: {
+                              ...prevValues.address,
+                              zipCode: e.target.value,
+                            },
+                          }));
+                        }}
+                      />
+                    </div>
+                  </div>
+                </section>
+
+                <section className={styles.sectionCard}>
+                  <div className={styles.sectionHeader}>
+                    <h2 className={styles.sectionTitle}>
+                      Business Additional Details
+                    </h2>
+                  </div>
+                  <div className={styles.fieldGrid}>
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.label} htmlFor="business_type">
+                        User Type<span className={styles.required}>*</span>
+                      </label>
+                      <input
+                        type="text"
+                        id="business_type"
+                        className={styles.input}
+                        name="business_type"
+                        onChange={handleChange}
+                        disabled
+                        value={values.business_type}
+                      />
+                      {errors.business_type && touched.business_type && (
+                        <p className={styles.error}>
+                          {errors?.business_type as string}
+                        </p>
+                      )}
+                    </div>
+                    {values.business_type === 'Other' && (
+                      <div className={styles.fieldGroup}>
+                        <label className={styles.label} htmlFor="other_reason">
+                          Enter business type
+                        </label>
+                        <input
+                          type="text"
+                          id="other_reason"
+                          required
+                          className={styles.input}
+                          placeholder="Enter business type"
+                          name="other_reason"
+                          onChange={handleChange}
+                          value={values.other_reason}
+                        />
+                        {errors.other_reason && touched.other_reason && (
+                          <p className={styles.error}>
+                            {errors?.other_reason as string}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.label} htmlFor="categories">
+                      Categories of Interest
+                    </label>
+                    <div className={styles.tagGroup}>
+                      {categories?.map((category: any, index: any) => {
+                        const selected = values.categories.includes(
+                          category?.id
+                        );
+                        return (
+                          <button
+                            key={index}
+                            className={clsx(
+                              styles.chip,
+                              selected && styles.chipSelected
+                            )}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleSelectCategories(
+                                category?.id,
+                                setFieldValue,
+                                values.categories
+                              );
+                            }}
+                          >
+                            {category?.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {errors.categories && touched.categories && (
+                      <p className={styles.error}>{errors?.categories}</p>
+                    )}
+                  </div>
+
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.label} htmlFor="markets">
+                      Main Market<span className={styles.required}>*</span>
+                    </label>
+                    <div className={styles.tagGroup}>
+                      {markets?.map((market: any, index: any) => {
+                        const selected = values.markets.includes(market);
+                        return (
+                          <button
+                            key={index}
+                            className={clsx(
+                              styles.chip,
+                              selected && styles.chipSelected
+                            )}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleSelectMarkets(
+                                market,
+                                setFieldValue,
+                                values.markets
+                              );
+                            }}
+                          >
+                            {market}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {errors.markets && touched.markets && (
+                      <p className={styles.error}>{errors?.markets}</p>
+                    )}
+                  </div>
+                </section>
+
+                <div className={styles.formActions}>
+                  <button
+                    type="button"
+                    className={styles.secondaryButton}
+                    onClick={() => {
+                      window.location.href = '/app/profile';
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={loading || !(isValid && dirty)}
+                    className={styles.primaryButton}
+                  >
+                    {loading ? (
+                      <>
+                        <span
+                          className="spinner-border spinner-border-sm"
+                          role="status"
+                          aria-hidden="true"
+                        ></span>
+                        Saving
+                      </>
+                    ) : (
+                      'Save Changes'
+                    )}
+                  </button>
+                </div>
+              </form>
+            )}
+          </Formik>
         </div>
         <Toaster />
       </Spinner>

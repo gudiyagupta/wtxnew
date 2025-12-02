@@ -41,7 +41,7 @@
     text-align: center;
     color: #6c757d;
     font-size: 14px;
-    margin-bottom: 1.75rem;
+    margin: 1.75rem 0;
     line-height: 1.5;
     font-weight: 400;
 }
@@ -649,34 +649,65 @@ select.auth-form-input {
     max-width: 440px;
     background-color: #ffffff;
     border-radius: 24px;
-    padding: 32px 28px 36px;
+    padding: 12px 18px 36px;
     text-align: center;
     box-shadow: 0 24px 50px rgba(15, 23, 42, 0.18);
     position: relative;
 }
 
-.kyc-close-btn {
-    position: absolute;
-    top: 16px;
-    right: 18px;
-    border: none;
-    background: none;
-    font-size: 24px;
-    line-height: 1;
-    color: #94a3b8;
-    cursor: pointer;
-    transition: color 0.2s ease;
+.kyc-modal-header {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 8px;
+    text-align: left;
 }
 
-.kyc-close-btn:hover {
-    color: #1f2937;
+.kyc-back-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #1f2933;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    transition: background-color 0.2s ease;
+    box-shadow: none !important;
+    flex-shrink: 0;
+}
+
+.kyc-back-btn:hover {
+    background-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+.kyc-back-btn:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.kyc-header-spacer {
+    width: 36px;
+    min-width: 36px;
+    flex-shrink: 0;
 }
 
 .kyc-modal-title {
-    font-size: 20px;
-    font-weight: 700;
+    font-size: 18px;
+    font-weight: 600;
     color: #1f2933;
     margin: 0;
+    text-align: center;
+    flex: 1;
 }
 
 .kyc-modal-subtitle {
