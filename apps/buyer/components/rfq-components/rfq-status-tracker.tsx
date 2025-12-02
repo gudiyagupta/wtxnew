@@ -315,7 +315,7 @@ export default function RFQStatusTracker({
       )}
 
       {/* Payment Verified Action Section - Show when On Hold based on timeline or status */}
-      {orderStatusData?.getCurrentOrderStatus?.data?.orderStatus === 'PAYMENT_INITIATED' && (
+      {orderStatusData?.getCurrentOrderStatus?.data?.orderStatus === 'ON_HOLD' && (
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>
             Payment Verified. You can now start processing this order.
