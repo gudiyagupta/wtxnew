@@ -49,7 +49,11 @@ const areRangesEqual = (
   b?: { startDate?: string; endDate?: string },
 ) => !!a && !!b && a.startDate === b.startDate && a.endDate === b.endDate;
 
-const OrderList = () => {
+interface OrderListProps {
+  onCountChange?: (count: number) => void;
+}
+
+const OrderList = ({ onCountChange }: OrderListProps) => {
   const [orders, setOrders] = useState<any[]>([]);
   const [userId, setUserId] = useState('');
 
@@ -454,6 +458,12 @@ const OrderList = () => {
 
   const totalRecords = data?.searchOrders?.pagination?.totalCount || 0;
 
+  useEffect(() => {
+    if (typeof onCountChange === 'function') {
+      onCountChange(totalRecords);
+    }
+  }, [onCountChange, totalRecords]);
+
   // Handle page changes from pagination component 
   const handlePageChange = (selected: number) => {
     if (selected === currentPage) return;
@@ -659,13 +669,14 @@ const OrderList = () => {
                       {isPostedDropdownOpen && (
                         <div
                           className="position-absolute bg-white border rounded-3 shadow-sm mt-1 p-3"
-                          style={{ zIndex: 1050, minWidth: '200px', overflow: 'visible' }}
+                          style={{ zIndex: 1050, minWidth: '220px', right: 0 }}
                         >
                           <div className="d-flex flex-column gap-2">
                             {datePresets.map((preset) => (
                               <label
                                 key={preset.value}
                                 className="d-flex align-items-center gap-2 small mb-0"
+                                style={{ cursor: 'pointer' }}
                               >
                                 <input
                                   type="radio"
@@ -673,6 +684,7 @@ const OrderList = () => {
                                   className="form-check-input"
                                   checked={datePreset === preset.value}
                                   onChange={() => handleDatePresetSelect(preset.value)}
+                                  style={{ cursor: 'pointer' }}
                                 />
                                 <span>{preset.label}</span>
                               </label>
@@ -680,15 +692,16 @@ const OrderList = () => {
                           </div>
 
                           {datePreset === 'custom' && (
-                            <div className="mt-3">
+                            <div className="mt-3 pt-3" style={{ borderTop: '1px solid #e9ecef' }}>
                               <div className="d-flex flex-column gap-2">
                                 <DatePicker
                                   selected={customDateRange.startDate}
                                   onChange={(date) => handleCustomDateChange('startDate', date)}
                                   placeholderText="From"
                                   maxDate={customDateRange.endDate ?? new Date()}
-                                  className="form-control"
-                                  portalId="order-posted-on-start-date"
+                                  className="form-control form-control-sm"
+                                  popperPlacement="bottom-end"
+                                  dateFormat="MMM d, yyyy"
                                 />
                                 <DatePicker
                                   selected={customDateRange.endDate}
@@ -696,11 +709,12 @@ const OrderList = () => {
                                   placeholderText="To"
                                   minDate={customDateRange.startDate ?? undefined}
                                   maxDate={new Date()}
-                                  className="form-control"
-                                  portalId="order-posted-on-end-date"
+                                  className="form-control form-control-sm"
+                                  popperPlacement="bottom-end"
+                                  dateFormat="MMM d, yyyy"
                                 />
                               </div>
-                              <div className="d-flex justify-content-end gap-2 mt-3">
+                              <div className="d-flex justify-content-between gap-2 mt-3">
                                 <button
                                   type="button"
                                   className="btn-internal-4 btn-sm px-3"

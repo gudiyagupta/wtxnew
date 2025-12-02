@@ -5,6 +5,7 @@ import DataRequestModal from './RequestDataModal';
 import { useMutation } from '@apollo/client';
 import { CREATE_GDPR_DATA_REQUEST } from 'apps/ppd/graphql/queries/gdpr';
 import toast from 'react-hot-toast';
+import Cookies from 'js-cookie';
 
 const dataOptions = [
   {
@@ -66,7 +67,7 @@ const RequestData: React.FC = () => {
   const [loadingKey, setLoadingKey] = useState<string | null>(null); // Track which key is loading
 
   useEffect(() => {
-    const userID = localStorage.getItem('userId') || '';
+    const userID = Cookies.get('userId') || '';
     setBuyerId(userID);
   }, []);
 

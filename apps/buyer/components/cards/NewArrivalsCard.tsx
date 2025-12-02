@@ -1,6 +1,7 @@
 import React from 'react';
 import './NewArrivalsCard.css';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
+import { useConvertedPrice } from 'apps/buyer/utils/currency';
 
 interface NewArrivalsCardProps {
   id: string;
@@ -35,7 +36,7 @@ export const NewArrivalsCard: React.FC<NewArrivalsCardProps> = ({
       window.location.href = href;
     }
   };
-
+  const { convertPrice } = useConvertedPrice();
   return (
     <div className="new-arrivals-card" onClick={handleClick}>
       <div className="card-image-container">
@@ -60,14 +61,22 @@ export const NewArrivalsCard: React.FC<NewArrivalsCardProps> = ({
      <div className="price-section">
   {currentPrice > 0 ? (
     <>
-      <span className="current-price">${currentPrice}</span>
+      <span className="current-price">
+        {/* ${currentPrice} */}
+        {convertPrice(currentPrice)}
+        </span>
       {originalPrice && (
-        <span className="original-price">${originalPrice}</span>
+        // <span className="original-price">${originalPrice}</span>
+          <span className="original-price">{convertPrice(originalPrice)}
+          {/* ${originalPrice} */}
+          </span>
       )}
     </>
   ) : (
     originalPrice && (
-      <span className="current-price">${originalPrice}</span>
+      <span className="current-price"> {convertPrice(originalPrice)}
+      {/* ${originalPrice} */}
+      </span>
     )
   )}
   <span className="price-unit">Per {unitType}</span>

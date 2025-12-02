@@ -1,4 +1,5 @@
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
+import { useConvertedPrice } from 'apps/buyer/utils/currency';
 import React from 'react';
 
 type Variant = 'largeHero' | 'history' | 'compact';
@@ -37,7 +38,7 @@ export const ProductTile: React.FC<ProductTileProps> = ({
     e.preventDefault();
     window.location.href = href;
   };
-
+  const { convertPrice } = useConvertedPrice();
   return (
     <a href={href || '#'} onClick={onClick} className="text-decoration-none text-inherit">
       <div className={`product-tile ${variant}`}>
@@ -97,12 +98,12 @@ export const ProductTile: React.FC<ProductTileProps> = ({
               {
                 discountedPrice?
                 <>
-                <span className='tile-price me-1'>{discountedPrice}</span>
-            <div className="original-price me-1">{priceLabel} </div>
+                <span className='tile-price me-1'>{convertPrice(discountedPrice)}</span>
+            <div className="original-price me-1">{convertPrice(priceLabel)} </div>
                 </>
                 :
                 <>
-                   <div className="tile-price me-1">{priceLabel} </div>
+                   <div className="tile-price me-1">{convertPrice(priceLabel)} </div>
                 </>
               }
             {/* <span className='tile-price me-1'>{discountedPrice}</span>

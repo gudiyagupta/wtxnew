@@ -19,6 +19,7 @@ import {
   SET_AI_HISTORY_DATA,
   SET_AI_LOCAL_DATA,
 } from '../app/(store)/constant';
+import { convertPriceInstant } from './currency';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -362,6 +363,8 @@ export const GetAiHistory = async (dispatch?: any) => {
           let response: any = '';
           if (matchedResponse?.source === 'gpt') {
             response = matchedResponse.message;
+          } else if (matchedResponse?.source === 'supplier') {
+            response = matchedResponse.message;
           } else if (
             (matchedResponse?.intent === 'ppd' ||
               matchedResponse?.intent === 'price-comparison') &&
@@ -383,6 +386,9 @@ export const GetAiHistory = async (dispatch?: any) => {
               console.error('Failed to parse elastic search response:', e);
               response = matchedResponse.message;
             }
+          } else if (matchedResponse?.source) {
+            // Fallback for any other source types
+            response = matchedResponse.message;
           }
 
           return {
@@ -470,13 +476,8 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any, page?: st
 
 export const formatDecimalPrice = (price: any) => {
   if (!price) return 'N/A';
-  // Check if the number is an integer
-  if (Number?.isInteger(price)) {
-    return `$ ${price}`;
-  } else {
-    // Format the number to 2 decimal places
-    return `$ ${price?.toFixed(2)}`;
-  }
+  // Use convertPriceInstant for currency conversion (non-hook version)
+  return convertPriceInstant(price);
 };
 
 export const parseHtmlString = (content: string) => {

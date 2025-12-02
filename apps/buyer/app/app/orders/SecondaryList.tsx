@@ -31,7 +31,11 @@ type SecondaryFilterState = {
   listingType?: string;
 };
 
-const SecondaryList = () => {
+interface SecondaryListProps {
+  onCountChange?: (count: number) => void;
+}
+
+const SecondaryList = ({ onCountChange }: SecondaryListProps) => {
   const pathName = usePathname();
   const [secondaryOrders, setSecondaryOrders] = useState<any[]>([]);
   const [userId, setUserId] = useState('');
@@ -83,6 +87,14 @@ const SecondaryList = () => {
   useEffect(() => {
     setSecondaryOrders(getSecondaryData);
   }, [getSecondaryData]);
+
+  const totalSecondaryRecords = secondaryOrders.length;
+
+  useEffect(() => {
+    if (typeof onCountChange === 'function') {
+      onCountChange(totalSecondaryRecords);
+    }
+  }, [onCountChange, totalSecondaryRecords]);
 
   useEffect(() => {
     const cleanup = initializeSocketListeners(

@@ -1,5 +1,5 @@
 import PublicFooter from 'apps/seller/components/public-footer/public-footer';
-import PublicHeader from 'apps/seller/components/public-header/public-header';
+import ConditionalPublicHeader from './components/ConditionalPublicHeader';
 
 export default function RootLayout({
   children,
@@ -8,7 +8,7 @@ export default function RootLayout({
 }) {
   return (
     <>
-      <PublicHeader />
+      <ConditionalPublicHeader />
       {children}
       <PublicFooter />
     </>

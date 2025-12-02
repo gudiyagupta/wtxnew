@@ -1,9 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
 .wrapper {
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   background-color: #ffffff;
-  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.05);
   overflow: hidden;
+  font-family: 'DM Sans', sans-serif;
 }
 
 .scrollArea {
@@ -61,8 +63,8 @@
 
 .cell {
   padding: 16px 20px;
-  border-bottom: 1px solid #edf2f7;
-  color: #1f2937;
+  border-bottom: 1px solid #ccc9c9;
+  color: #393939 !important;
   font-weight: 500;
   background-color: #ffffff;
 }

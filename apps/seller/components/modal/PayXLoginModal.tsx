@@ -1,18 +1,18 @@
 'use client';
 // third party
-import { Field, Formik } from 'formik';
+import { Formik } from 'formik';
 import { useMutation } from '@apollo/client';
 import toast from 'react-hot-toast';
 import { Eye, EyeOff } from 'lucide-react';
+import clsx from 'clsx';
 // custom
-import { CustomInput } from '../customFields/customComponents';
-import PrimaryButton from '../buttons/PrimaryButton';
 import validationSchema from '../../validations/loginValidation';
-import ModalHeader from './ModalHeader';
+import RightSidebarModal from './RightSidebarModal';
 // api
-import { PAYX_LOGIN, VERIFYLINKPAYX } from "apps/seller/graphql/mutation/payx";
-import Cookies from "js-cookie";
+import { PAYX_LOGIN, VERIFYLINKPAYX } from 'apps/seller/graphql/mutation/payx';
+import Cookies from 'js-cookie';
 import { useState } from 'react';
+import styles from './PayXLoginModal.module.css';
 
 // props
 interface Props {
@@ -32,7 +32,8 @@ const PayXLoginModal: React.FC<Props> = ({
   });
   // api - verify & link payx
   const [verifyLinkPayxAction] = useMutation(VERIFYLINKPAYX);
-    const [showPassword, setShowPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [focusedField, setFocusedField] = useState<string | null>(null);
 
   // initial values for form
   const initialValues = {
@@ -65,110 +66,122 @@ const PayXLoginModal: React.FC<Props> = ({
     }
   };
 
-    // function to handle login
+  // function to handle login
   const handlePayxLogin = async (values: any, resetForm: any) => {
-        const userID = Cookies.get('userId') || '';
-        const jwtToken = Cookies.get('accessToken') || '';
-        try {
-            // api call - login
-            const { data } = await payxloginAction({
-                variables: {
-                    input: {
-                        email: values?.email,
-                        password: values?.password,
-                        grantType: 'PASSWORD',
-                        platformType: 'wtx',
-                        wtxJwtToken: jwtToken,
-                        wtxUserId: userID
-                    }
-                },
-            });
-            // handle success 
-            if (data?.signIn?.status === 'success') {
-                // toast.success(data?.signIn?.message)
-                resetForm()
-                handleSuccessPayXLogin()
-                handleLinkPayxAccount(data?.signIn)
-            } else {
-                toast.error(data?.signIn?.message);
-            }
-        } catch (err: any) {
-            toast.error(err.message);
-        }
+    const userID = Cookies.get('userId') || '';
+    const jwtToken = Cookies.get('accessToken') || '';
+    try {
+      // api call - login
+      const { data } = await payxloginAction({
+        variables: {
+          input: {
+            email: values?.email,
+            password: values?.password,
+            grantType: 'PASSWORD',
+            platformType: 'wtx',
+            wtxJwtToken: jwtToken,
+            wtxUserId: userID,
+          },
+        },
+      });
+      // handle success
+      if (data?.signIn?.status === 'success') {
+        resetForm();
+        handleSuccessPayXLogin();
+        handleLinkPayxAccount(data?.signIn);
+      } else {
+        toast.error(data?.signIn?.message);
+      }
+    } catch (err: any) {
+      toast.error(err.message);
     }
+  };
 
   return (
-    <>
-      <div>
-        <div
-          className="modal show d-block"
-          id="exampleModalCenter"
-          role="dialog"
-          aria-labelledby="exampleModalCenterTitle"
-          aria-hidden="true"
-        >
-          <div className="modal-dialog modal-dialog-centered" role="document">
-            <div className="modal-content position-relative">
-              <ModalHeader title="PayX Login" handleClose={handleClose} />
-
-              <Formik
-                initialValues={initialValues}
-                enableReinitialize
-                validationSchema={validationSchema}
-                onSubmit={(values, { resetForm }) => {
-                  handlePayxLogin(values, resetForm);
-                }}
-              >
-                {({ values, errors, touched, handleChange, handleSubmit }) => (
-                  <form onSubmit={handleSubmit}>
-                    <div className="modal-body">
-                      {/* Email */}
-                      <Field
-                        component={CustomInput}
-                        label="Email"
-                        name="email"
-                        className="form-control mb-3"
-                        type="text"
-                        showLabel
-                      />
-
-                      {/* subject */}
-                       <div className="position-relative">
-                      <Field
-                        component={CustomInput}
-                        label="Password"
-                        name="password"
-                        className="form-control mb-3 pe-5"
-                        type={showPassword ? 'text' : 'password'}
-                        showLabel
-                      />
-                      <button
-                        type="button"
-                        className="btn position-absolute end-0  translate-middle-y me-2 p-0 border-0 bg-transparent"
-                        style={{top:"40%"}}
-                        onClick={() => setShowPassword(!showPassword)}
-                        tabIndex={-1}
-                      >
-                        {showPassword ? (
-                          <EyeOff size={18} className="text-secondary" />
-                        ) : (
-                          <Eye size={18} className="text-secondary" />
-                        )}
-                      </button>
-                    </div>
-                    
-
-                      {/* PayX Login button */}
-                      <PrimaryButton btnText="Login" isLoading={false} />
-                    </div>
-                  </form>
+    <RightSidebarModal
+      open
+      onClose={() => handleClose?.()}
+      title="PayX Login"
+      width={567}
+    >
+      <Formik
+        initialValues={initialValues}
+        enableReinitialize
+        validationSchema={validationSchema}
+        onSubmit={(values, { resetForm }) => {
+          handlePayxLogin(values, resetForm);
+        }}
+      >
+        {({
+          values,
+          errors,
+          touched,
+          handleChange,
+          handleSubmit,
+          handleBlur,
+        }) => (
+          <form onSubmit={handleSubmit} className={styles.form}>
+            <div className={styles.fieldGroup}>
+              <div className={styles.field}>
+                <input
+                  type="text"
+                  name="email"
+                  placeholder="Enter Email ID"
+                  value={values.email}
+                  onChange={handleChange}
+                  onBlur={(event) => {
+                    setFocusedField(null);
+                    handleBlur(event);
+                  }}
+                  onFocus={() => setFocusedField('email')}
+                  className={clsx(styles.input, {
+                    [styles.inputFocused]: focusedField === 'email',
+                  })}
+                />
+                {touched.email && errors.email && (
+                  <p className="text-danger small mb-0 mt-1">{errors.email}</p>
                 )}
-              </Formik>
+              </div>
+
+              <div className={styles.field} style={{ position: 'relative' }}>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  name="password"
+                  placeholder="Enter Password"
+                  value={values.password}
+                  onChange={handleChange}
+                  onBlur={(event) => {
+                    setFocusedField(null);
+                    handleBlur(event);
+                  }}
+                  onFocus={() => setFocusedField('password')}
+                  className={clsx(styles.input, {
+                    [styles.inputFocused]: focusedField === 'password',
+                  })}
+                  style={{ paddingRight: '48px' }}
+                />
+                <button
+                  type="button"
+                  className={clsx(styles.passwordToggle, 'position-absolute')}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+                {touched.password && errors.password && (
+                  <p className="text-danger small mb-0 mt-1">
+                    {errors.password}
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </>
+
+            <button type="submit" className={styles.submitButton}>
+              Log In
+            </button>
+          </form>
+        )}
+      </Formik>
+    </RightSidebarModal>
   );
 };
 

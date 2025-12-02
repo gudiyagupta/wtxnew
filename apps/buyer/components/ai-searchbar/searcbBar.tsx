@@ -8,6 +8,7 @@ import { usePathname } from 'next/navigation';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_SEARCH } from 'apps/buyer/constants/mix_panel_constant';
 import ProductSlider from '../product-slider/ProductSlider';
+import Cookies from 'js-cookie';
 
 export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
   const dispatch = useDispatch();
@@ -30,6 +31,23 @@ export const AiSearchBar = ({ id, forceAiEnabled = false }: any) => {
             response?.source === 'elasticsearch'
               ? '/ai-product/'
               : '/ai-business-research';
+          
+          // If user is not logged in, store redirect path for after login
+          const token = Cookies.get('accessToken');
+          if (!token && pathname === '/') {
+            // Generate or get visitorTempId
+            let visitorTempId = sessionStorage.getItem('visitorTempId');
+            if (!visitorTempId) {
+              visitorTempId = `visitor_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+              sessionStorage.setItem('visitorTempId', visitorTempId);
+              // Set cookie with same ID
+              document.cookie = `visitorTempId=${visitorTempId}; path=/; max-age=3600`; // 1 hour expiry
+            }
+            
+            // Store redirect path
+            sessionStorage.setItem('redirectPath', path);
+          }
+          
           window.location.href = path;
         } catch (error) {
           console.error('Error fetching data', error);
