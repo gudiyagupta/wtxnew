@@ -3,10 +3,11 @@ import { useQuery } from '@apollo/client';
 import { formatDate, slugify } from 'apps/buyer/utils/functions';
 import { rfqProfileQuery, ChatUser } from 'apps/buyer/utils/rfqProfileQuery';
 import { debounce } from 'apps/buyer/utils/elasticsearch';
-import RFQCard from '../cards/rfq-card-1';
+import CommonInfoCard from '../cards/common-info-card';
 import CustomPagination from '../pagination/CustomPagination';
 import { GET_ORDERS } from 'apps/buyer/graphql/queries';
 import Cookies from 'js-cookie';
+import RightSidebarModal from '../modal/RightSidebarModal';
 import './profile-modal.css';
 
 interface ProfileModalProps {
@@ -602,15 +603,35 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
           <div>
             {rfqsData && rfqsData.length > 0 ? (
               <>
-                {rfqsData.map((rfq: any, index: number) => (
-                  <div key={index} className="mb-3">
-                    <RFQCard
-                      data={transformRFQData(rfq)}
-                      type="profile"
-                      TabType={userInfo.userType}
-                    />
-                  </div>
-                ))}
+                {rfqsData.map((rfq: any, index: number) => {
+                  const transformedData = transformRFQData(rfq);
+                  const statusMap: { [key: string]: 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'secondary' } = {
+                    'Raised': 'success',
+                    'Ongoing': 'warning',
+                    'Accepted': 'info',
+                    'Cancelled': 'danger'
+                  };
+                  
+                  return (
+                    <div key={index} className="mb-3">
+                      <CommonInfoCard
+                        title="RFQ ID"
+                        titleValue={transformedData.title_value}
+                        badges={transformedData.labels?.map((label: any) => ({
+                          name: label.name,
+                          variant: (statusMap[label.name] || 'secondary') as 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'secondary'
+                        }))}
+                        items={transformedData.items?.map((item: any) => ({
+                          key: item.key,
+                          value: item.value
+                        })) || []}
+                        onViewDetails={transformedData.actions?.[0]?.handler}
+                        viewButtonLabel="View Details"
+                        showViewButton={true}
+                      />
+                    </div>
+                  );
+                })}
                 {rfqTotalItems > pageSize && (
                   <div className="mt-4">
                     <CustomPagination
@@ -729,12 +750,23 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
             <div className="row">
               {transformedOrders.map((order: any, index: number) => (
                 <div key={index} className="col-12 mb-3">
-                  <RFQCard
-                    data={order}
-                    type="open"
-                    onView={() => {
-                      console.log('View order:', order.title_value);
-                    }}
+                  <CommonInfoCard
+                    title="Order ID"
+                    titleValue={order.title_value}
+                    badges={order.labels?.map((label: any) => ({
+                      name: label.name,
+                      variant: 'info'
+                    }))}
+                    items={[
+                      { key: 'Product', value: order.subtitle1 },
+                      ...order.items.map((item: any) => ({
+                        key: item.key,
+                        value: item.value
+                      }))
+                    ]}
+                    onViewDetails={order.actions?.[0]?.handler}
+                    viewButtonLabel="View Details"
+                    showViewButton={true}
                   />
                 </div>
               ))}
@@ -761,92 +793,85 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
     );
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div>
-      <div
-        className="modal show d-block profile-modal"
-        style={{ background: '#00000080' }}
-        id="profileModalCenter"
-        role="dialog"
-        aria-labelledby="profileModalCenterTitle"
-        aria-hidden="true"
-      >
-        <div
-          className="modal-dialog filter-modal modal-dialog-centered modal-lg"
-          role="document"
-        >
-          <div className="modal-content position-relative p-0">
-            {/* Close Button */}
-            <div
-              className="position-absolute"
-              style={{ right: '10px', top: '10px', zIndex: 10 }}
+    <RightSidebarModal
+      open={isOpen}
+      onClose={onClose}
+      title="Profile"
+      width={700}
+      ariaLabel="User Profile"
+      showCloseButton={true}
+      closeLabel="Close Profile"
+      // contentClassName="p-0"
+    >
+      {/* Tab Navigation */}
+      <div className="border-bottom" style={{ margin: '-24px -24px 0 -24px' }}>
+        <ul className="nav nav-tabs border-0 px-3 pt-4" id="profileTabs" style={{ marginBottom: '-1px' }}>
+          <li className="nav-item">
+            <button
+              className={`nav-link ${activeTab === 'basic' ? 'active' : ''}`}
+              onClick={() => setActiveTab('basic')}
+              style={{ 
+                border: 'none', 
+                borderBottom: activeTab === 'basic' ? '2px solid #0d6efd' : 'none',
+                background: 'transparent',
+                color: activeTab === 'basic' ? '#0d6efd' : '#6c757d',
+                fontWeight: activeTab === 'basic' ? '600' : '400'
+              }}
             >
-              <button
-                type="button"
-                className="btn-close fs-5 text-dark"
-                onClick={onClose}
-              >
-                {/* × */}
-              </button>
-            </div>
+              Basic Information
+            </button>
+          </li>
+          <li className="nav-item">
+            <button
+              className={`nav-link ${activeTab === 'rfqs' ? 'active' : ''}`}
+              onClick={() => setActiveTab('rfqs')}
+              style={{ 
+                border: 'none', 
+                borderBottom: activeTab === 'rfqs' ? '2px solid #0d6efd' : 'none',
+                background: 'transparent',
+                color: activeTab === 'rfqs' ? '#0d6efd' : '#6c757d',
+                fontWeight: activeTab === 'rfqs' ? '600' : '400'
+              }}
+            >
+              Quote
+            </button>
+          </li>
+          <li className="nav-item">
+            <button
+              className={`nav-link ${activeTab === 'orders' ? 'active' : ''}`}
+              onClick={() => setActiveTab('orders')}
+              style={{ 
+                border: 'none', 
+                borderBottom: activeTab === 'orders' ? '2px solid #0d6efd' : 'none',
+                background: 'transparent',
+                color: activeTab === 'orders' ? '#0d6efd' : '#6c757d',
+                fontWeight: activeTab === 'orders' ? '600' : '400'
+              }}
+            >
+              Orders
+            </button>
+          </li>
+        </ul>
+      </div>
 
-            {/* Modal Header */}
-            <div className="text-dark p-3">
-              <h5 className="modal-title text-center mb-0">Profile</h5>
-            </div>
-
-            {/* Tab Navigation */}
-            <div className="bg-light">
-              <ul className="nav nav-tabs border-0" id="profileTabs">
-                <li className="nav-item">
-                  <button
-                    className={`nav-link ${activeTab === 'basic' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('basic')}
-                  >
-                    Basic Information
-                  </button>
-                </li>
-                <li className="nav-item">
-                  <button
-                    className={`nav-link ${activeTab === 'rfqs' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('rfqs')}
-                  >
-                    Quote
-                  </button>
-                </li>
-                <li className="nav-item">
-                  <button
-                    className={`nav-link ${activeTab === 'orders' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('orders')}
-                  >
-                    Orders
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            {/* Tab Content */}
-            <div className="tab-content p-4" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
-              {loading ? (
-                <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
-                  <div className="spinner-border text-primary" role="status">
-                    <span className="visually-hidden">Loading...</span>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  {activeTab === 'basic' && renderBasicInformation()}
-                  {activeTab === 'rfqs' && renderRFQs()}
-                  {activeTab === 'orders' && renderOrders()}
-                </>
-              )}
+      {/* Tab Content */}
+      <div className="pt-4">
+        {loading ? (
+          <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '200px' }}>
+            <div className="spinner-border text-primary" role="status">
+              <span className="visually-hidden">Loading...</span>
             </div>
           </div>
-        </div>
+        ) : (
+          <>
+            {activeTab === 'basic' && renderBasicInformation()}
+            {activeTab === 'rfqs' && renderRFQs()}
+            {activeTab === 'orders' && renderOrders()}
+          </>
+        )}
       </div>
-    </div>
+    </RightSidebarModal>
   );
 };
 

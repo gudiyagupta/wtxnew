@@ -393,14 +393,16 @@ const Message = () => {
         };
         setChatList([newUser, ...chatList]);
       }
-    } else if (!prefetchedSeller && !selectedUser && chatList.length > 0) {
-      // Avoid auto-selecting first chat if productDetails or mDetails redirect is pending
-      const hasRedirectData = !!localStorage.getItem('productDetails') || !!localStorage.getItem('mDetails');
-      if (!hasRedirectData) {
-        setmesssageLoading(true);
-        selectChat(chatList[0], 0);
-      }
     }
+    // Don't auto-select any chat - let user click to open
+    // else if (!prefetchedSeller && !selectedUser && chatList.length > 0) {
+    //   // Avoid auto-selecting first chat if productDetails or mDetails redirect is pending
+    //   const hasRedirectData = !!localStorage.getItem('productDetails') || !!localStorage.getItem('mDetails');
+    //   if (!hasRedirectData) {
+    //     setmesssageLoading(true);
+    //     selectChat(chatList[0], 0);
+    //   }
+    // }
 
     if (prefetchedSeller && !loading) {
       const existingIndex = chatList.findIndex(
@@ -679,11 +681,18 @@ const Message = () => {
   // When user clicks on particular chat
   const handleUserClick = (user: any, index: number) => {
     setmesssageLoading(true);
-      setUserName({ name: user?.receiverUser?.fullName, index });
-      selectChat(user, index);
+    setUserName({ name: user?.receiverUser?.fullName, index });
+    selectChat(user, index);
     setMentionedPoList([]);
     setMentionedRfqList([]);
     setValue('');
+  };
+
+  // Handle back button click - return to chat list
+  const handleBackToList = () => {
+    setSelectedUser(null);
+    setIsChatOpen(false);
+    setActiveChatIndex(0);
   };
 
   // Handle Message Response
@@ -1244,95 +1253,93 @@ const Message = () => {
       {!loading && chatList?.length > 0 ? (
         <div className="container">
           <div className="row h-100">
-            <div className="col-sm-12 col-md-12 mt-10 mt-md-5 h-100">
-              <div className="card chat-fixed-height p-0 pe-2">
+            <div className="col-sm-12 col-md-12 h-100">
+              <div className="card chat-fixed-height p-0 pe-2" style={{border: 'none'}}>
                 <div className="card-body">
                   <div className="container-fluid h-100">
                     <div className="row h-100">
-                      <div
-                        className={`col-md-12 col-lg-3 bg-white sidebar chat-fixed-height ${
-                          isChatOpen ? 'd-none d-lg-block' : 'd-block'
-                        }`}
-                      >
-                        {/* Chat Sidebar Search */}
-                        <ChatSidebarSearch
-                          chatList={chatList}
-                          setSearchChatList={setSearchChatList}
-                          setSearchChat={setSearchChat}
-                          onNewChat={handleNewChat}
-                        />
-                        {/* Chat side bar */}
-                        <ChatSidebar
-                          mainChatList={mainChatList}
-                          selectedUser={selectedUser}
-                          hoveredUser={hoveredUser}
-                          setHoveredUser={setHoveredUser}
-                          handleUserClick={handleUserClick}
-                          formatDate={formatDate}
-                        />
-                      </div>
-
-                      <div
-                        className={`col-md-12 col-lg-9 chat chat-fixed-height ${
-                          !isChatOpen ? 'd-none d-lg-block' : 'd-block'
-                        }`}
-                      >
-                        {/* Main Chat Header*/}
-                        <ChatHeader
-                          selectedUser={selectedUser}
-                          userName={userName}
-                          searchMessage={searchMessage}
-                          setSearchMessage={setSearchMessage}
-                          messageList={messageList}
-                          setSearchMessageList={setSearchMessageList}
-                          SetStartDate={SetStartDate}
-                          SetEndDate={SetEndDate}
-                          setCustomSelected={setCustomSelected}
-                          clearChatHandler={clearChatHandler}
-                          muteUnMuteChatHandler={muteUnMuteChatHandler}
-                          setIsChatOpen={setIsChatOpen}
-                        />
-                        {/* Main Chat Component */}
-                        <ChatComponent
-                          media={media}
-                          searchMessage={searchMessage}
-                          mentionedPoList={mentionedPoList}
-                          mentionedRfqList={mentionedRfqList}
-                          startDate={startDate}
-                          endDate={endDate}
-                          searchMessageList={searchMessageList}
-                          customSelected={customSelected}
-                          messageList={messageList}
-                          chatContainerRef={chatContainerRef}
-                          setSearchMessageList={setSearchMessageList}
-                          SetStartDate={SetStartDate}
-                          rfqdata={rfqdata}
-                          router={router}
-                          messageLoading={messsageLoading}
-                          isOtherTyping={isOtherTyping}
-                          onReply={handleReply}
-                        />
-
-                        <div>
-                          {/* Main Chat Box Bottom */}
-                          <ChatBox
-                            media={media}
-                            mentionedPoList={mentionedPoList}
-                            mentionedRfqList={mentionedRfqList}
-                            taggedProduct={taggedProduct}
-                            onRemoveProduct={() => setTaggedProduct(null)}
-                            value={value}
-                            setValue={setValue}
-                            sendMessageHandler={sendMessageHandler}
-                            setOpenMessageOrder={setOpenMessageOrder}
-                            setOpenRFD={setOpenRFD}
-                            setMedia={setMedia}
-                            replyToMessage={replyToMessage}
-                            onClearReply={handleClearReply}
-                            onTyping={emitTyping}
+                      {/* Chat List - Full Screen when no chat selected */}
+                      {!selectedUser && (
+                        <div className="col-12 bg-white chat-fixed-height" style={{ padding: 0 }}>
+                          {/* Chat Sidebar Search */}
+                          <ChatSidebarSearch
+                            chatList={chatList}
+                            setSearchChatList={setSearchChatList}
+                            setSearchChat={setSearchChat}
+                            onNewChat={handleNewChat}
+                          />
+                          {/* Chat side bar */}
+                          <ChatSidebar
+                            mainChatList={mainChatList}
+                            selectedUser={selectedUser}
+                            hoveredUser={hoveredUser}
+                            setHoveredUser={setHoveredUser}
+                            handleUserClick={handleUserClick}
+                            formatDate={formatDate}
                           />
                         </div>
-                      </div>
+                      )}
+
+                      {/* Chat Conversation - Full Screen when chat selected */}
+                      {selectedUser && (
+                        <div className="col-12 chat chat-fixed-height">
+                          {/* Main Chat Header*/}
+                          <ChatHeader
+                            selectedUser={selectedUser}
+                            userName={userName}
+                            searchMessage={searchMessage}
+                            setSearchMessage={setSearchMessage}
+                            messageList={messageList}
+                            setSearchMessageList={setSearchMessageList}
+                            SetStartDate={SetStartDate}
+                            SetEndDate={SetEndDate}
+                            setCustomSelected={setCustomSelected}
+                            clearChatHandler={clearChatHandler}
+                            muteUnMuteChatHandler={muteUnMuteChatHandler}
+                            setIsChatOpen={handleBackToList}
+                          />
+                          {/* Main Chat Component */}
+                          <ChatComponent
+                            media={media}
+                            searchMessage={searchMessage}
+                            mentionedPoList={mentionedPoList}
+                            mentionedRfqList={mentionedRfqList}
+                            startDate={startDate}
+                            endDate={endDate}
+                            searchMessageList={searchMessageList}
+                            customSelected={customSelected}
+                            messageList={messageList}
+                            chatContainerRef={chatContainerRef}
+                            setSearchMessageList={setSearchMessageList}
+                            SetStartDate={SetStartDate}
+                            rfqdata={rfqdata}
+                            router={router}
+                            messageLoading={messsageLoading}
+                            isOtherTyping={isOtherTyping}
+                            onReply={handleReply}
+                          />
+
+                          <div>
+                            {/* Main Chat Box Bottom */}
+                            <ChatBox
+                              media={media}
+                              mentionedPoList={mentionedPoList}
+                              mentionedRfqList={mentionedRfqList}
+                              taggedProduct={taggedProduct}
+                              onRemoveProduct={() => setTaggedProduct(null)}
+                              value={value}
+                              setValue={setValue}
+                              sendMessageHandler={sendMessageHandler}
+                              setOpenMessageOrder={setOpenMessageOrder}
+                              setOpenRFD={setOpenRFD}
+                              setMedia={setMedia}
+                              replyToMessage={replyToMessage}
+                              onClearReply={handleClearReply}
+                              onTyping={emitTyping}
+                            />
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

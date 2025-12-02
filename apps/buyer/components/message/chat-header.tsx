@@ -89,7 +89,9 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
     );
   };
   const handleBackClick = () => {
-    setIsChatOpen(false);
+    if (typeof setIsChatOpen === 'function') {
+      setIsChatOpen();
+    }
   };
 
   // Function to determine user type and get user ID for profile
@@ -173,7 +175,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
     <div className="chat-header d-flex align-items-md-center flex-column flex-md-row">
       <div className="avatar-container d-flex flex-row align-items-center">
         <button
-          className="input-group-buttons d-block d-lg-none"
+          className="input-group-buttons d-block"
           onClick={handleBackClick}
         >
           <img src={backIcon.src} alt="Back" width={28} height={28} />
