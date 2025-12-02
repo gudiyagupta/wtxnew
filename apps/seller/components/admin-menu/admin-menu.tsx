@@ -68,8 +68,8 @@ export function AdminMenu() {
   const rfqItems = [
     { name: 'New RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: 'file-earmark-text' },
     { name: 'RFQ & PO', href: rfqItem?.href || '/app/rfq', icon: 'file-earmark-text' },
-    { name: 'Ongoing', href: (rfqItem?.href || '/app/ongoing-rfq') + '?status=ongoing', icon: 'clock' },
-    { name: 'Awarded', href: (rfqItem?.href || '/app/rfq') + '?status=awarded', icon: 'file-earmark-check' },
+    { name: 'Ongoing', href: '/app/ongoing-rfq', icon: 'clock' },
+    { name: 'Awarded', href:  '/app/awarded-rfq' , icon: 'file-earmark-check' },
   ];
 
   const orderItems = [
