@@ -665,7 +665,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
               <span>Your voice data is processed locally and never stored or transmitted.</span>
             </div>
             <div className="permission-actions">
-              <button className="voice-nav-request-permission" onClick={requestMicrophonePermission}>
+              <button className="voice-nav-request-permission text-nowrap" onClick={requestMicrophonePermission}>
                   <FaMicrophone size={20} /> Request Permission
               </button>
               <button className="voice-nav-cancel" onClick={handleClose}>
@@ -704,11 +704,11 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
               <button className="voice-nav-mic-button active">
                 <Mic size={32} />
               </button>
-              <div className="voice-nav-pulse-rings">
+              {/* <div className="voice-nav-pulse-rings">
                 <div className="pulse-ring"></div>
                 <div className="pulse-ring"></div>
                 <div className="pulse-ring"></div>
-              </div>
+              </div> */}
             </div>
 
             <div className="listening-status">
