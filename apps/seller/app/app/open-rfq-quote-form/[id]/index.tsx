@@ -824,6 +824,12 @@ console.log("formdata",formData)
         } else {
           toast.dismiss(toastId);
           toast.success(responseData?.message || 'Quote updated successfully');
+          AddSellerQuoteRecommendation({
+            rfqId: id,
+            quoteId: data?.insertOngoingDiscussionRFQDetailsById?.quoteId,
+            rfqType: 'Seller',
+          });
+
         }
       } else {
         // api calling - send open RFQ quote

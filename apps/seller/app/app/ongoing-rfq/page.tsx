@@ -16,11 +16,6 @@ import OngoingRfqCard from 'apps/seller/components/cards/OngoingRfqCard';
 
 type SortKey = 'Sort By' | 'NEW_TO_OLD' | 'OLD_TO_NEW';
 
-interface OngoingRfqProps {
-  rfqs?: RfqItem[];
-  showCreateButton?: boolean;
-}
-
 type StatusFilterType = 'all' | 'OpenRFQ' | 'InvitedRFQ';
 
 const statusOptions: FilterOption<StatusFilterType>[] = [
@@ -167,10 +162,7 @@ const formatCountLabel = (count: number) => {
   return ` ${suffix} `;
 };
 
-const OngoingRfq = ({
-  rfqs: propRfqs,
-  showCreateButton = true, // kept for API compatibility
-}: OngoingRfqProps) => {
+const OngoingRfqPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilterType>('all');
   const [sortBy, setSortBy] = useState<SortKey>('NEW_TO_OLD');
@@ -241,8 +233,8 @@ const OngoingRfq = ({
   // Get total count from API
   const totalItems = data?.getCombinedRFQs?.total || 0;
 
-  // Use prop rfqs if explicitly provided, otherwise use GraphQL data
-  const rfqs = propRfqs !== undefined ? propRfqs : graphqlRfqs;
+  // Use GraphQL data
+  const rfqs = graphqlRfqs;
 
   // Reset to first page when filters change
   useEffect(() => {
@@ -291,7 +283,7 @@ const OngoingRfq = ({
           sortOptions={sortOptions}
         />
 
-        {loading && !propRfqs && (
+        {loading && (
           <div className={styles.emptyResult}>
             <Spinner show={loading}>
               <div>Loading RFQs...</div>
@@ -312,7 +304,7 @@ const OngoingRfq = ({
                 <OngoingRfqCard key={rfq.id} rfq={rfq} />
               ))}
             </div>
-            {!propRfqs && totalItems > pageSize && (
+            {totalItems > pageSize && (
               <CustomPaginationSeller
                 totalItems={totalItems}
                 currentPage={currentPage}
@@ -327,5 +319,5 @@ const OngoingRfq = ({
   );
 };
 
-export default OngoingRfq;
+export default OngoingRfqPage;
 
