@@ -1,38 +1,29 @@
 'use client';
 
+import { clearAllCookies, clearUserData } from 'apps/seller/utils/functions';
 import { Auth } from 'aws-amplify';
-import logoutWhite from '../../assets/logoutWhite.png';
-import logout from '../../assets/logout.png';
-import { useState } from 'react';
+import Cookies from 'js-cookie';
 
 export default function LogoutBtn() {
-  const [logoutToggle, setLogoutToggle] = useState(false);
   return (
     <li
-      className="nav-item cursor-pointer logout-head"
-      // onClick={() => {
-      //   Auth.signOut();
-      //   window.localStorage.clear();
-      //   window.location.href = '/';
-      // }}
+      className="nav-item cursor-pointer"
+      onClick={() => {
+        Auth.signOut();
+        clearUserData();
+        window.localStorage.clear();
+        window.sessionStorage.clear();
+        clearAllCookies();
+        window.location.href = '/';
+      }}
     >
-      <a className="nav-link logout-btn">
-        {/* <div className="d-flex align-items-center">
+      <a className="nav-link">
+        <div className="d-flex align-items-center">
           <span className="nav-link-icon">
-           
-            <img
-              src={logoutToggle ? logoutWhite.src : logout.src }
-            />
+            <i className="bi bi-box-arrow-left" />
           </span>
-          <span
-           className={`nav-link-text log-text ${
-            logoutToggle === true && 'menu-active'
-          }`}
-          style={{color:"red"}}
-           onClick={() => setLogoutToggle(true)}>Logout</span>
-
-    
-        </div> */}
+          <span className="nav-link-text">Logout</span>
+        </div>
       </a>
     </li>
   );
