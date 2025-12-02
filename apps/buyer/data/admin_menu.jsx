@@ -18,6 +18,12 @@ const items = [
     href: '/app/dashboard',
   },
   {
+    name: 'New RFQ',
+    iconBlack: rfqBlack,
+    iconWhite: rfqWhite,
+    href: '/app/new-rfq',
+  },
+  {
     name: 'RFQ & PO',
     iconBlack: rfqBlack,
     iconWhite: rfqWhite,
@@ -33,7 +39,7 @@ const items = [
     name: 'Order History',
     iconBlack: orderBlack,
     iconWhite: orderWhite,
-    href: '/app/orders',
+    href: '/app/active-order',
   },
   {
     name: 'Training Resources',

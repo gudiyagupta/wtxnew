@@ -1,0 +1,517 @@
+.container {
+  width: 100%;
+  min-height: calc(100vh - 140px);
+  padding: 24px;
+  background: #ffffff;
+}
+
+.inner {
+  margin: 0 auto;
+  max-width: 1400px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Header Section */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+
+.backButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #101828;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.backButton:hover {
+  background: #f9fafb;
+  border-color: #d0d5dd;
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #101828;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.languageSelector {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #101828;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+
+
+
+
+/* Status Section */
+.statusSection {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.statusButtons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.statusButton {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.statusButton:hover {
+  background: #f9fafb;
+  border-color: #d0d5dd;
+}
+
+.statusButtonActive {
+  /* background: #22c55e; */
+  border-color: #22c55e;
+  color:  #22c55e;;
+}
+
+.statusButtonActive:hover {
+  background: #16a34a;
+  border-color: #16a34a;
+}
+
+.daysButton {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #101828;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.daysButton:hover {
+  background: #f9fafb;
+  border-color: #d0d5dd;
+}
+
+/* RFQ Details Section */
+.rfqDetailsSection {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 8px;
+}
+
+.rfqDetailsTitle {
+  margin: 0 0 24px 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #101828;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.rfqDetailsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-bottom: 24px;
+}
+
+.rfqDetailsLeft,
+.rfqDetailsRight {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rfqDetailRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rfqDetailLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: #6b7280;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.rfqDetailValue {
+  font-size: 15px;
+  font-weight: 500;
+  color: #101828;
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.5;
+}
+
+.rfqIdContainer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Expanded Details */
+.expandedDetails {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.preferredLocationSection,
+.procurementSection,
+.attachmentsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #101828;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.preferredLocationText {
+  margin: 0;
+  font-size: 15px;
+  color: #475467;
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.6;
+}
+
+.procurementDescription {
+  margin: 0;
+  font-size: 15px;
+  color: #475467;
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.6;
+}
+
+.keyRequirements {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.requirementRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.requirementKey {
+  font-size: 14px;
+  font-weight: 600;
+  color: #101828;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.requirementVal {
+  font-size: 14px;
+  color: #475467;
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.5;
+}
+
+.attachmentsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.attachmentLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #101828;
+  text-decoration: none;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.2s ease;
+}
+
+.attachmentLink:hover {
+  background: #f3f4f6;
+  border-color: #d0d5dd;
+}
+
+.attachmentIcon {
+  color: #6b7280;
+  flex-shrink: 0;
+}
+
+/* Show More/Less Button */
+.showMoreButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #0fac6a;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.showMoreButton:hover {
+  color: #0d9560;
+}
+
+.showMoreButton:focus {
+  outline: none;
+  color: #0d9560;
+}
+
+/* Toolbar Styles */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 5px;
+}
+
+.searchField {
+  position: relative;
+  flex: 1 1 260px;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: #98a2b3;
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 10px 14px 10px 42px;
+  border-radius: 12px;
+  border: 1px solid #d0d5dd;
+  background-color: #ffffff;
+  color: #101828;
+  font-size: 15px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.searchInput:focus {
+  border-color: #0fac6a;
+  box-shadow: 0 0 0 4px rgba(15, 172, 106, 0.1);
+  outline: none;
+}
+
+.searchInput::placeholder {
+  color: #98a2b3;
+}
+
+.selectGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.selectWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 160px;
+}
+
+.select {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #d0d5dd;
+  background-color: #ffffff;
+  color: #101828;
+  font-size: 14px;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #667085 50%),
+    linear-gradient(135deg, #667085 50%, transparent 50%);
+  background-position: calc(100% - 22px) calc(50% + 2px),
+    calc(100% - 16px) calc(50% + 2px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+
+.select:focus {
+  border-color: #0fac6a;
+  box-shadow: 0 0 0 4px rgba(15, 172, 106, 0.1);
+  outline: none;
+}
+
+/* Suppliers Grid */
+.suppliersGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+
+
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container {
+    padding: 16px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .headerRight {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .pageTitle {
+    font-size: 20px;
+  }
+
+  .statusSection {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .statusButtons {
+    width: 100%;
+  }
+
+  .statusButton {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .daysButton {
+    width: 100%;
+  }
+
+  .rfqDetailsGrid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .rfqDetailsSection {
+    padding: 20px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .selectGroup {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .selectWrapper {
+    width: 100%;
+  }
+
+  .searchField {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 12px;
+  }
+
+  .pageTitle {
+    font-size: 18px;
+  }
+
+  .rfqDetailsTitle {
+    font-size: 18px;
+  }
+
+  .sectionTitle {
+    font-size: 16px;
+  }
+
+  .rfqDetailValue,
+  .procurementDescription,
+  .preferredLocationText {
+    font-size: 14px;
+  }
+
+  .rfqDetailsSection {
+    padding: 16px;
+  }
+}
+

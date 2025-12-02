@@ -1,0 +1,176 @@
+import { EllipsisVertical } from 'lucide-react';
+import { RfqItem, RfqStatus } from './types';
+
+type ToneKey = 'Success' | 'Warning' | 'Info' | 'Neutral' | 'Danger';
+
+const statusMeta: Record<
+  RfqStatus,
+  {
+    label: string;
+    tone: ToneKey;
+  }
+> = {
+  active: { label: 'Active', tone: 'Success' },
+  draft: { label: 'Draft', tone: 'Neutral' },
+  pending: { label: 'Pending', tone: 'Warning' },
+  awarded: { label: 'Awarded', tone: 'Info' },
+  expired: { label: 'Expired', tone: 'Danger' },
+};
+
+const formatExpiryLabel = (expiresOn?: string) => {
+  if (!expiresOn) {
+    return 'No expiry date';
+  }
+
+  const now = new Date();
+  const expiry = new Date(expiresOn);
+  const diffInMs = expiry.getTime() - now.getTime();
+  const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
+
+  if (Number.isNaN(diffInDays)) {
+    return 'No expiry date';
+  }
+
+  if (diffInDays > 1) {
+    return `Expiring in ${diffInDays} days`;
+  }
+
+  if (diffInDays === 1) {
+    return 'Expiring tomorrow';
+  }
+
+  if (diffInDays === 0) {
+    return 'Expiring today';
+  }
+
+  const absDays = Math.abs(diffInDays);
+  if (absDays === 1) {
+    return 'Expired 1 day ago';
+  }
+
+  return `Expired ${absDays} days ago`;
+};
+
+const getExpiryTone = (expiresOn?: string): ToneKey => {
+  if (!expiresOn) {
+    return 'Neutral';
+  }
+
+  const now = new Date();
+  const expiry = new Date(expiresOn);
+  const diffInMs = expiry.getTime() - now.getTime();
+  const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
+
+  // Expired RFQs show in red
+  if (diffInDays < 0) {
+    return 'Danger';
+  }
+
+  // Expiring tomorrow and future RFQs show in green
+  return 'Success';
+};
+
+type CardVariant = 'default' | 'ongoing';
+
+export const RfqCard = ({
+  rfq,
+  styles,
+  variant = 'default',
+  handleCardClick,
+}: {
+  rfq: RfqItem;
+  styles: Record<string, string>;
+  variant?: CardVariant;
+  handleCardClick?: (id: string) => void;
+}) => {
+  const { label, tone } = statusMeta[rfq.status];
+  const expiryTone = getExpiryTone(rfq.expiresOn);
+  const cardClasses = [styles.rfqCard];
+
+  if (variant === 'ongoing' && rfq.highlight) {
+    cardClasses.push(styles.rfqCardOngoing);
+  }
+
+  return (
+    <article
+      className={`${cardClasses.join(' ')} cursor-pointer`}
+      onClick={() => {
+        if (handleCardClick && rfq.rfqStatus === 'Ongoing_Discussion') {
+          handleCardClick(rfq?.id);
+        }
+      }}
+    >
+      <header className={styles.rfqCardHeader}>
+        <div>
+          <h2 className={styles.rfqTitle}>{rfq?.title}</h2>
+          <p className={styles.rfqSubtitle}>For {rfq?.buyer}</p>
+        </div>
+        <div className={styles.cardActions}>
+          <div>
+            {rfq.rfqStatus === 'Ongoing_Discussion' &&
+              rfq.status === 'active' &&
+              rfq.pendingActions !== undefined &&
+              rfq.pendingActions > 0 && (
+                <span className={styles.notificationBadge}>
+                  {rfq?.pendingActions}
+                </span>
+              )}
+          </div>
+          <button className={styles.menuButton} aria-label="RFQ options">
+            {/* <MoreIcon /> */}
+            <EllipsisVertical size={20} />
+          </button>
+        </div>
+      </header>
+
+      <p className={styles.rfqDescription}>{rfq.description}</p>
+
+      <div className="d-flex justify-content-between align-items-center">
+        <div className={styles.rfqMeta}>
+          {variant !== 'ongoing' && (
+            <span className={`${styles.badge} ${styles[`tone${tone}`]}`}>
+              {label}
+            </span>
+          )}
+          {rfq.rfqType && (
+            <span className={styles.badge}>
+              {rfq.rfqType === 'open' ? 'Open' : 'Invited '}
+            </span>
+          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span className={styles.badge}>{rfq.rfqStatus}</span>
+            {/* Notification badge for Ongoing status */}
+          </div>
+          <span className={styles.badge}>{rfq?.metrics?.views} Viewed</span>
+
+          {rfq.pendingActions !== undefined && rfq.pendingActions > 0 && (
+            <span className={styles.badge}>
+              <span>{rfq?.pendingActions} Applied</span>
+            </span>
+          )}
+
+          <>
+            {/* <span className={styles.badge}>
+              {rfq?.metrics?.replies} Replies
+            </span> */}
+            <span className={styles.badge}>
+              {rfq?.metrics?.quotations} New Quotations
+            </span>
+            {rfq?.isSampleOrder && (
+              <span className={styles.badge}>Sample Order</span>
+            )}
+          </>
+        </div>
+        <div>
+          {variant !== 'ongoing' && (
+            <div
+              className={`${styles.expiryBadge} ${styles[`tone${expiryTone}`]}`}
+            >
+              {formatExpiryLabel(rfq?.expiresOn)}
+            </div>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+};

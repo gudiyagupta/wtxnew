@@ -29,6 +29,7 @@ export interface RfqProps {
   unit: string;
   detailRequirements: string;
   integrityTracker: boolean;
+  expiryDate?: string;
 }
 export interface businessAddressProps {
   address_line1: string;

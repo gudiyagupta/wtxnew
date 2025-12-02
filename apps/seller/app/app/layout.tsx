@@ -133,7 +133,7 @@ export default function RootLayout({
                 <div
                   className="simplebar-scrollbar"
                   style={{
-                    height: '744px',
+                    // height: '744px',
                     transform: 'translate3d(0px, 0px, 0px)',
                     display: 'block',
                   }}
@@ -224,10 +224,11 @@ export default function RootLayout({
 
           <main className="w-100">
             <section
-              className="container-fluid back-content "
-              style={{
-                height: '100vh',
-              }}
+            className={`container-fluid ${
+              pathname.includes('/new-rfq') ? "bg-white mt-14" : "mt-14"
+            }`}
+          
+              style={{ height: '100vh' }}
             >
               {children}
             </section>

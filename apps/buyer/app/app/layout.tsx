@@ -59,7 +59,7 @@ export default function RootLayout({
           <nav className="navbar-vertical-nav d-none d-xl-block" id="offcanvasExample"
             aria-labelledby="offcanvasExampleLabel">
             <div className="navbar-vertical">
-              <div className="px-4 py-5">
+              <div className="px-4 pt-4 pb-2">
                 <Link href="/" className="navbar-brand">
                   <img
                     src="https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png"
@@ -108,7 +108,7 @@ export default function RootLayout({
                 <div
                   className="simplebar-scrollbar"
                   style={{
-                    height: '744px',
+                    // height: '744px',
                     transform: 'translate3d(0px, 0px, 0px)',
                     display: 'block',
                   }}
