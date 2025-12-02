@@ -42,7 +42,7 @@ export async function AddSellerQuoteRecommendation(
       },
     });
       setTimeout(() => {
-          window.location.href = '/app/rfq';
+          window.location.href = '/app/ongoing-rfq';
         }, 1000);
   } catch (error: any) {
     toast.error(error.response?.data || error.message);

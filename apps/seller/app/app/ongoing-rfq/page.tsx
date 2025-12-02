@@ -1,0 +1,331 @@
+'use client';
+
+import { ChangeEvent, useMemo, useState, useEffect } from 'react';
+import { useQuery } from '@apollo/client';
+import styles from '../new-rfq/active-rfq.module.css';
+import {
+  FilterOption,
+  RfqToolbar,
+} from 'apps/seller/components/new-rfq/rfq-toolbar';
+import { RfqItem, RfqStatus } from 'apps/seller/components/new-rfq/types';
+import { GET_COMBINED_RFQS } from 'apps/seller/graphql/queries/rfq';
+import Cookies from 'js-cookie';
+import { Spinner } from '@wtx/shared/ui';
+import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
+import OngoingRfqCard from 'apps/seller/components/cards/OngoingRfqCard';
+
+type SortKey = 'Sort By' | 'NEW_TO_OLD' | 'OLD_TO_NEW';
+
+interface OngoingRfqProps {
+  rfqs?: RfqItem[];
+  showCreateButton?: boolean;
+}
+
+type StatusFilterType = 'all' | 'OpenRFQ' | 'InvitedRFQ';
+
+const statusOptions: FilterOption<StatusFilterType>[] = [
+  { label: 'All Status', value: 'all' },
+  { label: 'Open RFQ', value: 'OpenRFQ' },
+  { label: 'Invited RFQ', value: 'InvitedRFQ' },
+];
+
+const sortOptions: FilterOption<SortKey>[] = [
+  { label: 'Sort By', value: 'Sort By' },
+  { label: 'Latest To Oldest', value: 'NEW_TO_OLD' },
+  { label: 'Oldest To Latest', value: 'OLD_TO_NEW' },
+];
+
+// ---- Ongoing RFQ specific mapping ----
+
+type GraphQLOngoingRfqItem = {
+  id: string;
+  productName: string;
+  buyerName: string;
+  detailRequirements?: string | null;
+  additionalNotes?: string | null;
+  status?: string | null;
+  expiryDate?: string | null;
+  createdAt: string;
+  currentBids?: number | null;
+  quoteSenderIds?: string[] | null;
+  typename?: string;
+  quantity?: number | null;
+  unit?: string | null;
+  integrityTracker?: boolean | null;
+  productUnitPrice?: number | null;
+  estimateTime?: number[] | number | null;
+  acceptedQuote?: {
+    quoteDetails?: {
+      overallPrice?: number | null;
+      furtherNegotiationPossible?: boolean | null;
+    } | null;
+  } | null;
+  changeRequest?: { message?: string | null; read?: boolean | null }[] | null;
+};
+
+const normalizeOngoingStatus = (
+  status: string | undefined | null,
+  typename?: string
+): RfqStatus => {
+  // For ongoing discussions we show them as "Open" in UI
+  if (status && status.toLowerCase().includes('ongoing')) {
+    return 'Open';
+  }
+
+  if (typename) {
+    const t = typename.toLowerCase();
+    if (t === 'invitedrfq') return 'Invited';
+    if (t === 'openrfq') return 'Open';
+  }
+
+  if (!status) return 'Open';
+
+  const normalized = status.toLowerCase();
+  if (normalized === 'open' || normalized === 'invited') {
+    return normalized === 'open' ? 'Open' : 'Invited';
+  }
+
+  if (['draft', 'pending', 'awarded', 'expired'].includes(normalized)) {
+    return normalized as RfqStatus;
+  }
+
+  return 'Open';
+};
+
+const mapOngoingGraphQLRfqToRfqItem = (item: GraphQLOngoingRfqItem): RfqItem => {
+  const status = normalizeOngoingStatus(item?.status || undefined, item?.typename);
+
+  const quantity =
+    typeof item?.quantity === 'number' ? item.quantity : undefined;
+
+  const unit = item?.unit ? String(item.unit) : undefined;
+
+  const productQuotePrice =
+    typeof item?.productUnitPrice === 'number' ? item.productUnitPrice : undefined;
+
+  const estimateDays = (() => {
+    const value = item?.estimateTime;
+    if (Array.isArray(value) && value.length > 0 && typeof value[0] === 'number') {
+      return value[0];
+    }
+    if (typeof value === 'number') return value;
+    return undefined;
+  })();
+
+  const totalEstimatedValue = (() => {
+    const fromQuote = item?.acceptedQuote?.quoteDetails?.overallPrice;
+    if (typeof fromQuote === 'number') return fromQuote;
+    if (
+      typeof item?.productUnitPrice === 'number' &&
+      typeof item?.quantity === 'number'
+    ) {
+      return item.productUnitPrice * item.quantity;
+    }
+    return undefined;
+  })();
+
+  const hasChangeRequest =
+    Array.isArray(item?.changeRequest) && item.changeRequest.length > 0;
+
+  const rfq: RfqItem = {
+    id: String(item?.id || ''),
+    title: String(item?.productName || ''),
+    buyer: String(item?.buyerName || ''),
+    description: String(item?.detailRequirements || item?.additionalNotes || ''),
+    status,
+    expiresOn: item?.expiryDate ? String(item.expiryDate) : undefined,
+    createdAt: String(item?.createdAt || ''),
+    metrics: {
+      views: Number(item?.currentBids) || 0,
+      replies: Array.isArray(item?.quoteSenderIds)
+        ? item.quoteSenderIds.length
+        : 0,
+      quotations: Array.isArray(item?.quoteSenderIds)
+        ? item.quoteSenderIds.length
+        : 0,
+    },
+    quantity,
+    unit,
+    integrityTracker:
+      typeof item?.integrityTracker === 'boolean'
+        ? item.integrityTracker
+        : null,
+    productQuotePrice,
+    totalEstimatedValue,
+    estimatedPreparationTimeDays: estimateDays,
+    hasChangeRequest,
+  };
+
+  return rfq;
+};
+
+const formatCountLabel = (count: number) => {
+  const suffix =
+    count === 1
+      ? 'Ongoing Discussion Found for You'
+      : 'Ongoing Discussions Found for You';
+  return ` ${suffix} `;
+};
+
+const OngoingRfq = ({
+  rfqs: propRfqs,
+  showCreateButton = true, // kept for API compatibility
+}: OngoingRfqProps) => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilterType>('all');
+  const [sortBy, setSortBy] = useState<SortKey>('NEW_TO_OLD');
+  const [currentSeller, setCurrentSeller] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [pageSize] = useState(10);
+
+  // Get seller ID from cookies
+  useEffect(() => {
+    const sellerId = Cookies.get('userId');
+    if (sellerId) {
+      setCurrentSeller(sellerId);
+    }
+  }, []);
+
+  // Calculate pagination values
+  const from = currentPage * pageSize;
+
+  // Build query input
+  const queryInput = useMemo(() => {
+    if (!currentSeller) {
+      return null;
+    }
+    const input: any = {
+      status: 'Ongoing_Discussion', // keep ongoing discussion status
+      sort: sortBy === 'Sort By' ? 'NEW_TO_OLD' : sortBy,
+      size: pageSize,
+      sellerId: currentSeller,
+      from: from,
+      createdAt: {
+        lte: null,
+        gte: null,
+      },
+    };
+
+    // Filter by RFQ type the same way active RFQ does
+    if (statusFilter !== 'all') {
+      input.typeName = statusFilter;
+    }
+
+    // Attach search term if present
+    if (searchTerm && searchTerm.trim() !== '') {
+      input.search = searchTerm.trim();
+    }
+
+    return input;
+  }, [currentSeller, sortBy, searchTerm, pageSize, from, statusFilter]);
+
+  // Fetch RFQs from GraphQL
+  const { data, loading, error } = useQuery(GET_COMBINED_RFQS, {
+    variables: {
+      input: queryInput,
+    },
+    skip: !queryInput,
+  });
+
+  // Map GraphQL data to RfqItem format (ongoing specific mapper)
+  const graphqlRfqs: RfqItem[] = useMemo(() => {
+    if (!data?.getCombinedRFQs?.items || !Array.isArray(data.getCombinedRFQs.items)) {
+      return [];
+    }
+
+    return (data.getCombinedRFQs.items as GraphQLOngoingRfqItem[]).map(
+      mapOngoingGraphQLRfqToRfqItem
+    );
+  }, [data]);
+
+  // Get total count from API
+  const totalItems = data?.getCombinedRFQs?.total || 0;
+
+  // Use prop rfqs if explicitly provided, otherwise use GraphQL data
+  const rfqs = propRfqs !== undefined ? propRfqs : graphqlRfqs;
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(0);
+  }, [statusFilter, sortBy, searchTerm]);
+
+  const hasRfqData = rfqs.length > 0;
+  const noResults = !loading && rfqs.length === 0;
+
+  const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(event.target.value);
+  };
+
+  const handleStatusChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    setStatusFilter(event.target.value as StatusFilterType);
+  };
+
+  const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    setSortBy(event.target.value as SortKey);
+  };
+
+  const handlePageChange = (selectedPage: number) => {
+    setCurrentPage(selectedPage);
+  };
+
+  return (
+    <section className={styles.container}>
+      <div className={styles.inner}>
+        <header className={styles.header}>
+          <div>
+            <h3 className={styles.pageTitle}>
+              {formatCountLabel(totalItems || rfqs.length)}
+            </h3>
+          </div>
+        </header>
+
+        <RfqToolbar
+          styles={styles}
+          searchValue={searchTerm}
+          onSearchChange={handleSearchChange}
+          statusValue={statusFilter}
+          onStatusChange={handleStatusChange}
+          statusOptions={statusOptions}
+          sortValue={sortBy}
+          onSortChange={handleSortChange}
+          sortOptions={sortOptions}
+        />
+
+        {loading && !propRfqs && (
+          <div className={styles.emptyResult}>
+            <Spinner show={loading}>
+              <div>Loading RFQs...</div>
+            </Spinner>
+          </div>
+        )}
+
+        {!loading && noResults && (
+          <div className={styles.emptyResult}>
+            <h2 className={styles.emptyResultTitle}>No Ongoing RFQs Found</h2>
+          </div>
+        )}
+
+        {!loading && hasRfqData && !noResults && (
+          <>
+            <div className={styles.rfqGrid}>
+              {rfqs.map((rfq) => (
+                <OngoingRfqCard key={rfq.id} rfq={rfq} />
+              ))}
+            </div>
+            {!propRfqs && totalItems > pageSize && (
+              <CustomPaginationSeller
+                totalItems={totalItems}
+                currentPage={currentPage}
+                pageSize={pageSize}
+                onPageChange={handlePageChange}
+              />
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  );
+};
+
+export default OngoingRfq;
+
