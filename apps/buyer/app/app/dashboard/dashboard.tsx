@@ -4,39 +4,25 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
-import moment from 'moment';
 
-import {
-  GET_PROFILE_INFO,
-  GET_DASHBOARD_DATA,
-  GET_ORDERS,
-} from '../../../graphql/queries';
-import productListData from '../../../data/buyer-order.json';
+import { GET_PROFILE_INFO, GET_DASHBOARD_DATA } from '../../../graphql/queries';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
-import {
-  BUYER_DASHBOARD_VIEW,
-  BUYER_DASHBOARD_VIEW_ORDER,
-} from 'apps/buyer/constants/mix_panel_constant';
+import { BUYER_DASHBOARD_VIEW } from 'apps/buyer/constants/mix_panel_constant';
 import { getKycStatus, handleRequestKyc } from 'apps/buyer/utils/functions';
 import { REQUEST_KYC } from '../../../graphql/mutation/shufti-pro';
 import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
 import Cookies from 'js-cookie';
 import WarningModal from 'apps/buyer/components/modal/WarningModal';
 import IntercomDemo from 'apps/buyer/components/intercom';
+import { FiBell, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import 'apps/buyer/app/(auth)/components/auth-layout.css';
-import { useConvertedPrice } from 'apps/buyer/utils/currency';
 
 const Dashboard = () => {
   const router = useRouter();
-  const [orders, setOrders] = useState<any[]>([]);
   const [buyerId, setBuyerId] = useState('');
-  const [userId, setUserId] = useState('');
   const [showKycModal, setShowKycModal] = useState(false);
   const [kycLoading, setKycLoading] = useState(false);
   const [ShowOnboardingModal, setShowOnboardingModal] = useState<boolean>(false)
-  const [orderFIlter, SetOrderFilter] = useState<any>({
-    asc: false,
-  });
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
     {
@@ -51,6 +37,93 @@ const Dashboard = () => {
     useQuery(GET_DASHBOARD_DATA);
 
   const [RequestKYC] = useMutation(REQUEST_KYC);
+  const [activeRfqList] = useState([
+    {
+      id: '4683394',
+      title: 'Required dragon fruit, for this Sunday’s party.',
+      status: 'Active',
+      viewed: 32,
+      applied: 2,
+      newProposal: 1,
+      expiresIn: '5 days',
+    },
+    {
+      id: '4683394',
+      title: 'Required dragon fruit, for this Sunday’s party.',
+      status: 'Active',
+      viewed: 32,
+      applied: 2,
+      newProposal: 1,
+      expiresIn: '5 days',
+    },
+  ]);
+
+  const [recentlyViewed] = useState([
+    {
+      id: 'rv-1',
+      title: 'Fresh Organic Apple for wholesale',
+      subtitle: 'Vegetables, Tomatoes',
+      price: 300,
+      previousPrice: 400,
+      unit: 'Per Ton',
+      minOrder: 'Min order - 5 Ton',
+      country: 'USA',
+      flag: 'https://flagcdn.com/us.svg',
+      image:
+        'https://images.unsplash.com/photo-1471193945509-9ad0617afabf?auto=format&fit=crop&w=800&q=80',
+      rating: 4.7,
+    },
+    {
+      id: 'rv-2',
+      title: 'Fresh Grape direct for farms',
+      subtitle: 'Vegetables, Tomatoes',
+      price: 300,
+      previousPrice: 400,
+      unit: 'Per Ton',
+      minOrder: 'Min order - 5 Ton',
+      country: 'USA',
+      flag: 'https://flagcdn.com/us.svg',
+      image:
+        'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=800&q=80',
+      rating: 4.7,
+    },
+    {
+      id: 'rv-3',
+      title: 'Good Quality Mustard in California',
+      subtitle: 'Vegetables, Tomatoes',
+      price: 300,
+      previousPrice: 400,
+      unit: 'Per Ton',
+      minOrder: 'Min order - 5 Ton',
+      country: 'USA',
+      flag: 'https://flagcdn.com/us.svg',
+      image:
+        'https://images.unsplash.com/photo-1506617420156-8e4536971650?auto=format&fit=crop&w=800&q=80',
+      rating: 4.7,
+    },
+    {
+      id: 'rv-4',
+      title: 'Fresh Apples direct from farms',
+      subtitle: 'Vegetables, Tomatoes',
+      price: 300,
+      previousPrice: 400,
+      unit: 'Per Ton',
+      minOrder: 'Min order - 5 Ton',
+      country: 'USA',
+      flag: 'https://flagcdn.com/us.svg',
+      image:
+        'https://images.unsplash.com/photo-1448906654166-444d494666b3?auto=format&fit=crop&w=800&q=80',
+      rating: 4.7,
+    },
+  ]);
+
+  const recentRef = React.useRef<HTMLDivElement>(null);
+
+  const scrollRecent = (direction: 'left' | 'right') => {
+    if (!recentRef.current) return;
+    const offset = direction === 'left' ? -320 : 320;
+    recentRef.current.scrollBy({ left: offset, behavior: 'smooth' });
+  };
 
   // const getBuyerID = () => {
   //   const userID = window.localStorage.getItem('userId') || '';
@@ -60,23 +133,13 @@ const Dashboard = () => {
   // useEffect(() => {
   //   getBuyerID();
   // }, []);
-  const { data } = useQuery(GET_ORDERS, {
-    variables: {
-      input: orderFIlter,
-    },
-    skip: !userId, // Skip query execution until userId is set
-  });
-  const { convertPrice } = useConvertedPrice();
   useEffect(() => {
     // Fetch userid
     const userid = Cookies.get('userId') || '';
     setBuyerId(userid);
     trackMixpanelEvent(BUYER_DASHBOARD_VIEW);
-    SetOrderFilter({ ...orderFIlter, buyerId: userid });
-    setUserId(userid);
   }, []);
 
-  const getDataOrder = data?.searchOrders?.items;
   const getData = dashboardData?.getDashboard?.data;
 
   const buyerData = profileData?.getBuyer?.data;
@@ -93,11 +156,6 @@ const Dashboard = () => {
       setShowKycModal(true);
     }
   }, [buyerData]);
-  useEffect(() => {
-    if (getData?.orders) {
-      setOrders(getData?.orders);
-    }
-  }, [getData]);
 
   const validateAuth = () => {
     const loggedIn = Cookies.get('accessToken');
@@ -109,192 +167,170 @@ const Dashboard = () => {
       router.push('/login');
     }
   }, []);
+  const stats = [
+    { label: 'Invited RFQs', value: getData?.invitedRFQs || 0 },
+    { label: 'Ongoing RFQs', value: getData?.ongoingRFQs || 0 },
+    { label: 'Accepted RFQs', value: getData?.acceptedRFQs || 0 },
+    { label: 'PO Received', value: getData?.poRecived || 0 },
+  ];
+
+  const firstName =
+    buyerData?.fullName?.split(' ')?.[0] || buyerData?.fullName || 'Buyer';
+
   return (
-   <Spinner show={profileLoader || dashboardLoader}>
-  <>
-  <IntercomDemo />
-    <div className="pt-5 dashbaord-container" style={{ minHeight: '80vh' }}>
-      <div className="stat-card-container w-100 mt-5 md-mt-0">
-        <div className="container h-100 w-100">
-          <div className="row h-100 w-100">
-            {/* Profile Section */}
-            <div className="col-12 col-lg-4 d-flex align-items-center ps-3 ps-lg-5 pt-2 pt-lg-0 mb-3 mb-lg-0">
-              <img
-                className="image icon-shape icon-xxxl bg-light rounded-50 me-3"
-                style={{ objectFit: 'cover', width: '70px', height: '70px' }}
-                onError={({ currentTarget }) => {
-                  currentTarget.onerror = null;
-                  currentTarget.src =
-                    'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png';
-                }}
-                src={
-                  buyerData?.image ||
-                  'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
-                }
-                alt="Image"
-              />
-              <div className="d-flex flex-column">
-                <h4 className="h5 font-size-22 mb-2">
-                  {buyerData?.fullName &&
-                    `${buyerData?.fullName?.slice(0, 20)}${
-                      buyerData?.fullName.length > 20 ? '...' : ''
-                    }`}
-                </h4>
+    <Spinner show={profileLoader || dashboardLoader}>
+      <>
+        <IntercomDemo />
+        <div className="buyer-dashboard">
+          <div className="dashboard-top">
+            <div>
+              <h1 className="welcome-title">Welcome, {firstName}</h1>
+            </div>
+          </div>
+
+          {getKycStatus(buyerData?.kyc) && (
+            <div className="verify-banner">
+              <div>
+                <p className="verify-title">Stay connected and competitive!</p>
+                <p className="verify-subtitle">
+                  A complete profile opens up new business opportunities.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="verify-btn"
+                onClick={() => router.push('/app/profile')}
+              >
+                Verify Business
+              </button>
+            </div>
+          )}
+
+          <div className="stats-grid">
+            {stats.map((stat) => (
+              <div key={stat.label} className="stat-box">
+                <div className="stat-value">
+                  {stat.value.toString().padStart(2, '0')}
+                </div>
+                <div className="stat-label">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+
+          <section className="rfq-section">
+            <div className="section-header">
+              <div className="section-title-row">
+                <p className="section-pill">Active request for quotation</p>
+              </div>
+            </div>
+            <div className="rfq-list">
+              {activeRfqList.map((rfq, idx) => (
+                <div key={`${rfq.id}-${idx}`} className="rfq-card">
+                  <div className="rfq-top">
+                    <div className="rfq-text">
+                      <p className="rfq-id">RFQ ID: {rfq.id}</p>
+                      <p className="rfq-title">{rfq.title}</p>
+                    </div>
+                    <div className="rfq-stats">
+                      <div className="rfq-stat">
+                        <p className="stat-num">
+                          {rfq.viewed.toString().padStart(2, '0')}
+                        </p>
+                        <p className="stat-caption">Viewed</p>
+                      </div>
+                      <div className="rfq-stat rfq-stat-divider">
+                        <p className="stat-num">
+                          {rfq.applied.toString().padStart(2, '0')}
+                        </p>
+                        <p className="stat-caption">Applied</p>
+                      </div>
+                      <div className="rfq-stat rfq-stat-divider">
+                        <p className="stat-num">
+                          {rfq.newProposal.toString().padStart(2, '0')}
+                        </p>
+                        <p className="stat-caption">New Proposal</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="rfq-divider-horizontal" />
+                  <div className="rfq-bottom">
+                    <div className="rfq-tags">
+                      <span className="chip chip-success">{rfq.status}</span>
+                      <span className="chip">Open RFQ</span>
+                      <span className="chip">For Seller</span>
+                    </div>
+                    <span className="chip chip-muted">
+                      Expiring in&nbsp;{rfq.expiresIn}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="recently-section">
+            <div className="section-header">
+              <div>
+                <p className="section-pill">Recently Viewed</p>
+              </div>
+              <div className="nav-buttons">
                 <button
-                  type="submit"
-                  onClick={() => router.push('/app/profile')}
-                  className="btn-contained h-30"
+                  className="icon-btn"
+                  onClick={() => scrollRecent('left')}
                 >
-                  View Profile
+                  <FiChevronLeft size={18} />
+                </button>
+                <button
+                  className="icon-btn"
+                  onClick={() => scrollRecent('right')}
+                >
+                  <FiChevronRight size={18} />
                 </button>
               </div>
             </div>
-
-            {/* Stats Section */}
-            <div className="col-12 col-lg-8 d-flex flex-wrap justify-content-between justify-content-lg-end gap-2">
-              <div className="stat-card flex-fill text-center">
-                <h2>{getData?.invitedRFQs || 0}</h2>
-                <p className="m-0">Invited RFQs</p>
-              </div>
-              <div className="stat-card flex-fill text-center">
-                <h2>{getData?.ongoingRFQs || 0}</h2>
-                <p className="m-0">Ongoing RFQs</p>
-              </div>
-              <div className="stat-card flex-fill text-center">
-                <h2>{getData?.acceptedRFQs || 0}</h2>
-                <p className="m-0">Accepted RFQs</p>
-              </div>
-              <div className="stat-card flex-fill text-center">
-                <h2>{getData?.poRecived || 0}</h2>
-                <p className="m-0">PO Received</p>
-              </div>
-              <div className="stat-card flex-fill text-center">
-                <h2>{getData?.unreadMessages || 0}</h2>
-                <p className="m-0">Unread Messages</p>
-              </div>
+            <div className="recent-list" ref={recentRef}>
+              {recentlyViewed.map((item) => (
+                <div key={item.id} className="recent-card">
+                  <div className="recent-image-wrap">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="recent-image"
+                    />
+                    <span className="rating-pill">
+                      <i className="fa fa-star me-1" /> {item.rating}
+                    </span>
+                  </div>
+                  <div className="recent-body">
+                    <div className="recent-info">
+                      <p className="recent-title">{item.title}</p>
+                      <p className="recent-subtitle">{item.subtitle}</p>
+                    </div>
+                    <div className="recent-divider" />
+                    <div className="recent-lower">
+                      <div className="recent-price-block">
+                        <div className="recent-price-row">
+                          <span className="price-main">${item.price}</span>
+                          <span className="price-strike">
+                            ${item.previousPrice}
+                          </span>
+                          <span className="price-unit">{item.unit}</span>
+                        </div>
+                        <p className="recent-meta">{item.minOrder}</p>
+                      </div>
+                      <div className="recent-flag">
+                        <img src={item.flag} alt={item.country} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
-          </div>
+          </section>
         </div>
-      </div>
 
-      {/* Verify Section */}
-      {getKycStatus(buyerData?.kyc) && ( 
-      <div className="stat-card-container-1 mt-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center ps-3 pe-3 w-100 gap-3">
-        <div>
-          <h4>Stay connected and competitive!</h4>
-          <p className="m-0">
-            A complete profile opens up new business opportunities.
-          </p>
-        </div>
-        <button
-          type="submit"
-          onClick={() => router.push('/app/profile')}
-          className="btn-filled mt-3 mt-md-0"
-        >
-          Verify Business Information
-        </button>
-      </div>
-      )}
-
-
-      {/* Order History */}
-      <div className="container mt-4 mb-4 bg-white p-0 w-100 max-width-none">
-        <div className="w-100">
-          <div className="d-flex justify-content-between align-items-center w-100 px-3 px-md-0">
-            <div className="tb-title">Order History</div>
-          </div>
-          <hr />
-
-          <div className="card-body p-0 pb-4">
-            <div className="table-responsive-mobile"
-            style={{overflow:"scroll"}}>
-              <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
-                <thead>
-                  <tr>
-                    {productListData?.data[
-                      productListData?.data?.length - 1
-                    ].tableColumn?.map((column: any) => (
-                      <th key={column?.name} style={{ width: '5%' }}>
-                        <span>{column?.name}</span>
-                        <span
-                          className={`${
-                            !column?.status && 'd-none'
-                          } cursor-pointer ms-2`}
-                        >
-                          <i className="fa fa-fw fa-sort"></i>
-                        </span>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {getDataOrder?.length !== 0 ? (
-                    getDataOrder?.slice(0, 5)?.map((product: any) => (
-                      <tr key={product?.id} className="cursor-pointer">
-                        <td>
-                          {product?.poType == 'Seller' ? 'Sub PO' : 'Main PO'}
-                        </td>
-                        <td>
-                          {product?.poType === 'Transx'
-                            ? 'GoX'
-                            : product?.poType}
-                        </td>
-                        <td>
-                          {product?.poType === 'Seller'
-                            ? product?.seller?.businessName
-                            : product?.poType === 'Ppd'
-                            ? product?.ppd?.businessName
-                            : product?.poType === 'Transx'
-                            ? product?.transx?.businessName
-                            : 'N/A'}
-                        </td>
-                        <td>{product?.id || 'N/A'}</td>
-                        <td className="text-truncate">
-                          {product?.transXOrderType === 'Transx_Delivery' ||
-                          product?.transXOrderType === 'Transx_Main'
-                            ? product?.productName
-                            : product?.item?.name}
-                        </td>
-                        <td>
-                          {product?.transXOrderType === null
-                            ? 'Action Needed'
-                            : product?.transportedBy}
-                        </td>
-                        <td>{` ${convertPrice(product?.total)}`}</td>
-                        <td>{moment(product?.createdAt).format('lll')}</td>
-                        <td>{product?.orderStatus || 'N/A'}</td>
-                        <td
-                          className="link_button view-link"
-                          onClick={() => {
-                            window.location.href = `/app/orders/${product?.id}?PoType=${product?.poType}`;
-                            trackMixpanelEvent(BUYER_DASHBOARD_VIEW_ORDER, {
-                              PoId: product?.id,
-                              PoType: product?.poType,
-                            });
-                          }}
-                        >
-                          View
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr className="text-center py-3">
-                      <td colSpan={9}>
-                        <h3 className="m-0 text-muted py-4">
-                          <i className="fa fa-warning me-2" />
-                          No Orders Available
-                        </h3>
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    {ShowOnboardingModal && (
+        
+        {ShowOnboardingModal && (
           <WarningModal
             handleAlert={() => {
               setShowOnboardingModal(false);
