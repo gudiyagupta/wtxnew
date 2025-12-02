@@ -123,8 +123,8 @@ const RFQDetails: React.FC<RFQDetailsProps> = ({
     ],
     [
       { label: 'Qty for quote', value: quantity },
-      { label: 'Integrity Tracker', value: integrityTracker },
-      { label: 'Expected Price (', value: expectedPrice },
+      { label: 'Integrity Tracker Required', value: integrityTracker },
+      // { label: 'Expected Price (', value: expectedPrice },
     ],
   ];
 
@@ -136,6 +136,33 @@ const RFQDetails: React.FC<RFQDetailsProps> = ({
   const handleSeeMore = () => {
     setShowSeeMore(!showSeeMore);
   };
+
+  // Format preferred vendor location from buyerData.address array
+  const formatPreferredVendorLocation = (): string => {
+    const buyerAddresses = (rfqDetails as any)?.buyerData?.address || [];
+    if (!buyerAddresses || buyerAddresses.length === 0) {
+      return '';
+    }
+    
+    return buyerAddresses
+      .map((addr: any) => {
+        const parts = [
+          addr.city,
+          addr.state,
+          addr.country,
+        ].filter(Boolean);
+        return parts.join(', ');
+      })
+      .filter(Boolean)
+      .join(', ');
+  };
+
+  const preferredVendorLocation = formatPreferredVendorLocation();
+  
+  // Get requirement title (product name or category)
+  const requirementTitle = (rfqDetails as any)?.productName 
+    ? `${(rfqDetails as any).productName}${(rfqDetails as any).categoryName ? ` and ${(rfqDetails as any).categoryName}` : ''} Procurement`
+    : undefined;
 
   return (
     <>
@@ -164,6 +191,16 @@ const RFQDetails: React.FC<RFQDetailsProps> = ({
           metricColumns={summaryMetrics}
           showSeeMore={true}
           onSeeMore={handleSeeMore}
+          preferredVendorLocation={preferredVendorLocation || undefined}
+          requirementTitle={requirementTitle}
+          requirementDetails={rfqDetails?.detailRequirements || undefined}
+          attachments={
+            attachments?.map((item) => ({
+              url: item?.url,
+              type: item?.type,
+              name: item?.name,
+            })) || []
+          }
         />
 
         <AdditionalNotesCard

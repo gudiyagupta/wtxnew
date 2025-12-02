@@ -287,6 +287,103 @@
   text-align: right;
 }
 
+.expandedSection {
+  padding: 20px 24px;
+  background: #fff;
+  border-top: 1px solid #E6E6E8;
+}
+
+.expandedSectionItem {
+  margin-bottom: 24px;
+}
+
+.expandedSectionItem:last-child {
+  margin-bottom: 0;
+}
+
+.expandedSectionTitle {
+  margin: 0 0 12px 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f2933;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.requirementSubtitle {
+  margin: 0 0 12px 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1f2933;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.expandedSectionContent {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #374151;
+  line-height: 1.6;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.requirementContent {
+  color: #374151;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  font-family: 'DM Sans', sans-serif;
+  margin-bottom: 16px;
+}
+
+.requirementContent :global(p) {
+  margin: 0 0 12px 0;
+}
+
+.requirementContent :global(p:last-child) {
+  margin-bottom: 0;
+}
+
+.attachmentsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.attachmentButton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  width: 100%;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.attachmentButton:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.attachmentButtonIcon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.attachmentButtonText {
+  font-size: 0.9rem;
+  color: #374151;
+  font-weight: 500;
+  flex: 1;
+}
+
 @media (max-width: 768px) {
   .header {
     flex-direction: column;
@@ -320,6 +417,23 @@
   .metricsColumnDivider {
     border-left: none;
     border-top: 1px solid #eceff3;
+  }
+
+  .expandedSection {
+    padding: 16px 20px;
+  }
+
+  .attachmentButton {
+    padding: 10px 12px;
+  }
+
+  .attachmentButtonIcon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .attachmentButtonText {
+    font-size: 0.85rem;
   }
 }
 

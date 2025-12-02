@@ -31,12 +31,14 @@ import { TRACK_OPEN_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import { RecommendedDimensions, ContentCard, AddressCard } from 'apps/seller/components';
 // api
-import { GET_SELLER_RFQ_DETAIL } from 'apps/seller/graphql/queries/rfq';
+import { GET_SELLER_RFQ_DETAIL, GET_ONGOING_ACCEPRED_QUOTE_DETAIL } from 'apps/seller/graphql/queries/rfq';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import Cookies from 'js-cookie';
 import { AddSellerQuoteRecommendation } from 'apps/seller/utils/axiosClient';
 import { CHECK_PRODUCT_STOCK } from 'apps/seller/graphql/queries';
 import StockWarningModal from '../../../../components/modal/StockWarningModal';
+import moment from 'moment';
+import { Edit3, MessageCircle } from 'lucide-react';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -117,12 +119,28 @@ const RfqOpenSendQuote = (props: any) => {
     GET_SELLER_RFQ_DETAIL,
     {
       variables: { rfqId: id, rfqType: 'Open' },
+      skip: isOngoingUpdate, // Skip if in ongoing mode
+    }
+  );
+
+  // Ongoing quote data - fetch when mode is ongoingUpdate
+  const { data: ongoingQuoteData, loading: ongoingQuoteLoading } = useQuery(
+    GET_ONGOING_ACCEPRED_QUOTE_DETAIL,
+    {
+      variables: {
+        rfqId: id,
+        status: 'OPEN',
+      },
+      skip: !isOngoingUpdate || !id,
+      fetchPolicy: 'network-only',
     }
   );
 
   // Stock verification query
   const [checkProductStock] = useLazyQuery(CHECK_PRODUCT_STOCK);
-  const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData;
+  const matchedItem = isOngoingUpdate 
+    ? ongoingQuoteData?.getProductByQuoteID?.data 
+    : openRfqData?.getRFQDetails?.data?.rfqData;
 
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
@@ -162,6 +180,77 @@ const RfqOpenSendQuote = (props: any) => {
       setAttachments(matchedItem?.attachments);
       setBusinessDetails(matchedItem?.buyerData);
       setBusinessAddress(matchedItem?.buyerData?.address[0]);
+      
+      // If in ongoing update mode, populate form with existing quote data
+      if (isOngoingUpdate && matchedItem) {
+        setFormData((prev) => ({
+          ...prev,
+          category: matchedItem?.categoryId || '',
+          subCategory: matchedItem?.subCategoryId || '',
+          product: matchedItem?.productId || '',
+          productQuotePrice: matchedItem?.productQuotePrice?.toString() || '',
+          estimatedPreparationTime: matchedItem?.estimateTime?.[0]?.toString() || '',
+          hsnCode: matchedItem?.HSNCode || '',
+          estimatedInvoiceAmount: matchedItem?.overallPrice?.toString() || '',
+          addressLine1: matchedItem?.pickUpAddress?.addressLine1 || '',
+          addressLine2: matchedItem?.pickUpAddress?.addressLine2 || '',
+          country: matchedItem?.pickUpAddress?.country || '',
+          city: matchedItem?.pickUpAddress?.city || '',
+          state: matchedItem?.pickUpAddress?.state || '',
+          zipCode: matchedItem?.pickUpAddress?.zipCode || '',
+          additionalNotes: matchedItem?.additionalNotes || '',
+          furtherNegotiationPossible: matchedItem?.furtherNegotiationPossible ? 'true' : 'false',
+          noOfPallets: matchedItem?.trackerData?.pallets || '',
+          BoxesPerPallet: matchedItem?.trackerData?.boxesPerPallet || '',
+          TrackerPerPallet: matchedItem?.trackerData?.trackerPerPallet || '',
+          TrackersRequired: matchedItem?.trackerData?.trackerRequired || '',
+          trackerCost: matchedItem?.trackerData?.trackerCost || '',
+        }));
+
+        // Set selected IDs for dropdowns
+        setSelectedCategoryId(matchedItem?.categoryId || '');
+        setSelectedSubCategoryId(matchedItem?.subCategoryId || '');
+        setProductId(matchedItem?.productId || '');
+
+        // Set packages if available
+        if (matchedItem?.packageDimensions?.length > 0) {
+          const formattedPackages = matchedItem.packageDimensions.map((pkg: any, index: number) => ({
+            id: index + 1,
+            dimension: {
+              length: pkg.length?.toString() || '',
+              width: pkg.width?.toString() || '',
+              height: pkg.height?.toString() || '',
+              unit: pkg.measurementUnit || '',
+            },
+            weight: {
+              noOfboxes: pkg.boxCount?.toString() || '',
+              unit: pkg.unit || '',
+            },
+            numberOfBoxes: pkg.weight?.toString() || '',
+          }));
+          setPackages(formattedPackages);
+        }
+
+        // Set pickup address for address selector
+        if (matchedItem?.pickUpAddress) {
+          const pickupAddress = {
+            id: 'ongoing-pickup-address',
+            companyName: matchedItem.pickUpAddress.companyName || matchedItem.pickUpAddress.firmName || matchedItem?.buyerData?.businessName || '',
+            addressLine1: matchedItem.pickUpAddress.addressLine1 || '',
+            addressLine2: matchedItem.pickUpAddress.addressLine2 || '',
+            city: matchedItem.pickUpAddress.city || '',
+            state: matchedItem.pickUpAddress.state || '',
+            country: matchedItem.pickUpAddress.country || '',
+            zipCode: matchedItem.pickUpAddress.zipCode || '',
+            contactName: matchedItem.pickUpAddress.contactPerson || matchedItem.pickUpAddress.contactName || matchedItem?.buyerData?.fullName || '',
+            phone: matchedItem.pickUpAddress.phoneNumber || matchedItem.pickUpAddress.phone || matchedItem?.buyerData?.phone || '',
+            email: matchedItem.pickUpAddress.email || matchedItem?.buyerData?.registeredEmail || '',
+          };
+          setAddresses([pickupAddress]);
+          setSelectedAddressId(pickupAddress.id);
+        }
+      }
+      
       setShowSpinner(false);
     } catch (error) {
       console.log(error);
@@ -949,7 +1038,7 @@ console.log("formdata",formData)
           <div className="col-12 col-md-12 col-lg-12">
             <div className="mt-3 rfq_card">
               <div className="card_header">
-                <Spinner show={showSpinner || openrfqloading}>
+                <Spinner show={showSpinner || openrfqloading || ongoingQuoteLoading}>
                   <div className="profile_header">
                     <div className="d-flex align-items-center flex-wrap" style={{ gap: '8px' }}>
                       <img
@@ -959,7 +1048,7 @@ console.log("formdata",formData)
                         onClick={() => router.back()}
                       />
                       <h5 className="my-3" id="exampleModalLongTitle" style={{ marginRight: '8px' }}>
-                        Open RFQ
+                        {isOngoingUpdate ? 'Update Quote' : 'Open RFQ'}
                       </h5>
                       
                       {/* Status Badge */}
@@ -1020,6 +1109,83 @@ console.log("formdata",formData)
                           </span>
                         </>
                       )}
+
+                      {/* Change Request Banner - only show in ongoing update mode */}
+                      {isOngoingUpdate && matchedItem?.changeRequest?.length > 0 && (
+                        <div className="row mb-3">
+                          <div className="col-12">
+                            <div
+                              className="mb-2 mt-3"
+                              style={{
+                                background: '#FFFAEB',
+                                borderRadius: '12px',
+                                border: '2px solid #FDB022',
+                              }}
+                            >
+                              {/* Header */}
+                              <div 
+                                className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 p-3"
+                                style={{
+                                  borderBottom: '1px solid #FEDF89',
+                                }}
+                              >
+                                <h5
+                                  className="mb-0"
+                                  style={{
+                                    fontSize: '16px',
+                                    fontWeight: 600,
+                                    color: '#1f2933',
+                                  }}
+                                >
+                                  Change Request
+                                </h5>
+                              </div>
+                              
+                              {/* Content */}
+                              <div className="p-3">
+                                <div className="mb-2">
+                                  <p
+                                    className="mb-0"
+                                    style={{
+                                      fontSize: '15px',
+                                      fontWeight: 600,
+                                      color: '#1f2933',
+                                    }}
+                                  >
+                                    {matchedItem?.buyerData?.businessName || 'Buyer Business Name'}
+                                  </p>
+                                  <p
+                                    className="mb-0"
+                                    style={{
+                                      fontSize: '13px',
+                                      color: '#9ca3af',
+                                      fontStyle: 'italic',
+                                    }}
+                                  >
+                                    {matchedItem?.updatedAt
+                                      ? moment(matchedItem.updatedAt).fromNow()
+                                      : 'Recently'}
+                                  </p>
+                                </div>
+                                <p
+                                  className="mb-0"
+                                  style={{ 
+                                    fontSize: '14px', 
+                                    color: '#374151',
+                                    fontStyle: 'italic',
+                                    lineHeight: '1.6',
+                                  }}
+                                >
+                                  {matchedItem.changeRequest[
+                                    matchedItem.changeRequest.length - 1
+                                  ]?.message || 'Buyer has requested some changes to this quotation. Please review the request and update your quote accordingly.'}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
                       <Formik
                         initialValues={formData}
                         enableReinitialize
@@ -2287,7 +2453,7 @@ console.log("formdata",formData)
                                     }}
                                   >
                                     {!loading && !sendFormLoading ? (
-                                      'Submit'
+                                      isOngoingUpdate ? 'Update Quote' : 'Submit'
                                     ) : (
                                       <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                         <span
@@ -2296,7 +2462,7 @@ console.log("formdata",formData)
                                           aria-hidden="true"
                                           style={{ width: '14px', height: '14px', borderWidth: '2px' }}
                                         ></span>
-                                        Loading...
+                                        {isOngoingUpdate ? 'Updating...' : 'Loading...'}
                                       </span>
                                     )}
                                   </button>

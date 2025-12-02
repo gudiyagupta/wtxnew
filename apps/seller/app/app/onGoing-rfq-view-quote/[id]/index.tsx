@@ -29,6 +29,8 @@ import {
 } from '../../../../graphql/mutation/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 import { formatDate, getFileType } from 'apps/seller/utils/functions';
+import moment from 'moment';
+import { Edit3, MessageCircle } from 'lucide-react';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import Filters from '../../../../components/modal/view-full-screen';
@@ -719,60 +721,124 @@ const OngoingRfqSumbitQuote = (props: any) => {
                     <div className="row mb-3">
                       <div className="col-12">
                         <div
-                          className="p-3 p-md-4 mb-2 mt-3"
+                          className="mb-2 mt-3"
                           style={{
                             background: '#FFFAEB',
                             borderRadius: '12px',
-                            border: '1px solid #FEDF89',
+                            border: '2px solid #FDB022',
                           }}
                         >
-                          <div className="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3">
-                            <div>
-                              <p
-                                className="mb-1 text-uppercase"
-                                style={{
-                                  fontSize: '12px',
-                                  fontWeight: 600,
-                                  letterSpacing: '0.05em',
-                                  color: '#B54708',
-                                }}
-                              >
-                                Change Request
-                              </p>
-                              <p
-                                className="mb-0"
-                                style={{ fontSize: '14px', color: '#7A2E0E' }}
-                              >
-                                {productInfo?.getProductByQuoteID?.data
-                                  ?.changeRequest?.[0]?.message ||
-                                  'Buyer has requested some changes to this quotation. Please review the request and update your quote accordingly.'}
-                              </p>
-                            </div>
+                          {/* Header */}
+                          <div 
+                            className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 p-3"
+                            style={{
+                              borderBottom: '1px solid #FEDF89',
+                            }}
+                          >
+                            <h5
+                              className="mb-0"
+                              style={{
+                                fontSize: '16px',
+                                fontWeight: 600,
+                                color: '#1f2933',
+                              }}
+                            >
+                              Change Request
+                            </h5>
                             {productInfo?.getProductByQuoteID?.data
                               ?.furtherNegotiationPossible && (
                               <div className="d-flex flex-column flex-sm-row gap-2">
                                 <button
                                   type="button"
-                                  className="btn btn-submit btn-update-quote mb-1"
                                   onClick={() => {
                                     router.push(
                                       `/app/open-rfq-quote-form/${id}?mode=ongoingUpdate`
                                     );
                                   }}
+                                  style={{
+                                    background: '#0088FF',
+                                    border: 'none',
+                                    borderRadius: '6px',
+                                    padding: '8px 16px',
+                                    color: '#fff',
+                                    fontWeight: 500,
+                                    cursor: 'pointer',
+                                    fontSize: '14px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '6px',
+                                  }}
                                 >
+                                  <Edit3 size={16} />
                                   Update Quotation
                                 </button>
                                 <button
                                   type="button"
-                                  className="btn btn-outline-secondary mb-1"
                                   onClick={() => {
                                     // TODO: wire to chat thread
                                   }}
+                                  style={{
+                                    background: '#0088FF',
+                                    border: 'none',
+                                    borderRadius: '6px',
+                                    padding: '8px 16px',
+                                    color: '#fff',
+                                    fontWeight: 500,
+                                    cursor: 'pointer',
+                                    fontSize: '14px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '6px',
+                                  }}
                                 >
+                                  <MessageCircle size={16} />
                                   Reply on Chat
                                 </button>
                               </div>
                             )}
+                          </div>
+                          
+                          {/* Content */}
+                          <div className="p-3">
+                            <div className="mb-2">
+                              <p
+                                className="mb-0"
+                                style={{
+                                  fontSize: '15px',
+                                  fontWeight: 600,
+                                  color: '#1f2933',
+                                }}
+                              >
+                                {productInfo?.getProductByQuoteID?.data?.buyerData?.businessName || 'Buyer Business Name'}
+                              </p>
+                              <p
+                                className="mb-0"
+                                style={{
+                                  fontSize: '13px',
+                                  color: '#9ca3af',
+                                  fontStyle: 'italic',
+                                }}
+                              >
+                                {productInfo?.getProductByQuoteID?.data?.updatedAt
+                                  ? moment(productInfo.getProductByQuoteID.data.updatedAt).fromNow()
+                                  : 'Recently'}
+                              </p>
+                            </div>
+                            <p
+                              className="mb-0"
+                              style={{ 
+                                fontSize: '14px', 
+                                color: '#374151',
+                                fontStyle: 'italic',
+                                lineHeight: '1.6',
+                              }}
+                            >
+                              {productInfo?.getProductByQuoteID?.data?.changeRequest?.length > 0
+                                ? productInfo.getProductByQuoteID.data.changeRequest[
+                                    productInfo.getProductByQuoteID.data.changeRequest.length - 1
+                                  ]?.message
+                                : 'Buyer has requested some changes to this quotation. Please review the request and update your quote accordingly.'}
+                            </p>
                           </div>
                         </div>
                       </div>
@@ -791,9 +857,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 createdAt: rfqDetails.createdAt,
                                 quantity: String(rfqDetails.quantity),
                                 unit: rfqDetails.unit,
-                                detailRequirements: rfqDetails.detailRequirements,
+                                detailRequirements: rfqDetails.additionalNotes,
                                 integrityTracker: rfqDetails.integrityTracker,
                                 expiryDate: rfqDetails.expiryDate,
+                                buyerData: productInfo?.getProductByQuoteID?.data?.buyerData,
                               } as OpenRfqDetailsProps)
                             : undefined
                         }
@@ -840,40 +907,42 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         <div className="row">
                           <div className="col-12 col-md-6 col-lg-6">
                             <div className="mb-2 d-flex justify-content-between">
-                              <span style={{ color: '#6b7280', fontSize: '13px' }}>
+                              <span style={{ color: '#6b7280', fontSize: '14px', fontWeight: 500 }}>
                                 Quotation Date
                               </span>
-                              <span style={{ color: '#111827', fontSize: '13px' }}>
-                                {rfqDetails?.updatedAt
-                                  ? formatDate(rfqDetails.updatedAt)
+                              <span style={{ color: '#111827', fontSize: '14px', fontWeight: 500 }}>
+                                {matchedItem?.createdAt
+                                  ? formatDate(matchedItem.createdAt, 'DD MMM YYYY h:mm A')
                                   : 'N/A'}
                               </span>
                             </div>
                             <div className="mb-2 d-flex justify-content-between">
-                              <span style={{ color: '#6b7280', fontSize: '13px' }}>
+                              <span style={{ color: '#6b7280', fontSize: '14px', fontWeight: 500 }}>
                                 Estimated Preparation Time (days)
                               </span>
-                              <span style={{ color: '#111827', fontSize: '13px' }}>
-                                {formData?.estimatedPreparationTime || 'N/A'}
-                              </span>
-                            </div>
-                            <div className="mb-2 d-flex justify-content-between">
-                              <span style={{ color: '#6b7280', fontSize: '13px' }}>
-                                Product Quote Price ($)
-                              </span>
-                              <span style={{ color: '#111827', fontSize: '13px' }}>
-                                {formData?.productQuotePrice
-                                  ? `$${Number(formData.productQuotePrice).toFixed(2)}`
+                              <span style={{ color: '#111827', fontSize: '14px', fontWeight: 500 }}>
+                                {matchedItem?.estimateTime?.[0] 
+                                  ? `${matchedItem.estimateTime[0]} days`
                                   : 'N/A'}
                               </span>
                             </div>
                             <div className="mb-2 d-flex justify-content-between">
-                              <span style={{ color: '#6b7280', fontSize: '13px' }}>
+                              <span style={{ color: '#6b7280', fontSize: '14px', fontWeight: 500 }}>
+                                Product Quote Price ($)
+                              </span>
+                              <span style={{ color: '#111827', fontSize: '14px', fontWeight: 500 }}>
+                                {matchedItem?.productQuotePrice
+                                  ? `$${Number(matchedItem.productQuotePrice).toLocaleString()}`
+                                  : 'N/A'}
+                              </span>
+                            </div>
+                            <div className="mb-2 d-flex justify-content-between">
+                              <span style={{ color: '#6b7280', fontSize: '14px', fontWeight: 500 }}>
                                 Total Estimated Value ($)
                               </span>
-                              <span style={{ color: '#111827', fontSize: '13px' }}>
-                                {formData?.estimatedInvoiceAmount
-                                  ? `$${Number(formData.estimatedInvoiceAmount).toFixed(2)}`
+                              <span style={{ color: '#111827', fontSize: '14px', fontWeight: 500 }}>
+                                {matchedItem?.overallPrice
+                                  ? `$${Number(matchedItem.overallPrice).toLocaleString()}`
                                   : 'N/A'}
                               </span>
                             </div>
@@ -881,48 +950,327 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
                           <div className="col-12 col-md-6 col-lg-6">
                             <div className="mb-2 d-flex justify-content-between">
-                              <span style={{ color: '#6b7280', fontSize: '13px' }}>
+                              <span style={{ color: '#6b7280', fontSize: '14px', fontWeight: 500 }}>
                                 Qty for quote
                               </span>
-                              <span style={{ color: '#111827', fontSize: '13px' }}>
-                                {rfqDetails?.quantity
-                                  ? `${rfqDetails.quantity} ${rfqDetails.unit}`
+                              <span style={{ color: '#111827', fontSize: '14px', fontWeight: 500 }}>
+                                {matchedItem?.quantity
+                                  ? `${matchedItem.quantity} ${matchedItem.unit || ''}`
                                   : 'N/A'}
                               </span>
                             </div>
                             <div className="mb-2 d-flex justify-content-between">
-                              <span style={{ color: '#6b7280', fontSize: '13px' }}>
+                              <span style={{ color: '#6b7280', fontSize: '14px', fontWeight: 500 }}>
                                 Integrity Tracker Required
                               </span>
-                              <span style={{ color: '#111827', fontSize: '13px' }}>
-                                {rfqDetails?.integrityTracker === true
+                              <span style={{ color: '#111827', fontSize: '14px', fontWeight: 500 }}>
+                                {matchedItem?.integrityTracker === true
                                   ? 'Yes'
-                                  : rfqDetails?.integrityTracker === false
+                                  : matchedItem?.integrityTracker === false
                                   ? 'No'
                                   : 'N/A'}
                               </span>
                             </div>
                             <div className="mb-2 d-flex justify-content-between">
-                              <span style={{ color: '#6b7280', fontSize: '13px' }}>
+                              <span style={{ color: '#6b7280', fontSize: '14px', fontWeight: 500 }}>
                                 Expiring in
                               </span>
-                              <span style={{ color: '#111827', fontSize: '13px' }}>
+                              <span style={{ color: '#111827', fontSize: '14px', fontWeight: 500 }}>
                                 {rfqDetails?.expiryDate
-                                  ? formatDate(rfqDetails.expiryDate)
+                                  ? (() => {
+                                      const expiryDate = new Date(rfqDetails.expiryDate);
+                                      const today = new Date();
+                                      const diffTime = expiryDate.getTime() - today.getTime();
+                                      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                                      return diffDays > 0 ? `${diffDays} day${diffDays === 1 ? '' : 's'}` : 'Expired';
+                                    })()
                                   : 'N/A'}
-                              </span>
-                            </div>
-                            <div className="mb-2 d-flex justify-content-between">
-                              <span style={{ color: '#6b7280', fontSize: '13px' }}>
-                                HS Code
-                              </span>
-                              <span style={{ color: '#111827', fontSize: '13px' }}>
-                                {rfqDetails?.HSNCode || 'N/A'}
                               </span>
                             </div>
                           </div>
                         </div>
                       </div>
+
+                      {/* Product Information Card */}
+                      <div
+                        style={{
+                          border: '1px solid #eceff3',
+                          borderRadius: '12px',
+                          background: '#ffffff',
+                          boxShadow: '0 2px 8px rgb(15 23 42 / 3%)',
+                          padding: '16px 20px',
+                          fontFamily: "'DM Sans', sans-serif",
+                          marginTop: '16px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '16px',
+                        }}
+                      >
+                        {/* Product Image */}
+                        <div
+                          style={{
+                            width: '80px',
+                            height: '80px',
+                            borderRadius: '8px',
+                            overflow: 'hidden',
+                            flexShrink: 0,
+                            background: '#f3f4f6',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          {productListData?.find((p: any) => p.id === matchedItem?.productId)?.images?.[0] ? (
+                            <img
+                              src={productListData.find((p: any) => p.id === matchedItem?.productId).images[0]}
+                              alt={matchedItem?.productName || 'Product'}
+                              style={{
+                                width: '100%',
+                                height: '100%',
+                                objectFit: 'cover',
+                              }}
+                            />
+                          ) : (
+                            <span style={{ fontSize: '32px', color: '#9ca3af' }}></span>
+                          )}
+                        </div>
+
+                        {/* Product Details */}
+                        <div style={{ flex: 1 }}>
+                          <h4
+                            style={{
+                              margin: 0,
+                              fontSize: '15px',
+                              fontWeight: 600,
+                              color: '#111827',
+                              marginBottom: '6px',
+                            }}
+                          >
+                            {matchedItem?.productName || 'N/A'}
+                          </h4>
+                          <p
+                            style={{
+                              margin: 0,
+                              fontSize: '13px',
+                              color: '#6b7280',
+                              fontWeight: 500,
+                            }}
+                          >
+                            {[
+                              matchedItem?.quoteId ? `#${matchedItem.quoteId}` : null,
+                              matchedItem?.categoryName,
+                              matchedItem?.subCategoryName,
+                            ]
+                              .filter(Boolean)
+                              .join(', ')}
+                          </p>
+                        </div>
+
+                        {/* Product Rating */}
+                        {productListData?.find((p: any) => p.id === matchedItem?.productId)?.rating && (
+                          <div
+                            style={{
+                              background: '#f3f4f6',
+                              border: '1px solid #d1d5db',
+                              borderRadius: '6px',
+                              padding: '6px 12px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              flexShrink: 0,
+                            }}
+                          >
+                            <span style={{ fontSize: '14px', fontWeight: 600, color: '#111827' }}>
+                              {Number(
+                                productListData.find((p: any) => p.id === matchedItem?.productId).rating
+                              ).toFixed(1)}
+                            </span>
+                            <span style={{ fontSize: '14px', color: '#fbbf24' }}>★</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Transport Details Card */}
+                      {(matchedItem?.packageDimensions?.length > 0 || matchedItem?.pickUpAddress || matchedItem?.trackerData) && (
+                        <div
+                          style={{
+                            border: '1px solid #eceff3',
+                            borderRadius: '18px',
+                            background: '#ffffff',
+                            boxShadow: '0 4px 16px rgb(15 23 42 / 4%)',
+                            padding: '20px 24px',
+                            fontFamily: "'DM Sans', sans-serif",
+                            marginTop: '16px',
+                          }}
+                        >
+                          <h3
+                            style={{
+                              margin: 0,
+                              marginBottom: '16px',
+                              fontSize: '16px',
+                              fontWeight: 700,
+                              color: '#111827',
+                            }}
+                          >
+                            Transport Details
+                          </h3>
+
+                          <div className="row">
+                            {/* Left Column - Package Details */}
+                            <div className="col-12 col-md-6">
+                              {matchedItem?.packageDimensions?.length > 0 && (
+                                <>
+                                  {matchedItem.packageDimensions.map((pkg: any, index: number) => (
+                                    <div key={index} style={{ marginBottom: '16px' }}>
+                                      <h6
+                                        style={{
+                                          fontSize: '14px',
+                                          fontWeight: 600,
+                                          color: '#111827',
+                                          marginBottom: '12px',
+                                        }}
+                                      >
+                                        Package dimension/weight
+                                      </h6>
+                                      <div className="mb-2 d-flex justify-content-between">
+                                        <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
+                                          Length:
+                                        </span>
+                                        <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
+                                          {pkg.length} {pkg.measurementUnit?.toUpperCase() || 'CM'}
+                                        </span>
+                                      </div>
+                                      <div className="mb-2 d-flex justify-content-between">
+                                        <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
+                                          Width:
+                                        </span>
+                                        <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
+                                          {pkg.width} {pkg.measurementUnit?.toUpperCase() || 'CM'}
+                                        </span>
+                                      </div>
+                                      <div className="mb-2 d-flex justify-content-between">
+                                        <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
+                                          Height:
+                                        </span>
+                                        <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
+                                          {pkg.height} {pkg.measurementUnit?.toUpperCase() || 'CM'}
+                                        </span>
+                                      </div>
+                                      <div className="mb-2 d-flex justify-content-between">
+                                        <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
+                                          Weight (Per Box):
+                                        </span>
+                                        <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
+                                          {pkg.weight} {pkg.unit?.toUpperCase() || 'KG'}
+                                        </span>
+                                      </div>
+                                      <div className="mb-2 d-flex justify-content-between">
+                                        <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
+                                          No. of Boxes:
+                                        </span>
+                                        <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
+                                          {pkg.boxCount || 'N/A'}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  ))}
+
+                                  {/* Tracker Details */}
+                                  {matchedItem?.trackerData && (
+                                    <div style={{ marginTop: '20px' }}>
+                                      <h6
+                                        style={{
+                                          fontSize: '14px',
+                                          fontWeight: 600,
+                                          color: '#111827',
+                                          marginBottom: '12px',
+                                        }}
+                                      >
+                                        Tracker Details
+                                      </h6>
+                                      <div className="mb-2 d-flex justify-content-between">
+                                        <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
+                                          Trackers Required Per box:
+                                        </span>
+                                        <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
+                                          {matchedItem.trackerData.trackerRequired || 'N/A'}
+                                        </span>
+                                      </div>
+                                      <div className="mb-2 d-flex justify-content-between">
+                                        <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
+                                          Total Cost:
+                                        </span>
+                                        <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
+                                          ${matchedItem.trackerData.trackerCost || '0.00'}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  )}
+                                </>
+                              )}
+                            </div>
+
+                            {/* Right Column - Pickup Address */}
+                            <div className="col-12 col-md-6">
+                              {matchedItem?.pickUpAddress && (
+                                <div>
+                                  <h6
+                                    style={{
+                                      fontSize: '14px',
+                                      fontWeight: 600,
+                                      color: '#111827',
+                                      marginBottom: '12px',
+                                    }}
+                                  >
+                                    Pickup Address
+                                  </h6>
+                                  <div className="mb-2 d-flex justify-content-between">
+                                    <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
+                                      Firm Name:
+                                    </span>
+                                    <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
+                                      {matchedItem.pickUpAddress.firmName || 'N/A'}
+                                    </span>
+                                  </div>
+                                  <div className="mb-2">
+                                    <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500, display: 'block', marginBottom: '4px' }}>
+                                      Address:
+                                    </span>
+                                    <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500, lineHeight: '1.6' }}>
+                                      {[
+                                        matchedItem.pickUpAddress.addressLine1,
+                                        matchedItem.pickUpAddress.addressLine2,
+                                        matchedItem.pickUpAddress.city,
+                                        matchedItem.pickUpAddress.state,
+                                        matchedItem.pickUpAddress.country,
+                                        matchedItem.pickUpAddress.zipCode,
+                                      ]
+                                        .filter(Boolean)
+                                        .join(', ')}
+                                    </span>
+                                  </div>
+                                  <div className="mb-2 d-flex justify-content-between">
+                                    <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
+                                      Contact Person:
+                                    </span>
+                                    <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
+                                      {matchedItem.pickUpAddress.contactPerson || 'N/A'}
+                                    </span>
+                                  </div>
+                                  <div className="mb-2 d-flex justify-content-between">
+                                    <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
+                                      Phone Number:
+                                    </span>
+                                    <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
+                                      {matchedItem.pickUpAddress.phoneNumber || 'N/A'}
+                                    </span>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      )}
 
                       {/* Buyer customization / notes section is now handled inside RFQDetails header card */}
 
