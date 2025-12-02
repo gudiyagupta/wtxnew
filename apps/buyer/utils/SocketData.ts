@@ -120,6 +120,7 @@ export const PayxSocketListeners = (
   const handleOrderStatusUpdated = async(data: any) => {
     const orderstatusData:any=await decryptAES256CBC(data?.data,data?.iv);
     const NewData=JSON.parse(orderstatusData)
+    console.log("NewData",NewData)
     setPayxResponse(NewData)
 };
     const handleOrderPurchase = async(data: any) => {

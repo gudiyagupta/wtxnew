@@ -224,10 +224,11 @@ export default function RootLayout({
 
           <main className="w-100">
             <section
-              className="container-fluid back-content "
-              style={{
-                height: '100vh',
-              }}
+            className={`container-fluid ${
+              pathname.includes('/new-rfq') ? "back-content bg-white" : "back-content"
+            }`}
+          
+              style={{ height: '100vh' }}
             >
               {children}
             </section>

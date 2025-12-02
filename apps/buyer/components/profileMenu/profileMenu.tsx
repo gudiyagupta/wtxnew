@@ -108,6 +108,14 @@ const ProfileDropdown = ({ buyerData, profileName, handleLogout }: any) => {
               <li>
                 <a
                   className="dropdown-item cursor-pointer"
+                  onClick={() => (window.location.href = '/app/new-rfq')}
+                >
+                  New RFQ
+                </a>
+              </li>
+              <li>
+                <a
+                  className="dropdown-item cursor-pointer"
                   onClick={() => (window.location.href = '/app/profile')}
                 >
                   My Profile

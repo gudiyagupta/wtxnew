@@ -11,6 +11,7 @@ const getBaseURL = (path: string): string => {
   }
   if (
     path.startsWith('/app/rfq/view-details') ||
+    path.startsWith('/app/new-rfq') ||
     path.startsWith('/app/rfq/shipment-option')||
      path.startsWith('/productdetailpage')
   ) {
@@ -33,7 +34,7 @@ const initiatesocket = (path: string, callback: any) => {
   socket = io(`${baseURL}/`, {
     extraHeaders: {
       // @ts-ignores
-      token: (path.startsWith('/app/rfq/view-details')|| path.startsWith('/productdetailpage')||path.startsWith('/app/rfq/shipment-option'))
+      token: (path.startsWith('/app/rfq/view-details')|| path.startsWith('/productdetailpage')||path.startsWith('/app/rfq/shipment-option')||path.startsWith('/app/new-rfq'))
         ? refreshAccessToken // Pass refresh token for this path
         : token!, // Otherwise, pass the normal token
       iv: iv,

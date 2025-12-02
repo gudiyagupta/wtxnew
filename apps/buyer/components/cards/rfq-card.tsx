@@ -21,8 +21,12 @@ const RFQCard = (props: any) => {
         return "bg-badge-default";
     }
   };
+  
+  // Add highlight class for new/updated quotes
+  const highlightClass = data?.highlight ? "rfq-card-highlighted" : "";
+  
   return (
-    <div className={`row rfq-container ${getClass()} mb-3 px-4`}>
+    <div className={`row rfq-container ${getClass()} ${highlightClass} mb-3 px-4`}>
       <div
         className={`col-sm-12 col-md-12 col-lg-8 col-xl-7 right-grid1 d-flex`}
       >

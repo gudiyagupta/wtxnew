@@ -1,13 +1,23 @@
 'use client';
 import Link from 'next/link';
-import { useEffect } from 'react';
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { useQuery } from '@apollo/client';
 import LogoutBtn from './Logout';
 import items from '../../data/admin_menu';
 import "./admin.css"
 import Cookies from 'js-cookie';
+import { GET_MSG_UNREAD_COUNT } from '../../graphql/queries';
+import { useMessageSocketHook } from '../../utils/useMessageSocketHook';
+import { UnReadCountListener } from '../../utils/SocketData';
+import applePlayImage from '../../assets/rfq/appleplay.png';
+import googlePlayImage from '../../assets/rfq/googleplay.png';
+
 export function AdminMenu() {
   const pathname = usePathname();
+  const [unreadCount, setUnreadCount] = useState(0);
+  const Messagesocket = useMessageSocketHook();
 
   // prevent user to access site if onboarding isn't done
   useEffect(() => {
@@ -18,99 +28,151 @@ export function AdminMenu() {
     }
   }, []);
 
-  return (
-    <div className="simplebar-content" style={{ padding: '0px' }}>
-      <ul className="navbar-nav flex-column mt-8">
-        <div>
-          {items &&
-            items.map((item: any, index: number) => {
-              return (
-                <li
-                  className={`nav-item ${pathname === item?.href && 'menu-background rounded'
-                    }`}
-                  key={index}
-                >
-                  {item && item.name === 'Dispute Management' ? (
-                    <a
-                      className="nav-link"
-                      href={item.href}
-                      target="_blank"
-                      rel="noreferrer noopenner"
-                    >
-                      <span className="nav-link-icon">
-                        <i
-                          className={`bi bi-${item.icon} ${pathname === item?.href && 'menu-active'
-                            }`}
-                        />
-                      </span>
-                      <span
-                        className={`nav-link-text ${pathname === item?.href && 'menu-active'
-                          }`}
-                      >
-                        {item.name}
-                      </span>
-                    </a>
-                  ) : (
-                  <li className="nav-item" data-bs-dismiss="offcanvas">
-                    <Link className="nav-link" href={item.href} >
-                      <div className="d-flex align-items-center">
-                        <span className="nav-link-icon">
-                          <img
-                            height={24}
-                            src={
-                              pathname === item?.href
-                                ? item.iconBlack.src
-                                : item?.iconBlack.src
-                            }
-                          />
-                        </span>
-                        <span
-                          className={`nav-link-text ${pathname === item?.href && 'menu-active'
-                            }`}
-                        >
-                          {item.name}
-                        </span>
-                      </div>
-                    </Link>
-                    </li>
-                  )}
-                </li>
+  // Get unread message count
+  const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
+    fetchPolicy: 'network-only',
+  });
 
-              );
-            })}
+  useEffect(() => {
+    if (pathname === '/app/message' || !Messagesocket) return;
+    const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
+    return cleanup;
+  }, [Messagesocket, pathname]);
+
+  useEffect(() => {
+    if (data && data.unreadCount) {
+      setUnreadCount(data.unreadCount.total);
+    }
+  }, [data]);
+
+  // Get existing menu items and map them
+  const dashboardItem = items.find((item: any) => item.name === 'Dashboard');
+  const rfqItem = items.find((item: any) => item.name === 'RFQ & PO');
+  const newRfqItem = items.find((item: any) => item.name === 'New RFQ');
+  const orderItem = items.find((item: any) => item.name === 'Order History');
+  const trainingItem = items.find((item: any) => item.name === 'Training Resources');
+  const transactionItem = items.find((item: any) => item.name === 'Transaction History');
+  const disputesItem = items.find((item: any) => item.name === 'Disputes');
+
+  // Menu structure based on image - exact match
+  const mainMenuItems = [
+    { name: 'Dashboard', href: dashboardItem?.href || '/app/dashboard', icon: 'grid-3x3-gap' },
+    { name: 'Manage RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: 'file-earmark-text' },
+    { name: 'RFQ', href: rfqItem?.href || '/app/rfq', icon: 'file-earmark-text' },
+    { name: 'Messages', href: '/app/message', icon: 'chat-dots', badge: unreadCount > 0 ? unreadCount : null },
+  ];
+
+  const secondaryMarketItems = [
+    { name: 'My Listed Orders', href: '/app/listed-orders', icon: 'list-ul' },
+    { name: 'Ongoing', href: (rfqItem?.href || '/app/rfq') + '/ongoing', icon: 'clock' },
+  ];
+
+  const orderItems = [
+    { name: 'Active Orders', href: orderItem?.href || '/app/active-order', icon: 'cart' },
+    { name: 'Completed Order', href:  '/app/completed-order' , icon: 'cart-check' },
+    { name: 'Pending Review', href: (orderItem?.href || '/app/orders') + '/pending-review', icon: 'star' },
+  ];
+
+  const otherItems = [
+    { name: 'Transaction History', href: transactionItem?.href || '/app/transactions', icon: 'currency-dollar' },
+    { name: 'Training Resources', href: trainingItem?.href || '/app/training', icon: 'book' },
+    { name: 'My Reviews', href: '/app/reviews', icon: 'star' },
+    { name: 'Disputes', href: disputesItem?.href || '/app/disputes', icon: 'question-circle' },
+    { name: 'Profile', href: '/app/profile', icon: 'person' },
+  ];
+
+  const renderMenuItem = (item: any, index: number) => {
+    // Check if pathname matches exactly or starts with the href (for nested routes)
+    const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+    return (
+      <li
+        key={index}
+        className={`nav-item ${isActive ? 'menu-background rounded' : ''}`}
+        data-bs-dismiss="offcanvas"
+      >
+        <Link className="nav-link" href={item.href}>
+          <div className="d-flex align-items-center justify-content-between w-100">
+            <div className="d-flex align-items-center">
+              <span className="nav-link-icon">
+                <i className={`bi bi-${item.icon} ${isActive ? 'menu-active' : ''}`}></i>
+              </span>
+              <span className={`nav-link-text ${isActive ? 'menu-active' : ''}`}>
+                {item.name}
+              </span>
+            </div>
+            {item.badge !== null && item.badge !== undefined && item.badge > 0 && (
+              <span className="message-badge">{item.badge > 99 ? '99+' : item.badge}</span>
+            )}
+          </div>
+        </Link>
+      </li>
+    );
+  };
+
+  const renderCategory = (title: string, categoryItems: any[]) => (
+    <div className="menu-category">
+      <div className="menu-category-title">{title}</div>
+      <ul className="navbar-nav flex-column">
+        {categoryItems.map((item, index) => renderMenuItem(item, index))}
+      </ul>
+    </div>
+  );
+
+  return (
+    <div className="simplebar-content sidebar-menu-content">
+      <ul className="navbar-nav flex-column" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+        {/* Main Menu Items - No category */}
+        <div className="menu-section">
+          {mainMenuItems.map((item, index) => renderMenuItem(item, index))}
+        </div>
+
+        {/* Secondary Market Category */}
+        {renderCategory('Secondary Market', secondaryMarketItems)}
+
+        {/* Order Category */}
+        {renderCategory('Order', orderItems)}
+
+        {/* Others Category */}
+        {renderCategory('Others', otherItems)}
+
+        {/* Logout */}
+        <div className="menu-section">
           <LogoutBtn />
         </div>
 
-        <div className="mt-5">
-          <li className="nav-item">
+        {/* App Store Links */}
+        <div className="menu-section app-store-section">
+          <div className="app-store-label">Available on</div>
+          <div className="app-store-badges app-store-badges-horizontal">
             <a
-              className="nav-link"
+              className="app-store-badge app-store-badge-ios"
               target="_blank"
               href="https://testflight.apple.com/join/Lqom7mZE"
+              rel="noopener noreferrer"
             >
-              <div className="d-flex align-items-center">
-                <span className="nav-link-icon">
-                  <i className="bi bi-apple" />
-                </span>
-                <span className="nav-link-text">Apple Store</span>
-              </div>
+              <Image
+                src={applePlayImage}
+                alt="Available on the App Store"
+                width={120}
+                height={40}
+                className="app-store-image"
+              />
             </a>
-          </li>
-
-          <li className="nav-item">
             <a
-              className="nav-link"
+              className="app-store-badge app-store-badge-android"
               target="_blank"
               href="https://appdistribution.firebase.google.com/pub/i/4f8391a88051acde"
+              rel="noopener noreferrer"
             >
-              <div className="d-flex align-items-center">
-                <span className="nav-link-icon">
-                  <i className="bi bi-google-play" />
-                </span>
-                <span className="nav-link-text">Google Play Store</span>
-              </div>
+              <Image
+                src={googlePlayImage}
+                alt="GET IT ON Google Play"
+                width={120}
+                height={40}
+                className="app-store-image"
+              />
             </a>
-          </li>
+          </div>
         </div>
       </ul>
     </div>

@@ -13,6 +13,7 @@ export * from './customFields/customComponents';
 export { default as AddressComponent } from './AddressComponent/AddressComponent';
 
 export { default as ButtonSpinner } from './loader/ButtonSpinner';
+export { default as CenteredLoader } from './loader/CenteredLoader';
 
 export { default as Counter } from './cartCounter/cartCounter';
 // pagination
