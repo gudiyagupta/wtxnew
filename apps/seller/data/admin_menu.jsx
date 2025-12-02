@@ -49,6 +49,12 @@ const data = [
     href: '/app/rfq',
   },
   {
+    name: 'New RFQs',
+    iconBlack: rfqBlack,
+    iconWhite: rfqWhite,
+    href: '/app/new-rfq',
+  },
+  {
     name: 'Training Resources',
     iconBlack: rfqBlack,
     iconWhite: rfqWhite,
