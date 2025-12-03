@@ -1973,7 +1973,7 @@
       },
       {
         "file": "apps/buyer/app/app/new-rfq/create-rfq/page.tsx",
-        "hash": "2949366285913591693",
+        "hash": "16704877509142921371",
         "deps": [
           "npm:@apollo/client",
           "npm:formik",
@@ -2033,7 +2033,7 @@
       },
       {
         "file": "apps/buyer/app/app/new-rfq/rfq-selection/page.tsx",
-        "hash": "16365512506497876525",
+        "hash": "13552012286269809171",
         "deps": [
           "npm:next",
           "npm:clsx"
@@ -6279,7 +6279,7 @@
       },
       {
         "file": "apps/buyer/graphql/queries/new-rfq/new-rfq.js",
-        "hash": "16200814452833252136",
+        "hash": "7299700390035960636",
         "deps": [
           "npm:@apollo/client"
         ]
