@@ -294,7 +294,7 @@ export default function RFQStatusTracker({
       </div>
 
       {/* Pay Button Section - Show based on timeline and status */}
-      {shouldShowPayButton() && 
+      {
        showPayButton && 
        totalAmount !== undefined && (
         <div className={styles.paymentActionSection}>

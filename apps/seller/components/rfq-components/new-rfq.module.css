@@ -1,0 +1,1353 @@
+.container {
+    width: 100%;
+    min-height: calc(100vh - 140px);
+    padding: 24px;
+    background: #ffffff;
+  }
+  
+  .inner {
+    margin: 0 auto;
+    max-width: 1400px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  
+  /* Header Section */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+  
+  .headerLeft {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+  }
+  
+  .backButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #101828;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+  
+  .backButton:hover {
+    background: #f9fafb;
+    border-color: #d0d5dd;
+  }
+  
+  .pageTitle {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: #101828;
+    font-family: 'DM Sans', sans-serif;
+  }
+  
+  .headerRight {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  
+  .languageSelector {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: #101828;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  
+  .languageText {
+    font-family: 'DM Sans', sans-serif;
+  }
+  
+  .notificationButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #101828;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  
+  .notificationButton:hover {
+    background: #f9fafb;
+    border-color: #d0d5dd;
+  }
+  
+  /* Status and Action Bar */
+  .statusBar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 12px 0;
+  }
+  
+  .statusButtons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+  
+  .statusButton {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #101828;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+  
+  .statusButton:hover {
+    background: #f9fafb;
+    border-color: #d0d5dd;
+  }
+  
+  .statusButtonActive {
+    background: #22c55e;
+    border-color: #22c55e;
+    color: #ffffff;
+  }
+  
+  .statusButtonActive:hover {
+    background: #16a34a;
+    border-color: #16a34a;
+  }
+  
+  .aiIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 16px;
+    background-color: #22c55e;
+    color: #ffffff;
+    border-radius: 3px;
+    font-size: 9px;
+    font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+  }
+  
+  .messageButton {
+    position: relative;
+  }
+  
+  .messageBadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    background-color: #ef4444;
+    color: #ffffff;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+  }
+  
+  .actionButtons {
+    display: flex;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  
+  .actionButton {
+    padding: 10px 24px;
+    border-radius: 8px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+  
+  .acceptButton {
+    background: #22c55e;
+    color: #ffffff;
+  }
+  
+  .acceptButton:hover {
+    background: #16a34a;
+  }
+  
+  .rejectButton {
+    background: #ef4444;
+    color: #ffffff;
+  }
+  
+  .rejectButton:hover {
+    background: #dc2626;
+  }
+  
+  /* Responsive Design */
+  @media (max-width: 1024px) {
+    .statusBar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  
+    .actionButtons {
+      width: 100%;
+      justify-content: flex-end;
+    }
+  
+    .actionButton {
+      flex: 1;
+      max-width: 200px;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .container {
+      padding: 16px;
+    }
+  
+    .header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  
+    .headerRight {
+      width: 100%;
+      justify-content: flex-end;
+    }
+  
+    .pageTitle {
+      font-size: 20px;
+    }
+  
+    .statusBar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  
+    .statusButtons {
+      width: 100%;
+      flex-direction: column;
+    }
+  
+    .statusButton {
+      width: 100%;
+      justify-content: center;
+    }
+  
+    .actionButtons {
+      width: 100%;
+      flex-direction: column;
+    }
+  
+    .actionButton {
+      width: 100%;
+      max-width: none;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .container {
+      padding: 12px;
+    }
+  
+    .pageTitle {
+      font-size: 18px;
+    }
+  
+    .sectionTitle {
+      font-size: 15px;
+    }
+  
+    .detailLabel,
+    .detailValue,
+    .notesText {
+      font-size: 13px;
+    }
+  
+    .detailsSection,
+    .notesSection {
+      padding: 12px;
+    }
+  }
+
+  /* Accept Quotation Confirmation Banner */
+  .acceptConfirmationBanner {
+    background: #fef3c7;
+    border-radius: 12px;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-bottom: 16px;
+    width: 100%;
+  }
+
+  .confirmationMessage {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #1f2937;
+    font-family: 'DM Sans', sans-serif;
+    flex: 1;
+  }
+
+  .confirmationButtons {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .confirmationNoButton {
+    padding: 8px 20px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #1f2937;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+
+  .confirmationNoButton:hover:not(:disabled) {
+    background: #f9fafb;
+    border-color: #d0d5dd;
+  }
+
+  .confirmationNoButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .confirmationYesButton {
+    padding: 8px 20px;
+    border-radius: 8px;
+    border: none;
+    background: #22c55e;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+
+  .confirmationYesButton:hover:not(:disabled) {
+    background: #16a34a;
+  }
+
+  .confirmationYesButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Responsive Design for Confirmation Banner */
+  @media (max-width: 768px) {
+    .acceptConfirmationBanner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+      padding: 16px;
+    }
+
+    .confirmationMessage {
+      text-align: center;
+    }
+
+    .confirmationButtons {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .confirmationNoButton,
+    .confirmationYesButton {
+      flex: 1;
+      max-width: 150px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .acceptConfirmationBanner {
+      padding: 12px;
+      gap: 12px;
+    }
+
+    .confirmationMessage {
+      font-size: 13px;
+    }
+
+    .confirmationNoButton,
+    .confirmationYesButton {
+      padding: 8px 16px;
+      font-size: 13px;
+      max-width: 120px;
+    }
+  }
+
+  /* RFQ Status Tracker */
+  .progressTracker {
+    margin-bottom: 24px;
+    width: 100%;
+  }
+
+  /* Payment Action Section */
+  .paymentActionSection {
+    margin-top: 24px;
+    padding: 20px;
+    background: #ffffff;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .paymentActionMessage {
+    font-size: 14px;
+    font-weight: 500;
+    color: #6b7280;
+    margin: 0;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.5;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .paymentActionSection .payButton {
+    padding: 12px 32px;
+    background: #374151;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+
+  .paymentActionSection .payButton:hover {
+    background: #1f2937;
+  }
+
+  .paymentActionSection .payButton:active {
+    transform: scale(0.98);
+  }
+
+  /* Payment Verified Section */
+  .paymentVerifiedSection {
+    margin-top: 24px;
+    padding: 20px;
+    background: #f9fafb;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .paymentVerifiedMessage {
+    font-size: 14px;
+    font-weight: 500;
+    color: #6b7280;
+    margin: 0;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.5;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .paymentVerifiedActions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .postSecondaryButton {
+    padding: 10px 20px;
+    background: #f3f4f6;
+    color: #101828;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .postSecondaryButton:hover {
+    background: #e5e7eb;
+    border-color: #9ca3af;
+  }
+
+  .datePickerWrapper {
+    flex-shrink: 0;
+    width: 154px !important;
+    display: inline-block !important;
+  }
+
+  .datePickerWrapper :global(.react-datepicker__input-container) {
+    width: 100% !important;
+    display: block !important;
+  }
+
+
+  .customDateInputWrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 154px;
+    box-sizing: border-box;
+    height: 40px;
+    transition: all 0.2s ease;
+  }
+
+  .customDateInputWrapper:hover {
+    border-color: #9ca3af;
+    background: #ffffff;
+  }
+
+  .customDateInputWrapper:focus-within {
+    border-color: #9ca3af;
+    background: #ffffff;
+    outline: none;
+  }
+
+  .calendarIconLeft {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .dateInputField {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    outline: none;
+    padding: 0;
+    width: 100%;
+  }
+
+  .dateInputField::placeholder {
+    color: #6b7280;
+  }
+
+  .startProcessingButton {
+    padding: 10px 24px;
+    background: #374151;
+    color: #ffffff;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+    height: 40px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .startProcessingButton:hover:not(:disabled) {
+    background: #1f2937;
+    border-color: #1f2937;
+  }
+
+  .startProcessingButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .stageLabelsContainer {
+    display: flex;
+    width: 100%;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .stageLabelWrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .stageLabel {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+
+  .stepperContainer {
+    position: relative;
+    width: 100%;
+    padding: 24px 0 16px 0;
+  }
+
+  .stepperLine {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #e5e7eb;
+    transform: translateY(-50%);
+    z-index: 1;
+    border-radius: 2px;
+  }
+
+  .stepperLineFill {
+    height: 100%;
+    background: #3b82f6;
+    transition: width 0.4s ease;
+    border-radius: 2px;
+  }
+
+  .stepperSteps {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    z-index: 2;
+    width: 100%;
+  }
+
+  .stepperStep {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    position: relative;
+  }
+
+  .stepMarker {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 3px solid #e5e7eb;
+    background: #ffffff;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 3;
+  }
+
+  .stepMarkerActive {
+    border-color: #3b82f6;
+    background: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+  }
+
+  .stepMarkerInactive {
+    border-color: #e5e7eb;
+    background: #ffffff;
+  }
+
+  .stepLabel {
+    font-size: 11px;
+    text-align: center;
+    line-height: 1.4;
+    font-family: 'DM Sans', sans-serif;
+    word-wrap: break-word;
+    max-width: 90px;
+    padding: 0 4px;
+  }
+
+  .stepLabelActive {
+    color: #374151;
+    font-weight: 600;
+  }
+
+  .stepLabelInactive {
+    color: #9ca3af;
+    font-weight: 400;
+  }
+
+  /* Responsive adjustments for status tracker */
+  @media (max-width: 1024px) {
+    .stepLabel {
+      font-size: 10px;
+      max-width: 70px;
+    }
+
+    .stepMarker {
+      width: 18px;
+      height: 18px;
+      border-width: 2px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .progressTracker {
+      margin-bottom: 20px;
+    }
+
+    .stageLabel {
+      font-size: 11px;
+    }
+
+    .stepperContainer {
+      padding: 20px 0 12px 0;
+    }
+
+    .stepLabel {
+      font-size: 9px;
+      max-width: 60px;
+      line-height: 1.3;
+    }
+
+    .stepMarker {
+      width: 16px;
+      height: 16px;
+      border-width: 2px;
+    }
+
+    .stepperLine {
+      height: 2px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .stageLabel {
+      font-size: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    .stepLabel {
+      font-size: 8px;
+      max-width: 50px;
+    }
+
+    .stepperStep {
+      gap: 6px;
+    }
+  }
+
+  /* Payment Section */
+  .paymentSection {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  .paymentHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .paymentTitle {
+    font-size: 20px;
+    font-weight: 600;
+    color: #101828;
+    margin: 0;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .currentOwner {
+    font-size: 14px;
+    color: #6b7280;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .ownerLabel {
+    font-weight: 500;
+  }
+
+  .paymentInstruction {
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0 0 24px 0;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.5;
+  }
+
+  .paymentContent {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  /* Price Breakdown Card */
+  .priceBreakdown {
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+  }
+
+  .panelTitle {
+    font-size: 16px;
+    font-weight: 600;
+    color: #101828;
+    margin: 0 0 16px 0;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .priceList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .priceItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+  }
+
+  .priceLabel {
+    font-size: 14px;
+    color: #6b7280;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .priceValue {
+    font-size: 14px;
+    font-weight: 500;
+    color: #101828;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .totalAmount {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 16px;
+    border-top: 2px solid #e5e7eb;
+  }
+
+  .totalLabel {
+    font-size: 16px;
+    font-weight: 600;
+    color: #101828;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .totalValue {
+    font-size: 18px;
+    font-weight: 700;
+    color: #101828;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* Payment Mode Selection */
+  .paymentMode {
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    position: relative;
+  }
+
+  .paymentOptions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .paymentOption {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    background: #ffffff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 14px;
+    font-weight: 500;
+    color: #101828;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .paymentOption:hover {
+    border-color: #d0d5dd;
+    background: #f9fafb;
+  }
+
+  .paymentOptionActive {
+    border-color: #22c55e;
+    background: #f0fdf4;
+  }
+
+  .radioInput {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #22c55e;
+  }
+
+  .optionIcon {
+    color: #6b7280;
+  }
+
+  .paymentOptionActive .optionIcon {
+    color: #22c55e;
+  }
+
+  /* Bank Details */
+  .bankDetails {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+    border: 1px solid #e5e7eb;
+  }
+
+  .bankDetailsContent {
+    text-align: left;
+    line-height: 1.6;
+    color: #101828;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .bankDetailsContent p {
+    margin: 0 0 12px 0;
+  }
+
+  .bankDetailsContent p:last-child {
+    margin-bottom: 0;
+  }
+
+  .bankDetailItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  .bankDetailItem:last-child {
+    border-bottom: none;
+  }
+
+  .bankLabel {
+    font-size: 14px;
+    color: #6b7280;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .bankValue {
+    font-size: 14px;
+    color: #101828;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* Bank Details Card */
+  .bankDetailsCard {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  .bankDetailsCardHeader {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #e5e7eb;
+  }
+
+  .bankDetailsCardIcon {
+    color: #22c55e;
+  }
+
+  .bankDetailsCardTitle {
+    font-size: 18px;
+    font-weight: 600;
+    color: #101828;
+    margin: 0;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .bankDetailsCardContent {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Payment Note */
+  .paymentNote {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+  }
+
+  .paymentNote p {
+    margin: 0;
+    font-size: 13px;
+    color: #404040;
+    line-height: 1.5;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* Payment Button */
+  .paymentButtonContainer {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .payButton {
+    padding: 12px 32px;
+    background: #404040;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .payButton:hover {
+    background: #404040;
+  }
+
+  .payButton:active {
+    transform: scale(0.98);
+  }
+
+  /* Combined Details Card */
+  .combinedDetailsCard {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    padding: 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  .detailsSubSection {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .subSectionTitle {
+    font-size: 16px;
+    font-weight: 600;
+    color: #101828;
+    margin: 0 0 12px 0;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .subSectionContent {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .detailItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    min-height: 24px;
+  }
+
+  .detailLabel {
+    font-size: 14px;
+    color: #6b7280;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    flex: 1;
+    margin-right: 16px;
+  }
+
+  .detailValue {
+    font-size: 14px;
+    color: #101828;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    text-align: right;
+    flex: 0 0 auto;
+    min-width: 100px;
+  }
+
+  .linkValue {
+    color: #22c55e;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* Transport Details Layout */
+  .transportHeader {
+    margin-bottom: 12px;
+  }
+
+  .transportTitle {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #101828;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .transportGrid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 24px;
+    position: relative;
+  }
+
+  .transportGrid::before {
+    content: '';
+    position: absolute;
+    left: 60%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: #e5e7eb;
+    transform: translateX(-50%);
+  }
+
+  .transportLeft {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .transportRight {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .linkValue:hover {
+    color: #16a34a;
+  }
+
+  /* Address Block */
+  .addressBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .addressLine {
+    margin: 0;
+    font-size: 14px;
+    color: #101828;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.5;
+  }
+
+  .buyerPhone {
+    margin: 0;
+    font-size: 14px;
+    color: #101828;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.5;
+  }
+
+  /* Notes Section */
+  .notesSection {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  .sectionTitle {
+    font-size: 18px;
+    font-weight: 600;
+    color: #101828;
+    margin: 0 0 16px 0;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .notesContent {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .notesText {
+    font-size: 14px;
+    color: #374151;
+    line-height: 1.6;
+    margin: 0;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .negotiationText {
+    font-size: 14px;
+    font-weight: 600;
+    color: #101828;
+    margin-top: 12px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .notesContent span {
+    font-size: 14px;
+    color: #101828;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* Responsive Design for Payment Section */
+  @media (max-width: 1024px) {
+    .paymentContent {
+      grid-template-columns: 1fr;
+    }
+
+    .transportGrid {
+      grid-template-columns: 1fr;
+    }
+
+    .transportGrid::before {
+      display: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .paymentSection {
+      padding: 16px;
+    }
+
+    .paymentTitle {
+      font-size: 18px;
+    }
+
+    .priceBreakdown,
+    .paymentMode {
+      padding: 16px;
+    }
+
+    .summaryCard,
+    .combinedDetailsCard,
+    .notesSection {
+      padding: 12px;
+    }
+
+    .paymentButtonContainer {
+      justify-content: center;
+    }
+
+    .payButton {
+      width: 100%;
+      max-width: 300px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .paymentSection {
+      padding: 12px;
+    }
+
+    .paymentTitle {
+      font-size: 16px;
+    }
+
+    .priceBreakdown,
+    .paymentMode {
+      padding: 12px;
+    }
+
+    .panelTitle,
+    .subSectionTitle,
+    .sectionTitle {
+      font-size: 14px;
+    }
+
+    .priceLabel,
+    .priceValue,
+    .detailLabel,
+    .detailValue,
+    .notesText {
+      font-size: 13px;
+    }
+
+    .totalValue {
+      font-size: 16px;
+    }
+
+    .summaryCard,
+    .combinedDetailsCard,
+    .notesSection {
+      padding: 10px;
+    }
+  }
+  
