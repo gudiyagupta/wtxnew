@@ -24,7 +24,7 @@ import ChatBox from 'apps/ppd/components/message/chat-box';
 import ChatComponent from 'apps/ppd/components/message/chat-message';
 import ChatNotFound from 'apps/ppd/components/message/chat-not-found';
 import Cookies from 'js-cookie';
-import { RFQOrdersSelectionModal } from 'apps/ppd/components/message/new-chat-modals';
+import { RFQOrdersSelectionModal, UserTypeSelectionModal } from 'apps/ppd/components/message/new-chat-modals';
 
 const Message = () => {
   const router = useRouter();
@@ -350,6 +350,13 @@ const Message = () => {
     setValue('');
   };
 
+  // Handle back button click - return to chat list
+  const handleBackToList = () => {
+    setSelectedUser(null);
+    setIsChatOpen(false);
+    setActiveChatIndex(0);
+  };
+
   // Handle Message Response
   const handleMessageResponse = (response: any) => {
 
@@ -442,6 +449,24 @@ const Message = () => {
   };
 
   const handleNewChat = () => {
+    setShowRFQOrdersModal(true);
+  };
+
+  const handleUserTypeSelect = (userType: any) => {
+    console.log('Selected RFQ/PO:', selectedRFQPO);
+    console.log('Selected User Type:', userType);
+    
+    // TODO: Implement logic to create new chat with selected RFQ/PO and user type
+    // This will involve calling your backend API to create a new conversation
+    toast.success(`Starting new chat with ${userType.type} about ${selectedRFQPO?.id}`);
+    
+    // Close modals
+    setShowUserTypeModal(false);
+    setSelectedRFQPO(null);
+  };
+
+  const handleBackToRFQOrders = () => {
+    setShowUserTypeModal(false);
     setShowRFQOrdersModal(true);
   };
 
@@ -815,74 +840,71 @@ const Message = () => {
                 <div className="card-body">
                   <div className="container-fluid h-100">
                     <div className="row h-100">
-                      <div
-                        className={`col-md-12 col-lg-3 bg-white sidebar chat-fixed-height ${
-                          isChatOpen ? 'd-none d-lg-block' : 'd-block'
-                        }`}
-                      >
-                        {/* Chat Sidebar Search */}
-                        <ChatSidebarSearch
-                          chatList={chatList}
-                          setSearchChatList={setSearchChatList}
-                          setSearchChat={setSearchChat}
-                          onNewChat={handleNewChat}
-                        />
-                        {/* Chat side bar */}
-                        <ChatSidebar
-                          mainChatList={mainChatList}
-                          selectedUser={selectedUser}
-                          hoveredUser={hoveredUser}
-                          setHoveredUser={setHoveredUser}
-                          handleUserClick={handleUserClick}
-                          formatDate={formatDate}
-                        />
-                      </div>
+                      {/* Chat List - Full Screen when no chat selected */}
+                      {!selectedUser && (
+                        <div className="col-12 bg-white chat-fixed-height" style={{ padding: 0 }}>
+                          {/* Chat Sidebar Search */}
+                          <ChatSidebarSearch
+                            chatList={chatList}
+                            setSearchChatList={setSearchChatList}
+                            setSearchChat={setSearchChat}
+                            onNewChat={handleNewChat}
+                          />
+                          {/* Chat side bar */}
+                          <ChatSidebar
+                            mainChatList={mainChatList}
+                            selectedUser={selectedUser}
+                            hoveredUser={hoveredUser}
+                            setHoveredUser={setHoveredUser}
+                            handleUserClick={handleUserClick}
+                            formatDate={formatDate}
+                          />
+                        </div>
+                      )}
 
-                      <div
-                        className={`col-md-12 col-lg-9 chat chat-fixed-height ${
-                          !isChatOpen ? 'd-none d-lg-block' : 'd-block'
-                        }`}
-                      >
-                        {/* Main Chat Header*/}
-                        <ChatHeader
-                          selectedUser={selectedUser}
-                          userName={userName}
-                          searchMessage={searchMessage}
-                          setSearchMessage={setSearchMessage}
-                          messageList={messageList}
-                          setSearchMessageList={setSearchMessageList}
-                          SetStartDate={SetStartDate}
-                          SetEndDate={SetEndDate}
-                          setCustomSelected={setCustomSelected}
-                          clearChatHandler={clearChatHandler}
-                          muteUnMuteChatHandler={muteUnMuteChatHandler}
-                          setIsChatOpen={setIsChatOpen}
-                        />
-                        {/* Main Chat Component */}
-                        <ChatComponent
-                          media={media}
-                          searchMessage={searchMessage}
-                          mentionedPoList={mentionedPoList}
-                          mentionedRfqList={mentionedRfqList}
-                          startDate={startDate}
-                          endDate={endDate}
-                          searchMessageList={searchMessageList}
-                          customSelected={customSelected}
-                          messageList={messageList}
-                          chatContainerRef={chatContainerRef}
-                          setSearchMessageList={setSearchMessageList}
-                          SetStartDate={SetStartDate}
-                          rfqdata={rfqdata}
-                          router={router}
-                          messageLoading={messsageLoading}
-                          setReplyToMessage={setReplyToMessage}
-                          isOtherTyping={isOtherTyping}
-                          selectedUser={selectedUser}
-                        />
+                      {/* Chat Conversation - Full Screen when chat selected */}
+                      {selectedUser && (
+                        <div className="col-12 chat chat-fixed-height">
+                          {/* Main Chat Header*/}
+                          <ChatHeader
+                            selectedUser={selectedUser}
+                            userName={userName}
+                            searchMessage={searchMessage}
+                            setSearchMessage={setSearchMessage}
+                            messageList={messageList}
+                            setSearchMessageList={setSearchMessageList}
+                            SetStartDate={SetStartDate}
+                            SetEndDate={SetEndDate}
+                            setCustomSelected={setCustomSelected}
+                            clearChatHandler={clearChatHandler}
+                            muteUnMuteChatHandler={muteUnMuteChatHandler}
+                            setIsChatOpen={handleBackToList}
+                          />
+                          {/* Main Chat Component */}
+                          <ChatComponent
+                            media={media}
+                            searchMessage={searchMessage}
+                            mentionedPoList={mentionedPoList}
+                            mentionedRfqList={mentionedRfqList}
+                            startDate={startDate}
+                            endDate={endDate}
+                            searchMessageList={searchMessageList}
+                            customSelected={customSelected}
+                            messageList={messageList}
+                            chatContainerRef={chatContainerRef}
+                            setSearchMessageList={setSearchMessageList}
+                            SetStartDate={SetStartDate}
+                            rfqdata={rfqdata}
+                            router={router}
+                            messageLoading={messsageLoading}
+                            setReplyToMessage={setReplyToMessage}
+                            isOtherTyping={isOtherTyping}
+                            selectedUser={selectedUser}
+                          />
 
-                        <div>
-                          {/* Main Chat Box Bottom */}
-                          <ChatBox
+                          <div>
+                            {/* Main Chat Box Bottom */}
+                            <ChatBox
                             media={media}
                             mentionedPoList={mentionedPoList}
                             mentionedRfqList={mentionedRfqList}
@@ -897,8 +919,9 @@ const Message = () => {
                             selectedUser={selectedUser}
                             emitTyping={emitTyping}
                           />
+                          </div>
                         </div>
-                      </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -921,17 +944,28 @@ const Message = () => {
                 onClose={() => setOpenMessageOrder(false)}
               />
             )}
+            
           </div>
         </div>
       ) : (
         <ChatNotFound onNewChat={handleNewChat} />
       )}
-       <RFQOrdersSelectionModal
+
+      {/* New Chat Modals - Always rendered outside conditional */}
+      <RFQOrdersSelectionModal
         isOpen={showRFQOrdersModal}
         onClose={handleCloseModals}
         onSelect={()=>{}}
         onBack={() => {}} // No back button needed for first modal
         onChatSelect={handleChatSelect}
+      />
+      
+      <UserTypeSelectionModal
+        isOpen={showUserTypeModal}
+        onClose={handleCloseModals}
+        onSelect={handleUserTypeSelect}
+        onBack={handleBackToRFQOrders}
+        preSelectedUserType={preSelectedUserType}
       />
     </Spinner>
   );

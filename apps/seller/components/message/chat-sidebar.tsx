@@ -1,9 +1,14 @@
-// custom
+import React from 'react';
 import { formatmesssageDate } from 'apps/seller/utils';
+import './chat-sidebar.css';
 
 interface ChatUser {
   id: string;
-  receiverUser?: { image?: string; fullName?: string };
+  receiverUser?: { 
+    image?: string; 
+    fullName?: string;
+    isOnline?: boolean;
+  };
   lastMessage?: {
     createdAt?: string;
     content?: { text?: string };
@@ -42,27 +47,39 @@ const ChatSidebar: React.FC<ChatListProps> = ({
   setHoveredUser,
   handleUserClick,
 }) => {
+  // Function to get initials from full name
+  const getInitials = (name: string = '') => {
+    if (!name) return 'NA';
+    const words = name.trim().split(' ');
+    if (words.length === 1) {
+      return words[0].substring(0, 2).toUpperCase();
+    }
+    return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+  };
+
+  // Function to generate a consistent color based on name
+  const getAvatarColor = (name: string = '') => {
+    const colors = [
+      '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', 
+      '#98D8C8', '#6C5CE7', '#A29BFE', '#FD79A8'
+    ];
+    const index = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    return colors[index % colors.length];
+  };
+
   if (!mainChatList || mainChatList.length === 0) {
     return <div className="text-center text-muted py-4">No result found</div>;
   }
+  
   return (
-    <ul className="custom-list-group">
+    <div className="chat-sidebar-list">
       {mainChatList.map((user, index) => {
-        const {
-          id,
-          receiverUser,
-          lastMessage,
-          muted,
-          unreadCount,
-          ppdId,
-          sellerId,
-          transxId,
-        } = user;
-        const { image, fullName } = receiverUser || {};
+        const { id, receiverUser, lastMessage, muted, unreadCount } = user;
+        const { image, fullName, isOnline } = receiverUser || {};
         const { createdAt, content, sender } = lastMessage || {};
         const lastMessageText = content?.text
-          ? content?.text?.length > 20
-            ? content?.text?.slice(0, 20) + '...'
+          ? content?.text?.length > 35
+            ? content?.text?.slice(0, 35) + '...'
             : content?.text
           : '';
         const formattedTime: string = createdAt
@@ -70,54 +87,75 @@ const ChatSidebar: React.FC<ChatListProps> = ({
           : '';
         const isSelected = id === selectedUser?.id;
         const isHovered = id === hoveredUser?.id;
-        // const unreadMessages = unreadCount?.buyer || unreadCount?.seller || unreadCount?.ppd || unreadCount?.transx;
         const isMuted =
           muted?.buyer || muted?.seller || muted?.ppd || muted?.transx;
         const unreadMessages = isMuted ? 0 : unreadCount?.seller || 0;
-        // const showUnread = (ppdId || sellerId || transxId) && !isMuted && unreadMessages;
+        
+        const initials = getInitials(fullName);
+        const avatarBgColor = getAvatarColor(fullName || '');
 
         return (
-          <li
+          <div
             key={id}
-            className={`list-group-item d-flex align-items-center ${
-              isSelected ? 'active selected-user' : ''
-            } ${isHovered ? 'selected-user' : ''}`}
+            className={`chat-sidebar-item ${
+              isSelected ? 'active' : ''
+            } ${isHovered ? 'hovered' : ''}`}
             onMouseEnter={() => setHoveredUser(user)}
             onMouseLeave={() => setHoveredUser(null)}
             onClick={() => handleUserClick(user, index)}
-            style={{ cursor: 'pointer', justifyContent: 'space-between' }}
           >
-            <div className="d-flex align-items-center">
-              <img
-                src={
-                  image ||
-                  'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
-                }
-                alt={fullName || 'N/A'}
-                className="avatar rounded-circle me-2"
-              />
-              <div className="ms-0">
-                <p className="mb-0 text-black">{fullName || 'N/A'}</p>
-                <p className="greeting-text">{lastMessageText}</p>
+            <div className="d-flex align-items-start w-100">
+              {/* Avatar with Online Status */}
+              <div className="position-relative me-3">
+                <div className="chat-avatar-wrapper">
+                  {image ? (
+                    <img
+                      src={image}
+                      alt={fullName || 'N/A'}
+                      className="chat-avatar"
+                    />
+                  ) : (
+                    <div 
+                      className="chat-avatar chat-avatar-initials"
+                      style={{ backgroundColor: avatarBgColor }}
+                    >
+                      <span>{initials}</span>
+                    </div>
+                  )}
+                  {isOnline && (
+                    <span className="online-status-indicator"></span>
+                  )}
+                </div>
+              </div>
+              
+              {/* Chat Info */}
+              <div className="chat-info flex-grow-1 overflow-hidden">
+                <div className="d-flex justify-content-between align-items-start mb-1">
+                  <h6 className="chat-user-name mb-0">{fullName || 'N/A'}</h6>
+                  <span className="chat-time">{formattedTime}</span>
+                </div>
+                <div className="d-flex justify-content-between align-items-center">
+                  <p className="chat-last-message mb-0">
+                    {sender === 'seller' && 'You: '}
+                    {lastMessageText || 'No messages yet'}
+                  </p>
+                  <div className="d-flex align-items-center gap-2">
+                    {isMuted && (
+                      <i className="bi bi-bell-slash-fill text-muted" style={{ fontSize: '14px' }} title="Muted"></i>
+                    )}
+                    {unreadMessages > 0 && (
+                      <span className="unread-badge">
+                        {String(unreadMessages).padStart(2, '0')}
+                      </span>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="d-flex flex-column justify-content-between align-items-end">
-              <small className="align-self-baseline">{formattedTime}</small>
-              <div className="d-flex align-items-center gap-1">
-                {isMuted && (
-                  <i className="bi bi-bell-slash-fill text-muted" title="Muted"></i>
-                )}
-                {unreadMessages > 0 && (
-                  <small className="message-count visible">
-                    {unreadMessages}
-                  </small>
-                )}
-              </div>
-            </div>
-          </li>
+          </div>
         );
       })}
-    </ul>
+    </div>
   );
 };
 
