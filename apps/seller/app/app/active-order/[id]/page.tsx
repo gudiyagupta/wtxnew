@@ -11,6 +11,7 @@ import OrderOverview from 'apps/seller/components/active-order/order-overview';
 import RFQDetailsSection from 'apps/seller/components/rfq-components/rfq-details-section';
 import RFQStatusTracker from 'apps/seller/components/rfq-components/rfq-status-tracker';
 import styles from './page.module.css';
+import RfqDetailsCard from '../../../../components/active-order/rfq-details-card';
 
 interface OrderDetailsPageProps {
   params: { id: string };
@@ -84,6 +85,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     unit: orderData.item?.unit,
     integrityTracker: orderData.integrityTracker || false,
     additionalNotes: orderData.notes,
+    productQuotePrice: orderData.item?.price || orderData.subTotal,
+    estimateTime: orderData.pickupDate
+    ? moment(orderData.pickupDate).diff(moment(orderData.createdAt), 'days')
+    : undefined,
+    buyerName: orderData.buyer?.name || orderData.buyer?.businessName || 'N/A',
   };
 
   const quoteData = {
@@ -151,7 +157,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
           {/* Show items ready section only when status is Processing */}
         </div>
-
+        <RfqDetailsCard rfqDetails ={rfqData}  />
         {/* Order Overview Section */}
         <OrderOverview orderData={orderData} />
 
