@@ -322,7 +322,7 @@ export default function RFQStatusTracker({
    
 
       {/* Date Selection Section - Show when status is OPEN */}
-      {orderStatusData?.getCurrentOrderStatus?.data?.orderStatus === 'OPEN' && (
+      {orderStatusData?.getCurrentOrderStatus?.data?.orderStatus === 'PROCESSING' && (
         <div className={styles.paymentVerifiedSection}>
           {showDatePicker && !isDateConfirmed ? (
             <>
