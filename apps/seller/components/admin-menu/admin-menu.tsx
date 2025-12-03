@@ -51,6 +51,7 @@ export function AdminMenu() {
   const rfqItem = items.find((item: any) => item.name === 'RFQ & PO');
   const newRfqItem = items.find((item: any) => item.name === 'New RFQs');
   const orderItem = items.find((item: any) => item.name === 'Orders');
+  const activeOrderItem = items.find((item: any) => item.name === 'Active Orders');
   const trainingItem = items.find((item: any) => item.name === 'Training Resources');
   const transactionItem = items.find((item: any) => item.name === 'Payments');
   const disputesItem = items.find((item: any) => item.name === 'Disputes');
@@ -73,8 +74,9 @@ export function AdminMenu() {
   ];
 
   const orderItems = [
-    { name: 'Active Orders', href: orderItem?.href || '/app/order', icon: 'cart', badge: 1 }, // Badge shown in image
-    { name: 'Completed Order', href: (orderItem?.href || '/app/order') + '?status=completed', icon: 'cart-check' },
+    { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon: 'cart' }, 
+    { name: 'Orders', href: orderItem?.href || '/app/order', icon: 'cart', }, // Badge shown in image// Badge shown in image
+    { name: 'Completed Order', href:  '/app/completed-order', icon: 'cart-check' },
   ];
 
   const otherItems = [

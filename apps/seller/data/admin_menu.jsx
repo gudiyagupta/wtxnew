@@ -43,6 +43,12 @@ const data = [
     href: '/app/order',
   },
   {
+    name: 'Active Orders',
+    iconBlack: orderBlack,
+    iconWhite: orderWhite,
+    href: '/app/active-order',
+  },
+  {
     name: 'RFQ & PO',
     iconBlack: rfqBlack,
     iconWhite: rfqWhite,
