@@ -108,7 +108,7 @@ export const FilterToolbar = ({
       }
 
       const preset = datePresets.find((option) => option.value === presetKey);
-      if (preset?.range) {
+      if (preset?.range && typeof preset.range === 'object') {
         const customRange = {
           startDate: moment(preset.range.startDate).toDate(),
           endDate: moment(preset.range.endDate).toDate(),

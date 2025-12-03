@@ -9,7 +9,7 @@ const rfqOptions = [
     title: 'Looking for Sellers & Farmers',
     description:
       'Choose this option to connect with verified sellers or farmers who can supply the raw materials or products you need.',
-    href: '/app/rfq/raise-open-rfq?sourcing=sellers',
+    href: '/app/new-rfq/create-rfq?sourcing=sellers',
   
   },
   {

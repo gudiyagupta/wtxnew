@@ -243,7 +243,7 @@ const ActiveRfq = ({
   };
 
   const handleCreateRequirement = () => {
-    window.location.href = '/app/new-rfq/create-rfq';
+    window.location.href = '/app/new-rfq/rfq-selection';
   };
   const handleCardClick = (id: string) => {
     window.location.href = `/app/new-rfq/ongoing-rfq/open?id=${id}`;
