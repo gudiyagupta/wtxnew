@@ -11,7 +11,7 @@ import ReactDatePicker from 'react-datepicker';
 // Static imports
 import ToolTip from '../../../../components/tooltip/variant';
 import { GET_PROFILE_INFO, RAISE_OPEN_RFQ } from '../../../../graphql/queries';
-import { GER_ADDRESS, SAVE_ADDRESS } from '../../../../graphql/queries/new-rfq/new-rfq';
+import { GER_ADDRESS, RAISE_OPEN_RFQ_PPD, SAVE_ADDRESS } from '../../../../graphql/queries/new-rfq/new-rfq';
 import SucessModal from '../../../../components/modal/success-modal';
 import datepickerImage from '../../../../assets/datepicker.png';
 
@@ -29,6 +29,7 @@ import axios from 'axios';
 import { PUBLIC_AI_TOP_MATCH } from 'apps/buyer/constants/env';
 import styles from './raise-open-rfq.module.css';
 import { ArrowLeft } from 'lucide-react';
+import { useSearchParams } from "next/navigation"
 
 type IntegrityTrackerOption = 'Yes' | 'No' | '';
 
@@ -48,13 +49,14 @@ interface RaiseOpenRfqFormValues {
   detailRequirements: string;
   integrityTracker: IntegrityTrackerOption | '';
   productName: string;
+  expectedPrice?: string | undefined;
   quantity: string;
   attachments: any[];
   unit: string;
   expiryDate: Date | null | string;
   preferredLocations: string[];
   deliveryAddresses: DeliveryAddress[];
-  selectedDeliveryAddressId: string | null;
+  selectedDeliveryAddressId?: string | null | undefined;
   expectedDeliveryDate: Date | null | string;
 }
 
@@ -92,6 +94,7 @@ const ViewRaisedDetails = () => {
   const [openTracker, setOpenTracker] = useState(false);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [createOpenRFQ] = useMutation(RAISE_OPEN_RFQ);
+  const [createOpenRFQPPD] = useMutation(RAISE_OPEN_RFQ_PPD);
   const [loading, setLoading] = useState(false);
   const [productName, setProductName] = useState('');
   const [error, setError] = useState('');
@@ -99,6 +102,7 @@ const ViewRaisedDetails = () => {
   const [deliveryAddresses, setDeliveryAddresses] = useState<DeliveryAddress[]>(
     []
   );
+  const [expectedPrice, setExpectedPrice] = useState('');
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
     null
   );
@@ -112,6 +116,9 @@ const ViewRaisedDetails = () => {
   const formRef = useRef<FormikProps<RaiseOpenRfqFormValues>>(null);
   const preferredLocationInputRef = useRef<HTMLInputElement>(null);
   const addressLine1Ref = useRef<HTMLInputElement>(null);
+
+  const searchParams = useSearchParams()
+  const sourcing = searchParams.get("sourcing")
 
   const getBuyerID = () => {
     const userID = Cookies.get('userId') || '';
@@ -478,6 +485,15 @@ const ViewRaisedDetails = () => {
     }
   };
 
+  const handleExpectedPriceChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setFieldValue: (field: string, value: any) => void
+  ) => {
+    const value = e.target.value;
+    setExpectedPrice(value);
+    setFieldValue('expectedPrice', value);
+  };
+
   // Showing the status of kyc/kyb to user
   useEffect(() => {
     if (buyerData && getKycStatus(buyerData.kyc)) {
@@ -491,55 +507,66 @@ const ViewRaisedDetails = () => {
         return;
       }
       setLoading(true);
+
+      const inputPayload: Record<string, any> = {
+        ...(sourcing !== 'ppd' ? { productName: productName } : {title: productName}),
+        quantity:sourcing !== 'ppd' ? Number(values.quantity) : values.quantity,
+        unit: values?.unit,
+        ...(sourcing !== 'ppd' ? { detailRequirements: values.detailRequirements } : {additionalNotes: values.detailRequirements}),
+        ...(sourcing !== 'ppd' ? { integrityTracker: values?.integrityTracker === 'Yes' } : {requiredTracker: values?.integrityTracker === 'Yes'}),
+        attachments: files,
+        expiryDate: values.expiryDate,
+        ...(sourcing === 'ppd' ? { expectedPrice: Number(expectedPrice) } : {}),
+      };
+
+      if (sourcing !== 'ppd') {
       const selectedDeliveryAddress = values?.deliveryAddresses?.find(
         (address: DeliveryAddress) =>
           address.id === values.selectedDeliveryAddressId
       );
-
-      const inputPayload: Record<string, any> = {
-        productName: productName,
-        quantity: Number(values.quantity),
-        unit: values?.unit,
-        detailRequirements: values.detailRequirements,
-        integrityTracker: values?.integrityTracker === 'Yes',
-        attachments: files,
-        expiryDate: values.expiryDate,
-      };
-
-      if (values?.expectedDeliveryDate) {
-        // Format expectedDeliveryDate as yyyy-mm-dd
-        const date = new Date(values.expectedDeliveryDate);
-        if (!isNaN(date.getTime())) {
-          const year = date.getFullYear();
-          const month = String(date.getMonth() + 1).padStart(2, '0');
-          const day = String(date.getDate()).padStart(2, '0');
-          inputPayload.expectedDeliveryDate = `${year}-${month}-${day}`;
-        }
+       // Send the selected delivery address as 'address' field
+       if ( selectedDeliveryAddress) {
+        inputPayload.address = sanitizeAddress(selectedDeliveryAddress);
       }
+    }
+    if (sourcing === 'ppd') {
+      inputPayload.expectedPrice = Number(expectedPrice);
+    }
+
 
       if (values?.preferredLocations?.length) {
         // Convert array to comma-separated string
         inputPayload.preferredLocation = values.preferredLocations.join(', ');
       }
 
-      // Send the selected delivery address as 'address' field
-      if (selectedDeliveryAddress) {
-        inputPayload.address = sanitizeAddress(selectedDeliveryAddress);
-      }
-
-      const { data } = await createOpenRFQ({
+     
+      
+      const { data } = sourcing !== 'ppd' ? await createOpenRFQ({
+        variables: {
+          input: inputPayload,
+        },
+      }) : await createOpenRFQPPD({
         variables: {
           input: inputPayload,
         },
       });
+    
+      // else {
+      //   const { data } = await createOpenRFQPPD({
+      //     variables: {
+      //       input: inputPayload,
+      //     },
+      //   });
+      // }
+
       trackMixpanelEvent(BUYER_RFQSELLER_RAISEDRFQ, {
         status: data?.createOpenRFQ?.success,
       });
-      if (data?.createOpenRFQ?.success) {
+      if (data?.createOpenRFQ?.success || data?.raiseRFQPPD?.success) {
         toast.success('Open RFQ Raised Successfully!');
-        matchTopRfq(values, data?.createOpenRFQ?.rfqId);
+        matchTopRfq(values, data?.createOpenRFQ?.rfqId || data?.raiseRFQPPD?.data?.rfqId);
       } else {
-        toast.error(data?.createOpenRFQ?.message);
+        toast.error(data?.createOpenRFQ?.message || data?.raiseRFQPPD?.message);
       }
       setLoading(false);
     } catch (err: any) {
@@ -551,6 +578,7 @@ const ViewRaisedDetails = () => {
     detailRequirements: '',
     integrityTracker: '',
     productName: '',
+    expectedPrice: '',
     quantity: '',
     attachments: [],
     unit: '',
@@ -601,7 +629,7 @@ const ViewRaisedDetails = () => {
     }
 
     // Delivery Address validation
-    if (!values.selectedDeliveryAddressId) {
+    if (sourcing !== 'ppd' && !values.selectedDeliveryAddressId) {
       errors.selectedDeliveryAddressId = 'This is a required field';
     }
 
@@ -632,7 +660,7 @@ const ViewRaisedDetails = () => {
             </button>
             <div>
               <h1 className={styles.pageTitle}>
-                Looking for Sellers &amp; Farmers
+               {sourcing === 'ppd'? "Need Packers, Processors & Distributors" : sourcing === 'logistics'? "Need Transport & Logistics" : "Looking for Sellers & Farmers"} 
               </h1>
             </div>
           </header>
@@ -650,8 +678,9 @@ const ViewRaisedDetails = () => {
                 detailRequirements: true,
                 quantity: true,
                 unit: true,
+                expectedPrice: sourcing !== 'ppd' ? true : false,
                 expiryDate: true,
-                selectedDeliveryAddressId: true,
+                selectedDeliveryAddressId: sourcing !== 'ppd' ? true : false,
                 expectedDeliveryDate: true,
                 integrityTracker: true,
               });
@@ -1199,6 +1228,37 @@ const ViewRaisedDetails = () => {
                             />
                           </div>
                         </div>
+                        {sourcing === 'ppd' && (
+                        <div className={styles.specifyItem}>
+                          <p className={styles.specifyLabel}>
+                          Expected Price ($)
+                          </p>
+                          {errors.expectedPrice &&
+                            touched.expectedPrice && (
+                              <div className={styles.errorMessage}>
+                                <span className={styles.errorIcon}>⚠</span>
+                                <span>{errors.expectedPrice}</span>
+                              </div>
+                            )}
+                          <div className={styles.expectedPrice}>
+                          <input
+                        type="number"
+                        id="expectedPrice"
+                        name="expectedPrice"
+                        className={styles.inputControl}
+                        placeholder="Enter Expected Price ($)*"
+                        value={expectedPrice}
+                        onChange={(event) =>
+                          handleExpectedPriceChange(event, setFieldValue)
+                        }
+                        onBlur={() => {
+                          setFieldValue('expectedPrice', expectedPrice);
+                          setFieldTouched('expectedPrice', true);
+                        }}
+                      />
+                          </div>
+                        </div>
+                        )}
                       </div>
                     </section>
 
@@ -1254,7 +1314,7 @@ const ViewRaisedDetails = () => {
                         )}
                       </div>
                     </section>
-
+                      {sourcing !== 'ppd' && (
                     <section className={styles.sectionCard}>
                       <header className={styles.sectionHeader}>
                         <div>
@@ -1560,7 +1620,7 @@ const ViewRaisedDetails = () => {
                         </div>
                       )}
                     </section>
-
+  )}
                     <div className={styles.footerBar}>
                       <div className={styles.footerDateField}>
                    
