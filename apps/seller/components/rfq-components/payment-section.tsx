@@ -7,7 +7,7 @@ import styles from './new-rfq.module.css';
 import RFQStatusTracker from './rfq-status-tracker';
 import { GET_CURRENT_ORDER_STATUS } from 'apps/seller/graphql/queries/new-rfq';
 import { GET_PLATFORM_FEE } from 'apps/seller/graphql/queries/payment';
-import DirectBankModal from '../modal/Direct-bank-Modal ';
+// import DirectBankModal from '../modal/Direct-bank-Modal ';
 
 interface PaymentBreakdown {
   itemSubtotal: number;
@@ -309,13 +309,13 @@ export default function PaymentSection({
       </div>
 
       {/* Bank Details Modal */}
-      {showBankModal && (
+      {/* {showBankModal && (
         <DirectBankModal
           onClose={() => setShowBankModal(false)}
           country={country}
           onSubmit={handleBankModalSubmit}
         />
-      )}
+      )} */}
     </div>
   );
 }
