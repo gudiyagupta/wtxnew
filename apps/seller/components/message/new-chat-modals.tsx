@@ -6,9 +6,10 @@ import './new-chat-modals.css';
 import { formatDate } from 'apps/seller/utils';
 import { rfqProfileQuery } from 'apps/seller/utils/rfqProfileQuery';
 import CustomPaginationSeller from '../pagination/CustomPaginationSeller';
-import RFQCard from '../cards/rfq-card';
+import CommonInfoCard from '../cards/common-info-card';
 import { debounce } from './chat-sidebar-search';
 import axios from 'axios';
+import RightSidebarModal from '../modal/RightSidebarModal';
 
 interface UserType {
   type: 'Buyer' | 'Seller' | 'PPD' | 'GoX';
@@ -73,75 +74,55 @@ export const UserTypeSelectionModal: React.FC<UserTypeSelectionModalProps> = ({
 
   const filteredUserTypes = getFilteredUserTypes();
 
-  if (!isOpen) return null;
-
   return (
-    <div>
-      <div
-        className="modal show d-block"
-        style={{ background: '#00000080' }}
-        role="dialog"
-        aria-labelledby="userTypeModalTitle"
-        aria-hidden="true"
-      >
-        <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h5 className="modal-title" id="userTypeModalTitle">
-                {preSelectedUserType ? 'Confirm User Type' : 'Select User Type'}
-              </h5>
-              <button
-                type="button"
-                className="btn-close"
-                onClick={onClose}
-                aria-label="Close"
-              ></button>
-            </div>
-
-            <div className="modal-body">
-              {preSelectedUserType && (
-                <div className="alert alert-info mb-3">
-                  <i className="bi bi-info-circle me-2"></i>
-                  This RFQ is associated with a {preSelectedUserType}. Please confirm to continue.
-                </div>
-              )}
-
-              <div className="row g-3">
-                {filteredUserTypes.map((userType) => (
-                  <div key={userType.type} className={preSelectedUserType ? "col-12" : "col-6"}>
-                    <div
-                      className="card h-100 cursor-pointer border-2 hover-shadow"
-                      onClick={() => handleUserTypeClick(userType)}
-                      style={{ transition: 'all 0.2s ease' }}
-                    >
-                      <div className="card-body text-center d-flex flex-column justify-content-center">
-                        <i className={`bi ${
-                          userType.type === 'Buyer' ? 'bi-person' :
-                          userType.type === 'Seller' ? 'bi-shop' :
-                          userType.type === 'PPD' ? 'bi-truck' :
-                          'bi-globe'
-                        } display-4 text-primary mb-3`}></i>
-                        <h6 className="card-title">{userType.label}</h6>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-4">
-                <button
-                  className="btn btn-outline-secondary w-100"
-                  onClick={onBack}
-                >
-                  <i className="bi bi-arrow-left me-2"></i>
-                  Back to Selection
-                </button>
+    <RightSidebarModal
+      open={isOpen}
+      onClose={onClose}
+      title={preSelectedUserType ? 'Confirm User Type' : 'Select User Type'}
+      width={500}
+      ariaLabel="Select User Type"
+      showCloseButton={true}
+      closeLabel="Close"
+    >
+      {preSelectedUserType && (
+        <div className="alert alert-info mb-3">
+          <i className="bi bi-info-circle me-2"></i>
+          This RFQ is associated with a {preSelectedUserType}. Please confirm to continue.
+        </div>
+      )}
+      
+      <div className="row g-3">
+        {filteredUserTypes.map((userType) => (
+          <div key={userType.type} className={preSelectedUserType ? "col-12" : "col-6"}>
+            <div
+              className="card h-100 cursor-pointer border-2 hover-shadow"
+              onClick={() => handleUserTypeClick(userType)}
+              style={{ transition: 'all 0.2s ease' }}
+            >
+              <div className="card-body text-center d-flex flex-column justify-content-center py-4">
+                <i className={`bi ${
+                  userType.type === 'Buyer' ? 'bi-person' :
+                  userType.type === 'Seller' ? 'bi-shop' :
+                  userType.type === 'PPD' ? 'bi-truck' :
+                  'bi-globe'
+                } display-4 text-primary mb-3`}></i>
+                <h6 className="card-title mb-0">{userType.label}</h6>
               </div>
             </div>
           </div>
-        </div>
+        ))}
       </div>
-    </div>
+
+      <div className="mt-4">
+        <button
+          className="btn btn-outline-secondary w-100"
+          onClick={onBack}
+        >
+          <i className="bi bi-arrow-left me-2"></i>
+          Back to Selection
+        </button>
+      </div>
+    </RightSidebarModal>
   );
 };
 
@@ -414,81 +395,82 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
     };
   }, []);
 
-  if (!isOpen) return null;
-
   return (
-    <div>
-      <div
-        className="modal show d-block"
-        style={{ background: '#00000080' }}
-        role="dialog"
-        aria-labelledby="rfqOrdersModalTitle"
-        aria-hidden="true"
+    <>
+      <RightSidebarModal
+        open={isOpen}
+        onClose={onClose}
+        title="Select RFQ or Order"
+        width={800}
+        ariaLabel="Select RFQ or Order for New Chat"
+        showCloseButton={true}
+        closeLabel="Close"
       >
-        <div className="modal-dialog modal-lg modal-dialog-centered">
-          <div className="modal-content" style={{height: '80vh'}}>
-            <div className="modal-header">
-              <h5 className="modal-title" id="rfqOrdersModalTitle">
-                Select RFQ or Order
-              </h5>
+        {/* Tab Navigation */}
+        <div className="border-bottom" style={{ margin: '-24px -24px 0 -24px' }}>
+          <ul className="nav nav-tabs border-0 px-3 pt-3" id="rfqOrdersTabs" role="tablist" style={{ marginBottom: '-1px' }}>
+            <li className="nav-item" role="presentation">
               <button
+                className={`nav-link ${activeTab === 'rfq' ? 'active' : ''}`}
+                onClick={() => handleTabChange('rfq')}
                 type="button"
-                className="btn-close"
-                onClick={onClose}
-                aria-label="Close"
-              ></button>
+                style={{ 
+                  border: 'none', 
+                  borderBottom: activeTab === 'rfq' ? '2px solid #0d6efd' : 'none',
+                  background: 'transparent',
+                  color: activeTab === 'rfq' ? '#0d6efd' : '#6c757d',
+                  fontWeight: activeTab === 'rfq' ? '600' : '400'
+                }}
+              >
+                <i className="bi bi-file-text me-2"></i>
+                RFQs
+              </button>
+            </li>
+            <li className="nav-item" role="presentation">
+              <button
+                className={`nav-link ${activeTab === 'orders' ? 'active' : ''}`}
+                onClick={() => handleTabChange('orders')}
+                type="button"
+                style={{ 
+                  border: 'none', 
+                  borderBottom: activeTab === 'orders' ? '2px solid #0d6efd' : 'none',
+                  background: 'transparent',
+                  color: activeTab === 'orders' ? '#0d6efd' : '#6c757d',
+                  fontWeight: activeTab === 'orders' ? '600' : '400'
+                }}
+              >
+                <i className="bi bi-box me-2"></i>
+                Orders
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div className="p-4">
+          {/* Search Bar */}
+          <div className="mb-3">
+            <div className="input-group">
+              <span className="input-group-text">
+                <i className="bi bi-search"></i>
+              </span>
+              <input
+                type="text"
+                className="form-control"
+                placeholder={`Search ${activeTab === 'rfq' ? 'RFQs' : 'Orders'}...`}
+                value={activeTab === 'rfq' ? rfqSearchTerm : ordersSearchTerm}
+                onChange={(e) => {
+                  if (activeTab === 'rfq') {
+                    handleRfqSearch(e.target.value);
+                  } else {
+                    handleOrdersSearch(e.target.value);
+                  }
+                }}
+              />
             </div>
+          </div>
 
-            <div className="modal-body overflow-y-scroll">
-              {/* Tab Navigation */}
-              <ul className="nav nav-tabs mb-3" id="rfqOrdersTabs" role="tablist">
-                <li className="nav-item" role="presentation">
-                  <button
-                    className={`nav-link ${activeTab === 'rfq' ? 'active' : ''}`}
-                    onClick={() => handleTabChange('rfq')}
-                    type="button"
-                  >
-                    <i className="bi bi-file-text me-2"></i>
-                    RFQs
-                  </button>
-                </li>
-                <li className="nav-item" role="presentation">
-                  <button
-                    className={`nav-link ${activeTab === 'orders' ? 'active' : ''}`}
-                    onClick={() => handleTabChange('orders')}
-                    type="button"
-                  >
-                    <i className="bi bi-box me-2"></i>
-                    Orders
-                  </button>
-                </li>
-              </ul>
-
-
-              {/* Search Bar */}
-              <div className="mb-3">
-                <div className="input-group">
-                  <span className="input-group-text">
-                    <i className="bi bi-search"></i>
-                  </span>
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder={`Search ${activeTab === 'rfq' ? 'RFQs' : 'Orders'}...`}
-                    value={activeTab === 'rfq' ? rfqSearchTerm : ordersSearchTerm}
-                    onChange={(e) => {
-                      if (activeTab === 'rfq') {
-                        handleRfqSearch(e.target.value);
-                      } else {
-                        handleOrdersSearch(e.target.value);
-                      }
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Content */}
-              <div className="tab-content">
+          {/* Content */}
+          <div className="tab-content" style={{ maxHeight: 'calc(100vh - 350px)' }}>
                 <div className={`tab-pane fade ${activeTab === 'rfq' ? 'show active' : ''}`}>
                   {rfqLoading ? (
                     <div className="text-center py-4">
@@ -502,12 +484,23 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
                       <div className="row">
                         {rfqData.map((item: any, index: number) => (
                           <div key={index} className="col-12 mb-3">
-                            <RFQCard
-                              data={item}
-                              type="open"
-                              onView={() => {
-                                onSelect({ type: 'rfq', data: item });
-                              }}
+                            <CommonInfoCard
+                              title="RFQ ID"
+                              titleValue={item.title_value}
+                              badges={item.labels?.map((label: any) => ({
+                                name: label.name,
+                                variant: 'info'
+                              }))}
+                              items={[
+                                { key: 'Product', value: item.subtitle1 },
+                                ...item.items.map((i: any) => ({
+                                  key: i.key,
+                                  value: i.value
+                                }))
+                              ]}
+                              onViewDetails={item.actions?.[0]?.handler}
+                              viewButtonLabel="Select"
+                              showViewButton={true}
                             />
                           </div>
                         ))}
@@ -545,12 +538,23 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
                       <div className="row">
                         {ordersData.map((item: any, index: number) => (
                           <div key={index} className="col-12 mb-3">
-                            <RFQCard
-                              data={item}
-                              type="open"
-                              onView={() => {
-                                onSelect({ type: 'order', data: item });
-                              }}
+                            <CommonInfoCard
+                              title="Order ID"
+                              titleValue={item.title_value}
+                              badges={item.labels?.map((label: any) => ({
+                                name: label.name,
+                                variant: 'success'
+                              }))}
+                              items={[
+                                { key: 'Product', value: item.subtitle1 },
+                                ...item.items.map((i: any) => ({
+                                  key: i.key,
+                                  value: i.value
+                                }))
+                              ]}
+                              onViewDetails={item.actions?.[0]?.handler}
+                              viewButtonLabel="Select"
+                              showViewButton={true}
                             />
                           </div>
                         ))}
@@ -576,9 +580,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
+        </RightSidebarModal>
       
       {/* Order Users Modal */}
       <OrderUsersModal
@@ -602,7 +604,7 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
           setSelectedOrderId('');
         }}
       />
-    </div>
+    </>
   );
 };
 

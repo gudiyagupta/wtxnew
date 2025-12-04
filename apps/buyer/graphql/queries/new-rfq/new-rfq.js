@@ -380,7 +380,6 @@ query GetCurrentOrderStatus($orderId: String) {
   }
 }
 `
-
 export const GET_ACTIVE_ORDERS=gql`
 query SearchOrders($input: OrdersListInput!) {
   searchOrders(input: $input) {
@@ -783,6 +782,24 @@ export const GET_ACTIVE_ORDER_DETAILS = gql`
     }
   }
 `;
+export const RAISE_OPEN_RFQ_PPD = gql`
+ mutation RaiseRFQPPD($input: CreatePPDRFQInput!) {
+  raiseRFQPPD(input: $input) {
+    success
+    message
+    isBankAdded
+    data
+    statusCounts {
+      new
+      pending
+      open
+      solved
+      closed
+    }
+    totalCount
+  }
+}
+`
 export const CREATE_GOX_RFQ=gql`
 mutation CreateTransxRFQ($input: CreateTransxRFQInput!) {
   createTransxRFQ(input: $input) {
@@ -801,3 +818,4 @@ mutation CreateTransxRFQ($input: CreateTransxRFQInput!) {
   }
 }
 `
+

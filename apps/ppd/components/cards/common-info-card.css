@@ -1,0 +1,172 @@
+/* Common Info Card Styles */
+.common-info-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.2s ease;
+}
+
+.common-info-card:hover {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Header Section */
+.card-header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.card-title-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.card-title-value {
+  font-weight: 700;
+  color: #111827;
+}
+
+.card-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  background-color: #e5e7eb;
+  color: #4b5563;
+}
+
+.card-badge.badge-primary {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.card-badge.badge-success {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.card-badge.badge-warning {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.card-badge.badge-danger {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.card-badge.badge-info {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.card-badge.badge-secondary {
+  background-color: #e5e7eb;
+  color: #4b5563;
+}
+
+.card-view-button {
+  padding: 8px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.card-view-button:hover {
+  background-color: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.card-view-button:active {
+  transform: scale(0.98);
+}
+
+/* Divider */
+.card-divider {
+  height: 1px;
+  background-color: #e5e7eb;
+  margin-bottom: 16px;
+}
+
+/* Content */
+.card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-info-key {
+  font-size: 14px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.card-info-value {
+  font-size: 14px;
+  color: #111827;
+  font-weight: 500;
+  text-align: right;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .common-info-card {
+    padding: 16px;
+  }
+
+  .card-header-section {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card-view-button {
+    width: 100%;
+  }
+
+  .card-title {
+    font-size: 15px;
+  }
+
+  .card-badge {
+    font-size: 12px;
+    padding: 3px 10px;
+  }
+
+  .card-info-key,
+  .card-info-value {
+    font-size: 13px;
+  }
+}
+

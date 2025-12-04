@@ -17,7 +17,7 @@ const rfqOptions = [
     title: 'Need Packers, Processors & Distributors',
     description:
       'Choose this option to reach agencies or businesses that handle product packing, processing, or distribution from farm to market.',
-    href: '/app/rfq/raise-open-rfq?sourcing=processors',
+    href: '/app/new-rfq/create-rfq?sourcing=ppd',
  
   },
   {

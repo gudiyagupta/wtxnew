@@ -1824,8 +1824,8 @@
 }
 
 .back-content {
-  background-color: #eeeeee;
-  padding-top: 60px;
+  /* background-color: #eeeeee; */
+  padding-top: 80px;
   padding-bottom: 30px;
 }
 
@@ -2546,10 +2546,10 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   background: #183b59;
 }
 
-.navbar-vertical-nav .navbar-vertical .navbar-nav .nav-item .nav-link:hover {
+/* .navbar-vertical-nav .navbar-vertical .navbar-nav .nav-item .nav-link:hover {
   background-color: #183b59 !important;
   color: white !important;
-}
+} */
 
 .menu-active {
   color: white;

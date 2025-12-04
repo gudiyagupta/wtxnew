@@ -3,10 +3,11 @@ import { useQuery } from '@apollo/client';
 import { formatDate } from 'apps/buyer/utils/functions';
 import { rfqProfileQuery } from 'apps/buyer/utils/rfqProfileQuery';
 import { debounce } from 'apps/buyer/utils/elasticsearch';
-import RFQCard from '../cards/rfq-card-1';
+import CommonInfoCard from '../cards/common-info-card';
 import { GET_ORDERS } from 'apps/buyer/graphql/queries';
 import CustomPagination from '../pagination/CustomPagination';
 import Cookies from 'js-cookie';
+import RightSidebarModal from '../modal/RightSidebarModal';
 import './new-chat-modals.css';
 
 interface UserType {
@@ -64,75 +65,55 @@ export const UserTypeSelectionModal: React.FC<UserTypeSelectionModalProps> = ({
 
   const filteredUserTypes = getFilteredUserTypes();
 
-  if (!isOpen) return null;
-
   return (
-    <div>
-      <div
-        className="modal show d-block"
-        style={{ background: '#00000080' }}
-        role="dialog"
-        aria-labelledby="userTypeModalTitle"
-        aria-hidden="true"
-      >
-        <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h5 className="modal-title" id="userTypeModalTitle">
-                {preSelectedUserType ? 'Confirm User Type' : 'Select User Type'}
-              </h5>
-              <button
-                type="button"
-                className="btn-close"
-                onClick={onClose}
-                aria-label="Close"
-              ></button>
-            </div>
-
-            <div className="modal-body">
-              {preSelectedUserType && (
-                <div className="alert alert-info mb-3">
-                  <i className="bi bi-info-circle me-2"></i>
-                  This RFQ is associated with a {preSelectedUserType}. Please confirm to continue.
-                </div>
-              )}
-              
-              <div className="row g-3">
-                {filteredUserTypes.map((userType) => (
-                  <div key={userType.type} className={preSelectedUserType ? "col-12" : "col-6"}>
-                    <div
-                      className="card h-100 cursor-pointer border-2 hover-shadow"
-                      onClick={() => handleUserTypeClick(userType)}
-                      style={{ transition: 'all 0.2s ease' }}
-                    >
-                      <div className="card-body text-center d-flex flex-column justify-content-center">
-                        <i className={`bi ${
-                          userType.type === 'Buyer' ? 'bi-person' :
-                          userType.type === 'Seller' ? 'bi-shop' :
-                          userType.type === 'PPD' ? 'bi-truck' :
-                          'bi-globe'
-                        } display-4 text-primary mb-3`}></i>
-                        <h6 className="card-title">{userType.label}</h6>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-4">
-                <button
-                  className="btn btn-outline-secondary w-100"
-                  onClick={onBack}
-                >
-                  <i className="bi bi-arrow-left me-2"></i>
-                  Back to Selection
-                </button>
+    <RightSidebarModal
+      open={isOpen}
+      onClose={onClose}
+      title={preSelectedUserType ? 'Confirm User Type' : 'Select User Type'}
+      width={500}
+      ariaLabel="Select User Type"
+      showCloseButton={true}
+      closeLabel="Close"
+    >
+      {preSelectedUserType && (
+        <div className="alert alert-info mb-3">
+          <i className="bi bi-info-circle me-2"></i>
+          This RFQ is associated with a {preSelectedUserType}. Please confirm to continue.
+        </div>
+      )}
+      
+      <div className="row g-3">
+        {filteredUserTypes.map((userType) => (
+          <div key={userType.type} className={preSelectedUserType ? "col-12" : "col-6"}>
+            <div
+              className="card h-100 cursor-pointer border-2 hover-shadow"
+              onClick={() => handleUserTypeClick(userType)}
+              style={{ transition: 'all 0.2s ease' }}
+            >
+              <div className="card-body text-center d-flex flex-column justify-content-center py-4">
+                <i className={`bi ${
+                  userType.type === 'Buyer' ? 'bi-person' :
+                  userType.type === 'Seller' ? 'bi-shop' :
+                  userType.type === 'PPD' ? 'bi-truck' :
+                  'bi-globe'
+                } display-4 text-primary mb-3`}></i>
+                <h6 className="card-title mb-0">{userType.label}</h6>
               </div>
             </div>
           </div>
-        </div>
+        ))}
       </div>
-    </div>
+
+      <div className="mt-4">
+        <button
+          className="btn btn-outline-secondary w-100"
+          onClick={onBack}
+        >
+          <i className="bi bi-arrow-left me-2"></i>
+          Back to Selection
+        </button>
+      </div>
+    </RightSidebarModal>
   );
 };
 
@@ -457,206 +438,227 @@ export const RFQOrdersSelectionModal: React.FC<RFQOrdersSelectionModalProps> = (
     };
   }, []);
 
-  if (!isOpen) return null;
-
   return (
-    <div>
-      <div
-        className="modal show d-block"
-        style={{ background: '#00000080' }}
-        role="dialog"
-        aria-labelledby="rfqOrdersModalTitle"
-        aria-hidden="true"
-      >
-        <div className="modal-dialog modal-lg modal-dialog-centered">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h5 className="modal-title" id="rfqOrdersModalTitle">
-                Select RFQ or Order
-              </h5>
+    <RightSidebarModal
+      open={isOpen}
+      onClose={onClose}
+      title="Select RFQ or Order"
+      width={800}
+      ariaLabel="Select RFQ or Order for New Chat"
+      showCloseButton={true}
+      closeLabel="Close"
+      // contentClassName="p-0"
+    >
+      {/* Tab Navigation */}
+      <div className="border-bottom" style={{ margin: '-24px -24px 0 -24px' }}>
+        <ul className="nav nav-tabs border-0 px-3 pt-3" id="rfqOrdersTabs" role="tablist" style={{ marginBottom: '-1px' }}>
+          <li className="nav-item" role="presentation">
+            <button
+              className={`nav-link ${activeTab === 'rfq' ? 'active' : ''}`}
+              onClick={() => handleTabChange('rfq')}
+              type="button"
+              style={{ 
+                border: 'none', 
+                borderBottom: activeTab === 'rfq' ? '2px solid #0d6efd' : 'none',
+                background: 'transparent',
+                color: activeTab === 'rfq' ? '#0d6efd' : '#6c757d',
+                fontWeight: activeTab === 'rfq' ? '600' : '400'
+              }}
+            >
+              <i className="bi bi-file-text me-2"></i>
+              RFQs
+            </button>
+          </li>
+          <li className="nav-item" role="presentation">
+            <button
+              className={`nav-link ${activeTab === 'orders' ? 'active' : ''}`}
+              onClick={() => handleTabChange('orders')}
+              type="button"
+              style={{ 
+                border: 'none', 
+                borderBottom: activeTab === 'orders' ? '2px solid #0d6efd' : 'none',
+                background: 'transparent',
+                color: activeTab === 'orders' ? '#0d6efd' : '#6c757d',
+                fontWeight: activeTab === 'orders' ? '600' : '400'
+              }}
+            >
+              <i className="bi bi-box me-2"></i>
+              Orders
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div className="p-4">
+        {/* RFQ Sub-tabs - Only show when RFQ tab is active */}
+        {activeTab === 'rfq' && (
+          <ul className="nav nav-pills nav-fill mb-3" id="rfqSubTabs" role="tablist">
+            <li className="nav-item" role="presentation">
               <button
+                className={`nav-link ${rfqSubTab === 'seller' ? 'active bg-dark' : ''}`}
+                onClick={() => handleRfqSubTabChange('seller')}
                 type="button"
-                className="btn-close"
-                onClick={onClose}
-                aria-label="Close"
-              ></button>
-            </div>
+              >
+                <i className="bi bi-shop me-2"></i>
+                Seller
+              </button>
+            </li>
+            <li className="nav-item" role="presentation">
+              <button
+                className={`nav-link ${rfqSubTab === 'ppd' ? 'active bg-dark' : ''}`}
+                onClick={() => handleRfqSubTabChange('ppd')}
+                type="button"
+              >
+                <i className="bi bi-truck me-2"></i>
+                PPD
+              </button>
+            </li>
+            <li className="nav-item" role="presentation">
+              <button
+                className={`nav-link ${rfqSubTab === 'transx' ? 'active bg-dark' : ''}`}
+                onClick={() => handleRfqSubTabChange('transx')}
+                type="button"
+              >
+                <i className="bi bi-globe me-2"></i>
+                GoX
+              </button>
+            </li>
+          </ul>
+        )}
 
-            <div className="modal-body">
-              {/* Tab Navigation */}
-              <ul className="nav nav-tabs mb-3" id="rfqOrdersTabs" role="tablist">
-                <li className="nav-item" role="presentation">
-                  <button
-                    className={`nav-link ${activeTab === 'rfq' ? 'active' : ''}`}
-                    onClick={() => handleTabChange('rfq')}
-                    type="button"
-                  >
-                    <i className="bi bi-file-text me-2"></i>
-                    RFQs
-                  </button>
-                </li>
-                <li className="nav-item" role="presentation">
-                  <button
-                    className={`nav-link ${activeTab === 'orders' ? 'active' : ''}`}
-                    onClick={() => handleTabChange('orders')}
-                    type="button"
-                  >
-                    <i className="bi bi-box me-2"></i>
-                    Orders
-                  </button>
-                </li>
-              </ul>
+        {/* Search Bar */}
+        <div className="mb-3">
+          <div className="input-group">
+            <span className="input-group-text">
+              <i className="bi bi-search"></i>
+            </span>
+            <input
+              type="text"
+              className="form-control"
+              placeholder={`Search ${activeTab === 'rfq' ? 'RFQs' : 'Orders'}...`}
+              value={activeTab === 'rfq' ? rfqSearchTerm : ordersSearchTerm}
+              onChange={(e) => {
+                if (activeTab === 'rfq') {
+                  handleRfqSearch(e.target.value);
+                } else {
+                  handleOrdersSearch(e.target.value);
+                }
+              }}
+            />
+          </div>
+        </div>
 
-              {/* RFQ Sub-tabs - Only show when RFQ tab is active */}
-              {activeTab === 'rfq' && (
-                <ul className="nav nav-pills nav-fill mb-3" id="rfqSubTabs" role="tablist">
-                  <li className="nav-item" role="presentation">
-                    <button
-                      className={`nav-link ${rfqSubTab === 'seller' ? 'active bg-dark' : ''}`}
-                      onClick={() => handleRfqSubTabChange('seller')}
-                      type="button"
-                    >
-                      <i className="bi bi-shop me-2"></i>
-                      Seller
-                    </button>
-                  </li>
-                  <li className="nav-item" role="presentation">
-                    <button
-                      className={`nav-link ${rfqSubTab === 'ppd' ? 'active bg-dark' : ''}`}
-                      onClick={() => handleRfqSubTabChange('ppd')}
-                      type="button"
-                    >
-                      <i className="bi bi-truck me-2"></i>
-                      PPD
-                    </button>
-                  </li>
-                  <li className="nav-item" role="presentation">
-                    <button
-                      className={`nav-link ${rfqSubTab === 'transx' ? 'active bg-dark' : ''}`}
-                      onClick={() => handleRfqSubTabChange('transx')}
-                      type="button"
-                    >
-                      <i className="bi bi-globe me-2"></i>
-                      GoX
-                    </button>
-                  </li>
-                </ul>
-              )}
-
-              {/* Search Bar */}
-              <div className="mb-3">
-                <div className="input-group">
-                  <span className="input-group-text">
-                    <i className="bi bi-search"></i>
-                  </span>
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder={`Search ${activeTab === 'rfq' ? 'RFQs' : 'Orders'}...`}
-                    value={activeTab === 'rfq' ? rfqSearchTerm : ordersSearchTerm}
-                    onChange={(e) => {
-                      if (activeTab === 'rfq') {
-                        handleRfqSearch(e.target.value);
-                      } else {
-                        handleOrdersSearch(e.target.value);
-                      }
-                    }}
-                  />
+        {/* Content */}
+        <div className="tab-content" style={{ maxHeight: 'calc(100vh - 350px)' }}>
+          <div className={`tab-pane fade ${activeTab === 'rfq' ? 'show active' : ''}`}>
+            {rfqLoading ? (
+              <div className="text-center py-4">
+                <div className="spinner-border text-primary" role="status">
+                  <span className="visually-hidden">Loading...</span>
                 </div>
+                <p className="text-muted mt-2">Loading RFQs...</p>
               </div>
-
-              {/* Content */}
-              <div className="tab-content">
-                <div className={`tab-pane fade ${activeTab === 'rfq' ? 'show active' : ''}`}>
-                  {rfqLoading ? (
-                    <div className="text-center py-4">
-                      <div className="spinner-border text-primary" role="status">
-                        <span className="visually-hidden">Loading...</span>
-                      </div>
-                      <p className="text-muted mt-2">Loading RFQs...</p>
+            ) : rfqData.length > 0 ? (
+              <>
+                <div className="row">
+                  {rfqData.map((item: any, index: number) => (
+                    <div key={index} className="col-12 mb-3">
+                      <CommonInfoCard
+                        title="RFQ ID"
+                        titleValue={item.title_value}
+                        badges={item.labels?.map((label: any) => ({
+                          name: label.name,
+                          variant: 'info'
+                        }))}
+                        items={[
+                          { key: 'Product', value: item.subtitle1 },
+                          ...item.items.map((i: any) => ({
+                            key: i.key,
+                            value: i.value
+                          }))
+                        ]}
+                        onViewDetails={item.actions?.[0]?.handler}
+                        viewButtonLabel="Select"
+                        showViewButton={true}
+                      />
                     </div>
-                  ) : rfqData.length > 0 ? (
-                    <>
-                      <div className="row">
-                        {rfqData.map((item: any, index: number) => (
-                          <div key={index} className="col-12 mb-3">
-                            <RFQCard
-                              data={item}
-                              type="open"
-                              onView={() => {
-                                onSelect({ type: 'rfq', data: item });
-                              }}
-                            />
-                          </div>
-                        ))}
-                      </div>
-                      {rfqTotalItems > pageSize && (
-                        <div className="mt-4">
-                          <CustomPagination
-                            totalItems={rfqTotalItems}
-                            currentPage={rfqCurrentPage}
-                            pageSize={pageSize}
-                            onPageChange={handleRfqPageChange}
-                            containerClass="justify-content-center"
-                          />
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <div className="text-center py-5">
-                      <i className="bi bi-file-text display-1 text-muted"></i>
-                      <p className="text-muted mt-3">No RFQs found</p>
-                    </div>
-                  )}
+                  ))}
                 </div>
-
-                <div className={`tab-pane fade ${activeTab === 'orders' ? 'show active' : ''}`}>
-                  {ordersLoading ? (
-                    <div className="text-center py-4">
-                      <div className="spinner-border text-primary" role="status">
-                        <span className="visually-hidden">Loading...</span>
-                      </div>
-                      <p className="text-muted mt-2">Loading Orders...</p>
-                    </div>
-                  ) : ordersData.length > 0 ? (
-                    <>
-                      <div className="row">
-                        {ordersData.map((item: any, index: number) => (
-                          <div key={index} className="col-12 mb-3">
-                            <RFQCard
-                              data={item}
-                              type="open"
-                              onView={() => {
-                                onSelect({ type: 'order', data: item });
-                              }}
-                            />
-                          </div>
-                        ))}
-                      </div>
-                      {ordersTotalItems > pageSize && (
-                        <div className="mt-4">
-                          <CustomPagination
-                            totalItems={ordersTotalItems}
-                            currentPage={ordersCurrentPage}
-                            pageSize={pageSize}
-                            onPageChange={handleOrdersPageChange}
-                            containerClass="justify-content-center"
-                          />
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <div className="text-center py-5">
-                      <i className="bi bi-box display-1 text-muted"></i>
-                      <p className="text-muted mt-3">No Orders found</p>
-                    </div>
-                  )}
-                </div>
+                {rfqTotalItems > pageSize && (
+                  <div className="mt-4">
+                    <CustomPagination
+                      totalItems={rfqTotalItems}
+                      currentPage={rfqCurrentPage}
+                      pageSize={pageSize}
+                      onPageChange={handleRfqPageChange}
+                      containerClass="justify-content-center"
+                    />
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="text-center py-5">
+                <i className="bi bi-file-text display-1 text-muted"></i>
+                <p className="text-muted mt-3">No RFQs found</p>
               </div>
-            </div>
+            )}
+          </div>
+
+          <div className={`tab-pane fade ${activeTab === 'orders' ? 'show active' : ''}`}>
+            {ordersLoading ? (
+              <div className="text-center py-4">
+                <div className="spinner-border text-primary" role="status">
+                  <span className="visually-hidden">Loading...</span>
+                </div>
+                <p className="text-muted mt-2">Loading Orders...</p>
+              </div>
+            ) : ordersData.length > 0 ? (
+              <>
+                <div className="row">
+                  {ordersData.map((item: any, index: number) => (
+                    <div key={index} className="col-12 mb-3">
+                      <CommonInfoCard
+                        title="Order ID"
+                        titleValue={item.title_value}
+                        badges={item.labels?.map((label: any) => ({
+                          name: label.name,
+                          variant: 'success'
+                        }))}
+                        items={[
+                          { key: 'Product', value: item.subtitle1 },
+                          ...item.items.map((i: any) => ({
+                            key: i.key,
+                            value: i.value
+                          }))
+                        ]}
+                        onViewDetails={item.actions?.[0]?.handler}
+                        viewButtonLabel="Select"
+                        showViewButton={true}
+                      />
+                    </div>
+                  ))}
+                </div>
+                {ordersTotalItems > pageSize && (
+                  <div className="mt-4">
+                    <CustomPagination
+                      totalItems={ordersTotalItems}
+                      currentPage={ordersCurrentPage}
+                      pageSize={pageSize}
+                      onPageChange={handleOrdersPageChange}
+                      containerClass="justify-content-center"
+                    />
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="text-center py-5">
+                <i className="bi bi-box display-1 text-muted"></i>
+                <p className="text-muted mt-3">No Orders found</p>
+              </div>
+            )}
           </div>
         </div>
       </div>
-    </div>
+    </RightSidebarModal>
   );
 };

@@ -178,15 +178,11 @@ export const handleRequestKyc = async (kycHandler: any) => {
 // Handle KYC Status
 export const getKycStatus = (kyc: { status?: string } | null): boolean => {
   if (!kyc || !kyc.status) return true; // Handle null kyc or null status.
-  const invalidStatuses = [
-    'request.pending',
-    'request.timeout',
-    'verification.expired',
-    'verification.declined',
-    'verification.cancelled',
+  const valiedStatus = [
+    'verification.accepted'
   ];
 
-  return invalidStatuses.includes(kyc.status);
+  return !valiedStatus.includes(kyc.status);
 };
 
 export const KycStatus = (status: string): string => {
