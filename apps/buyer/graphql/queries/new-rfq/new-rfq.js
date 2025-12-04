@@ -783,3 +783,21 @@ export const GET_ACTIVE_ORDER_DETAILS = gql`
     }
   }
 `;
+export const CREATE_GOX_RFQ=gql`
+mutation CreateTransxRFQ($input: CreateTransxRFQInput!) {
+  createTransxRFQ(input: $input) {
+    success
+    message
+    isBankAdded
+    data
+    statusCounts {
+      new
+      pending
+      open
+      solved
+      closed
+    }
+    totalCount
+  }
+}
+`

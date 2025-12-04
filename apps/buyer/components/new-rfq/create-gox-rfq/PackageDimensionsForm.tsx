@@ -1,0 +1,168 @@
+'use client'
+
+import React from 'react'
+
+export interface Package {
+  id: number
+  dimensionUnit: string
+  length: string
+  width: string
+  height: string
+  weightUnit: string
+  weight: string
+  numberOfBoxes: string
+}
+
+interface PackageDimensionsFormProps {
+  packages: Package[]
+  onChange: (index: number, field: keyof Package, value: string) => void
+  onAdd: () => void
+  onRemove: (index: number) => void
+  error?: string
+  packageErrors?: Record<number, Partial<Record<keyof Package, string>>>
+}
+
+const PackageDimensionsForm: React.FC<PackageDimensionsFormProps> = ({
+  packages,
+  onChange,
+  onAdd,
+  onRemove,
+  error,
+  packageErrors = {}
+}) => {
+  return (
+    <div className='rfq-form-field package-dimensions-form'>
+      <div className='package-dimensions-header'>
+        <h6 className='package-dimensions-title'>Package Dimensions & Weight</h6>
+      </div>
+      {error && (
+        <div className='rfq-error-message mb-3'>
+          <i className='bi bi-exclamation-triangle-fill'></i>
+          <span>{error}</span>
+        </div>
+      )}
+      {packages.map((pkg, index) => (
+        <div key={pkg.id} className='package-dimensions-container mb-3'>
+          {index > 0 && (
+            <div className='d-flex justify-content-between align-items-center mb-3'>
+              <h6 className='mb-0'>Package {index + 1}</h6>
+              <button
+                type='button'
+                className='btn btn-sm btn-outline-danger'
+                onClick={() => onRemove(index)}
+              >
+                <i className='bi bi-trash me-1'></i>Remove
+              </button>
+            </div>
+          )}
+          <div className='package-dimensions-row'>
+            <div className='package-field-wrapper'>
+              <select
+                className='rfq-field-input package-unit-select'
+                value={pkg.dimensionUnit}
+                onChange={e => onChange(index, 'dimensionUnit', e.target.value)}
+              >
+                <option value='CM'>CM</option>
+                <option value='IN'>IN</option>
+                <option value='FT'>FT</option>
+              </select>
+            </div>
+            <div className='package-field-wrapper'>
+              <input
+                type='text'
+                className={`rfq-field-input package-dimension-input ${packageErrors[index]?.length ? 'rfq-field-error' : ''}`}
+                placeholder='Length *'
+                value={pkg.length}
+                onChange={e => onChange(index, 'length', e.target.value)}
+              />
+              {packageErrors[index]?.length && (
+                <div className='rfq-error-message mt-1' style={{ fontSize: '0.75rem' }}>
+                  {packageErrors[index].length}
+                </div>
+              )}
+            </div>
+            <div className='package-field-wrapper'>
+              <input
+                type='text'
+                className={`rfq-field-input package-dimension-input ${packageErrors[index]?.width ? 'rfq-field-error' : ''}`}
+                placeholder='Width *'
+                value={pkg.width}
+                onChange={e => onChange(index, 'width', e.target.value)}
+              />
+              {packageErrors[index]?.width && (
+                <div className='rfq-error-message mt-1' style={{ fontSize: '0.75rem' }}>
+                  {packageErrors[index].width}
+                </div>
+              )}
+            </div>
+            <div className='package-field-wrapper'>
+              <input
+                type='text'
+                className={`rfq-field-input package-dimension-input ${packageErrors[index]?.height ? 'rfq-field-error' : ''}`}
+                placeholder='Height *'
+                value={pkg.height}
+                onChange={e => onChange(index, 'height', e.target.value)}
+              />
+              {packageErrors[index]?.height && (
+                <div className='rfq-error-message mt-1' style={{ fontSize: '0.75rem' }}>
+                  {packageErrors[index].height}
+                </div>
+              )}
+            </div>
+            <div className='package-field-wrapper'>
+              <select
+                className='rfq-field-input package-unit-select'
+                value={pkg.weightUnit}
+                onChange={e => onChange(index, 'weightUnit', e.target.value)}
+              >
+                <option value='KG'>KG</option>
+                <option value='LB'>LB</option>
+                <option value='OZ'>OZ</option>
+              </select>
+            </div>
+            <div className='package-field-wrapper'>
+              <input
+                type='text'
+                className={`rfq-field-input package-weight-input ${packageErrors[index]?.weight ? 'rfq-field-error' : ''}`}
+                placeholder='Weight *'
+                value={pkg.weight}
+                onChange={e => onChange(index, 'weight', e.target.value)}
+              />
+              {packageErrors[index]?.weight && (
+                <div className='rfq-error-message mt-1' style={{ fontSize: '0.75rem' }}>
+                  {packageErrors[index].weight}
+                </div>
+              )}
+            </div>
+            <div className='package-field-wrapper'>
+              <input
+                type='text'
+                className={`rfq-field-input package-box-input ${packageErrors[index]?.numberOfBoxes ? 'rfq-field-error' : ''}`}
+                placeholder='No. of Box *'
+                value={pkg.numberOfBoxes}
+                onChange={e =>
+                  onChange(index, 'numberOfBoxes', e.target.value)
+                }
+              />
+              {packageErrors[index]?.numberOfBoxes && (
+                <div className='rfq-error-message mt-1' style={{ fontSize: '0.75rem' }}>
+                  {packageErrors[index].numberOfBoxes}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      ))}
+      <button
+        type='button'
+        className='package-add-button'
+        onClick={onAdd}
+      >
+        + Add another package
+      </button>
+    </div>
+  )
+}
+
+export default PackageDimensionsForm
+

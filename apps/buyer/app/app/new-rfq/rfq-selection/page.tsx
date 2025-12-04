@@ -25,7 +25,7 @@ const rfqOptions = [
     title: 'Need Transport & Logistics',
     description:
       'Select this option to connect with GoX logistics partners for reliable and timely transportation of your goods.',
-    href: '/app/rfq/raise-open-rfq?sourcing=logistics',
+    href: '/app/new-rfq/create-gox-rfq',
     
   },
 ];
