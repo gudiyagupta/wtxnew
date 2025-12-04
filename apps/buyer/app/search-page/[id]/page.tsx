@@ -1,6 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
-import axios from 'axios'; // Import Axios
+import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
 import ReactCountryFlag from 'react-country-flag';
 import 'primeicons/primeicons.css';
 import arrowDown from '../../../assets/arrow-down.png';
@@ -11,44 +10,109 @@ import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import ProductCard3 from '../../../components/cards/product-card-3';
 import { Spinner } from '@wtx/shared/ui';
 import NoDataFound from 'apps/buyer/components/no-data-found';
-import { ELASTIC_SEARCH_PRODUCT_URL } from 'apps/buyer/constants/env';
 import { searchProducts } from 'apps/buyer/utils/elasticsearch';
 import '../spell-correction.css';
-import { WTX_LOGO } from 'apps/buyer/assets';
 import { CustomPagination } from 'apps/buyer/components';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
 
-const SearchPage = (props: any) => {
-  const { params } = props;
+type SearchPageProps = {
+  params: {
+    id?: string;
+  };
+};
+
+type ListingType = 'all' | 'future' | 'current';
+type ProductType = 'all' | 'harvested' | 'not-harvested';
+
+type SearchFilters = {
+  minRating?: string;
+  minPrice?: string;
+  maxPrice?: string;
+  minOrder?: number | string;
+  unitType?: string;
+  countries?: string[];
+  listingType?: ListingType;
+  productType?: ProductType;
+  averageRating?: number;
+  from?: number;
+  size?: number;
+};
+
+type Country = {
+  name: string;
+  countryCode: string;
+  value: string;
+};
+
+type SearchProduct = {
+  name: string;
+  unitPrice: number | string;
+  minQuantity: number;
+  unitType: string;
+  discountedPrice?: number | string;
+  rating?: number;
+  country?: string;
+  id: string;
+  image?: string;
+  images?: string[];
+  isFutureHarvest?: boolean | null;
+};
+
+type ProductCardItem = {
+  title: string;
+  price: string;
+  quantity: number;
+  unit: string;
+  discount?: number | string | null;
+  rating?: number;
+  country?: string;
+  Id: string;
+  thumbnailImageSrc: string;
+  itemImageSrc?: string[];
+  isHarvest?: boolean | null;
+  type: string;
+  status: string;
+};
+
+type SearchResult = {
+  products?: SearchProduct[];
+  totalHits?: number;
+  spellCorrection?: string | null;
+  suggestions?: unknown;
+};
+
+const SearchPage = ({ params }: SearchPageProps) => {
   const { id } = params;
   const NewId = id?.replace(/%20/g, ' ') ?? '';
   const [loading, setLoading] = useState<boolean>(true);
-  const [ProductListData, setProductListData] = useState<any>([]);
+  const [productListData, setProductListData] = useState<ProductCardItem[]>([]);
   const [initialLoad, setInitialLoad] = useState<boolean>(true);
-  const [countryArray, setCountryArray] = useState<any>([]);
-  const [countrySearch, SetCountrySearch] = useState('');
+  const [countryArray, setCountryArray] = useState<Country[]>([]);
+  const [countrySearch, setCountrySearch] = useState('');
   const [expand, setExpand] = useState(true);
-  const [searchValue, setSearchValue] = useState<any>(NewId);
-  const [CountryData, setCountryData] = useState<any>('');
+  const [searchValue, setSearchValue] = useState<string>(NewId);
+  const [countryData, setCountryData] = useState<Country[]>([]);
   const [minRating, setMinRating] = useState('');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [minOrder, setMinOrder] = useState('');
+  const router = useRouter();
   const [resetClick, setResetClick] = useState<boolean>(true);
-  const [listingType, setListingType] = useState<string>('all'); // "all", "future" or "current"
-  const [productType, setProductType] = useState<string>('all'); // "all", "harvested" or "not-harvested"
+  const [listingType, setListingType] = useState<ListingType>('all'); // "all", "future" or "current"
+  const [productType, setProductType] = useState<ProductType>('all'); // "all", "harvested" or "not-harvested"
 
   const [unitType, setUnitType] = useState('');
-  const [selectedCountries, setSelectedCountries] = useState<any>([]);
+  const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
   const [currentPage, setCurrentPage] = useState(0);
   const [spellCorrection, setSpellCorrection] = useState<string | null>(null);
   const [showSpellCorrection, setShowSpellCorrection] = useState<boolean>(false);
   const [totalResults, setTotalResults] = useState<number>(0);
-  const [pageSize, setPageSize] = useState(12);
-  const SearchUrl = `${ELASTIC_SEARCH_PRODUCT_URL}`;
+  const [pageSize] = useState<number>(12);
 
   // Fetch Countries and States on component mount
   useEffect(() => {
-    const requestOptions: any = {
+    const requestOptions: RequestInit = {
       method: 'GET',
       redirect: 'follow',
     };
@@ -59,7 +123,7 @@ const SearchPage = (props: any) => {
     )
       .then((response) => response?.json())
       .then((result) => {
-        const transformedData = result?.data.map((country: any) => ({
+        const transformedData = result?.data.map((country: { name: string; iso2: string }) => ({
           name: country.name,
           countryCode: country.iso2, // Assuming `iso2` is the country code
           value: country.iso2.toLowerCase(),
@@ -76,7 +140,7 @@ const SearchPage = (props: any) => {
     if (countrySearch === '') {
       setCountryData(countryArray);
     } else {
-      const filteredCountry = countryArray?.filter((product: any) => {
+      const filteredCountry = countryArray.filter((product) => {
         const searchTerm = countrySearch.toLowerCase();
         const matchesName = product.name.toLowerCase().includes(searchTerm);
         return matchesName;
@@ -84,77 +148,62 @@ const SearchPage = (props: any) => {
       setCountryData(filteredCountry);
     }
   }, [countrySearch, countryArray]);
-  const handleCountryChange = (e: any) => {
+  const handleCountryChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.id;
-    setSelectedCountries((prev: any) =>
+    setSelectedCountries((prev) =>
       prev.includes(value)
-        ? prev.filter((country: any) => country !== value)
+        ? prev.filter((country) => country !== value)
         : [...prev, value]
     );
   };
-  const handleApplyFilters = () => {
-    const filters = {
-      minRating,
-      minPrice,
-      maxPrice,
-      minOrder,
-      unitType,
-      countries: selectedCountries,
-      listingType,
-      productType,
-    };
+  const formatProducts = (products: SearchProduct[] = []): ProductCardItem[] =>
+    products.map((item) => ({
+      title: item?.name,
+      price: `${item?.unitPrice}`,
+      quantity: item?.minQuantity,
+      unit: item?.unitType,
+      discount: item?.discountedPrice ?? null,
+      rating: item?.rating,
+      country: item?.country,
+      Id: item?.id,
+      thumbnailImageSrc: item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png',
+      itemImageSrc: item?.images,
+      isHarvest: item?.isFutureHarvest,
+      type: item?.isFutureHarvest === false || item?.isFutureHarvest === null ? 'Current Listing' : 'Future Listing',
+      status:
+        item?.isFutureHarvest === false || item?.isFutureHarvest === null
+          ? 'Harvested'
+          : 'Not Harvested',
 
-    fetchProducts(filters);
-  };
+    }));
 
   // Enhanced Product Search with Fuzzy Matching and Spell Correction
-  const fetchProducts = async (filters?: any) => {
+  const fetchProducts = useCallback(async (filters?: SearchFilters) => {
     setLoading(true);
     setSpellCorrection(null);
     setShowSpellCorrection(false);
 
     try {
+      const normalizedMinOrder = filters?.minOrder ? Number(filters.minOrder) : undefined;
+      const normalizedMinRating = filters?.minRating ? Number(filters.minRating) : undefined;
       const searchFilters = {
         ...filters,
         minPrice: filters?.minPrice,
         maxPrice: filters?.maxPrice,
-        minOrder: filters?.minOrder,
+        minOrder: Number.isNaN(normalizedMinOrder) ? undefined : normalizedMinOrder,
         unitType: filters?.unitType,
-        averageRating: filters?.minRating,
-        countries: filters?.countries || selectedCountries,
+        averageRating: Number.isNaN(normalizedMinRating) ? undefined : normalizedMinRating,
+        countries: filters?.countries && filters.countries.length > 0 ? filters.countries : selectedCountries,
         from: currentPage * pageSize,
         size: pageSize
       };
 
-      const result = await searchProducts(searchValue, searchFilters);
+      const result: SearchResult = await searchProducts(searchValue, searchFilters);
 
       // Process products
-      const list = result.products?.map((item: any) => {
-        // const products = response.data.hits.hits.map((hit: any) => hit._source);
-        //  setTotalHits(response?.data?.hits?.total?.value);
-        // const list = products?.map((item: any) => {
-        return {
-          title: item?.name,
-          price: `${item?.unitPrice}`,
-          quantity: item?.minQuantity,
-          unit: item?.unitType,
-          discount: item?.discountedPrice,
-          rating: item?.rating,
-          country: item?.country,
-          Id: item?.id,
-          thumbnailImageSrc: item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png',
-          itemImageSrc: item?.images,
-          isHarvest: item?.isFutureHarvest,
-          type: item?.isFutureHarvest === false || item?.isFutureHarvest === null ? 'Current Listing' : 'Future Listing',
-          status:
-            item?.isFutureHarvest === false || item?.isFutureHarvest === null
-              ? 'Harvested'
-              : 'Not Harvested',
+      const list = formatProducts(result.products || []);
 
-        };
-      });
-
-      setProductListData(list || []);
+      setProductListData(list);
       setTotalResults(result.totalHits || 0);
 
       // Handle spell correction - show for every spell correction suggestion from API
@@ -182,12 +231,26 @@ const SearchPage = (props: any) => {
       setLoading(false);
       setInitialLoad(false);
     }
+  }, [currentPage, pageSize, searchValue, selectedCountries]);
+
+  const handleApplyFilters = () => {
+    const filters: SearchFilters = {
+      minRating,
+      minPrice,
+      maxPrice,
+      minOrder,
+      unitType,
+      countries: selectedCountries,
+      listingType,
+      productType,
+    };
+
+    fetchProducts(filters);
   };
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
-      const filters = {
-        searchValue,
+      const filters: SearchFilters = {
         minRating,
         minPrice,
         maxPrice,
@@ -201,15 +264,27 @@ const SearchPage = (props: any) => {
     }, 100); // Adjust delay as needed
 
     return () => clearTimeout(timeoutId);
-  }, [searchValue, resetClick, currentPage, minRating, minPrice, maxPrice, minOrder, selectedCountries, listingType, productType]);
-  const handlePageChange = (selectedPage: any) => {
+  }, [searchValue, resetClick, currentPage, minRating, minPrice, maxPrice, minOrder, selectedCountries, listingType, productType, fetchProducts]);
+  const handlePageChange = (selectedPage: number) => {
     setCurrentPage(selectedPage);
   };
   return (
-    <div className="container-fluid ps-10 pe-10 mt-16">
+    <div className="container-fluid"
+      style={{marginTop:"66px"}}
+    >
       <div className="row mt-17 mt-md-3">
         {/* Filter Section */}
-        <div className="col-md-3">
+        <div className="col-md-3 filter-sidebar"
+          style={{paddingLeft:"30px"}}
+        >
+            <div 
+            className="d-flex align-items-center gap-2 cursor-pointer mb-10!"
+            onClick={() => router.back()}
+            style={{ cursor: 'pointer', marginBottom: '40px' }}
+            >
+            <ArrowLeft size={20} style={{color:"black"}}/>
+            <p className="mb-0 font-bold text-[#393939]! text-[16px]!" style={{color:"black"}}>Back</p>
+            </div>
           <h3 className="mb-3 filter-title">Filters</h3>
           <h3 className="mb-2 filter-sub-title">Product Reviews</h3>
           <p className="filter-sub-title-1">
@@ -254,7 +329,7 @@ const SearchPage = (props: any) => {
                   id="allListing"
                   value="all"
                   checked={listingType === 'all'}
-                  onChange={(e) => setListingType(e.target.value)}
+                  onChange={(e) => setListingType(e.target.value as ListingType)}
                 />
                 <label className="form-check-label" htmlFor="allListing">
                   All
@@ -268,7 +343,7 @@ const SearchPage = (props: any) => {
                   id="currentListing"
                   value="current"
                   checked={listingType === 'current'}
-                  onChange={(e) => setListingType(e.target.value)}
+                  onChange={(e) => setListingType(e.target.value as ListingType)}
                 />
                 <label className="form-check-label" htmlFor="currentListing">
                   Current Listing
@@ -282,7 +357,7 @@ const SearchPage = (props: any) => {
                   id="futureListing"
                   value="future"
                   checked={listingType === 'future'}
-                  onChange={(e) => setListingType(e.target.value)}
+                  onChange={(e) => setListingType(e.target.value as ListingType)}
                 />
                 <label className="form-check-label" htmlFor="futureListing">
                   Future Listing
@@ -303,7 +378,7 @@ const SearchPage = (props: any) => {
                   id="allHarvest"
                   value="all"
                   checked={productType === 'all'}
-                  onChange={(e) => setProductType(e.target.value)}
+                  onChange={(e) => setProductType(e.target.value as ProductType)}
                 />
                 <label className="form-check-label" htmlFor="allHarvest">
                   All
@@ -317,7 +392,7 @@ const SearchPage = (props: any) => {
                   id="harvested"
                   value="harvested"
                   checked={productType === 'harvested'}
-                  onChange={(e) => setProductType(e.target.value)}
+                  onChange={(e) => setProductType(e.target.value as ProductType)}
                 />
                 <label className="form-check-label" htmlFor="harvested">
                   Harvested
@@ -331,7 +406,7 @@ const SearchPage = (props: any) => {
                   id="notHarvested"
                   value="not-harvested"
                   checked={productType === 'not-harvested'}
-                  onChange={(e) => setProductType(e.target.value)}
+                  onChange={(e) => setProductType(e.target.value as ProductType)}
                 />
                 <label className="form-check-label" htmlFor="notHarvested">
                   Not Harvested
@@ -430,7 +505,7 @@ const SearchPage = (props: any) => {
                           type="search"
                           placeholder="Search"
                           value={countrySearch}
-                          onChange={(e) => SetCountrySearch(e.target.value)}
+                          onChange={(e) => setCountrySearch(e.target.value)}
                         />
                         <div className="search_icon cursor-pointer">
                           <svg
@@ -453,8 +528,8 @@ const SearchPage = (props: any) => {
                     </div>
 
                     <div className="parent-country-div">
-                      {CountryData && CountryData.length > 0 ? (
-                        CountryData?.map((country: any, index: number) => (
+                      {countryData && countryData.length > 0 ? (
+                        countryData.map((country, index) => (
                           <div className="form-check custom-check" key={index}>
                             <input
                               className="form-check-input"
@@ -521,19 +596,26 @@ const SearchPage = (props: any) => {
 
         {/* Product Listing Section */}
         <div className="col-md-9">
-          <div className="d-flex align-items-center w-100 mb-5">
+          <div className="d-flex align-items-center w-100 mb-4">
             <div className="container p-0 m-0 max-width-none">
-              <div className="row p-0 m-0 justify-content-end">
-                <div className="col-lg-4 col-md-6 col-12 p-0 mt-5 mt-md-0">
-                  {/* <form className="d-flex justify-content-end" role="search">
+              <div className="row p-0 m-0 justify-content-start">
+                <div className="col-12 p-0">
+                  <div className="d-flex justify-content-between align-items-center mb-3"
+                    style={{padding:"15px", borderBottom:"1px solid #e0e0e0"}}
+                  >
+                    <h1 className="mb-0 fw-bold">Find new product</h1>
+                  </div>
+                  <form className="product-search-bar" role="search">
+                    <i className="bi bi-search product-search-icon" aria-hidden="true" />
                     <input
-                      className="form-control max-width-none"
+                      className="form-control product-search-input"
                       type="search"
                       value={searchValue}
-                      placeholder="Search"
-                      aria-label="Search"
+                      placeholder="Search by product name"
+                      aria-label="Search products"
                       onChange={(e: any) => {
                         setSearchValue(e.target.value);
+                        setCurrentPage(0);
                       }}
                       onKeyDown={(e: any) => {
                         if (e.key === 'Enter') {
@@ -541,7 +623,7 @@ const SearchPage = (props: any) => {
                         }
                       }}
                     />
-                  </form> */}
+                  </form>
                 </div>
               </div>
             </div>
@@ -554,7 +636,7 @@ const SearchPage = (props: any) => {
                 <div className="d-flex align-items-center">
                   <i className="fa fa-lightbulb-o me-2"></i>
                   <span>
-                    Showing products for '<strong>{searchValue}</strong>'. Search instead for '
+                    Showing products for &quot;<strong>{searchValue}</strong>&quot;. Search instead for{' '}
                     <button
                       className="btn btn-link p-0 text-decoration-none fw-bold"
                       onClick={() => {
@@ -562,7 +644,7 @@ const SearchPage = (props: any) => {
                         setShowSpellCorrection(false);
                         setCurrentPage(0); // Reset pagination
                         // Trigger new search with corrected term
-                        const filters = {
+                        const filters: SearchFilters = {
                           minRating,
                           minPrice,
                           maxPrice,
@@ -579,44 +661,26 @@ const SearchPage = (props: any) => {
                           setShowSpellCorrection(false);
 
                           try {
-                            const searchFilters = {
+                            const normalizedMinOrder = filters?.minOrder ? Number(filters.minOrder) : undefined;
+                            const normalizedMinRating = filters?.minRating ? Number(filters.minRating) : undefined;
+                            const searchFilters: SearchFilters = {
                               ...filters,
                               minPrice: filters?.minPrice,
                               maxPrice: filters?.maxPrice,
-                              minOrder: filters?.minOrder,
+                              minOrder: Number.isNaN(normalizedMinOrder) ? undefined : normalizedMinOrder,
                               unitType: filters?.unitType,
-                              averageRating: filters?.minRating,
-                              countries: filters?.countries || selectedCountries,
+                              averageRating: Number.isNaN(normalizedMinRating) ? undefined : normalizedMinRating,
+                              countries: filters?.countries && filters.countries.length > 0 ? filters.countries : selectedCountries,
                               from: 0, // Reset to first page
                               size: pageSize
                             };
 
-                            const result = await searchProducts(spellCorrection, searchFilters);
+                            const result: SearchResult = await searchProducts(spellCorrection, searchFilters);
 
                             // Process products
-                            const list = result.products?.map((item: any) => {
-                              return {
-                                title: item?.name,
-                                price: `${item?.unitPrice}`,
-                                quantity: item?.minQuantity,
-                                unit: item?.unitType,
-                                discount: `${item?.discountedPrice}`,
-                                rating: item?.rating,
-                                country: item?.country,
-                                Id: item?.id,
-                                thumbnailImageSrc: item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png',
-                                itemImageSrc: item?.images,
-                                isHarvest: item?.isFutureHarvest,
-                                type: item?.isFutureHarvest === false || item?.isFutureHarvest === null ? 'Current Listing' : 'Future Listing',
-                                status:
-                                  item?.isFutureHarvest === false || item?.isFutureHarvest === null
-                                    ? 'Harvested'
-                                    : 'Not Harvested',
+                            const list = formatProducts(result.products || []);
 
-                              };
-                            });
-
-                            setProductListData(list || []);
+                            setProductListData(list);
                             setTotalResults(result.totalHits || 0);
 
                           } catch (error) {
@@ -634,7 +698,6 @@ const SearchPage = (props: any) => {
                     >
                       {spellCorrection}
                     </button>
-                    '
                     {/* <i className="fa fa-arrow-right ms-1"></i> */}
                   </span>
                 </div>
@@ -642,8 +705,9 @@ const SearchPage = (props: any) => {
                   className="btn btn-sm btn-outline-secondary"
                   onClick={() => setShowSpellCorrection(false)}
                   style={{ fontSize: '12px' }}
+                  aria-label="Dismiss spell correction"
                 >
-                  ✕
+                  Close
                 </button>
               </div>
             </div>
@@ -656,7 +720,7 @@ const SearchPage = (props: any) => {
                 <div>
                   <h4 className="mb-1">Search Results</h4>
                   <p className="text-muted mb-0">
-                    Found {totalResults} product{totalResults !== 1 ? 's' : ''} for "{searchValue}"
+                    Found {totalResults} product{totalResults !== 1 ? 's' : ''} for &quot;{searchValue}&quot;
                   </p>
                 </div>
                 <div className="text-muted">
@@ -667,10 +731,10 @@ const SearchPage = (props: any) => {
           )}
 
           <Spinner show={loading}>
-            {ProductListData && ProductListData?.length > 0 ? (
+            {productListData && productListData.length > 0 ? (
               <>
-                <div className="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
-                  {ProductListData?.map((items: any, index: number) => (
+                <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                  {productListData.map((items, index) => (
                     <ProductCard3
                       key={index}
                       items={items}
@@ -700,7 +764,7 @@ const SearchPage = (props: any) => {
                       Next
                     </button>
                   </div> */}
-                  {ProductListData?.length !== 0 && (
+                  {productListData.length !== 0 && (
                     <div className="mt-7">
                       <CustomPagination
                         totalItems={totalResults}
@@ -719,7 +783,7 @@ const SearchPage = (props: any) => {
                   <h3 className="text-muted mb-2">No Products Found</h3>
                   <p className="text-muted mb-3">
                     {searchValue ?
-                      `We couldn't find any products matching "${searchValue}". Try adjusting your search terms or filters.` :
+                      `We could not find any products matching &quot;${searchValue}&quot;. Try adjusting your search terms or filters.` :
                       'Start by searching for products or adjusting your filters.'
                     }
                   </p>
