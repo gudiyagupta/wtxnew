@@ -15,13 +15,13 @@ import { CustomPagination, CenteredLoader } from 'apps/buyer/components';
 
 const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
   // Get title from productName or show N/A
-  const title = rfq?.productName || 'N/A';
+  const title = rfq?.productName || rfq?.title || 'N/A';
 
   // Get buyer name or show N/A
   const buyer = rfq?.buyerName || 'N/A';
 
   // Create description from detailRequirements only (quantity will be separate)
-  const description = rfq?.detailRequirements?.trim() || 'N/A';
+  const description = rfq?.detailRequirements?.trim() || rfq?.additionalNotes?.trim() || 'N/A';
 
   // Format quantity separately
 
@@ -75,6 +75,8 @@ const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
     metrics,
     rfqType,
     pendingActions: rfq?.currentBids || 0,
+    createdFor: rfq?.createdFor || '',
+    typename: rfq?.typename || rfq?.__typename || '',
   };
 };
 

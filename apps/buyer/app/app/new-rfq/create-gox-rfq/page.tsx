@@ -8,6 +8,7 @@ import toast from 'react-hot-toast'
 import { useQuery, useMutation } from '@apollo/client'
 import { Storage } from 'aws-amplify'
 import Cookies from 'js-cookie'
+import SucessModal from '../../../../components/modal/success-modal';
 import axios from 'axios'
 import { PUBLIC_AI_TOP_MATCH } from 'apps/buyer/constants/env'
 import { FormInput } from 'apps/buyer/components/new-rfq/create-gox-rfq'
@@ -66,6 +67,7 @@ const CreateGoxPage = () => {
   const [showPickupAddressForm, setShowPickupAddressForm] = useState(false)
   const [showDeliveryAddressForm, setShowDeliveryAddressForm] = useState(false)
   const [savingAddress, setSavingAddress] = useState(false)
+  const [open, setOpen] = useState(false)
   // Helper function to reset address form
   const resetAddressForm = (): Omit<Address, 'id'> => ({
     addressLine1: '',
@@ -803,7 +805,7 @@ const CreateGoxPage = () => {
 
       if (data?.createTransxRFQ?.success) {
         toast.success(data.createTransxRFQ.message || 'RFQ created successfully!')
-        
+        setOpen(true)
         // Call quote recommended API after successful RFQ creation
         const rfqId = data?.createTransxRFQ?.data
         if (rfqId) {
@@ -1345,6 +1347,17 @@ const CreateGoxPage = () => {
           )}
         </Formik>
       </div>
+      {open && (
+          <SucessModal
+            title="RFQ Raised Successfully!"
+            btnName="Go back to RFQ Tab"
+            successHandler={() => {
+              router.back();
+              setOpen(false);
+              window.location.href = '/app/new-rfq';
+            }}
+          />
+        )}
     </div>
   )
 }

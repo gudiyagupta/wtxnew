@@ -509,7 +509,7 @@ const ViewRaisedDetails = () => {
       setLoading(true);
 
       const inputPayload: Record<string, any> = {
-        ...(sourcing !== 'ppd' ? { productName: productName } : {title: productName}),
+       title: productName,
         quantity:sourcing !== 'ppd' ? Number(values.quantity) : values.quantity,
         unit: values?.unit,
         ...(sourcing !== 'ppd' ? { detailRequirements: values.detailRequirements } : {additionalNotes: values.detailRequirements}),

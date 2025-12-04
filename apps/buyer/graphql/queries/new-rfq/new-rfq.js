@@ -10,6 +10,7 @@ query GetAllRFQs($input: GetRFQInput!) {
       ... on SellerRFQ {
         id
         typename
+          
         buyerName
         createdFor
         status
@@ -56,6 +57,7 @@ query GetAllRFQs($input: GetRFQInput!) {
         typename
         buyerName
         createdFor
+           
         status
         buyerId
         expectedDeliveryDate
@@ -90,6 +92,7 @@ query GetAllRFQs($input: GetRFQInput!) {
         id
         typename
         buyerName
+          
         createdFor
         status
         buyerId
@@ -117,6 +120,7 @@ query GetAllRFQs($input: GetRFQInput!) {
         isOrderDeliveredToBuyer
         ppdPoId
         poId
+           title
         bstPOId
         openRFQ
         attachments {
