@@ -112,7 +112,7 @@ const ReviewList = () => {
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             <div className={`card h-100 card-lg py-3 disputes-card ${styles.card}`}>
-              <div className="w-100 px-md-4 px-3">
+              <div className={`px-md-4 px-3 ${styles.toolbarWrapper}`}>
                 <div className={styles.controlsRow}>
                   <div className={styles.searchWrapper}>
                     <Image
@@ -132,9 +132,9 @@ const ReviewList = () => {
                     />
                   </div>
 
-                  <div >
+                  <div className={styles.filterWrapper}>
                     <select
-                        className="form-select mx-2"
+                        className={styles.filterSelect}
                       onChange={(e: any) => setReviewStatus(e.target.value)}
                       defaultValue="All"
                     >
@@ -154,7 +154,7 @@ const ReviewList = () => {
                   <div className="spinner-border primary" role="status"></div>
                 </div>
               ) : (
-                <div className="card-body pt-2">
+                <div className="card-body pt-2 px-md-4 px-3">
                   <div className={`${styles.tableContainer}`}>
                     <table className={`table mb-0 ${styles.table}`}>
                       <thead>

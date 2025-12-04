@@ -86,7 +86,7 @@ export default function Id({ params }: Props) {
               focusable="false"
             >
               <path
-                d="M15 18l-6-6 6-6"
+                d="M19 12H5m0 0 6-6m-6 6 6 6"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"

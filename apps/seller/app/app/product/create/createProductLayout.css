@@ -265,6 +265,8 @@
   line-height: 1.2;
   box-shadow: none;
   cursor: pointer;
+  max-width: calc(100% - 20px);
+  box-sizing: border-box;
 }
 
 .pi-editor-shell {
@@ -274,6 +276,9 @@
   background: #ffffff;
   position: relative;
   overflow: hidden;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .pi-editor-shell .jodit-container {
@@ -405,6 +410,8 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+  width: 100%;
+  min-width: 0;
 }
 
 .trade-field--full {
@@ -414,12 +421,15 @@
 .trade-input-shell {
   display: flex;
   align-items: center;
+  position: relative;
   border: 1px solid #dfe1e5;
   border-radius: 12px;
   min-height: 52px;
   padding: 0 14px;
   background: #ffffff;
   box-shadow: inset 0 1px 0 rgba(17, 24, 39, 0.04);
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .trade-input-shell:focus-within {
@@ -438,6 +448,7 @@
   height: 100%;
   padding: 12px 0;
   box-shadow: none;
+  text-align: left;
 }
 
 .trade-input::placeholder {
@@ -456,11 +467,27 @@
 }
 
 .trade-input-label {
-  margin-left: 14px;
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
   color: #8b9097;
   font-weight: 600;
   white-space: nowrap;
   font-size: 14px;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.trade-grid,
+.trade-field,
+.trade-input-shell {
+  min-width: 0;
+}
+
+.trade-input:focus + .trade-input-label,
+.trade-input-shell.has-value .trade-input-label {
+  opacity: 0;
 }
 
 .trade-certificates {
@@ -835,6 +862,28 @@
   -moz-appearance: none;
 }
 
+.logistics-input-shell--with-caret {
+  position: relative;
+}
+
+.logistics-input-shell--with-caret::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  width: 12px;
+  height: 8px;
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%239CA3AF' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 8px;
+  pointer-events: none;
+}
+
+.logistics-input-shell--with-caret select,
+.logistics-input-shell--with-caret input {
+  padding-right: 36px;
+}
+
 .logistics-input-shell--date {
   justify-content: space-between;
   position: relative;
@@ -852,6 +901,7 @@
   opacity: 0.7;
   pointer-events: auto;
   cursor: pointer;
+  margin-right: 10px;
 }
 
 .logistics-input-shell--date.is-disabled {
@@ -936,6 +986,75 @@
 
 .product-keyword__indicator-separator {
   display: none;
+}
+
+.future-date-picker .react-datepicker__input-container {
+  position: relative;
+}
+
+.future-date-picker .react-datepicker__calendar-icon {
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+/* add breathing room so text doesn't overlap the calendar icon */
+.future-date-picker .form-control {
+  padding-left: 38px;
+}
+
+@media (max-width: 768px) {
+  .pi-editor-shell {
+    padding-top: 0;
+  }
+
+  .pi-ai-btn {
+    position: absolute;
+    top: 46px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    justify-content: center;
+    white-space: normal;
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  /* create space under the toolbar for the AI button */
+  .pi-editor-shell .jodit-toolbar__box,
+  .pi-editor-shell .jodit-toolbar-editor-collection {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 10px 12px 6px;
+    overflow: hidden;
+  }
+
+  .pi-editor-shell .jodit-workplace {
+    margin-top: 46px;
+  }
+
+  .pi-editor-shell .jodit-container {
+    width: 100% !important;
+  }
+
+  .trade-card,
+  .trade-grid,
+  .trade-field,
+  .trade-input-shell {
+    width: 100%;
+  }
+
+  .trade-input-shell {
+    padding: 0 12px;
+  }
+
+  .trade-input-label {
+    white-space: normal;
+    line-height: 1.3;
+  }
 }
 
 @media (max-width: 991px) {

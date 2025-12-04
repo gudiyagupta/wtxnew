@@ -168,24 +168,11 @@
   margin-top: 0.5rem;
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow: hidden;
   padding-right: 0.25rem;
-  scrollbar-width: thin;
-  scrollbar-color: #e6e8ef transparent;
-}
-
-.cardBody::-webkit-scrollbar {
-  width: 6px;
-}
-
-.cardBody::-webkit-scrollbar-thumb {
-  background: #e6e8ef;
-  border-radius: 999px;
-}
-
-.cardBody::-webkit-scrollbar-track {
-  background: transparent;
 }
 
 @media (max-width: 991px) {
@@ -209,8 +196,8 @@
     border-radius: 18px;
     min-height: auto;
     padding: 1.5rem;
-    max-height: none;
-    overflow: visible;
+    max-height: calc(100vh - 2rem);
+    overflow: hidden;
   }
 
   .title {

@@ -170,7 +170,9 @@ const PaymentList = () => {
                         <th key={column?.name}>
                           <div className="payment-table__head">
                             <span>{column?.name}</span>
-                            {column?.status && (
+                            {column?.status &&
+                              column?.key !== 'action' &&
+                              column?.key !== 'currency' && (
                               <button
                                 type="button"
                                 className="payment-sort"

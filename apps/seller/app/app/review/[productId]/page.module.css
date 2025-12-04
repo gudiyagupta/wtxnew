@@ -46,14 +46,23 @@
   border: 1px solid #e5e7eb;
   border-radius: 10px;
   padding: 16px;
+  margin-bottom: 16px;
 }
 
 .cardHeader {
   display: flex;
-  justify-content: space-between;
-  gap: 24px;
+  flex-direction: column;
+  gap: 12px;
   padding: 8px 6px 14px;
   border-bottom: 1px solid #f0f2f5;
+}
+
+.orderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .orderLabel {
@@ -66,27 +75,34 @@
   font-weight: 700;
 }
 
-.metaColumn {
+.headerDivider {
+  border-bottom: 1px solid #e5e7eb;
+  margin: 6px 0 2px;
+}
+
+.metaGrid {
   display: grid;
-  gap: 6px;
-  color: #6b7280;
-  font-size: 14px;
+  grid-template-columns: minmax(120px, 1fr) minmax(140px, 1fr);
+  row-gap: 10px;
+  column-gap: 12px;
+  align-items: center;
 }
 
 .metaText {
   font-weight: 500;
+  color: #6b7280;
+  font-size: 14px;
 }
 
-.metaRight {
-  text-align: right;
-  display: grid;
-  gap: 6px;
-  min-width: 160px;
+.metaValue {
+  font-weight: 600;
   color: #111827;
+  font-size: 14px;
 }
 
 .buyer {
-  font-weight: 600;
+  font-weight: 700;
+  color: #1f2937;
 }
 
 .date {
@@ -95,8 +111,9 @@
 }
 
 .ratingRow {
-  justify-content: flex-end;
   display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .section {
@@ -143,4 +160,27 @@
   margin: 0;
   color: #6b7280;
   font-size: 14px;
+}
+
+@media (max-width: 576px) {
+  .page {
+    padding: 12px 14px 24px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .metaGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .orderRow {
+    align-items: flex-start;
+  }
+
+  .buyer {
+    text-align: right;
+    width: 100%;
+  }
 }

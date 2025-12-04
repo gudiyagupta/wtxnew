@@ -23,6 +23,7 @@ import {
 } from 'apps/seller/graphql/mutation/alby';
 import { ALBY_URL } from 'apps/seller/constants';
 import { GET_PRODUCT_DETAILS } from 'apps/seller/graphql';
+import './prompt-setting.css';
 
 interface Prompt {
   _id?: string;
@@ -201,25 +202,25 @@ const AIManagement = () => {
   const prompts: Prompt[] = data?.getPromptsByProductId?.data || [];
 
   return (
-    <Container fluid className="p-4 ">
-      <Card className="shadow-sm border-0 rounded-3">
+    <Container fluid className="p-4 ai-management">
+      <Card className="shadow-sm border-0 rounded-3 ai-management__card">
         <Card.Body className="p-4">
           {/* Header */}
-          <Row className="align-items-center mb-3">
-            <Col xs={12} md={6}>
+          <Row className="align-items-center mb-3 ai-management__header">
+            <Col xs={12} md={6} className="ai-management__column">
               <h5 className="fw-bold mb-0">AI Prompt Management</h5>
             </Col>
             <Col
               xs={12}
               md={6}
-              className="d-flex justify-content-md-end justify-content-start mt-2 mt-md-0"
+              className="d-flex justify-content-md-end justify-content-start mt-2 mt-md-0 ai-management__toggle"
             >
               <Form.Check
                 type="switch"
                 id="enable-switch"
                 label="Enable/Disable"
                 checked={toggleprompt}
-                className="fw-semibold"
+                className="fw-semibold ai-management__toggle-check"
                 onChange={async (e) => {
                   try {
                     const { data } = await toggleAI({
@@ -242,7 +243,7 @@ const AIManagement = () => {
           </Row>
 
           {/* Product Description */}
-          <div className="mb-4 mt-1">
+          <div className="mb-4 mt-1 ai-management__description">
             <h5 className="fw-semibold mb-1">Tell us about your product</h5>
             <Form.Control
               as="textarea"
@@ -254,10 +255,10 @@ const AIManagement = () => {
             />
           </div>
 
-          <Row>
+          <Row className="ai-management__content-row">
             {/* Left Section - Your Prompts */}
-            <Col xs={12} md={6} className="pe-md-3 mb-4 mb-md-0">
-              <div className="d-flex justify-content-between align-items-center mb-3">
+            <Col xs={12} md={6} className="pe-md-3 mb-4 mb-md-0 ai-management__column">
+              <div className="d-flex justify-content-between align-items-center mb-3 ai-management__section-header">
                 <h5 className="fw-semibold mb-0">Your Product Prompts</h5>
                 <button
                   className="btn_dark_blue"
@@ -278,22 +279,21 @@ const AIManagement = () => {
               {prompts?.map((prompt, i) => (
                 <Card
                   key={prompt._id || i}
-                  className="mb-3 border-0 rounded-3 "
+                  className="mb-3 border-0 rounded-3 ai-management__prompt-card"
                 >
-                  <Card.Body className="p-3">
-                    <div className="d-flex justify-content-between align-items-start">
-                      <div>
-                        <h6 className="fw-semibold">{prompt.prompt}</h6>
-                        <p className="text-muted mb-0 small">
-                          {prompt.response}
-                        </p>
-                      </div>
-                      <div className="d-flex gap-2 ms-3">
-                        <Button
-                          size="sm"
-                          variant="link"
-                          className="p-1 text-danger"
-                          disabled={deleting[prompt._id || '']}
+                  <Card.Body className="p-3 ai-management__card-body">
+                    <div className="ai-management__card-text">
+                      <h6 className="fw-semibold">{prompt.prompt}</h6>
+                      <p className="text-muted mb-0 small">
+                        {prompt.response}
+                      </p>
+                    </div>
+                    <div className="d-flex gap-2 ms-3 ai-management__actions">
+                      <Button
+                        size="sm"
+                        variant="link"
+                        className="p-1 text-danger"
+                        disabled={deleting[prompt._id || '']}
                           onClick={() =>
                             prompt._id && handleDeletePrompt(prompt._id)
                           }
@@ -312,8 +312,8 @@ const AIManagement = () => {
             </Col>
 
             {/* Right Section - Suggestions */}
-            <Col xs={12} md={6} className="ps-md-3">
-              <div className="d-flex justify-content-between align-items-center mb-3">
+            <Col xs={12} md={6} className="ps-md-3 ai-management__column">
+              <div className="d-flex justify-content-between align-items-center mb-3 ai-management__section-header">
                 <h5 className="fw-semibold mb-0">AI Prompt Suggestions</h5>
                 <button
                   className="btn_light_blue d-flex align-items-center gap-1"
@@ -337,14 +337,14 @@ const AIManagement = () => {
               )}
 
               {suggestions?.map((sug, i) => (
-                <Card key={i} className="mb-3 border-0 rounded-3 bg-light">
-                  <Card.Body className="p-3 d-flex justify-content-between align-items-start">
-                    <div>
+                <Card key={i} className="mb-3 border-0 rounded-3 bg-light ai-management__suggestion-card">
+                  <Card.Body className="p-3 d-flex justify-content-between align-items-start ai-management__card-body">
+                    <div className="ai-management__card-text">
                       <h6 className="fw-semibold">{sug.prompt}</h6>
                       <p className="text-muted mb-2 small">{sug.response}</p>
                     </div>
                     <button
-                      className="btn_light_blue d-flex align-items-center gap-1 "
+                      className="btn_light_blue d-flex align-items-center gap-1 ai-management__actions"
                       disabled={adding[sug.prompt]}
                       onClick={() => handleAddSuggestion(sug)}
                     >

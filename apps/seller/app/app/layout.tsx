@@ -225,8 +225,8 @@ export default function RootLayout({
           <main className="w-100">
             <section
             className={`container-fluid ${
-              pathname.includes('/new-rfq') ? "bg-white mt-14" : "mt-14"
-            }`}
+              pathname.includes('/new-rfq') ? "bg-white" : ""
+            } ${isMobile ? "mt-0" : "mt-14"}`}
           
               style={{ height: '100vh' }}
             >

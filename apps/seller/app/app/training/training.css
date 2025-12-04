@@ -5,10 +5,7 @@
 }
 
 .training-header {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
 }
 
 .training-title {
@@ -18,14 +15,13 @@
   margin: 0;
 }
 
-.training-controls {
-  max-width: 420px;
+.training-header-separator {
+  border-top: 1px solid #e5e7eb;
+  margin: 8px 0 16px;
 }
 
-.training-controls .form-select {
-  min-width: 190px;
-  white-space: nowrap;
-  color: #6f7a8c;
+.training-search {
+  padding-bottom: 16px;
 }
 
 .training-table {
@@ -124,14 +120,6 @@
   text-align: center;
   color: #6f7a8c;
   font-weight: 500;
-}
-
-@media (min-width: 992px) {
-  .training-header {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-  }
 }
 
 @media (max-width: 768px) {

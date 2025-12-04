@@ -920,22 +920,14 @@ const UserProfile = () => {
           </ProfileCard>
 
           <ProfileCard
-            className={profileStyles.pairedCard}
-            bodyClassName={profileStyles.pairedCardBody}
+            title="Business Profile"
+            bodyClassName={profileStyles.singleColumnBody}
           >
-            <div
-              className={clsx(profileStyles.pairedColumn, profileStyles.withDivider)}
-            >
-              <div className={profileStyles.columnHeader}>
-                <h4 className={profileStyles.columnTitle}>Business Profile</h4>
-              </div>
-              <ProfileInfoGrid
-                fields={businessProfileFields}
-                columns={1}
-                layout="inline"
-              />
-            </div>
-            <div className={profileStyles.pairedColumn} />
+            <ProfileInfoGrid
+              fields={businessProfileFields}
+              columns={1}
+              layout="inline"
+            />
           </ProfileCard>
 
           <ProfileCard
@@ -1104,6 +1096,7 @@ const UserProfile = () => {
           handleSuccessPayXLogin={handleSuccessPayXLogin}
           handleClose={() => setOpenPayXLoginModal(false)}
           handleSuccessLinkPayx={handleSuccessLinkPayx}
+          isPayxLinked={Boolean(payxAccountId)}
         />
       )}
 
