@@ -9,22 +9,40 @@ interface RevokeConsentModalProps {
   show: boolean;
   sellerDetails: {
     ssoConsent: boolean | null;
-  }
+  };
   onClose: () => void;
 }
 
 const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
   show,
   onClose,
-  sellerDetails
+  sellerDetails,
 }) => {
+  const consentStatus = sellerDetails?.ssoConsent;
+
+  // Main action text used in heading, paragraph, and button
+  const actionText =
+    consentStatus === true
+      ? 'Revoke'
+      : consentStatus === false
+      ? 'Re-Grant'
+      : consentStatus === null
+      ? 'Grant'
+      : '';
+
+  const actionTextLower = actionText.toLowerCase(); // revoke / re-grant / grant
+
+  // Text for the "You can ... later" sentence (opposite of current action)
+  const futureActionText =
+    consentStatus === true ? 're-grant' : 'revoke';
+
   const [RevokeSSOConsent, { loading }] = useMutation(REVOKE_USER, {
     onCompleted: (data) => {
       if (data?.revokeSSOConsent?.success) {
         toast.success(data?.revokeSSOConsent?.message);
         onClose();
         setTimeout(() => {
-          window.location.reload()
+          window.location.reload();
         }, 1000);
       } else {
         toast.error(data?.revokeSSOConsent?.message);
@@ -32,14 +50,15 @@ const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
       }
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to revoke consent.');
+      toast.error(error.message || 'Failed to update consent.');
     },
   });
 
   const handleRevoke = () => {
     RevokeSSOConsent({
       variables: {
-        consent: sellerDetails?.ssoConsent === true ? false : true,
+        // toggle consent: true -> false, false/null -> true
+        consent: consentStatus === true ? false : true,
       },
     });
   };
@@ -59,18 +78,21 @@ const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
             size={22}
             strokeWidth={2.2}
           />
-          <h5 className="mb-0 fw-bold">{sellerDetails?.ssoConsent === true ? 'Revoke' : sellerDetails?.ssoConsent === false ? 'Re-Grant' : sellerDetails?.ssoConsent === null ? 'Grant' : ''} Data Sharing Consent</h5>
+          <h5 className="mb-0 fw-bold">
+            {actionText} Data Sharing Consent
+          </h5>
         </div>
 
         {/* Message */}
         <p className="mb-3">
-          Are you sure you want to revoke your consent for data sharing across
+          Are you sure you want to {actionTextLower} your consent for data
+          sharing across
           <strong> World TradeX</strong> platforms?
         </p>
 
         {/* Warning Box */}
         <div className="bg-light p-5 mb-3">
-          {sellerDetails?.ssoConsent === true ? (
+          {consentStatus === true ? (
             <>
               <p className="text-dark mb-2">This will result in:</p>
               <ul className="mb-0 ps-3">
@@ -80,17 +102,28 @@ const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
             </>
           ) : (
             <>
-              <p>I authorize World TradeX to securely use this account across all its services to streamline login and onboarding, in accordance with the <span className="checkbox-label">
-                <a href="/privacy-policy" target="_blank" className="checkbox-label ">
-                  Privacy Policy .
-                </a>{' '}
-              </span></p>
+              <p className="mb-0">
+                I authorize World TradeX to securely use this account across
+                all its services to streamline login and onboarding, in
+                accordance with the{' '}
+                <span className="checkbox-label">
+                  <a
+                    href="/privacy-policy"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="checkbox-label"
+                  >
+                    Privacy Policy
+                  </a>
+                  .
+                </span>
+              </p>
             </>
           )}
         </div>
 
         <p className="text-muted mb-4">
-        You can {sellerDetails?.ssoConsent === true ? 're-grant' : sellerDetails?.ssoConsent === false ? 'revoke' : sellerDetails?.ssoConsent === null ? 'revoke' : ''} consent at any time in the future.
+          You can {futureActionText} consent at any time in the future.
         </p>
 
         {/* Buttons */}
@@ -111,7 +144,7 @@ const RevokeConsentModal: React.FC<RevokeConsentModalProps> = ({
             {loading ? (
               <Spinner size="sm" animation="border" />
             ) : (
-              sellerDetails?.ssoConsent === true ? 'Revoke Consent' : sellerDetails?.ssoConsent === false ? 'Re-Grant Consent' : sellerDetails?.ssoConsent === null ? 'Grant Consent' : ''
+              `${actionText} Consent`
             )}
           </Button>
         </div>
