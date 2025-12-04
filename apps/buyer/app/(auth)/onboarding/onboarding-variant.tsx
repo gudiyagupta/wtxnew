@@ -782,7 +782,7 @@ export default function RegisterControl() {
           </div>
         </div>
       </div>
-      {/* <KycStartModal
+      <KycStartModal
         open={showKycModal}
         loading={kycLoading}
         businessType={selectedBusinessType}
@@ -800,7 +800,7 @@ export default function RegisterControl() {
             setKycLoading(false);
           }
         }}
-      /> */}
+      />
       <Toaster />
     </>
   );

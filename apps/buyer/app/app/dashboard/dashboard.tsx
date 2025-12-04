@@ -16,6 +16,8 @@ import WarningModal from 'apps/buyer/components/modal/WarningModal';
 import IntercomDemo from 'apps/buyer/components/intercom';
 import { FiBell, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import 'apps/buyer/app/(auth)/components/auth-layout.css';
+import { show } from '@intercom/messenger-js-sdk';
+import KycCompleteModal from 'apps/buyer/components/modal/kyc/KycCompleteModal';
 
 const Dashboard = () => {
   const router = useRouter();
@@ -23,6 +25,7 @@ const Dashboard = () => {
   const [showKycModal, setShowKycModal] = useState(false);
   const [kycLoading, setKycLoading] = useState(false);
   const [ShowOnboardingModal, setShowOnboardingModal] = useState<boolean>(false)
+  const [showKycCompleteModal, setShowKycCompleteModal] = useState(false);
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
     {
@@ -143,6 +146,7 @@ const Dashboard = () => {
   const getData = dashboardData?.getDashboard?.data;
 
   const buyerData = profileData?.getBuyer?.data;
+
   useEffect(() => {
     if (!buyerData) return;
 
@@ -151,11 +155,28 @@ const Dashboard = () => {
       return;
     }
 
-    // If KYC is not completed, prompt user with KYC start modal
     if (getKycStatus(buyerData.kyc)) {
       setShowKycModal(true);
+      return;
+    }
+
+    if (buyerData.kyc.status === "verification.accepted") {
+
+      const alreadyShown = localStorage.getItem("kycCompleteShown");
+
+      if (!alreadyShown) {
+        setShowKycModal(false);
+        setShowKycCompleteModal(true);
+
+        localStorage.setItem("kycCompleteShown", "true");
+
+        setTimeout(() => {
+          setShowKycCompleteModal(false);
+        }, 5000);
+      }
     }
   }, [buyerData]);
+
 
   const validateAuth = () => {
     const loggedIn = Cookies.get('accessToken');
@@ -184,7 +205,7 @@ const Dashboard = () => {
         <div className="buyer-dashboard">
           <div className="dashboard-top">
             <div>
-              <h1 className="welcome-title">Welcome, {firstName}</h1>
+              <h1 className="welcome-title">Welcome , {firstName}</h1>
             </div>
           </div>
 
@@ -344,6 +365,9 @@ const Dashboard = () => {
           />
       )}
 
+      {showKycCompleteModal && (
+        <KycCompleteModal close={() => setShowKycCompleteModal(false)}/>
+      )}
     {/* KYC modal - shown when KYC not completed */}
     <KycStartModal
       open={showKycModal}
