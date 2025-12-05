@@ -1,7 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import styles from '../rfq-quote.module.css';
 
 const TopPanel: React.FC = () => {
+  const [expanded, setExpanded] = useState(false);
+
+  const preferredVendorLocation =
+    'New York City, New York, Los Angeles, California, Chicago, Illinois';
+
   return (
     <div className={styles.topWrapper}>
       <div className={styles.statusRow}>
@@ -57,12 +62,61 @@ const TopPanel: React.FC = () => {
             <span className={styles.gridLabel}>Expected Price</span>
             <span className={styles.gridValue}>$50</span>
           </div>
-          <a className={styles.seeMore} href="#">
-          See More  v
-        </a>
         </div>
+      
 
-       
+          {!expanded && (
+            <button
+              type="button"
+              className={styles.seeMore}
+              style={{ paddingTop: '0' }}
+              onClick={() => setExpanded(true)}
+            >
+              See More ▼
+            </button>
+          )}
+
+          {expanded && (
+            <>
+              <div className={styles.expandableSection}>
+                <div className={styles.sectionRow}>
+                  <div className={styles.sectionLabel}>Preferred Vendor Location</div>
+                  <div className={styles.sectionContent}>{preferredVendorLocation}</div>
+                </div>
+
+                <div className={styles.sectionDetailsRow}>
+                  <div className={styles.sectionLabel}>Requirement Details</div>
+                  <div className={styles.sectionContent}>
+                    <div className={styles.requirementTitle}>
+                      Fresh Apple and Grapes Procurement
+                    </div>
+                    <div className={styles.requirementBody}>
+                      Our organization is currently looking to procure 2 tons of freshly harvested
+                      apples and grapes to support our upcoming bulk distribution and processing
+                      operations. We aim to partner with reliable suppliers, farmers, or distributors
+                      who can consistently deliver high-quality, farm-fresh produce that meets our
+                      grading, freshness, and packaging standards.
+                    </div>
+
+                    <div className={styles.attachmentsRow}>
+                      <div className={styles.attachmentChip}>
+                        📄 Certificate from FMCG and Guideline
+                      </div>
+                      <div className={styles.attachmentChip}>📄 ProductGuideline</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className={styles.seeMore}
+                onClick={() => setExpanded(false)}
+              >
+                See less ▲
+              </button>
+            </>
+          )}
       </div>
     </div>
   );

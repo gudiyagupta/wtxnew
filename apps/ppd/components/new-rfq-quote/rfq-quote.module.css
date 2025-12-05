@@ -328,7 +328,9 @@
   /* padding: 18px 20px; */
   /* background: #f8fbff; */
 }
-
+.seeMoreContainer{
+  padding: 0 16px 16px 16px;
+}
 .verifiedBadge {
   position: absolute;
   top: -32px;
@@ -442,11 +444,85 @@
 }
 
 .seeMore {
-  margin-top: 8px;
+  /* margin-top: 8px; */
   color: #1d9bf0;
   font-weight: 600;
   font-size: 14px;
-  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 20px;
+}
+
+.seeMore:hover {
+  text-decoration: underline;
+}
+
+.expandableSection {
+  margin-top: 12px;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sectionRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 20px 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.sectionDetailsRow{
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 20px 16px 20px;
+}
+.sectionLabel {
+  font-weight: 700;
+  font-size: 15px;
+  color: #0f172a;
+}
+
+.sectionContent {
+  color: #393939;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.requirementTitle {
+  font-weight: 800;
+  font-size: 15px;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.requirementBody {
+  font-size: 14px;
+  color: #393939;
+  line-height: 1.6;
+}
+
+.attachmentsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.attachmentChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #111827;
+  font-weight: 600;
+  font-size: 14px;
 }
 
 @media (max-width: 768px) {

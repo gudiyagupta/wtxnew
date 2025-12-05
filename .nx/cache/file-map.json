@@ -11925,7 +11925,7 @@
       },
       {
         "file": "apps/ppd/components/new-rfq-quote/rfq-quote.module.css",
-        "hash": "18365628684930400246"
+        "hash": "14015570833078387999"
       },
       {
         "file": "apps/ppd/components/new-rfq-quote/components/RfqHeader.tsx",
@@ -11992,7 +11992,7 @@
       },
       {
         "file": "apps/ppd/components/new-rfq-quote/components/TopPanel.tsx",
-        "hash": "13011453289941352752",
+        "hash": "11436729714635953288",
         "deps": [
           "npm:react"
         ]
