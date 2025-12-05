@@ -174,7 +174,9 @@ export const RfqCard = ({
 
   const handleSubmitQuotation = () => {
     if (rfq.id) {
-      window.location.href = `/app/open-rfq-quote-form/${rfq.id}`;
+      // window.location.href = `/app/open-rfq-quote-form/${rfq.id}`;
+      window.location.href = `/app/new-rfq-details/${rfq.id}`;
+
     }
   };
 
