@@ -19,17 +19,55 @@ interface RFQDetailsSectionProps {
       phone?: string;
       businessName?: string;
     };
+    PackageDimesions?: {
+      length?: number;
+      width?: number;
+      height?: number;
+      weight?: number;
+      measurementUnit?: string;
+      unit?: string;
+      boxCount?: number;
+    };
+    deliveryData?: Array<{
+      PackageDimesions?: {
+        length?: number;
+        width?: number;
+        height?: number;
+        weight?: number;
+        measurementUnit?: string;
+        unit?: string;
+        boxCount?: number;
+      };
+    }>;
+    pickupAddress?: {
+      addressLine1?: string;
+      addressLine2?: string;
+      city?: string;
+      state?: string;
+      country?: string;
+      zipCode?: string;
+    };
   };
   quoteData?: {
     id?: string;
     productName?: string;
     productQuotePrice?: number;
     overallPrice?: number;
-    estimateTime?: number;
+    estimateTime?: number | number[];
     additionalNotes?: string;
     furtherNegotiationPossible?: boolean;
     sellerName?: string;
+    transxName?: string;
+    ppdName?: string;
     pickUpAddress?: {
+      addressLine1?: string;
+      addressLine2?: string;
+      city?: string;
+      state?: string;
+      country?: string;
+      zipCode?: string;
+    };
+    pickupAddress?: {
       addressLine1?: string;
       addressLine2?: string;
       city?: string;
@@ -46,6 +84,15 @@ interface RFQDetailsSectionProps {
       unit?: string;
       boxCount?: number;
     }>;
+    PackageDimesions?: {
+      length?: number;
+      width?: number;
+      height?: number;
+      weight?: number;
+      measurementUnit?: string;
+      unit?: string;
+      boxCount?: number;
+    };
     trackerData?: {
       pallets?: number;
       boxesPerPallet?: number;
@@ -54,6 +101,7 @@ interface RFQDetailsSectionProps {
       trackerCost?: number;
     };
   };
+  sourcing?: string;
   className?: string;
 }
 
@@ -98,10 +146,36 @@ const formatPickupAddress = (pickUpAddress?: any) => {
 export default function RFQDetailsSection({
   rfqData,
   quoteData,
+  sourcing,
   className = '',
 }: RFQDetailsSectionProps) {
-  const pickupAddressLines = formatPickupAddress(quoteData?.pickUpAddress);
-  const sellerName = quoteData?.sellerName || 'N/A';
+  // Get pickup address from quote first, then rfq level
+  const pickupAddress = quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress;
+  const pickupAddressLines = formatPickupAddress(pickupAddress);
+  
+  // Determine seller/transx name based on sourcing type
+  const sellerName = sourcing === 'TransxRFQ'
+    ? quoteData?.transxName || 'N/A'
+    : quoteData?.sellerName || quoteData?.ppdName || 'N/A';
+  
+  // Get package dimensions - check multiple locations for TransxRFQ
+  let packageDimensions: any = null;
+  
+  if (sourcing === 'TransxRFQ') {
+    // For TransxRFQ, check in order: quote.PackageDimesions, rfq.deliveryData[0].PackageDimesions, rfq.PackageDimesions
+    if (quoteData?.PackageDimesions) {
+      packageDimensions = quoteData.PackageDimesions;
+    } else if (rfqData?.deliveryData?.[0]?.PackageDimesions) {
+      packageDimensions = rfqData.deliveryData[0].PackageDimesions;
+    } else if (rfqData?.PackageDimesions) {
+      packageDimensions = rfqData.PackageDimesions;
+    }
+  } else {
+    // For SellerRFQ, use quote.packageDimensions (array format)
+    if (quoteData?.packageDimensions?.[0]) {
+      packageDimensions = quoteData.packageDimensions[0];
+    }
+  }
 
   return (
     <div className={className}>
@@ -119,27 +193,27 @@ export default function RFQDetailsSection({
                 Package dimension/weight
               </div>
               <div className={styles.subSectionContent}>
-                {quoteData?.packageDimensions?.[0] ? (
+                {packageDimensions ? (
                   <>
                     <div className={styles.detailItem}>
                       <span className={styles.detailLabel}>Length</span>
                       <span className={styles.detailValue}>
-                        {quoteData.packageDimensions[0].length}{' '}
-                        {quoteData.packageDimensions[0].measurementUnit}
+                        {packageDimensions.length}{' '}
+                        {packageDimensions.measurementUnit || packageDimensions.dimensionUnit || ''}
                       </span>
                     </div>
                     <div className={styles.detailItem}>
                       <span className={styles.detailLabel}>Width</span>
                       <span className={styles.detailValue}>
-                        {quoteData.packageDimensions[0].width}{' '}
-                        {quoteData.packageDimensions[0].measurementUnit}
+                        {packageDimensions.width}{' '}
+                        {packageDimensions.measurementUnit || packageDimensions.dimensionUnit || ''}
                       </span>
                     </div>
                     <div className={styles.detailItem}>
                       <span className={styles.detailLabel}>Height</span>
                       <span className={styles.detailValue}>
-                        {quoteData.packageDimensions[0].height}{' '}
-                        {quoteData.packageDimensions[0].measurementUnit}
+                        {packageDimensions.height}{' '}
+                        {packageDimensions.measurementUnit || packageDimensions.dimensionUnit || ''}
                       </span>
                     </div>
                     <div className={styles.detailItem}>
@@ -147,14 +221,14 @@ export default function RFQDetailsSection({
                         Weight (Per Box)
                       </span>
                       <span className={styles.detailValue}>
-                        {quoteData.packageDimensions[0].weight}{' '}
-                        {quoteData.packageDimensions[0].unit}
+                        {packageDimensions.weight}{' '}
+                        {packageDimensions.unit || ''}
                       </span>
                     </div>
                     <div className={styles.detailItem}>
                       <span className={styles.detailLabel}>No. of Boxes</span>
                       <span className={styles.detailValue}>
-                        {quoteData.packageDimensions[0].boxCount || 'N/A'}
+                        {packageDimensions.boxCount || 'N/A'}
                       </span>
                     </div>
                   </>

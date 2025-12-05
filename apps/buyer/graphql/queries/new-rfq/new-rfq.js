@@ -822,4 +822,176 @@ mutation CreateTransxRFQ($input: CreateTransxRFQInput!) {
   }
 }
 `
-
+export const GET_TRANSX_RFQ_DETAIL=gql`
+query GetTransxRFQDetails($input: GetPPDRFQDetailsInput!) {
+  getTransxRFQDetails(input: $input) {
+    data {
+      title
+      productName
+      expiryDate
+      estimateTime
+      integrityTracker
+      ppdPoId
+      totalView
+      exceptedAmount
+      deliveryData {
+        PackageDimesions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+          dimensionUnit
+        }
+      }
+      transportedBy
+      createdAt
+      updatedAt
+      overallPrice
+      additionalNotes
+      attachments {
+        url
+        name
+        desc
+        type
+      }
+      expectedPrice
+      isBST
+      deliveryAddress {
+        addressLine1
+        country
+        zipCode
+        addressLine2
+        state
+        city
+        phone
+      }
+      bstPOId
+      pickupAddress {
+        addressLine1
+        country
+        zipCode
+        addressLine2
+        state
+        city
+        phone
+      }
+      PackageDimesions {
+        boxCount
+        height
+        length
+        weight
+        width
+        measurementUnit
+        unit
+        dimensionUnit
+      }
+      ppdPOId
+      quote {
+        estimateTime
+        overallPrice
+        productQuotePrice
+        additionalNotes
+        ppdName
+        ppdId
+        transxName
+        transxId
+        ppdImage {
+          image
+        }
+        furtherNegotiationPossible
+        isBST
+        deliveryAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        bstPOId
+        pickupAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        PackageDimesions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+          dimensionUnit
+        }
+        additionalRequiredProduct {
+          productId
+          name
+          HSNCode
+          image
+          price
+          unit
+          quantity
+          sellerPoId
+          seller
+          orderStatus
+          isSellerOrderRequired
+          serviceType
+          masterTrackingNumber
+          thirdPartyServiceType
+          thirdPartyOrderType
+          logisticsBy
+          labelData
+          provider
+          mandatory
+        }
+        estimatedTime
+        productScore
+        deliveryScore
+        priceScore
+        totalScore
+        quantityScore
+        notesScore
+        estimateTimeScore
+        
+      }
+      quantity
+      unit
+      orderStatus
+      status
+      country
+      isBankAdded
+      transxPlaidAccountAdded
+      transxBankAccountAdded
+      expectedPickupDate
+      expectedDeliveryDate
+      preferredLocation
+      
+    }
+    success
+    message
+  }
+}
+`
+export const ACCEPT_TRANSX_RFQ=gql`
+mutation AcceptTransxRFQ($input: AcceptTransxRFQInput!) {
+  acceptTransxRFQ(input: $input) {
+    data {
+      openRFQ
+      sellerPoId
+      id
+      productName
+    }
+    success
+    message
+  }
+}
+`

@@ -129,7 +129,7 @@ export const RfqCard = ({
   rfq: RfqItem;
   styles: Record<string, string>;
   variant?: CardVariant;
-  handleCardClick?: (id: string) => void;
+  handleCardClick?: (id: string, typename: any) => void;
 }) => {
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
@@ -147,7 +147,7 @@ export const RfqCard = ({
       className={`${cardClasses.join(' ')} cursor-pointer`}
       onClick={() => {
         if (handleCardClick && rfq.rfqStatus === 'Ongoing_Discussion') {
-          handleCardClick(rfq?.id);
+          handleCardClick(rfq?.id, rfq?.typename);
         }
       }}
     >

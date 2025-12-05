@@ -247,8 +247,8 @@ const ActiveRfq = ({
   const handleCreateRequirement = () => {
     window.location.href = '/app/new-rfq/rfq-selection';
   };
-  const handleCardClick = (id: string) => {
-    window.location.href = `/app/new-rfq/ongoing-rfq/open?id=${id}`;
+  const handleCardClick = (id: string, typename: any) => {
+    window.location.href = `/app/new-rfq/ongoing-rfq/open?id=${id}&sourcing=${typename}`;
   };
   return (
     <section className={styles.container}>

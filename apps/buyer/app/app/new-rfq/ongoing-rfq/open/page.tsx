@@ -113,7 +113,7 @@ export default function OpenRfqPage() {
     sort: 'NEW_TO_OLD',
     rankSort: true,
   });
-
+const sourcing = searchParams?.get('sourcing') || '';
   // Fetch quotes using GET_ALL_OPEN_QUOTE
   const { loading: quotesLoading, data: quotesData } = useQuery(
     GET_ALL_OPEN_QUOTE,
@@ -121,7 +121,7 @@ export default function OpenRfqPage() {
       variables: {
         input: {
           rfqId: rfqId,
-          rfqType: 'Seller',
+          rfqType:sourcing==='PpdrRFQ'?"PPD":'Seller',
           ...filterInput,
         },
       },
@@ -217,7 +217,7 @@ export default function OpenRfqPage() {
   ];
 
   const handlequoteclick = (quote: QuoteCardData) => {
-    window.location.href = `/app/new-rfq/ongoing-rfq/open/${quote.id}?rfqId=${rfqId}`;
+    window.location.href = `/app/new-rfq/ongoing-rfq/open/${quote.id}?rfqId=${rfqId}&sourcing=${sourcing}`;
   };
 
   // Calculate expiry days
