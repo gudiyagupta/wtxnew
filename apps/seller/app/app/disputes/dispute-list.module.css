@@ -6,17 +6,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .pageTitle {
   margin: 0;
   color: #111827;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
 }
 
-.controlsRow {
+.summaryRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -25,55 +25,59 @@
   margin-bottom: 8px;
 }
 
-.searchWrapper {
-  position: relative;
+.summaryGrid {
+  display: flex;
   flex: 1;
-  min-width: 240px;
-  max-width: 423px;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 320px;
 }
 
-.searchInput {
-  width: 423px;
-  height: 46px;
-  border: 1px solid #d8dade;
-  border-radius: 10px;
-  padding: 10px 10px 10px 36px;
-  font-size: 14px;
-  color: #0f172a;
+.summaryCard {
+  flex: 1 1 130px;
   background: #ffffff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  transition: all 0.15s ease;
+  border: 1px solid #e9edf5;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.06);
 }
 
-.searchInput:focus {
-  outline: none;
-  border-color: #8bb6e2;
-  box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.12);
+.summaryLabel {
+  color: #6b7280;
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.searchIcon {
-  position: absolute;
-  top: 50%;
-  left: 12px;
-  transform: translateY(-50%);
-  opacity: 0.6;
-  pointer-events: none;
+.summaryValue {
+  color: #111827;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.recordsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 14px;
 }
 
 .primaryButton {
-  width: 242px;
-  height: 41px;
+  height: 38px;
+  padding: 9px 16px;
   border-radius: 10px;
-  padding: 7px 15px;
-  gap: 10px;
   background: #183b59;
   color: #ffffff;
   border: 1px solid #183b59;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   line-height: 1;
   white-space: nowrap;
-  box-shadow: 0 8px 24px rgba(24, 59, 89, 0.18);
+  box-shadow: 0 10px 24px rgba(24, 59, 89, 0.18);
   transition: all 0.15s ease;
 }
 
@@ -84,9 +88,9 @@
 
 .recordsText {
   color: #6b7280;
-  font-size: 14px;
-  font-weight: 500;
-  margin: 6px 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
 }
 
 .card {
@@ -97,7 +101,7 @@
 }
 
 .cardBody {
-  padding: 12px 20px 20px;
+  padding: 10px 16px 18px;
 }
 
 .tableContainer {
@@ -105,6 +109,7 @@
   border-radius: 12px;
   overflow: hidden;
   background: #ffffff;
+  box-shadow: 0 6px 16px rgba(17, 24, 39, 0.04);
 }
 
 .table {
@@ -124,7 +129,7 @@
   border-bottom: 1px solid #e8ebf0;
   font-weight: 700;
   color: #111827;
-  font-size: 14px;
+  font-size: 13px;
   padding: 14px 16px;
   white-space: nowrap;
   background: transparent;
@@ -175,7 +180,7 @@
   border-top: 1px solid #f0f2f5;
   color: #1f2937;
   font-weight: 500;
-  font-size: 14px;
+  font-size: 13px;
   padding: 14px 16px;
   vertical-align: middle;
   background: transparent;
@@ -203,18 +208,17 @@
 }
 
 .viewButton {
-  width: 65px;
-  height: 41px;
+  width: 68px;
+  height: 36px;
   border-radius: 10px;
-  border-width: 1px;
-  border-style: solid;
-  border-color: #dfdfdf;
+  border: 1px solid #dcdfe4;
   background: #ffffff;
   color: #183b59;
   font-weight: 700;
+  font-size: 13px;
   transition: all 0.15s ease;
   margin: 0;
-  padding: 8px 12px;
+  padding: 8px 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -227,7 +231,7 @@
 }
 
 .paginationWrap {
-  margin-top: 22px;
+  margin-top: 18px;
   display: flex;
   justify-content: center;
 }
@@ -244,34 +248,24 @@
   margin: 0;
 }
 
+.paginationWrap :global(.custom-pagination > li.previous),
+.paginationWrap :global(.custom-pagination > li.next) {
+  display: none;
+}
+
 .paginationWrap :global(.custom-pagination > li > a) {
   text-decoration: none;
   color: #4b5563 !important;
   background-color: #f3f4f6;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
-  padding: 7px 15px;
-  width: 36px;
-  height: 36px;
+  padding: 6px 12px;
+  min-width: 32px;
+  height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-}
-
-.paginationWrap :global(.custom-pagination > li.previous > a),
-.paginationWrap :global(.custom-pagination > li.next > a) {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background-color: #ffffff;
-  border-color: #d0d5dd;
-  color: #111827 !important;
-}
-
-.paginationWrap :global(.custom-pagination > li.previous > a:hover),
-.paginationWrap :global(.custom-pagination > li.next > a:hover) {
-  background-color: #e5e7eb;
 }
 
 .paginationWrap :global(.custom-pagination > li > a:hover) {
@@ -299,7 +293,7 @@
     text-align: center;
   }
 
-  .controlsRow {
+  .summaryRow {
     align-items: stretch;
   }
 

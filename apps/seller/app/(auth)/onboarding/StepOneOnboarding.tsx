@@ -23,6 +23,7 @@ import {
 } from 'apps/seller/utils';
 import CustomAddressInput from './CustomAddressInput';
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
+import layoutStyles from './OnboardingLayout.module.css';
 
 const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
@@ -171,7 +172,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   return (
     <>
       {/* title */}
-      <h4 className="fw-bold info-title ">Business Identification</h4>
+      <h4 className="fw-bold info-title ">Business Identification </h4>
 
       <Formik
         initialValues={stepOneInitialValues}
@@ -187,173 +188,170 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
         // }}
       >
         {({ values, setFieldValue, handleChange, handleSubmit }) => (
-          <>
-            <form onSubmit={handleSubmit}>
-              <div className="modal-body">
-                {/* USDA (FSA) Farm Number - Required */}
+          <form onSubmit={handleSubmit} className={layoutStyles.form}>
+            <div className={`modal-body ${layoutStyles.scrollArea}`}>
+              {/* USDA (FSA) Farm Number - Required */}
 
-                <Field
-                  component={CustomInput}
-                  label={
-                    <span>
-                      <Hash size={16} className="me-1" />
-                      USDA Farm Number
-                      <Tooltip>For U.S. farmers only. Enter your USDA Farm Service Agency number. Sellers outside the U.S. can leave this blank.</Tooltip>
-                    </span>
+              <Field
+                component={CustomInput}
+                label={
+                  <span>
+                    <Hash size={16} className="me-1" />
+                    USDA Farm Number
+                    <Tooltip>For U.S. farmers only. Enter your USDA Farm Service Agency number. Sellers outside the U.S. can leave this blank.</Tooltip>
+                  </span>
+                }
+                // label="USDA Farm Number"
+                name="usdaNumber"
+                placeHolder="USDA Farm Number"
+                className="form-control"
+                type="number"
+                isRequired={false}
+                showInputBelow
+                onKeyDown={(e: any) => {
+                  if (e?.key == '.' || e?.key === '-') {
+                    e?.preventDefault();
                   }
-                  // label="USDA Farm Number"
-                  name="usdaNumber"
-                  placeHolder="USDA Farm Number"
-                  className="form-control"
-                  type="number"
-                  isRequired={false}
-                  showInputBelow
-                  onKeyDown={(e: any) => {
-                    if (e?.key == '.' || e?.key === '-') {
-                      e?.preventDefault();
-                    }
-                  }}
-                  onWheel={(e: any) => e.currentTarget.blur()}
-                  
-                />
+                }}
+                onWheel={(e: any) => e.currentTarget.blur()}
+                
+              />
 
-                {/* Registered Business Name - Required */}
-                <Field
-                  component={CustomInput}
-                  label={
-                    <span>
-                      <Building2 size={16} className="me-1" />
-                      Registered Business Name
-                    </span>
-                  }
-                  name="registeredBusinessName"
-                  placeHolder="Registered Business Name"
+              {/* Registered Business Name - Required */}
+              <Field
+                component={CustomInput}
+                label={
+                  <span>
+                    <Building2 size={16} className="me-1" />
+                    Registered Business Name
+                  </span>
+                }
+                name="registeredBusinessName"
+                placeHolder="Registered Business Name"
+                className="form-control"
+                type="string"
+                showInputBelow
+              />
+
+              {/* Registered Business Address - Required */}
+              {/* title */}
+              <h5 className="fw-bold my-6">
+                Registered Business Address{' '}
+                <span className="form-label-required">*</span>
+              </h5>
+              <>
+                {/* Address Line */}
+                <CustomAddressInput
+                  innerRef={addressRef}
+                  label="Address Line"
+                  name="addressLine"
+                  id="address_line"
+                  placeHolder="Address Line"
                   className="form-control"
                   type="string"
+                  showLabel={false}
                   showInputBelow
+                  countryOptions={countryOptions}
+                  handleCountryChange={handleCountryChange}
+                  handleStateChange={handleStateChange}
                 />
 
-                {/* Registered Business Address - Required */}
-                {/* title */}
-                <h5 className="fw-bold my-6">
-                  Registered Business Address{' '}
-                  <span className="form-label-required">*</span>
-                </h5>
-                <>
-                  {/* Address Line */}
-                  <CustomAddressInput
-                    innerRef={addressRef}
-                    label="Address Line"
-                    name="addressLine"
-                    id="address_line"
-                    placeHolder="Address Line"
+                <div className="">
+                  {/* Country */}
+                  <Field
+                    component={CustomDropdown}
+                    name="country"
+                    value={values?.country}
+                    placeHolder="Country"
                     className="form-control"
                     type="string"
-                    showLabel={false}
                     showInputBelow
-                    countryOptions={countryOptions}
-                    handleCountryChange={handleCountryChange}
-                    handleStateChange={handleStateChange}
+                    options={countryOptions}
+                    isRequired={false}
+                    handleChange={(e: any) => {
+                      handleChange(e);
+                      handleCountryChange(e?.target?.value);
+                    }}
+                    showSelect
                   />
 
-                  <div className="">
-                    {/* Country */}
-                    <Field
-                      component={CustomDropdown}
-                      name="country"
-                      value={values?.country}
-                      placeHolder="Country"
-                      className="form-control"
-                      type="string"
-                      showInputBelow
-                      options={countryOptions}
-                      isRequired={false}
-                      handleChange={(e: any) => {
-                        handleChange(e);
-                        handleCountryChange(e?.target?.value);
-                      }}
-                      showSelect
-                    />
+                  {/* Province/State */}
+                  <Field
+                    component={CustomDropdown}
+                    name="provinceState"
+                    value={values?.provinceState}
+                    placeHolder="Province/State"
+                    className="form-control"
+                    type="string"
+                    showInputBelow
+                    options={stateOptions}
+                    isRequired={false}
+                    handleChange={(e: any) => {
+                      handleChange(e);
+                      handleStateChange(e?.target?.value, values?.country);
+                    }}
+                  />
+                </div>
 
-                    {/* Province/State */}
-                    <Field
-                      component={CustomDropdown}
-                      name="provinceState"
-                      value={values?.provinceState}
-                      placeHolder="Province/State"
-                      className="form-control"
-                      type="string"
-                      showInputBelow
-                      options={stateOptions}
-                      isRequired={false}
-                      handleChange={(e: any) => {
-                        handleChange(e);
-                        handleStateChange(e?.target?.value, values?.country);
-                      }}
-                    />
-                  </div>
+                {/* d-flex gap-2 justify-content-between */}
+                <div className="">
+                  {/* City */}
+                  <Field
+                    component={CustomDropdown}
+                    label="City"
+                    name="city"
+                    value={values?.city}
+                    placeHolder="City"
+                    className="form-control"
+                    type="string"
+                    showInputBelow
+                    options={cityOptions}
+                    isRequired={false}
+                    handleChange={handleChange}
+                  />
 
-                  {/* d-flex gap-2 justify-content-between */}
-                  <div className="">
-                    {/* City */}
-                    <Field
-                      component={CustomDropdown}
-                      label="City"
-                      name="city"
-                      value={values?.city}
-                      placeHolder="City"
-                      className="form-control"
-                      type="string"
-                      showInputBelow
-                      options={cityOptions}
-                      isRequired={false}
-                      handleChange={handleChange}
-                    />
+                  {/* Zip/Postal Code */}
+                  <Field
+                    component={CustomInput}
+                    label="Zip/Postal Code"
+                    name="zipPostalCode"
+                    placeHolder="Zip/Postal Code"
+                    className="form-control"
+                    type="string"
+                    showInputBelow
+                  />
+                </div>
+              </>
+            </div>
 
-                    {/* Zip/Postal Code */}
-                    <Field
-                      component={CustomInput}
-                      label="Zip/Postal Code"
-                      name="zipPostalCode"
-                      placeHolder="Zip/Postal Code"
-                      className="form-control"
-                      type="string"
-                      showInputBelow
-                    />
-                  </div>
-                </>
-              </div>
-
-              {/* skip & next button */}
-              <div className="mt-5 d-flex flex-wrap gap-3 w-100">
-                 <button
-                  className="flex-grow-1 btn_light_blue"
-                  type="button"
-                  onClick={handleSkipStep}
-                  disabled={stepWiseOnboardingLoading}
-                >
-                  {skipStep && stepWiseOnboardingLoading ? (
-                    <ButtonSpinner />
-                  ) : (
-                    'Skip & Go Next'
-                  )}
-                </button>
-                {/* Next */}
-                <button
-                  className="flex-grow-1 btn_dark_blue"
-                  type="submit"
-                  disabled={stepWiseOnboardingLoading}
-                >
-                  {!skipStep && stepWiseOnboardingLoading ? (
-                    <ButtonSpinner />
-                  ) : (
-                    'Next'
-                  )}
-                </button>
-                
-              </div>
-            </form>
-          </>
+            {/* skip & next button */}
+            <div className={`${layoutStyles.actions} d-flex flex-wrap gap-3 w-100`}>
+              <button
+                className="flex-grow-1 btn_light_blue"
+                type="button"
+                onClick={handleSkipStep}
+                disabled={stepWiseOnboardingLoading}
+              >
+                {skipStep && stepWiseOnboardingLoading ? (
+                  <ButtonSpinner />
+                ) : (
+                  'Skip & Go Next'
+                )}
+              </button>
+              {/* Next */}
+              <button
+                className="flex-grow-1 btn_dark_blue"
+                type="submit"
+                disabled={stepWiseOnboardingLoading}
+              >
+                {!skipStep && stepWiseOnboardingLoading ? (
+                  <ButtonSpinner />
+                ) : (
+                  'Next'
+                )}
+              </button>
+            </div>
+          </form>
         )}
       </Formik>
     </>

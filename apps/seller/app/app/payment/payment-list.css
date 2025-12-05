@@ -1,5 +1,5 @@
 .payment-list-page {
-  margin-top: 4px;
+  margin-top: 0;
 }
 
 .payment-card {
@@ -7,7 +7,7 @@
   border: 1px solid #e5e7eb;
   border-radius: 14px;
   box-shadow: 0 2px 6px rgba(16, 24, 40, 0.06);
-  padding: 12px 16px 20px;
+  padding: 8px 16px 20px;
 }
 
 .payment-header {
@@ -48,7 +48,9 @@
 .payment-table-wrapper {
   border: 1px solid #e5e7eb;
   border-radius: 16px;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
 }
 
 .payment-table {
@@ -56,6 +58,7 @@
   margin: 0;
   border-collapse: separate;
   border-spacing: 0;
+  min-width: 640px;
 }
 
 .payment-table thead tr {
@@ -148,6 +151,18 @@
   background: #0f2d52 !important;
   border-color: #0f2d52;
   color: #ffffff !important;
+}
+
+@media (max-width: 768px) {
+  .payment-card {
+    padding: 6px 12px 16px;
+  }
+
+  .payment-table th,
+  .payment-table td {
+    padding: 12px 14px;
+    font-size: 0.9rem;
+  }
 }
 
 .payment-pagination__controls {

@@ -56,7 +56,7 @@ import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
 import ProductAIUploadModal from 'apps/seller/components/ProductModal/productAiUpload';
 import { Button } from 'react-bootstrap';
-import { FaChevronDown, FaPlus, FaTrash } from 'react-icons/fa6';
+import { FaChevronDown } from 'react-icons/fa6';
 
 const components = {
   DropdownIndicator: null,
@@ -323,42 +323,6 @@ const CreateProductLayout = () => {
       placeholder: 'e.g. Green',
     },
   ]);
-
-  const mockAiSuggestions = [
-    {
-      title: 'Do you offer discounts for large orders?',
-      description:
-        'Yes, we offer tiered pricing discounts based on order volume, with significant savings for orders exceeding 1,000 units.',
-    },
-    {
-      title: 'Do you offer discounts for large orders?',
-      description:
-        'Yes, we offer tiered pricing discounts based on order volume, with significant savings for orders exceeding 1,000 units.',
-    },
-  ];
-
-  const mockSelectedPrompts = [
-    {
-      title: 'Do you offer discounts for large orders?',
-      description:
-        'Yes, we offer tiered pricing discounts based on order volume, with significant savings for orders exceeding 1,000 units.',
-    },
-    {
-      title: 'What is the minimum order quantity for bulk purchases?',
-      description:
-        'The minimum order quantity for bulk purchases is 500 units, allowing for efficient logistics and cost-effective pricing.',
-    },
-    {
-      title: 'Are there any import/export restrictions for your products?',
-      description:
-        "Our products comply with all relevant import/export regulations. However, buyers should verify specific restrictions based on their country's agricultural import policies.",
-    },
-    {
-      title: 'How do you handle transportation and logistics?',
-      description:
-        'We partner with reliable logistics providers to ensure timely delivery. All shipments are tracked, and we can accommodate both local and international shipping.',
-    },
-  ];
 
   const handleAdminProducts = () => {
     const adminProducts = adminProductListData?.listProductAddedByAdmin?.data;
@@ -1645,7 +1609,6 @@ const handleGenerateDescription= async () => {
                                     <div className="col-lg-6">
                                       <DatePicker
                                         selected={dateRange.fromDate}
-          
                                         onChange={(date: Date) => {
                                           if (!date) return;
                                           const formatted = moment(date)
@@ -1663,6 +1626,7 @@ const handleGenerateDescription= async () => {
                                         }}
                                         placeholderText="From"
                                         className="form-control"
+                                        wrapperClassName="future-date-picker"
                                         dateFormat="yyyy-MM-dd"
                                         minDate={moment().add(1, "day").toDate()}
                                         icon={
@@ -1715,6 +1679,7 @@ const handleGenerateDescription= async () => {
                                         }}
                                         placeholderText="To"
                                         className="form-control"
+                                        wrapperClassName="future-date-picker"
                                         dateFormat="yyyy-MM-dd"
                                         minDate={
                                           dateRange?.fromDate || undefined
@@ -2350,7 +2315,7 @@ const handleGenerateDescription= async () => {
                                         }
                                       />
                                     ) : item?.type === 'storage_type' ? (
-                                      <div className="logistics-input-shell">
+                                      <div className="logistics-input-shell logistics-input-shell--with-caret">
                                         <select
                                           className="logistics-input logistics-select"
                                           onChange={(selectedOption) => {
@@ -2508,80 +2473,6 @@ const handleGenerateDescription= async () => {
                               errors={errors}
                               touched={touched}
                             />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="row mt-3">
-                        <div className="col-12 mt-4">
-                          <div className="card ai-card">
-                            <div className="ai-header">
-                              <h4>AI Prompt Management</h4>
-                              <div className="ai-toggle">
-                                <div className="form-check form-switch">
-                                  <input
-                                    className="form-check-input"
-                                    type="checkbox"
-                                    id="aiPromptEnable"
-                                    disabled
-                                  />
-                                </div>
-                                <span className="ai-toggle__label">Enable/Disable</span>
-                              </div>
-                            </div>
-
-                            <div className="ai-grid">
-                              <div className="ai-column">
-                                <h5 className="ai-column__title">AI Prompts Suggestions</h5>
-                                <div className="ai-textarea">
-                                  <textarea
-                                    placeholder="Tell us about your product"
-                                    rows={4}
-                                    disabled
-                                  />
-                                  <button type="button" className="ai-primary-btn" disabled>
-                                    Generate New Prompts
-                                  </button>
-                                </div>
-                                {mockAiSuggestions.map((item, idx) => (
-                                  <div key={idx} className="ai-suggestion-card">
-                                    <div>
-                                      <p className="ai-card__title">{item.title}</p>
-                                      <p className="ai-card__desc">{item.description}</p>
-                                    </div>
-                                    <button type="button"  disabled
-                                      style={{border:"none", background:"transparent", color:"black"}}
-                                    >
-                                      <FaPlus size={15}/>
-                                    </button>
-                                  </div>
-                                ))}
-                              </div>
-
-                              <div className="ai-column">
-                                <div className="ai-selected-header">
-                                  <h5 className="ai-column__title">10 Product Prompts Selected</h5>
-                                </div>
-                                <div className="ai-selected-list">
-                                  {mockSelectedPrompts.map((item, idx) => (
-                                    <div key={idx} className="ai-selected-card">
-                                      <div>
-                                        <p className="ai-card__title">{item.title}</p>
-                                        <p className="ai-card__desc">{item.description}</p>
-                                      </div>
-                                        <button type="button"  disabled
-                                        style={{color:"red", border:"none", background:"transparent", outline: "none"}}
-                                        >
-                                        <FaTrash size={15} style={{ strokeWidth: 0.5 }} />
-                                        </button>
-                                    </div>
-                                  ))}
-                                </div>
-                                <button type="button" className="ai-add-btn" disabled>
-                                  + Add Custom Prompt
-                                </button>
-                              </div>
-                            </div>
                           </div>
                         </div>
                       </div>

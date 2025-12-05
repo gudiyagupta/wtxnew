@@ -128,18 +128,6 @@ const Detail = () => {
                   {tutorialData?.title || 'N/A'}
                 </div>
                 <div className="training-detail-divider" />
-                {tutorialData?.thumbnail?.url && (
-                  <div className="training-detail-info-row training-detail-thumbnail">
-                    <span className="training-detail-info-label">
-                      Thumbnail
-                    </span>
-                    <img
-                      src={tutorialData.thumbnail.url}
-                      alt="thumbnail"
-                      className="training-detail-thumbnail-img"
-                    />
-                  </div>
-                )}
                 <div className="training-detail-info-row">
                   <span className="training-detail-info-label">Platforms</span>
                   <span className="training-detail-info-value">

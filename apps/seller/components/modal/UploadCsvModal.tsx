@@ -155,21 +155,6 @@ const UploadCsvModal: React.FC<Props> = ({
     }
   };
 
-  const fields = [
-    'product_id',
-    'product_name',
-    'product_type',
-    'category',
-    'brand',
-    'short_description',
-    'long_description',
-    'tags',
-    'main_image',
-    'gallery_images',
-    'video_url',
-    'alt_text',
-  ];
-
   return (
     <>
       <RightSidebarModal
@@ -203,21 +188,6 @@ const UploadCsvModal: React.FC<Props> = ({
               </div>
 
               <div className={styles.body}>
-                <div className={styles.topRow}>
-                  <span className={styles.sectionLabel}>Validate & Review</span>
-                  <button
-                    type="button"
-                    className={styles.linkButton}
-                    onClick={handleSampleTemplateDownload}
-                  >
-                    <i
-                      className="bi bi-download me-2"
-                      aria-hidden="true"
-                    ></i>
-                    Sample CSV Template
-                  </button>
-                </div>
-
                 <div className={styles.uploadCard}>
                   <input
                     ref={fileInputRef}
@@ -248,22 +218,6 @@ const UploadCsvModal: React.FC<Props> = ({
                       {csvFile?.name}
                     </p>
                   )}
-                </div>
-
-                <div className={styles.reviewCard}>
-                  <div className={styles.cardHeading}>Validate & Review</div>
-                  <div className={styles.fieldList}>
-                    {fields.map((field) => (
-                      <div className={styles.fieldRow} key={field}>
-                        <span className={styles.fieldLabel}>{field}</span>
-                        <span className={styles.fieldValue}>--</span>
-                        <i
-                          className="bi bi-chevron-down text-muted"
-                          aria-hidden="true"
-                        ></i>
-                      </div>
-                    ))}
-                  </div>
                 </div>
 
                 <div className={styles.actions}>

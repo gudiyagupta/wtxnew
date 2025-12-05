@@ -19,12 +19,14 @@ interface Props {
   handleSuccessPayXLogin?:any;
   handleClose?: any
   handleSuccessLinkPayx?: any;
+  isPayxLinked?: boolean;
 }
 
 const PayXLoginModal: React.FC<Props> = ({
   handleSuccessPayXLogin,
   handleClose,
   handleSuccessLinkPayx,
+  isPayxLinked = false,
 }) => {
   // api - payx login
   const [payxloginAction] = useMutation(PAYX_LOGIN, {
@@ -176,7 +178,7 @@ const PayXLoginModal: React.FC<Props> = ({
             </div>
 
             <button type="submit" className={styles.submitButton}>
-              Log In
+              {isPayxLinked ? 'Update PayX' : 'Log In'}
             </button>
           </form>
         )}

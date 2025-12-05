@@ -1,13 +1,11 @@
 'use client';
 // third party modules
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
-import Image from 'next/image';
 // custom
 import { Spinner } from '@wtx/shared/ui';
 import CreateRequestModal from './CreateRequestModal';
-import disputeListData from '../../../data/disputeList.json';
 import { capitalizeString, formatDate } from 'apps/seller/utils/functions';
 import PaginatedItems from 'apps/seller/components/pagination/pagination';
 // api
@@ -15,8 +13,23 @@ import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { CREATE_CLIENT_API } from 'apps/seller/graphql/mutation/disputes';
 import { LIST_TICKET_API } from 'apps/seller/graphql/queries/disputes';
 import Cookies from 'js-cookie';
-import SEARCHBAR_ICON from 'apps/seller/components/table-header/Search.png';
 import styles from './dispute-list.module.css';
+
+const columns = [
+  { name: 'Ticket ID', key: 'ticketID', status: false },
+  { name: 'Subject', key: 'subject', status: false },
+  { name: 'Status', key: 'status', status: false },
+  { name: 'Created On', key: 'createdAt', status: true },
+  { name: 'Action', key: 'action', status: false },
+];
+
+const summaryConfig = [
+  { label: 'New', keys: ['new'] },
+  { label: 'Open', keys: ['open'] },
+  { label: 'In Progress', keys: ['in_progress', 'pending'] },
+  { label: 'Closed', keys: ['closed'] },
+  { label: 'Resolved', keys: ['solved', 'resolved'] },
+];
 
 const DisputeList = () => {
   // states
@@ -26,15 +39,9 @@ const DisputeList = () => {
   const [clientCreated, setClientCreated] = useState<boolean>(false);
   const [ticketList, setTicketList] = useState<any>([]);
   const [optimisticTickets, setOptimisticTickets] = useState<any[]>([]);
-  const [searchValue, setSearchValue] = useState<string>('');
-  const [debouncedSearch, setDebouncedSearch] = useState<string>('');
   // pagination
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10); // Set the number of items per page
-  const [filters, setFilters] = useState<{ subject: string | null; status: string | null }>({
-    subject: null,
-    status: null,
-  });
   const [sortingParam, setSortingParam] = useState<'asc' | 'desc' | null>('desc');
   const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
@@ -43,19 +50,8 @@ const DisputeList = () => {
     ...ticketList.filter((t: any) => !optimisticTickets.some((o: any) => o.id === t.id)),
   ];
 
-  const normalizedSearch = debouncedSearch.trim().toLowerCase();
-  const filteredTickets = mergedList.filter((ticket: any) => {
-    if (!normalizedSearch) return true;
-    return (
-      ticket?.subject?.toLowerCase?.().includes(normalizedSearch) ||
-      ticket?.description?.toLowerCase?.().includes(normalizedSearch) ||
-      ticket?.id?.toString()?.toLowerCase?.().includes(normalizedSearch)
-    );
-  });
-
+  const filteredTickets = mergedList;
   const currentItems = filteredTickets?.slice(indexOfFirstItem, indexOfLastItem);
-
-  const columns = disputeListData?.data?.[disputeListData?.data?.length - 1]?.tableColumn || [];
 
   // api - create client
   const [createClientAction] = useMutation(CREATE_CLIENT_API);
@@ -74,11 +70,8 @@ const DisputeList = () => {
     refetch: refetchTicketList,
   } = useQuery(LIST_TICKET_API, {
     variables: {
-      sortOrder: sortingParam,
-      filters: {
-        ...(filters.subject ? { subject: filters.subject } : {}),
-        ...(filters.status ? { status: filters.status } : {}),
-      },
+      sortOrder: sortingParam || 'desc',
+      filters: {},
     },
     skip: !clientCreated,
     fetchPolicy: 'network-only',
@@ -166,25 +159,9 @@ const DisputeList = () => {
       // reconcile optimistic ones that now exist on server (by id)
       setOptimisticTickets((prev) => prev.filter((ot) => !serverTickets.some((st: any) => st.id === ot.id)));
     } else {
-      setTicketList([])
+      setTicketList([]);
     }
   }, [ticketListData]);
-
-  // debounce search
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedSearch(searchValue);
-    }, 400);
-    return () => clearTimeout(handler);
-  }, [searchValue]);
-
-  useEffect(() => {
-    setFilters((prev) => ({
-      ...prev,
-      subject: debouncedSearch ? debouncedSearch : null,
-    }));
-    setItemOffset(0);
-  }, [debouncedSearch]);
 
   // keep pagination in range if results shrink
   useEffect(() => {
@@ -205,6 +182,25 @@ const DisputeList = () => {
     setItemOffset(0);
   };
 
+  const statusCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    mergedList.forEach((ticket: any) => {
+      const key =
+        ticket?.status?.toLowerCase?.().replace(/\s+/g, '_') || '';
+      counts[key] = (counts[key] || 0) + 1;
+    });
+    return counts;
+  }, [mergedList]);
+
+  const formatCount = (count: number) => count.toString().padStart(2, '0');
+  const summaryCards = summaryConfig.map((item) => {
+    const count = item.keys.reduce((acc, key) => acc + (statusCounts[key] || 0), 0);
+    return {
+      ...item,
+      count: formatCount(count),
+    };
+  });
+
   const recordCount = filteredTickets.length;
 
   return (
@@ -214,23 +210,20 @@ const DisputeList = () => {
           <h2 className={styles.pageTitle}>Disputes</h2>
         </div>
 
-        <div className={styles.controlsRow}>
-          <div className={styles.searchWrapper}>
-            <Image
-              src={SEARCHBAR_ICON}
-              className={styles.searchIcon}
-              alt="search"
-              width={16}
-              height={16}
-            />
-            <input
-              className={styles.searchInput}
-              type="search"
-              placeholder="Search by product name"
-              aria-label="Search disputes"
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-            />
+        <div className={styles.summaryRow}>
+          <div className={styles.summaryGrid}>
+            {summaryCards.map((item) => (
+              <div key={item.label} className={styles.summaryCard}>
+                <span className={styles.summaryLabel}>{item.label}</span>
+                <span className={styles.summaryValue}>{item.count}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className={styles.recordsRow}>
+          <div className={styles.recordsText}>
+            {recordCount} {recordCount === 1 ? 'Record Found' : 'Records Found'}
           </div>
           <button
             className={styles.primaryButton}
@@ -239,10 +232,6 @@ const DisputeList = () => {
           >
             Create New Support Ticket
           </button>
-        </div>
-
-        <div className={styles.recordsText}>
-          {recordCount} {recordCount === 1 ? 'Record Found' : 'Records Found'}
         </div>
 
         <div className={`card h-100 card-lg py-3 disputes-card ${styles.card}`}>
@@ -296,10 +285,6 @@ const DisputeList = () => {
                             <td className="text-truncate-container">
                               {ticket?.subject ?? 'N/A'}
                             </td>
-                            {/* Description */}
-                            <td className="text-truncate-container">
-                              {ticket?.description ?? 'N/A'}
-                            </td>
                             {/* Status */}
                             <td className={styles.statusText}>
                               {ticket?.status
@@ -349,8 +334,8 @@ const DisputeList = () => {
                     items={filteredTickets}
                     setItemOffset={setItemOffset}
                     currentPage={itemOffset}
-                    previousLabel={<span aria-label="Previous page">‹</span>}
-                    nextLabel={<span aria-label="Next page">›</span>}
+                    previousLabel={null}
+                    nextLabel={null}
                   />
                 </div>
               )}

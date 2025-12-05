@@ -343,21 +343,19 @@ const ProductList = () => {
       key: 'productName',
       label: 'Name',
       sortable: true,
-      sortKey: 'name',
+      sortKey: 'productName',
       width: '220px',
     },
     {
       key: 'productType',
       label: 'Product Type',
-      sortable: true,
-      sortKey: 'isFutureHarvest',
+      sortable: false,
       width: '150px',
     },
     {
       key: 'harvestStatus',
       label: 'Product Status',
-      sortable: true,
-      sortKey: 'futureHarvestStatus',
+      sortable: false,
       width: '160px',
     },
     {
@@ -370,57 +368,50 @@ const ProductList = () => {
     {
       key: 'productCategoryName',
       label: 'Product Cate.',
-      sortable: true,
-      sortKey: 'productCategory',
+      sortable: false,
       width: '160px',
     },
     {
       key: 'approvalStatus',
       label: 'Approval Status',
-      sortable: true,
-      sortKey: 'approvalStatus',
+      sortable: false,
       width: '150px',
     },
     {
       key: 'unitPrice',
       label: 'Unit Price',
       sortable: true,
-      sortKey: 'productUnitPrice',
+      sortKey: 'unitPrice',
       width: '150px',
     },
     {
       key: 'unitType',
       label: 'Unit Type',
-      sortable: true,
-      sortKey: 'productUnitType',
+      sortable: false,
       width: '160px',
     },
     {
       key: 'stock',
       label: 'Stock',
-      sortable: true,
-      sortKey: 'productStock',
+      sortable: false,
       width: '150px',
     },
     {
       key: 'productStatus',
       label: 'Status',
-      sortable: true,
-      sortKey: 'productStatus',
+      sortable: false,
       width: '150px',
     },
     {
       key: 'productCreatedAt',
       label: 'Created At.',
-      sortable: true,
-      sortKey: 'productCreatedAt',
+      sortable: false,
       width: '160px',
     },
     {
       key: 'action',
       label: 'Action',
-      sortable: true,
-      sortKey: 'action',
+      sortable: false,
       width: '150px',
     }
 
@@ -449,6 +440,7 @@ const ProductList = () => {
             productListData?.data[productListData?.data?.length - 2].options ||
             []
           }
+          SearchValue={searchParam}
           searchPlaceholder="Search By Product Name"
           onChange={(e: any) => {
             setSearchParam(e.target.value);

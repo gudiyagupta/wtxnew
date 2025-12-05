@@ -102,6 +102,10 @@
   padding: 24px;
 }
 
+.singleColumnBody {
+  padding: 0;
+}
+
 .pairedCardBody {
   display: flex;
   flex-wrap: wrap;

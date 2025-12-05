@@ -1,0 +1,112 @@
+.ai-management {
+  padding: 16px 12px 28px;
+}
+
+.ai-management__card {
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.ai-management__header {
+  gap: 12px;
+}
+
+.ai-management__toggle {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.ai-management__toggle-check {
+  margin-left: auto;
+}
+
+.ai-management__content-row {
+  gap: 20px;
+}
+
+.ai-management__column {
+  min-width: 0;
+}
+
+.ai-management__section-header {
+  gap: 10px;
+}
+
+.ai-management__description textarea {
+  width: 100%;
+  min-height: 120px;
+  resize: vertical;
+}
+
+.ai-management__prompt-card,
+.ai-management__suggestion-card {
+  width: 100%;
+  min-width: 0;
+}
+
+.ai-management__card-body {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.ai-management__card-text {
+  min-width: 0;
+  word-break: break-word;
+}
+
+.ai-management__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.ai-management .btn_light_blue,
+.ai-management .btn_dark_blue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 767px) {
+  .ai-management {
+    padding: 12px 10px 24px;
+  }
+
+  .ai-management__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ai-management__toggle {
+    justify-content: space-between;
+  }
+
+  .ai-management__toggle-check {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .ai-management__card-body {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ai-management__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .ai-management .btn_light_blue,
+  .ai-management .btn_dark_blue {
+    width: 100%;
+  }
+
+  .ai-management__column {
+    padding: 0;
+  }
+}

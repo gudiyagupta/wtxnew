@@ -61,20 +61,21 @@ const ReviewDetailsPage = ({ params }: PageProps) => {
               className={styles.card}
             >
               <div className={styles.cardHeader}>
-                <div>
+                <div className={styles.orderRow}>
                   <p className={styles.orderLabel}>
                     Order ID : <span className={styles.orderId}>{item?.orderId}</span>
                   </p>
-                  <div className={styles.metaColumn}>
-                    <span className={styles.metaText}>By</span>
-                    <span className={styles.metaText}>Posted on</span>
-                    <span className={styles.metaText}>Rating</span>
-                  </div>
                 </div>
-                <div className={styles.metaRight}>
-                  <span className={styles.buyer}>{item?.buyerName}</span>
-                  <span className={styles.date}>{formatDate(item?.createdAt)}</span>
-                  <div className={styles.ratingRow}>
+                <div className={styles.headerDivider} aria-hidden />
+                <div className={styles.metaGrid}>
+                  <span className={styles.metaText}>By</span>
+                  <span className={styles.metaValue}>{item?.buyerName || '-'}</span>
+
+                  <span className={styles.metaText}>Posted on</span>
+                  <span className={styles.metaValue}>{formatDate(item?.createdAt)}</span>
+
+                  <span className={styles.metaText}>Rating</span>
+                  <div className={`${styles.metaValue} ${styles.ratingRow}`}>
                     <Star rating={item?.rating} maxRating={5} />
                   </div>
                 </div>

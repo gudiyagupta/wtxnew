@@ -11,6 +11,8 @@ const BankPayoutModal = ({
   setAddBankModal,
   setopenplaid,
 }: any) => {
+  const hasPaidAccount = Boolean(UserData?.payxAccountId);
+
   const headerDescriptionStyle = {
     marginTop: '12px',
     paddingTop: '12px',
@@ -134,7 +136,7 @@ const BankPayoutModal = ({
                 className="fw-semibold text-dark"
                 style={{ fontSize: '15px' }}
               >
-                Add Bank (PayX)
+                {hasPaidAccount ? 'Edit' : 'Add'} Bank (PayX)
               </div>
             </div>
           </div>

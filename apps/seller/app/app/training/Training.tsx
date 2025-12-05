@@ -32,26 +32,29 @@ const Training = () => {
       <div className="training-wrapper">
         <div className="training-header">
           <h1 className="training-title">Training Resources</h1>
-          <div className="training-controls">
-            <TableHeader
-              dropdown={true}
-              statusOptions={['Latest to Oldest', 'Oldest to Latest']}
-              searchPlaceholder="Search by title"
-              SearchValue={searchParam}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                const value = e.target.value;
-                setSearchParam(value);
-                trackMixpanelEvent(TRACK_TRAINING_SEARCH, { keyword: value });
-              }}
-              handleChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                const value = e.target.value;
-                setSelectFilter(value);
-                trackMixpanelEvent(TRACK_TRAINING_FILTER, { filter: value });
-              }}
-              isCalendar={false}
-              selctedTabIndex={0}
-            />
-          </div>
+        </div>
+
+        <div className="training-header-separator" />
+
+        <div className="training-search">
+          <TableHeader
+            dropdown={true}
+            statusOptions={['Latest to Oldest', 'Oldest to Latest']}
+            searchPlaceholder="Search training by title"
+            SearchValue={searchParam}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+              const value = e.target.value;
+              setSearchParam(value);
+              trackMixpanelEvent(TRACK_TRAINING_SEARCH, { keyword: value });
+            }}
+            handleChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+              const value = e.target.value;
+              setSelectFilter(value);
+              trackMixpanelEvent(TRACK_TRAINING_FILTER, { filter: value });
+            }}
+            isCalendar={false}
+            selctedTabIndex={0}
+          />
         </div>
 
         <Spinner show={loading}>

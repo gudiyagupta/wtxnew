@@ -13,6 +13,7 @@ import {
 import stepTwoValidationSchema from 'apps/seller/validations/onboarding/stepTwoValidation';
 import { StepOnboardingProps } from './interface';
 import { businessTypeDropdown, industryTypeDropdown } from './constant';
+import layoutStyles from './OnboardingLayout.module.css';
 
 const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
@@ -142,8 +143,8 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
           handleChange,
           handleSubmit,
         }) => (
-          <form onSubmit={handleSubmit}>
-            <div className="modal-body">
+          <form onSubmit={handleSubmit} className={layoutStyles.form}>
+            <div className={`modal-body ${layoutStyles.scrollArea}`}>
               {/* Business Registration Number - Required */}
               <Field
                 component={CustomInput}
@@ -229,7 +230,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
             </div>
 
             {/* skip & next button */}
-            <div className="mt-5 d-flex flex-column flex-sm-row gap-3 w-100">
+            <div className={`${layoutStyles.actions} d-flex flex-column flex-sm-row gap-3 w-100`}>
               <button
                 className="btn_light_blue flex-fill text-nowrap"
                 type="button"

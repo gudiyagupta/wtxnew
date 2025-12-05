@@ -13,6 +13,7 @@ import stepThreeValidationSchema from 'apps/seller/validations/onboarding/stepTh
 import { StepOnboardingProps } from './interface';
 import { ButtonSpinner } from 'apps/seller/components';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
+import layoutStyles from './OnboardingLayout.module.css';
 import styles from './StepThreeOnboarding.module.css';
 // api
 
@@ -142,96 +143,92 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
         }}
       >
         {({ handleSubmit }) => (
-          <>
-            <form onSubmit={handleSubmit}>
-              <div className="modal-body">
-                <div className={styles.sectionsCard}>
-                  <Field
-                    name="businessRegistrationCertificate"
-                    component={DocumentUploadField}
-                    title="Business Registration Certificate"
-                    description="Upload a valid copy of your business registration certificate."
-                 
-                    multiple
-                    maxFiles={3}
-                    accept=".png,.jpg,.jpeg,.pdf"
-                  />
+          <form onSubmit={handleSubmit} className={layoutStyles.form}>
+            <div className={`modal-body ${layoutStyles.scrollArea}`}>
+              <div className={styles.sectionsCard}>
+                <Field
+                  name="businessRegistrationCertificate"
+                  component={DocumentUploadField}
+                  title="Business Registration Certificate"
+                  description="Upload a valid copy of your business registration certificate."
+               
+                  multiple
+                  maxFiles={3}
+                  accept=".png,.jpg,.jpeg,.pdf"
+                />
 
-                  <Field
-                    name="additionalCertifications"
-                    component={DocumentUploadField}
-                    title="Additional Certifications"
-                    description="Upload supporting certificates in PDF, JPG, or PNG format."
-                    optional
-                    multiple
-                    maxFiles={3}
-                    accept=".png,.jpg,.jpeg,.pdf"
-                  />
+                <Field
+                  name="additionalCertifications"
+                  component={DocumentUploadField}
+                  title="Additional Certifications"
+                  description="Upload supporting certificates in PDF, JPG, or PNG format."
+                  optional
+                  multiple
+                  maxFiles={3}
+                  accept=".png,.jpg,.jpeg,.pdf"
+                />
 
-                  <Field
-                    name="companyLogo"
-                    component={DocumentUploadField}
-                    title="Company logo"
-                    description="Add company logo to strengthen your profile (optional)"
-                    multiple={false}
-                    maxFiles={1}
-                    accept=".png,.jpg,.jpeg"
-                    tileCount={3}
-                  />
+                <Field
+                  name="companyLogo"
+                  component={DocumentUploadField}
+                  title="Company logo"
+                  description="Add company logo to strengthen your profile (optional)"
+                  multiple={false}
+                  maxFiles={1}
+                  accept=".png,.jpg,.jpeg"
+                  tileCount={3}
+                />
 
-                  <Field
-                    name="companyImagesVideos"
-                    component={DocumentUploadField}
-                    title="Company video"
-                    description="Add company video to strengthen your profile (optional)"
-                    optional
-                    multiple
-                    maxFiles={3}
-                    accept=".png,.jpg,.jpeg,.mp4,.mov"
-                  />
+                <Field
+                  name="companyImagesVideos"
+                  component={DocumentUploadField}
+                  title="Company video"
+                  description="Add company video to strengthen your profile (optional)"
+                  optional
+                  multiple
+                  maxFiles={3}
+                  accept=".png,.jpg,.jpeg,.mp4,.mov"
+                />
 
-                  <Field
-                    name="awardsRecognition"
-                    component={DocumentUploadField}
-                    title="Awards & Recognition"
-                    description="Add awards or honors to strengthen your profile (optional)"
-                    optional
-                    multiple
-                    maxFiles={3}
-                    accept=".png,.jpg,.jpeg,.pdf"
-                  />
-                </div>
-
-                <div className="mt-5 d-flex flex-column flex-sm-row gap-3">
-                  <div className="d-flex flex-column flex-sm-row gap-3 w-100">
-                    <button
-                      className="btn_light_blue flex-fill text-nowrap order-2 order-sm-1"
-                      type="button"
-                      onClick={handleSkipStep}
-                      disabled={stepWiseOnboardingLoading}
-                    >
-                      {skipStep && stepWiseOnboardingLoading ? (
-                        <ButtonSpinner />
-                      ) : (
-                        'Skip & Complete Later'
-                      )}
-                    </button>
-                    <button
-                      className="btn_dark_blue flex-fill text-nowrap order-1 order-sm-2"
-                      type="submit"
-                      disabled={stepWiseOnboardingLoading}
-                    >
-                      {!skipStep && stepWiseOnboardingLoading ? (
-                        <ButtonSpinner />
-                      ) : (
-                        'Complete'
-                      )}
-                    </button>
-                  </div>
-                </div>
+                <Field
+                  name="awardsRecognition"
+                  component={DocumentUploadField}
+                  title="Awards & Recognition"
+                  description="Add awards or honors to strengthen your profile (optional)"
+                  optional
+                  multiple
+                  maxFiles={3}
+                  accept=".png,.jpg,.jpeg,.pdf"
+                />
               </div>
-            </form>
-          </>
+            </div>
+
+            <div className={`${layoutStyles.actions} d-flex flex-column flex-sm-row gap-3 w-100`}>
+              <button
+                className="btn_light_blue flex-fill text-nowrap order-2 order-sm-1"
+                type="button"
+                onClick={handleSkipStep}
+                disabled={stepWiseOnboardingLoading}
+              >
+                {skipStep && stepWiseOnboardingLoading ? (
+                  <ButtonSpinner />
+                ) : (
+                  'Skip & Complete Later'
+                )}
+              </button>
+              <button
+                className="btn_dark_blue flex-fill text-nowrap order-1 order-sm-2"
+                type="submit"
+                disabled={stepWiseOnboardingLoading}
+              >
+                {!skipStep && stepWiseOnboardingLoading ? (
+                  <ButtonSpinner />
+                ) : (
+                  'Complete'
+                )}
+              </button>
+            </div>
+          </form>
         )}
       </Formik>
     </>
