@@ -304,7 +304,6 @@ const AIManagement = () => {
                             <Trash size={16} />
                           )}
                         </Button>
-                      </div>
                     </div>
                   </Card.Body>
                 </Card>
