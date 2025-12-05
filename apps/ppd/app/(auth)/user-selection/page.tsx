@@ -3,6 +3,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import {
   BUYER_URL,
   SELLER_URL,
@@ -11,6 +12,11 @@ import {
 } from '../../../constants/env';
 import { clearUserData } from 'apps/ppd/utils';
 import Cookies from 'js-cookie';
+import AuthLayout from '../components/AuthLayout';
+import buyerIcon from '../../../assets/auth/buyer.png';
+import sellerIcon from '../../../assets/auth/seller.png';
+import ppdIcon from '../../../assets/auth/ppd.png';
+import goxIcon from '../../../assets/auth/gox.png';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -28,8 +34,8 @@ export default function RegisterControl() {
     clearUserData();
   }, []);
 
-  const navigateToRegister = () => {
-    switch (selected) {
+  const navigateToRegister = (userType: string) => {
+    switch (userType) {
       case 'Buyer':
         window.location.href = `${BUYER_URL}/register` || '';
         break;
@@ -49,110 +55,76 @@ export default function RegisterControl() {
         break;
     }
   };
+
+  const userTypes = [
+    {
+      id: 'Buyer',
+      title: 'Traders & Buyers',
+      icon: buyerIcon,
+    },
+    {
+      id: 'Seller',
+      title: 'Farmers & Seller',
+      icon: sellerIcon,
+    },
+    {
+      id: 'PPD',
+      title: 'Packers, Processors & Distributors',
+      icon: ppdIcon,
+    },
+    {
+      id: 'TRANSX',
+      title: 'GoX & Transport',
+      icon: goxIcon,
+    },
+  ];
+
   return (
-    <div className="col-12 col-md-12 col-xl-12 sign_up_container p-4">
-      <div
-        className="row bg-white col-12 col-md-6 col-xl-8 z-index-100 d-flex align-items-center justify-content-center rounded"
-        style={{ margin: '40px 20px' }}
-      >
-        <div className="col-lg-11 mx-auto bac">
-          <div className="d-flex justify-content-center mb-4 mt-6">
-            <h2 className="text-center fs-1 header-main">Sign Up</h2>
-          </div>
-          <div className="d-flex justify-content-center gap-2 mb-2">
-            {/* buyer */}
-            <div
-              className={`reg-container ${
-                selected === 'Buyer' && 'reg-selected'
-              }`}
-              onClick={() => {
-                setSelected('Buyer');
-              }}
-            >
-              <img
-                src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-0h5d1aa3zl2m.png"
-                alt="buyer-img"
-                className="img-reg"
-              />
-              <p className="reg-title">Buyer</p>
-            </div>
-            {/* seller */}
-            <div
-              className={`reg-container ${
-                selected === 'Seller' && 'reg-selected'
-              }`}
-              onClick={() => {
-                setSelected('Seller');
-              }}
-            >
-              <img
-                src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zbewh2yk9zd.png"
-                alt="seller-img"
-                className="img-reg"
-              />
-              <p className="reg-title">Seller</p>
-            </div>
-          </div>
-          <div className="d-flex justify-content-center gap-2 mb-2">
-            {/* ppd */}
-            <div
-              className={`reg-container ${
-                selected === 'PPD' && 'reg-selected'
-              }`}
-              onClick={() => {
-                setSelected('PPD');
-              }}
-            >
-              <img
-                src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-bsmq4yxhfbr.png"
-                alt="ppd-img"
-                className="img-reg"
-              />
-              <p className="reg-title">
-                Packers, Processors & Distributors
-              </p>
-            </div>
-            {/* transx */}
-            <div
-              className={`reg-container ${
-                selected === 'TRANSX' && 'reg-selected'
-              }`}
-              onClick={() => {
-                setSelected('TRANSX');
-              }}
-            >
-              <img
-                src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/assets/transx.png"
-                alt="transx-img"
-                className="img-reg"
-              />
-              <p className="reg-title">GoX</p>
-            </div>
-          </div>
-          {/* <div className="d-flex justify-content-center gap-2 mb-5"> */}
-          {/* <div className={`reg-container ${selected === "Log" && 'reg-selected'}`} onClick={() => {
-                  setSelected("Log")
-                }}>
-                  <img src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7v5jf0t8o2g.png" width="500" alt="" className="img-reg" />
-                  <p className='reg-title'>Logistics</p>
-                </div> 
-            </div> */}
-          <div className="d-flex justify-content-center align-items-center mb-10">
+    <AuthLayout>
+      <p className="auth-instruction-text mt-4">
+        Fill in your details to register and begin <br /> your journey in
+        global trade.
+      </p>
+
+      <div className="row row-cols-1 row-cols-sm-2 g-3 mb-4">
+        {userTypes.map((type) => (
+          <div key={type.id} className="col">
             <button
-              disabled={selected.length === 0}
-              onClick={(e) => {
-                e.preventDefault();
-                navigateToRegister();
-              }}
-              className={`mb-2 mt-4 btn-custom2 ${
-                selected.length === 0 ? 'cursor-not-allowed' : ''
+              className={`user-selection-card ${
+                selected === type.id ? 'user-selection-card-active' : ''
               }`}
+              onClick={() => {
+                setSelected(type.id);
+                navigateToRegister(type.id);
+              }}
             >
-              Register
+              <div className="user-selection-icon-wrapper">
+                <Image
+                  src={type.icon}
+                  alt={type.title}
+                  width={70}
+                  height={70}
+                  className="user-selection-icon"
+                  style={{ objectFit: 'contain' }}
+                />
+              </div>
+              <p className="user-selection-title">{type.title}</p>
             </button>
           </div>
-        </div>
+        ))}
       </div>
-    </div>
+
+      <div className="text-center mt-16">
+        <p className="mb-0 auth-footer-text">
+          I already have an account?{' '}
+          <span
+            onClick={() => router.push('/login')}
+            className="auth-footer-link"
+          >
+            Login
+          </span>
+        </p>
+      </div>
+    </AuthLayout>
   );
 }
