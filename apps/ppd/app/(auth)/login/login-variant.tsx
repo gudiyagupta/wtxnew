@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
+import Image from 'next/image';
 
 // Static imports
 import OtpPage from '../../../components/modal/otp';
@@ -29,6 +30,9 @@ import {
   PPD_AUTH_GOOGLE_SIGN_IN,
   PPD_AUTH_SIGN_IN,
 } from 'apps/ppd/constants/mix_panel_constant';
+import AuthLayout from '../components/AuthLayout';
+import googleIcon from '../../../assets/auth/google.png';
+import appleIcon from '../../../assets/auth/apple.png';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -53,6 +57,7 @@ export default function RegisterControl() {
     password: '',
   });
   const [accessToken, setAccessToken] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const { data } = useQuery(VERIFY_SOCIAL_LOGIN, {
     variables: {
       token: accessToken,
@@ -216,8 +221,8 @@ export default function RegisterControl() {
       } else {
         if (data?.ppdSignin?.isEmailVerified === false) {
           setShowVerification(true);
-          setInitialValues({ email: email, password: '' })
-       
+        setInitialValues({ email: email, password: '' })
+     
         } else toast.error(data?.ppdSignin?.message);
         setLoading(false);
       }
@@ -229,17 +234,16 @@ export default function RegisterControl() {
   };
 
   return (
-    <div className="col-12 col-md-12 col-xl-12 sign_up_container p-4">
-      <div
-        className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
-        style={{ margin: '40px 20px' }}
-      >
-        {fcmCalled && <FcmTokenComp />}
+    <>
+      {fcmCalled && <FcmTokenComp />}
+      <AuthLayout>
         {!showVerification ? (
-          <div className="col-lg-11 mx-auto bac">
-            <div className="d-flex justify-content-center mb-4 mt-6">
-              <h2 className="text-center fs-1 header-main">Sign In </h2>
-            </div>
+          <>
+            <p className="auth-instruction-text px-2">
+              Enter your email and password <br />
+              to access your account.
+            </p>
+
             <Formik
               initialValues={initialValues}
               enableReinitialize
@@ -248,174 +252,161 @@ export default function RegisterControl() {
                 handleLoginSubmit(values);
               }}
             >
-              {({
-                values,
-                errors,
-                touched,
-                handleChange,
-                handleSubmit,
-                isValid,
-                dirty,
-                /* and other goodies */
-              }) => (
-                <form onSubmit={handleSubmit}>
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Email ID</span>
-                      {/* <span className="form-label-required">*</span> */}
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      className="form-control custom-input"
-                      name="email"
-                      onChange={handleChange}
-                      value={values.email}
-                    />
-                    {errors.email && touched.email && errors.email && (
-                      <p className="text-danger">{errors?.email}</p>
-                    )}
-                  </div>
-
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Password</span>
-                      {/* <span className="form-label-required">*</span> */}
-                    </label>
-                    <div className="input-group flex-nowrap">
+              {({ values, errors, touched, handleChange, handleSubmit }) => (
+                <>
+                  <form onSubmit={handleSubmit}>
+                    <div className="mb-3 mt-3">
                       <input
-                        type={`${!show?.new ? 'password' : 'text'}`}
-                        id="password"
-                        className="form-control custom-input"
-                        name="password"
+                        type="email"
+                        id="email"
+                        className="auth-form-input"
+                        name="email"
+                        placeholder="Enter Email ID"
                         onChange={handleChange}
-                        value={values.password}
+                        value={values.email}
                       />
+                      {errors.email && touched.email && (
+                        <span className="auth-error-text">{errors?.email}</span>
+                      )}
+                    </div>
+
+                    <div className="mb-3 mt-5">
+                      <div className="auth-password-wrapper">
+                        <input
+                          type={!show?.new ? 'password' : 'text'}
+                          id="password"
+                          className="auth-form-input"
+                          name="password"
+                          placeholder="Enter Password"
+                          onChange={handleChange}
+                          value={values.password}
+                        />
+                        <span
+                          className="auth-password-toggle"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setShow({ ...show, new: !show.new });
+                          }}
+                        >
+                          <i
+                            className={`feather-icon icon-${
+                              !show?.new ? 'eye-off' : 'eye'
+                            }`}
+                          ></i>
+                        </span>
+                      </div>
+                      {errors.password && touched.password && (
+                        <span className="auth-error-text">{errors?.password}</span>
+                      )}
+                    </div>
+
+                    <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 mt-2">
+                      <div className="d-flex align-items-center gap-2 auth-remember-checkbox">
+                        <input
+                          type="checkbox"
+                          id="rememberMe"
+                          checked={rememberMe}
+                          onChange={(e) => setRememberMe(e.target.checked)}
+                        />
+                        <label htmlFor="rememberMe">Remember me</label>
+                      </div>
                       <span
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setShow({ ...show, new: !show.new });
-                        }}
-                        className="input-group-text cursor-pointer"
-                        id="addon-wrapping"
+                        className="auth-forgot-link"
+                        onClick={() => router.push('/forgot-password')}
                       >
-                        <i
-                          className={`feather-icon icon-${!show?.new ? 'eye-off' : 'eye'
-                            } me-2`}
-                        ></i>
+                        Forgot Password?
                       </span>
                     </div>
-                    {errors.password && touched.password && errors.password && (
-                      <p className="text-danger">{errors?.password}</p>
-                    )}
-                  </div>
-                  <div className="d-flex justify-content-end">
-                    <p
-                      className="checkbox-label"
-                      onClick={() => router.push('/forgot-password')}
-                    >
-                      Forgot password?
-                    </p>
-                  </div>
 
-                  <div className="d-grid gap-2">
                     <button
                       type="submit"
                       disabled={loading}
-                      className="btn-custom mb-4 mt-6"
+                      className="auth-btn-primary mb-3 mt-2"
                     >
                       {!loading ? (
-                        'Sign In'
+                        'Log In'
                       ) : (
                         <>
                           <span
-                            className="spinner-border spinner-border-sm loader-btn"
+                            className="spinner-border spinner-border-sm"
                             role="status"
                             aria-hidden="true"
                           ></span>
-                          <span className="sr-only"> Loading...</span>
+                          <span> Loading...</span>
                         </>
                       )}
                     </button>
-                  </div>
-                  <div className="d-flex align-items-center justify-content-center">
-                    <h2 className="fs-5 fw-normal">or</h2>
-                  </div>
-                  <div className="d-lg-flex gap-2">
-                    <button
-                      // disabled={loading}
-                      onClick={(e) => {
-                        try {
-                          e.preventDefault();
-                          signInWithPopup(auth, provider)
-                            .then((data: any) => {
-                              setAccessToken(data.user.accessToken);
-                              verifySignInWithSocials(data.user.accessToken);
-                            })
-                            .catch((err) => console.log('err', err));
-                        } catch (err) {
-                          console.log('err', err);
-                        }
-                      }}
-                      className="btn-custom1 mb-2 mt-4"
-                    >
-                      <img
-                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-o6hmfy3x2dn.png"
-                        alt="Google"
-                        className="social-icons"
-                      />
-                      Sign In with Google
-                    </button>
-                    <button
-                      // disabled={loading}
-                      onClick={(e) => {
-                        try {
-                          e.preventDefault();
-                          signInWithPopup(auth, appleProvider)
-                            .then((data: any) => {
-                              setAccessToken(data.user.accessToken);
-                              verifySignInWithSocials(data.user.accessToken);
-                            })
-                            .catch((error) => {
-                              console.log(error.message);
-                            });
-                        } catch (err) {
-                          console.log('err', err);
-                        }
-                      }}
-                      className="btn-custom1 mb-2 mt-4"
-                    >
-                      <img
-                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-qyizah1tymq.png"
-                        alt="Google"
-                        className="social-icons"
-                      />
-                      Sign In with Apple
-                    </button>
-                  </div>
-                  <div>
-                    <div className="d-flex justify-content-center mt-4 mb-8">
-                      <label
-                        className="form-check-label"
-                        htmlFor="flexCheckDefault"
+
+                    <div className="auth-divider">Or Sign In with</div>
+
+                    <div className="d-flex flex-column flex-sm-row gap-2 mb-4">
+                      <button
+                        type="button"
+                        className="auth-social-btn flex-fill d-flex align-items-center justify-content-center gap-2"
+                        onClick={(e) => {
+                          try {
+                            e.preventDefault();
+                            signInWithPopup(auth, provider)
+                              .then((data: any) => {
+                                setAccessToken(data.user.accessToken);
+                                verifySignInWithSocials(data.user.accessToken);
+                              })
+                              .catch((err) => console.log('err', err));
+                          } catch (err) {
+                            console.log('err', err);
+                          }
+                        }}
                       >
-                        <p className="checkbox-label1">
-                          {' '}
-                          Don't have an account?{' '}
-                          <a
-                            onClick={() => router.push('/user-selection')}
-                            className="checkbox-label"
-                          >
-                            Sign Up{' '}
-                          </a>
-                        </p>
-                      </label>
+                        <Image
+                          src={googleIcon}
+                          alt="Google"
+                          width={20}
+                          height={20}
+                        />
+                        Google
+                      </button>
+                      <button
+                        type="button"
+                        className="auth-social-btn flex-fill d-flex align-items-center justify-content-center gap-2"
+                        onClick={(e) => {
+                          try {
+                            e.preventDefault();
+                            signInWithPopup(auth, appleProvider)
+                              .then((data: any) => {
+                                setAccessToken(data.user.accessToken);
+                                verifySignInWithSocials(data.user.accessToken);
+                              })
+                              .catch((error) => {
+                                console.log(error.message);
+                              });
+                          } catch (err) {
+                            console.log('err', err);
+                          }
+                        }}
+                      >
+                        <Image
+                          src={appleIcon}
+                          alt="Apple"
+                          width={20}
+                          height={20}
+                        />
+                        Apple
+                      </button>
                     </div>
-                  </div>
-                </form>
+                  </form>
+                  <p className="text-center auth-footer-text mt-5 mb-0">
+                    Don't have an account?{' '}
+                    <span
+                      className="auth-footer-link"
+                      onClick={() => router.push('/user-selection')}
+                    >
+                      Sign Up
+                    </span>
+                  </p>
+                </>
               )}
             </Formik>
-          </div>
+          </>
         ) : (
           <OtpPage
             title="Validate OTP"
@@ -424,7 +415,7 @@ export default function RegisterControl() {
             successHandler={successHandler}
           />
         )}
-      </div>
-    </div>
+      </AuthLayout>
+    </>
   );
 }
