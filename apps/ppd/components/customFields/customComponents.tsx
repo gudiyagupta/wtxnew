@@ -78,6 +78,7 @@ export const CustomTextArea: React.FC<customInputProp> = ({
   name = '',
   value = '',
   placeHolder = '',
+  inputClassName = '',
   field,
   form: { touched, errors },
   showLabel = false,
@@ -88,10 +89,11 @@ export const CustomTextArea: React.FC<customInputProp> = ({
 }) => {
   const touch = getIn(touched, field?.name);
   const error = getIn(errors, field?.name);
+  const { className, style, ...restProps } = props as any;
 
   return (
     <>
-      <div className="row mt-3 ">
+      <div className={`row mt-3 ${inputClassName}`}>
         {showLabel && (
           <div className="col-4">
             <label className="form-label-custom " htmlFor={name}>
@@ -102,8 +104,15 @@ export const CustomTextArea: React.FC<customInputProp> = ({
             </label>
           </div>
         )}
-        <div className="col-8">
-          <textarea id={name} placeholder={placeHolder} {...field} {...props} />
+        <div className={showLabel ? 'col-8' : 'col-12'}>
+          <textarea
+            id={name}
+            placeholder={placeHolder}
+            {...field}
+            {...restProps}
+            className={`w-100 ${className || ''}`}
+            style={{ minHeight: '140px', ...style }}
+          />
           {showError && error && touch && (
             <p className="text-danger">{error}</p>
           )}
@@ -132,6 +141,8 @@ export const CustomDropdown: React.FC<any> = ({
 }) => {
   const touch = getIn(touched, field?.name);
   const error = getIn(errors, field?.name);
+  const isPlaceholder =
+    field?.value === undefined || field?.value === null || field?.value === '';
 
   return (
     <div className={`row mt-3 ${showInputBelow ? 'flex-column' : ''}`}>
@@ -155,6 +166,11 @@ export const CustomDropdown: React.FC<any> = ({
             {...field}
             {...props}
             onChange={handleChange}
+            style={
+              isPlaceholder
+                ? { color: '#9CA3AF', fontWeight: 400 }
+                : undefined
+            }
           >
             {showSelect && (
               <option disabled selected hidden value="">

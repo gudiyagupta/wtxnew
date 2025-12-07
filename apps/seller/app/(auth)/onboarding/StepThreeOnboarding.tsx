@@ -18,6 +18,9 @@ import styles from './StepThreeOnboarding.module.css';
 // api
 
 const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
+  currentStep: _currentStep,
+  handleStepChange: _handleStepChange,
+  onStepComplete: _onStepComplete,
   isStepCompleted,
   stepData,
   refetchUserDetail,
@@ -80,6 +83,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
 
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
+        _onStepComplete(_currentStep);
         setFCMCalled(true);
         Cookies.set('onboardedStatus', data?.stepWiseOnboarding?.isCompleted);
         window.localStorage.setItem('onboardedStatus', data?.stepWiseOnboarding?.isCompleted);

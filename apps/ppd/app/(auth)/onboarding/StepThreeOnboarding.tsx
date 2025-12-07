@@ -1,14 +1,13 @@
 'use client';
 // third party
-import { useState } from 'react';
-import { Field, FieldArray, Formik, getIn } from 'formik';
+import { useRef, useState } from 'react';
+import { Field, FieldArray, FieldProps, Formik, getIn } from 'formik';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
+import { Storage } from 'aws-amplify';
 import { useMutation } from '@apollo/client';
-import { GrGallery } from "react-icons/gr";
-import { FaFileAlt } from "react-icons/fa";
-import { BiAward } from "react-icons/bi";
-import { FaTrashAlt } from 'react-icons/fa';
+import { FiUpload } from 'react-icons/fi';
+import { FaFileAlt, FaTrashAlt, FaVideo } from 'react-icons/fa';
 // custom
 import useOnboarding from './useOnboarding';
 import { StepOnboardingProps } from './interface';
@@ -18,16 +17,16 @@ import stepThreeValidationSchema from 'apps/ppd/validations/onboarding/stepThree
 import {
   ButtonSpinner,
   CustomDropdown,
-  CustomFileUploader,
 } from 'apps/ppd/components';
-import { BACK_ARROW_ICON } from 'apps/ppd/assets';
-import { handleRequestKyc } from 'apps/ppd/utils';
 // api
 import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
+import layoutStyles from './OnboardingLayout.module.css';
+import styles from './StepThreeOnboarding.module.css';
 
 const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
-  currentStep,
-  handleStepChange,
+  currentStep: _currentStep,
+  handleStepChange: _handleStepChange,
+  onStepComplete: _onStepComplete,
   isStepCompleted,
   stepData,
   refetchUserDetail,
@@ -136,6 +135,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
+        _onStepComplete(_currentStep);
         setFCMCalled(true);
         Cookies.set('onboardedStatus', data?.stepWiseOnboarding?.isCompleted);
         window.localStorage.setItem(
@@ -201,7 +201,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
     <>
       {fcmCalled && <FcmTokenComp />}
       {/* title */}
-      <h4 className="fw-bold info-title text-center">
+      <h4 className="fw-bold info-title mb-4">
         Upload Business Documents
       </h4>
       <Formik
@@ -214,191 +214,184 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
       >
         {({
           values,
-          errors,
-          touched,
           setFieldValue,
           handleChange,
           handleSubmit,
         }) => (
-          <>
-            <form onSubmit={handleSubmit}>
-              <div className="modal-body">
-                {/* Business Registration Certificate (Upload) - Required */}
-                <Field
-                  label="Business Registration Certificate"
-                  name="businessRegistrationCertificate"
-                  component={CustomFileUploader}
-                  icon={<FaFileAlt size={16} />}
-                  text="Please upload up to three scanned documents or high resolution as .png, .jpeg or .pdf smaller than 5MB"
-                  placeholder="Drop your files here or click to browse"
-                  btnName="Upload File"
-                  maxFiles="3"
-                  multiple
-                  customLogoClass="bi-images"
-                />
+          <form onSubmit={handleSubmit} className={layoutStyles.form}>
+            <div className={layoutStyles.scrollArea}>
+              <div className={styles.sectionsCard}>
+                <UploadSection
+                  title="Business Registration Certificate"
+                  description="Upload a valid copy of your business registration certificate."
+                >
+                  <Field
+                    name="businessRegistrationCertificate"
+                    component={DocumentTileUploader}
+                    multiple
+                    maxFiles={3}
+                    accept=".png,.jpg,.jpeg,.pdf"
+                  />
+                </UploadSection>
 
-                <div className="mt-3">
+                <UploadSection
+                  title="Additional Certifications"
+                  description="Upload supporting certificates in PDF, JPG, or PNG format."
+                  optional
+                >
                   <FieldArray name="additionalCertificates">
                     {({ push, remove }) => (
-                      <>
-                        {values?.additionalCertificates?.map((group: any, index: number) => {
-                          const namePath = `additionalCertificates[${index}].additionalCertificateName`;
-                          const filesPath = `additionalCertificates[${index}].additionalCertifications`;
-                          const filesForGroup = getIn(values, filesPath) || [];
+                      <div className="d-flex flex-column gap-3">
+                        {values?.additionalCertificates?.map(
+                          (group: any, index: number) => {
+                            const namePath = `additionalCertificates[${index}].additionalCertificateName`;
+                            const filesPath = `additionalCertificates[${index}].additionalCertifications`;
 
-                          return (
-                            <div key={index} className="mb-3">
-                              {/* Use your CustomDropdown (no changes) */}
-                              <Field
-                                component={CustomDropdown}
-                                label="Additional Certifications"
-                                name={namePath}
-                                placeHolder="Select Certification Type"
-                                className="form-control"
-                                type="string"
-                                showLabel
-                                showInputBelow
-                                options={certificatesDropdown}
-                                handleChange={(e: any) => {
-                                  // first let Formik update the dropdown value
-                                  handleChange(e);
-                                  // then sync desc for already-uploaded files in this group
-                                  const selectedName = e?.target?.value;
-                                  const existingFiles = getIn(values, filesPath) || [];
-                                  if (Array.isArray(existingFiles) && existingFiles.length) {
-                                    const updatedFiles = existingFiles.map((f: any) => ({
-                                      ...f,
-                                      desc: selectedName,
-                                    }));
-                                    setFieldValue(filesPath, updatedFiles);
-                                  }
-                                }}
-                                isRequired={false}
-                              />
+                            return (
+                              <div key={index} className={styles.certificateGroup}>
+                                <p className={styles.inputLabel}>Certification type</p>
+                                <Field
+                                  component={CustomDropdown}
+                                  name={namePath}
+                                  placeHolder="Select certification type"
+                                  className="form-control"
+                                  type="string"
+                                  showLabel={false}
+                                  showInputBelow
+                                  options={certificatesDropdown}
+                                  handleChange={(e: any) => {
+                                    handleChange(e);
+                                    const selectedName = e?.target?.value;
+                                    const existingFiles =
+                                      getIn(values, filesPath) || [];
+                                    if (
+                                      Array.isArray(existingFiles) &&
+                                      existingFiles.length
+                                    ) {
+                                      const updatedFiles = existingFiles.map(
+                                        (f: any) => ({
+                                          ...f,
+                                          desc: selectedName,
+                                        })
+                                      );
+                                      setFieldValue(filesPath, updatedFiles);
+                                    }
+                                  }}
+                                  isRequired={false}
+                                />
 
-                              {/* Use your CustomFileUploader (no changes) - will render same UI */}
-                              <Field
-                                name={filesPath}
-                                component={CustomFileUploader}
-                                btnName="Upload Certificate"
-                                placeholder="Upload your certificate"
-                                isRequired={false}
-                                customLogoClass="bi-image"
-                                multiple
-                              />
+                                <Field
+                                  name={filesPath}
+                                  component={DocumentTileUploader}
+                                  multiple
+                                  maxFiles={3}
+                                  accept=".png,.jpg,.jpeg,.pdf"
+                                />
 
-                              {/* small remove group button */}
-                              {index !== 0 && (
-                                <div className="mt-2">
-                                  <button
-                                    type="button"
-                                    className="btn btn-sm"
-                                    onClick={() => remove(index)}
-                                  >
-                                    <FaTrashAlt size={16} />
-                                  </button>
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
+                                {index !== 0 && (
+                                  <div className="d-flex justify-content-end">
+                                    <button
+                                      type="button"
+                                      className={styles.removeGroup}
+                                      onClick={() => remove(index)}
+                                    >
+                                      <FaTrashAlt size={14} />
+                                      <span className="ms-1">Remove</span>
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          }
+                        )}
 
-                        <div className="mb-3">
-                          <button
-                            type="button"
-                            className="btn btn-dark btn-sm px-2 py-1 text-decoration-none"
-                            onClick={() => push({ additionalCertificateName: '', additionalCertifications: [] })}
-                          >
-                            + Add another certificate
-                          </button>
-                        </div>
-                      </>
+                        <button
+                          type="button"
+                          className={styles.addLink}
+                          onClick={() =>
+                            push({
+                              additionalCertificateName: '',
+                              additionalCertifications: [],
+                            })
+                          }
+                        >
+                          + Add another certificate
+                        </button>
+                      </div>
                     )}
                   </FieldArray>
-                </div>
+                </UploadSection>
 
-                {/* Company Logo Upload - Required */}
-                <Field
-                  label="Company Logo"
-                  name="companyLogo"
-                  component={CustomFileUploader}
-                  icon={<GrGallery size={16} />}
-                  placeholder="Upload your company logo"
-                  btnName="Choose Logo"
-                  customLogoClass="bi-image"
-                />
+                <UploadSection
+                  title="Company logo"
+                  description="Add company logo to strengthen your profile"
+                >
+                  <Field
+                    name="companyLogo"
+                    component={DocumentTileUploader}
+                    multiple={false}
+                    maxFiles={1}
+                    accept=".png,.jpg,.jpeg"
+                    tileCount={1}
+                  />
+                </UploadSection>
 
-                {/* Company Images/Videos Upload - Not Required */}
-                <Field
-                  label="Company Images/Videos"
-                  name="companyImagesVideos"
-                  component={CustomFileUploader}
-                  placeholder="Upload company photos & videos"
-                  btnName="Upload Media"
-                  multiple
-                  isRequired={false}
-                  customLogoClass="bi-images"
-                />
+                <UploadSection
+                  title="Company video"
+                  description="Add company video to strengthen your profile (optional)"
+                  optional
+                >
+                  <Field
+                    name="companyImagesVideos"
+                    component={DocumentTileUploader}
+                    multiple
+                    maxFiles={3}
+                    accept=".png,.jpg,.jpeg,.mp4,.mov"
+                  />
+                </UploadSection>
 
-                {/* Awards & Recognition Upload - Not Required */}
-                <Field
-                  label="Awards & Recognition"
-                  name="awardsRecognition"
-                  component={CustomFileUploader}
-                  icon={<BiAward size={16} />}
-                  placeholder="Upload certificates of awards & recognition"
-                  btnName="Upload Awards"
-                  multiple
-                  isRequired={false}
-                  customLogoClass="bi-award"
-                />
-
-                <div className="mt-5 d-flex flex-column flex-sm-row justify-content-between gap-3">
-                  <button
-                    className="btn_light_blue d-flex align-items-center justify-content-center"
-                    onClick={() => handleStepChange(currentStep - 1)}
-                    disabled={stepWiseOnboardingLoading}
-                  >
-                    <img
-                      src={BACK_ARROW_ICON?.src}
-                      alt="Back"
-                      className="me-2 h25px"
-                    />
-                    Back
-                  </button>
-
-                  {/* skip & next button */}
-                  <div className="d-flex flex-column flex-sm-row gap-3 w-100">
-                    {/* complete */}
-                    <button
-                      className="btn_dark_blue flex-fill text-nowrap"
-                      type="submit"
-                      disabled={stepWiseOnboardingLoading}
-                    >
-                      {!skipStep && stepWiseOnboardingLoading ? (
-                        <ButtonSpinner />
-                      ) : (
-                        'Complete'
-                      )}
-                    </button>
-                    {/* Skip & Complete Later */}
-                    <button
-                      className="btn_light_blue flex-fill text-nowrap"
-                      type="button"
-                      onClick={handleSkipStep}
-                      disabled={stepWiseOnboardingLoading}
-                    >
-                      {skipStep && stepWiseOnboardingLoading ? (
-                        <ButtonSpinner />
-                      ) : (
-                        'Skip & Complete Later'
-                      )}
-                    </button>
-                  </div>
-                </div>
+                <UploadSection
+                  title="Awards & Recognition"
+                  description="Add awards or honors to strengthen your profile (optional)"
+                  optional
+                >
+                  <Field
+                    name="awardsRecognition"
+                    component={DocumentTileUploader}
+                    multiple
+                    maxFiles={3}
+                    accept=".png,.jpg,.jpeg,.pdf"
+                  />
+                </UploadSection>
               </div>
-            </form>
-          </>
+            </div>
+
+            <div className={`${layoutStyles.actions} d-flex flex-column flex-sm-row gap-3 w-100`}>
+              <button
+                className="btn_light_blue flex-fill text-nowrap"
+                type="button"
+                onClick={handleSkipStep}
+                disabled={stepWiseOnboardingLoading}
+              >
+                {skipStep && stepWiseOnboardingLoading ? (
+                  <ButtonSpinner />
+                ) : (
+                  'Skip & Complete Later'
+                )}
+              </button>
+              <button
+                className="btn_dark_blue flex-fill text-nowrap"
+                type="submit"
+                disabled={stepWiseOnboardingLoading}
+              >
+                {!skipStep && stepWiseOnboardingLoading ? (
+                  <ButtonSpinner />
+                ) : (
+                  'Complete'
+                )}
+              </button>
+            </div>
+          </form>
         )}
       </Formik>
     </>
@@ -406,3 +399,202 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
 };
 
 export default StepThreeOnboarding;
+
+interface UploadSectionProps {
+  title: string;
+  description: string;
+  optional?: boolean;
+  helperText?: string;
+  children: React.ReactNode;
+}
+
+const UploadSection: React.FC<UploadSectionProps> = ({
+  title,
+  description,
+  optional = false,
+  helperText,
+  children,
+}) => (
+  <div className={styles.sectionRow}>
+    <div className={styles.sectionHeader}>
+      <p className={styles.sectionTitle}>
+        {title}
+        {optional && <span className={styles.optionalTag}>(optional)</span>}
+      </p>
+      <p className={styles.sectionDescription}>{description}</p>
+      {helperText && <p className={styles.helperText}>{helperText}</p>}
+    </div>
+    <div className={styles.sectionBody}>{children}</div>
+  </div>
+);
+
+interface DocumentTileUploaderExtras {
+  multiple?: boolean;
+  maxFiles?: number;
+  maxSizeMB?: number;
+  accept?: string;
+  tileCount?: number;
+}
+
+type DocumentTileUploaderProps = FieldProps & DocumentTileUploaderExtras;
+
+const DocumentTileUploader: React.FC<DocumentTileUploaderProps> = ({
+  field,
+  form: { setFieldValue, touched, errors },
+  multiple = true,
+  maxFiles,
+  maxSizeMB = 5,
+  accept = '.png,.jpeg,.pdf',
+  tileCount = 4,
+}) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const { name, value } = field;
+  const filesArray = Array.isArray(value) ? value : value ? [value] : [];
+  const limit = multiple ? maxFiles ?? Number.POSITIVE_INFINITY : 1;
+  const canAddMore = filesArray.length < limit;
+  const placeholders = Math.max(0, tileCount - 1 - filesArray.length);
+  const touch = getIn(touched, name);
+  const error = getIn(errors, name);
+
+  const handleFileSelection = async (fileList: FileList | null) => {
+    if (!fileList) return;
+    const availableSlots = limit - filesArray.length;
+    if (availableSlots <= 0) {
+      toast.error('You have reached the maximum number of uploads.');
+      return;
+    }
+
+    const selectedFiles = Array.from(fileList).slice(0, availableSlots);
+    if (!selectedFiles.length) return;
+
+    const hasEmpty = selectedFiles.some((file) => file.size === 0);
+    if (hasEmpty) {
+      toast.error('One or more files are empty (0 KB). Please upload valid files.');
+      return;
+    }
+
+    const exceedsSize = selectedFiles.some(
+      (file) => file.size > maxSizeMB * 1024 * 1024
+    );
+    if (exceedsSize) {
+      toast.error(`Each file must be smaller than ${maxSizeMB}MB.`);
+      return;
+    }
+
+    const toastId = toast.loading('Uploading...');
+    try {
+      const uploaded = await Promise.all(
+        selectedFiles.map(async (file) => {
+          const extension = file.name?.split('.')?.pop() || '';
+          const key = `WTX-${Math.random().toString(36).substring(2, 15)}.${extension}`;
+          const result = await Storage.put(key, file, {
+            contentType: file?.type,
+          });
+          const url = await Storage.get(result?.key, { level: 'public' });
+          return {
+            id: result?.key,
+            name: result?.key,
+            type: file?.type?.split('/')?.[0] || '',
+            url: url?.split('?')[0],
+            desc: name,
+          };
+        })
+      );
+
+      if (multiple) {
+        setFieldValue(name, [...filesArray, ...uploaded].slice(0, limit));
+      } else {
+        setFieldValue(name, uploaded[0] || null);
+      }
+      toast.success('Uploaded');
+    } catch (err) {
+      toast.error('Failed to upload file. Try again!');
+    } finally {
+      toast.dismiss(toastId);
+    }
+  };
+
+  const handleRemove = (index: number) => {
+    if (multiple) {
+      const updated = filesArray.filter((_, idx) => idx !== index);
+      setFieldValue(name, updated);
+    } else {
+      setFieldValue(name, null);
+    }
+  };
+
+  const renderPreview = (file: any) => {
+    const fileType = file?.type || '';
+    if ((fileType as string)?.startsWith('image')) {
+      return (
+        <img
+          src={file?.url}
+          alt={file?.name || 'preview'}
+          className={styles.filePreview}
+        />
+      );
+    }
+
+    if ((fileType as string)?.startsWith('video')) {
+      return <FaVideo className={styles.previewIcon} />;
+    }
+
+    return <FaFileAlt className={styles.previewIcon} />;
+  };
+
+  return (
+    <div className={styles.sectionUploader}>
+      <div className={styles.tileGrid}>
+        <button
+          type="button"
+          className={`${styles.tileBase} ${styles.uploadTile}`}
+          onClick={() => canAddMore && inputRef.current?.click()}
+          disabled={!canAddMore}
+        >
+          <FiUpload size={18} />
+        </button>
+
+        {filesArray.map((file: any, index: number) => (
+          <div
+            key={file?.id || index}
+            className={`${styles.tileBase} ${styles.fileTile}`}
+          >
+            {renderPreview(file)}
+            <button
+              type="button"
+              className={styles.removeButton}
+              onClick={() => handleRemove(index)}
+              aria-label="Remove file"
+            >
+              x
+            </button>
+          </div>
+        ))}
+
+        {Array.from({ length: placeholders }).map((_, index) => (
+          <div
+            key={`placeholder-${index}`}
+            className={`${styles.tileBase} ${styles.emptyState}`}
+            aria-hidden="true"
+          />
+        ))}
+      </div>
+
+      <input
+        ref={inputRef}
+        type="file"
+        hidden
+        accept={accept}
+        multiple={multiple}
+        onChange={(event) => {
+          handleFileSelection(event?.target?.files);
+          if (event?.target) {
+            event.target.value = '';
+          }
+        }}
+      />
+
+      {touch && error && <p className={styles.errorText}>{error}</p>}
+    </div>
+  );
+};

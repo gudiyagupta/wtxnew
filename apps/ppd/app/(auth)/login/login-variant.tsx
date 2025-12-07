@@ -409,7 +409,7 @@ export default function RegisterControl() {
           </>
         ) : (
           <OtpPage
-            title="Validate OTP"
+            title="Verify your OTP"
             backButton={backToSignup}
             email={initialValues?.email}
             successHandler={successHandler}

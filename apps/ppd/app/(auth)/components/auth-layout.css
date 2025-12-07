@@ -1022,8 +1022,114 @@ select.auth-form-input {
 }
 
 /* ============================================
+   OTP VERIFY PAGE
+    ============================================ */
+
+.otp-verify-wrapper {
+    max-width: 420px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 12px 0 48px;
+}
+
+.otp-verify-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: #1f2a3d;
+    margin-bottom: 18px;
+}
+
+.otp-verify-subtitle {
+    color: #6c757d;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.otp-full-input {
+    width: 100%;
+    border: 1px solid #183B59;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 15px;
+    color: #1f2a3d;
+    background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.otp-full-input::placeholder {
+    color: #6c7a89;
+}
+
+.otp-full-input:focus {
+    outline: none;
+    border-color: #183B59;
+    box-shadow: 0 0 0 3px rgba(24, 59, 89, 0.08);
+}
+
+.otp-timer-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 16px 0 22px;
+    color: #8a8f99;
+    font-size: 13px;
+}
+
+.otp-resend-link {
+    background: none;
+    border: none;
+    color: #183B59;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    font-size: 13px;
+}
+
+.otp-resend-link:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.otp-primary-btn {
+    width: 100%;
+    background-color: #11375c;
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    padding: 13px 16px;
+    border-radius: 10px;
+    transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.otp-primary-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.otp-primary-btn:active {
+    transform: translateY(1px);
+}
+
+.otp-back-link {
+    background: none;
+    border: none;
+    color: #7a8089;
+    font-size: 13px;
+    margin-top: 18px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.otp-back-link:hover {
+    color: #183B59;
+    text-decoration: underline;
+}
+
+/* ============================================
    OTP INPUT STYLES
-   ============================================ */
+    ============================================ */
 
 /* OTP Input Container */
 .otp-input-container {

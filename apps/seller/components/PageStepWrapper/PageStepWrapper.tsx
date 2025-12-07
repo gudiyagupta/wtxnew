@@ -20,7 +20,8 @@ const PageStepWrapper: React.FC<PageStepWrapperProps> = ({
   onBack,
 }) => {
   // progressbar percent
-  const percentage = Math.round(((completedCount ?? 0) / totalSteps) * 100);
+  const safeCompleted = completedCount ?? 0;
+  const percentage = Math.round((safeCompleted / totalSteps) * 100);
 
   return (
     <section className={styles.wrapper}>
