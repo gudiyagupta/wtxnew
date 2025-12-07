@@ -61,7 +61,7 @@ const TransportTypeSelect: React.FC<TransportTypeSelectProps> = ({
                   zIndex: 1000,
                   marginBottom: '5px',
                   width: '200px',
-                  whiteSpace: 'normal'
+                
                 }}
               >
                 {tooltipText}
