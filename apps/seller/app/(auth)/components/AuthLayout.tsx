@@ -21,8 +21,10 @@ export default function AuthLayout({
 
   useEffect(() => {
     const updateHeight = () => {
-      const isMobile = window.innerWidth < 768;
-      setViewportHeight(isMobile ? '90vh' : '100vh');
+      if (typeof window !== 'undefined') {
+        const isMobile = window.innerWidth < 768;
+        setViewportHeight(isMobile ? '90vh' : '100vh');
+      }
     };
 
     updateHeight();

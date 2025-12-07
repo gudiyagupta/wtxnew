@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { Formik } from 'formik';
 import { useLazyQuery, useMutation } from '@apollo/client';
 import PhoneInput from 'react-phone-number-input';
@@ -10,6 +11,7 @@ import { signInWithPopup } from 'firebase/auth';
 import toast from 'react-hot-toast';
 import { debounce } from 'lodash';
 import Select from 'react-select';
+import Image from 'next/image';
 // custom components
 import validationSchema from '../../../validations/registerValidation';
 import socialValidationSchema from '../../../validations/socialSignupValidation';
@@ -22,6 +24,9 @@ import { USDA_LOGO } from 'apps/seller/assets';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import usdaValidationSchema from 'apps/seller/validations/usdaSignupValidation';
 import { TRACK_AUTH_SIGNUP } from 'apps/seller/constants';
+import AuthLayout from '../components/AuthLayout';
+import googleIcon from '../../../assets/auth/google.png';
+import appleIcon from '../../../assets/auth/apple.png';
 // api
 import {
   SIGNUP_USER,
@@ -29,10 +34,113 @@ import {
   FIND_USDA_ACTION,
 } from '../../../graphql/mutation/auth';
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
+import { ALERT_ICON } from 'apps/seller/assets';
+import tooltipStyles from './RegisterTooltip.module.css';
 // css
+
+// Custom Tooltip wrapper for register form to prevent overflow and UI crashes
+// This is specific to this component and won't affect other Tooltip usages
+const RegisterTooltip = ({ children }: { children: React.ReactNode }) => {
+  const [showTooltip, setShowTooltip] = useState(false);
+  const [position, setPosition] = useState<'top' | 'bottom'>('bottom');
+  const [leftOffset, setLeftOffset] = useState(0);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  const iconRef = useRef<HTMLSpanElement>(null);
+
+  const handleMouseEnter = () => {
+    if (!iconRef.current) return;
+
+    // Show tooltip immediately
+    setShowTooltip(true);
+
+    // Use requestAnimationFrame to calculate positioning after tooltip is rendered
+    requestAnimationFrame(() => {
+      if (!iconRef.current) return;
+      
+      try {
+        const iconRect = iconRef.current.getBoundingClientRect();
+        const tooltipWidth = 280;
+        const tooltipHeight = 120;
+        const spaceBelow = window.innerHeight - iconRect.bottom;
+        const spaceAbove = iconRect.top;
+        
+        // Check if tooltip fits below, otherwise show above
+        if (spaceBelow < tooltipHeight + 20 && spaceAbove > tooltipHeight + 20) {
+          setPosition('top');
+        } else {
+          setPosition('bottom');
+        }
+        
+        // Calculate horizontal positioning to prevent overflow
+        const tooltipHalfWidth = tooltipWidth / 2;
+        let offset = 0;
+        
+        // Check if tooltip would overflow on the left
+        if (iconRect.left - tooltipHalfWidth < 20) {
+          offset = 20 - (iconRect.left - tooltipHalfWidth);
+        }
+        // Check if tooltip would overflow on the right
+        else if (iconRect.right + tooltipHalfWidth > window.innerWidth - 20) {
+          offset = (window.innerWidth - 20) - (iconRect.right + tooltipHalfWidth);
+        }
+        
+        setLeftOffset(offset);
+      } catch (error) {
+        // Fallback to bottom if calculation fails
+        setPosition('bottom');
+        setLeftOffset(0);
+      }
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setShowTooltip(false);
+  };
+
+  return (
+    <span 
+      className={`d-inline-flex align-items-center position-relative ${tooltipStyles.tooltipWrapper}`}
+    >
+      <span 
+        ref={iconRef} 
+        className={`cursor-pointer d-inline-flex align-items-center ${tooltipStyles.tooltipIconContainer}`}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        <Image 
+          src={ALERT_ICON} 
+          height={16} 
+          width={16} 
+          alt="help" 
+          className={tooltipStyles.tooltipIcon}
+        />
+      </span>
+      {showTooltip && (
+        <div
+          ref={tooltipRef}
+          className={`${tooltipStyles.tooltipBox} ${
+            position === 'top' ? tooltipStyles.tooltipBoxTop : tooltipStyles.tooltipBoxBottom
+          }`}
+          style={{
+            transform: `translateX(calc(-50% + ${leftOffset}px))`,
+          }}
+          onMouseEnter={(e) => {
+            e.stopPropagation();
+            // Keep tooltip open when hovering over it
+            setShowTooltip(true);
+          }}
+          onMouseLeave={handleMouseLeave}
+        >
+          {children}
+        </div>
+      )}
+    </span>
+  );
+};
 // import 'react-slider-verify/dist/index.css';
 
 export default function RegisterControl() {
+  const router = useRouter();
   const socialData: any = useSocialAuth();
 
   const [accessToken, setAccessToken] = useState('');
@@ -73,6 +181,10 @@ export default function RegisterControl() {
 
   const backToSignup = () => {
     setShowVerification(false);
+  };
+
+  const successHandler = () => {
+    router.push('/login');
   };
 
   const getEntityAddress = (selectedOption: any) => {
@@ -320,18 +432,16 @@ export default function RegisterControl() {
   }, []);
 
   return (
-    <div className="col-12 col-md-12 col-xl-12 sign_up_container p-4">
-      <div
-        className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
-        style={{ margin: '40px 20px' }}
-      >
-        {fcmCalled && <FcmTokenComp />}
+    <>
+      {fcmCalled && <FcmTokenComp />}
+      <AuthLayout>
         {!showVerification ? (
-          <div className="col-lg-11 mx-auto bac">
-            <div className="d-flex justify-content-center mb-4 mt-6">
-              <h2 className="text-center header-main">
-                {loginViaUSDA ? 'Sign Up via USDA' : 'Start Selling'}
-              </h2>
+          <>
+            {/* Page Title */}
+            <div className="text-center mb-4">
+              <h5 className="fw-bold fs-3 mb-0 auth-page-title-custom">
+                Complete your Profile
+              </h5>
             </div>
             <Formik
               initialValues={initialValues}
@@ -343,7 +453,7 @@ export default function RegisterControl() {
                     ? socialValidationSchema
                     : validationSchema
               }
-              onSubmit={(values, { setSubmitting }) => {
+              onSubmit={(values) => {
                 submitForm(values);
               }}
             >
@@ -356,100 +466,134 @@ export default function RegisterControl() {
                 handleSubmit,
                 setFieldValue,
                 resetForm,
+                isValid,
+                dirty,
               }) => (
                 <form onSubmit={handleSubmit}>
-                  {/* NOTE - client confirmation pending */}
-                  {/* Sign Up with USDA */}
-                  {/* <div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        resetForm();
-                        setLoginViaUSDA(!loginViaUSDA);
-                        if (loginViaUSDA) {
-                          setFieldValue('entityName', '');
-                          setFieldValue('entityAddress', '');
-                        }
-                      }}
-                      className={`text-start w-100 btn-custom1 my-4 h-auto min-h-50px ${
-                        loginViaUSDA ? 'text-white menu-background' : ''
-                      }`}
-                    >
-                      <img
-                        src={USDA_LOGO?.src}
-                        className="h-30 me-1 mt-1"
-                        alt="Google"
+                  {/* Section 1: Basic Details */}
+                  <div className="mb-4">
+                    <h6 className="fw-bold mb-2">Basic Details</h6>
+                    <p className="text-muted mb-3" style={{ fontSize: '13px' }}>
+                      Fill in your personal details to create your account.
+                    </p>
+
+                    {/* First Name and Last Name */}
+                    <div className="row g-3 mb-3">
+                      <div className="col-md-6">
+                        <input
+                          type="text"
+                          id="firstName"
+                          className="auth-form-input"
+                          placeholder="First Name"
+                          name="name"
+                          onChange={(e) => {
+                            const firstName = e.target.value;
+                            const lastName = values.name?.split(' ')[1] || '';
+                            setFieldValue('name', lastName ? `${firstName} ${lastName}` : firstName);
+                          }}
+                          value={values.name?.split(' ')[0] || ''}
+                          disabled={socialData?.displayName ? true : false}
+                        />
+                      </div>
+                      <div className="col-md-6">
+                        <input
+                          type="text"
+                          id="lastName"
+                          className="auth-form-input"
+                          placeholder="Last Name"
+                          name="lastName"
+                          onChange={(e) => {
+                            const firstName = values.name?.split(' ')[0] || '';
+                            const lastName = e.target.value;
+                            setFieldValue('name', lastName ? `${firstName} ${lastName}` : firstName);
+                          }}
+                          value={values.name?.split(' ').slice(1).join(' ') || ''}
+                          disabled={socialData?.displayName ? true : false}
+                        />
+                      </div>
+                    </div>
+                    {errors.name && touched.name && (
+                      <div className="auth-error-text mb-3">{errors.name as string}</div>
+                    )}
+
+                    {/* Phone Number */}
+                    <div className="mb-3">
+                      <div className="custom-pinput">
+                        <PhoneInput
+                          name="mobileNumber"
+                          placeholder="Phone Number"
+                          defaultCountry="US"
+                          value={values.mobileNumber}
+                          onChange={(e) => setFieldValue('mobileNumber', e)}
+                          className="auth-form-input"
+                        />
+                      </div>
+                      {errors.mobileNumber && touched.mobileNumber && (
+                        <div className="auth-error-text mt-2">
+                          {errors.mobileNumber as string}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Email Address */}
+                    <div className="mb-3">
+                      <input
+                        type="email"
+                        id="email"
+                        className="auth-form-input"
+                        placeholder="Email Address"
+                        name="email"
+                        disabled={socialData?.email ? true : false}
+                        onChange={handleChange}
+                        value={values.email}
                       />
-                      Sign Up with USDA
-                    </button>
-                  </div> */}
-                  <div className="mb-3 position-relative">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Country</span>
-                      <span className="form-label-required">*</span>
-                    </label>
-                    <select
-                      id="country_dropdown"
-                      className="form-control"
-                      name="country"
-                      onChange={handleChange}
-                      // onBlur={handleBlur}
-                      value={values.country}
-                      required
-                      disabled={loginViaUSDA}
-                    >
-                      {countriesList?.map((country) => (
-                        <option key={country.code} value={country.code}>
-                          {country.name}
-                        </option>
-                      ))}
-                    </select>
-                    {errors.country && touched.country && errors.country && (
-                      <p className="text-danger">{errors?.country}</p>
-                    )}
+                      {errors.email && touched.email && (
+                        <div className="auth-error-text mt-2">{errors.email as string}</div>
+                      )}
+                    </div>
+
+                    {/* Country Dropdown */}
+                    <div className="mb-3">
+                      <select
+                        id="country_dropdown"
+                        className="auth-form-input"
+                        name="country"
+                        onChange={handleChange}
+                        value={values.country}
+                        required
+                        disabled={loginViaUSDA}
+                      >
+                        <option value="">Choose your Country</option>
+                        {countriesList?.map((country: any) => (
+                          <option key={country.code} value={country.code}>
+                            {country.name}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.country && touched.country && (
+                        <div className="auth-error-text mt-2">{errors.country}</div>
+                      )}
+                    </div>
                   </div>
 
-                  {/* Email Address */}
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Email Address</span>
-                      <span className="form-label-required">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      className="form-control custom-input"
-                      name="email"
-                      disabled={socialData?.email ? true : false}
-                      onChange={handleChange}
-                      // onBlur={handleBlur}
-                      value={values.email}
-                    />
-                    {errors.email && touched.email && errors.email && (
-                      <p className="text-danger">{errors?.email as string}</p>
-                    )}
-                  </div>
-
-                  {/* password */}
+                  {/* Section 2: Create Password */}
                   {!isSocial?.social && (
-                    <>
-                      {/* login password */}
+                    <div className="mb-4">
+                      <h6 className="fw-bold mb-2">Create Password</h6>
+                      <p className="text-muted mb-3" style={{ fontSize: '13px' }}>
+                        Create a password with at least 8 characters.
+                      </p>
+
+                      {/* Login Password */}
                       <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">
-                            Login Password
-                          </span>
-                          <span className="form-label-required">*</span>
-                        </label>
-                        <div className="input-group flex-nowrap">
+                        <div className="auth-password-wrapper">
                           <input
-                            type={`${!show?.new ? 'password' : 'text'}`}
+                            type={!show?.new ? 'password' : 'text'}
                             id="password"
-                            className="form-control custom-input"
-                            // placeholder="email@example.com"
+                            className="auth-form-input"
+                            placeholder="Login Password"
                             name="password"
                             onChange={handleChange}
-                            // onBlur={handleBlur}
                             value={values.password}
                           />
                           <span
@@ -457,39 +601,30 @@ export default function RegisterControl() {
                               e.preventDefault();
                               setShow({ ...show, new: !show.new });
                             }}
-                            className="input-group-text cursor-pointer"
-                            id="addon-wrapping"
+                            className="auth-password-toggle"
                           >
                             <i
-                              className={`feather-icon icon-${!show?.new ? 'eye-off' : 'eye'
-                                } me-2`}
+                              className={`feather-icon icon-${
+                                !show?.new ? 'eye-off' : 'eye'
+                              }`}
                             ></i>
                           </span>
                         </div>
-                        {errors.password &&
-                          touched.password &&
-                          errors.password && (
-                            <p className="text-danger">{errors?.password}</p>
-                          )}
+                        {errors.password && touched.password && (
+                          <div className="auth-error-text mt-2">{errors.password}</div>
+                        )}
                       </div>
 
-                      {/* confirm password */}
+                      {/* Confirm Password */}
                       <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">
-                            Confirm Password
-                          </span>
-                          <span className="form-label-required">*</span>
-                        </label>
-                        <div className="input-group flex-nowrap">
+                        <div className="auth-password-wrapper">
                           <input
-                            type={`${!show?.old ? 'password' : 'text'}`}
+                            type={!show?.old ? 'password' : 'text'}
                             id="confirm_password"
-                            className="form-control custom-input"
-                            // placeholder="email@example.com"
+                            className="auth-form-input"
+                            placeholder="Confirm Password"
                             name="confirm_password"
                             onChange={handleChange}
-                            // onBlur={handleBlur}
                             value={values.confirm_password}
                           />
                           <span
@@ -497,34 +632,34 @@ export default function RegisterControl() {
                               e.preventDefault();
                               setShow({ ...show, old: !show.old });
                             }}
-                            className="input-group-text cursor-pointer"
-                            id="addon-wrapping"
+                            className="auth-password-toggle"
                           >
                             <i
-                              className={`feather-icon icon-${!show?.old ? 'eye-off' : 'eye'
-                                } me-2`}
+                              className={`feather-icon icon-${
+                                !show?.old ? 'eye-off' : 'eye'
+                              }`}
                             ></i>
                           </span>
                         </div>
-                        {errors.confirm_password &&
-                          touched.confirm_password &&
-                          errors.confirm_password && (
-                            <p className="text-danger">
-                              {errors?.confirm_password}
-                            </p>
-                          )}
+                        {errors.confirm_password && touched.confirm_password && (
+                          <div className="auth-error-text mt-2">
+                            {errors.confirm_password}
+                          </div>
+                        )}
                       </div>
-                    </>
+                    </div>
                   )}
 
-                  {loginViaUSDA ? (
-                    <>
+                  {/* USDA Specific Fields */}
+                  {loginViaUSDA && (
+                    <div className="mb-4">
+                      <h6 className="fw-bold mb-2">USDA Information</h6>
+                      <p className="text-muted mb-3" style={{ fontSize: '13px' }}>
+                        Search and select your USDA entity.
+                      </p>
+
                       {/* Entity Name */}
                       <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">Entity Name</span>
-                          <span className="form-label-required">*</span>
-                        </label>
                         <Select
                           className="custom-react-select"
                           placeholder="Search Entity Name"
@@ -539,8 +674,8 @@ export default function RegisterControl() {
                             handleSelectChange(e, setFieldValue);
                           }}
                           options={entityNameOptions}
-                         isLoading={loadingEntity}  // <-- true when API in progress
-                         loadingMessage={() => "Searching..."} // <-- custom loading text
+                          isLoading={loadingEntity}
+                          loadingMessage={() => "Searching..."}
                           value={
                             (entityNameOptions?.length > 0 &&
                               entityNameOptions?.find(
@@ -552,265 +687,201 @@ export default function RegisterControl() {
                         {errors.entityName &&
                           touched.entityName &&
                           errors.entityName && (
-                            <p className="text-danger">{errors?.entityName}</p>
+                            <div className="auth-error-text mt-2">{errors?.entityName}</div>
                           )}
                       </div>
 
                       {/* Entity Address */}
                       <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">
-                            Entity Address
-                          </span>
-                          <span className="form-label-required">*</span>
-                        </label>
                         <input
                           type="text"
                           id="entityAddress"
-                          className="form-control custom-input"
+                          className="auth-form-input"
                           name="entityAddress"
+                          placeholder="Entity Address"
                           value={values.entityAddress}
                           disabled
                         />
                         {errors.entityAddress &&
                           touched.entityAddress &&
                           errors.entityAddress && (
-                            <p className="text-danger">
+                            <div className="auth-error-text mt-2">
                               {errors?.entityAddress}
-                            </p>
+                            </div>
                           )}
                       </div>
-                    </>
-                  ) : (
-                    <>
-                      {/* Business Name */}
-                      {/* <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">
-                            Business Name
-                          </span>
-                          <span className="form-label-required">*</span>
-                        </label>
+                    </div>
+                  )}
+                  {/* Data Sharing Consent */}
+                  {!loginViaUSDA && (
+                    <div className="mb-4">
+                      <div className="form-check">
                         <input
-                          type="text"
-                          id="business_name"
-                          className="form-control custom-input"
-                          name="business_name"
-                          onChange={handleChange}
-                          onBlur={(e) => handleNameBlur(e, setFieldValue)}
-                          value={values.business_name}
+                          className="form-check-input"
+                          type="checkbox"
+                          id="ssoConsent"
+                          name="ssoConsent"
+                          checked={values.ssoConsent || false}
+                          onChange={(e) => {
+                            setFieldValue('ssoConsent', e.target.checked);
+                          }}
                         />
-                        {errors.business_name &&
-                          touched.business_name &&
-                          errors.business_name && (
-                            <p className="text-danger">
-                              {errors?.business_name}
+                        <label
+                          className="form-check-label d-flex align-items-center"
+                          htmlFor="ssoConsent"
+                        >
+                          <span className="checkbox-label1">
+                            I agree to data sharing across World TradeX platforms
+                          </span>
+                          <RegisterTooltip>
+                            <p className="mb-0 fs-6 text-secondary" style={{ marginBottom: '0' }}>
+                              I authorize <strong>World TradeX</strong> to securely use this account across all its
+                              services to streamline login and onboarding, in accordance with the{' '}
+                              <a href="/privacy-policy" target="_blank" style={{ color: '#183B59', fontWeight: 500 }}>
+                                Privacy Policy
+                              </a>
+                              .
                             </p>
-                          )}
-                      </div> */}
-                    </>
+                          </RegisterTooltip>
+                        </label>
+                      </div>
+                    </div>
                   )}
 
-                  {/* Full Name */}
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Full Name</span>
-                      <span className="form-label-required">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      className="form-control custom-input"
-                      // placeholder="email@example.com"
-                      name="name"
-                      onChange={handleChange}
-                      onBlur={(e) => handleNameBlur(e, setFieldValue)}
-                      value={values.name}
-                      disabled={socialData?.displayName ? true : false}
-                    />
-                    {errors.name && touched.name && errors.name && (
-                      <p className="text-danger">{errors?.name as string}</p>
+                  {/* Terms & Conditions Checkbox */}
+                  <div className="mb-4">
+                    <div className="form-check">
+                      <input
+                        className="form-check-input"
+                        type="checkbox"
+                        id="flexCheckDefault"
+                        name="tc"
+                        checked={values.tc || false}
+                        onChange={(e) => {
+                          setFieldValue('tc', e.target.checked);
+                        }}
+                      />
+                      <label
+                        className="form-check-label"
+                        htmlFor="flexCheckDefault"
+                      >
+                        <p className="checkbox-label1 mb-0">
+                          {' '}
+                          I agree to{' '}
+                          <a
+                            href="/terms"
+                            target="_blank"
+                            style={{ color: '#183B59', fontWeight: 500 }}
+                          >
+                            Terms & Services{' '}
+                          </a>
+                          and{' '}
+                          <a
+                            href="/privacy-policy"
+                            target="_blank"
+                            style={{ color: '#183B59', fontWeight: 500 }}
+                          >
+                            Privacy Policy{' '}
+                          </a>{' '}
+                        </p>
+                      </label>
+                    </div>
+                    {errors.tc && touched.tc && (
+                      <div className="auth-error-text mt-2">
+                        Please agree to the terms and conditions
+                      </div>
                     )}
                   </div>
 
-                  {/* Phone Number */}
-                  <div className="mb-4 col-lg-12 d-flex custom-pinput">
-                    <div className="w-100">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Phone Number</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <PhoneInput
-                        name="mobileNumber"
-                        defaultCountry="US"
-                        placeholder="Eg. 9999065439"
-                        value={values.mobileNumber}
-                        onChange={(e) => setFieldValue('mobileNumber', e)}
-                      />
-                      {errors.mobileNumber &&
-                        touched.mobileNumber &&
-                        errors.mobileNumber && (
-                          <p className="text-danger">
-                            {errors?.mobileNumber as string}
-                          </p>
-                        )}
-                      {/* {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
-                      <p className="text-danger">Mobile Number not verified!</p>
-                    )} */}
-                    </div>
-                  </div>
-                  {values.email && !values.isMobileVerified && (
-                    <div className="w-100 mb-4"></div>
-                  )}
-                  {/* Data Sharing Consent */}
-                  <div className="form-check">
-                    <input
-                      className="form-check-input"
-                      type="checkbox"
-                      id="ssoConsent"
-                      name="ssoConsent"
-                      checked={values.ssoConsent}
-                      onChange={handleChange}
-                    />
-                    <label
-                      className="form-check-label fw-semibold fs-6"
-                      htmlFor="dataSharingConsent"
-                    >
-                      <span className="fs-6 me-1">I agree to data sharing across World TradeX platforms</span>
-                      <Tooltip>
-                        <p className="mb-3 fs-6 text-secondary">
-                          I authorize <strong>World TradeX</strong> to securely use this account across all its
-                          services to streamline login and onboarding, in accordance with the{' '}
-                          <span className="checkbox-label">
-                            <a href="/privacy-policy" target="_blank" className="checkbox-label">
-                              Privacy Policy
-                            </a>
-                            .
-                          </span>
-                        </p>
-                      </Tooltip>
-                      {/* <span className="text-danger">*</span> */}
-                    </label>
-                  </div>
-                  <div className="form-check custom-check w-auto mb-4">
-                    <input
-                      className="form-check-input"
-                      type="checkbox"
-                      id="flexCheckDefault"
-                      name="tc"
-                      checked={values.tc}
-                      onChange={handleChange}
-                    // onBlur={handleBlur}
-                    />
-                    <label
-                      className="form-check-label"
-                      htmlFor="flexCheckDefault"
-                    >
-                      <p className="checkbox-label1 m-0 p-0">
-                        {' '}
-                        I agree to{' '}
-                        <a
-                          href="/terms"
-                          target="_blank"
-                          className="checkbox-label"
-                        >
-                          Terms & Services{' '}
-                        </a>
-                        and{' '}
-                        <a
-                          href="/privacy-policy"
-                          target="_blank"
-                          className="checkbox-label"
-                        >
-                          Privacy Policy{' '}
-                        </a>{' '}
-                      </p>
-                    </label>
-                  </div>
-                  {errors.tc && touched.tc && errors.tc && (
-                    <p className="text-danger mt-6 mt-md-0">
-                      Please agree to the above terms and conditions
-                    </p>
-                  )}
-
-
-                  <div className="d-grid gap-2">
+                  {/* Confirm Button */}
+                  <div className="d-grid mb-4">
                     <button
                       type="submit"
                       disabled={loading}
-                      className="btn-custom mb-4 mt-6"
+                      className="auth-btn-primary"
                     >
                       {!loading ? (
-                        'Register'
+                        'Confirm'
                       ) : (
                         <>
                           <span
-                            className="spinner-border spinner-border-sm loader-btn"
+                            className="spinner-border spinner-border-sm me-2"
                             role="status"
                             aria-hidden="true"
                           ></span>
-                          <span className="sr-only"> Loading...</span>
+                          Creating...
                         </>
                       )}
                     </button>
                   </div>
+                  {/* Social Login Section */}
                   {!isSocial?.social && (
                     <>
-                      <div className="d-flex align-items-center justify-content-center">
-                        <h2 className="fs-5 fw-normal">or</h2>
+                      {/* Divider */}
+                      <div className="auth-divider mb-4">Or Signup with</div>
+
+                      {/* Social Login Buttons */}
+                      <div className="row g-2 mb-4">
+                        <div className="col-6">
+                          <button
+                            type="button"
+                            className="auth-social-btn w-100 d-flex align-items-center justify-content-center gap-2"
+                            onClick={(e) => {
+                              try {
+                                e.preventDefault();
+                                signInWithPopup(auth, provider)
+                                  .then((data: any) => {
+                                    setIsSocial({ social: true, provider: 'Google' });
+                                    setAccessToken(data.user.accessToken);
+                                  })
+                                  .catch((err) => console.log('err', err));
+                              } catch (err) {
+                                console.log('err', err);
+                              }
+                            }}
+                          >
+                            <Image
+                              src={googleIcon}
+                              alt="Google"
+                              width={20}
+                              height={20}
+                            />
+                            Google
+                          </button>
+                        </div>
+                        <div className="col-6">
+                          <button
+                            type="button"
+                            className="auth-social-btn w-100 d-flex align-items-center justify-content-center gap-2"
+                            onClick={(e) => {
+                              try {
+                                e.preventDefault();
+                                signInWithPopup(auth, appleProvider)
+                                  .then((data: any) => {
+                                    setIsSocial({ social: true, provider: 'Apple' });
+                                    setAccessToken(data.user.accessToken);
+                                  })
+                                  .catch((error) => {
+                                    console.log(error.message);
+                                  });
+                              } catch (err) {
+                                console.log('err', err);
+                              }
+                            }}
+                          >
+                            <Image
+                              src={appleIcon}
+                              alt="Apple"
+                              width={20}
+                              height={20}
+                            />
+                            Apple
+                          </button>
+                        </div>
                       </div>
-                      <div className="d-lg-flex gap-2">
-                        {/* Sign Up with Google */}
-                        <button
-                          // disabled={loading}
-                          className="btn-custom1 mb-lg-10 mt-4 h-auto min-h-50px"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            try {
-                              signInWithPopup(auth, provider)
-                                .then((data: any) => {
-                                  setIsSocial({ social: true, provider: 'Google' });
-                                  setAccessToken(data.user.accessToken);
-                                })
-                                .catch((err) => console.log('err', err));
-                            } catch (err) {
-                              console.log('err', err);
-                            }
-                          }}
-                        >
-                          <img
-                            src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-o6hmfy3x2dn.png"
-                            alt="Google"
-                          />
-                          Sign Up with Google
-                        </button>
-                        {/* Sign Up with Apple */}
-                        <button
-                          // disabled={loading}
-                          onClick={(e) => {
-                            try {
-                              e.preventDefault();
-                              signInWithPopup(auth, appleProvider)
-                                .then((data: any) => {
-                                  setIsSocial({ social: true, provider: 'Apple' });
-                                  setAccessToken(data.user.accessToken);
-                                })
-                                .catch((error) => {
-                                  console.log(error.message);
-                                });
-                            } catch (err) {
-                              console.log('err', err);
-                            }
-                          }}
-                          className="btn-custom1 mb-lg-10 mt-4 h-auto min-h-50px"
-                        >
-                          <img
-                            src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-qyizah1tymq.png"
-                            alt="Google"
-                          />
-                          Sign Up with Apple
-                        </button>
-                        {/* Sign Up with USDA */}
+
+                      {/* USDA Sign Up Button */}
+                      <div className="mb-4">
                         <button
                           type="button"
                           onClick={() => {
@@ -821,31 +892,46 @@ export default function RegisterControl() {
                               setFieldValue('entityAddress', '');
                             }
                           }}
-                          className={`btn-custom1 mb-lg-10 my-4 h-auto min-h-50px ${loginViaUSDA ? 'text-white menu-background' : ''
-                            }`}
+                          className={`auth-social-btn w-100 d-flex align-items-center justify-content-center gap-2 ${loginViaUSDA ? 'text-white menu-background' : ''}`}
                         >
-                          <img
+                          <Image
                             src={USDA_LOGO?.src}
-                            className="h-30 me-1 mt-1"
-                            alt="Google"
+                            alt="USDA"
+                            width={20}
+                            height={20}
                           />
                           Sign Up with USDA
                         </button>
                       </div>
                     </>
                   )}
+
+                  {/* Sign In Link */}
+                  <div className="text-center">
+                    <p className="mb-0 auth-footer-text">
+                      I have an account?{' '}
+                      <span
+                        onClick={() => router.push('/login')}
+                        className="auth-footer-link"
+                        style={{ cursor: 'pointer' }}
+                      >
+                        Sign in
+                      </span>
+                    </p>
+                  </div>
                 </form>
               )}
             </Formik>
-          </div>
+          </>
         ) : (
           <OtpPage
             title="Validate OTP"
             backButton={backToSignup}
             email={initialValues?.email}
+            type="signup"
           />
         )}
-      </div>
-    </div>
+      </AuthLayout>
+    </>
   );
 }

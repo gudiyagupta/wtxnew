@@ -261,7 +261,7 @@ const ActiveRfq = ({
 
         {!loading && hasRfqData && !noResults && (
           <>
-            <div className={styles.rfqGrid}>
+            <div className={`${styles.rfqGrid} cursor-pointer`}>
               {rfqs.map((rfq) => (
                 <RfqCard key={rfq.id} rfq={rfq} styles={styles} />
               ))}

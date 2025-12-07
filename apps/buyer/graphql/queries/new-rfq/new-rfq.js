@@ -10,6 +10,7 @@ query GetAllRFQs($input: GetRFQInput!) {
       ... on SellerRFQ {
         id
         typename
+          
         buyerName
         createdFor
         status
@@ -56,6 +57,7 @@ query GetAllRFQs($input: GetRFQInput!) {
         typename
         buyerName
         createdFor
+           
         status
         buyerId
         expectedDeliveryDate
@@ -90,6 +92,7 @@ query GetAllRFQs($input: GetRFQInput!) {
         id
         typename
         buyerName
+          
         createdFor
         status
         buyerId
@@ -117,6 +120,7 @@ query GetAllRFQs($input: GetRFQInput!) {
         isOrderDeliveredToBuyer
         ppdPoId
         poId
+           title
         bstPOId
         openRFQ
         attachments {
@@ -782,7 +786,6 @@ export const GET_ACTIVE_ORDER_DETAILS = gql`
     }
   }
 `;
-
 export const RAISE_OPEN_RFQ_PPD = gql`
  mutation RaiseRFQPPD($input: CreatePPDRFQInput!) {
   raiseRFQPPD(input: $input) {
@@ -800,4 +803,195 @@ export const RAISE_OPEN_RFQ_PPD = gql`
     totalCount
   }
 }
-`;
+`
+export const CREATE_GOX_RFQ=gql`
+mutation CreateTransxRFQ($input: CreateTransxRFQInput!) {
+  createTransxRFQ(input: $input) {
+    success
+    message
+    isBankAdded
+    data
+    statusCounts {
+      new
+      pending
+      open
+      solved
+      closed
+    }
+    totalCount
+  }
+}
+`
+export const GET_TRANSX_RFQ_DETAIL=gql`
+query GetTransxRFQDetails($input: GetPPDRFQDetailsInput!) {
+  getTransxRFQDetails(input: $input) {
+    data {
+      title
+      productName
+      expiryDate
+      estimateTime
+      integrityTracker
+      ppdPoId
+      totalView
+      exceptedAmount
+      deliveryData {
+        PackageDimesions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+          dimensionUnit
+        }
+      }
+      transportedBy
+      createdAt
+      updatedAt
+      overallPrice
+      additionalNotes
+      attachments {
+        url
+        name
+        desc
+        type
+      }
+      expectedPrice
+      isBST
+      deliveryAddress {
+        addressLine1
+        country
+        zipCode
+        addressLine2
+        state
+        city
+        phone
+      }
+      bstPOId
+      pickupAddress {
+        addressLine1
+        country
+        zipCode
+        addressLine2
+        state
+        city
+        phone
+      }
+      PackageDimesions {
+        boxCount
+        height
+        length
+        weight
+        width
+        measurementUnit
+        unit
+        dimensionUnit
+      }
+      ppdPOId
+      quote {
+        estimateTime
+        overallPrice
+        productQuotePrice
+        additionalNotes
+        ppdName
+        ppdId
+        transxName
+        transxId
+        ppdImage {
+          image
+        }
+        furtherNegotiationPossible
+        isBST
+        deliveryAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        bstPOId
+        pickupAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        PackageDimesions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+          dimensionUnit
+        }
+        additionalRequiredProduct {
+          productId
+          name
+          HSNCode
+          image
+          price
+          unit
+          quantity
+          sellerPoId
+          seller
+          orderStatus
+          isSellerOrderRequired
+          serviceType
+          masterTrackingNumber
+          thirdPartyServiceType
+          thirdPartyOrderType
+          logisticsBy
+          labelData
+          provider
+          mandatory
+        }
+        estimatedTime
+        productScore
+        deliveryScore
+        priceScore
+        totalScore
+        quantityScore
+        notesScore
+        estimateTimeScore
+        
+      }
+      quantity
+      unit
+      orderStatus
+      status
+      country
+      isBankAdded
+      transxPlaidAccountAdded
+      transxBankAccountAdded
+      expectedPickupDate
+      expectedDeliveryDate
+      preferredLocation
+      
+    }
+    success
+    message
+  }
+}
+`
+export const ACCEPT_TRANSX_RFQ=gql`
+mutation AcceptTransxRFQ($input: AcceptTransxRFQInput!) {
+  acceptTransxRFQ(input: $input) {
+    data {
+      openRFQ
+      sellerPoId
+      id
+      productName
+    }
+    success
+    message
+  }
+}
+`

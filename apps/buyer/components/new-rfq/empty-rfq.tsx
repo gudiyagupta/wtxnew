@@ -24,10 +24,11 @@ export const EmptyState = ({
       </div>
       <h2 className={styles.emptyTitle}>There are no active RFQs found</h2>
       <p className={styles.emptyDescription}>
-        Post your requirement to get offers from <br/>verified sellers, PPDs, and GoX partners.
+        Post your requirement to get offers from <br/> sellers, PPDs, and GoX partners.
       </p>
       <div className={styles.emptyActions}>
-        <ActionButton label="Post Requirement" onClick={onCreate} variant="primary" styles={styles} manualclass="default-active-button" />
+        <button className={styles.emptyActionsButton} onClick={onCreate}>Post Requirement</button>
+     
         <ActionButton label="Browse Products" onClick={onBrowse} variant="secondary" styles={styles} />
       </div>
     </div>

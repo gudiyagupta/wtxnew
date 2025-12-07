@@ -22,5 +22,7 @@ export interface RfqItem {
   rfqType?: 'open' | 'invited';
   pendingActions?: number;
   highlight?: boolean;
+  createdFor?: string; // 'Seller', 'PPD', 'Transx', etc.
+  typename?: string; // 'SellerRFQ', 'PpdrRFQ', 'TransxRFQ'
 }
 

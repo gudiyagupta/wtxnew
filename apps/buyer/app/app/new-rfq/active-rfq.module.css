@@ -125,6 +125,16 @@
   cursor: pointer;
   white-space: nowrap;
 }
+.emptyActionsButton {
+  background: #404040;
+  border-color:#404040;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  width: 300px;
+  font-size: 15px;
+  color: #ffffff;
+}
 .default-active-button {
   background-color: #d7d7d733 !important;
   color: white !important;

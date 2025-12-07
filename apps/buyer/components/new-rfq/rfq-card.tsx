@@ -1,5 +1,7 @@
 import { EllipsisVertical } from 'lucide-react';
 import { RfqItem, RfqStatus } from './types';
+import parse from 'html-react-parser';
+import moment from 'moment';
 
 type ToneKey = 'Success' | 'Warning' | 'Info' | 'Neutral' | 'Danger';
 
@@ -70,6 +72,52 @@ const getExpiryTone = (expiresOn?: string): ToneKey => {
   return 'Success';
 };
 
+const formatRfqId = (id: string): string => {
+  // Format ID as RFQ followed by numbers (e.g., RFQ9839303)
+  if (!id) {
+    return '';
+  }
+  
+  // If ID already starts with RFQ, return as is
+  if (id.toUpperCase().startsWith('RFQ')) {
+    return id.toUpperCase();
+  }
+  
+  // Extract numbers from ID and format as RFQ + numbers
+  const numbers = id.replace(/\D/g, '');
+  return numbers ? `RFQ${numbers}` : id.toUpperCase();
+};
+
+const formatDateTime = (dateTimeStr: string): string => {
+  if (!dateTimeStr) {
+    return '';
+  }
+  
+  try {
+    return moment(dateTimeStr).format('DD MMM YYYY h:mm A');
+  } catch (e) {
+    return '';
+  }
+};
+
+const getCreatedForLabel = (createdFor?: string, typename?: string): string => {
+  // First try createdFor field
+  if (createdFor) {
+    if (createdFor === 'Seller') return 'Seller';
+    if (createdFor === 'PPD') return 'PPD';
+    if (createdFor === 'Transx') return 'GoX';
+  }
+  
+  // Fallback to typename
+  if (typename) {
+    if (typename === 'SellerRFQ') return 'Seller';
+    if (typename === 'PpdrRFQ') return 'PPD';
+    if (typename === 'TransxRFQ') return 'GoX';
+  }
+  
+  return 'Seller'; // Default fallback
+};
+
 type CardVariant = 'default' | 'ongoing';
 
 export const RfqCard = ({
@@ -81,11 +129,14 @@ export const RfqCard = ({
   rfq: RfqItem;
   styles: Record<string, string>;
   variant?: CardVariant;
-  handleCardClick?: (id: string) => void;
+  handleCardClick?: (id: string, typename: any) => void;
 }) => {
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
   const cardClasses = [styles.rfqCard];
+  const rfqId = formatRfqId(rfq.id);
+  const formattedDateTime = formatDateTime(rfq.createdAt);
+  const createdForLabel = getCreatedForLabel(rfq.createdFor, rfq.typename);
 
   if (variant === 'ongoing' && rfq.highlight) {
     cardClasses.push(styles.rfqCardOngoing);
@@ -96,14 +147,21 @@ export const RfqCard = ({
       className={`${cardClasses.join(' ')} cursor-pointer`}
       onClick={() => {
         if (handleCardClick && rfq.rfqStatus === 'Ongoing_Discussion') {
-          handleCardClick(rfq?.id);
+          handleCardClick(rfq?.id, rfq?.typename);
         }
       }}
     >
       <header className={styles.rfqCardHeader}>
         <div>
-          <h2 className={styles.rfqTitle}>{rfq?.title}</h2>
-          <p className={styles.rfqSubtitle}>For {rfq?.buyer}</p>
+          {formattedDateTime && (
+            <p className={styles.rfqDateTime} style={{ fontSize: '0.875rem', color: '#666', marginBottom: '4px' }}>
+              {formattedDateTime}
+            </p>
+          )}
+          <h2 className={styles.rfqTitle}>
+            {rfqId && `${rfqId} - `}{rfq?.title}
+          </h2>
+          <p className={styles.rfqSubtitle}>For {createdForLabel}</p>
         </div>
         <div className={styles.cardActions}>
           <div>
@@ -123,7 +181,7 @@ export const RfqCard = ({
         </div>
       </header>
 
-      <p className={styles.rfqDescription}>{rfq.description}</p>
+      <p className={styles.rfqDescription}>{parse(rfq.description)}</p>
 
       <div className="d-flex justify-content-between align-items-center">
         <div className={styles.rfqMeta}>
