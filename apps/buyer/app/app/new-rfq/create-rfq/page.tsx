@@ -518,6 +518,7 @@ const ViewRaisedDetails = () => {
         attachments: files,
         expiryDate: values.expiryDate,
         ...(sourcing === 'ppd' ? { expectedPrice: Number(expectedPrice) } : {}),
+        expectedDeliveryDate: values.expectedDeliveryDate,
       };
 
       if (sourcing !== 'ppd') {

@@ -17,7 +17,7 @@ type PaymentModalProps = {
 
 const validationSchema = Yup.object({
   transactionId: Yup.string().required('Transaction ID is required'),
-  paymentReceipt: Yup.string().required('Payment Receipt is required'),
+  paymentReceipt: Yup.string(),
 });
 
 const DirectBankModal: React.FC<PaymentModalProps> = ({
@@ -61,7 +61,7 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
       toast.dismiss(toastId);
     }
   };
-
+console.log("receiptUrl",receiptUrl)
   return (
     <>
       {!showReceipt && (
@@ -149,17 +149,37 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
               <Formik
                 initialValues={{ transactionId: '', paymentReceipt: '' }}
                 validationSchema={validationSchema}
-                onSubmit={(values) => {
+                validateOnChange={false}
+                validateOnBlur={false}
+                onSubmit={async (values, { setSubmitting }) => {
+                  setSubmitting(true);
                   if (!receiptUrl) {
                     toast.error('Please upload a receipt first');
+                    setSubmitting(false);
                     return;
                   }
-                  onSubmit({ transactionId: values.transactionId, receiptUrl });
-                  onClose();
+                  if (!values.transactionId?.trim()) {
+                    toast.error('Please enter transaction ID');
+                    setSubmitting(false);
+                    return;
+                  }
+                  console.log("Submitting direct transfer with values:", {
+                    transactionId: values.transactionId,
+                    receiptUrl: receiptUrl
+                  });
+                  try {
+                    await onSubmit({ transactionId: values.transactionId, receiptUrl });
+                    // Don't close modal here - let parent handle it after API success
+                  } catch (error) {
+                    console.error("Error in onSubmit:", error);
+                    toast.error('Failed to submit payment');
+                  } finally {
+                    setSubmitting(false);
+                  }
                 }}
               >
-                {({ setFieldValue, values }) => (
-                  <Form>
+                {({ setFieldValue, values, isValid, errors, touched, handleSubmit }) => (
+                  <Form onSubmit={handleSubmit}>
                     <div className="form-group text-start mb-3">
                       <label>
                         Transaction ID{' '}
@@ -198,16 +218,16 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
                       <div className="text-danger text-sm">
                         <ErrorMessage name="paymentReceipt" />
                       </div>
-                      {/* {!receiptUrl && (
-                        <div className="text-danger text-sm">Required</div>
-                      )} */}
+                      {!receiptUrl && touched.paymentReceipt && errors.paymentReceipt && (
+                        <div className="text-danger text-sm">Please upload a receipt</div>
+                      )}
                     </div>
 
                     <button
                       type="submit"
                       className="btn btn-success px-5 py-2"
                       disabled={
-                        !values?.paymentReceipt || !values?.transactionId
+                        !receiptUrl || !values?.transactionId?.trim()
                       }
                     >
                       Submit

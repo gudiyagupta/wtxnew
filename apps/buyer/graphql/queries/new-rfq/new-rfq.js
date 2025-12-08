@@ -135,9 +135,10 @@ query GetAllRFQs($input: GetRFQInput!) {
 }
 `
 export const GET_ALL_OPEN_QUOTE=gql`
-query GetQuotesRFQ($input: GetQuotesRFQInput!) {
+query Items($input: GetQuotesRFQInput!) {
   getQuotesRFQ(input: $input) {
     items {
+      transportQuote
       id
       sellerName
       sellerId
@@ -152,9 +153,10 @@ query GetQuotesRFQ($input: GetQuotesRFQInput!) {
       productId
       productName
       productImage
-        productQuotePrice
       productRating
       overallPrice
+      productQuotePrice
+      totalEstimatedValue
       createdAt
       sellerVerified
       hsnCode
@@ -189,10 +191,29 @@ query GetQuotesRFQ($input: GetQuotesRFQInput!) {
       categoryName
       subCategoryName
       farmName
+      unitPrice
+      estimatedTime
+      furtherNegotiationPossible
+      isBST
+      serviceId
+      estimateTransportTime
+      additionalNotes
+      attachments {
+        id
+        name
+        type
+        url
+      }
+      openRFQId
+      buyerId
+      expectedPickupDate
+      expectedDeliveryDate
     }
+    lastKey
+    message
     rfqDetails
     success
-    message
+    totalCount
   }
 }
 `
@@ -823,7 +844,7 @@ mutation CreateTransxRFQ($input: CreateTransxRFQInput!) {
 }
 `
 export const GET_TRANSX_RFQ_DETAIL=gql`
-query GetTransxRFQDetails($input: GetPPDRFQDetailsInput!) {
+query Data($input: GetPPDRFQDetailsInput!) {
   getTransxRFQDetails(input: $input) {
     data {
       title
@@ -835,6 +856,14 @@ query GetTransxRFQDetails($input: GetPPDRFQDetailsInput!) {
       totalView
       exceptedAmount
       deliveryData {
+        deliveryAddress {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+        }
         PackageDimesions {
           boxCount
           height
@@ -890,6 +919,7 @@ query GetTransxRFQDetails($input: GetPPDRFQDetailsInput!) {
       }
       ppdPOId
       quote {
+        id
         estimateTime
         overallPrice
         productQuotePrice
@@ -903,35 +933,7 @@ query GetTransxRFQDetails($input: GetPPDRFQDetailsInput!) {
         }
         furtherNegotiationPossible
         isBST
-        deliveryAddress {
-          addressLine1
-          country
-          zipCode
-          addressLine2
-          state
-          city
-          phone
-        }
         bstPOId
-        pickupAddress {
-          addressLine1
-          country
-          zipCode
-          addressLine2
-          state
-          city
-          phone
-        }
-        PackageDimesions {
-          boxCount
-          height
-          length
-          weight
-          width
-          measurementUnit
-          unit
-          dimensionUnit
-        }
         additionalRequiredProduct {
           productId
           name
@@ -961,7 +963,35 @@ query GetTransxRFQDetails($input: GetPPDRFQDetailsInput!) {
         quantityScore
         notesScore
         estimateTimeScore
-        
+        isSelectedForPayment
+        deliveryAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        PackageDimesions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+          dimensionUnit
+        }
+        pickupAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
       }
       quantity
       unit
@@ -974,10 +1004,10 @@ query GetTransxRFQDetails($input: GetPPDRFQDetailsInput!) {
       expectedPickupDate
       expectedDeliveryDate
       preferredLocation
-      
+      isSelectedForPayment
     }
-    success
     message
+    success
   }
 }
 `

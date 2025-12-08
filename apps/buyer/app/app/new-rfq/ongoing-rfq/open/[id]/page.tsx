@@ -110,9 +110,14 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
       : quote?.estimatedTime 
       ? Number(quote.estimatedTime) 
       : 0,
-    productQuotePrice: quote?.productQuotePrice
-      ? Number(quote.productQuotePrice)
-      : 0,
+    productQuotePrice:
+      quote?.productQuotePrice !== undefined && quote?.productQuotePrice !== null
+        ? Number(quote.productQuotePrice)
+        : 0,
+    // For Transx we treat overallPrice as the transport quote; seller keeps productQuotePrice
+    transportQuotePrice:quote?.transportQuote !== undefined && quote?.transportQuote !== null
+        ? quote.transportQuote
+        : 'N/A',
     overallInvoiceAmount: quote?.overallPrice ? Number(quote.overallPrice) : 0,
     currency: '$',
     hsCode: quote?.HSNCode || rfq?.HSNCode || 'N/A',
@@ -120,6 +125,13 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     subCategory: quote?.subCategory?.name || rfq?.subCategory?.name || 'N/A',
     isHighlighted: quote?.newQuote || quote?.quoteUpdated || false,
     quotationDate: quote?.createdAt || quote?.quoteCreatedAt || rfq?.createdAt || '',
+    quantity: rfq?.quantity,
+    unit: rfq?.unit,
+    integrityTracker: rfq?.integrityTracker,
+    transportType:
+      sourcing === 'TransxRFQ'
+        ? quote?.transportType || quote?.transportedBy || rfq?.transportedBy || ''
+        : quote?.transportType || quote?.transportedBy || rfq?.transportedBy || '',
   };
 };
 
@@ -156,7 +168,6 @@ export default function QuoteDetailPage({
   const [platformfeeamount, setplatformamount] = useState('');
   const [payxResponse, setPayxResponse] = useState<any>([]);
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<'bank' | 'payx'>('bank');
-  const [showUploadReceiptModal, setShowUploadReceiptModal] = useState(false);
   const [showPaymentSection, setShowPaymentSection] = useState(false);
   const [showPayButton, setShowPayButton] = useState(true);
 
@@ -208,7 +219,7 @@ export default function QuoteDetailPage({
     fetchPolicy: 'network-only',
   });
   
-  const { data: transxData } = useQuery(GET_TRANSX_RFQ_DETAIL, {
+  const { data: transxData,refetch: refetchTransxRFQDetails } = useQuery(GET_TRANSX_RFQ_DETAIL, {
     variables: {
       input: {
         quoteId: quoteId || null,
@@ -289,7 +300,7 @@ export default function QuoteDetailPage({
     transactionId: string;
     receiptUrl: string;
   }) => {
-    if (!QuoteDetail) return;
+    // if (!QuoteDetail) return;
 
     toastId = toast.loading('Payment Initiated');
     setIsComponentVisible(true);
@@ -339,6 +350,7 @@ export default function QuoteDetailPage({
         },
       });
       if (data?.createPayment?.success) {
+        setDirectOpen(false); // Close the modal on success
         setTimeout(() => {
           acceptRFQHandler(data?.createPayment?.paymentId);
           setTranferLoader(false);
@@ -353,6 +365,7 @@ export default function QuoteDetailPage({
       console.log(err.message);
       toast.dismiss(toastId);
       setTranferLoader(false);
+      setIsComponentVisible(false);
     }
   };
   console.log("payxResponse",payxResponse)
@@ -492,7 +505,8 @@ export default function QuoteDetailPage({
       if (data?.unSelectQuoteForPayment?.success) {
         toast.success(data?.unSelectQuoteForPayment?.message);
         // Refetch the API
-        await refetchRFQDetails();
+        sourcing === 'TransxRFQ' ? await refetchTransxRFQDetails() : await refetchRFQDetails();
+       
       } else {
         toast.error(data?.unSelectQuoteForPayment?.message || 'Failed to unselect quote for payment');
       }
@@ -658,7 +672,8 @@ export default function QuoteDetailPage({
                       if (selectData?.selectQuoteForPayment?.success) {
                         toast.success(selectData?.selectQuoteForPayment?.message );
                         // Refetch the API
-                        await refetchRFQDetails();
+                        sourcing === 'TransxRFQ' ? await refetchTransxRFQDetails() : await refetchRFQDetails();
+                     
                         
                       
                       } else {
@@ -777,9 +792,11 @@ export default function QuoteDetailPage({
             <PaymentSection
               onPaymentModeChange={(mode) => setSelectedPaymentMode(mode)}
               selectedPaymentMode={selectedPaymentMode}
+              setDirectOpen={setDirectOpen}
               onPayClick={(paymentMode: 'bank' | 'payx') => {
                 if (paymentMode === 'bank') {
-                  setShowUploadReceiptModal(true);
+                  setDirectOpen(true)
+                  
                 } else if (paymentMode === 'payx') {
                   setPAyxOpen(true);
                 }
@@ -937,6 +954,7 @@ export default function QuoteDetailPage({
             <div className={styles.quoteCardWrapper}>
               <QuoteCard 
                 quote={quoteCardData} 
+                sourcing={sourcing}
                 handlequoteclick={(quote: any) => {
                   router.push(`/app/new-rfq/ongoing-rfq/open/${quote.id}?rfqId=${rfqId || quoteId}`);
                 }}
@@ -968,7 +986,7 @@ export default function QuoteDetailPage({
         />
       )}
 
-      {optionMethod && (
+      {/* {optionMethod && (
         <PayxConfirmationModal
           OrderDetail={Rfq_Quote_Detail}
           prefixType={sourcing === 'TransxRFQ' ? 'transx' : 'seller'}
@@ -1006,7 +1024,7 @@ export default function QuoteDetailPage({
             setOptionMethod(false);
           }}
         />
-      )}
+      )} */}
 
       {PayxOpen && (
         <PayXPaymentModal
@@ -1026,27 +1044,22 @@ export default function QuoteDetailPage({
       {showBankConfirmation && (
         <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
       )}
+    {DirectOpen && (
+            <DirectBankModal
+              onClose={() => {
+                setDirectOpen(false);
+                setOptionMethod(false);
+               
+              }}
+              country={Rfq_Quote_Detail?.country}
+              onSubmit={(values: any) => {
+                makeDirectTransferApiCall(values);
+              }}
+                       />
+          )}
+     
 
-      {DirectOpen && (
-        <DirectBankModal
-          onClose={() => {
-            setDirectOpen(false);
-            setOptionMethod(false);
-          }}
-          country={Rfq_Quote_Detail?.country}
-          onSubmit={makeDirectTransferApiCall}
-        />
-      )}
-
-      {showUploadReceiptModal && (
-        <UploadReceiptModal
-          onClose={() => {
-            setShowUploadReceiptModal(false);
-          }}
-          onSubmit={makeDirectTransferApiCall}
-        />
-      )}
-
+    
       {/* Animation Component */}
       {isComponentVisible && (
         <MovingCard
