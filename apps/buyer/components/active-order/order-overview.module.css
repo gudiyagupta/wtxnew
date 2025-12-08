@@ -85,6 +85,7 @@
 .sellerInfo {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
   padding-top: 16px;
   border-top: 1px solid #e5e7eb;

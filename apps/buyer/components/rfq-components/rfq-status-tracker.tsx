@@ -75,6 +75,7 @@ const mapApiStatusToStep = (apiStatus: string): string => {
 
 export default function RFQStatusTracker({ 
   currentStatus = 'Accepted',
+  currentOwner,
   className = '',
   orderId,
   rfqId,

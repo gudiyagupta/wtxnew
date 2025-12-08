@@ -925,6 +925,7 @@ query Data($input: GetPPDRFQDetailsInput!) {
         productQuotePrice
         additionalNotes
         ppdName
+        transportQuote
         ppdId
         transxName
         transxId
@@ -1022,6 +1023,24 @@ mutation AcceptTransxRFQ($input: AcceptTransxRFQInput!) {
     }
     success
     message
+  }
+}
+`
+export const CONNECT_GOX_RFQ_ORDER=gql`
+mutation ConnectOrderToRFQ($input: ConnectOrderToRFQInput!) {
+  connectOrderToRFQ(input: $input) {
+    success
+    message
+    isBankAdded
+    data
+    statusCounts {
+      new
+      pending
+      open
+      solved
+      closed
+    }
+    totalCount
   }
 }
 `

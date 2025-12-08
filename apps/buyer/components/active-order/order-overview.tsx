@@ -33,7 +33,7 @@ export default function OrderOverview({ orderData }: OrderOverviewProps) {
 
   // Get vendor information
   const vendor = orderData.seller || orderData.ppd || orderData.transx;
-  const vendorName = vendor?.businessName || 'N/A';
+  const vendorName = orderData?.farmData?.farmName || 'N/A';
   const isVerified = vendor?.isVerified || false;
 
   // Product information
