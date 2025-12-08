@@ -89,6 +89,13 @@ const OnboardingPage = () => {
       setShowAutofillPopup(true);
     }
   }, [ConsentData]);
+
+  const welcomeName =
+    userDetails?.fullName ||
+    userDetails?.businessName ||
+    stepData?.step1Data?.registeredBusinessName ||
+    (typeof window !== 'undefined' ? localStorage.getItem('userName') || undefined : undefined) ||
+    'User';
   const handleAutofillYes = () => {
     setStepData({
       step1Data: ConsentData?.step1Data,
@@ -151,6 +158,8 @@ const OnboardingPage = () => {
         totalSteps={totalSteps}
         completedCount={completedCount}
         onBack={step > 1 ? handleBack : undefined}
+        backgroundVariant="dashboard"
+        welcomeName={welcomeName}
       >
         {renderStep()}
       </PageStepWrapper>
