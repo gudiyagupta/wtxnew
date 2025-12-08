@@ -492,6 +492,115 @@
   line-height: 1.5;
 }
 
+.transportGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: 0 16px 16px 16px;
+  align-items: start;
+}
+
+.packageList {
+  border-right: 1px solid #e5e7eb;
+  padding-right: 16px;
+}
+
+.packageItem {
+  border-bottom: 1px solid #e5e7eb;
+  padding: 8px 0 8px 0;
+}
+
+.packageHeader {
+  background: transparent;
+  border: none;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 4px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #111827;
+  cursor: pointer;
+}
+
+.packageTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.packageToggle {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.packageBody {
+  padding: 0 4px 8px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.packageSection {
+  /* border-top: 1px solid #e5e7eb; */
+  padding-top: 12px;
+}
+
+.packageSectionTitle {
+  font-weight: 800;
+  font-size: 15px;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.packageGrid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  row-gap: 8px;
+}
+
+.packageLabel {
+  color: #1f2937;
+  font-weight: 500;
+}
+
+.packageValue {
+  text-align: right;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.isOpen .packageHeader {
+  color: #0f172a;
+}
+
+.addressPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 4px;
+}
+
+.addressSection {
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 12px;
+}
+
+.addressTitle {
+  font-weight: 800;
+  font-size: 16px;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.addressText {
+  white-space: pre-line;
+  color: #393939;
+  line-height: 1.5;
+}
+
 .requirementTitle {
   font-weight: 800;
   font-size: 15px;
@@ -536,7 +645,7 @@
 .tableResponsive {
   overflow-x: auto;
   /* margin-bottom: 16px; */
-  border-bottom: 1px solid #e5e7eb;
+  /* border-bottom: 1px solid #e5e7eb; */
 }
 
 .table {
@@ -562,7 +671,7 @@
 .table th {
   font-weight: 600;
   font-size: 14px;
-  color: #374151;
+  color: #393939;
 }
 
 .table td {
@@ -576,6 +685,16 @@
   border: 1px solid #d1d5db;
   border-radius: 6px;
   font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .transportGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .packageList {
+    border-right: none;
+  }
 }
 
 .deleteButton {
