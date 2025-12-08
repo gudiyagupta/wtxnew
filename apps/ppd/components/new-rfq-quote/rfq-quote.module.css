@@ -288,11 +288,123 @@
   justify-content: space-between;
   margin-bottom: 50px;
 }
-
+.changeRequestStatusRow{
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
 .statusChips {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.changeRequestCard {
+  border: 3px solid #f4c20d;
+  border-radius: 14px;
+  background: #fffdf6;
+  padding: 18px 18px 20px 18px;
+  margin-bottom: 50px;
+}
+
+.changeRequestHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.changeRequestTitle {
+  font-size: 20px;
+  font-weight: 700;
+  color: #404040;
+}
+
+.changeRequestActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.actionButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #c7dffb;
+  background: #f3f8ff;
+  color: #1d9bf0;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.actionIcon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.changeRequestBody {
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.changeRequestMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.changeRequestName {
+  font-size: 16px;
+  font-weight: 700;
+  color: #404040;
+  font-style: italic;
+}
+
+.changeRequestTime {
+  font-size: 16px;
+  color: #404040;
+  font-style: italic;
+}
+
+.changeRequestText {
+  font-size: 16px;
+  color: #404040;
+
+  font-style: italic;
+}
+
+.statusActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.iconButton {
+  width: 42px;
+  height: 42px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #6b7280;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.iconButton:hover {
+  background: #f9fafb;
+  border-color: #d0d5dd;
+  color: #111827;
 }
 
 .chip {

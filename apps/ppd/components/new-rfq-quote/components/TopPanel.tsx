@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import styles from '../rfq-quote.module.css';
 
-const TopPanel: React.FC = () => {
+type TopPanelProps = {
+  isViewRfq?: boolean;
+  isChangeRequest?: boolean;
+};
+
+const TopPanel: React.FC<TopPanelProps> = ({ isViewRfq = false, isChangeRequest = false }) => {
   const [expanded, setExpanded] = useState(false);
 
   const preferredVendorLocation =
@@ -9,14 +14,57 @@ const TopPanel: React.FC = () => {
 
   return (
     <div className={styles.topWrapper}>
-      <div className={styles.statusRow}>
+      <div className={isChangeRequest ? styles.changeRequestStatusRow : styles.statusRow}>
         <div className={styles.statusChips}>
           <span className={`${styles.chip} ${styles.chipActive}`}>Active</span>
           <span className={styles.chip}>Open RFQ</span>
           <span className={styles.chip}>For PPD</span>
         </div>
-        <span className={styles.expiryPill}>Expiring in 3 More Days</span>
+        {isViewRfq ? (
+          <div className={styles.statusActions}>
+            <button type="button" className={styles.iconButton} aria-label="Message">
+              <span aria-hidden>💬</span>
+            </button>
+            <button type="button" className={styles.iconButton} aria-label="More options">
+              <span aria-hidden>⋮</span>
+            </button>
+          </div>
+        ) : (
+          <span className={styles.expiryPill}>Expiring in 3 More Days</span>
+        )}
       </div>
+
+      {isChangeRequest && (
+        <div className={styles.changeRequestCard}>
+          <div className={styles.changeRequestHeader}>
+            <div className={styles.changeRequestTitle}>Change Request</div>
+            <div className={styles.changeRequestActions}>
+              <button type="button" className={styles.actionButton}>
+                <span aria-hidden className={styles.actionIcon}>
+                  🧾
+                </span>
+                Update Quotation
+              </button>
+              <button type="button" className={styles.actionButton}>
+                <span aria-hidden className={styles.actionIcon}>
+                  💬
+                </span>
+                Reply on Chat
+              </button>
+            </div>
+          </div>
+          <div className={styles.changeRequestBody}>
+            <div className={styles.changeRequestMeta}>
+              <div className={styles.changeRequestName}>Buyer Business Name</div>
+              <div className={styles.changeRequestTime}>20 Minutes Ago</div>
+            </div>
+            <div className={styles.changeRequestText}>
+              Can you please update your price and timeline to ₹35,000 and 20 days? We have a delivery deadline
+              on 15 March, so we’re looking for someone who can complete it within this timeline.
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className={styles.sellerCard}>
         <span className={styles.verifiedBadge}>✔ Verified Profile</span>

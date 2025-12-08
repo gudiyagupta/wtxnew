@@ -46,7 +46,7 @@ const RfqDetailsView: React.FC = () => {
     <div className={styles.pageWrapper} style={{ paddingTop: 12 }}>
       <div className={styles.inner}>
         {/* Top Card */}
-       <TopPanel />
+       <TopPanel isViewRfq isChangeRequest />
 
         {/* Quote Details */}
         <section className={styles.sectionCard} style={{ marginTop: 16 }}>

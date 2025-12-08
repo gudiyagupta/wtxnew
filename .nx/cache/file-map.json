@@ -8054,7 +8054,7 @@
       },
       {
         "file": "apps/ppd/components/new-rfq-quote/components/TopPanel.tsx",
-        "hash": "11436729714635953288",
+        "hash": "10628958300892038073",
         "deps": [
           "npm:react"
         ]
@@ -8069,7 +8069,7 @@
       },
       {
         "file": "apps/ppd/components/new-rfq-quote/rfq-quote.module.css",
-        "hash": "9779292575472576160"
+        "hash": "9181189571391659007"
       },
       {
         "file": "apps/ppd/components/new-rfq-quote/rfq-submit.tsx",
@@ -9023,7 +9023,7 @@
       },
       {
         "file": "apps/ppd/components/new-rfq-quote/rfq-details-view.tsx",
-        "hash": "965554123934024004",
+        "hash": "9832241960160531312",
         "deps": [
           "npm:react"
         ]
