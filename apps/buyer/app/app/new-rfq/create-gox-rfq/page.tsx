@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Formik, Form } from 'formik'
 import * as Yup from 'yup'
 import toast from 'react-hot-toast'
@@ -68,6 +68,8 @@ const CreateGoxPage = () => {
   const [showDeliveryAddressForm, setShowDeliveryAddressForm] = useState(false)
   const [savingAddress, setSavingAddress] = useState(false)
   const [open, setOpen] = useState(false)
+  const searchParams = useSearchParams()
+  const ppdpoid = searchParams.get('ppdPoId');
   // Helper function to reset address form
   const resetAddressForm = (): Omit<Address, 'id'> => ({
     addressLine1: '',
@@ -765,6 +767,7 @@ const CreateGoxPage = () => {
 
       // Prepare API input
       const input = {
+        ...(ppdpoid && { ppdPoId: ppdpoid } ),
         additionalNotes: values.requirementDetails || null,
         attachments: formattedAttachments,
         transportedBy: values.transportType || null,

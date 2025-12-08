@@ -24,8 +24,12 @@ type SortKey = 'Sort By' | 'asc' | 'desc';
 const mapQuoteToCardData = (
   quote: any,
   totalQuotes: number,
-  rankSort: boolean = true
+  rankSort: boolean = true,
+  sourcing?: string,
+  rfqDetails?: any
 ): QuoteCardData => {
+  const isTransxRFQ = sourcing === 'TransxRFQ';
+
   // Calculate AI match score from totalScore
   const aiMatch = quote?.totalScore ? Math.round(quote.totalScore) : 0;
 
@@ -35,9 +39,22 @@ const mapQuoteToCardData = (
   // Get rating (use averageRating or productRating)
   const rating = quote?.averageRating || quote?.productRating || 0;
 
-  // Format address from pickUpAddress if available, otherwise use N/A
+  // Format address:
+  // - For TransxRFQ prefer deliveryAddress from rfqDetails
+  // - Otherwise use pickUpAddress from quote
   let address = 'N/A';
-  if (quote?.pickUpAddress) {
+  if (sourcing === 'TransxRFQ' && rfqDetails?.deliveryAddress) {
+    const addr = rfqDetails.deliveryAddress;
+    const parts = [
+      addr.addressLine1,
+      addr.addressLine2,
+      addr.city,
+      addr.state,
+      addr.country,
+      addr.zipCode,
+    ].filter(Boolean);
+    address = parts.join(', ') || 'N/A';
+  } else if (quote?.pickUpAddress) {
     const addr = quote.pickUpAddress;
     const parts = [
       addr.addressLine1,
@@ -50,11 +67,21 @@ const mapQuoteToCardData = (
     address = parts.join(', ') || 'N/A';
   }
 
-  // Get estimated days from estimateTime (assuming it's in days)
-  const estimatedDays = quote?.estimateTime ? Number(quote.estimateTime) : 0;
+  // Get estimated days (prefer quote, fallback rfq details)
+  const estimatedDays = quote?.estimateTime
+    ? Number(quote.estimateTime)
+    : rfqDetails?.estimateTime
+    ? Number(rfqDetails.estimateTime)
+    : 0;
 
-  // Get product quote price
-  const productQuotePrice = quote?.productQuotePrice
+  // Get product/transport quote price
+  const productQuotePrice = isTransxRFQ
+    ? quote?.transportQuote
+      ? Number(quote.transportQuote)
+      : quote?.productQuotePrice
+      ? Number(quote.productQuotePrice)
+      : 0
+    : quote?.productQuotePrice
     ? Number(quote.productQuotePrice)
     : 0;
 
@@ -62,6 +89,13 @@ const mapQuoteToCardData = (
   const overallInvoiceAmount = quote?.overallPrice
     ? Number(quote.overallPrice)
     : 0;
+
+  // For TransxRFQ, extract transport-specific fields
+  const transportType =
+    isTransxRFQ && rfqDetails?.transportedBy
+      ? rfqDetails.transportedBy
+      : undefined;
+  const transxName = isTransxRFQ ? quote?.transxName : undefined;
 
   return {
     id: quote?.id || '',
@@ -80,11 +114,15 @@ const mapQuoteToCardData = (
     productQuotePrice: productQuotePrice,
     overallInvoiceAmount: overallInvoiceAmount,
     currency: '$',
-    hsCode: quote?.hsnCode || 'N/A',
-    category: quote?.categoryName || 'N/A',
-    subCategory: quote?.subCategoryName || 'N/A',
+    hsCode: quote?.hsnCode || undefined,
+    category: quote?.categoryName || undefined,
+    subCategory: quote?.subCategoryName || undefined,
     isHighlighted: isHighlighted,
     quotationDate: quote?.createdAt || quote?.quoteCreatedAt || '',
+    // Transport RFQ specific fields
+    transportType: transportType,
+    vehicleType: undefined,
+    transxName: transxName,
   };
 };
 
@@ -121,7 +159,12 @@ const sourcing = searchParams?.get('sourcing') || '';
       variables: {
         input: {
           rfqId: rfqId,
-          rfqType:sourcing==='PpdrRFQ'?"PPD":'Seller',
+          rfqType:
+            sourcing === 'PpdrRFQ'
+              ? 'PPD'
+              : sourcing === 'TransxRFQ'
+              ? 'Seller'
+              : 'Seller',
           ...filterInput,
         },
       },
@@ -159,9 +202,15 @@ const sourcing = searchParams?.get('sourcing') || '';
     });
 
     return filteredQuotes.map((quote: any) =>
-      mapQuoteToCardData(quote, quotes.length, filterInput?.rankSort)
+      mapQuoteToCardData(
+        quote,
+        quotes.length,
+        filterInput?.rankSort,
+        sourcing,
+        rfqDetails
+      )
     );
-  }, [quotes, filterInput?.rankSort, filterInput?.sort, sortValue]);
+  }, [quotes, filterInput?.rankSort, filterInput?.sort, sortValue, sourcing, rfqDetails]);
 
   // Filter quotes based on UI filters
   const filteredSuppliers = useMemo(() => {
@@ -231,6 +280,10 @@ const sourcing = searchParams?.get('sourcing') || '';
 
   const loading = quotesLoading;
   const handleViewProduct = (quote: QuoteCardData) => {
+    if (sourcing === 'TransxRFQ') {
+      // window.location.href = `/app/vehicles`;
+      return;
+    }
     window.location.href = `/product/${quote.productId}`;
   };
   const handleMore = (quote: QuoteCardData) => {
@@ -281,7 +334,7 @@ const sourcing = searchParams?.get('sourcing') || '';
             </div>
 
             {/* RFQ Details Section */}
-            <RfqDetailsCard rfqDetails={rfqDetails} />
+            <RfqDetailsCard rfqDetails={rfqDetails} sourcing={sourcing} />
 
             {/* Search and Filter Toolbar */}
             <RfqToolbar
@@ -305,7 +358,7 @@ const sourcing = searchParams?.get('sourcing') || '';
                     key={supplier.id}
                     quote={supplier}
                     showAllTopButtons={true}
-                    
+                    sourcing={sourcing}
                     handlequoteclick={handlequoteclick}
                     onPayClick={handlequoteclick}
                     onViewProduct={handleViewProduct}

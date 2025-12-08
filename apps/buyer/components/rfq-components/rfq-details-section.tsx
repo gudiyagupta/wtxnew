@@ -1,8 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import moment from 'moment';
 import styles from './new-rfq.module.css';
+import parse from 'html-react-parser';
 
 interface RFQDetailsSectionProps {
   rfqData?: {
@@ -19,12 +20,14 @@ interface RFQDetailsSectionProps {
       phone?: string;
       businessName?: string;
     };
+    transxName?: string;
     PackageDimesions?: {
       length?: number;
       width?: number;
       height?: number;
       weight?: number;
       measurementUnit?: string;
+      dimensionUnit?: string;
       unit?: string;
       boxCount?: number;
     };
@@ -35,6 +38,7 @@ interface RFQDetailsSectionProps {
         height?: number;
         weight?: number;
         measurementUnit?: string;
+        dimensionUnit?: string;
         unit?: string;
         boxCount?: number;
       };
@@ -46,6 +50,16 @@ interface RFQDetailsSectionProps {
       state?: string;
       country?: string;
       zipCode?: string;
+      phone?: string;
+    };
+    deliveryAddress?: {
+      addressLine1?: string;
+      addressLine2?: string;
+      city?: string;
+      state?: string;
+      country?: string;
+      zipCode?: string;
+      phone?: string;
     };
   };
   quoteData?: {
@@ -74,6 +88,16 @@ interface RFQDetailsSectionProps {
       state?: string;
       country?: string;
       zipCode?: string;
+      phone?: string;
+    };
+    deliveryAddress?: {
+      addressLine1?: string;
+      addressLine2?: string;
+      city?: string;
+      state?: string;
+      country?: string;
+      zipCode?: string;
+      phone?: string;
     };
     packageDimensions?: Array<{
       length?: number;
@@ -81,6 +105,7 @@ interface RFQDetailsSectionProps {
       height?: number;
       weight?: number;
       measurementUnit?: string;
+      dimensionUnit?: string;
       unit?: string;
       boxCount?: number;
     }>;
@@ -90,6 +115,7 @@ interface RFQDetailsSectionProps {
       height?: number;
       weight?: number;
       measurementUnit?: string;
+      dimensionUnit?: string;
       unit?: string;
       boxCount?: number;
     };
@@ -143,39 +169,78 @@ const formatPickupAddress = (pickUpAddress?: any) => {
   return lines.length > 0 ? lines : null;
 };
 
+// Generic formatter for pickup/drop address lines
+const formatAddressLines = (address?: any) => {
+  if (!address) return null;
+  const lines: string[] = [];
+  const line1 = [address.addressLine1, address.addressLine2].filter(Boolean).join(' ');
+  if (line1) lines.push(line1);
+  const line2 = [address.city, address.state, address.zipCode].filter(Boolean).join(', ');
+  if (line2) lines.push(line2);
+  if (address.country) lines.push(address.country);
+  if (address.phone) lines.push(address.phone);
+  return lines.length > 0 ? lines : null;
+};
+
 export default function RFQDetailsSection({
   rfqData,
   quoteData,
   sourcing,
   className = '',
 }: RFQDetailsSectionProps) {
+  const isTransxRFQ = sourcing === 'TransxRFQ';
+  const [packageOpenState, setPackageOpenState] = useState<Record<number, boolean>>({});
+
+  const togglePackage = (index: number) => {
+    setPackageOpenState((prev) => ({
+      ...prev,
+      [index]: !(prev[index] ?? true),
+    }));
+  };
+
   // Get pickup address from quote first, then rfq level
   const pickupAddress = quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress;
   const pickupAddressLines = formatPickupAddress(pickupAddress);
+  const dropAddress =
+    quoteData?.deliveryAddress ||
+    // @ts-ignore legacy casing safeguards
+    (quoteData as any)?.DeliveryAddress ||
+    rfqData?.deliveryAddress ||
+    // @ts-ignore legacy casing safeguards
+    (rfqData as any)?.DeliveryAddress;
+  const dropAddressLines = formatAddressLines(dropAddress);
   
   // Determine seller/transx name based on sourcing type
-  const sellerName = sourcing === 'TransxRFQ'
-    ? quoteData?.transxName || 'N/A'
+  const sellerName = isTransxRFQ
+    ? quoteData?.transxName || rfqData?.buyerData?.businessName || rfqData?.buyerData?.fullName || rfqData?.transxName || 'N/A'
     : quoteData?.sellerName || quoteData?.ppdName || 'N/A';
   
-  // Get package dimensions - check multiple locations for TransxRFQ
-  let packageDimensions: any = null;
-  
-  if (sourcing === 'TransxRFQ') {
-    // For TransxRFQ, check in order: quote.PackageDimesions, rfq.deliveryData[0].PackageDimesions, rfq.PackageDimesions
-    if (quoteData?.PackageDimesions) {
-      packageDimensions = quoteData.PackageDimesions;
-    } else if (rfqData?.deliveryData?.[0]?.PackageDimesions) {
-      packageDimensions = rfqData.deliveryData[0].PackageDimesions;
-    } else if (rfqData?.PackageDimesions) {
-      packageDimensions = rfqData.PackageDimesions;
+  // Resolve package dimensions - Transx can have multiple from deliveryData
+  const packageList = useMemo(() => {
+    const deliveryPackages = Array.isArray(rfqData?.deliveryData)
+      ? (rfqData?.deliveryData as Array<any>)
+      : [];
+    const sellerPackages = Array.isArray(quoteData?.packageDimensions)
+      ? (quoteData?.packageDimensions as Array<any>)
+      : [];
+
+    if (isTransxRFQ) {
+      if (quoteData?.PackageDimesions) return [quoteData.PackageDimesions];
+      if (deliveryPackages.length) {
+        return deliveryPackages
+          .map((item) => item?.PackageDimesions)
+          .filter(Boolean);
+      }
+      if (rfqData?.PackageDimesions) return [rfqData.PackageDimesions];
+      return [];
     }
-  } else {
-    // For SellerRFQ, use quote.packageDimensions (array format)
-    if (quoteData?.packageDimensions?.[0]) {
-      packageDimensions = quoteData.packageDimensions[0];
+
+    if (sellerPackages.length) {
+      return [sellerPackages[0]];
     }
-  }
+
+    return [];
+  }, [isTransxRFQ, quoteData?.PackageDimesions, quoteData?.packageDimensions, rfqData?.PackageDimesions, rfqData?.deliveryData]);
 
   return (
     <div className={className}>
@@ -193,45 +258,107 @@ export default function RFQDetailsSection({
                 Package dimension/weight
               </div>
               <div className={styles.subSectionContent}>
-                {packageDimensions ? (
-                  <>
-                    <div className={styles.detailItem}>
-                      <span className={styles.detailLabel}>Length</span>
-                      <span className={styles.detailValue}>
-                        {packageDimensions.length}{' '}
-                        {packageDimensions.measurementUnit || packageDimensions.dimensionUnit || ''}
-                      </span>
+                {packageList.length > 0 ? (
+                  isTransxRFQ ? (
+                    <div className={styles.packageList}>
+                      {packageList.map((pkg: any, index: number) => {
+                        const isOpen = packageOpenState[index] ?? true;
+                        return (
+                          <div key={index} className={styles.packageItem}>
+                            <button
+                              type="button"
+                              className={styles.packageHeader}
+                              onClick={() => togglePackage(index)}
+                            >
+                              <span className={styles.packageTitle}>Package {index + 1}</span>
+                              <span className={styles.packageToggle}>
+                                {isOpen ? '−' : '+'}
+                              </span>
+                            </button>
+                            {isOpen && (
+                              <div className={styles.packageBody}>
+                                <div className={styles.detailItem}>
+                                  <span className={styles.detailLabel}>Length</span>
+                                  <span className={styles.detailValue}>
+                                    {pkg?.length}{' '}
+                                    {pkg?.measurementUnit || pkg?.dimensionUnit || ''}
+                                  </span>
+                                </div>
+                                <div className={styles.detailItem}>
+                                  <span className={styles.detailLabel}>Width</span>
+                                  <span className={styles.detailValue}>
+                                    {pkg?.width}{' '}
+                                    {pkg?.measurementUnit || pkg?.dimensionUnit || ''}
+                                  </span>
+                                </div>
+                                <div className={styles.detailItem}>
+                                  <span className={styles.detailLabel}>Height</span>
+                                  <span className={styles.detailValue}>
+                                    {pkg?.height}{' '}
+                                    {pkg?.measurementUnit || pkg?.dimensionUnit || ''}
+                                  </span>
+                                </div>
+                                <div className={styles.detailItem}>
+                                  <span className={styles.detailLabel}>
+                                    Weight (Per Box)
+                                  </span>
+                                  <span className={styles.detailValue}>
+                                    {pkg?.weight}{' '}
+                                    {pkg?.unit || ''}
+                                  </span>
+                                </div>
+                                <div className={styles.detailItem}>
+                                  <span className={styles.detailLabel}>No. of Boxes</span>
+                                  <span className={styles.detailValue}>
+                                    {pkg?.boxCount || 'N/A'}
+                                  </span>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
-                    <div className={styles.detailItem}>
-                      <span className={styles.detailLabel}>Width</span>
-                      <span className={styles.detailValue}>
-                        {packageDimensions.width}{' '}
-                        {packageDimensions.measurementUnit || packageDimensions.dimensionUnit || ''}
-                      </span>
-                    </div>
-                    <div className={styles.detailItem}>
-                      <span className={styles.detailLabel}>Height</span>
-                      <span className={styles.detailValue}>
-                        {packageDimensions.height}{' '}
-                        {packageDimensions.measurementUnit || packageDimensions.dimensionUnit || ''}
-                      </span>
-                    </div>
-                    <div className={styles.detailItem}>
-                      <span className={styles.detailLabel}>
-                        Weight (Per Box)
-                      </span>
-                      <span className={styles.detailValue}>
-                        {packageDimensions.weight}{' '}
-                        {packageDimensions.unit || ''}
-                      </span>
-                    </div>
-                    <div className={styles.detailItem}>
-                      <span className={styles.detailLabel}>No. of Boxes</span>
-                      <span className={styles.detailValue}>
-                        {packageDimensions.boxCount || 'N/A'}
-                      </span>
-                    </div>
-                  </>
+                  ) : (
+                    <>
+                      <div className={styles.detailItem}>
+                        <span className={styles.detailLabel}>Length</span>
+                        <span className={styles.detailValue}>
+                          {packageList[0]?.length}{' '}
+                          {packageList[0]?.measurementUnit || packageList[0]?.dimensionUnit || ''}
+                        </span>
+                      </div>
+                      <div className={styles.detailItem}>
+                        <span className={styles.detailLabel}>Width</span>
+                        <span className={styles.detailValue}>
+                          {packageList[0]?.width}{' '}
+                          {packageList[0]?.measurementUnit || packageList[0]?.dimensionUnit || ''}
+                        </span>
+                      </div>
+                      <div className={styles.detailItem}>
+                        <span className={styles.detailLabel}>Height</span>
+                        <span className={styles.detailValue}>
+                          {packageList[0]?.height}{' '}
+                          {packageList[0]?.measurementUnit || packageList[0]?.dimensionUnit || ''}
+                        </span>
+                      </div>
+                      <div className={styles.detailItem}>
+                        <span className={styles.detailLabel}>
+                          Weight (Per Box)
+                        </span>
+                        <span className={styles.detailValue}>
+                          {packageList[0]?.weight}{' '}
+                          {packageList[0]?.unit || ''}
+                        </span>
+                      </div>
+                      <div className={styles.detailItem}>
+                        <span className={styles.detailLabel}>No. of Boxes</span>
+                        <span className={styles.detailValue}>
+                          {packageList[0]?.boxCount || 'N/A'}
+                        </span>
+                      </div>
+                    </>
+                  )
                 ) : (
                   <div className={styles.detailItem}>
                     <span className={styles.detailValue}>N/A</span>
@@ -240,37 +367,39 @@ export default function RFQDetailsSection({
               </div>
             </div>
 
-            <div className={styles.detailsSubSection}>
-              <div className={styles.subSectionTitle}>Tracker Requirement</div>
-              <div className={styles.subSectionContent}>
-                {quoteData?.trackerData ? (
-                  <>
+            {!isTransxRFQ && (
+              <div className={styles.detailsSubSection}>
+                <div className={styles.subSectionTitle}>Tracker Requirement</div>
+                <div className={styles.subSectionContent}>
+                  {quoteData?.trackerData ? (
+                    <>
+                      <div className={styles.detailItem}>
+                        <span className={styles.detailLabel}>
+                          Trackers Required Per box
+                        </span>
+                        <span className={styles.detailValue}>
+                          {quoteData.trackerData.trackerRequired || 'N/A'}
+                        </span>
+                      </div>
+                      <div className={styles.detailItem}>
+                        <span className={styles.detailLabel}>Total Cost</span>
+                        <span className={styles.detailValue}>
+                          {quoteData.trackerData.trackerCost
+                            ? `$${Number(
+                                quoteData.trackerData.trackerCost
+                              ).toFixed(2)}`
+                            : 'N/A'}
+                        </span>
+                      </div>
+                    </>
+                  ) : (
                     <div className={styles.detailItem}>
-                      <span className={styles.detailLabel}>
-                        Trackers Required Per box
-                      </span>
-                      <span className={styles.detailValue}>
-                        {quoteData.trackerData.trackerRequired || 'N/A'}
-                      </span>
+                      <span className={styles.detailValue}>N/A</span>
                     </div>
-                    <div className={styles.detailItem}>
-                      <span className={styles.detailLabel}>Total Cost</span>
-                      <span className={styles.detailValue}>
-                        {quoteData.trackerData.trackerCost
-                          ? `$${Number(
-                              quoteData.trackerData.trackerCost
-                            ).toFixed(2)}`
-                          : 'N/A'}
-                      </span>
-                    </div>
-                  </>
-                ) : (
-                  <div className={styles.detailItem}>
-                    <span className={styles.detailValue}>N/A</span>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Right column: Pickup Address + Seller Name */}
@@ -294,6 +423,27 @@ export default function RFQDetailsSection({
               </div>
             </div>
 
+            {isTransxRFQ && (
+              <div className={styles.detailsSubSection}>
+                <div className={styles.subSectionTitle}>Drop Location</div>
+                <div className={styles.subSectionContent}>
+                  {dropAddressLines ? (
+                    <div className={styles.addressBlock}>
+                      {dropAddressLines.map((line: string, index: number) => (
+                        <p key={index} className={styles.addressLine}>
+                          {line}
+                        </p>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className={styles.addressBlock}>
+                      <p className={styles.addressLine}>N/A</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
             <div className={styles.detailsSubSection}>
               <div className={styles.subSectionTitle}>{sellerName}</div>
             </div>
@@ -306,9 +456,9 @@ export default function RFQDetailsSection({
         <div className={styles.sectionTitle}>Additional Notes</div>
         <div className={styles.notesContent}>
           <p className={styles.notesText}>
-            {quoteData?.additionalNotes ||
+            {parse(quoteData?.additionalNotes ||
               rfqData?.additionalNotes ||
-              'No additional notes available.'}
+              'No additional notes available.')}
           </p>
           <p className={styles.negotiationText}>Further Negotiation Possible</p>
           <span>{quoteData?.furtherNegotiationPossible ? 'Yes' : 'No'}</span>

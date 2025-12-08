@@ -24,6 +24,14 @@ export interface QuoteCardData {
   isHighlighted?: boolean;
   isSelectedForPayment?: boolean;
   quotationDate?: string;
+  // Transport RFQ specific fields
+  transportType?: string;
+  vehicleType?: string;
+  transxName?: string;
+  quantity?: number;
+  unit?: string;
+  integrityTracker?: boolean;
+  transportQuotePrice?: number;
 }
 
 interface QuoteCardProps {
@@ -33,6 +41,7 @@ interface QuoteCardProps {
   showpay?: boolean;
   onViewProduct?: any;
   handleMore?: any;
+  sourcing?: string; // 'SellerRFQ' | 'TransxRFQ' | 'PpdrRFQ'
 
   // Top section visibility controls
   /**
@@ -60,6 +69,7 @@ export const QuoteCard = ({
   showpay,
   onViewProduct,
   handleMore,
+  sourcing,
   showAllTopButtons,
   showViewProductButton,
   showViewQuotationButton,
@@ -81,10 +91,16 @@ export const QuoteCard = ({
     cardClasses.push(styles.quoteCardHighlighted);
   }
 
+  // Sourcing flag
+  const isTransxRFQ = sourcing === 'TransxRFQ';
+
   // Calculate star fill
   const fullStars = Math.floor(quote.rating);
   const hasHalfStar = quote.rating % 1 >= 0.5;
   const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+
+  // Label adjustments
+  const viewProductLabel = isTransxRFQ ? 'View Service' : 'View Product';
 
   // Format quotation date
   const formatQuotationDate = () => {
@@ -94,11 +110,39 @@ export const QuoteCard = ({
 
   // Format product code (HS Code + Category)
   const formatProductCode = () => {
+    // For TransxRFQ, don't show product code
+    if (sourcing === 'TransxRFQ') {
+      return '';
+    }
+    // Filter out N/A values and empty strings
     const parts = [quote.hsCode, quote.category, quote.subCategory].filter(
-      Boolean
+      (part) => part && part !== 'N/A' && part.trim() !== ''
     );
-    return parts.join(', ') || 'N/A';
+    // Return empty string if no valid parts, so it won't render
+    return parts.length > 0 ? parts.join(', ') : '';
   };
+
+  // Format transport type for display
+  const formatTransportType = () => {
+    if (!quote.transportType) return '';
+    // Convert camelCase or lowercase to readable format
+    const type = quote.transportType.toLowerCase();
+    if (type === 'road') return 'Road Transport';
+    if (type === 'air') return 'Air Transport';
+    if (type === 'sea') return 'Sea Transport';
+    if (type === 'rail') return 'Rail Transport';
+    return quote.transportType;
+  };
+
+  const showEstimatedRow = !isTransxRFQ || (quote.estimatedDays && quote.estimatedDays > 0);
+  const showQuotePriceRow =
+    !isTransxRFQ ||
+    (quote.transportQuotePrice !== undefined &&
+      quote.transportQuotePrice !== null &&
+      Number(quote.transportQuotePrice) > 0) ||
+    (quote.productQuotePrice !== undefined &&
+      quote.productQuotePrice !== null &&
+      Number(quote.productQuotePrice) > 0);
 
   // Format currency value
   const formatCurrency = (value: number) => {
@@ -230,7 +274,7 @@ export const QuoteCard = ({
                   onViewProduct?.(quote);
                 }}
               >
-                View Product
+                {viewProductLabel}
               </button>
             )}
 
@@ -274,8 +318,14 @@ export const QuoteCard = ({
           <div className={styles.productInfo}>
             <div className={styles.productHeader}>
               <div className={styles.productTitleSection}>
-                <h3 className={styles.productName}>{quote.productName}</h3>
-                <p className={styles.productCode}>{formatProductCode()}</p>
+               { isTransxRFQ?
+              <h3 className={styles.productName}>     Transport Type: {formatTransportType()}</h3>:
+                 
+               <h3 className={styles.productName}>{quote.productName}</h3>
+               }
+                {!isTransxRFQ && formatProductCode() && (
+                  <p className={styles.productCode}>{formatProductCode()}</p>
+                )}
               </div>
               {/* {quote.rating > 0 && ( */}
               <div className={styles.ratingBoxTopRight}>
@@ -292,7 +342,16 @@ export const QuoteCard = ({
               </div>
               {/* )} */}
             </div>
-            <p className={styles.sellerName}>{quote.sellerName}</p>
+            {/* {isTransxRFQ && formatTransportType() && (
+              <p className={styles.productCode}>
+                Transport Type: {formatTransportType()}
+              </p>
+            )} */}
+            <p className={styles.sellerName}>
+              {isTransxRFQ && quote.transxName
+                ? quote.transxName
+                : quote.sellerName}
+            </p>
             {/* {quote.rating > 0 && ( */}
             <div className={`${styles.rating} d-flex align-items-center`}>
               <div className={`${styles.stars} d-flex align-items-center`}>
@@ -315,7 +374,7 @@ export const QuoteCard = ({
             </div>
             {/* )} */}
             <p className={styles.address}>
-              {quote.farmName && (
+              {quote.farmName && !isTransxRFQ && (
                 <span className={styles.farmName}>{quote.farmName}, </span>
               )}
               {quote.address}
@@ -329,21 +388,33 @@ export const QuoteCard = ({
             <span className={styles.detailLabel}>Quotation Date</span>
             <span className={styles.detailValue}>{formatQuotationDate()}</span>
           </div>
-          <div className={styles.detailRow}>
-            <span className={styles.detailLabel}>
-              Estimated Preparation Time (days)
-            </span>
-            <span className={styles.detailValue}>{quote.estimatedDays}</span>
-          </div>
-          <div className={styles.detailRow}>
-            <span className={styles.detailLabel}>
-              Product Quote Price ({quote.currency || '$'})
-            </span>
-            <span className={styles.detailValue}>
-              {quote.currency || '$'}
-              {formatCurrency(quote.productQuotePrice)}
-            </span>
-          </div>
+          {showEstimatedRow && (
+            <div className={styles.detailRow}>
+              <span className={styles.detailLabel}>
+                {isTransxRFQ
+                  ? 'Estimated Transport Time (days)'
+                  : 'Estimated Preparation Time (days)'}
+              </span>
+              <span className={styles.detailValue}>{quote.estimatedDays}</span>
+            </div>
+          )}
+          {showQuotePriceRow && (
+            <div className={styles.detailRow}>
+              <span className={styles.detailLabel}>
+                {isTransxRFQ
+                  ? `Transport Quote Price (${quote.currency || '$'})`
+                  : `Product Quote Price (${quote.currency || '$'})`}
+              </span>
+              <span className={styles.detailValue}>
+                {quote.currency || '$'}
+                {formatCurrency(
+                  isTransxRFQ && quote.transportQuotePrice !== undefined
+                    ? quote.transportQuotePrice
+                    : quote.productQuotePrice
+                )}
+              </span>
+            </div>
+          )}
           <div className={styles.detailRow}>
             <span className={styles.detailLabel}>
               Total Estimated Value ({quote.currency || '$'})
@@ -353,6 +424,22 @@ export const QuoteCard = ({
               {formatCurrency(quote.overallInvoiceAmount)}
             </span>
           </div>
+          {isTransxRFQ && quote.quantity !== undefined && (
+            <div className={styles.detailRow}>
+              <span className={styles.detailLabel}>Quantity for quote</span>
+              <span className={styles.detailValue}>
+                {quote.quantity ||'N/A'} {quote.unit || ''}
+              </span>
+            </div>
+          )}
+          {isTransxRFQ && quote.integrityTracker !== undefined && (
+            <div className={styles.detailRow}>
+              <span className={styles.detailLabel}>Integrity tracker</span>
+              <span className={styles.detailValue}>
+                {quote.integrityTracker ? 'Yes' : 'No'}
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
