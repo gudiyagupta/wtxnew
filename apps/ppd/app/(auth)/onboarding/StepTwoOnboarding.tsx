@@ -6,8 +6,6 @@ import PhoneInputWithCountrySelect from 'react-phone-number-input';
 import { PiBuildingsBold, PiHashBold } from "react-icons/pi";
 import { MdEmail } from "react-icons/md";
 import { IoGlobeSharp } from "react-icons/io5";
-import { FaPhone } from "react-icons/fa6";
-import { FaFileAlt } from "react-icons/fa";
 // custom
 import useOnboarding from './useOnboarding';
 import { StepOnboardingProps } from './interface';
@@ -16,14 +14,15 @@ import {
   CustomDropdown,
   CustomInput,
 } from 'apps/ppd/components';
-import { BACK_ARROW_ICON } from 'apps/ppd/assets';
 import { businessTypeDropdown, industryTypeDropdown } from './constant';
 import stepTwoValidationSchema from 'apps/ppd/validations/onboarding/stepTwoValidation';
-import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
+import layoutStyles from './OnboardingLayout.module.css';
+import { CustomTextArea } from 'apps/ppd/components/customFields/customComponents';
 
 const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
   handleStepChange,
+  onStepComplete,
   isStepCompleted,
   stepData,
   refetchUserDetail,
@@ -71,6 +70,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
         refetchUserDetail();
+        onStepComplete(currentStep);
         // go to next step
         handleStepChange(currentStep + 1);
       } else {
@@ -121,7 +121,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
   return (
     <>
       {/* title */}
-      <h4 className="fw-bold info-title text-center">
+      <h4 className="fw-bold info-title mb-4">
         Additional Business Information
       </h4>
 
@@ -141,20 +141,19 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
           handleChange,
           handleSubmit,
         }) => (
-          <form onSubmit={handleSubmit}>
-            <div className="modal-body">
+          <form onSubmit={handleSubmit} className={layoutStyles.form}>
+            <div className={layoutStyles.scrollArea}>
               {/* Business Registration Number - Required */}
               <Field
                 component={CustomInput}
-                label='Business Registration Number'
+                label="Registered Business Number"
                 name="businessRegistrationNumber"
-                placeHolder="Business Registration Number"
+                placeHolder="Registered Business Number"
                 className="form-control"
                 type="string"
                 icon={<PiHashBold size={16} />}
-                showLabel
-                isRequired={true}
                 showInputBelow
+                showLabel={false}
               />
 
               {/* Type of Business (Input field) - Required */}
@@ -165,9 +164,9 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                 placeHolder="Type of Business"
                 className="form-control"
                 type="string"
-                showLabel
                 icon={<PiBuildingsBold size={16} />}
                 showInputBelow
+                showLabel={false}
                 options={businessTypeDropdown}
                 handleChange={handleChange}
               />
@@ -177,10 +176,10 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                 component={CustomDropdown}
                 label="Type of Industry"
                 name="typeOfIndustry"
-                placeHolder="Type of Industry"
+                placeHolder="Select Industry"
                 className="form-control"
                 type="string"
-                showLabel
+                showLabel={false}
                 showInputBelow
                 options={industryTypeDropdown}
                 handleChange={handleChange}
@@ -189,36 +188,31 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
               {/* Business Email ID - Not Required */}
               <Field
                 component={CustomInput}
-                label="Business Email ID"
+                label="Business Email"
                 name="businessEmailId"
-                placeHolder="Business Email ID"
+                placeHolder="Business Email"
                 className="form-control"
                 type="string"
                 icon={<MdEmail size={16} />}
-                showLabel
+                showLabel={false}
                 showInputBelow
                 isRequired={false}
               />
 
               {/* Business Phone Number - Not Required */}
-              <div className="my-3">
-                <label className="form-label-custom" htmlFor="name">
-                  <FaPhone className='me-1' />
-                  <span className="form-label-custom fw-semibold">
-                    Business Phone
-                  </span>
-                </label>
+              <div className="mt-3">
                 <PhoneInputWithCountrySelect
                   name="businessPhoneNumber"
                   defaultCountry="US"
-                  placeholder="Eg. 9999065439"
+                  placeholder="Business Phone number"
                   value={values?.businessPhoneNumber}
+                  className="custom-pinput w-100"
                   onChange={(e) => {
                     setFieldValue('businessPhoneNumber', e);
                   }}
                 />
                 {errors.businessPhoneNumber && touched.businessPhoneNumber && errors.businessPhoneNumber && (
-                  <p className='text-danger ms-8'>
+                  <p className="text-danger mt-1">
                     {errors?.businessPhoneNumber as string}
                   </p>
                 )}
@@ -227,64 +221,35 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
               {/* Company Website (Input field) - Not Required */}
               <Field
                 component={CustomInput}
-                label="Company Website"
+                label="Website"
                 name="companyWebsite"
-                placeHolder="Company Website"
+                placeHolder="Website"
                 className="form-control"
                 type="string"
                 icon={<IoGlobeSharp size={16} />}
-                showLabel
+                showLabel={false}
                 showInputBelow
                 isRequired={false}
               />
 
               {/* About Company  (Input field) - Not Required */}
               <Field
-                component={CustomInput}
-                label={
-                  <span className="d-flex align-items-center gap-1">
-                    <FaFileAlt size={16}/>
-                    About your business
-                    <Tooltip>Describe your core business activities, products/services, and target customers.</Tooltip>
-                  </span>
-                }
+                component={CustomTextArea}
                 name="aboutCompany"
-                placeHolder="About Company"
+                placeHolder="Provide a short overview of your company and its services."
                 className="form-control"
+                rows={5}
+                style={{ minHeight: '160px' }}
                 type="string"
-                showLabel
+                showLabel={false}
                 showInputBelow
                 isRequired={false}
               />
             </div>
 
-            {/* skip & next button */}
-            <div className="mt-5 d-flex flex-column flex-sm-row justify-content-between gap-3">
-              <button
-                className="btn_light_blue d-flex align-items-center justify-content-center"
-                onClick={() => handleStepChange(currentStep - 1)}
-                disabled={stepWiseOnboardingLoading}
-              >
-                <img
-                  src={BACK_ARROW_ICON?.src}
-                  alt="Back"
-                  className="me-2 h25px"
-                />
-                Back
-              </button>
-              {/* skip & next button */}
+            {/* navigation buttons */}
+            <div className={`${layoutStyles.actions} d-flex flex-column gap-3`}>
               <div className="d-flex flex-column flex-sm-row gap-3 w-100">
-                <button
-                  className="btn_dark_blue flex-fill text-nowrap"
-                  type="submit"
-                  disabled={stepWiseOnboardingLoading}
-                >
-                  {!skipStep && stepWiseOnboardingLoading ? (
-                    <ButtonSpinner />
-                  ) : (
-                    'Next'
-                  )}
-                </button>
                 <button
                   className="btn_light_blue flex-fill text-nowrap"
                   type="button"
@@ -294,7 +259,18 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                   {skipStep && stepWiseOnboardingLoading ? (
                     <ButtonSpinner />
                   ) : (
-                    'Skip & Go Next'
+                    'Skip & Go next'
+                  )}
+                </button>
+                <button
+                  className="btn_dark_blue flex-fill text-nowrap"
+                  type="submit"
+                  disabled={stepWiseOnboardingLoading}
+                >
+                  {!skipStep && stepWiseOnboardingLoading ? (
+                    <ButtonSpinner />
+                  ) : (
+                    'Next'
                   )}
                 </button>
               </div>

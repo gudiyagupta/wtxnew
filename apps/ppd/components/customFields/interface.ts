@@ -6,11 +6,14 @@ export interface customInputProp {
   value: string;
   placeHolder?: string;
   inputClassName?: string;
+  className?: string;
   showLabel?: boolean;
   showError?: boolean;
   showInputBelow?: boolean;
   isRequired?: boolean;
   handleChange?: () => void;
+  style?: React.CSSProperties;
+  rows?: number;
   field: FieldInputProps<any>;
   form: FormikProps<any>;
   innerRef?: React.Ref<HTMLInputElement>;

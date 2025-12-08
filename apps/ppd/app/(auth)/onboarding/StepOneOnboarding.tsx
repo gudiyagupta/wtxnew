@@ -25,10 +25,12 @@ import {
 } from 'apps/ppd/components';
 import CustomAddressInput from './CustomAddressInput';
 import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
+import layoutStyles from './OnboardingLayout.module.css';
 
 const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
   handleStepChange,
+  onStepComplete,
   isStepCompleted,
   stepData,
   refetchUserDetail,
@@ -70,13 +72,17 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
             skipStep: false,
             step1Data: {
               registeredBusinessName: values?.registeredBusinessName,
-              addressLine: values?.addressLine,
-              country: values?.country,
-              provinceState: values?.provinceState,
-              city: values?.city,
-              zipPostalCode: values?.zipPostalCode,
               serviceProvidedIn: values?.serviceProvidedIn,
               businessAssociationNumber: values?.businessAssociationNumber,
+              addresses: [
+                {
+                  addressLine1: values?.addressLine,
+                  country: values?.country,
+                  state: values?.provinceState,
+                  city: values?.city,
+                  zipCode: values?.zipPostalCode,
+                },
+              ],
             },
           },
         },
@@ -86,6 +92,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
         refetchUserDetail();
+        onStepComplete(currentStep);
         // go to next step
         handleStepChange(currentStep + 1);
       } else {
@@ -174,7 +181,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   return (
     <>
       {/* title */}
-      <h4 className="fw-bold info-title text-center">Business Information</h4>
+      <h4 className="fw-bold info-title mb-4">Business Identification</h4>
 
       <Formik
         initialValues={stepOneInitialValues}
@@ -185,23 +192,21 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
         }}
       >
         {({ values, setFieldValue, handleChange, handleSubmit, errors, touched }) => (
-          <>
-            <form onSubmit={handleSubmit}>
-              <div className="modal-body">
-                {/* Registered Business Name - Required */}
+          <form onSubmit={handleSubmit} className={layoutStyles.form}>
+            <div className={layoutStyles.scrollArea}>
+              <div className="d-flex flex-column gap-3">
                 <Field
                   component={CustomInput}
                   label={
-                    <span>
-                      <Building2 size={16} className="me-1" />
+                    <span className="d-flex align-items-center gap-1">
+                      <Building2 size={16} />
                       Registered Business Name
                     </span>
                   }
                   name="registeredBusinessName"
-                  placeHolder="Enter your registered business name"
+                  placeHolder="Registered Business Name"
                   className="form-control"
                   type="string"
-                  showLabel
                   showInputBelow
                 />
 
@@ -215,175 +220,157 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                     </span>
                   }
                   name="businessAssociationNumber"
-                  placeHolder="Enter your business association number"
+                  placeHolder="Business Association Number"
                   className="form-control"
                   type="string"
-                  showLabel
                   showInputBelow
                   isRequired={false}
                 />
-                {/* Service Provided In - Multi Select using react-select */}
-                <div className="d-flex flex-column mt-3">
-                  <div className="col-4">
-                    <label className="form-label-custom fw-semibold text-nowrap">
-                      Service Provided In <span className="form-label-required">*</span>
-                    </label>
-                  </div>
-                  <div className="col-12">
-                    <Select
-                      isMulti
-                      name="serviceProvidedIn"
-                      options={countryOptions}
-                      value={countryOptions.filter(option =>
-                        values.serviceProvidedIn.includes(option.value)
-                      )}
-                      onChange={(selectedOptions) => {
-                        setFieldValue(
-                          'serviceProvidedIn',
-                          selectedOptions ? selectedOptions.map((opt: any) => opt.value) : []
-                        );
-                      }}
-                      className="basic-multi-select"
-                      classNamePrefix="select"
-                      placeholder="Select countries"
-                      onBlur={() => setFieldValue('serviceProvidedIn', values.serviceProvidedIn)}
-                    />
-                    {/* Show validation error */}
-                    {touched.serviceProvidedIn && errors.serviceProvidedIn && (
-                      <div className="text-danger mt-1">
-                        {typeof errors.serviceProvidedIn === 'string'
-                          ? errors.serviceProvidedIn
-                          : Array.isArray(errors.serviceProvidedIn)
-                          ? errors.serviceProvidedIn.join(', ')
-                          : null}
-                      </div>
+
+                <div className="d-flex flex-column gap-1">
+                  <label className="form-label-custom fw-semibold text-nowrap">
+                    Service Provided In <span className="form-label-required">*</span>
+                  </label>
+                  <Select
+                    isMulti
+                    name="serviceProvidedIn"
+                    options={countryOptions}
+                    value={countryOptions.filter(option =>
+                      values.serviceProvidedIn.includes(option.value)
                     )}
-                  </div>
-                </div>
-
-                {/* Registered Business Address - Required */}
-                {/* title */}
-                <h5 className="fw-bold my-6">
-                  Registered Business Address{' '}
-                  <span className="form-label-required">*</span>
-                </h5>
-                <>
-                  {/* Address Line */}
-                  <CustomAddressInput
-                    innerRef={addressRef}
-                    label="Address Line"
-                    name="addressLine"
-                    id="address_line"
-                    placeHolder="123 business street"
-                    className="form-control"
-                    type="string"
-                    showLabel
-                    showInputBelow
-                    countryOptions={countryOptions}
-                    handleCountryChange={handleCountryChange}
-                    handleStateChange={handleStateChange}
+                    onChange={(selectedOptions) => {
+                      setFieldValue(
+                        'serviceProvidedIn',
+                        selectedOptions ? selectedOptions.map((opt: any) => opt.value) : []
+                      );
+                    }}
+                    className="basic-multi-select"
+                    classNamePrefix="select"
+                    placeholder="Select countries"
+                    onBlur={() => setFieldValue('serviceProvidedIn', values.serviceProvidedIn)}
                   />
-
-                  <div className="">
-                    {/* Country */}
-                    <Field
-                      component={CustomDropdown}
-                      label="Country"
-                      name="country"
-                      value={values?.country}
-                      placeHolder="Country"
-                      className="form-control"
-                      type="string"
-                      showLabel
-                      showInputBelow
-                      options={countryOptions}
-                      handleChange={(e: any) => {
-                        handleChange(e);
-                        handleCountryChange(e?.target?.value);
-                      }}
-                    />
-
-                    {/* Province/State */}
-                    <Field
-                      component={CustomDropdown}
-                      label="Province/State"
-                      name="provinceState"
-                      value={values?.provinceState}
-                      placeHolder="Province/State"
-                      className="form-control"
-                      type="string"
-                      showLabel
-                      showInputBelow
-                      options={stateOptions}
-                      handleChange={(e: any) => {
-                        handleChange(e);
-                        handleStateChange(e?.target?.value, values?.country);
-                      }}
-                    />
-                  </div>
-
-                  {/* d-flex gap-2 justify-content-between */}
-                  <div className="">
-                    {/* City */}
-                    <Field
-                      component={CustomDropdown}
-                      label="City"
-                      name="city"
-                      value={values?.city}
-                      placeHolder="City"
-                      className="form-control"
-                      type="string"
-                      showLabel
-                      showInputBelow
-                      options={cityOptions}
-                      handleChange={handleChange}
-                    />
-
-                    {/* Zip/Postal Code */}
-                    <Field
-                      component={CustomInput}
-                      label="Zip/Postal Code"
-                      name="zipPostalCode"
-                      placeHolder="Zip/Postal Code"
-                      className="form-control"
-                      type="string"
-                      showLabel
-                      showInputBelow
-                    />
-                  </div>
-                </>
+                  {touched.serviceProvidedIn && errors.serviceProvidedIn && (
+                    <div className="text-danger mt-1">
+                      {typeof errors.serviceProvidedIn === 'string'
+                        ? errors.serviceProvidedIn
+                        : Array.isArray(errors.serviceProvidedIn)
+                        ? errors.serviceProvidedIn.join(', ')
+                        : null}
+                    </div>
+                  )}
+                </div>
               </div>
 
-              {/* skip & next button */}
-              <div className="mt-5 d-flex flex-wrap gap-3 w-100">
-                {/* Next */}
-                <button
-                  className="flex-grow-1 btn_dark_blue"
-                  type="submit"
-                  disabled={stepWiseOnboardingLoading}
-                >
-                  {!skipStep && stepWiseOnboardingLoading ? (
-                    <ButtonSpinner />
-                  ) : (
-                    'Next'
-                  )}
-                </button>
-                {/* Skip & Go Next */}
-                <button
-                  className="flex-grow-1 btn_light_blue"
-                  type="button"
-                  onClick={handleSkipStep}
-                  disabled={stepWiseOnboardingLoading}
-                >
-                  {skipStep && stepWiseOnboardingLoading ? (
-                    <ButtonSpinner />
-                  ) : (
-                    'Skip & Go Next'
-                  )}
-                </button>
+              <h5 className="fw-bold mt-5 mb-3">
+                Registered Business Address <span className="form-label-required">*</span>
+              </h5>
+
+              <div className="d-flex flex-column gap-3">
+                <CustomAddressInput
+                  innerRef={addressRef}
+                  label="Address Line"
+                  name="addressLine"
+                  id="address_line"
+                  placeHolder="Address Line"
+                  className="form-control"
+                  type="string"
+                  showLabel={false}
+                  showInputBelow
+                  countryOptions={countryOptions}
+                  handleCountryChange={handleCountryChange}
+                  handleStateChange={handleStateChange}
+                />
+
+                <Field
+                  component={CustomDropdown}
+                  label="Country"
+                  name="country"
+                  value={values?.country}
+                  placeHolder="Country"
+                  className="form-control"
+                  type="string"
+                  showLabel={false}
+                  showInputBelow
+                  options={countryOptions}
+                  handleChange={(e: any) => {
+                    handleChange(e);
+                    handleCountryChange(e?.target?.value);
+                  }}
+                  showSelect
+                />
+
+                <Field
+                  component={CustomDropdown}
+                  label="Province/State"
+                  name="provinceState"
+                  value={values?.provinceState}
+                  placeHolder="Province/State"
+                  className="form-control"
+                  type="string"
+                  showLabel={false}
+                  showInputBelow
+                  options={stateOptions}
+                  handleChange={(e: any) => {
+                    handleChange(e);
+                    handleStateChange(e?.target?.value, values?.country);
+                  }}
+                  showSelect
+                />
+
+                <Field
+                  component={CustomDropdown}
+                  label="City"
+                  name="city"
+                  value={values?.city}
+                  placeHolder="City"
+                  className="form-control"
+                  type="string"
+                  showLabel={false}
+                  showInputBelow
+                  options={cityOptions}
+                  handleChange={handleChange}
+                  showSelect
+                />
+
+                <Field
+                  component={CustomInput}
+                  label="Zip/Postal Code"
+                  name="zipPostalCode"
+                  placeHolder="Zip/Postal Code"
+                  className="form-control"
+                  type="string"
+                  showLabel={false}
+                  showInputBelow
+                />
               </div>
-            </form>
-          </>
+            </div>
+
+            <div className={`${layoutStyles.actions} d-flex flex-wrap gap-3`}>
+              <button
+                className="flex-grow-1 btn_light_blue"
+                type="button"
+                onClick={handleSkipStep}
+                disabled={stepWiseOnboardingLoading}
+              >
+                {skipStep && stepWiseOnboardingLoading ? (
+                  <ButtonSpinner />
+                ) : (
+                  'Skip & Go Next'
+                )}
+              </button>
+              <button
+                className="flex-grow-1 btn_dark_blue"
+                type="submit"
+                disabled={stepWiseOnboardingLoading}
+              >
+                {!skipStep && stepWiseOnboardingLoading ? (
+                  <ButtonSpinner />
+                ) : (
+                  'Next'
+                )}
+              </button>
+            </div>
+          </form>
         )}
       </Formik>
     </>

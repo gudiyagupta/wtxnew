@@ -1,6 +1,6 @@
 'use client';
 // third party
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@apollo/client';
 // custom
 import { PageStepWrapper } from 'apps/seller/components';
@@ -15,12 +15,14 @@ import Cookies from 'js-cookie';
 
 const OnboardingPage = () => {
   const [step, setStep] = useState(1);
+  const [completedCount, setCompletedCount] = useState(0);
   const totalSteps = 3;
   const goToStep = (step: number) => setStep(step);
   const [showAutofillPopup, setShowAutofillPopup] = useState(false);
   const [stepData, setStepData] = useState<any>({}); // Store step data manually
 
   const [currentSeller, setCurrentSeller] = useState<any>(null);
+  const hasHydratedCompletedCount = useRef(false);
 
   // api call - to get seller details
   const {
@@ -64,6 +66,17 @@ const OnboardingPage = () => {
     }
   }, [userDetails]);
   useEffect(() => {
+    if (userDetails && !hasHydratedCompletedCount.current) {
+      const initiallyCompleted = [
+        userDetails?.step1Completed,
+        userDetails?.step2Completed,
+        userDetails?.step3Completed,
+      ].filter(Boolean).length;
+      setCompletedCount(initiallyCompleted);
+      hasHydratedCompletedCount.current = true;
+    }
+  }, [userDetails]);
+  useEffect(() => {
     if (ConsentData && Object.keys(ConsentData).length > 0) {
       setShowAutofillPopup(true);
     }
@@ -81,47 +94,49 @@ const OnboardingPage = () => {
     setShowAutofillPopup(false);
   };
 
+  const handleStepComplete = (completedStep: number) => {
+    setCompletedCount((prev) => Math.max(prev, completedStep));
+  };
+
   const renderStep = () => {
     switch (step) {
       case 1:
         return (
-          <StepOneOnboarding
-            currentStep={step}
-            handleStepChange={goToStep}
-            isStepCompleted={userDetails?.step1Completed}
-            stepData={stepData?.step1Data}
-            refetchUserDetail={refetchUserDetail}
-          />
-        );
+            <StepOneOnboarding
+              currentStep={step}
+              handleStepChange={goToStep}
+              onStepComplete={handleStepComplete}
+              isStepCompleted={userDetails?.step1Completed}
+              stepData={stepData?.step1Data}
+              refetchUserDetail={refetchUserDetail}
+            />
+          );
       case 2:
         return (
-          <StepTwoOnboarding
-            currentStep={step}
-            handleStepChange={goToStep}
-            isStepCompleted={userDetails?.step2Completed}
-            stepData={stepData?.step2Data}
-            refetchUserDetail={refetchUserDetail}
-          />
-        );
+            <StepTwoOnboarding
+              currentStep={step}
+              handleStepChange={goToStep}
+              onStepComplete={handleStepComplete}
+              isStepCompleted={userDetails?.step2Completed}
+              stepData={stepData?.step2Data}
+              refetchUserDetail={refetchUserDetail}
+            />
+          );
       case 3:
         return (
-          <StepThreeOnboarding
-            currentStep={step}
-            handleStepChange={goToStep}
-            isStepCompleted={userDetails?.step3Completed}
-            stepData={stepData?.step3Data}
-            refetchUserDetail={refetchUserDetail}
-          />
+            <StepThreeOnboarding
+              currentStep={step}
+              handleStepChange={goToStep}
+              onStepComplete={handleStepComplete}
+              isStepCompleted={userDetails?.step3Completed}
+              stepData={stepData?.step3Data}
+              refetchUserDetail={refetchUserDetail}
+            />
         );
       default:
         return null;
     }
   };
-  const completedCount = [
-    userDetails?.step1Completed,
-    userDetails?.step2Completed,
-    userDetails?.step3Completed,
-  ].filter(Boolean).length;
 
   return (
     <>

@@ -28,6 +28,7 @@ import layoutStyles from './OnboardingLayout.module.css';
 const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
   handleStepChange,
+  onStepComplete,
   isStepCompleted,
   stepData,
   refetchUserDetail,
@@ -83,6 +84,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
         refetchUserDetail();
+        onStepComplete(currentStep);
         // go to next step
         setTimeout(() => {
           handleStepChange(currentStep + 1);

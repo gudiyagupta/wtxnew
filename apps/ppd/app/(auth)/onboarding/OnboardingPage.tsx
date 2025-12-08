@@ -1,6 +1,6 @@
 'use client';
 // third party
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@apollo/client';
 // custom
 import { PageStepWrapper } from 'apps/ppd/components';
@@ -16,6 +16,8 @@ import Cookies from 'js-cookie';
 const OnboardingPage = () => {
   const [step, setStep] = useState(1);
   const totalSteps = 3;
+  const [completedCount, setCompletedCount] = useState(0);
+  const hasHydratedCompletedCount = useRef(false);
 
   const [userId, setUserId] = useState<string | null>(null);
   const [showAutofillPopup, setShowAutofillPopup] = useState(false);
@@ -40,6 +42,10 @@ const OnboardingPage = () => {
 
   const goToStep = (step: number) => {
     setStep(step);
+  };
+
+  const handleStepComplete = (completedStep: number) => {
+    setCompletedCount((prev) => Math.max(prev, completedStep));
   };
 
   useEffect(() => {
@@ -68,10 +74,28 @@ const OnboardingPage = () => {
     }
   }, [userDetails]);
   useEffect(() => {
+    if (userDetails && !hasHydratedCompletedCount.current) {
+      const initiallyCompleted = [
+        userDetails?.step1Completed,
+        userDetails?.step2Completed,
+        userDetails?.step3Completed,
+      ].filter(Boolean).length;
+      setCompletedCount(initiallyCompleted);
+      hasHydratedCompletedCount.current = true;
+    }
+  }, [userDetails]);
+  useEffect(() => {
     if (ConsentData && Object.keys(ConsentData)?.length > 0) {
       setShowAutofillPopup(true);
     }
   }, [ConsentData]);
+
+  const welcomeName =
+    userDetails?.fullName ||
+    userDetails?.businessName ||
+    stepData?.step1Data?.registeredBusinessName ||
+    (typeof window !== 'undefined' ? localStorage.getItem('userName') || undefined : undefined) ||
+    'User';
   const handleAutofillYes = () => {
     setStepData({
       step1Data: ConsentData?.step1Data,
@@ -91,6 +115,7 @@ const OnboardingPage = () => {
           <StepOneOnboarding
             currentStep={step}
             handleStepChange={goToStep}
+            onStepComplete={handleStepComplete}
             isStepCompleted={userDetails?.step1Completed}
             stepData={stepData?.step1Data}
             refetchUserDetail={refetchUserDetail}
@@ -101,6 +126,7 @@ const OnboardingPage = () => {
           <StepTwoOnboarding
             currentStep={step}
             handleStepChange={goToStep}
+            onStepComplete={handleStepComplete}
             isStepCompleted={userDetails?.step2Completed}
             stepData={stepData?.step2Data}
             refetchUserDetail={refetchUserDetail}
@@ -111,6 +137,7 @@ const OnboardingPage = () => {
           <StepThreeOnboarding
             currentStep={step}
             handleStepChange={goToStep}
+            onStepComplete={handleStepComplete}
             isStepCompleted={userDetails?.step3Completed}
             stepData={stepData?.step3Data}
             refetchUserDetail={refetchUserDetail}
@@ -120,11 +147,9 @@ const OnboardingPage = () => {
         return null;
     }
   };
-  const completedCount = [
-    userDetails?.step1Completed,
-    userDetails?.step2Completed,
-    userDetails?.step3Completed,
-  ].filter(Boolean).length;
+  const handleBack = () => {
+    setStep((prev) => (prev > 1 ? prev - 1 : prev));
+  };
 
   return (
     <>
@@ -132,6 +157,9 @@ const OnboardingPage = () => {
         currentStep={step}
         totalSteps={totalSteps}
         completedCount={completedCount}
+        onBack={step > 1 ? handleBack : undefined}
+        backgroundVariant="dashboard"
+        welcomeName={welcomeName}
       >
         {renderStep()}
       </PageStepWrapper>
