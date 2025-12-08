@@ -10,6 +10,7 @@ import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import OrderOverview from 'apps/seller/components/active-order/order-overview';
 import RFQDetailsSection from 'apps/seller/components/rfq-components/rfq-details-section';
 import RFQStatusTracker from 'apps/seller/components/rfq-components/rfq-status-tracker';
+import TrackerInformation from 'apps/seller/components/active-order/tracker-information';
 import styles from './page.module.css';
 import RfqDetailsCard from '../../../../components/active-order/rfq-details-card';
 
@@ -155,8 +156,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             }}
           />
 
+          {/* Tracker Information */}
+
           {/* Show items ready section only when status is Processing */}
         </div>
+        {/* <TrackerInformation /> */}
         <RfqDetailsCard rfqDetails ={rfqData}  />
         {/* Order Overview Section */}
         <OrderOverview orderData={orderData} />

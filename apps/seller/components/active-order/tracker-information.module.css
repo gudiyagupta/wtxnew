@@ -1,0 +1,139 @@
+.tableWrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 800px;
+}
+
+.table thead tr {
+  background: transparent;
+}
+
+.table th {
+  padding: 14px 16px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #111827;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 16px;
+  font-size: 14px;
+  color: #1f2937;
+  font-weight: 500;
+  border-top: 1px solid #edf0f5;
+  vertical-align: middle;
+}
+
+.tableRow {
+  background: #ffffff;
+}
+
+.tableRow:hover {
+  background: #f9fbff;
+}
+
+.boxCell {
+  font-weight: 600;
+  color: #111827;
+}
+
+.trackerInfoCell {
+  color: #374151;
+}
+
+.temperatureCell {
+  min-width: 180px;
+}
+
+.temperatureData {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.tempItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #374151;
+}
+
+.tempIcon {
+  color: #f59e0b;
+  flex-shrink: 0;
+}
+
+.humidityIcon {
+  color: #3b82f6;
+  flex-shrink: 0;
+}
+
+.lastUpdateCell {
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.statusCell {
+  text-align: right;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.statusActive {
+  background: #e6f6eb;
+  color: #2d8a46;
+}
+
+.statusNotFound {
+  background: #e6f6eb;
+  color: #2d8a46;
+}
+
+.connectLink {
+  color: #3b82f6;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.connectLink:hover {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .table {
+    min-width: 600px;
+  }
+
+  .temperatureData {
+    gap: 12px;
+  }
+
+  .table th,
+  .table td {
+    padding: 12px;
+    font-size: 13px;
+  }
+}
+
