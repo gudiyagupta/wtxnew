@@ -178,6 +178,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
 
   // Extract data from API response or use fallback
   const rawUserData = displayUserData.basicInfo || displayUserData || {};
+  const primaryStep1Address = rawUserData.step1Data?.addresses?.[0];
 
   // Helper function to format address
   const formatAddress = (addressObj: any) => {
@@ -210,7 +211,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
     // Basic Info - Handle both buyer and seller data structures
     name: rawUserData.fullName || rawUserData.businessName || rawUserData.step2Data?.businessName || "Unknown User",
     companyName: rawUserData.businessName || rawUserData.step1Data?.registeredBusinessName || rawUserData.step2Data?.businessName || "Unknown",
-    location: rawUserData.country || rawUserData.step1Data?.country || "Unknown",
+    location: rawUserData.country || primaryStep1Address?.country || "Unknown",
     joinedDate: rawUserData.createdAt ? new Date(rawUserData.createdAt).toLocaleDateString() : "Unknown",
     userType: getUserType(),
     
@@ -221,10 +222,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
     // Business Info
     businessType: rawUserData.businessType || rawUserData.step2Data?.typeOfBusiness || "Not specified",
     businessDescription: rawUserData.businessDescription || rawUserData.step2Data?.aboutCompany || "No description available",
-    businessAddress: rawUserData.address ? formatAddress(rawUserData.address) : 
-                     rawUserData.step1Data ? 
-                       `${rawUserData.step1Data.addressLine}, ${rawUserData.step1Data.city}, ${rawUserData.step1Data.provinceState} ${rawUserData.step1Data.zipPostalCode}, ${rawUserData.step1Data.country}` :
-                       "Not specified",
+    businessAddress: rawUserData.address
+      ? formatAddress(rawUserData.address)
+      : primaryStep1Address
+      ? formatAddress(primaryStep1Address)
+      : "Not specified",
     
     // Images & Media
     companyLogo: rawUserData.image || rawUserData.step3Data?.companyLogo?.url || null,
