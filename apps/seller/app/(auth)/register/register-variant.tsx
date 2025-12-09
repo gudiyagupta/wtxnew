@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Formik } from 'formik';
 import { useLazyQuery, useMutation } from '@apollo/client';
 import PhoneInput from 'react-phone-number-input';
@@ -17,7 +17,7 @@ import validationSchema from '../../../validations/registerValidation';
 import socialValidationSchema from '../../../validations/socialSignupValidation';
 import OtpPage from '../../../components/modal/otp';
 import countriesList from '../../../data/countries.json';
-import { clearUserData, handleNameBlur } from 'apps/seller/utils/functions';
+import { clearUserData, handleNameBlur, decodeJWTToken } from 'apps/seller/utils/functions';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
 import useSocialAuth from 'apps/seller/hooks/useSocialAuth';
 import { USDA_LOGO } from 'apps/seller/assets';
@@ -141,9 +141,13 @@ const RegisterTooltip = ({ children }: { children: React.ReactNode }) => {
 
 export default function RegisterControl() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const socialData: any = useSocialAuth();
 
   const [accessToken, setAccessToken] = useState('');
+  const [isInvitedSignup, setIsInvitedSignup] = useState<boolean>(false);
+  const [inviteTokenData, setInviteTokenData] = useState<any>(null);
+  const [tokenProcessed, setTokenProcessed] = useState<boolean>(false);
 
   const [isSocial, setIsSocial] = useState({ social: false, provider: '' });
   const [fcmCalled, setFCMCalled] = useState(false);
@@ -192,7 +196,7 @@ export default function RegisterControl() {
   };
 
   // login via USDA
-  const [entityNameOptions, setEntityNameOptions] = useState([]);
+  const [entityNameOptions, setEntityNameOptions] = useState<any[]>([]);
   const [selectedEntityData, setSelectedEntityData] = useState<any>({});
 
   // api - find USDA entity address based on entity name
@@ -328,6 +332,7 @@ export default function RegisterControl() {
       phoneNo: values?.mobileNumber,
       country: values?.country,
       usdaSignUp: loginViaUSDA,
+      isInvitedSignup: isInvitedSignup,
 
       // Only include ssoConsent if it's actually checked
       ...(values?.ssoConsent && { ssoConsent: values?.ssoConsent }),
@@ -345,7 +350,7 @@ export default function RegisterControl() {
         ...(loginViaUSDA && {
        sellerId:selectedEntityData?.sellerId }
         
-      
+        
         ),
       }
 
@@ -422,6 +427,111 @@ export default function RegisterControl() {
       }));
     }
   }, [socialData]);
+
+  // Handle token from URL for invited signup
+  useEffect(() => {
+    // Prevent processing token multiple times
+    if (tokenProcessed) return;
+    
+    // Get token from URL - try searchParams first, then fallback to window.location
+    let token: string | null = null;
+    try {
+      token = searchParams?.get('token') || null;
+    } catch (e) {
+      // Fallback to window.location if searchParams fails
+      if (typeof window !== 'undefined') {
+        const urlParams = new URLSearchParams(window.location.search);
+        token = urlParams.get('token');
+      }
+    }
+    
+    if (token) {
+      setTokenProcessed(true);
+      try {
+        console.log('Token found, decoding...');
+        // Decode the JWT token
+        const decodedToken: any = decodeJWTToken(token);
+        console.log('Decoded token:', decodedToken);
+        
+        // Check token expiry
+        const currentTime = Math.floor(Date.now() / 1000);
+        if (decodedToken.exp && decodedToken.exp < currentTime) {
+          toast.error('This invitation link has expired. Please request a new one.');
+          // Remove token from URL
+          router.replace('/register');
+          return;
+        }
+
+        // Check if token type is signup-invite (optional check - token might not have type field)
+        // If type exists, it should be 'signup-invite', otherwise we proceed if required fields exist
+        if (decodedToken.type && decodedToken.type !== 'signup-invite') {
+          toast.error('Invalid invitation token.');
+          router.replace('/register');
+          return;
+        }
+
+        // Extract data from token
+        const { sellerId, name, email } = decodedToken;
+        
+        if (!sellerId || !name || !email) {
+          console.error('Missing required fields:', { sellerId, name, email });
+          toast.error('Invalid token data. Missing required information.');
+          router.replace('/register');
+          return;
+        }
+
+        console.log('Token validated, setting up form...');
+        // Set invited signup flag
+        setIsInvitedSignup(true);
+        setInviteTokenData({ sellerId, name, email });
+        
+        // Enable USDA signup mode
+        setLoginViaUSDA(true);
+        
+        // Pre-fill form with token data
+        setInitialValues((prev) => ({
+          ...prev,
+          email: email,
+          name: name,
+          entityName: name, // Set entity name which will trigger address lookup
+        }));
+
+        // Trigger entity search to auto-fill address
+        if (name && name.length >= 3) {
+          console.log('Triggering entity search for:', name);
+          setLoadingENtity(true);
+          findUSDAAction({ variables: { input: { name: name } } });
+        }
+      } catch (error: any) {
+        console.error('Error decoding token:', error);
+        toast.error('Invalid invitation token. Please check the link and try again.');
+        router.replace('/register');
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
+  // Auto-select entity when options are loaded for invited signup
+  useEffect(() => {
+    if (inviteTokenData && entityNameOptions.length > 0 && !selectedEntityData?.sellerId) {
+      const { sellerId, name } = inviteTokenData;
+      
+      // Find matching entity by sellerId if available, otherwise use first result
+      const matchingEntity = entityNameOptions.find(
+        (opt: any) => opt.sellerId === sellerId
+      ) || entityNameOptions[0];
+      
+      if (matchingEntity) {
+        setSelectedEntityData(matchingEntity);
+        setInitialValues((prev) => ({
+          ...prev,
+          entityName: matchingEntity.value,
+          entityAddress: getEntityAddress(matchingEntity),
+        }));
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entityNameOptions, inviteTokenData]);
 
   useEffect(() => {
     clearUserData();
