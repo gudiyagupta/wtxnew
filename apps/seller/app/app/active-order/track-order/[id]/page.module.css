@@ -115,6 +115,26 @@
   gap: 8px;
 }
 
+.trackerSelectWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.lastTransmittedInfo {
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.mapTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 12px;
+}
+
 .lastTransmitted {
   font-size: 13px;
   color: #6b7280;

@@ -469,6 +469,7 @@ export const GET_ORDER_DETAIL = gql`
           weight
           width
         }
+        packageDetails
         paymentId
         paymentMethod
         pickupAddress {
@@ -721,6 +722,7 @@ export const GET_ORDER_DETAIL = gql`
           humidity
           battery
           temperature
+          packageName
         }
         isSampleOrder
       }
@@ -815,4 +817,14 @@ mutation UpdateProductHarvestStatus($productId: ID!, $futureHarvestStatus: Strin
     data
   }
 }
-`
+`;
+
+export const GENERATE_LABEL = gql`
+  mutation GenerateLabel($poId: String!, $packageName: String!) {
+    generateLabel(poId: $poId, packageName: $packageName) {
+      success
+      message
+      labelUrl
+    }
+  }
+`;

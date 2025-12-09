@@ -1,16 +1,21 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useQuery } from '@apollo/client';
+import { useQuery, useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import moment from 'moment';
-import { GET_ORDER_DETAIL } from 'apps/seller/graphql/queries/order';
+import toast from 'react-hot-toast';
+import { GET_ORDER_DETAIL, GENERATE_RQ_CODE_SELLER, GENERATE_LABEL } from 'apps/seller/graphql/queries/order';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import OrderOverview from 'apps/seller/components/active-order/order-overview';
 import RFQDetailsSection from 'apps/seller/components/rfq-components/rfq-details-section';
 import RFQStatusTracker from 'apps/seller/components/rfq-components/rfq-status-tracker';
 import TrackerInformation from 'apps/seller/components/active-order/tracker-information';
+import AddItemsTransportModal from 'apps/seller/components/modal/AddItemsTransportModal';
+import PackageSelectionModal from 'apps/seller/components/modal/PackageSelectionModal';
+import ConfirmationModal from 'apps/seller/components/modal/ConfirmationModal';
+import ShowQRPickupModal from 'apps/seller/components/modal/ShowQRPickupModal';
 import styles from './page.module.css';
 import RfqDetailsCard from '../../../../components/active-order/rfq-details-card';
 
@@ -21,7 +26,19 @@ interface OrderDetailsPageProps {
 export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const router = useRouter();
   const [orderData, setOrderData] = useState<any>(null);
+  const [showAddItemsModal, setShowAddItemsModal] = useState(false);
+  const [showPackageSelectionModal, setShowPackageSelectionModal] = useState(false);
+  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+  const [showQRModal, setShowQRModal] = useState(false);
+  const [qrLoading, setQrLoading] = useState(false);
+  const [labelLoading, setLabelLoading] = useState(false);
+  const [selectedPackages, setSelectedPackages] = useState<any[]>([]);
+  const [confirmed, setConfirmed] = useState(false);
+  const [qrData, setQrData] = useState<any>(null);
   const orderId = params.id;
+  
+  const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
+  const [GenerateLabel] = useMutation(GENERATE_LABEL);
 
   const { data, loading } = useQuery(GET_ORDER_DETAIL, {
     variables: {
@@ -109,6 +126,143 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     trackerData: orderData.trackerData,
   };
 
+  // Handler for Generate QR button
+  const handleGenerateQR = async () => {
+    setQrLoading(true);
+    const toastId = toast.loading('Generating QR code...');
+    try {
+      const { data } = await GenerateQRData({
+        variables: {
+          poId: poId,
+        },
+      });
+      if (data?.generateQRData?.success) {
+        toast.success(data?.generateQRData?.message || 'QR code generated successfully');
+        setQrData(data?.generateQRData?.data);
+        setShowQRModal(true);
+        toast.dismiss(toastId);
+      } else {
+        toast.error(data?.generateQRData?.message || 'Failed to generate QR code');
+        toast.dismiss(toastId);
+      }
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to generate QR code');
+      toast.dismiss(toastId);
+    } finally {
+      setQrLoading(false);
+    }
+  };
+
+  // Handler for Shipping Label - show package selection
+  const handleShippingLabel = () => {
+    if (selectedPackages.length === 0) {
+      toast.error('Please add items first');
+      return;
+    }
+    setShowPackageSelectionModal(true);
+  };
+
+  // Handler for package selection in shipping label
+  const handlePackageSelect = async (packageName: string) => {
+    setLabelLoading(true);
+    const toastId = toast.loading('Generating shipping label...');
+    try {
+      const { data } = await GenerateLabel({
+        variables: {
+          poId: poId,
+          packageName: packageName,
+        },
+      });
+      if (data?.generateLabel?.success && data?.generateLabel?.labelUrl) {
+        toast.success(data?.generateLabel?.message || 'Label generated successfully');
+        // Download the label
+        window.open(data.generateLabel.labelUrl, '_blank');
+        toast.dismiss(toastId);
+      } else {
+        toast.error(data?.generateLabel?.message || 'Failed to generate label');
+        toast.dismiss(toastId);
+      }
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to generate label');
+      toast.dismiss(toastId);
+    } finally {
+      setLabelLoading(false);
+    }
+  };
+
+  // Handler for Confirm button
+  const handleConfirm = () => {
+    setShowConfirmationModal(true);
+  };
+
+  // Handler for confirmation modal - Yes, Done
+  const handleConfirmationYes = () => {
+    setConfirmed(true);
+    setShowConfirmationModal(false);
+  };
+
+  // Handler for confirmation modal - Download Label
+  const handleConfirmationDownloadLabel = () => {
+    setShowConfirmationModal(false);
+    handleShippingLabel();
+  };
+
+  // Handler for Add Items button
+  const handleAddItems = () => {
+    setShowAddItemsModal(true);
+  };
+
+  // Parse packageDetails from API (it might be a JSON string or already an array)
+  const parsePackageDetails = (packageDetails: any): any[] => {
+    if (!packageDetails) return [];
+    if (Array.isArray(packageDetails)) return packageDetails;
+    if (typeof packageDetails === 'string') {
+      try {
+        return JSON.parse(packageDetails);
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  };
+
+  // Get package data from API
+  const packageData = parsePackageDetails(orderData?.packageDetails);
+
+  // Check if order status is READY_FOR_PICKUP_SELLER
+  const showActionButtons = orderData?.orderStatus === 'READY_FOR_PICKUP_SELLER';
+  const isInTransit = orderData?.orderStatus === 'IN_TRANSIT';
+  const itemsAdded = selectedPackages.length > 0;
+
+  // Combine trackerList with selected packages for display
+  const displayTrackerData = () => {
+    const trackerList = orderData?.trackerList && Array.isArray(orderData.trackerList) && orderData.trackerList.length > 0
+      ? orderData.trackerList.map((tracker: any) => ({
+          box: tracker.packageName || tracker.name || '--',
+          trackerInfo: tracker.trackerId || tracker.name || null,
+          temperature: tracker.temperature ?? null,
+          humidity: tracker.humidity ?? null,
+          lastUpdate: tracker.lastUpdatedAt || null,
+          status: tracker.trackerId ? 'Active' : 'Not Found',
+        }))
+      : [];
+
+    // Add selected packages that aren't already in trackerList
+    const selectedPackageNames = new Set(trackerList.map((t: any) => t.box));
+    const additionalPackages = selectedPackages
+      .filter((pkg: any) => !selectedPackageNames.has(pkg.packageName))
+      .map((pkg: any) => ({
+        box: pkg.packageName,
+        trackerInfo: pkg.transxId || null,
+        temperature: null,
+        humidity: null,
+        lastUpdate: null,
+        status: 'Active' as const,
+      }));
+
+    return [...trackerList, ...additionalPackages];
+  };
+
   return (
     <div className={styles.container}>
       <div className={styles.inner}>
@@ -156,11 +310,69 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             }}
           />
 
-          {/* Tracker Information */}
+          {/* Action Buttons - Show when orderStatus is READY_FOR_PICKUP_SELLER */}
+          {showActionButtons && (
+            <div className={styles.actionButtons}>
+              {!itemsAdded ? (
+                // Initially show only Add Items button
+                <button
+                  className={styles.secondaryButton}
+                  onClick={handleAddItems}
+                >
+                  Add Items
+                </button>
+              ) : (
+                // After items added, show Shipping Label and Confirm buttons
+                <>
+                  <button
+                    className={styles.secondaryButton}
+                    onClick={handleShippingLabel}
+                    disabled={labelLoading}
+                  >
+                    {labelLoading ? 'Generating...' : 'Shipping Label'}
+                  </button>
+                  <button
+                    className={styles.secondaryButton}
+                    onClick={handleConfirm}
+                  >
+                    Confirm
+                  </button>
+                  {/* Show Generate QR button only after confirmation */}
+                  {confirmed && (
+                    <button
+                      className={styles.secondaryButton}
+                      onClick={handleGenerateQR}
+                      disabled={qrLoading}
+                    >
+                      {qrLoading ? 'Generating...' : 'Generate QR'}
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          )}
 
-          {/* Show items ready section only when status is Processing */}
+          {/* Track Order button - Show when status is IN_TRANSIT */}
+          {isInTransit && (
+            <div className={styles.actionButtons}>
+              <button
+                className={styles.primaryButton}
+                onClick={() => {
+                  // Navigate to track order page
+                  router.push(`/app/active-order/track-order/${orderId}`);
+                }}
+              >
+                Track Order
+              </button>
+            </div>
+          )}
         </div>
-        {/* <TrackerInformation /> */}
+
+        {/* Show Tracker Information when trackerList exists or selected packages exist */}
+        {(orderData?.trackerList && Array.isArray(orderData.trackerList) && orderData.trackerList.length > 0) ||
+        selectedPackages.length > 0 ? (
+          <TrackerInformation trackerData={displayTrackerData()} />
+        ) : null}
         <RfqDetailsCard rfqDetails ={rfqData}  />
         {/* Order Overview Section */}
         <OrderOverview orderData={orderData} />
@@ -170,6 +382,65 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} />
         </div>
       </div>
+
+      {/* Add Items Modal */}
+      {showAddItemsModal && (
+        <AddItemsTransportModal
+          isOpen={showAddItemsModal}
+          onClose={() => setShowAddItemsModal(false)}
+          packages={packageData}
+          onConfirm={(selectedPackageNames: string[]) => {
+            // Filter selected packages from packageData
+            const selected = packageData.filter((pkg: any) =>
+              selectedPackageNames.includes(pkg.packageName)
+            );
+            setSelectedPackages(selected);
+            setShowAddItemsModal(false);
+            toast.success(`${selected.length} item(s) added successfully`);
+          }}
+        />
+      )}
+
+      {/* Package Selection Modal for Shipping Label */}
+      {showPackageSelectionModal && (
+        <PackageSelectionModal
+          isOpen={showPackageSelectionModal}
+          onClose={() => setShowPackageSelectionModal(false)}
+          packages={selectedPackages.map((pkg: any) => ({
+            packageName: pkg.packageName,
+            transxId: pkg.transxId,
+          }))}
+          onSelect={handlePackageSelect}
+        />
+      )}
+
+      {/* Confirmation Modal */}
+      {showConfirmationModal && (
+        <ConfirmationModal
+          isOpen={showConfirmationModal}
+          onClose={() => setShowConfirmationModal(false)}
+          onConfirm={handleConfirmationYes}
+          onDownloadLabel={handleConfirmationDownloadLabel}
+        />
+      )}
+
+      {/* QR Modal */}
+      {showQRModal && (
+        <ShowQRPickupModal
+          isOpen={showQRModal}
+          onClose={() => setShowQRModal(false)}
+          details={{
+            assignedDriver: orderData?.driverData?.firstName 
+              ? `${orderData.driverData.firstName} ${orderData.driverData.lastName || ''}`.trim()
+              : orderData?.deliveryAddress?.assignedDriverName || 'N/A',
+            connectNumber: orderData?.driverData?.phone || orderData?.deliveryAddress?.phone || 'N/A',
+            vehicle: orderData?.vehicleData?.vehicleNumber || orderData?.deliveryAddress?.assignedVehicleId || 'N/A',
+            poId: poId || 'N/A',
+            expectedDeliveryDate: orderData?.deliveryDate || undefined,
+            generateData: qrData || undefined,
+          }}
+        />
+      )}
     </div>
   );
 }
