@@ -21,10 +21,10 @@ const TransportTypeSelect: React.FC<TransportTypeSelectProps> = ({
   value,
   onChange,
   options = [
-    { value: 'road', label: 'Road Transport' },
-    { value: 'air', label: 'Air Transport' },
-    { value: 'sea', label: 'Sea Transport' },
-    { value: 'rail', label: 'Rail Transport' }
+    { value: 'Road', label: 'Road Transport' },
+    { value: 'Air', label: 'Air Transport' },
+    { value: 'Sea', label: 'Sea Transport' },
+    { value: 'Rail', label: 'Rail Transport' }
   ],
   label,
   error,

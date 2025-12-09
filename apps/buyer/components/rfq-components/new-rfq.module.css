@@ -1099,16 +1099,6 @@
     position: relative;
   }
 
-  .transportGrid::before {
-    content: '';
-    position: absolute;
-    left: 60%;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: #e5e7eb;
-    transform: translateX(-50%);
-  }
 
   .transportLeft {
     display: flex;
