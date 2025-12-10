@@ -103,7 +103,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   // Get ppdPoId from URL params or use orderId as fallback
   const ppdPoId = searchParams?.get('ppdPoId') || orderId;
 
-  const { data, loading } = useQuery(GET_ORDER_DETAIL, {
+  const { data, loading ,refetch:refetchOrderDetails} = useQuery(GET_ORDER_DETAIL, {
     variables: {
       getOrderId: orderId,
     },
@@ -142,7 +142,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         const input: any = {
           buyerId,
           createdFor: ['Transx'],
-          status: ['Raised', 'Ongoing_Discussion'],
+          status: ['Raised', 'Ongoing_Discussion','Accepted'],
           sort: 'NEW_TO_OLD' as const,
           size: 100, // Show more items for table view
           from: 0,
@@ -218,7 +218,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           const input: any = {
             buyerId,
             createdFor: ['Transx'],
-            status: ['Raised', 'Ongoing_Discussion'],
+            status: ['Raised', 'Ongoing_Discussion','Accepted'],
             sort: 'NEW_TO_OLD' as const,
             size: 100,
             from: 0,
@@ -420,6 +420,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             handleAssign={handleAssign}
             getBoxCount={getBoxCount}
             getVendorName={getVendorName}
+            refetchOrderDetails={refetchOrderDetails}
           />
         )}
         {poType === 'Ppd' && (
