@@ -61,6 +61,7 @@ interface SellerOrderProps {
   handleAssign: () => void;
   getBoxCount: (rfq: any) => number;
   getVendorName: (rfq: any) => string;
+  refetchOrderDetails: () => void;
 }
 
 export default function SellerOrder({
@@ -86,6 +87,7 @@ export default function SellerOrder({
   handleAssign,
   getBoxCount,
   getVendorName,
+  refetchOrderDetails,
 }: SellerOrderProps) {
   if (!orderData) return null;
 
@@ -135,6 +137,7 @@ export default function SellerOrder({
           vendor={seller}
           quoteData={quoteData}
           rfqData={rfqData}
+          refetchOrderDetails={refetchOrderDetails}
           onPostSecondaryMarket={() => {
             window.location.href = '/app/secondary-market';
           }}

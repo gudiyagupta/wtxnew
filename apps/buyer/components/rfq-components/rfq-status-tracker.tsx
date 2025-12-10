@@ -43,6 +43,7 @@ interface RFQStatusTrackerProps {
   currency?: string;
   onPayButtonClick?: () => void;
   showPayButton?: boolean;
+  refetchOrderDetails?: () => void;
   // Props for SellerOrderSummary
   orderData?: any;
   vendor?: any;
@@ -107,6 +108,7 @@ export default function RFQStatusTracker({
   orderData,
   vendor,
   quoteData,
+  refetchOrderDetails,
   rfqData,
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);
@@ -406,7 +408,7 @@ export default function RFQStatusTracker({
                 isProcessing={isProcessing}
                 quoteData={quoteData}
                 rfqData={rfqData}
-                poId={transxOrder.transxPo?.bstPOId || transxOrder.transxPo?.ppdPOId || transxOrder.id || poId}
+                poId={ transxOrder.id }
                 packageDetails={filteredPackageDetails}
                 onStartProcessing={async () => {
                   const currentPoId =  transxOrder.id ;
@@ -421,7 +423,7 @@ export default function RFQStatusTracker({
                       variables: {
                         input: {
                           id: currentPoId,
-                          orderStatus: 'OPEN',
+                          orderStatus: 'PROCESSING',
                         },
                       },
                     });
@@ -430,6 +432,7 @@ export default function RFQStatusTracker({
                       toast.error(data?.updateOrder?.message || 'Failed to update order status');
                     } else {
                       toast.success(data?.updateOrder?.message || 'Order status updated to Processing');
+                      refetchOrderDetails?.();
                       // Refetch order status to update the tracker
                       await refetchOrderStatus();
                       // Call custom handler if provided
