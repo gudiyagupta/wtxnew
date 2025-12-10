@@ -1,0 +1,378 @@
+.training-wrapper {
+  max-width: 1100px;
+  padding:5px;
+  margin: 0 auto;
+}
+
+.training-header {
+  margin-bottom: 12px;
+}
+
+.training-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1b2431;
+  margin: 0;
+}
+
+.training-header-separator {
+  border-top: 1px solid #e5e7eb;
+  margin: 8px 0 16px;
+}
+
+.training-search {
+  padding-bottom: 16px;
+}
+
+.training-table {
+  border-radius: 10px;
+  overflow: hidden;
+
+}
+
+.training-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f6f8fc;
+  color: #748197;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.training-row {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32px 20px;
+  border: 1px solid #D7D7D7;
+  transition: background-color 0.2s ease;
+}
+
+.training-row:hover {
+  background-color: #f9fbff;
+}
+
+.training-row-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+
+.training-row-thumb {
+  width:116px;
+  height: 116px;
+  border-radius: 12px;
+  background: #ffffff;
+  display: flex;
+  border: 1px solid #D7D7D7;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.training-row-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.training-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.training-row-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2a3d;
+  margin: 0;
+}
+
+.training-row-desc {
+  font-size: 16px;
+  color: #5c667a;
+  margin: 0;
+}
+
+.training-row-action button {
+  border: none;
+  background-color: #183b59;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.training-row-action button:hover {
+  background-color: #142f47;
+  box-shadow: 0 8px 18px rgba(24, 59, 89, 0.18);
+}
+
+.training-empty {
+  padding: 48px 0;
+  text-align: center;
+  color: #6f7a8c;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .training-wrapper {
+    padding: 20px 16px 32px;
+  }
+
+  .training-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .training-row-action button {
+    width: 100%;
+    text-align: center;
+    
+  }
+}
+
+.training-detail-page {
+  background: #ffffff;
+  min-height: calc(100vh - 80px);
+  padding: 10px;
+}
+
+.training-detail-wrapper {
+  margin: 0 auto;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.training-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0 8px;
+}
+
+.training-detail-back-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.training-detail-back-button img {
+  width: 20px;
+  height: 20px;
+}
+
+.training-detail-back-button:hover {
+  opacity: 0.8;
+}
+
+.training-detail-heading {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.training-detail-card {
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  padding: 20px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.training-detail-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.training-detail-card--main {
+  max-width: none;
+  width: 100%;
+  min-height: 162px;
+  border-radius: 10px;
+  border-width: 1px;
+  padding: 16px 20px 12px;
+  gap: 10px;
+}
+
+.training-detail-divider {
+  border-top: 1px solid #e5e7eb;
+  margin: 4px 0 2px;
+}
+
+.training-detail-card-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0;
+}
+
+.training-detail-info {
+  display: flex;
+  flex-direction: column;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+.training-detail-info-row {
+  display: flex;
+  justify-content: space-between!important;
+  gap: 16px;
+  padding: 6px 18px;
+  background: #ffffff;
+}
+
+
+.training-detail-info-row--rich {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.training-detail-info-row--rich .training-detail-info-value {
+  text-align: left;
+}
+.training-detail-info-label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1.6;
+  color: #1f2937;
+  letter-spacing: 0;
+} 
+
+ .training-detail-info-value {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  font-style: normal;
+  color: #1f2937;
+  line-height: 1.6;
+  letter-spacing: 0;
+  text-align: right;
+}
+
+
+.training-detail-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #edf1f7;
+}
+
+.training-detail-card-header--compact {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.training-detail-section-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0;
+}
+
+.training-detail-empty {
+  font-size: 15px;
+  color: #748197;
+  margin: 12px 0 0;
+}
+
+.training-attachments-list {
+  display: flex;
+  gap: 16px;
+}
+
+.training-attachment-card {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #FFFfff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 14px;
+  min-height: 140px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.training-attachment-card:hover {
+  border-color: #d1d5db;
+  box-shadow: 0 8px 16px rgba(17, 24, 39, 0.08);
+}
+
+.training-attachment-card .training-attachment {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 130px;
+  object-fit: contain;
+}
+
+.training-detail-thumbnail {
+  align-items: center;
+}
+
+.training-detail-thumbnail-img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+}
+
+@media (max-width: 768px) {
+  .training-detail-page {
+    padding: 24px 0 32px;
+  }
+
+  .training-detail-card {
+    padding: 20px;
+  }
+
+  .training-detail-card-title {
+    font-size: 18px;
+  }
+
+  .training-detail-info-row {
+    grid-template-columns: 1fr;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px 0;
+  }
+
+  .training-detail-info-label {
+    flex: unset;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .training-detail-info-value {
+    width: 100%;
+    font-size: 14px;
+  }
+
+  .training-attachments-list {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+}
