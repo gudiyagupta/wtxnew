@@ -1,16 +1,22 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import ReactPaginate from 'react-paginate';
 
 interface PaginatedItemsProps {
   itemsPerPage: number;
   items: any;
   setItemOffset: any;
+  currentPage: number;
+  previousLabel?: React.ReactNode;
+  nextLabel?: React.ReactNode;
 }
 
 const PaginatedItems: React.FC<PaginatedItemsProps> = ({
   itemsPerPage,
   items,
   setItemOffset,
+  currentPage,
+  previousLabel = '< Previous',
+  nextLabel = 'Next >',
 }) => {
   const pageCount: number = Math.ceil(items?.length / itemsPerPage);
   const handlePageClick = (event: { selected: number }): void => {
@@ -23,17 +29,18 @@ const PaginatedItems: React.FC<PaginatedItemsProps> = ({
         {items?.length > 10 && (
           <ReactPaginate
             breakLabel="..."
-            nextLabel="Next >"
+            nextLabel={nextLabel}
             onPageChange={handlePageClick}
             // pageRangeDisplayed={5}
             pageCount={pageCount}
-            previousLabel="< Previous"
+            previousLabel={previousLabel}
             renderOnZeroPageCount={null}
             breakClassName={'break-me'}
             // marginPagesDisplayed={2}
             containerClassName={'custom-pagination'}
             activeClassName={'selected'}
             disabledClassName={'disabled'}
+            forcePage={currentPage}
           />
         )}
       </div>
