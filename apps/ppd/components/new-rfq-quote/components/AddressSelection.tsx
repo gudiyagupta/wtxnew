@@ -1,5 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Field, FormikErrors, FormikTouched } from 'formik';
+import { useQuery, useMutation } from '@apollo/client';
+import Cookies from 'js-cookie';
+import toast from 'react-hot-toast';
+import { GET_USER_DATA } from '../../../graphql/queries/index';
+import { ADD_STEP1_ADDRESS, DELETE_STEP1_ADDRESS } from '../../../graphql/mutation/query/index';
+import ConfirmationModal from './ConfirmationModal';
 import styles from '../rfq-quote.module.css';
 
 interface AddressSelectionProps {
@@ -7,40 +13,37 @@ interface AddressSelectionProps {
   errors: FormikErrors<any>;
   touched: FormikTouched<any>;
   setFieldValue: (field: string, value: unknown) => void;
+  rfqData?: any;
 }
+
+type Address = {
+  id: string;
+  title: string;
+  line1: string;
+  line2?: string;
+  contact?: string;
+  addressLine1: string;
+  addressLine2?: string;
+  city: string;
+  state: string;
+  country: string;
+  zipCode: string;
+};
 
 const AddressSelection: React.FC<AddressSelectionProps> = ({
   values,
   errors,
   touched,
   setFieldValue,
+  rfqData,
 }) => {
-  type Address = {
-    id: string;
-    title: string;
-    line1: string;
-    line2?: string;
-    contact?: string;
-  };
-
-  const [addresses, setAddresses] = useState<Address[]>([
-    {
-      id: 'addr-blue-harvest',
-      title: 'Blue Harvest Foods',
-      line1: '88 Willow Creek Road, Madison, Wisconsin, USA – 53703',
-      contact: 'Sarah Lin, +1 608-555-2014, contact@blueharvestfoods.com',
-    },
-    {
-      id: 'addr-green-valley',
-      title: 'Green Valley Organics',
-      line1: '45 Sunrise Avenue, Springfield, Illinois, USA – 62701',
-      contact: 'Amiko Jordan, +1 312-456-7890, contact@greenvalleyfarms.com',
-    },
-  ]);
-
+  const userId = Cookies.get('userId');
+  const [addresses, setAddresses] = useState<Address[]>([]);
   const [showAddForm, setShowAddForm] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [addressToDelete, setAddressToDelete] = useState<Address | null>(null);
   const [newAddress, setNewAddress] = useState({
-    title: '',
     addressLine1: '',
     addressLine2: '',
     city: '',
@@ -52,6 +55,133 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
 
   const addressLine1Ref = useRef<HTMLInputElement | null>(null);
   const autocompleteRef = useRef<any>(null);
+
+  // Fetch user data to get addresses from step1Data
+  const { data: userData, refetch: refetchUserData } = useQuery(GET_USER_DATA, {
+    variables: {
+      getUserId: userId || '',
+    },
+    skip: !userId,
+  });
+
+  const [addAddressMutation] = useMutation(ADD_STEP1_ADDRESS);
+  const [deleteAddressMutation] = useMutation(DELETE_STEP1_ADDRESS);
+
+  // Format address object to display string
+  const formatAddressLine = (addr: any): string => {
+    const parts = [
+      addr.addressLine1,
+      addr.addressLine2,
+      addr.city,
+      addr.state,
+      addr.country,
+      addr.zipCode,
+    ].filter(Boolean);
+    return parts.join(', ');
+  };
+
+  // Check if two addresses are the same
+  const areAddressesEqual = (addr1: any, addr2: any): boolean => {
+    return (
+      addr1.addressLine1 === addr2.addressLine1 &&
+      addr1.city === addr2.city &&
+      addr1.state === addr2.state &&
+      addr1.country === addr2.country &&
+      addr1.zipCode === addr2.zipCode
+    );
+  };
+
+  // Load addresses from API and pre-select pickUpAddress from RFQ
+  useEffect(() => {
+    if (!userData?.getUser?.data?.step1Data?.addresses) return;
+
+    const userAddresses = userData.getUser.data.step1Data.addresses || [];
+    const registeredBusinessName = userData.getUser.data.step1Data.registeredBusinessName || '';
+
+    // Convert API addresses to component format
+    const formattedAddresses: Address[] = userAddresses.map((addr: any, index: number) => ({
+      id: `user-addr-${index}`,
+      title: registeredBusinessName || `Address ${index + 1}`,
+      line1: formatAddressLine(addr),
+      addressLine1: addr.addressLine1 || '',
+      addressLine2: addr.addressLine2 || '',
+      city: addr.city || '',
+      state: addr.state || '',
+      country: addr.country || '',
+      zipCode: addr.zipCode || '',
+    }));
+
+    // Add pickUpAddress from RFQ if it exists and is not already in the list
+    if (rfqData?.pickUpAddress) {
+      // Handle both string (JSON) and object formats
+      let pickupAddr: any;
+      if (typeof rfqData.pickUpAddress === 'string') {
+        try {
+          pickupAddr = JSON.parse(rfqData.pickUpAddress);
+        } catch {
+          // If parsing fails, treat as null
+          pickupAddr = null;
+        }
+      } else {
+        pickupAddr = rfqData.pickUpAddress;
+      }
+
+      if (pickupAddr && (pickupAddr.addressLine1 || pickupAddr.address_line1)) {
+        const pickupFormatted: Address = {
+          id: 'rfq-pickup-addr',
+          title: registeredBusinessName || 'RFQ Pickup Address',
+          line1: formatAddressLine(pickupAddr),
+          addressLine1: pickupAddr.addressLine1 || pickupAddr.address_line1 || '',
+          addressLine2: pickupAddr.addressLine2 || pickupAddr.address_line2 || '',
+          city: pickupAddr.city || '',
+          state: pickupAddr.state || '',
+          country: pickupAddr.country || '',
+          zipCode: pickupAddr.zipCode || pickupAddr.zip_code || pickupAddr.postal_code || '',
+        };
+
+        // Check if pickup address already exists in user addresses
+        const exists = formattedAddresses.some((addr) =>
+          areAddressesEqual(addr, pickupFormatted)
+        );
+
+        if (!exists) {
+          formattedAddresses.unshift(pickupFormatted);
+        }
+      }
+    }
+
+    setAddresses(formattedAddresses);
+
+    // Pre-select the pickup address from RFQ
+    if (rfqData?.pickUpAddress && formattedAddresses.length > 0) {
+      // Handle both string (JSON) and object formats
+      let pickupAddr: any;
+      if (typeof rfqData.pickUpAddress === 'string') {
+        try {
+          pickupAddr = JSON.parse(rfqData.pickUpAddress);
+        } catch {
+          pickupAddr = null;
+        }
+      } else {
+        pickupAddr = rfqData.pickUpAddress;
+      }
+
+      if (pickupAddr) {
+        const selectedAddr = formattedAddresses.find((addr) =>
+          areAddressesEqual(addr, {
+            addressLine1: pickupAddr.addressLine1 || pickupAddr.address_line1 || '',
+            city: pickupAddr.city || '',
+            state: pickupAddr.state || '',
+            country: pickupAddr.country || '',
+            zipCode: pickupAddr.zipCode || pickupAddr.zip_code || pickupAddr.postal_code || '',
+          })
+        );
+        if (selectedAddr && !values.pickupDeliveryAddress) {
+          setFieldValue('pickupDeliveryAddress', selectedAddr.id);
+        }
+      }
+    }
+  }, [userData, rfqData, setFieldValue, values.pickupDeliveryAddress]);
 
   // Initialize Google Places Autocomplete for address line 1
   useEffect(() => {
@@ -103,31 +233,105 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
     }
   }, [showAddForm]);
 
-  const saveAddress = () => {
-    const { title, addressLine1, city, state, country, zipCode, contact, addressLine2 } =
-      newAddress;
-    if (!title || !addressLine1 || !city || !state || !country || !zipCode) {
+  const saveAddress = async () => {
+    const { addressLine1, city, state, country, zipCode, addressLine2 } = newAddress;
+    if (!addressLine1 || !city || !state || !country || !zipCode) {
+      toast.error('Please fill all required fields');
       return;
     }
-    const created: Address = {
-      id: `addr-${Date.now()}`,
-      title,
-      line1: `${addressLine1}${addressLine2 ? `, ${addressLine2}` : ''}, ${city}, ${state}, ${country} – ${zipCode}`,
-      contact,
-    };
-    setAddresses((prev) => [...prev, created]);
-    setFieldValue('pickupDeliveryAddress', created.id);
-    setShowAddForm(false);
-    setNewAddress({
-      title: '',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      state: '',
-      country: '',
-      zipCode: '',
-      contact: '',
-    });
+
+    try {
+      setLoading(true);
+      const { data } = await addAddressMutation({
+        variables: {
+          input: {
+            addresses: [
+              {
+                addressLine1: addressLine1.trim(),
+                addressLine2: addressLine2?.trim() || null,
+                city: city.trim(),
+                state: state.trim(),
+                country: country.trim(),
+                zipCode: zipCode.trim(),
+              },
+            ],
+            address: {
+              addressLine1: addressLine1.trim(),
+              addressLine2: addressLine2?.trim() || null,
+              city: city.trim(),
+              state: state.trim(),
+              country: country.trim(),
+              zipCode: zipCode.trim(),
+            },
+          },
+        },
+      });
+
+      if (data?.addStep1Address?.success) {
+        toast.success('Address added successfully!');
+        await refetchUserData();
+        setShowAddForm(false);
+        setNewAddress({
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          state: '',
+          country: '',
+          zipCode: '',
+          contact: '',
+        });
+      } else {
+        toast.error(data?.addStep1Address?.message || 'Failed to add address');
+      }
+    } catch (error: any) {
+      console.error('Error adding address:', error);
+      toast.error(error.message || 'Failed to add address');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteClick = (address: Address) => {
+    setAddressToDelete(address);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDeleteAddress = async () => {
+    if (!addressToDelete) return;
+
+    try {
+      setLoading(true);
+      const { data } = await deleteAddressMutation({
+        variables: {
+          input: {
+            addressLine1: addressToDelete.addressLine1,
+            // addressLine2: addressToDelete.addressLine2 || null,
+            city: addressToDelete.city,
+            state: addressToDelete.state,
+            country: addressToDelete.country,
+            zipCode: addressToDelete.zipCode,
+          },
+        },
+      });
+
+      if (data?.deleteStep1Address?.success) {
+        toast.success('Address deleted successfully!');
+        await refetchUserData();
+        // Clear selection if deleted address was selected
+        if (values.pickupDeliveryAddress === addressToDelete.id) {
+          setFieldValue('pickupDeliveryAddress', '');
+        }
+      } else {
+        toast.error(data?.deleteStep1Address?.message || 'Failed to delete address');
+      }
+    } catch (error: any) {
+      console.error('Error deleting address:', error);
+      toast.error(error.message || 'Failed to delete address');
+    } finally {
+      setLoading(false);
+      setShowDeleteModal(false);
+      setAddressToDelete(null);
+    }
   };
 
   return (
@@ -160,10 +364,51 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
               <div className={styles.addressTitle}>{addr.title}</div>
               <div className={styles.addressDetails}>
                 {addr.line1}
-                <br />
-                {addr.contact}
+                {addr.contact && (
+                  <>
+                    <br />
+                    {addr.contact}
+                  </>
+                )}
               </div>
             </div>
+            {addr.id.startsWith('user-addr-') && (
+              <button
+                type="button"
+                onClick={() => handleDeleteClick(addr)}
+                disabled={loading}
+                style={{
+                  marginLeft: 'auto',
+                  padding: '8px',
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#ef4444',
+                  cursor: loading ? 'not-allowed' : 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+                title="Delete address"
+                aria-label="Delete address"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  style={{ opacity: loading ? 0.5 : 1 }}
+                >
+                  <path
+                    d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            )}
           </div>
         ))}
 
@@ -172,6 +417,7 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
             type="button"
             className={styles.addMoreButton}
             onClick={() => setShowAddForm(true)}
+            disabled={loading}
           >
             + Add New Address
           </button>
@@ -182,18 +428,11 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
             <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))' }}>
               <input
                 className={styles.inputControl}
-                placeholder="Company / Title*"
-                value={newAddress.title}
-                onChange={(e) => setNewAddress((p) => ({ ...p, title: e.target.value }))}
-              />
-              <input
-                className={styles.inputControl}
                 placeholder="Address Line 1*"
                 ref={addressLine1Ref}
                 value={newAddress.addressLine1}
                 onChange={(e) => setNewAddress((p) => ({ ...p, addressLine1: e.target.value }))}
                 onFocus={() => {
-                  // initialize autocomplete on focus if not already
                   if (!autocompleteRef.current && typeof window !== 'undefined' && (window as any)?.google?.maps?.places) {
                     autocompleteRef.current = new (window as any).google.maps.places.Autocomplete(
                       addressLine1Ref.current,
@@ -286,9 +525,10 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
                 type="button"
                 className={styles.submitButton}
                 onClick={saveAddress}
+                disabled={loading}
                 style={{ padding: '10px 16px' }}
               >
-                Save Address
+                {loading ? 'Saving...' : 'Save Address'}
               </button>
               <button
                 type="button"
@@ -296,7 +536,6 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
                 onClick={() => {
                   setShowAddForm(false);
                   setNewAddress({
-                    title: '',
                     addressLine1: '',
                     addressLine2: '',
                     city: '',
@@ -306,6 +545,7 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
                     contact: '',
                   });
                 }}
+                disabled={loading}
                 style={{ padding: '10px 16px' }}
               >
                 Cancel
@@ -314,6 +554,18 @@ const AddressSelection: React.FC<AddressSelectionProps> = ({
           </div>
         )}
       </div>
+
+      {showDeleteModal && (
+        <ConfirmationModal
+          title="Confirm Deletion"
+          subtitle="Are you sure you want to delete this address?"
+          onConfirm={confirmDeleteAddress}
+          onClose={() => {
+            setShowDeleteModal(false);
+            setAddressToDelete(null);
+          }}
+        />
+      )}
     </section>
   );
 };

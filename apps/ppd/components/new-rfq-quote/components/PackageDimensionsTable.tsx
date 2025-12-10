@@ -86,9 +86,13 @@ const PackageDimensionsTable: React.FC<PackageDimensionsTableProps> = ({
                           as="select"
                           name={`packageDimensions.${index}.unit`}
                         >
-                          <option value="CM">CM</option>
-                          <option value="IN">IN</option>
-                          <option value="M">M</option>
+                          <option value="tons">tons</option>
+                          <option value="kilograms">kilograms</option>
+                          <option value="meters">meters</option>
+                          <option value="units">units</option>
+                          <option value="liters">liters</option>
+                          <option value="litres">litres</option>
+                          <option value="count">count</option>
                         </Field>
                       </td>
                       <td>
@@ -141,7 +145,7 @@ const PackageDimensionsTable: React.FC<PackageDimensionsTableProps> = ({
                 length: '', 
                 width: '', 
                 height: '', 
-                unit: 'CM', 
+                unit: 'meters', 
                 weight: '', 
                 noOfBoxes: '' 
               })}

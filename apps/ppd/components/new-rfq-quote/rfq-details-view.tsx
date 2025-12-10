@@ -1,52 +1,105 @@
 'use client';
 
 import React from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { useQuery } from '@apollo/client';
+import moment from 'moment';
+import { GET_RFQ_VIEW_DETAIL } from '../../graphql/queries/index';
 import styles from './rfq-quote.module.css';
 import TopPanel from './components/TopPanel';
 
-const materials = [
-  { material: 'Rose Flower', unit: 'KG', qty: '10', provider: 'PPD will provide', mandatory: 'Yes' },
-  { material: 'Custored Milks', unit: 'KG', qty: '30', provider: 'PPD will provide', mandatory: 'Yes' },
-  { material: 'Plastic Paper', unit: 'Meter', qty: '200', provider: 'Buyer will provide', mandatory: 'Yes' },
-  { material: 'Can Drink Bottles - 100 ML', unit: 'Number', qty: '400', provider: 'Buyer will Provide', mandatory: 'Yes' },
-];
-
-const packages = [
-  {
-    title: 'Package 1',
-    length: '5 IN',
-    width: '3 IN',
-    height: '100GM',
-    perBox: '10 KG',
-    boxes: '05',
-    trackers: '05',
-    cost: '$50.00',
-    materialAddress: '258 Eastport Manor Road Juárez\nUnited States Brookhaven  New York 11949\nMical Jordan\n+01 39323 33030',
-    pickupAddress: '258 Eastport Manor Road Juárez\nUnited States Brookhaven  New York 11949\nMical Jordan\n+01 39323 33030',
-  },
-  {
-    title: 'Package 2',
-    length: '—',
-    width: '—',
-    height: '—',
-    perBox: '—',
-    boxes: '—',
-    trackers: '—',
-    cost: '—',
-    materialAddress: '—',
-    pickupAddress: '—',
-  },
-];
-
 const RfqDetailsView: React.FC = () => {
+  const router = useRouter();
+  const params = useParams();
+  const rfqId = params?.id as string;
   const [activePackageIndex, setActivePackageIndex] = React.useState(0);
+
+  // Fetch RFQ details
+  const { data, loading, error } = useQuery(GET_RFQ_VIEW_DETAIL, {
+    variables: {
+      input: {
+        id: rfqId,
+        type: true,
+      },
+    },
+    skip: !rfqId,
+    errorPolicy: 'all',
+  });
+
+  const rfqData = data?.getRfqViewDetail?.data;
+  const changeRequest = rfqData?.changeRequest;
+  const hasChangeRequest = changeRequest?.message;
+
+  const formatDate = (date: string) => {
+    if (!date) return '';
+    return moment(date).format('DD MMM YYYY h:mm A');
+  };
+
+  const formatAddress = (address: any) => {
+    if (!address) return '—';
+    if (typeof address === 'string') {
+      try {
+        address = JSON.parse(address);
+      } catch {
+        return address;
+      }
+    }
+    const parts = [
+      address.addressLine1,
+      address.addressLine2,
+      address.city,
+      address.state,
+      address.country,
+      address.zipCode || address.pincode,
+    ].filter(Boolean);
+    return parts.join(', ') || '—';
+  };
+
+  const handleUpdateQuotation = () => {
+    router.push(`/app/new-rfq-details/${rfqId}?mode=update`);
+  };
+
+  if (loading) {
+    return (
+      <div className={styles.pageWrapper} style={{ paddingTop: 12 }}>
+        <div className={styles.inner}>
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
+            <div>Loading...</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !rfqData) {
+    return (
+      <div className={styles.pageWrapper} style={{ paddingTop: 12 }}>
+        <div className={styles.inner}>
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
+            <div>Error loading RFQ details. Please try again.</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const packages = rfqData.packageDimensions || [];
   const activePackage = packages[activePackageIndex] ?? packages[0];
+  const requiredMaterials = rfqData.additionalRequiredProduct || [];
+  const quotationDate = formatDate(rfqData.quoteUpdated || rfqData.createdAt);
+  const estimatedTime = rfqData.estimatedDeliveryTime?.[0] || rfqData.estimateTime || '—';
+  const expiryDate = rfqData.expiryDate ? moment(rfqData.expiryDate).fromNow() : '—';
 
   return (
     <div className={styles.pageWrapper} style={{ paddingTop: 12 }}>
       <div className={styles.inner}>
         {/* Top Card */}
-       <TopPanel isViewRfq isChangeRequest />
+        <TopPanel 
+          isViewRfq 
+          isChangeRequest={!!hasChangeRequest} 
+          rfqData={rfqData}
+          onUpdateQuotation={hasChangeRequest ? handleUpdateQuotation : undefined}
+        />
 
         {/* Quote Details */}
         <section className={styles.sectionCard} style={{ marginTop: 16 }}>
@@ -58,143 +111,132 @@ const RfqDetailsView: React.FC = () => {
               <tbody>
                 <tr>
                   <td>Quotation Date</td>
-                  <td>24 Jan 2025 8:00 PM</td>
+                  <td>{quotationDate}</td>
                   <td>Qty for quote</td>
-                  <td>1000</td>
+                  <td>{rfqData.quantity || '—'}</td>
                 </tr>
                 <tr>
                   <td>Estimated Preparation Time (days)</td>
-                  <td>29 Feb 2026</td>
+                  <td>{estimatedTime}</td>
                   <td>Integrity Tracker Required</td>
-                  <td>Yes</td>
+                  <td>{rfqData.integrityTracker ? 'Yes' : 'No'}</td>
                 </tr>
                 <tr>
                   <td>Product Quote Price ($)</td>
-                  <td>$40,000</td>
+                  <td>${rfqData.productQuotePrice || '—'}</td>
                   <td>Expiring in</td>
-                  <td>3 days</td>
+                  <td>{expiryDate}</td>
                 </tr>
                 <tr>
                   <td>Total Estimated Value ($)</td>
-                  <td>$41,000</td>
+                  <td>${rfqData.totalEstimatedValue || rfqData.overallPrice || '—'}</td>
                   <td />
                   <td />
                 </tr>
               </tbody>
             </table>
           </div>
-          {/* <div style={{ marginTop: 12, display: 'flex', gap: 10, alignItems: 'center' }}>
-            <div className={styles.serviceThumb} style={{ height: 48, width: 64, background: '#dce7f5' }} />
-            <div>
-              <div className={styles.serviceTextTitle}>Bottle design to production</div>
-              <div className={styles.serviceTextSubtitle}>Packaging. Plastic bottle</div>
-            </div>
-            <span className={styles.ratingBadge} style={{ marginLeft: 'auto' }}>
-              4.7 ★
-            </span>
-          </div> */}
         </section>
 
         {/* Required Materials */}
-        <section className={styles.sectionCard} style={{ marginTop: 16 }}>
-          <header className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Required Materials</h2>
-          </header>
-          <div className={styles.tableResponsive}>
-            <table className={styles.table}>
-              <thead className={styles.tableLight}>
-                <tr>
-                  <th>Material</th>
-                  <th>Unit Type</th>
-                  <th>Quantity</th>
-                  <th>Provider</th>
-                  <th>Mandatory</th>
-                </tr>
-              </thead>
-              <tbody>
-                {materials.map((m) => (
-                  <tr key={m.material}>
-                    <td>{m.material}</td>
-                    <td>{m.unit}</td>
-                    <td>{m.qty}</td>
-                    <td>{m.provider}</td>
-                    <td>{m.mandatory}</td>
+        {requiredMaterials.length > 0 && (
+          <section className={styles.sectionCard} style={{ marginTop: 16 }}>
+            <header className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>Required Materials</h2>
+            </header>
+            <div className={styles.tableResponsive}>
+              <table className={styles.table}>
+                <thead className={styles.tableLight}>
+                  <tr>
+                    <th>Material</th>
+                    <th>Unit Type</th>
+                    <th>Quantity</th>
+                    <th>Provider</th>
+                    <th>Mandatory</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                </thead>
+                <tbody>
+                  {requiredMaterials.map((m: any, index: number) => (
+                    <tr key={index}>
+                      <td>{m.name || '—'}</td>
+                      <td>{m.unit || '—'}</td>
+                      <td>{m.quantity || '—'}</td>
+                      <td>{m.provider || '—'}</td>
+                      <td>{m.mandatory === true || m.mandatory === 'true' ? 'Yes' : 'No'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
 
         {/* Transport Details */}
-        <section className={styles.sectionCard} style={{ marginTop: 16 }}>
-          <header className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Transport Details</h2>
-          </header>
-          <div className={styles.transportGrid}>
-            <div className={styles.packageList}>
-              {packages.map((p, idx) => {
-                const isOpen = activePackageIndex === idx;
+        {packages.length > 0 && (
+          <section className={styles.sectionCard} style={{ marginTop: 16 }}>
+            <header className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>Transport Details</h2>
+            </header>
+            <div className={styles.transportGrid}>
+              <div className={styles.packageList}>
+                {packages.map((p: any, idx: number) => {
+                  const isOpen = activePackageIndex === idx;
 
-                return (
-                  <div key={p.title} className={`${styles.packageItem} ${isOpen ? styles.isOpen : ''}`}>
-                    <button
-                      type="button"
-                      className={styles.packageHeader}
-                      onClick={() => setActivePackageIndex(idx)}
-                      aria-expanded={isOpen}
-                      aria-controls={`package-${idx}`}
-                    >
-                      <span className={styles.packageTitle}>{p.title}</span>
-                      <span className={styles.packageToggle}>{isOpen ? '-' : '+'}</span>
-                    </button>
-                    {isOpen && (
-                      <div id={`package-${idx}`} className={styles.packageBody}>
-                        <div className={styles.packageSection}>
-                          <div className={styles.packageSectionTitle}>Package dimension/weight</div>
-                          <div className={styles.packageGrid}>
-                            <span className={styles.packageLabel}>Length</span>
-                            <span className={styles.packageValue}>{p.length}</span>
-                            <span className={styles.packageLabel}>Width</span>
-                            <span className={styles.packageValue}>{p.width}</span>
-                            <span className={styles.packageLabel}>Height</span>
-                            <span className={styles.packageValue}>{p.height}</span>
-                            <span className={styles.packageLabel}>Weight (Per Box)</span>
-                            <span className={styles.packageValue}>{p.perBox}</span>
-                            <span className={styles.packageLabel}>No. of Boxes</span>
-                            <span className={styles.packageValue}>{p.boxes}</span>
+                  return (
+                    <div key={idx} className={`${styles.packageItem} ${isOpen ? styles.isOpen : ''}`}>
+                      <button
+                        type="button"
+                        className={styles.packageHeader}
+                        onClick={() => setActivePackageIndex(idx)}
+                        aria-expanded={isOpen}
+                        aria-controls={`package-${idx}`}
+                      >
+                        <span className={styles.packageTitle}>Package {idx + 1}</span>
+                        <span className={styles.packageToggle}>{isOpen ? '-' : '+'}</span>
+                      </button>
+                      {isOpen && (
+                        <div id={`package-${idx}`} className={styles.packageBody}>
+                          <div className={styles.packageSection}>
+                            <div className={styles.packageSectionTitle}>Package dimension/weight</div>
+                            <div className={styles.packageGrid}>
+                              <span className={styles.packageLabel}>Length</span>
+                              <span className={styles.packageValue}>{p.length ? `${p.length} ${p.unit || p.measurementUnit || ''}` : '—'}</span>
+                              <span className={styles.packageLabel}>Width</span>
+                              <span className={styles.packageValue}>{p.width ? `${p.width} ${p.unit || p.measurementUnit || ''}` : '—'}</span>
+                              <span className={styles.packageLabel}>Height</span>
+                              <span className={styles.packageValue}>{p.height ? `${p.height} ${p.unit || p.measurementUnit || ''}` : '—'}</span>
+                              <span className={styles.packageLabel}>Weight (Per Box)</span>
+                              <span className={styles.packageValue}>{p.weight ? `${p.weight} ${p.unit || p.measurementUnit || ''}` : '—'}</span>
+                              <span className={styles.packageLabel}>No. of Boxes</span>
+                              <span className={styles.packageValue}>{p.boxCount || '—'}</span>
+                            </div>
                           </div>
                         </div>
-                        <div className={styles.packageSection}>
-                          <div className={styles.packageSectionTitle}>Package dimension/weight</div>
-                          <div className={styles.packageGrid}>
-                            <span className={styles.packageLabel}>Trackers Required Per box</span>
-                            <span className={styles.packageValue}>{p.trackers}</span>
-                            <span className={styles.packageLabel}>Total Cost</span>
-                            <span className={styles.packageValue}>{p.cost}</span>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            {activePackage && (
-              <div className={styles.addressPanel}>
-                <div className={styles.addressSection}>
-                  <div className={styles.addressTitle}>Materials Delivery Address for Preparation</div>
-                  <div className={styles.addressText}>{activePackage.materialAddress}</div>
-                </div>
-                <div className={styles.addressSection}>
-                  <div className={styles.addressTitle}>Pickup Address for final delivery</div>
-                  <div className={styles.addressText}>{activePackage.pickupAddress}</div>
-                </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-            )}
-          </div>
-        </section>
+
+              {activePackage && (
+                <div className={styles.addressPanel}>
+                  <div className={styles.addressSection}>
+                    <div className={styles.addressTitle}>Materials Delivery Address for Preparation</div>
+                    <div className={styles.addressText}>
+                      {formatAddress(rfqData.materialsDeliveryAddress || rfqData.pickupAddress)}
+                    </div>
+                  </div>
+                  <div className={styles.addressSection}>
+                    <div className={styles.addressTitle}>Pickup Address for final delivery</div>
+                    <div className={styles.addressText}>
+                      {formatAddress(rfqData.pickUpAddress || rfqData.pickupAddress)}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
 
         {/* Additional Notes */}
         <section className={styles.sectionCard} style={{ marginTop: 16 }}>
@@ -202,12 +244,11 @@ const RfqDetailsView: React.FC = () => {
             <h2 className={styles.sectionTitle}>Additional Notes</h2>
           </header>
           <div className={styles.sectionContent} style={{ padding: 16 }}>
-            Our organization is currently looking to procure 2 tons of freshly harvested apples and grapes to support our
-            upcoming bulk distribution and processing operations. We aim to partner with reliable suppliers, farmers, or
-            distributors who can consistently deliver high-quality, farm-fresh produce that meets our grading, freshness,
-            and packaging standards.
+            {rfqData.quoteAdditionalNotes || rfqData.additionalNotes || 'No additional notes provided.'}
           </div>
-          <div style={{ marginTop: 12, color: '#111827', fontWeight: 600,padding: 16,borderTop: '1px solid #e5e7eb' }}>Further Negotiation Possible</div>
+          <div style={{ marginTop: 12, color: '#111827', fontWeight: 600, padding: 16, borderTop: '1px solid #e5e7eb' }}>
+            Further Negotiation Possible: {rfqData.furtherNegotiationPossible ? 'Yes' : 'No'}
+          </div>
         </section>
       </div>
     </div>
@@ -215,4 +256,3 @@ const RfqDetailsView: React.FC = () => {
 };
 
 export default RfqDetailsView;
-

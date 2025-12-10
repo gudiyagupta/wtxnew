@@ -382,3 +382,36 @@ export const TOGGLE_STOREFRONT = gql`
     }
   }
 `;
+
+export const ADD_STEP1_ADDRESS = gql`
+  mutation AddStep1Address($input: AddStep1AddressInput!) {
+    addStep1Address(input: $input) {
+      success
+      message
+      errors
+      data {
+        registeredBusinessName
+        addresses {
+          addressLine1
+          addressLine2
+          country
+          state
+          city
+          zipCode
+        }
+        businessAssociationNumber
+        serviceProvidedIn
+      }
+    }
+  }
+`;
+
+export const DELETE_STEP1_ADDRESS = gql`
+  mutation DeleteStep1Address($input: DeleteStep1AddressInput!) {
+    deleteStep1Address(input: $input) {
+      success
+      message
+      errors
+    }
+  }
+`;

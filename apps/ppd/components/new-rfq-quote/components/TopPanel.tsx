@@ -1,16 +1,67 @@
 import React, { useState } from 'react';
+import moment from 'moment';
 import styles from '../rfq-quote.module.css';
+import BuyerProfileModal from './BuyerProfileModal';
 
 type TopPanelProps = {
   isViewRfq?: boolean;
   isChangeRequest?: boolean;
+  rfqData?: any;
+  onUpdateQuotation?: () => void;
 };
 
-const TopPanel: React.FC<TopPanelProps> = ({ isViewRfq = false, isChangeRequest = false }) => {
+const TopPanel: React.FC<TopPanelProps> = ({ isViewRfq = false, isChangeRequest = false, rfqData, onUpdateQuotation }) => {
   const [expanded, setExpanded] = useState(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
-  const preferredVendorLocation =
-    'New York City, New York, Los Angeles, California, Chicago, Illinois';
+  const formatAddress = (address: any) => {
+    if (!address) return '';
+    const parts = [
+      address.addressLine1,
+      address.addressLine2,
+      address.city,
+      address.state,
+      address.country,
+      address.pincode,
+    ].filter(Boolean);
+    return parts.join(' ');
+  };
+
+  const formatDate = (date: string) => {
+    if (!date) return '';
+    return moment(date).format('MM/DD/YYYY, HH:mm');
+  };
+
+  const buyerName = rfqData?.buyerName || rfqData?.businessName || 'Buyer Company Pvt. LTD';
+  const buyerImage = rfqData?.buyerImage;
+  const buyerRating = rfqData?.buyerRating || 5;
+  const buyerAddress = formatAddress(rfqData?.buyerAddress) || '258 Eastport Manor Road Juárez United States Brookhaven New York 11949';
+  const rfqId = rfqData?.id || 'RFQ423234';
+  const quantity = rfqData?.quantity || '1000';
+  const rfqRaisedDate = formatDate(rfqData?.createdAt);
+  const integrityTracker = rfqData?.integrityTracker ? 'Yes' : 'No';
+  const expectedDeliveryDate = formatDate(rfqData?.expectedDeliveryDate);
+  const expectedPrice = rfqData?.expectedPrice ? `$${rfqData.expectedPrice}` : '$50';
+  const preferredVendorLocation = rfqData?.preferredLocation || 'New York City, New York, Los Angeles, California, Chicago, Illinois';
+  const productName = rfqData?.productName || 'Fresh Apple and Grapes Procurement';
+  const detailRequirements = rfqData?.detailRequirements || 'N/A';
+  const attachments = rfqData?.attachments || [];
+
+  const renderStars = (rating: number) => {
+    return '★'.repeat(Math.floor(rating || 5));
+  };
+
+  const handleViewProfile = () => {
+    if (!rfqData?.buyerId) {
+      console.error('Buyer ID not available');
+      return;
+    }
+    setIsProfileModalOpen(true);
+  };
+
+  const handleCloseProfileModal = () => {
+    setIsProfileModalOpen(false);
+  };
 
   return (
     <div className={styles.topWrapper}>
@@ -34,17 +85,19 @@ const TopPanel: React.FC<TopPanelProps> = ({ isViewRfq = false, isChangeRequest 
         )}
       </div>
 
-      {isChangeRequest && (
+      {isChangeRequest && rfqData?.changeRequest?.message && (
         <div className={styles.changeRequestCard}>
           <div className={styles.changeRequestHeader}>
             <div className={styles.changeRequestTitle}>Change Request</div>
             <div className={styles.changeRequestActions}>
-              <button type="button" className={styles.actionButton}>
-                <span aria-hidden className={styles.actionIcon}>
-                  🧾
-                </span>
-                Update Quotation
-              </button>
+              {onUpdateQuotation && (
+                <button type="button" className={styles.actionButton} onClick={onUpdateQuotation}>
+                  <span aria-hidden className={styles.actionIcon}>
+                    🧾
+                  </span>
+                  Update Quotation
+                </button>
+              )}
               <button type="button" className={styles.actionButton}>
                 <span aria-hidden className={styles.actionIcon}>
                   💬
@@ -55,12 +108,13 @@ const TopPanel: React.FC<TopPanelProps> = ({ isViewRfq = false, isChangeRequest 
           </div>
           <div className={styles.changeRequestBody}>
             <div className={styles.changeRequestMeta}>
-              <div className={styles.changeRequestName}>Buyer Business Name</div>
-              <div className={styles.changeRequestTime}>20 Minutes Ago</div>
+              <div className={styles.changeRequestName}>{rfqData?.buyerName || rfqData?.businessName || 'Buyer'}</div>
+              <div className={styles.changeRequestTime}>
+                {rfqData?.changeRequest?.read ? 'Read' : 'Unread'}
+              </div>
             </div>
             <div className={styles.changeRequestText}>
-              Can you please update your price and timeline to ₹35,000 and 20 days? We have a delivery deadline
-              on 15 March, so we’re looking for someone who can complete it within this timeline.
+              {rfqData.changeRequest.message}
             </div>
           </div>
         </div>
@@ -71,44 +125,48 @@ const TopPanel: React.FC<TopPanelProps> = ({ isViewRfq = false, isChangeRequest 
 
         <div className={styles.sellerTopRow}>
           <div className={styles.sellerInfo}>
-            <div className={styles.sellerAvatar}>WT</div>
+            {buyerImage ? (
+              <img src={buyerImage} alt={buyerName} className={styles.sellerAvatar} style={{ borderRadius: '8px', width: '48px', height: '48px', objectFit: 'cover' }} />
+            ) : (
+              <div className={styles.sellerAvatar}>{buyerName?.charAt(0)?.toUpperCase() || 'WT'}</div>
+            )}
             <div>
               <div className={styles.sellerTitle}>
-                Buyer Company Pvt. LTD
-                <span className={styles.stars}>★★★★★</span>
+                {buyerName}
+                <span className={styles.stars}>{renderStars(buyerRating)}</span>
               </div>
               <div className={styles.sellerAddress}>
-                258 Eastport Manor Road Juárez United States Brookhaven New York 11949
+                {buyerAddress}
               </div>
             </div>
           </div>
-          <button className={styles.viewProfile}>View Profile</button>
+          <button className={styles.viewProfile} onClick={handleViewProfile}>View Profile</button>
         </div>
 
         <div className={styles.sellerGrid}>
           <div className={styles.sellerGridItem}>
             <span className={styles.gridLabel}>RFQ ID</span>
-            <span className={styles.gridValue}>RFQ423234</span>
+            <span className={styles.gridValue}>{rfqId}</span>
           </div>
           <div className={styles.sellerGridItem}>
             <span className={styles.gridLabel}>Qty for quote</span>
-            <span className={styles.gridValue}>1000</span>
+            <span className={styles.gridValue}>{quantity}</span>
           </div>
           <div className={styles.sellerGridItem}>
             <span className={styles.gridLabel}>RFQ Raised Date</span>
-            <span className={styles.gridValue}>10/30/2025, 18:00</span>
+            <span className={styles.gridValue}>{rfqRaisedDate || '10/30/2025, 18:00'}</span>
           </div>
           <div className={styles.sellerGridItem}>
             <span className={styles.gridLabel}>Integrity Tracker Required</span>
-            <span className={styles.gridValue}>Yes</span>
+            <span className={styles.gridValue}>{integrityTracker}</span>
           </div>
           <div className={styles.sellerGridItem}>
             <span className={styles.gridLabel}>Expected Delivery Date</span>
-            <span className={styles.gridValue}>11/30/2025, 18:00</span>
+            <span className={styles.gridValue}>{expectedDeliveryDate || '11/30/2025, 18:00'}</span>
           </div>
           <div className={styles.sellerGridItem}>
             <span className={styles.gridLabel}>Expected Price</span>
-            <span className={styles.gridValue}>$50</span>
+            <span className={styles.gridValue}>{expectedPrice}</span>
           </div>
         </div>
       
@@ -136,22 +194,21 @@ const TopPanel: React.FC<TopPanelProps> = ({ isViewRfq = false, isChangeRequest 
                   <div className={styles.sectionLabel}>Requirement Details</div>
                   <div className={styles.sectionContent}>
                     <div className={styles.requirementTitle}>
-                      Fresh Apple and Grapes Procurement
+                      {productName}
                     </div>
                     <div className={styles.requirementBody}>
-                      Our organization is currently looking to procure 2 tons of freshly harvested
-                      apples and grapes to support our upcoming bulk distribution and processing
-                      operations. We aim to partner with reliable suppliers, farmers, or distributors
-                      who can consistently deliver high-quality, farm-fresh produce that meets our
-                      grading, freshness, and packaging standards.
+                      {detailRequirements}
                     </div>
 
-                    <div className={styles.attachmentsRow}>
-                      <div className={styles.attachmentChip}>
-                        📄 Certificate from FMCG and Guideline
+                    {attachments.length > 0 && (
+                      <div className={styles.attachmentsRow}>
+                        {attachments.map((att: any, index: number) => (
+                          <div key={index} className={styles.attachmentChip}>
+                            📄 {att.name || att.desc || `Attachment ${index + 1}`}
+                          </div>
+                        ))}
                       </div>
-                      <div className={styles.attachmentChip}>📄 ProductGuideline</div>
-                    </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -166,6 +223,16 @@ const TopPanel: React.FC<TopPanelProps> = ({ isViewRfq = false, isChangeRequest 
             </>
           )}
       </div>
+
+      {/* Profile Modal */}
+      {rfqData?.buyerId && (
+        <BuyerProfileModal
+          isOpen={isProfileModalOpen}
+          onClose={handleCloseProfileModal}
+          buyerId={rfqData.buyerId}
+          userType="BUYER"
+        />
+      )}
     </div>
   );
 };

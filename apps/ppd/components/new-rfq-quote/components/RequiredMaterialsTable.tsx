@@ -72,9 +72,13 @@ const RequiredMaterialsTable: React.FC<RequiredMaterialsTableProps> = ({
                           name={`requiredMaterials.${index}.unitType`}
                         >
                           <option value="Select">Select</option>
-                          <option value="Numbers">Numbers</option>
-                          <option value="Kg">Kg</option>
-                          <option value="Liters">Liters</option>
+                          <option value="tons">tons</option>
+                          <option value="kilograms">kilograms</option>
+                          <option value="meters">meters</option>
+                          <option value="units">units</option>
+                          <option value="liters">liters</option>
+                          <option value="litres">litres</option>
+                          <option value="count">count</option>
                         </Field>
                         <ErrorMessage 
                           name={`requiredMaterials.${index}.unitType`} 
@@ -100,8 +104,8 @@ const RequiredMaterialsTable: React.FC<RequiredMaterialsTableProps> = ({
                           name={`requiredMaterials.${index}.provider`}
                         >
                           <option value="Select">Select</option>
-                          <option value="Mandatory">Mandatory</option>
-                          <option value="Optional">Optional</option>
+                          <option value="Buyer">Buyer</option>
+                          <option value="PPD">PPD</option>
                         </Field>
                         <ErrorMessage 
                           name={`requiredMaterials.${index}.provider`} 
@@ -115,8 +119,8 @@ const RequiredMaterialsTable: React.FC<RequiredMaterialsTableProps> = ({
                           name={`requiredMaterials.${index}.mandatory`}
                         >
                           <option value="Select">Select</option>
-                          <option value="Yes">Yes</option>
-                          <option value="No">No</option>
+                          <option value="true">Yes</option>
+                          <option value="false">No</option>
                         </Field>
                         <ErrorMessage 
                           name={`requiredMaterials.${index}.mandatory`} 
