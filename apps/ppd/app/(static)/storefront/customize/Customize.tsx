@@ -185,15 +185,17 @@ export default function StorefrontCustomizer() {
   const [toggleStorefront] = useMutation(TOGGLE_STOREFRONT);
   const onboarding = onboardingData?.getOnboardingProgress;
   // prop for SellerHeader
+  const primaryAddress = onboarding?.step1Data?.addresses?.[0];
   const sellerHeaderData = {
     avatar: onboarding?.step3Data?.companyLogo?.url || '', // company logo URL
     businessName: onboarding?.step1Data?.registeredBusinessName || '',
     address: [
-      onboarding?.step1Data?.addressLine,
-      onboarding?.step1Data?.city,
-      onboarding?.step1Data?.provinceState,
-      onboarding?.step1Data?.country,
-      onboarding?.step1Data?.zipPostalCode,
+      primaryAddress?.addressLine1,
+      primaryAddress?.addressLine2,
+      primaryAddress?.city,
+      primaryAddress?.state,
+      primaryAddress?.country,
+      primaryAddress?.zipCode,
     ]
       .filter(Boolean)
       .join(', '),

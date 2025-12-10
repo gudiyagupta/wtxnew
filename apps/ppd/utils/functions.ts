@@ -182,21 +182,25 @@ export const formatmesssageDate = (dateValue: any): string => {
 export const formattedAddress = (addressVal: any): string => {
   if (!addressVal) return 'N/A';
 
+  const primaryAddress = Array.isArray(addressVal?.addresses) && addressVal.addresses.length > 0
+    ? addressVal.addresses[0]
+    : addressVal;
+
   const addr = [
-    addressVal?.addressLine,
-    addressVal?.addressLine1,
-    addressVal?.addressLine2,
-    addressVal?.city,
-    addressVal?.state,
-    addressVal?.provinceState,
-    addressVal?.country,
+    primaryAddress?.addressLine,
+    primaryAddress?.addressLine1,
+    primaryAddress?.addressLine2,
+    primaryAddress?.city,
+    primaryAddress?.state,
+    primaryAddress?.provinceState,
+    primaryAddress?.country,
   ];
 
   const postalCodes = [
-    addressVal?.zipCode,
-    addressVal?.pinCode,
-    addressVal?.postalCode,
-    addressVal?.zipPostalCode,
+    primaryAddress?.zipCode,
+    primaryAddress?.pinCode,
+    primaryAddress?.postalCode,
+    primaryAddress?.zipPostalCode,
   ];
 
   const formattedAddr = addr.filter(Boolean).join(', ');

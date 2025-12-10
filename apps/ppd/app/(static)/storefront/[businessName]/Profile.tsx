@@ -226,13 +226,22 @@ export default function SellerProfile() {
       const step3 = onboardingRes?.getOnboardingProgress?.step3Data || {}
       const storefront = themeOwnerData?.getStoreFrontThemeByPPDId?.data || {}
 
-      return {
-        avatar: step3.companyLogo?.url || storefront.media?.[0]?.url || '',
-        businessName: step1.registeredBusinessName || '',
-        address: step1?.addressLine
-          ? `${step1.addressLine}, ${step1.city}, ${step1.provinceState}, ${step1.country}`
-          : '',
-      }
+    const primaryAddress = step1?.addresses?.[0];
+    return {
+      avatar: step3.companyLogo?.url || storefront.media?.[0]?.url || '',
+      businessName: step1.registeredBusinessName || '',
+      address: primaryAddress
+        ? [
+            primaryAddress.addressLine1,
+            primaryAddress.addressLine2,
+            primaryAddress.city,
+            primaryAddress.state,
+            primaryAddress.country,
+          ]
+            .filter(Boolean)
+            .join(', ')
+        : '',
+    }
     } else {
       const themeData = themeDataRes?.getStoreFrontTheme?.data || {}
       return mapSellerData_visitor(themeData)
