@@ -245,6 +245,7 @@ const RFQ = () => {
                 itemsPerPage={itemsPerPage}
                 items={data?.getTransactions?.items}
                 setItemOffset={setItemOffset}
+                currentPage={itemOffset}
               />
             </div>
           )}
