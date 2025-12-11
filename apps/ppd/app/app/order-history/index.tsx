@@ -279,6 +279,7 @@ function OrderHistory(props: any) {
             itemsPerPage={itemsPerPage}
             items={data?.getOrderHistory?.data}
             setItemOffset={setItemOffset}
+            currentPage={itemOffset}
           />
         </div>
 
