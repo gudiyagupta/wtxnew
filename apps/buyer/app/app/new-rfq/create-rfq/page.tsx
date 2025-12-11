@@ -565,7 +565,7 @@ const ViewRaisedDetails = () => {
       });
       if (data?.createOpenRFQ?.success || data?.raiseRFQPPD?.success) {
         toast.success('Open RFQ Raised Successfully!');
-        matchTopRfq(values, data?.createOpenRFQ?.rfqId || data?.raiseRFQPPD?.data?.rfqId);
+        matchTopRfq(values, data?.createOpenRFQ?.rfqId );
       } else {
         toast.error(data?.createOpenRFQ?.message || data?.raiseRFQPPD?.message);
       }

@@ -6,6 +6,8 @@ import { Star } from 'apps/buyer/components/star/star';
 import { ConfirmItemsModal } from 'apps/buyer/components/modal/confirm-items-modal';
 import styles from './seller-order-summary.module.css';
 import QRCodeModal from '../modal/qr-code-modal';
+import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
+import SellerRatingSection from 'apps/buyer/app/(static)/purchase-order/components/SellerRatingSection';
 
 interface SellerOrderSummaryProps {
   orderData: any;
@@ -25,6 +27,7 @@ interface SellerOrderSummaryProps {
   poId?: string;
   packageDetails?: any[];
   onStartProcessing?: () => void;
+  refetchOrderDetails?: any
 }
 
 export default function SellerOrderSummary({
@@ -37,11 +40,17 @@ export default function SellerOrderSummary({
   poId,
   packageDetails,
   onStartProcessing,
+  refetchOrderDetails,
 }: SellerOrderSummaryProps) {
   if (!orderData) return null;
 
   const [showAcceptModal, setShowAcceptModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
+  const [showNftReceivedCard, setshowNftReceivedCard] = useState(false);
+  const [flipped, setFlipped] = useState(true);
+  const [vanished, setVanished] = useState(false);
+  const [initial, setInitial] = useState(false);
+  const [isflyDown, setFlyDown] = useState(true);
 
   // Determine order status for button logic
   const orderStatus = orderData.orderStatus || '';
@@ -201,11 +210,25 @@ export default function SellerOrderSummary({
             >
               {isProcessing ? 'Processing...' : 'Start Processing'}
             </button>
-          ) : null}
+          ) : orderData?.orderStatus === 'DELIVERED' ? 
+           <button
+          className={styles.primaryButton}
+          
+        >
+          Submit
+        </button> : null}
         </div>
       </div>
 
       {/* Transaction Details Section */}
+      {
+        orderData?.orderStatus === 'DELIVERED'? (
+          <>
+          <SellerRatingSection/>
+          </>
+        )
+      :
+      <>
       <div className={styles.transactionDetails}>
         <div className={styles.detailsColumn}>
           <div className={styles.detailRow}>
@@ -264,6 +287,8 @@ export default function SellerOrderSummary({
           </div>
         </div>
       </div>
+      </>
+}
 
       <ConfirmItemsModal
         open={showAcceptModal}
@@ -276,15 +301,44 @@ export default function SellerOrderSummary({
       />
 
       {showQrModal && (
+          
     <QRCodeModal
-      open={showQrModal}
-      onClose={() => setShowQrModal(false)}
-      onScanQr={() => {
-        setShowQrModal(false);
-        setShowAcceptModal(true);
-      }}
+    onClose={() => setShowQrModal(false)}
+    setshowNftReceivedCard={setshowNftReceivedCard}
+    setFlyDown={setFlyDown}
+    transxOrderId={orderData?.id}
+     
+      
     />
       )}
+        {showNftReceivedCard && (
+          <NftReceivedCard
+            flipped={flipped}
+            setFlipped={setFlipped}
+            vanished={vanished}
+            setVanished={setVanished}
+            initial={initial}
+            setInitial={setInitial}
+          
+            refetchData={()=>{
+
+               refetchOrderDetails();
+            }}
+            order={orderData}
+            id={orderData?.id}
+            name={
+              orderData?.PoType === 'Seller'
+                ? orderData?.seller?.businessName
+                : orderData?.PoType === 'Ppd'
+                ? orderData?.ppd?.businessName
+                : orderData?.PoType === 'Transx'
+                ? orderData?.transx?.businessName
+                : ''
+            }
+            setshowNftReceivedCard={setshowNftReceivedCard}
+            isfly={isflyDown}
+          />
+        )}
     </div>
   );
 }

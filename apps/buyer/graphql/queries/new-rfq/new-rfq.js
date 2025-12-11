@@ -1502,3 +1502,21 @@ query GetCurrentTransXOrderStatus($orderId: String) {
   }
 }
 `
+export const CONFIRM_DELIVERY=gql`
+query ConfirmDelivery($poId: String!, $senderId: String!, $transxOrderId: String!) {
+  confirmDelivery(poId: $poId, senderId: $senderId, transxOrderId: $transxOrderId) {
+    success
+    message
+    isBankAdded
+    data
+    statusCounts {
+      new
+      pending
+      open
+      solved
+      closed
+    }
+    totalCount
+  }
+}
+`

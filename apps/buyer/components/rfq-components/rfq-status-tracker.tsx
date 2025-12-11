@@ -393,11 +393,7 @@ export default function RFQStatusTracker({
              
             // Filter packageDetails by transxId if available
             const transxId = transxOrder.transxId || transxOrder.id;
-            const filteredPackageDetails = orderData?.packageDetails && Array.isArray(orderData.packageDetails)
-              ? orderData.packageDetails.filter((pkg: any) => 
-                  !transxId || pkg.transxId === transxId || pkg.transxId === transxOrder.transxPo?.rfqId
-                )
-              : orderData?.packageDetails;
+            const filteredPackageDetails = orderData?.packageDetails 
 
             return (
               <SellerOrderSummary
@@ -408,6 +404,7 @@ export default function RFQStatusTracker({
                 isProcessing={isProcessing}
                 quoteData={quoteData}
                 rfqData={rfqData}
+                refetchOrderDetails={refetchOrderDetails}
                 poId={ transxOrder.id }
                 packageDetails={filteredPackageDetails}
                 onStartProcessing={async () => {
