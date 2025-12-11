@@ -39,11 +39,13 @@ export default function OrderOverview({ orderData }: OrderOverviewProps) {
   // Product information
   const productName = orderData.item?.name || orderData.productName || 'N/A';
   const productImage = orderData.item?.image || '';
-  const hsCode = orderData.item?.HSNCode || 'N/A';
+  const hsCode = orderData.item?.HSNCode || '';
   const category = orderData.categoryName || orderData.item?.categoryName || 'N/A';
   const subCategory =
     orderData.subcategoryName || orderData.item?.subCategoryName || 'N/A';
-  const productDescription = `${hsCode}, ${category}, ${subCategory}`;
+  const productDescription = hsCode 
+    ? `${hsCode}, ${category}, ${subCategory}` 
+    : `${category}, ${subCategory}`;
 
   // Rating - default to 4.7 if not available
   const rating = 4.7;

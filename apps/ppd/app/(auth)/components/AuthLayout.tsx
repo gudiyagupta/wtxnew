@@ -79,3 +79,4 @@ export default function AuthLayout({ children, imageUrl }: AuthLayoutProps) {
     </div>
   );
 }
+

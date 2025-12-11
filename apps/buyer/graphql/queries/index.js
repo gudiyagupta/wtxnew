@@ -1599,12 +1599,11 @@ export const GET_PROFILE_INFO = gql`
 `;
 
 export const GET_ORDERS = gql`
-query SearchOrders($input: OrdersListInput!) {
+query Items($input: OrdersListInput!) {
   searchOrders(input: $input) {
-    success
-    message
     items {
       id
+      title
       item {
         id
         farmId
@@ -1695,11 +1694,11 @@ query SearchOrders($input: OrdersListInput!) {
         latitude
       }
       labelData
-    }
-    pagination {
-      lastEvaluatedKey
-      totalCount
-      hasMore
+      easyPostShipment
+      easyPostShipmentStatus
+      easyPostClaim
+      easyPostClaimStatus
+      transxOrders
     }
   }
 }
