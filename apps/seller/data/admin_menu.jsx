@@ -90,6 +90,12 @@ const data = [
     iconWhite: disputeWhite,
     href: '/app/disputes',
   },
+  {
+    name: 'Tracker Manager',
+    iconBlack: orderBlack,
+    iconWhite: orderWhite,
+    href: '/app/tracker-manager',
+  },
 ];
 
 export default data;
