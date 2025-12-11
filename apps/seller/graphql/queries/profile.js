@@ -106,11 +106,14 @@ export const GET_USER_DETAILS = gql`
       step1Data {
         usdaNumber
         registeredBusinessName
-        addressLine
-        country
-        provinceState
-        city
-        zipPostalCode
+        addresses {
+          addressLine1
+          addressLine2
+          city
+          provinceState
+          zipPostalCode
+          country
+        }
       }
       step2Data {
         businessRegistrationNumber
@@ -221,11 +224,14 @@ query GetOnboardingProgress {
     step1Data {
       usdaNumber
       registeredBusinessName
-      addressLine
-      country
-      provinceState
-      city
-      zipPostalCode
+      addresses {
+        addressLine1
+        addressLine2
+        city
+        provinceState
+        zipPostalCode
+        country
+      }
     }
     step2Data {
       businessRegistrationNumber
