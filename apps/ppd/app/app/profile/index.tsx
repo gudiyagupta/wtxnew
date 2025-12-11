@@ -1,16 +1,14 @@
 'use client';
 // third party
-import { useEffect, useState } from 'react';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import clsx from 'clsx';
 import toast from 'react-hot-toast';
 import { useQuery, useMutation } from '@apollo/client';
 import Cookies from 'js-cookie';
+import { Storage } from 'aws-amplify';
 // custom
 import BankDetails from './bankdetails';
-import AdditionalInfo from './AdditionalInfo';
-import BusinessDetails from './BusinessDetails';
-import BusinessDocuments from './BusinessDocuments';
 import OnboardingWarning from './OnboardingWarning';
-import PersonalDetails from './PersonalDetails';
 import Reviews from './reviews';
 import { Spinner } from '@wtx/shared/ui';
 import { SELLER_URL } from 'apps/ppd/constants/env';
@@ -18,11 +16,23 @@ import {
   BankListModal,
   ButtonSpinner,
   PayXLoginModal,
+  RenderMedia,
 } from 'apps/ppd/components';
 import BankDetailsModal from 'apps/ppd/components/modal/BankDetailModal';
+import RevokeConsentModal from 'apps/ppd/components/IntegrityTracker/revokeModal';
+import ForgotPassword from 'apps/ppd/components/modal/forgot-password';
+import ManageAccountModal from 'apps/ppd/components/modal/gdpr/ManageAccountModal';
+import DeleteAccountModal from 'apps/ppd/components/modal/gdpr/DeleteAccountModal';
+import BankPayoutModal from 'apps/ppd/components/modal/selectbankmodal';
+import profileStyles from 'apps/buyer/components/profile/profile.module.css';
+import {
+  ProfileCard,
+  ProfileInfoGrid,
+} from 'apps/buyer/components/profile/profile-card';
 import {
   clearAllCookies,
   formatDate,
+  formattedAddress,
   getKycStatus,
   handleRequestKyc,
   KycStatus,
@@ -34,15 +44,17 @@ import {
   GET_USER_DATA,
   SWITCH_TO_SELLER_ACTION,
 } from '../../../graphql/queries/index';
-import { LOGOUTFCMTOEKN } from 'apps/ppd/graphql/mutation/auth';
+import {
+  LOGOUTFCMTOEKN,
+  STEP_WISE_ONBOARDING_ACTION,
+} from 'apps/ppd/graphql/mutation/auth';
 import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
 import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
-import ForgotPassword from 'apps/ppd/components/modal/forgot-password';
-import RevokeConsentModal from 'apps/ppd/components/IntegrityTracker/revokeModal';
-import { GDPR_DELETE_USER, LOGIN_PAYX_USER, VERIFY_PAYX_TOKEN } from 'apps/ppd/graphql/queries/gdpr';
-import ManageAccountModal from 'apps/ppd/components/modal/gdpr/ManageAccountModal';
-import DeleteAccountModal from 'apps/ppd/components/modal/gdpr/DeleteAccountModal';
-import BankPayoutModal from 'apps/ppd/components/modal/selectbankmodal';
+import {
+  GDPR_DELETE_USER,
+  LOGIN_PAYX_USER,
+  VERIFY_PAYX_TOKEN,
+} from 'apps/ppd/graphql/queries/gdpr';
 
 const ProfileControl = () => {
   // states
@@ -53,7 +65,6 @@ const ProfileControl = () => {
   const [addbankModal, setAddBankModal] = useState(false);
    const [openConsentModal, setOpenConsenrModal] = useState<boolean>(false);
   const [buyerToken, setbuyerToken] = useState('');
-  const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
   const [countriesList, setCountrieesList] = useState<any>([]);
@@ -64,6 +75,10 @@ const ProfileControl = () => {
     const [payxloading, setpayxLoading] = useState(false);
   const [selectBankOption,setSelectBankOption]=useState(false)
   const [openplaid,setopenplaid]=useState(false)
+  const [avatarUrl, setAvatarUrl] = useState<string>('');
+  const [isAvatarUploading, setIsAvatarUploading] = useState<boolean>(false);
+  const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
+  const actionMenuRef = useRef<HTMLDivElement | null>(null);
   const [SignIn] = useMutation(LOGIN_PAYX_USER, {
     context: { clientName: 'payx' }, // Set the endpoint context
   });
@@ -76,6 +91,7 @@ const ProfileControl = () => {
    const [CreateGDPRDeleteRequest] = useMutation(GDPR_DELETE_USER, {
     context: { clientName: 'gdpr' },
   });
+  const [updateCommonDetails] = useMutation(STEP_WISE_ONBOARDING_ACTION);
 
   // api - get user details
   const {
@@ -100,6 +116,60 @@ const ProfileControl = () => {
   const handleAddBankClick = () => {
     setSelectBankOption(true)
     // setAddBankModal(true); // Open the modal
+  };
+
+  const handleAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const toastId = toast.loading('Uploading...');
+    try {
+      setIsAvatarUploading(true);
+      const ext = file.name.split('.').pop() || '';
+      const key = `WTX-${Math.random().toString(36).substring(2, 15)}${
+        ext ? `.${ext}` : ''
+      }`;
+      const uploaded = await Storage.put(key, file, {
+        contentType: file.type,
+      });
+      const urlWithParams = await Storage.get(uploaded.key, {
+        level: 'public',
+      });
+      const imageUrl =
+        typeof urlWithParams === 'string' ? urlWithParams.split('?')[0] : '';
+
+      const { data: response } = await updateCommonDetails({
+        variables: {
+          input: {
+            image: imageUrl,
+            step: 'COMMON_STEP',
+          },
+        },
+      });
+
+      if (response?.stepWiseOnboarding?.success) {
+        toast.success('Profile picture updated successfully!', {
+          id: toastId,
+        });
+        setAvatarUrl(imageUrl);
+        refetchUserDetails();
+      } else {
+        toast.error(
+          response?.stepWiseOnboarding?.message || 'Failed to update profile',
+          { id: toastId }
+        );
+      }
+    } catch (err: any) {
+      console.error('upload error', err);
+      toast.error(err?.message || 'Something went wrong', {
+        id: toastId,
+      });
+    } finally {
+      setIsAvatarUploading(false);
+      if (event.target) {
+        event.target.value = '';
+      }
+    }
   };
 
   useEffect(() => {
@@ -133,19 +203,14 @@ const ProfileControl = () => {
     // Get list of countries and states logic end here
   }, []);
 
-  // function to handle switch to seller profile
   const handleSwitchToSellerProfile = async () => {
     const switchToSellerToast = toast.loading('switching to seller profile...');
 
-    // api call - switch to seller
     const { data: response } = await switchToSellerAction();
 
-    // handle response
     if (response?.switchToSellerProfile?.success === true) {
-      // if generateAuthToken available
       if (response?.switchToSellerProfile?.generateAuthToken) {
         const generateAuthToken = response?.switchToSellerProfile?.generateAuthToken;
-        // delete fcm token
         const id = Cookies.get('FcmTokenId');
 
         await deleteFCMToken({
@@ -154,7 +219,6 @@ const ProfileControl = () => {
           },
         });
 
-        // clear cookies & localstorage
         window.localStorage.clear();
         Cookies.remove('accessToken');
         Cookies.remove('googtrans');
@@ -163,7 +227,6 @@ const ProfileControl = () => {
           id: switchToSellerToast,
         });
 
-        // redirect to seller panel
         setTimeout(() => {
           window.location.href = `${SELLER_URL}/switch-to-seller/${generateAuthToken}`;
         }, 2000);
@@ -177,145 +240,288 @@ const ProfileControl = () => {
     }
   };
 
-
-  // function to handle which payX modal to open
-  const handlePayXModal = () => {
-    // if payxUserId null - login to payX
-     setOpenPayXLoginModal(true);
-    // else setOpenPayXBankList(true);
-    // if payxUserId - update payX
-
-    //
-  };
-
-  // function to handle PayX Login success & open acc list
-  const handledeleteAction = async () => {
-    setIsLoading(true)
-    try {
-      const { data } = await CreateGDPRDeleteRequest({
-        variables: {
-          input: {
-            userId: userId,
-            userType: 'Ppd',
-          },
-        },
-      });
-      if (data?.createGDPRDeleteRequest?.success) {
-        toast.success(data.createGDPRDeleteRequest.message);
-        setdeleteAccount(false);
-        setManageAccount(false);
-        localStorage.clear();
-        sessionStorage.clear();
-        clearAllCookies();
-        MixpanelUserReset();
-        window.location.href="/login"
-        setIsLoading(false)
-      } else {
-        toast.error(data?.createGDPRDeleteRequest?.message);
-        setdeleteAccount(false);
-        setManageAccount(false);
-      }
-    } catch (err: any) {
-      toast.error(err?.message || 'Something went wrong');
-    }
-    setIsLoading(false)
-  };
-    useEffect(() => {
-    if (  data?.getUser?.data?.payxAccountId) {
-      setPayXButtonText('Update PayX');
-    }
-  }, [  data?.getUser?.data]);
-    const handleSuccessPayXLogin = async (values: any) => {
-    setpayxLoading(true);
-
-    try {
-      const { data } = await SignIn({
-        variables: {
-          input: {
-            email: values?.email,
-            password: values?.password,
-            grantType: 'PASSWORD',
-            platformType: 'wtx',
-            wtxUserId: userId,
-            wtxJwtToken: buyerToken,
-          },
-        },
-      });
-
-      if (data?.signIn?.status === 'success') {
-        toast.success(data?.signIn?.message);
-            setOpenPayXLoginModal(false);
-
-        // Call verifyAndLinkPayxAccount mutation
-        try {
-          const response = await verifyAndLinkPayxAccount({
-            variables: {
-              input: {
-                token: data?.signIn?.token,
-                refreshAccessToken: data?.signIn?.refreshToken,
-                tokenExpiredIn: data?.signIn?.tokenExpiredIn,
-                refreshTokenExpiresIn: data?.signIn?.refreshTokenExpiresIn,
-              },
-            },
-          });
-
-          if (response?.data?.verifyAndLinkPayxAccount?.success) {
-            // toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
-              setOpenPayXLoginModal(false);
-            refetchUserDetails();
-          } else {
-            toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
-          }
-            setOpenPayXLoginModal(false);
-          setpayxLoading(false);
-        } catch (linkError: any) {
-          console.error('PayX link error:', linkError);
-          toast.error(linkError.message || 'Error linking PayX account');
-            setOpenPayXLoginModal(false);
-        }
-
-        setpayxLoading(false);
-      } else {
-        toast.error(data?.signIn?.message);
-        setpayxLoading(false);
-          setOpenPayXLoginModal(false);
-      }
-    } catch (err: any) {
-      console.log(err);
-      toast.error(err.message);
-      setpayxLoading(false);
-    }
-  };
-  // function to handle success link account
-  const handleLinkAccount = () => {
-    setPayXButtonText('Update PayX');
-    // toast.success('Bank account linked successfully');
-    // setOpenPayXBankList(false);
-  };
-
   useEffect(() => {
-    if (
-      onboardingProgressData &&
-      onboardingProgressData?.getOnboardingProgress?.completedSteps !==
-      onboardingProgressData?.getOnboardingProgress?.totalSteps
-    ) {
-      setOnboardingPending(true);
-    }
-  }, [onboardingProgressData]);
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        actionMenuRef.current &&
+        !actionMenuRef.current.contains(event.target as Node)
+      ) {
+        setIsActionMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const userDetail = data?.getUser?.data;
+  const joinDate = formatDate(userDetail?.createdAt);
+  const verificationStatus = KycStatus(userDetail?.kyc?.status || '');
+  const statusClass = clsx(
+    profileStyles.statusBadge,
+    verificationStatus === 'Verified'
+      ? profileStyles.badgeVerified
+      : verificationStatus.includes('Pending')
+      ? profileStyles.badgePending
+      : profileStyles.badgeAlert
+  );
+  const summaryCountry =
+    userDetail?.step1Data?.addresses?.[0]?.country ||
+    userDetail?.country ||
+    '';
+  const companyName =
+    userDetail?.step1Data?.registeredBusinessName ||
+    userDetail?.businessName ||
+    'N/A';
+  const summaryTags = [
+    userDetail?.step2Data?.typeOfIndustry,
+    userDetail?.step2Data?.typeOfBusiness,
+    ...(Array.isArray(userDetail?.serviceProvidedIn)
+      ? userDetail?.serviceProvidedIn
+      : []),
+  ].filter((item): item is string => Boolean(item && item.trim()));
+  const onboardingComplete = Boolean(userDetail?.onboardedStatus);
+  const consentLabel =
+    userDetail?.ssoConsent === true
+      ? 'Revoke Consent'
+      : userDetail?.ssoConsent === false
+      ? 'Re-Grant Consent'
+      : 'Grant Consent';
+  const businessAddress = formattedAddress(userDetail?.step1Data);
+
+  const documents = userDetail?.step3Data;
+  type DocumentTile = { title: string; files: any[] };
+  const documentTiles: DocumentTile[] = [];
+  const groupCertificatesByDesc = (files: any[]) => {
+    const map = new Map<string, any[]>();
+    files.forEach((file) => {
+      const desc =
+        typeof file?.desc === 'string' && file?.desc.trim()
+          ? file.desc.trim()
+          : 'Other';
+      map.set(desc, [...(map.get(desc) || []), file]);
+    });
+    return Array.from(map.entries());
+  };
+  const pushDocumentTile = (title: string, files: any) => {
+    if (!files) return;
+    const normalized = Array.isArray(files) ? files : [files];
+    if (!normalized.length) return;
+    documentTiles.push({ title, files: normalized });
+  };
+
+  pushDocumentTile(
+    'Business Registration Certificate',
+    documents?.businessRegistrationCertificate
+  );
+
+  if (Array.isArray(documents?.additionalCertificates)) {
+    documents.additionalCertificates.forEach((certificate: any, idx: number) => {
+      pushDocumentTile(
+        certificate?.additionalCertificateName || `Certificate ${idx + 1}`,
+        certificate?.additionalCertifications
+      );
+    });
+  } else if (
+    Array.isArray(documents?.additionalCertifications) &&
+    documents.additionalCertifications.length
+  ) {
+    groupCertificatesByDesc(documents.additionalCertifications).forEach(
+      ([desc, files], idx) => {
+        pushDocumentTile(desc || `Certificate ${idx + 1}`, files);
+      }
+    );
+  } else if (
+    documents?.additionalCertificateName &&
+    documents?.additionalCertifications
+  ) {
+    pushDocumentTile(
+      documents?.additionalCertificateName,
+      documents?.additionalCertifications
+    );
+  }
+
+  pushDocumentTile('Company Logo', documents?.companyLogo);
+  if (
+    Array.isArray(documents?.companyImagesVideos) &&
+    documents.companyImagesVideos.length
+  ) {
+    pushDocumentTile('Company Images/Videos', documents.companyImagesVideos);
+  }
+  if (
+    Array.isArray(documents?.awardsRecognition) &&
+    documents.awardsRecognition.length
+  ) {
+    pushDocumentTile('Awards & Recognition', documents.awardsRecognition);
+  }
+
+  const importantDocTitles = [
+    'Business Registration Certificate',
+    'Company Logo',
+  ];
+  const documentTilesMap = documentTiles.reduce<Record<string, DocumentTile>>(
+    (acc, tile) => {
+      acc[tile.title] = tile;
+      return acc;
+    },
+    {}
+  );
+  const importantDocuments = importantDocTitles
+    .map((title) => documentTilesMap[title])
+    .filter(Boolean);
+  const remainingDocuments = documentTiles.filter(
+    (tile) => !importantDocTitles.includes(tile.title)
+  );
+  const hasDocumentTiles = documentTiles.length > 0;
+
+  const handleViewStorefront = () => {
+    if (!userDetail?.step1Data?.registeredBusinessName) return;
+    window.location.href = `/storefront/${slugify(
+      userDetail?.step1Data?.registeredBusinessName
+    )}`;
+  };
+
+  const navigateToCompanyInfo = () => {
+    window.location.href = '/app/profile/edit';
+  };
+
+  const personalFields = [
+    { label: 'Full Name', value: userDetail?.fullName || 'N/A' },
+    { label: 'Email ID', value: userDetail?.email || 'N/A' },
+    { label: 'Registered On', value: joinDate },
+    {
+      label: 'KYB Status',
+      value: <span className={statusClass}>{verificationStatus}</span>,
+    },
+  ];
+
+  const businessInfoFields = [
+    {
+      label: 'Registered Business Name',
+      value: userDetail?.step1Data?.registeredBusinessName || 'N/A',
+    },
+    {
+      label: 'Business Association Number',
+      value: userDetail?.step1Data?.businessAssociationNumber || 'N/A',
+    },
+    {
+      label: 'Registered Business Address',
+      value: businessAddress,
+    },
+    {
+      label: 'Services Provided In',
+      value:
+        userDetail?.serviceProvidedIn?.length > 0
+          ? userDetail.serviceProvidedIn.join(', ')
+          : 'N/A',
+    },
+  ];
+
+  const businessProfileFields = [
+    {
+      label: 'Type of Business',
+      value: userDetail?.step2Data?.typeOfBusiness || 'N/A',
+    },
+    {
+      label: 'Type of Industry',
+      value: userDetail?.step2Data?.typeOfIndustry || 'N/A',
+    },
+    {
+      label: 'Business Registration Number',
+      value: userDetail?.step2Data?.businessRegistrationNumber || 'N/A',
+    },
+    {
+      label: 'Business Email ID',
+      value:
+        userDetail?.step2Data?.businessEmailId ||
+        userDetail?.email ||
+        'N/A',
+    },
+    {
+      label: 'Business Phone Number',
+      value:
+        userDetail?.step2Data?.businessPhoneNumber ||
+        userDetail?.phone ||
+        'N/A',
+    },
+    {
+      label: 'Company Website',
+      value: userDetail?.step2Data?.companyWebsite ? (
+        <a
+          href={userDetail?.step2Data?.companyWebsite}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {userDetail?.step2Data?.companyWebsite}
+        </a>
+      ) : (
+        'N/A'
+      ),
+    },
+    {
+      label: 'Business Description',
+      value: userDetail?.step2Data?.aboutCompany || 'N/A',
+    },
+  ];
+
+  const actionButtons = [
+    {
+      label: 'Edit Profile',
+      visible: true,
+      onClick: navigateToCompanyInfo,
+      variant: 'secondary',
+    },
+    {
+      label: 'Switch To Seller Profile',
+      visible: true,
+      onClick: handleSwitchToSellerProfile,
+      loading: switchToSellerLoading,
+      variant: 'secondary',
+    },
+    {
+      label: 'Manage Account',
+      visible: true,
+      onClick: () => setManageAccount(true),
+      variant: 'primary',
+    },
+  ].filter((action) => action.visible);
+
+  const menuItems = [
+    {
+      label: consentLabel,
+      visible: onboardingComplete,
+      onClick: () => setOpenConsenrModal(true),
+    },
+    {
+      label: 'View Storefront',
+      visible:
+        onboardingComplete &&
+        Boolean(userDetail?.step1Data?.registeredBusinessName),
+      onClick: handleViewStorefront,
+    },
+    {
+      label: 'Change Password',
+      visible: true,
+      onClick: () => setForgotPasswordOpen(true),
+    },
+    {
+      label: 'Bank Payouts',
+      visible: getKycStatus(userDetail?.kyc) === false,
+      onClick: handleAddBankClick,
+    },
+  ].filter((item) => item.visible);
+
+  const handleMenuSelection = (callback: () => void) => {
+    callback();
+    setIsActionMenuOpen(false);
+  };
 
   return (
     <>
-      {/* new code */}
       <Spinner show={loading || onboardingProgressDataLoading}>
-        <section className="">
-          <div className="container">
-            <div className="row">
-              <div className="col-12 col-md-12 col-lg-12">
-                <div className="card mt-10">
-                  <div className="card-body ">
-                    <div className="container my-5">
-                      {/* Tabs */}
-                      <ul className="nav nav-tabs mb-4" role="tablist">
+        <div className="container my-5">
+          <ul className="nav nav-tabs mb-4" role="tablist">
                         <li className="nav-item" role="presentation">
                           <button
                             className={`nav-link ${activeTab === 'profile' ? 'active' : ''}`}
@@ -337,730 +543,299 @@ const ProfileControl = () => {
                           </button>
                         </li>
                       </ul>
-
-                      {/* Profile Details Tab */}
-                      {activeTab === 'profile' && (
-                        <>
-                          <div className="d-flex justify-content-between align-items-center align-items-baseline mb-4">
-                            <h3 className="fw-bold">Profile Details</h3>
-                            {/* profile buttons */}
-                            <div className="btn-group gap-2">
-                          {/* switch to seller button */}
-                           {getKycStatus(data?.getUser?.data?.kyc) === false && (
-                    <button
-                      type="submit"
-                      onClick={() => {
-                        setManageAccount(true);
-                      }}
-                      className="btn_dark_blue"
-                    >
-                      Manage Account
-                    </button>)}
-                        {getKycStatus(data?.getUser?.data?.kyc) === false && data?.getUser?.data?.onboardedStatus && (
-                        <button
-                          className="btn_dark_blue"
-                          onClick={() => {
-                            setOpenConsenrModal(true);
-                          }}
-                        >
-                          {data?.getUser?.data?.ssoConsent === true ? 'Revoke' : data?.getUser?.data?.ssoConsent === false ? 'Re-Grant' : data?.getUser?.data?.ssoConsent === null ? 'Grant' : ''} Consent
-                        </button>
-                        )}
-                          <button
-                            id="profile_btn"
-                            className="btn_dark_blue"
-                            onClick={() => handleSwitchToSellerProfile()}
-                            disabled={switchToSellerLoading}
-                          >
-                            {switchToSellerLoading ? <ButtonSpinner /> : ''}{' '}
-                            Switch To Seller Profile
-                          </button>
-
-                          {/* PayX */}
-                          {/* {getKycStatus(data?.getUser?.data?.kyc) === false && data?.getUser?.data?.onboardedStatus && (
-                          <button
-                            className="btn_dark_blue"
-                            onClick={handlePayXModal}
-                          >
-                            {payXButtonText}
-                          </button>)} */}
-
-                          {/* edit profile button */}
-                          {/* <button
-                            className="btn-edit edit-profile-btn d-block"
-                            onClick={() => {
-                              window.location.href = '/app/edit-profile';
-                            }}
-                          >
-                            Edit Profile
-                          </button> */}
-
-                          {/* Edit Bank */}
-                          {getKycStatus(data?.getUser?.data?.kyc) === false && (
-                            <button
-                              type="button"
-                              onClick={handleAddBankClick}
-                              className="btn_dark_blue"
-                            >
-                  
-                                Bank Payouts
-                            </button>
-                          )}
-
-                           {getKycStatus(data?.getUser?.data?.kyc) === false && data?.getUser?.data?.onboardedStatus && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                window.location.href = `/storefront/${slugify(data?.getUser?.data?.step1Data?.registeredBusinessName)}`
-                              }}
-                              className="btn_dark_blue"
-                            >
-                              View Storefront
-                            </button>
-                          )}
-
-                          {/* Update Password */}
-                          <button
-                            className="btn_dark_blue"
-                            onClick={() => setForgotPasswordOpen(true)}
-                          >
-                            Update Password
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* personal details  */}
-                      <PersonalDetails
-                        onboardStatus={data?.getUser?.data?.onboardedStatus}
-                        userImage={data?.getUser?.data?.image}
-                        fullName={data?.getUser?.data?.fullName}
-                        email={data?.getUser?.data?.email}
-                        registeredOn={formatDate(
-                          data?.getUser?.data?.createdAt
-                        )}
-                        kycStatus={KycStatus(data?.getUser?.data?.kyc?.status)}
-                        handleVerifyProfile={() => {
-                          handleRequestKyc(RequestKYC);
-                        }}
-                      />
-
-                          {/* onboarding warning */}
-                          {onboardingPending && <OnboardingWarning />}
-
-                          {/* business details */}
-                          {onboardingProgressData?.getOnboardingProgress
-                            ?.step1Data && (
-                              <BusinessDetails
-                                details={
-                                  onboardingProgressData?.getOnboardingProgress
-                                    ?.step1Data
-                                }
-                                handleEditDetails={() => {
-                                  window.location.href = `/app/profile/edit?details=business-info`;
-                                }}
-                              />)}
-                          {/* additional details */}
-                          {onboardingProgressData?.getOnboardingProgress
-                            ?.step2Data && (
-                              <AdditionalInfo
-                                details={
-                                  onboardingProgressData?.getOnboardingProgress
-                                    ?.step2Data
-                                }
-                                handleEditDetails={() => {
-                                  window.location.href = `/app/profile/edit?details=business-profile`;
-                                }}
-                              />)}
-                          {/* business documents */}
-                          {onboardingProgressData?.getOnboardingProgress
-                            ?.step3Data && (
-                              <BusinessDocuments
-                                details={
-                                  onboardingProgressData?.getOnboardingProgress
-                                    ?.step3Data
-                                }
-                                handleEditDetails={() => {
-                                  window.location.href = `/app/profile/edit?details=business-documents`;
-                                }}
-                              />)}
-                        </>
-                      )}
-
-                      {/* Reviews Tab */}
-                      {activeTab === 'reviews' && (
-                        <Reviews
-                          averageRating={data?.getUser?.data?.averageRating}
-                        />
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      </Spinner>
-
-      {/* old code - remove once new changes are verified */}
-      {/* <>
-      <div className="mt-10 me-5 d-flex justify-content-between">
-        <AdminPageHeader name="Profile Details" />
-        <div className="d-flex">
-          
-          <button
-            id="profile_btn"
-            onClick={() => handleSwitchToSellerProfile()}
-            className="btn-edit edit-profile-btn d-block"
-            style={{ background: '#183B59' }}
-            disabled={switchToSellerLoading}
-          >
-            {switchToSellerLoading ? (
-              <>
-                <span
-                  className="spinner-border spinner-border-sm loader-btn"
-                  role="status"
-                  aria-hidden="true"
-                >
-                  {' '}
-                </span>
-              </>
-            ) : (
-              ''
-            )}{' '}
-            Switch To Seller Profile
-          </button>
-         
-          <button
-            id="profile_btn"
-            onClick={handlePayXModal}
-            className="btn-edit edit-profile-btn d-block"
-            style={{ background: '#183B59' }}
-          >
-            {payXButtonText}
-          </button>
-         
-          <button
-            id="profile_btn"
-            onClick={() => router.push('/app/edit-profile')}
-            className="btn-edit edit-profile-btn d-block"
-            style={{ background: '#183B59' }}
-          >
-            Edit Profile
-          </button>
-          {getKycStatus(data?.getUser?.data?.kyc) === false && (
-            <button
-              id="profile_btn"
-              type="submit"
-              onClick={handleAddBankClick}
-              className="btn-edit edit-profile-btn d-block"
-              style={{ background: '#183B59' }}
-            >
-              {data?.getUser?.data?.isAccountAdded ? 'Edit Bank' : 'Add bank'}
-            </button>
-          )}
         </div>
-      </div>
-      <div className="table-tabs rounded profile mt-3 mx-5 ">
-        <div className="position-relative w-100">
-          <Tabs options={options} updateState={updateOptions} />
-        </div>
-
-        {options[0]?.status && (
-          <div className="mt-7 d-flex flex-row-reverse">
-            <div className="container table-list">
-              <div className="container">
-                <div className="row">
-                  <div className="col-lg-4">
-                    <div className="w-100">
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Full Name</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">
-                              {data?.getUser?.data?.fullName}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center   info-item1">
-                        <div className="row w-100 mt-3">
-                          <div className="col-4">
-                            <p className="tit-8">Email Address</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7 text-break text-md-nowrap">
-                              {data?.getUser?.data?.email}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center   info-item1">
-                        <div className="row w-100 mt-3">
-                          <div className="col-4">
-                            <p className="tit-8">Phone Number</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">
-                              {data?.getUser?.data?.phone}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center   info-item1">
-                        <div className="row w-100 mt-3">
-                          <div className="col-4">
-                            <p className="tit-8">Country</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">
-                              {data?.getUser?.data?.country}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center   info-item1">
-                      <div className="row w-100 mt-3">
-                        <div className="col-4">
-                          <p className="tit-8">Password</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7">*******</p>
-                        </div>
-                      </div>
-                    </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <h2 className="table-title1 mt-7">
-                Company Representative Information
-              </h2>
-              <div className="container mb-10">
-                <div className="row">
-                  <div className="col-lg-6">
-                    <div className="w-100">
-                      <div className="d-flex align-items-center info-item1 ">
-                        <div className="row w-100 mt-3">
-                          <div className="col-6">
-                            <p className="tit-8">Position</p>
-                          </div>
-                          <div className="col-6">
-                            <p className="tit-7">
-                              {
-                                data?.getUser?.data?.representativeInformation
-                                  ?.position
-                              }
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100 mt-3">
-                          <div className="col-6">
-                            <p className="tit-8">Business Email Address</p>
-                          </div>
-                          <div className="col-6">
-                            <p className="tit-7 text-break text-md-nowrap">
-                              {
-                                data?.getUser?.data?.representativeInformation
-                                  ?.email
-                              }
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100 mt-3">
-                          <div className="col-6">
-                            <p className="tit-8">Identity Document Number</p>
-                          </div>
-                          <div className="col-6">
-                            <p className="tit-7">
-                              {
-                                data?.getUser?.data?.representativeInformation
-                                  ?.identityDocumentNo
-                              }
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <h2 className="table-title1 mt-7">KYB Status</h2>
-              <div className="container mb-10">
-                <div className="row">
-                  <div className="col-lg-6">
-                    <div className="w-100">
-                      <div className="d-flex align-items-center info-item1 ">
-                        <div className="row w-100 mt-3">
-                          <div className="col-4">
-                            <p className="tit-8">KYB Status</p>
-                          </div>
-                          <div className="col-4">
-                            <p className="tit-7 mt-2">
-                              {KycStatus(data?.getUser?.data?.kyc?.status)}
-                            </p>
-                          </div>
-                          {getKycStatus(data?.getUser?.data?.kyc) && (
-                            <div className="col-4">
-                              <button
-                                className="btn-filled width-100px"
-                                onClick={() => {
-                                  handleRequestKyc(RequestKYC);
-                                }}
-                              >
-                                Verify Profile
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              {data?.getUser?.data?.aboutYouInformation?.email && (
-                <>
-                  <h2 className="table-title1 mt-7">Your Information</h2>
-                  <div className="container mb-10">
-                    <div className="row">
-                      <div className="col-lg-6">
-                        <div className="w-100">
-                          <div className="d-flex align-items-center info-item1 ">
-                            <div className="row w-100 mt-3">
-                              <div className="col-6">
-                                <p className="tit-8">Position</p>
+        {activeTab === 'profile' ? (
+          <div className={clsx('container', profileStyles.page)}>
+                          <ProfileCard
+                            title="PPD Profile"
+                            actions={
+                              <div className={profileStyles.cardActions}>
+                                {actionButtons.map((action) => (
+                                  <button
+                                    key={action.label}
+                                    type="button"
+                                    className={clsx(
+                                      profileStyles.button,
+                                      action.variant === 'primary' &&
+                                        profileStyles.buttonPrimary
+                                    )}
+                                    disabled={action.loading}
+                                    onClick={action.onClick}
+                                  >
+                                    {action.loading ? <ButtonSpinner /> : action.label}
+                                  </button>
+                                ))}
+                                {menuItems.length > 0 && (
+                                  <div
+                                    className={profileStyles.actionMenuWrapper}
+                                    ref={actionMenuRef}
+                                  >
+                                    <button
+                                      type="button"
+                                      aria-label="More actions"
+                                      className={profileStyles.menuTrigger}
+                                      onClick={() =>
+                                        setIsActionMenuOpen((prevState) => !prevState)
+                                      }
+                                    >
+                                      <span />
+                                      <span />
+                                      <span />
+                                    </button>
+                                    {isActionMenuOpen && (
+                                      <div className={profileStyles.menuDropdown}>
+                                        {menuItems.map((item) => (
+                                          <button
+                                            key={item.label}
+                                            type="button"
+                                            className={profileStyles.menuItem}
+                                            onClick={() =>
+                                              handleMenuSelection(item.onClick)
+                                            }
+                                          >
+                                            {item.label}
+                                          </button>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
                               </div>
-                              <div className="col-6">
-                                <p className="tit-7">
-                                  {
-                                    data?.getUser?.data?.aboutYouInformation
-                                      ?.position
-                                  }
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="d-flex align-items-center info-item1">
-                            <div className="row w-100 mt-3">
-                              <div className="col-6">
-                                <p className="tit-8">Business Email Address</p>
-                              </div>
-                              <div className="col-6">
-                                <p className="tit-7 text-break text-md-nowrap">
-                                  {
-                                    data?.getUser?.data?.aboutYouInformation
-                                      ?.email
-                                  }
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="d-flex align-items-center info-item1">
-                            <div className="row w-100 mt-3">
-                              <div className="col-6">
-                                <p className="tit-8">
-                                  Identity Document Number
-                                </p>
-                              </div>
-                              <div className="col-6">
-                                <p className="tit-7">
-                                  {
-                                    data?.getUser?.data?.aboutYouInformation
-                                      ?.identityDocumentNo
-                                  }
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-        {options[1]?.status && (
-          <div className="mt-7">
-            <div className="container table-list">
-              <h2 className="table-title1 mt-2">Business Information</h2>
-              <div className="container">
-                <div className="row">
-                  <div className="col-lg-12">
-                    <div className="w-100">
-                      <div className="d-flex align-items-center   info-item1">
-                        <div className="row w-100 mt-3">
-                          <div className="col-4">
-                            <p className="tit-8">Business Association Number</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">
-                              {data?.getUser?.data?.businessAssociationNumber}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center  info-item1 ">
-                        <div className="row w-100 mt-3">
-                          <div className="col-4">
-                            <p className="tit-8">Type of Business</p>
-                          </div>
-                          <div className="col-5">
-                            <p className="tit-7">
-                              {
-                                data?.getUser?.data
-                                  ?.additionalBusinessInformation
-                                  ?.typeOfBusiness
-                              }
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center   info-item1">
-                        <div className="row w-100 mt-3">
-                          <div className="col-4">
-                            <p className="tit-8">Type of Industry</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">
-                              {
-                                data?.getUser?.data
-                                  ?.additionalBusinessInformation
-                                  ?.typeOfIndustry
-                              }
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center  info-item1 ">
-                        <div className="row w-100 mt-3">
-                          <div className="col-4">
-                            <p className="tit-8">Business Email ID</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7 text-break text-md-nowrap">
-                              {
-                                data?.getUser?.data
-                                  ?.additionalBusinessInformation
-                                  ?.businessEmailId
-                              }
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center   info-item1">
-                        <div className="row w-100 mt-3">
-                          <div className="col-4">
-                            <p className="tit-8">Business Phone</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">
-                              {
-                                data?.getUser?.data
-                                  ?.additionalBusinessInformation?.businessPhone
-                              }
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="d-flex align-items-center  info-item1 ">
-                        <div className="row w-100 mt-3">
-                          <div className="col-4">
-                            <p className="tit-8">Company Website</p>
-                          </div>
-                          <div className="col-6">
-                            <p className="tit-7">
-                              {
-                                data?.getUser?.data
-                                  ?.additionalBusinessInformation
-                                  ?.companyWebsite
-                              }
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                  
-                      <div className="d-flex align-items-center   info-item1">
-                        <div className="row w-100 mt-3">
-                          <div className="col-4">
-                            <p className="tit-8">About Company</p>
-                          </div>
-                          <div className="col-6">
-                            <p className="tit-7">
-                              {
-                                data?.getUser?.data
-                                  ?.additionalBusinessInformation?.aboutCompany
-                              }
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="d-flex align-items-center mb-7  info-item1">
-                        <div className="row w-100 mt-3">
-                          <div className="col-4">
-                            <p className="tit-8">Services Provided In </p>
-                          </div>
-                          <div className="col-6">
-                            <p className="tit-7">
-                              {data?.getUser?.data?.serviceProvidedIn?.map(
-                                (item: any, idx: number) => (
-                                  <span key={idx} className="">
-                                    {item}{' '}
-                                    {data?.getUser?.data?.serviceProvidedIn
-                                      .length ===
-                                    idx + 1
-                                      ? ''
-                                      : ','}{' '}
+                            }
+                          >
+                            <div className={profileStyles.summary}>
+                              <div className={profileStyles.avatar}>
+                                {avatarUrl ? (
+                                  <img
+                                    src={avatarUrl}
+                                    alt={userDetail?.fullName || 'PPD avatar'}
+                                  />
+                                ) : (
+                                  <div className={profileStyles.avatarFallback}>
+                                    {userDetail?.fullName?.[0]?.toUpperCase() || 'P'}
+                                  </div>
+                                )}
+                                <label
+                                  className={profileStyles.avatarUpload}
+                                  htmlFor="ppd-profile-avatar"
+                                >
+                                  <input
+                                    type="file"
+                                    id="ppd-profile-avatar"
+                                    accept="image/*"
+                                    onChange={handleAvatarChange}
+                                    disabled={isAvatarUploading}
+                                  />
+                                  <span className={profileStyles.editBadge}>
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      width={12}
+                                      height={12}
+                                      fill="currentColor"
+                                      viewBox="0 0 16 16"
+                                    >
+                                      <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
+                                    </svg>
                                   </span>
-                                )
-                              )}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <h2 className="table-title1 mt-4">Registration Information</h2>
-              <div className="container">
-                <div className="row">
-                  <div className="col-lg-6">
-                    <div className="w-100">
-                      <div className="d-flex align-items-center  mt-3 info-item1">
-                        <div className="row w-100">
-                          <div className="col-6">
-                            <p className="tit-8">Registered Business Name</p>
-                          </div>
-                          <div className="col-6">
-                            <p className="tit-7">
-                              {' '}
-                              {
-                                data?.getUser?.data?.registrationInformation
-                                  ?.businessName
-                              }
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center  mt-3 info-item1">
-                        <div className="row w-100">
-                          <div className="col-6">
-                            <p className="tit-8">Registered Business Address</p>
-                          </div>
-                          <div className="col-6">
-                            <p className="tit-7">
-                              {
-                                data?.getUser?.data?.registrationInformation
-                                  ?.street
-                              }
-                              ,{' '}
-                              {
-                                data?.getUser?.data?.registrationInformation
-                                  ?.city
-                              }
-                              ,{' '}
-                              {
-                                data?.getUser?.data?.registrationInformation
-                                  ?.state
-                              }
-                              ,{' '}
-                              {
-                                data?.getUser?.data?.registrationInformation
-                                  ?.country
-                              }
-                              ,{' '}
-                              {
-                                data?.getUser?.data?.registrationInformation
-                                  ?.zipcode
-                              }
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center mt-3 info-item1">
-                        <div className="row w-100">
-                          <div className="col-6">
-                            <p className="tit-8">
-                              Business Registration Number
-                            </p>
-                          </div>
-                          <div className="col-6">
-                            <p className="tit-7">
-                              {
-                                data?.getUser?.data?.registrationInformation
-                                  ?.businessRegistrationNo
-                              }
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              {data?.getUser?.data?.taxInformation?.vatGstApplicable !==
-                'NO' && (
-                <>
-                  <h2 className="table-title1 mt-4">Tax Information</h2>
-                  <div className="container">
-                    <div className="row">
-                      <div className="col-lg-6">
-                        <div className="w-100">
-                          <div className="d-flex align-items-center info-item1">
-                            <div className="row w-100">
-                              <div className="col-6">
-                                <p className="tit-8">
-                                  VAT/GST Registration Number
-                                </p>
+                                </label>
                               </div>
-                              <div className="col-6">
-                                <p className="tit-7">
-                                  {
-                                    data?.getUser?.data?.taxInformation
-                                      ?.vatGstRegistrationNo
-                                  }
-                                </p>
+                              <div className={profileStyles.summaryMain}>
+                                <h2 className={profileStyles.summaryName}>
+                                  {userDetail?.fullName || 'N/A'}
+                                </h2>
+                                <div className={profileStyles.summaryMeta}>
+                                  {summaryCountry && <span>{summaryCountry}</span>}
+                                  <span>{joinDate}</span>
+                                </div>
+                                <p className={profileStyles.summarySub}>{companyName}</p>
+                                {summaryTags.length > 0 && (
+                                  <div className={profileStyles.tagList}>
+                                    {summaryTags.map((tag) => (
+                                      <span key={tag} className={profileStyles.tag}>
+                                        {tag}
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
                               </div>
                             </div>
+                          </ProfileCard>
+                          {onboardingPending && <OnboardingWarning />}
+                          <div className={profileStyles.sectionGrid}>
+                            <ProfileCard
+                              className={profileStyles.pairedCard}
+                              bodyClassName={profileStyles.pairedCardBody}
+                            >
+                              <div
+                                className={clsx(
+                                  profileStyles.pairedColumn,
+                                  profileStyles.withDivider
+                                )}
+                              >
+                                <div className={profileStyles.columnHeader}>
+                                  <h4 className={profileStyles.columnTitle}>
+                                    Personal Details
+                                  </h4>
+                                </div>
+                                <ProfileInfoGrid
+                                  fields={personalFields}
+                                  columns={1}
+                                  layout="inline"
+                                />
+                                {onboardingComplete &&
+                                  getKycStatus(userDetail?.kyc) && (
+                                    <div style={{ marginTop: 16 }}>
+                                      <button
+                                        type="button"
+                                        className={clsx(
+                                          profileStyles.button,
+                                          profileStyles.buttonPrimary
+                                        )}
+                                        onClick={() => handleRequestKyc(RequestKYC)}
+                                      >
+                                        Verify Profile
+                                      </button>
+                                    </div>
+                                  )}
+                              </div>
+                              <div className={profileStyles.pairedColumn}>
+                                <div className={profileStyles.columnHeader}>
+                                  <h4 className={profileStyles.columnTitle}>
+                                    Business Information
+                                  </h4>
+                                </div>
+                                <ProfileInfoGrid
+                                  fields={businessInfoFields}
+                                  columns={1}
+                                  layout="inline"
+                                />
+                              </div>
+                            </ProfileCard>
+                            <ProfileCard
+                              title="Business Profile"
+                              bodyClassName={profileStyles.singleColumnBody}
+                            >
+                              <ProfileInfoGrid
+                                fields={businessProfileFields}
+                                columns={1}
+                                layout="inline"
+                              />
+                            </ProfileCard>
+                            <ProfileCard title="Business Documents">
+                              {hasDocumentTiles ? (
+                                <>
+                                  {importantDocuments.length > 0 && (
+                                    <div
+                                      style={{
+                                        display: 'flex',
+                                        flexWrap: 'wrap',
+                                        gap: 16,
+                                        marginBottom: 16,
+                                      }}
+                                    >
+                                      {importantDocuments.map((tile) => (
+                                        <div
+                                          key={tile.title}
+                                          className={profileStyles.pairedColumn}
+                                          style={{
+                                            flex: '1 1 48%',
+                                            minWidth: 240,
+                                          }}
+                                        >
+                                          <div
+                                            className={clsx(
+                                              profileStyles.columnHeader,
+                                              profileStyles.columnHeaderNoBorder
+                                            )}
+                                          >
+                                            <h4
+                                              className={profileStyles.columnTitle}
+                                            >
+                                              {tile.title}
+                                            </h4>
+                                          </div>
+                                          <div
+                                            style={{
+                                              display: 'flex',
+                                              flexWrap: 'wrap',
+                                              gap: 12,
+                                              padding: '16px 20px',
+                                            }}
+                                          >
+                                            {tile.files.map((file, fileIdx) => (
+                                              <RenderMedia
+                                                key={`${tile.title}-${fileIdx}`}
+                                                item={file}
+                                              />
+                                            ))}
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+                                  {remainingDocuments.length > 0 &&
+                                    remainingDocuments.map((tile, idx) => (
+                                      <div
+                                        key={`${tile.title}-${idx}`}
+                                        className={clsx(
+                                          profileStyles.pairedColumn,
+                                          profileStyles.withDivider
+                                        )}
+                                      >
+                                        <div
+                                          className={clsx(
+                                            profileStyles.columnHeader,
+                                            profileStyles.columnHeaderNoBorder
+                                          )}
+                                        >
+                                          <h4
+                                            className={profileStyles.columnTitle}
+                                          >
+                                            {tile.title}
+                                          </h4>
+                                        </div>
+                                        <div
+                                          style={{
+                                            display: 'flex',
+                                            flexWrap: 'wrap',
+                                            gap: 12,
+                                            padding: '16px 20px',
+                                          }}
+                                        >
+                                          {tile.files.map((file, fileIdx) => (
+                                            <RenderMedia
+                                              key={`${tile.title}-${idx}-${fileIdx}`}
+                                              item={file}
+                                            />
+                                          ))}
+                                        </div>
+                                      </div>
+                                    ))}
+                                </>
+                              ) : (
+                                <p className={profileStyles.summarySub}>
+                                  No documents uploaded yet.
+                                </p>
+                              )}
+                            </ProfileCard>
                           </div>
                         </div>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-        {options[2]?.status && (
-          <Files data={data?.getUser?.data} loading={loading} error={error} />
-        )}
-        
-        {options[3]?.status && (
-          <Reviews averageRating={data?.getUser?.data?.averageRating} />
-        )}
-      </div>
-      </> */}
+                      ) : (
+                        <div className="container">
+                          <Reviews
+                            averageRating={userDetail?.averageRating}
+                          />
+                        </div>
+                      )}
+      </Spinner>
 
       {/* payX login */}
       {openPayXLoginModal && (
-         <PayXLoginModal
-            handleClose={() => setOpenPayXLoginModal(false)}
-            handleSuccess={handleSuccessPayXLogin}
-            payxloading={payxloading}
-          />
-        
+        <PayXLoginModal
+          handleClose={() => setOpenPayXLoginModal(false)}
+          handleSuccess={handleSuccessPayXLogin}
+          payxloading={payxloading}
+        />
       )}
 
       {/* payX bank-list */}
@@ -1072,6 +847,7 @@ const ProfileControl = () => {
           onClose={() => setOpenPayXBankList(false)}
         />
       )}
+
       {addbankModal && (
         <BankDetailsModal
           onClose={() => setAddBankModal(false)}
@@ -1080,46 +856,48 @@ const ProfileControl = () => {
           refetchUserDetails={refetchUserDetails}
         />
       )}
-        <RevokeConsentModal
+
+      <RevokeConsentModal
         show={openConsentModal}
         sellerDetails={data?.getUser?.data}
         onClose={() => {
           setOpenConsenrModal(false);
         }}
       />
-      {
-        selectBankOption &&
-        <BankPayoutModal
-         onClose={() => setSelectBankOption(false)}
-         UserData={data?.getUser?.data}
-         setAddBankModal={setAddBankModal}
-         setopenplaid={setopenplaid}
-        />
-      }
-        {manageAccount && (
-          <ManageAccountModal
-            successHandler={() => setdeleteAccount(true)}
-            requestHandler={() => (window.location.href = '/app/data-request')}
-            handleClose={() => setManageAccount(false)}
 
-          />
-        )}
-        <DeleteAccountModal
-          show={deleteAccount}
-          onClose={() => {
-            setdeleteAccount(false);
-            setManageAccount(false);
-          }}
-          isloading={isLoading}
-          onConfirmDelete={() => {
-            handledeleteAction();
-          }}
+      {selectBankOption && (
+        <BankPayoutModal
+          onClose={() => setSelectBankOption(false)}
+          UserData={data?.getUser?.data}
+          setAddBankModal={setAddBankModal}
+          setopenplaid={setopenplaid}
         />
-{ openplaid &&
- < BankDetails
-   onClose={() => setopenplaid(false)}
- />
-}
+      )}
+
+      {manageAccount && (
+        <ManageAccountModal
+          successHandler={() => setdeleteAccount(true)}
+          requestHandler={() => (window.location.href = '/app/data-request')}
+          handleClose={() => setManageAccount(false)}
+        />
+      )}
+
+      <DeleteAccountModal
+        show={deleteAccount}
+        onClose={() => {
+          setdeleteAccount(false);
+          setManageAccount(false);
+        }}
+        isloading={isLoading}
+        onConfirmDelete={() => {
+          handledeleteAction();
+        }}
+      />
+
+      {openplaid && (
+        <BankDetails onClose={() => setopenplaid(false)} />
+      )}
+
       {forgotPasswordOpen && (
         <ForgotPassword
           email={data?.getUser?.data?.email}
@@ -1131,3 +909,6 @@ const ProfileControl = () => {
 };
 
 export default ProfileControl;
+
+
+
