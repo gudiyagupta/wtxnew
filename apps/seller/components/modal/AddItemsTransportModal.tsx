@@ -2,26 +2,32 @@
 
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useQuery, useMutation } from '@apollo/client';
 import { X, Thermometer, Droplets } from 'lucide-react';
 import moment from 'moment';
+import toast from 'react-hot-toast';
+import { GET_MATCHING_BOXES_FOR_TRANSX_RFQ, ASSIGN_BOXES_TO_TRANSX_RFQ } from 'apps/seller/graphql/queries/order';
 import styles from './AddItemsTransportModal.module.css';
 
 export interface PackageItem {
-  unit: string;
-  transxId: string;
-  length: number;
-  width: number;
-  weight: number;
-  isDeliveredToBuyer: boolean;
+  unit?: string;
+  transxId?: string;
+  length?: number;
+  width?: number;
+  weight?: number;
+  isDeliveredToBuyer?: boolean;
   packageName: string;
-  measurementUnit: string;
-  height: number;
+  measurementUnit?: string;
+  height?: number;
+  boxCount?: number;
 }
 
 interface AddItemsTransportModalProps {
   isOpen: boolean;
   onClose: () => void;
-  packages?: PackageItem[];
+  orderId?: string;
+  rfqId?: string;
+  packages?: PackageItem[]; // Keep for backward compatibility
   items?: any[]; // Keep for backward compatibility
   onConfirm?: (selectedBoxes: string[]) => void;
 }
@@ -29,12 +35,29 @@ interface AddItemsTransportModalProps {
 const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
   isOpen,
   onClose,
+  orderId,
+  rfqId,
   packages = [],
   items = [],
   onConfirm,
 }) => {
   const [mounted, setMounted] = useState(false);
   const [selectedBoxes, setSelectedBoxes] = useState<Set<string>>(new Set());
+
+  // Fetch matching boxes using the API
+  const { data: boxesData, loading: boxesLoading, refetch: refetchBoxes } = useQuery(
+    GET_MATCHING_BOXES_FOR_TRANSX_RFQ,
+    {
+      variables: {
+        orderId: orderId || null,
+        rfqId: rfqId || null,
+      },
+      skip: !isOpen || !orderId || !rfqId,
+      fetchPolicy: 'network-only',
+    }
+  );
+
+  const [assignBoxes, { loading: assigningBoxes }] = useMutation(ASSIGN_BOXES_TO_TRANSX_RFQ);
 
   useEffect(() => {
     setMounted(true);
@@ -44,8 +67,12 @@ const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
     if (isOpen) {
       // Clear selection when modal opens - user will select boxes themselves
       setSelectedBoxes(new Set());
+      // Refetch boxes when modal opens
+      if (orderId && rfqId) {
+        refetchBoxes();
+      }
     }
-  }, [isOpen]);
+  }, [isOpen, orderId, rfqId, refetchBoxes]);
 
   const handleCheckboxChange = (box: string) => {
     setSelectedBoxes((prev) => {
@@ -59,11 +86,50 @@ const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
     });
   };
 
-  const handleConfirm = () => {
-    if (onConfirm) {
-      onConfirm(Array.from(selectedBoxes));
+  const handleConfirm = async () => {
+    if (selectedBoxes.size === 0) {
+      toast.error('Please select at least one box');
+      return;
     }
-    onClose();
+
+    // If orderId and rfqId are provided, use the API mutation
+    if (orderId && rfqId) {
+      try {
+        const { data } = await assignBoxes({
+          variables: {
+            input: {
+              orderId: orderId,
+              rfqId: rfqId,
+              packageNames: Array.from(selectedBoxes),
+            },
+          },
+        });
+
+        if (data?.assignBoxesToTransxRFQ?.success) {
+          toast.success(
+            data.assignBoxesToTransxRFQ.message || 
+            `${data.assignBoxesToTransxRFQ.assignedCount || selectedBoxes.size} box(es) assigned successfully`
+          );
+          if (onConfirm) {
+            onConfirm(Array.from(selectedBoxes));
+          }
+          onClose();
+          // Refetch boxes to update the list
+          refetchBoxes();
+        } else {
+          toast.error(data?.assignBoxesToTransxRFQ?.message || 'Failed to assign boxes');
+        }
+      } catch (error: any) {
+        console.error('Error assigning boxes:', error);
+        toast.error(error?.message || 'Failed to assign boxes');
+      }
+    } else {
+      // Fallback to old behavior if no orderId/rfqId
+      if (onConfirm) {
+        onConfirm(Array.from(selectedBoxes));
+      }
+      onClose();
+    }
   };
 
   const formatDate = (dateString: string | null) => {
@@ -77,9 +143,27 @@ const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
 
   if (!mounted || !isOpen) return null;
 
-  // Use packages if available, otherwise fall back to items
-  const displayPackages = packages.length > 0 ? packages : [];
+  // Use API data if available - only use packages prop if API hasn't been called yet
+  const apiBoxes = boxesData?.getMatchingBoxesForTransxRFQ?.boxes || [];
+  const hasApiData = orderId && rfqId; // Only use API data if orderId and rfqId are provided
+  const displayPackages: PackageItem[] = hasApiData
+    ? apiBoxes.map((box: any) => ({
+        packageName: box.packageName,
+        transxId: box.transxId,
+        length: box.length,
+        width: box.width,
+        height: box.height,
+        weight: box.weight,
+        measurementUnit: box.measurementUnit,
+        boxCount: box.boxCount,
+      }))
+    : packages.length > 0 
+      ? packages 
+      : [];
+  
   const selectedCount = selectedBoxes.size;
+  const isLoading = boxesLoading || assigningBoxes;
+  const apiMessage = boxesData?.getMatchingBoxesForTransxRFQ?.message;
 
   return createPortal(
     <div
@@ -99,7 +183,15 @@ const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
 
         {/* Body */}
         <div className={styles.modalBody}>
-          {displayPackages.length === 0 ? (
+          {isLoading ? (
+            <div style={{ padding: '20px', textAlign: 'center', color: '#667085' }}>
+              Loading boxes...
+            </div>
+          ) : hasApiData && displayPackages.length === 0 ? (
+            <div style={{ padding: '20px', textAlign: 'center', color: '#667085' }}>
+              {apiMessage || 'No packages available'}
+            </div>
+          ) : !hasApiData && displayPackages.length === 0 ? (
             <div style={{ padding: '20px', textAlign: 'center', color: '#667085' }}>
               No packages available
             </div>
@@ -136,13 +228,13 @@ const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
                         <div className={styles.temperatureData}>
                           <div className={styles.tempItem}>
                             <span>
-                              {pkg.length} × {pkg.width} × {pkg.height} {pkg.measurementUnit}
+                              {pkg.length} × {pkg.width} × {pkg.height} {pkg.measurementUnit || 'cm'}
                             </span>
                           </div>
                         </div>
                       </td>
                       <td className={styles.lastUpdateCell}>
-                        {pkg.weight} {pkg.unit}
+                        {pkg.weight} {pkg.unit || 'kg'}
                       </td>
                       <td className={styles.statusCell}>
                         <span
@@ -168,9 +260,11 @@ const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
           <button
             className={styles.confirmButton}
             onClick={handleConfirm}
-            disabled={selectedCount === 0}
+            disabled={selectedCount === 0 || isLoading}
           >
-            {selectedCount} Box{selectedCount !== 1 ? 'es' : ''} Selected
+            {isLoading 
+              ? 'Processing...' 
+              : `${selectedCount} Box${selectedCount !== 1 ? 'es' : ''} Selected`}
           </button>
         </div>
       </div>

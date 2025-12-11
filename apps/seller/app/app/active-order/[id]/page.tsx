@@ -12,6 +12,7 @@ import OrderOverview from 'apps/seller/components/active-order/order-overview';
 import RFQDetailsSection from 'apps/seller/components/rfq-components/rfq-details-section';
 import RFQStatusTracker from 'apps/seller/components/rfq-components/rfq-status-tracker';
 import TrackerInformation from 'apps/seller/components/active-order/tracker-information';
+import ShipmentTrackingCard from 'apps/seller/components/active-order/shipment-tracking-card';
 import AddItemsTransportModal from 'apps/seller/components/modal/AddItemsTransportModal';
 import PackageSelectionModal from 'apps/seller/components/modal/PackageSelectionModal';
 import ConfirmationModal from 'apps/seller/components/modal/ConfirmationModal';
@@ -35,6 +36,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [selectedPackages, setSelectedPackages] = useState<any[]>([]);
   const [confirmed, setConfirmed] = useState(false);
   const [qrData, setQrData] = useState<any>(null);
+  const [currentTransxRfqId, setCurrentTransxRfqId] = useState<string | null>(null);
   const orderId = params.id;
   
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
@@ -54,11 +56,25 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     }
   }, [data]);
 
+  // Get transxOrderDetails array
+  const transxOrderDetails = orderData?.transxOrderDetails && Array.isArray(orderData.transxOrderDetails) && orderData.transxOrderDetails.length > 0
+    ? orderData.transxOrderDetails
+    : [];
+  
+  // Get first transxOrderDetail for fallback values
+  const transxOrderDetail = transxOrderDetails.length > 0 ? transxOrderDetails[0] : null;
+
   // Get PO ID for status tracker - moved before conditional returns
   const poId =
+    transxOrderDetail?.id ||
+    transxOrderDetail?.transxPo?.ppdPOId ||
+    transxOrderDetail?.transxPo?.bstPOId ||
     orderData?.sellerPo?.poId ||
     orderData?.transxPo?.poId ||
+    orderData?.transxPo?.ppdPOId ||
+    orderData?.transxPo?.bstPOId ||
     orderData?.ppdPo?.poId ||
+    orderData?.mainOrderId ||
     orderData?.id;
   const rfqType = orderData?.rfqType || 'Open';
 
@@ -207,8 +223,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     handleShippingLabel();
   };
 
-  // Handler for Add Items button
-  const handleAddItems = () => {
+  // Handler for Add Items button - accepts optional rfqId parameter
+  const handleAddItems = (rfqId?: string) => {
+    setCurrentTransxRfqId(rfqId || null);
     setShowAddItemsModal(true);
   };
 
@@ -226,8 +243,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     return [];
   };
 
-  // Get package data from API
-  const packageData = parsePackageDetails(orderData?.packageDetails);
+  // Get package data from API - prefer transxOrderDetails packageDetails, fallback to main orderData
+  const packageData = parsePackageDetails(
+    transxOrderDetail?.packageDetails || orderData?.packageDetails
+  );
 
   // Check if order status is READY_FOR_PICKUP_SELLER
   const showActionButtons = orderData?.orderStatus === 'READY_FOR_PICKUP_SELLER';
@@ -287,69 +306,81 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           <button className={styles.tab}>For Seller</button>
         </div>
 
-        {/* Choose Next Step Section */}
-        <div className={styles.workflowSection}>
-          <div className={styles.workflowHeader}>
-            <h2 className={styles.sectionTitle}>Choose next Step</h2>
-            <div className={styles.currentOwner}>
-              <span>Current Owner - You</span>
-            </div>
-          </div>
+          {/* Shipment Tracking Cards - Render all transxOrderDetails */}
+          {transxOrderDetails.length > 0 ? (
+            transxOrderDetails.map((transxDetail: any, index: number) => {
+              // Get PO ID for this specific transx order
+              const detailPoId =
+                transxDetail?.id ||
+                transxDetail?.transxPo?.ppdPOId ||
+                transxDetail?.transxPo?.bstPOId ||
+                poId;
 
-          {/* RFQ Status Tracker */}
-          <RFQStatusTracker
-            currentStatus={orderData.orderStatus}
-            orderId={orderData.id}
-            rfqType={rfqType}
-            poId={poId}
-            onPostSecondaryMarket={() => {
-              window.location.href = '/app/secondary-market';
-            }}
-            onStatusUpdate={() => {
-              // Refetch order details if needed
-            }}
-          />
+              // Parse package details for this specific transx order
+              const detailPackageData = parsePackageDetails(transxDetail?.packageDetails);
 
-          {/* Action Buttons - Show when orderStatus is READY_FOR_PICKUP_SELLER */}
-          {showActionButtons && (
-            <div className={styles.actionButtons}>
-              {!itemsAdded ? (
-                // Initially show only Add Items button
-                <button
-                  className={styles.secondaryButton}
-                  onClick={handleAddItems}
-                >
-                  Add Items
-                </button>
-              ) : (
-                // After items added, show Shipping Label and Confirm buttons
-                <>
-                  <button
-                    className={styles.secondaryButton}
-                    onClick={handleShippingLabel}
-                    disabled={labelLoading}
-                  >
-                    {labelLoading ? 'Generating...' : 'Shipping Label'}
-                  </button>
-                  <button
-                    className={styles.secondaryButton}
-                    onClick={handleConfirm}
-                  >
-                    Confirm
-                  </button>
-                  {/* Show Generate QR button only after confirmation */}
-                  {confirmed && (
-                    <button
-                      className={styles.secondaryButton}
-                      onClick={handleGenerateQR}
-                      disabled={qrLoading}
-                    >
-                      {qrLoading ? 'Generating...' : 'Generate QR'}
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
+              return (
+                <ShipmentTrackingCard
+                  key={transxDetail?.id || index}
+                  poId={detailPoId || orderData.id}
+                  orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
+                  orderId={orderData.id}
+                  rfqType={rfqType}
+                  title={transxDetail?.title || orderData.title}
+                  transx={transxDetail?.transx || orderData.transx}
+                  pickupAddress={transxDetail?.pickupAddress || orderData.pickupAddress}
+                  driverData={orderData.driverData}
+                  vehicleData={orderData.vehicleData}
+                  packageDetails={detailPackageData}
+                  trackerList={orderData.trackerList}
+                  pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
+                  deliveryDate={orderData.deliveryDate}
+                  onPostSecondaryMarket={() => {
+                    window.location.href = '/app/secondary-market';
+                  }}
+                  onStatusUpdate={() => {
+                    // Refetch order details if needed
+                  }}
+                  onShippingLabel={showActionButtons && itemsAdded ? handleShippingLabel : undefined}
+                  onAddItems={showActionButtons ? () => handleAddItems(transxDetail?.transxPo?.rfqId) : undefined}
+                  onGenerateQR={showActionButtons && confirmed ? handleGenerateQR : undefined}
+                  onComm={() => {
+                    // Handle communication
+                  }}
+                  transxPo={transxDetail?.transxPo}
+                />
+              );
+            })
+          ) : (
+            // Fallback: Show main order data if no transxOrderDetails
+            <ShipmentTrackingCard
+              poId={poId || orderData.id}
+              orderStatus={orderData.orderStatus}
+              orderId={orderData.id}
+              rfqType={rfqType}
+              title={orderData.title}
+              transx={orderData.transx}
+              pickupAddress={orderData.pickupAddress}
+              driverData={orderData.driverData}
+              vehicleData={orderData.vehicleData}
+              packageDetails={packageData}
+              trackerList={orderData.trackerList}
+              pickupDate={orderData.pickupDate}
+              deliveryDate={orderData.deliveryDate}
+              onPostSecondaryMarket={() => {
+                window.location.href = '/app/secondary-market';
+              }}
+              onStatusUpdate={() => {
+                // Refetch order details if needed
+              }}
+              onShippingLabel={showActionButtons && itemsAdded ? handleShippingLabel : undefined}
+              onAddItems={showActionButtons ? () => handleAddItems(orderData?.sellerPo?.rfqId || orderData?.transxPo?.rfqId) : undefined}
+              onGenerateQR={showActionButtons && confirmed ? handleGenerateQR : undefined}
+              onComm={() => {
+                // Handle communication
+              }}
+              transxPo={orderData?.transxPo}
+            />
           )}
 
           {/* Track Order button - Show when status is IN_TRANSIT */}
@@ -366,7 +397,6 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               </button>
             </div>
           )}
-        </div>
 
         {/* Show Tracker Information when trackerList exists or selected packages exist */}
         {(orderData?.trackerList && Array.isArray(orderData.trackerList) && orderData.trackerList.length > 0) ||
@@ -387,7 +417,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       {showAddItemsModal && (
         <AddItemsTransportModal
           isOpen={showAddItemsModal}
-          onClose={() => setShowAddItemsModal(false)}
+          onClose={() => {
+            setShowAddItemsModal(false);
+            setCurrentTransxRfqId(null);
+          }}
+          orderId={orderId}
+          rfqId={currentTransxRfqId || orderData?.sellerPo?.rfqId || orderData?.transxPo?.rfqId || null}
           packages={packageData}
           onConfirm={(selectedPackageNames: string[]) => {
             // Filter selected packages from packageData
@@ -396,7 +431,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             );
             setSelectedPackages(selected);
             setShowAddItemsModal(false);
-            toast.success(`${selected.length} item(s) added successfully`);
+            setCurrentTransxRfqId(null);
+            // Note: Success toast is handled in the modal after API call
           }}
         />
       )}
