@@ -1,0 +1,54 @@
+.doughnut-chart {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.doughnut-chart__canvas {
+  width: min(280px, 45%);
+  height: 280px;
+  max-width: 280px;
+  min-width: 200px;
+}
+
+.doughnut-chart__canvas canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.doughnut-chart__legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  flex: 1;
+  min-width: 180px;
+}
+
+.doughnut-chart__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.doughnut-chart__legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.doughnut-chart__legend-label {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #5b6675;
+}
+
+.doughnut-chart__empty {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #8c94a2;
+  padding: 1rem;
+}
