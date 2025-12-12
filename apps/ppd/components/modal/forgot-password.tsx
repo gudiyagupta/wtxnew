@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 
 import { CHANGE_PASSWORD } from '../../graphql/mutation/auth/index';
 import changePassValidationSchema from 'apps/ppd/validations/changePasswordValidation';
-import { DynamicFormFields, FieldConfig } from 'apps/buyer/components/common';
+import { DynamicFormFields, FieldConfig } from '@wtx/shared/ui';
 import RightSidebarModal from './RightSidebarModal';
 
 const ForgotPassword = (props: any) => {

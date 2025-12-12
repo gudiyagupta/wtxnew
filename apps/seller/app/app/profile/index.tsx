@@ -1,5 +1,10 @@
 'use client';
-import { Spinner } from '@wtx/shared/ui';
+import {
+  profileStyles,
+  ProfileCard,
+  ProfileInfoGrid,
+  Spinner,
+} from '@wtx/shared/ui';
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
@@ -8,11 +13,6 @@ import { usePlaidLink } from 'react-plaid-link';
 import Cookies from 'js-cookie';
 import { Storage } from 'aws-amplify';
 import clsx from 'clsx';
-import profileStyles from 'apps/buyer/components/profile/profile.module.css';
-import {
-  ProfileCard,
-  ProfileInfoGrid,
-} from 'apps/buyer/components/profile/profile-card';
 import { RenderMedia } from 'apps/seller/components';
 // custom
 import AddSellerFarm from '../../../components/modal/addProfileLocation';

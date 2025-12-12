@@ -10,7 +10,6 @@ import { Storage } from 'aws-amplify';
 import BankDetails from './bankdetails';
 import OnboardingWarning from './OnboardingWarning';
 import Reviews from './reviews';
-import { Spinner } from '@wtx/shared/ui';
 import { SELLER_URL } from 'apps/ppd/constants/env';
 import {
   BankListModal,
@@ -24,11 +23,12 @@ import ForgotPassword from 'apps/ppd/components/modal/forgot-password';
 import ManageAccountModal from 'apps/ppd/components/modal/gdpr/ManageAccountModal';
 import DeleteAccountModal from 'apps/ppd/components/modal/gdpr/DeleteAccountModal';
 import BankPayoutModal from 'apps/ppd/components/modal/selectbankmodal';
-import profileStyles from 'apps/buyer/components/profile/profile.module.css';
 import {
+  profileStyles,
   ProfileCard,
   ProfileInfoGrid,
-} from 'apps/buyer/components/profile/profile-card';
+  Spinner,
+} from '@wtx/shared/ui';
 import {
   clearAllCookies,
   formatDate,
@@ -238,6 +238,112 @@ const ProfileControl = () => {
         id: switchToSellerToast,
       });
     }
+  };
+
+  const handledeleteAction = async () => {
+    if (!userId) {
+      toast.error('Unable to process delete request');
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const { data: response } = await CreateGDPRDeleteRequest({
+        variables: {
+          input: {
+            userId,
+            userType: 'PPD',
+          },
+        },
+      });
+
+      if (response?.createGDPRDeleteRequest?.success) {
+        toast.success(response.createGDPRDeleteRequest.message);
+        setdeleteAccount(false);
+        setManageAccount(false);
+        localStorage.clear();
+        sessionStorage.clear();
+        clearAllCookies();
+        MixpanelUserReset();
+        window.location.href = '/login';
+      } else {
+        toast.error(response?.createGDPRDeleteRequest?.message);
+        setdeleteAccount(false);
+        setManageAccount(false);
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Something went wrong');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSuccessPayXLogin = async (values: any) => {
+    if (!userId) {
+      toast.error('Unable to link PayX account');
+      return;
+    }
+    setpayxLoading(true);
+    try {
+      const { data: loginData } = await SignIn({
+        variables: {
+          input: {
+            email: values?.email,
+            password: values?.password,
+            grantType: 'PASSWORD',
+            platformType: 'wtx',
+            wtxUserId: userId,
+            wtxJwtToken: buyerToken,
+          },
+        },
+      });
+
+      if (loginData?.signIn?.status === 'success') {
+        setOpenPayXLoginModal(false);
+
+        try {
+          const response = await verifyAndLinkPayxAccount({
+            variables: {
+              input: {
+                token: loginData?.signIn?.token,
+                refreshAccessToken: loginData?.signIn?.refreshToken,
+                tokenExpiredIn: loginData?.signIn?.tokenExpiredIn,
+                refreshTokenExpiresIn:
+                  loginData?.signIn?.refreshTokenExpiresIn,
+              },
+            },
+          });
+
+          if (
+            response?.data?.verifyAndLinkPayxAccount?.success
+          ) {
+            toast.success(
+              response?.data?.verifyAndLinkPayxAccount?.message
+            );
+            refetchUserDetails();
+          } else {
+            toast.error(
+              response?.data?.verifyAndLinkPayxAccount?.message
+            );
+          }
+        } catch (linkError: any) {
+          console.error('PayX link error:', linkError);
+          toast.error(linkError?.message || 'Error linking PayX account');
+        }
+      } else {
+        toast.error(loginData?.signIn?.message);
+        setOpenPayXLoginModal(false);
+      }
+    } catch (err: any) {
+      console.error('PayX login error:', err);
+      toast.error(err?.message || 'Error signing in to PayX');
+    } finally {
+      setpayxLoading(false);
+    }
+  };
+
+  const handleLinkAccount = () => {
+    toast.success('Bank account linked successfully');
+    setOpenPayXBankList(false);
   };
 
   useEffect(() => {
