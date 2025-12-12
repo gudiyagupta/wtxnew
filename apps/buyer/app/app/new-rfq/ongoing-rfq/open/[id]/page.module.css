@@ -5,6 +5,63 @@
   background: #ffffff;
 }
 
+/* Required Materials Section */
+.materialsSection {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.materialsTitle {
+  margin: 0 0 20px 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #101828;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.materialsTableWrapper {
+  overflow-x: auto;
+}
+
+.materialsTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.materialsTable thead {
+  background: #f9fafb;
+}
+
+.materialsTable th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.materialsTable td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 14px;
+  color: #101828;
+}
+
+.materialsTable tbody tr:hover {
+  background: #f9fafb;
+}
+
+.materialsTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
 .inner {
   margin: 0 auto;
   max-width: 1400px;
