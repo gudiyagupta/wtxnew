@@ -40,15 +40,20 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
     setSkipStep,
   } = useOnboarding();
 
+  const addressFromStepData = stepData?.addresses?.[0];
+
   // form values - step 1
   const stepOneInitialValues = {
     usdaNumber: stepData?.usdaNumber || '',
     registeredBusinessName: stepData?.registeredBusinessName || '',
-    addressLine: stepData?.addressLine || '',
-    country: stepData?.country || '',
-    provinceState: stepData?.provinceState || '',
-    city: stepData?.city || '',
-    zipPostalCode: stepData?.zipPostalCode || '',
+    addressLine:
+      addressFromStepData?.addressLine1 ||
+      addressFromStepData?.addressLine ||
+      '',
+    country: addressFromStepData?.country || '',
+    provinceState: addressFromStepData?.provinceState || '',
+    city: addressFromStepData?.city || '',
+    zipPostalCode: addressFromStepData?.zipPostalCode || '',
   };
 
   const addressRef = useRef<HTMLInputElement>(null);
@@ -70,11 +75,15 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
             step1Data: {
               usdaNumber: values?.usdaNumber?.toString(),
               registeredBusinessName: values?.registeredBusinessName,
-              addressLine: values?.addressLine,
-              country: values?.country,
-              provinceState: values?.provinceState,
-              city: values?.city,
-              zipPostalCode: values?.zipPostalCode,
+              addresses: [
+                {
+                  addressLine1: values?.addressLine,
+                  country: values?.country,
+                  provinceState: values?.provinceState,
+                  city: values?.city,
+                  zipPostalCode: values?.zipPostalCode,
+                },
+              ],
             },
           },
         },
