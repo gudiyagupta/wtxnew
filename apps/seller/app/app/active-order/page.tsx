@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useLazyQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
 import moment from 'moment';
-import { GET_ORDER_DETAIL, GET_ORDER_LIST } from 'apps/seller/graphql/queries/order';
+import { GET_ORDER_DETAIL, GET_ORDER_LIST } from 'apps/seller/graphql/queries/new-rfq';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';

@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import moment from 'moment';
 import toast from 'react-hot-toast';
-import { GET_ORDER_DETAIL, GENERATE_RQ_CODE_SELLER, GENERATE_LABEL } from 'apps/seller/graphql/queries/order';
+import { GET_ORDER_DETAIL,   } from 'apps/seller/graphql/queries/new-rfq';
+import {  GENERATE_RQ_CODE_SELLER, GENERATE_LABEL } from 'apps/seller/graphql/queries/order';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import OrderOverview from 'apps/seller/components/active-order/order-overview';
 import RFQDetailsSection from 'apps/seller/components/rfq-components/rfq-details-section';
@@ -123,7 +124,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     estimateTime: orderData.pickupDate
     ? moment(orderData.pickupDate).diff(moment(orderData.createdAt), 'days')
     : undefined,
-    buyerName: orderData.buyer?.name || orderData.buyer?.businessName || 'N/A',
+    buyerName: orderData.buyer?.name || orderData.buyer?.fullName || 'N/A',
   };
 
   const quoteData = {
@@ -140,6 +141,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       ? orderData.packageDimensions
       : undefined,
     trackerData: orderData.trackerData,
+    
   };
 
   // Handler for Generate QR button
@@ -323,6 +325,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 <ShipmentTrackingCard
                   key={transxDetail?.id || index}
                   poId={detailPoId || orderData.id}
+                  nftHolder={orderData.nftDetails?.nftHolder}
                   orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
                   orderId={orderData.id}
                   rfqType={rfqType}
@@ -357,6 +360,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               poId={poId || orderData.id}
               orderStatus={orderData.orderStatus}
               orderId={orderData.id}
+              nftHolder={orderData.nftDetails?.nftHolder}
               rfqType={rfqType}
               title={orderData.title}
               transx={orderData.transx}

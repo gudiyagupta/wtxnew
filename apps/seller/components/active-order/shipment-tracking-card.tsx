@@ -71,6 +71,7 @@ interface ShipmentTrackingCardProps {
   packageDetails?: PackageDetail[];
   trackerList?: TrackerInfo[];
   pickupDate?: string;
+  nftHolder?: string;
   deliveryDate?: string;
   onPostSecondaryMarket?: () => void;
   onStatusUpdate?: () => void;
@@ -87,6 +88,7 @@ interface ShipmentTrackingCardProps {
 
 export default function ShipmentTrackingCard({
   poId,
+  nftHolder,
   orderStatus,
   orderId,
   rfqType,
@@ -156,7 +158,7 @@ export default function ShipmentTrackingCard({
       {/* Header */}
       <div className={styles.cardHeader}>
         <h2 className={styles.poId}>{poId}</h2>
-        <div className={styles.currentOwner}>Current Owner - You</div>
+        <div className={styles.currentOwner}>Current Owner - { nftHolder || 'N/A' }</div>
       </div>
 
       {/* Progress Timeline */}

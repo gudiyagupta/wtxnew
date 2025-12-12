@@ -874,6 +874,8 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       futureHarvestStatus
       futureHarvestDateRange
       updateType
+      totalView
+      totalNewQuote
       reason
       cancelUsersObject
       cancelledQuoteSenderIds
