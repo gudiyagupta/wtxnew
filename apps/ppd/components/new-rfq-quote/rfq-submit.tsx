@@ -384,7 +384,7 @@ const RfqSubmit = () => {
 
         if (result?.updateQuotation?.success) {
           toast.success(result.updateQuotation.message || 'Quote updated successfully!');
-          router.push(`/app/onGoing-rfq-view-quote/${rfqId}`);
+          router.push('/app/ongoing-rfq');
         } else {
           toast.error(result?.updateQuotation?.message || 'Failed to update quote');
         }

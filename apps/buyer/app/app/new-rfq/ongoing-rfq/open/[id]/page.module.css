@@ -10,15 +10,15 @@
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
-  padding: 24px;
+  /* padding: 24px; */
   margin-bottom: 24px;
 }
 
 .materialsTitle {
-  margin: 0 0 20px 0;
   font-size: 20px;
   font-weight: 600;
   color: #101828;
+  padding: 12px 20px;
   font-family: 'DM Sans', sans-serif;
 }
 
@@ -42,14 +42,13 @@
   font-size: 13px;
   font-weight: 600;
   color: #6b7280;
-  text-transform: uppercase;
   letter-spacing: 0.5px;
   border-bottom: 1px solid #e5e7eb;
 }
 
 .materialsTable td {
   padding: 12px 16px;
-  border-bottom: 1px solid #e5e7eb;
+  border: 1px solid #e5e7eb;
   font-size: 14px;
   color: #101828;
 }

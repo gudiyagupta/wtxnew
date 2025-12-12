@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { GET_CURRENT_ORDER_STATUS, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { UPDATE_ONHOLD_STATUS } from 'apps/buyer/graphql/queries/order';
@@ -19,9 +19,23 @@ const allSteps = [
   'Delivered',
 ];
 
+// PPD RFQ steps with "Deliver to PPD"
+const ppdSteps = [
+  'Accepted',
+  'Payment Initiated',
+  'Payment Verified',
+  'On Hold',
+  'Deliver to PPD',
+  'Processing',
+  'Ready To Pick-up',
+  'In Transit',
+  'Delivered',
+];
+
 // Communication Stage: first 4 steps (0-3)
 // Delivery Stage: remaining steps (4-7)
 const COMMUNICATION_STAGE_COUNT = 4;
+const PPD_COMMUNICATION_STAGE_COUNT = 5; // Includes "Deliver to PPD"
 
 interface RFQStatusTrackerProps {
   currentStatus?: string;
@@ -41,6 +55,9 @@ interface RFQStatusTrackerProps {
   currency?: string;
   onPayButtonClick?: () => void;
   showPayButton?: boolean;
+  // PPD RFQ specific props
+  sourcing?: string;
+  ppdrData?: any; // PPD RFQ data
 }
 
 // Map API status values to display steps
@@ -88,8 +105,14 @@ export default function RFQStatusTracker({
   currency = '$',
   onPayButtonClick,
   showPayButton = true,
+  sourcing,
+  ppdrData,
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);
+  const [activeMaterialTabs, setActiveMaterialTabs] = useState<Record<string, string>>({});
+  const [materialSearchQueries, setMaterialSearchQueries] = useState<Record<string, string>>({});
+  const [connectedItems, setConnectedItems] = useState<Record<string, any>>({}); // Track connected items for each material
+  const [expandedAccordions, setExpandedAccordions] = useState<Record<string, boolean>>({}); // Track expanded accordions
   
   // API: Get Current Order Status by Order ID (for order detail pages)
   const { data: orderStatusDataByOrderId, loading: orderStatusLoadingByOrderId, refetch: refetchOrderStatusByOrderId } = useQuery(
@@ -129,6 +152,59 @@ export default function RFQStatusTracker({
   const timeline = orderStatusData?.getCurrentOrderStatus?.data?.timeline;
   const statusToUse = apiStatus || currentStatus;
   
+  // Determine if this is PPD RFQ
+  const isPpdrRFQ = sourcing === 'PpdrRFQ';
+  const stepsToUse = isPpdrRFQ ? ppdSteps : allSteps;
+  const communicationStageCount = isPpdrRFQ ? PPD_COMMUNICATION_STAGE_COUNT : COMMUNICATION_STAGE_COUNT;
+  
+  // Get materials that buyer needs to provide (provider === 'Buyer')
+  const buyerMaterials = isPpdrRFQ && ppdrData?.getPPDRFQDetails?.data?.quote?.additionalRequiredProduct
+    ? ppdrData.getPPDRFQDetails.data.quote.additionalRequiredProduct.filter(
+        (material: any) => material.provider === 'Buyer' || material.provider === 'buyer'
+      )
+    : [];
+  
+  // Get PPD name for display
+  const ppdName = isPpdrRFQ && ppdrData?.getPPDRFQDetails?.data?.quote?.ppdName
+    ? ppdrData.getPPDRFQDetails.data.quote.ppdName
+    : 'PPD';
+  
+  // Initialize with dummy connected items for demonstration
+  useEffect(() => {
+    if (isPpdrRFQ && buyerMaterials.length > 0) {
+      // Use a function to check current state
+      setConnectedItems(prev => {
+        // Only add dummy data if no items are connected yet
+        if (Object.keys(prev).length === 0) {
+          const dummyConnectedItems: Record<string, any> = {};
+          buyerMaterials.forEach((material: any, index: number) => {
+            // Add dummy connected item for first material to show accordion
+            if (index === 0) {
+              dummyConnectedItems[index] = {
+                id: 'PO3832033',
+                projectHeading: 'Plastic Paper 200 Meter',
+                postedDate: '24 Jan 2024',
+                vendor: 'City Traders',
+                status: 'Ready for Pickup',
+                hasStatus: true,
+                connectedProjectHeading: material.name === 'Plastic Paper -200 Meter' 
+                  ? 'Can Drink Bottles - 100 ML - 1000' 
+                  : 'Plastic Paper 200 Meter',
+              };
+              // Set accordion to expanded by default
+              setExpandedAccordions(prevAcc => ({
+                ...prevAcc,
+                [index]: true,
+              }));
+            }
+          });
+          return Object.keys(dummyConnectedItems).length > 0 ? dummyConnectedItems : prev;
+        }
+        return prev;
+      });
+    }
+  }, [isPpdrRFQ, buyerMaterials.length]);
+  
   // Determine if we have a valid status to highlight
   const hasValidStatus = !!statusToUse;
   
@@ -145,10 +221,10 @@ export default function RFQStatusTracker({
   
   if (timeline) {
     // Determine active step from timeline
-    if (timeline.DELIVERED === true) currentStepIndex = 7;
-    else if (timeline.IN_TRANSIT === true) currentStepIndex = 6;
-    else if (timeline.READY_FOR_PICKUP_SELLER === true) currentStepIndex = 5;
-    else if (timeline.PROCESSING === true) currentStepIndex = 4;
+    if (timeline.DELIVERED === true) currentStepIndex = isPpdrRFQ ? 8 : 7;
+    else if (timeline.IN_TRANSIT === true) currentStepIndex = isPpdrRFQ ? 7 : 6;
+    else if (timeline.READY_FOR_PICKUP_SELLER === true || timeline.READY_FOR_PICKUP_PPD === true) currentStepIndex = isPpdrRFQ ? 6 : 5;
+    else if (timeline.PROCESSING === true) currentStepIndex = isPpdrRFQ ? 5 : 4;
     else if (timeline.ON_HOLD === true) currentStepIndex = 3;
     else if (timeline.PAYMENT_PROCESSING === true) currentStepIndex = 2; // Payment Verified
     else if (timeline.PAYMENT_INITIATED === true) currentStepIndex = 1;
@@ -156,7 +232,7 @@ export default function RFQStatusTracker({
   } else {
     // Fallback to status-based calculation
     currentStepIndex = normalizedStatus 
-      ? allSteps.findIndex(step => 
+      ? stepsToUse.findIndex(step => 
           step.toLowerCase() === normalizedStatus.toLowerCase()
         )
       : -1;
@@ -169,25 +245,50 @@ export default function RFQStatusTracker({
   const isStepCompleted = (index: number) => {
     if (timeline) {
       // Check completed steps based on timeline
-      switch (index) {
-        case 0: // Accepted
-          return timeline.ACCEPTED === true;
-        case 1: // Payment Initiated
-          return timeline.PAYMENT_INITIATED === true;
-        case 2: // Payment Verified
-          return timeline.PAYMENT_PROCESSING === true || timeline.ON_HOLD === true;
-        case 3: // On Hold
-          return timeline.ON_HOLD === true;
-        case 4: // Processing
-          return timeline.PROCESSING === true;
-        case 5: // Ready To Pick-up
-          return timeline.READY_FOR_PICKUP_SELLER === true;
-        case 6: // In Transit
-          return timeline.IN_TRANSIT === true;
-        case 7: // Delivered
-          return timeline.DELIVERED === true;
-        default:
-          return false;
+      if (isPpdrRFQ) {
+        switch (index) {
+          case 0: // Accepted
+            return timeline.ACCEPTED === true;
+          case 1: // Payment Initiated
+            return timeline.PAYMENT_INITIATED === true;
+          case 2: // Payment Verified
+            return timeline.PAYMENT_PROCESSING === true || timeline.ON_HOLD === true;
+          case 3: // On Hold
+            return timeline.ON_HOLD === true;
+          case 4: // Deliver to PPD
+            return timeline.ON_HOLD === true || timeline.PROCESSING === true;
+          case 5: // Processing
+            return timeline.PROCESSING === true;
+          case 6: // Ready To Pick-up
+            return timeline.READY_FOR_PICKUP_SELLER === true || timeline.READY_FOR_PICKUP_PPD === true;
+          case 7: // In Transit
+            return timeline.IN_TRANSIT === true;
+          case 8: // Delivered
+            return timeline.DELIVERED === true;
+          default:
+            return false;
+        }
+      } else {
+        switch (index) {
+          case 0: // Accepted
+            return timeline.ACCEPTED === true;
+          case 1: // Payment Initiated
+            return timeline.PAYMENT_INITIATED === true;
+          case 2: // Payment Verified
+            return timeline.PAYMENT_PROCESSING === true || timeline.ON_HOLD === true;
+          case 3: // On Hold
+            return timeline.ON_HOLD === true;
+          case 4: // Processing
+            return timeline.PROCESSING === true;
+          case 5: // Ready To Pick-up
+            return timeline.READY_FOR_PICKUP_SELLER === true;
+          case 6: // In Transit
+            return timeline.IN_TRANSIT === true;
+          case 7: // Delivered
+            return timeline.DELIVERED === true;
+          default:
+            return false;
+        }
       }
     }
     // Fallback to index-based completion
@@ -219,6 +320,7 @@ export default function RFQStatusTracker({
 
   // Calculate progress fill width based on timeline or status
   const calculateProgressWidth = () => {
+    const totalSteps = stepsToUse.length;
     if (timeline) {
       // Find the highest completed step index
       let highestCompletedIndex = -1;
@@ -226,36 +328,134 @@ export default function RFQStatusTracker({
       if (timeline.ACCEPTED === true) highestCompletedIndex = 0;
       if (timeline.PAYMENT_INITIATED === true) highestCompletedIndex = 1;
       if (timeline.PAYMENT_PROCESSING === true) highestCompletedIndex = 2; // Payment Verified
-      if (timeline.ON_HOLD === true) highestCompletedIndex = 3; // On Hold
-      if (timeline.PROCESSING === true) highestCompletedIndex = 4;
-      if (timeline.READY_FOR_PICKUP_SELLER === true) highestCompletedIndex = 5;
-      if (timeline.IN_TRANSIT === true) highestCompletedIndex = 6;
-      if (timeline.DELIVERED === true) highestCompletedIndex = 7;
+      if (timeline.ON_HOLD === true) highestCompletedIndex = isPpdrRFQ ? 4 : 3; // On Hold or Deliver to PPD
+      if (timeline.PROCESSING === true) highestCompletedIndex = isPpdrRFQ ? 5 : 4;
+      if (timeline.READY_FOR_PICKUP_SELLER === true || timeline.READY_FOR_PICKUP_PPD === true) highestCompletedIndex = isPpdrRFQ ? 6 : 5;
+      if (timeline.IN_TRANSIT === true) highestCompletedIndex = isPpdrRFQ ? 7 : 6;
+      if (timeline.DELIVERED === true) highestCompletedIndex = isPpdrRFQ ? 8 : 7;
       
       if (highestCompletedIndex < 0) return '0%';
       if (highestCompletedIndex === 0) {
-        return `${(1 / (allSteps.length - 1)) * 100}%`;
+        return `${(1 / (totalSteps - 1)) * 100}%`;
       }
-      const progress = ((highestCompletedIndex + 0.5) / (allSteps.length - 1)) * 100;
+      const progress = ((highestCompletedIndex + 0.5) / (totalSteps - 1)) * 100;
       return `${Math.min(progress, 100)}%`;
     }
     
     // Fallback to status-based calculation
     if (activeStepIndex < 0) return '0%';
     if (activeStepIndex === 0) {
-      return `${(1 / (allSteps.length - 1)) * 100}%`;
+      return `${(1 / (totalSteps - 1)) * 100}%`;
     }
-    const progress = ((activeStepIndex + 0.5) / (allSteps.length - 1)) * 100;
+    const progress = ((activeStepIndex + 0.5) / (totalSteps - 1)) * 100;
     return `${Math.min(progress, 100)}%`;
+  };
+  
+  // Helper function to set active tab for a material
+  const setMaterialTab = (materialIndex: number, tab: string) => {
+    setActiveMaterialTabs(prev => ({
+      ...prev,
+      [materialIndex]: tab,
+    }));
+  };
+  
+  // Helper function to get active tab for a material
+  const getMaterialTab = (materialIndex: number) => {
+    return activeMaterialTabs[materialIndex] || 'Find Product';
+  };
+  
+  // Helper function to set search query for a material
+  const setMaterialSearch = (materialIndex: number, query: string) => {
+    setMaterialSearchQueries(prev => ({
+      ...prev,
+      [materialIndex]: query,
+    }));
+  };
+  
+  // Helper function to get search query for a material
+  const getMaterialSearch = (materialIndex: number) => {
+    return materialSearchQueries[materialIndex] || '';
+  };
+  
+  // Helper function to handle item selection in Connect PO/RFQ tab
+  const handleItemSelect = (materialIndex: number, item: any) => {
+    setConnectedItems(prev => ({
+      ...prev,
+      [materialIndex]: item,
+    }));
+    // Auto-expand accordion when item is connected (default to true if not set)
+    setExpandedAccordions(prev => ({
+      ...prev,
+      [materialIndex]: prev[materialIndex] !== false, // Default to true, only false if explicitly set
+    }));
+  };
+  
+  // Check if accordion should be expanded (default to true for connected items)
+  const isAccordionExpanded = (materialIndex: number) => {
+    if (!connectedItems[materialIndex]) return false;
+    return expandedAccordions[materialIndex] !== false; // Default to true
+  };
+  
+  // Helper function to toggle accordion
+  const toggleAccordion = (materialIndex: number) => {
+    setExpandedAccordions(prev => ({
+      ...prev,
+      [materialIndex]: !prev[materialIndex],
+    }));
+  };
+  
+  // Helper function to remove connected item
+  const handleChangeItem = (materialIndex: number) => {
+    setConnectedItems(prev => {
+      const newItems = { ...prev };
+      delete newItems[materialIndex];
+      return newItems;
+    });
+  };
+  
+  // Sample data for PO/RFQ items (this would come from API in real implementation)
+  const getSampleItems = (materialIndex: number) => {
+    const materialName = buyerMaterials[materialIndex]?.name || '';
+    return [
+      {
+        id: 'PO3832033',
+        projectHeading: 'Plastic Paper 200 Meter',
+        postedDate: '24 Jan 2024',
+        vendor: 'City Traders',
+        status: 'Ready for Pickup',
+        hasStatus: true,
+        connectedProjectHeading: materialName === 'Plastic Paper -200 Meter' 
+          ? 'Can Drink Bottles - 100 ML - 1000' 
+          : 'Plastic Paper 200 Meter',
+      },
+      {
+        id: 'RFQ328320',
+        projectHeading: 'Blue color Plastic Paper 200 Meter',
+        postedDate: '25 Jan 2024',
+        vendor: '—',
+        status: '—',
+        hasStatus: false,
+        connectedProjectHeading: 'Blue color Plastic Paper 200 Meter',
+      },
+      {
+        id: 'PO3832031',
+        projectHeading: 'Blue color Plastic Paper 200 Meter',
+        postedDate: '26 Jan 2024',
+        vendor: 'Toptown Treader',
+        status: 'On Hold',
+        hasStatus: true,
+        connectedProjectHeading: 'Blue color Plastic Paper 200 Meter',
+      },
+    ];
   };
 
   return (
     <div className={`${styles.progressTracker} ${className}`}>
       <div className={styles.stageLabelsContainer}>
-        <div className={styles.stageLabelWrapper} style={{ flex: COMMUNICATION_STAGE_COUNT }}>
+        <div className={styles.stageLabelWrapper} style={{ flex: communicationStageCount }}>
           <div className={styles.stageLabel}>Communication Stage</div>
         </div>
-        <div className={styles.stageLabelWrapper} style={{ flex: allSteps.length - COMMUNICATION_STAGE_COUNT }}>
+        <div className={styles.stageLabelWrapper} style={{ flex: stepsToUse.length - communicationStageCount }}>
           <div className={styles.stageLabel}>Delivery Stage</div>
         </div>
       </div>
@@ -269,7 +469,7 @@ export default function RFQStatusTracker({
           ></div>
         </div>
         <div className={styles.stepperSteps}>
-          {allSteps.map((step, index) => {
+          {stepsToUse.map((step, index) => {
             const completed = isStepCompleted(index);
             const active = isStepActive(index);
             
@@ -369,6 +569,311 @@ export default function RFQStatusTracker({
               {isProcessing ? 'Processing...' : 'Start Processing'}
             </button>
           </div>
+        </div>
+      )}
+
+      {/* PPD RFQ Material Provisioning Sections */}
+      {isPpdrRFQ && buyerMaterials.length > 0 && (
+        <div className={styles.ppdMaterialSections}>
+          <div className={styles.materialHeader}>
+            <h3 className={styles.materialHeaderTitle}>
+              {buyerMaterials.length} Material your need to provide to {ppdName}
+            </h3>
+          </div>
+          
+          {buyerMaterials.map((material: any, materialIndex: number) => {
+            const activeTab = getMaterialTab(materialIndex);
+            const searchQuery = getMaterialSearch(materialIndex);
+            
+            return (
+              <div key={materialIndex} className={styles.materialSection}>
+                <div className={styles.materialSectionHeader}>
+                  <h4 className={styles.materialName}>{material.name || `Material ${materialIndex + 1}`}</h4>
+                </div>
+                
+                {/* Tabs */}
+                <div className={styles.materialTabs}>
+                  <button
+                    className={`${styles.materialTab} ${activeTab === 'Find Product' ? styles.materialTabActive : ''}`}
+                    onClick={() => setMaterialTab(materialIndex, 'Find Product')}
+                  >
+                    Find Product
+                  </button>
+                  <button
+                    className={`${styles.materialTab} ${activeTab === 'Connect PO/RFQ' ? styles.materialTabActive : ''}`}
+                    onClick={() => setMaterialTab(materialIndex, 'Connect PO/RFQ')}
+                  >
+                    Connect PO/RFQ
+                  </button>
+                  <button
+                    className={`${styles.materialTab} ${activeTab === 'Arrange Transport' ? styles.materialTabActive : ''}`}
+                    onClick={() => setMaterialTab(materialIndex, 'Arrange Transport')}
+                  >
+                    Arrange Transport
+                  </button>
+                </div>
+                
+                {/* Tab Content */}
+                <div className={styles.materialTabContent}>
+                  {activeTab === 'Find Product' && (
+                    <div className={styles.materialTabPanel}>
+                      <div className={styles.materialSearchBar}>
+                        <input
+                          type="text"
+                          placeholder="Search by product name"
+                          className={styles.materialSearchInput}
+                          value={searchQuery}
+                          onChange={(e) => setMaterialSearch(materialIndex, e.target.value)}
+                        />
+                        <button className={styles.materialSearchButton}>Search</button>
+                        <button className={styles.materialChangeButton}>Change</button>
+                      </div>
+                      <div className={styles.materialTableContainer}>
+                        <table className={styles.materialTable}>
+                          <thead>
+                            <tr>
+                              <th>ID</th>
+                              <th>Project Heading</th>
+                              <th>Posted Date</th>
+                              <th>Vendor</th>
+                              <th>Status</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td colSpan={5} className={styles.materialTableEmpty}>
+                                No products found. Search to find products.
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {activeTab === 'Connect PO/RFQ' && (
+                    <div className={styles.materialTabPanel}>
+                      <div className={styles.materialSearchBar}>
+                        <input
+                          type="text"
+                          placeholder="Search by Quote ID or Name"
+                          className={styles.materialSearchInput}
+                          value={searchQuery}
+                          onChange={(e) => setMaterialSearch(materialIndex, e.target.value)}
+                        />
+                        <select className={styles.materialFilterSelect}>
+                          <option>Posted Date</option>
+                        </select>
+                        <select className={styles.materialFilterSelect}>
+                          <option>Order Type</option>
+                        </select>
+                        <button className={styles.materialActionButton}>Post New Requirement</button>
+                        <button 
+                          className={styles.materialAssignButton}
+                          onClick={() => {
+                            // Find the selected item from radio buttons
+                            const selectedRadio = document.querySelector(
+                              `input[name="material-${materialIndex}"]:checked`
+                            ) as HTMLInputElement;
+                            if (selectedRadio) {
+                              const itemIndex = Array.from(
+                                document.querySelectorAll(`input[name="material-${materialIndex}"]`)
+                              ).indexOf(selectedRadio);
+                              const items = getSampleItems(materialIndex);
+                              if (items[itemIndex]) {
+                                handleItemSelect(materialIndex, items[itemIndex]);
+                                toast.success('Item connected successfully');
+                              }
+                            } else {
+                              toast.error('Please select an item first');
+                            }
+                          }}
+                        >
+                          Assign
+                        </button>
+                      </div>
+                      <div className={styles.materialTableContainer}>
+                        <table className={styles.materialTable}>
+                          <thead>
+                            <tr>
+                              <th></th>
+                              <th>ID</th>
+                              <th>Project Heading</th>
+                              <th>Posted Date</th>
+                              <th>Vendor</th>
+                              <th>Status</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {getSampleItems(materialIndex).map((item, itemIndex) => {
+                              const isSelected = connectedItems[materialIndex]?.id === item.id;
+                              return (
+                                <tr key={itemIndex}>
+                                  <td>
+                                    <input 
+                                      type="radio" 
+                                      name={`material-${materialIndex}`}
+                                      checked={isSelected}
+                                      onChange={() => {
+                                        // Store selected item temporarily, will be connected on Assign click
+                                      }}
+                                    />
+                                  </td>
+                                  <td>{item.id}</td>
+                                  <td className={styles.materialTableLink}>{item.projectHeading}</td>
+                                  <td>{item.postedDate}</td>
+                                  <td>{item.vendor}</td>
+                                  <td>
+                                    {item.hasStatus ? (
+                                      <span className={styles.materialStatusBadge}>{item.status}</span>
+                                    ) : (
+                                      item.status
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                      
+                      {/* Accordion Cards for Connected Items */}
+                      {connectedItems[materialIndex] && (
+                        <div className={styles.connectedItemsAccordions}>
+                          <div className={styles.connectedAccordion}>
+                            <div 
+                              className={styles.connectedAccordionHeader}
+                              onClick={() => toggleAccordion(materialIndex)}
+                            >
+                              <div className={styles.connectedAccordionTitle}>
+                                {material.name}, Connect PO/RFQ
+                              </div>
+                              <div className={styles.connectedAccordionActions}>
+                                <button
+                                  className={styles.connectedChangeButton}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleChangeItem(materialIndex);
+                                    toast.success('Item disconnected. You can select a new item.');
+                                  }}
+                                >
+                                  Change
+                                </button>
+                                <span className={styles.connectedAccordionIcon}>
+                                  {isAccordionExpanded(materialIndex) ? '−' : '+'}
+                                </span>
+                              </div>
+                            </div>
+                            {isAccordionExpanded(materialIndex) && (
+                              <div className={styles.connectedAccordionContent}>
+                                <div className={styles.materialTableContainer}>
+                                  <table className={styles.materialTable}>
+                                    <thead>
+                                      <tr>
+                                        <th>ID</th>
+                                        <th>Project Heading</th>
+                                        <th>Posted Date</th>
+                                        <th>Vendor</th>
+                                        <th>Status</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      <tr>
+                                        <td>{connectedItems[materialIndex].id}</td>
+                                        <td className={styles.materialTableLink}>
+                                          {connectedItems[materialIndex].connectedProjectHeading || connectedItems[materialIndex].projectHeading}
+                                        </td>
+                                        <td>{connectedItems[materialIndex].postedDate}</td>
+                                        <td>{connectedItems[materialIndex].vendor}</td>
+                                        <td>
+                                          <div className={styles.statusCellContent}>
+                                            {connectedItems[materialIndex].hasStatus ? (
+                                              <span className={styles.materialStatusBadge}>
+                                                {connectedItems[materialIndex].status}
+                                              </span>
+                                            ) : (
+                                              <span>{connectedItems[materialIndex].status}</span>
+                                            )}
+                                            <button 
+                                              className={styles.trackStatusButton}
+                                              onClick={() => {
+                                                // Navigate to track status page
+                                                // This would navigate to the item's status tracker
+                                                console.log('Track Status clicked for', connectedItems[materialIndex].id);
+                                              }}
+                                            >
+                                              Track Status
+                                            </button>
+                                          </div>
+                                        </td>
+                                      </tr>
+                                    </tbody>
+                                  </table>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  
+                  {activeTab === 'Arrange Transport' && (
+                    <div className={styles.materialTabPanel}>
+                      <div className={styles.materialSearchBar}>
+                        <input
+                          type="text"
+                          placeholder="Search by Quote ID or Name"
+                          className={styles.materialSearchInput}
+                          value={searchQuery}
+                          onChange={(e) => setMaterialSearch(materialIndex, e.target.value)}
+                        />
+                        <button className={styles.materialActionButton}>3rd Party Transport</button>
+                        <button className={styles.materialActionButton}>Post New Requirement</button>
+                        <button className={styles.materialAssignButton}>Assign</button>
+                      </div>
+                      <div className={styles.materialTableContainer}>
+                        <table className={styles.materialTable}>
+                          <thead>
+                            <tr>
+                              <th></th>
+                              <th>ID</th>
+                              <th>Project Heading</th>
+                              <th>Posted Date</th>
+                              <th>Vendor</th>
+                              <th>No. of Box</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td>
+                                <input type="checkbox" />
+                              </td>
+                              <td>PO3832033</td>
+                              <td className={styles.materialTableLink}>Van Transport for London to Easton London</td>
+                              <td>24 Jan 2024</td>
+                              <td className={styles.materialTableLink}>Super Transport</td>
+                              <td>50</td>
+                            </tr>
+                            <tr>
+                              <td>
+                                <input type="checkbox" />
+                              </td>
+                              <td>RFQ328320</td>
+                              <td>Truck Transport for 1 Ton Raw materials</td>
+                              <td>25 Jan 2024</td>
+                              <td>—</td>
+                              <td>50</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

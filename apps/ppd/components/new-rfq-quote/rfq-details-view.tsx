@@ -27,8 +27,9 @@ const RfqDetailsView: React.FC = () => {
   });
 
   const rfqData = data?.getRfqViewDetail?.data;
-  const changeRequest = rfqData?.changeRequest;
-  const hasChangeRequest = changeRequest?.message;
+  const changeRequest = Array.isArray(rfqData?.changeRequest) ? rfqData.changeRequest : [];
+  const firstChangeRequest = changeRequest?.[0];
+  const hasChangeRequest = !!firstChangeRequest?.message;
 
   const formatDate = (date: string) => {
     if (!date) return '';

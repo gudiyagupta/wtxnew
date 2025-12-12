@@ -63,6 +63,11 @@ const TopPanel: React.FC<TopPanelProps> = ({ isViewRfq = false, isChangeRequest 
     setIsProfileModalOpen(false);
   };
 
+  // Extract change request data (it's an array)
+  const changeRequestArray = Array.isArray(rfqData?.changeRequest) ? rfqData.changeRequest : [];
+  const firstChangeRequest = changeRequestArray?.[0];
+  const shouldShowChangeRequest = isChangeRequest && !!firstChangeRequest?.message;
+
   return (
     <div className={styles.topWrapper}>
       <div className={isChangeRequest ? styles.changeRequestStatusRow : styles.statusRow}>
@@ -85,7 +90,7 @@ const TopPanel: React.FC<TopPanelProps> = ({ isViewRfq = false, isChangeRequest 
         )}
       </div>
 
-      {isChangeRequest && rfqData?.changeRequest?.message && (
+      {shouldShowChangeRequest && (
         <div className={styles.changeRequestCard}>
           <div className={styles.changeRequestHeader}>
             <div className={styles.changeRequestTitle}>Change Request</div>
@@ -110,11 +115,11 @@ const TopPanel: React.FC<TopPanelProps> = ({ isViewRfq = false, isChangeRequest 
             <div className={styles.changeRequestMeta}>
               <div className={styles.changeRequestName}>{rfqData?.buyerName || rfqData?.businessName || 'Buyer'}</div>
               <div className={styles.changeRequestTime}>
-                {rfqData?.changeRequest?.read ? 'Read' : 'Unread'}
+                {firstChangeRequest.read ? 'Read' : 'Unread'}
               </div>
             </div>
             <div className={styles.changeRequestText}>
-              {rfqData.changeRequest.message}
+              {firstChangeRequest.message}
             </div>
           </div>
         </div>

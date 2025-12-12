@@ -807,7 +807,7 @@ export default function QuoteDetailPage({
           </div>
 
           {/* Status Tracker with Pay Button - Always show when selected for payment */}
-          {rfqData?.isSelectedForPayment && (
+          {(
             <RFQStatusTracker
               currentStatus={currentOrderStatus}
               rfqId={rfqId || quoteId}
@@ -822,6 +822,8 @@ export default function QuoteDetailPage({
                 setShowPaymentSection(true);
               }}
               poId={PoIDData || Rfq_Quote_Detail?.poId}
+              sourcing={sourcing}
+              ppdrData={ppdrData}
               onStatusUpdate={() => {
                 sourcing === 'TransxRFQ' 
                   ? refetchTransxRFQDetails() 
