@@ -343,7 +343,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   }}
                   onShippingLabel={showActionButtons && itemsAdded ? handleShippingLabel : undefined}
                   onAddItems={showActionButtons ? () => handleAddItems(transxDetail?.transxPo?.rfqId) : undefined}
-                  onGenerateQR={showActionButtons && confirmed ? handleGenerateQR : undefined}
+                  onGenerateQR={showActionButtons ? handleGenerateQR : undefined}
                   onComm={() => {
                     // Handle communication
                   }}
@@ -375,7 +375,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               }}
               onShippingLabel={showActionButtons && itemsAdded ? handleShippingLabel : undefined}
               onAddItems={showActionButtons ? () => handleAddItems(orderData?.sellerPo?.rfqId || orderData?.transxPo?.rfqId) : undefined}
-              onGenerateQR={showActionButtons && confirmed ? handleGenerateQR : undefined}
+              onGenerateQR={showActionButtons ? handleGenerateQR : undefined}
               onComm={() => {
                 // Handle communication
               }}

@@ -1,15 +1,25 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { useQuery } from '@apollo/client';
+import Cookies from 'js-cookie';
 import { FilterToolbar } from '../../../components/table-header/filter-toolbar';
 import { DynamicTable, DynamicTableColumn } from '../../../components/table/dynamic-table';
+import CustomPaginationSeller from '../../../components/pagination/CustomPaginationSeller';
+import { GET_ALL_TRACKERS, GET_TRACKER_INVENTORY } from '../../../graphql/queries/tracker';
+import { useDebounce } from '../../../hooks/useDebounce';
+import CenteredLoader from '../../../components/spinner/CenteredLoader';
 import styles from './tracker-manager.module.css';
 import Link from 'next/link';
 
 interface Tracker {
+  _id?: string;
   trackerId: string;
-  poId: string;
+  orderId?: string;
   currentStatus: 'Connected' | 'Not Connected';
+  connectionStatus?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 const STATUS_OPTIONS = [
@@ -23,51 +33,105 @@ const SORT_OPTIONS = [
   { label: 'Oldest to Latest', value: 'asc' },
 ];
 
-// Mock data - replace with actual API data
-const mockTrackers: Tracker[] = [
-  { trackerId: 'JDI282903111', poId: '223456752ASGSV', currentStatus: 'Connected' },
-  { trackerId: 'JDI282903247', poId: '223456752ASGSV', currentStatus: 'Connected' },
-  { trackerId: '-', poId: '-', currentStatus: 'Not Connected' },
-  { trackerId: 'JDI282903904', poId: '223456752ASGSV', currentStatus: 'Connected' },
-  { trackerId: 'JDI282903315', poId: '223456752ASGSV', currentStatus: 'Connected' },
-  { trackerId: 'JDI282903776', poId: '223456752ASGSV', currentStatus: 'Connected' },
-];
-
 const TrackerManagerPage = () => {
+  const [sellerId, setSellerId] = useState<string>('');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [sortBy, setSortBy] = useState('desc');
   const [trackerQuantity, setTrackerQuantity] = useState(100);
+  const [currentPage, setCurrentPage] = useState(0);
+  const pageSize = 10;
 
-  // Mock stats - replace with actual API data
-  const connectedTrackers = 50;
-  const inStock = 100;
-  const pendingTrackers = 147;
+  const debouncedSearch = useDebounce(searchTerm, 1000);
 
-  const filteredAndSortedTrackers = useMemo(() => {
-    let filtered = [...mockTrackers];
+  useEffect(() => {
+    const userid = Cookies.get('userId') || '';
+    setSellerId(userid);
+  }, []);
 
-    // Apply search filter
-    if (searchTerm.trim()) {
-      filtered = filtered.filter(
-        (tracker) =>
-          tracker.trackerId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          tracker.poId.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(0);
+  }, [statusFilter, sortBy, debouncedSearch]);
+
+  // Build query input
+  const queryInput = useMemo(() => {
+    const input: any = {
+      limit: pageSize,
+      skip: currentPage * pageSize,
+    };
+
+    // Add search if present
+    if (debouncedSearch && debouncedSearch.trim()) {
+      input.search = debouncedSearch.trim();
     }
 
-    // Apply status filter
-    if (statusFilter !== 'all') {
-      filtered = filtered.filter((tracker) => tracker.currentStatus === statusFilter);
+    // Add sort order
+    if (sortBy === 'asc' || sortBy === 'desc') {
+      input.sortOrder = sortBy.toUpperCase();
     }
 
-    // Apply sort (for now just return as is, can add date sorting later)
-    if (sortBy === 'asc') {
-      filtered = [...filtered].reverse();
+    return input;
+  }, [debouncedSearch, sortBy, currentPage, pageSize]);
+
+  // Fetch trackers from API
+  const { data, loading, refetch } = useQuery(GET_ALL_TRACKERS, {
+    variables: { input: queryInput },
+    fetchPolicy: 'network-only',
+    skip: !sellerId,
+  });
+
+  // Fetch tracker inventory stats
+  const { data: inventoryData, loading: inventoryLoading } = useQuery(GET_TRACKER_INVENTORY, {
+    fetchPolicy: 'network-only',
+    skip: !sellerId,
+  });
+
+  // Map API data to Tracker interface
+  const trackers: Tracker[] = useMemo(() => {
+    if (!data?.getAllTrackers?.data || !Array.isArray(data.getAllTrackers.data)) {
+      return [];
     }
 
-    return filtered;
-  }, [searchTerm, statusFilter, sortBy]);
+    return data.getAllTrackers.data
+      .filter((tracker: any) => !tracker.isDeleted)
+      .map((tracker: any) => {
+        // Map connectionStatus to currentStatus
+        const currentStatus =
+          tracker.connectionStatus === 'Connected' || tracker.connectionStatus === 'connected'
+            ? 'Connected'
+            : 'Not Connected';
+
+        return {
+          _id: tracker._id,
+          trackerId: tracker.trackerId || '-',
+          orderId: tracker.orderId || '-',
+          currentStatus,
+          connectionStatus: tracker.connectionStatus,
+          createdAt: tracker.createdAt,
+          updatedAt: tracker.updatedAt,
+        };
+      })
+      .filter((tracker: Tracker) => {
+        // Apply status filter on client side if needed
+        if (statusFilter !== 'all') {
+          return tracker.currentStatus === statusFilter;
+        }
+        return true;
+      });
+  }, [data, statusFilter]);
+
+  // Get pagination info
+  const pagination = data?.getAllTrackers?.pagination;
+  const totalItems = pagination?.totalCount || pagination?.total || 0;
+
+  // Get stats from inventory API
+  const inventory = inventoryData?.getTrackerInventory?.data;
+  const connectedTrackers = inventory?.connectedTrackers || 0;
+  const inStock = inventory?.currentStock || 0;
+  const pendingTrackers = inventory?.totalTrackerPurchased 
+    ? Math.max(0, inventory.totalTrackerPurchased - (inventory.connectedTrackers || 0))
+    : 0;
 
   const handleQuantityChange = (delta: number) => {
     setTrackerQuantity((prev) => Math.max(1, prev + delta));
@@ -88,6 +152,10 @@ const TrackerManagerPage = () => {
     console.log('Track now');
   };
 
+  const handlePageChange = (selected: number) => {
+    setCurrentPage(selected);
+  };
+
   const columns: DynamicTableColumn<Tracker>[] = [
     {
       key: 'trackerId',
@@ -97,10 +165,10 @@ const TrackerManagerPage = () => {
       ),
     },
     {
-      key: 'poId',
+      key: 'orderId',
       header: 'PO ID',
       render: (row) => (
-        <span className={row.poId === '-' ? styles.emptyValue : ''}>{row.poId}</span>
+        <span className={row.orderId === '-' ? styles.emptyValue : ''}>{row.orderId || '-'}</span>
       ),
     },
     {
@@ -169,7 +237,7 @@ const TrackerManagerPage = () => {
             </div>
             <div className={styles.summaryCard}>
               <div className={styles.cardValue}>{pendingTrackers}</div>
-              <div className={styles.cardLabel}>Pending Trackers</div>
+              <div className={styles.cardLabel}>Trackers Purchased</div>
             </div>
           </div>
           <div className={styles.buySection}>
@@ -219,19 +287,37 @@ const TrackerManagerPage = () => {
         />
 
         {/* Tracker Table */}
-        <DynamicTable
-          columns={columns}
-          data={filteredAndSortedTrackers}
-          wrapperClassName={styles.tableWrapper}
-          tableClassName={styles.table}
-          emptyState={
-            <tr className={styles.emptyRow}>
-              <td colSpan={columns.length} className={styles.emptyCell}>
-                No trackers found
-              </td>
-            </tr>
-          }
-        />
+        {loading && trackers.length === 0 ? (
+          <div className={styles.loaderWrapper}>
+            <CenteredLoader />
+          </div>
+        ) : (
+          <>
+            <DynamicTable
+              columns={columns}
+              data={trackers}
+              wrapperClassName={styles.tableWrapper}
+              tableClassName={styles.table}
+              emptyState={
+                <tr className={styles.emptyRow}>
+                  <td colSpan={columns.length} className={styles.emptyCell}>
+                    No trackers found
+                  </td>
+                </tr>
+              }
+            />
+            {totalItems > pageSize && (
+              <div className={styles.paginationWrapper}>
+                <CustomPaginationSeller
+                  totalItems={totalItems}
+                  currentPage={currentPage}
+                  pageSize={pageSize}
+                  onPageChange={handlePageChange}
+                />
+              </div>
+            )}
+          </>
+        )}
       </div>
     </section>
   );

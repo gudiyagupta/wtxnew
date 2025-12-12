@@ -151,6 +151,9 @@ export default function ShipmentTrackingCard({
   // Check if items are added (packageDetails has items)
   const hasItemsAdded = packageDetails && packageDetails.length > 0;
 
+  // Check if order status is READY_FOR_PICKUP_SELLER
+  const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_SELLER';
+
   return (
     <div className={styles.shipmentCard}>
       {/* Header */}
@@ -220,18 +223,18 @@ export default function ShipmentTrackingCard({
               </div>
             </div>
             <div className={styles.carrierActions}>
-              {/* Show Add Items only when transxOrderDetails has data AND no items added */}
-              {hasTransxOrderDetails && !hasItemsAdded && onAddItems && (
+              {/* Show Add Items when status is READY_FOR_PICKUP_SELLER and no items added */}
+              {isReadyForPickupSeller && onAddItems && (
                 <button className={styles.actionButton} onClick={() => onAddItems(transxPo?.rfqId)}>
                   Add Items
                 </button>
               )}
-              {/* Show Generate QR when items are added */}
-              {/* {hasItemsAdded && onGenerateQR && ( */}
+              {/* Show Generate QR when status is READY_FOR_PICKUP_SELLER and items are added */}
+              {isReadyForPickupSeller && onGenerateQR && (
                 <button className={styles.generateQRButton} onClick={onGenerateQR}>
                   Generate QR
                 </button>
-              {/* )} */}
+              )}
               {/* {onShippingLabel && (
             <button className={styles.actionButton} onClick={onShippingLabel}>
               Shipping Label
