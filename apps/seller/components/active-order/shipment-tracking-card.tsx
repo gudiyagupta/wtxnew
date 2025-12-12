@@ -247,7 +247,7 @@ export default function ShipmentTrackingCard({
                 // className={styles.primaryButton}
                 onClick={() => {
                   // Navigate to track order page
-                  window.location.href = `/app/active-order/track-order/${orderId}`;
+                  window.location.href = `/app/active-order/track-order?id=${orderId}`;
                  
                 }}
               >

@@ -6,6 +6,7 @@ import styles from './order-card.module.css';
 export interface OrderCardProps {
   order: {
     id: string;
+    additionalNotes?: string;
     productName?: string;
     item?: {
       name?: string;
@@ -27,7 +28,6 @@ export interface OrderCardProps {
     buyer?: {
       fullName?: string;
     };
-    additionalNotes?: string;
   };
   isExpanded?: boolean;
   subOrders?: any[];
@@ -78,7 +78,7 @@ const getProductName = (order: OrderCardProps['order']) => {
 export const OrderCard = ({
   order,
   isExpanded = false,
-  additionalNotes = '',
+  order: { additionalNotes },
   subOrders = [],
   isLoadingSubs = false,
   onToggleSubOrders,
