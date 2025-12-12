@@ -162,9 +162,7 @@ export default function SellerOrderSummary({
     : [];
 
   const handleTrackOrder = () => {
-    const id = orderData?.id || orderData?.sellerPo?.poId || poIdFormatted;
-    if (!id) return;
-    window.location.href = `/app/orders/track-order/${id}`;
+  window.location.href = `/app/active-order/track-order/id=${orderData?.id}`;
   };
 
   return (
