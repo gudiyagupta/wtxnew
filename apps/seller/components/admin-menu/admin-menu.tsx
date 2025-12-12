@@ -73,10 +73,13 @@ export function AdminMenu() {
     { name: 'Awarded', href:  '/app/awarded-rfq' , icon: 'file-earmark-check' },
   ];
 
+  const trackerManagerItem = items.find((item: any) => item.name === 'Tracker Manager');
+
   const orderItems = [
     { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon: 'cart' }, 
     { name: 'Orders', href: orderItem?.href || '/app/order', icon: 'cart', }, // Badge shown in image// Badge shown in image
     { name: 'Completed Order', href:  '/app/completed-order', icon: 'cart-check' },
+    { name: 'Tracker Manager', href: trackerManagerItem?.href || '/app/tracker-manager', icon: 'geo-alt' },
   ];
 
   const otherItems = [

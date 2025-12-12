@@ -1,6 +1,6 @@
 'use client';
 // third party modules
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
 // custom
@@ -9,12 +9,141 @@ import disputeListData from '../../../data/disputeList.json';
 import { capitalizeString, formatDate } from 'apps/ppd/utils';
 import CreateRequestModal from './CreateRequestModal';
 import PaginatedItems from 'apps/ppd/components/pagination/pagination';
+import FilterModal from 'apps/ppd/components/modal/DisputeFilter';
 // api
 import { CREATE_CLIENT_API } from 'apps/ppd/graphql/mutation/disputes';
 import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
 import { LIST_TICKET_API } from 'apps/ppd/graphql/queries/disputes';
-import FilterModal from 'apps/ppd/components/modal/DisputeFilter';
 import Cookies from 'js-cookie';
+import styles from './dispute-list.module.css';
+
+const summaryConfig = [
+  { label: 'New', keys: ['new'] },
+  { label: 'Open', keys: ['open'] },
+  { label: 'In Progress', keys: ['in_progress', 'pending'] },
+  { label: 'Closed', keys: ['closed'] },
+  { label: 'Resolved', keys: ['solved', 'resolved'] },
+];
+
+const summaryIconMap: Record<string, JSX.Element> = {
+  New: (
+    <span className={styles.summaryNewBadge} aria-hidden>
+      NEW
+    </span>
+  ),
+  Open: (
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 32 32"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <circle
+        cx="16"
+        cy="16"
+        r="14"
+        stroke="#374151"
+        strokeWidth="1.5"
+        fill="none"
+      />
+      <path
+        d="M11 21L21 11"
+        stroke="#374151"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M17 11H21V15"
+        stroke="#374151"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  'In Progress': (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="8.5"
+        stroke="#374151"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M12 6V12L16 14"
+        stroke="#374151"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  Closed: (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <rect
+        x="5"
+        y="5"
+        width="14"
+        height="14"
+        rx="2"
+        stroke="#374151"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M12 7V13"
+        stroke="#374151"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M9.5 11.5L12 14L14.5 11.5"
+        stroke="#374151"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
+  Resolved: (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="8.5"
+        stroke="#374151"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M8 12.5L10.5 15L16 9.5"
+        stroke="#374151"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+};
+
+const formatCount = (count: number) => count.toString().padStart(2, '0');
 
 const DisputeList = () => {
   // states
@@ -24,10 +153,9 @@ const DisputeList = () => {
   const [clientCreated, setClientCreated] = useState<boolean>(false);
   const [ticketList, setTicketList] = useState<any>([]);
   const [optimisticTickets, setOptimisticTickets] = useState<any[]>([]);
-
   // pagination
   const [itemOffset, setItemOffset] = useState<number>(0);
-  const [itemsPerPage] = useState(10); // Set the number of items per page
+  const [itemsPerPage] = useState(10);
   const [open, setOpen] = useState<boolean>(false);
   const [filters, setFilters] = useState<{ subject: string | null; status: string | null }>({
     subject: null,
@@ -42,9 +170,8 @@ const DisputeList = () => {
     ...ticketList.filter((t: any) => !optimisticTickets.some((o: any) => o.id === t.id)),
   ];
 
-  const currentItems = mergedList
-    ? mergedList!.slice(indexOfFirstItem, indexOfLastItem)
-    : [];
+  const filteredTickets = mergedList;
+  const currentItems = filteredTickets.slice(indexOfFirstItem, indexOfLastItem);
 
   // api - create client
   const [createClientAction] = useMutation(CREATE_CLIENT_API);
@@ -57,7 +184,11 @@ const DisputeList = () => {
     skip: !currentSeller,
   });
 
-  // api - get tickets list
+  const columns =
+    disputeListData?.data?.[
+      disputeListData?.data?.length - 1
+    ]?.tableColumn ?? [];
+
   const {
     data: ticketListData,
     loading: ticketListLoading,
@@ -74,6 +205,36 @@ const DisputeList = () => {
     fetchPolicy: 'network-only',
   });
 
+  const statusCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    filteredTickets.forEach((ticket: any) => {
+      const key = ticket?.status?.toLowerCase?.().replace(/\s+/g, '_') || '';
+      if (!key) {
+        return;
+      }
+      counts[key] = (counts[key] || 0) + 1;
+    });
+    return counts;
+  }, [filteredTickets]);
+
+  const summaryCards = useMemo(
+    () =>
+      summaryConfig.map((config) => {
+        const total = config.keys.reduce(
+          (acc, key) => acc + (statusCounts[key] || 0),
+          0
+        );
+        return {
+          ...config,
+          count: formatCount(total),
+          icon: summaryIconMap[config.label],
+        };
+      }),
+    [statusCounts]
+  );
+
+  const recordCount = filteredTickets.length;
+
   // get details from local storage
   const userEmail =
     typeof window !== 'undefined' && localStorage.getItem('email') !== 'null'
@@ -85,7 +246,6 @@ const DisputeList = () => {
       ? localStorage.getItem('userName')
       : null;
 
-  // function to handle request modal
   const handleOpenRequestModal = () => {
     if (!clientCreated) {
       toast.error('Zendesk client is not created for your account');
@@ -94,14 +254,12 @@ const DisputeList = () => {
     }
   };
 
-  // function to handle create client of not created
   const handleCreateClient = async () => {
     if (!userEmail || !userName) {
       toast.error('User name or email not available');
       return;
     }
     try {
-      // api call - create client
       const { data } = await createClientAction({
         variables: {
           input: {
@@ -111,7 +269,6 @@ const DisputeList = () => {
         },
       });
 
-      // handle response
       if (data?.createClient?.success) {
         refetchUserDetails();
       } else {
@@ -135,9 +292,7 @@ const DisputeList = () => {
     if (data?.getUser?.data) {
       const zendeskUserId = data?.getUser?.data?.zendeskUserId;
 
-      // if id not available - create client
       if (!zendeskUserId) {
-        // api call - create client
         handleCreateClient();
       } else {
         setClientCreated(true);
@@ -153,23 +308,47 @@ const DisputeList = () => {
     ) {
       const serverTickets = ticketListData?.listTicket?.data?.results;
       setTicketList(serverTickets);
-      // reconcile optimistic ones that now exist on server (by id)
-      setOptimisticTickets((prev) => prev.filter((ot) => !serverTickets.some((st: any) => st.id === ot.id)));
+      setOptimisticTickets((prev) =>
+        prev.filter((ot) => !serverTickets.some((st: any) => st.id === ot.id))
+      );
     } else {
-      setTicketList([])
+      setTicketList([]);
     }
   }, [ticketListData]);
 
   return (
     <>
-      <div>
-        {/* page title */}
-        <div className="d-flex justify-content-between align-items-center mt-5">
-          <div>
-            <h2>Disputes</h2>
+      <div className={styles.page}>
+        <div className={styles.pageHeader}>
+          <h2 className={styles.pageTitle}>Disputes</h2>
+        </div>
+
+        <div className={styles.summaryRow}>
+          <div className={styles.summaryGrid}>
+            {summaryCards.map((item) => (
+              <div key={item.label} className={styles.summaryCard}>
+                <span className={styles.summaryLabel}>{item.label}</span>
+                <div className={styles.summaryFooter}>
+                  <span className={styles.summaryValue}>{item.count}</span>
+                  {item.icon && (
+                    <span className={styles.summaryIcon}>{item.icon}</span>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
-          <div className='d-flex align-items-center'>
-            <button className="btn btn-dark text-nowrap" onClick={handleOpenRequestModal}>
+        </div>
+
+        <div className={styles.actionRow}>
+          <p className={styles.recordsText}>
+            {recordCount} {recordCount === 1 ? 'Record Found' : 'Records Found'}
+          </p>
+          <div className={styles.headerActions}>
+            <button
+              type="button"
+              className={styles.primaryButton}
+              onClick={handleOpenRequestModal}
+            >
               Create New Support Ticket
             </button>
             <TableHeader
@@ -181,109 +360,91 @@ const DisputeList = () => {
             />
           </div>
         </div>
-        {/* request list */}
-      </div>
-      <div className="row mt-2">
-        <div className="col-xl-12 col-12 mb-5">
-          <div className="card h-100 card-lg py-3 disputes-card">
-            <Spinner show={ticketListLoading}>
-              <div className="card-body pt-2">
-                <div className="table-responsive">
-                  <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
-                    <thead className="bg-primary-subtle">
-                      <tr>
-                        {disputeListData?.data[
-                          disputeListData?.data?.length - 1
-                        ].tableColumn?.map((column: any) => (
-                          <th key={column?.name}>
-                            <span>{column?.name}</span>
-                            <span
-                              className={`${!column?.status && 'd-none'
-                                } cursor-pointer`}
-                              style={{ marginLeft: '5px' }}
+
+        <div className={`card h-100 card-lg py-3 disputes-card ${styles.card}`}>
+          <Spinner show={ticketListLoading}>
+            <div className={`card-body ${styles.cardBody}`}>
+              <div className={styles.tableContainer}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      {columns?.map((column: any) => (
+                        <th key={column?.name} className={styles.tableHeader}>
+                          {column?.name}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {currentItems?.length !== 0 ? (
+                      currentItems?.map((ticket: any) => (
+                        <tr className={styles.tableRow} key={ticket?.id}>
+                          <td className={styles.ticketId}>{ticket?.id}</td>
+                          <td className="text-truncate-container">
+                            {ticket?.subject ?? 'N/A'}
+                          </td>
+                          <td className="text-truncate-container">
+                            {ticket?.description ?? 'N/A'}
+                          </td>
+                          <td className={styles.statusText}>
+                            {ticket?.status
+                              ? capitalizeString(ticket?.status)
+                              : 'N/A'}
+                          </td>
+                          <td>
+                            {ticket?.created_at
+                              ? formatDate(ticket?.created_at)
+                              : 'N/A'}
+                          </td>
+                          <td className={styles.actionCell}>
+                            <button
+                              type="button"
+                              className={styles.viewButton}
+                              onClick={() => {
+                                window.location.href = `/app/disputes/${ticket?.id}`;
+                              }}
                             >
-                              <i className="fa fa-fw fa-sort"></i>
-                            </span>
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {currentItems?.length !== 0 ? (
-                        currentItems?.map((ticket: any, index: number) => {
-                          return (
-                            <tr key={ticket?.id}>
-                              {/* Ticket ID */}
-                              <td>{ticket?.id}</td>
-                              {/* Subject */}
-                              <td className="text-truncate-container">
-                                {ticket?.subject ?? 'N/A'}
-                              </td>
-                              {/* Description */}
-                              <td className="text-truncate-container">
-                                {ticket?.description ?? 'N/A'}
-                              </td>
-                              {/* Status */}
-                              <td>
-                                {ticket?.status
-                                  ? capitalizeString(ticket?.status)
-                                  : 'N/A'}
-                              </td>
-                              {/* Created On */}
-                              <td>
-                                {ticket?.created_at
-                                  ? formatDate(ticket?.created_at)
-                                  : 'N/A'}
-                              </td>
-                              {/* action */}
-                              <td
-                                className="link_button view-link cursor-pointer"
-                                onClick={() => {
-                                  window.location.href = `/app/disputes/${ticket?.id}`;
-                                }}
-                              >
-                                View
-                              </td>
-                            </tr>
-                          );
-                        })
-                      ) : (
-                        <tr className="text-center py-15">
-                          <td colSpan={10}>
-                            <h3 className="m-0 text-muted py-4">
-                              <i className="fa fa-warning me-2" />
-                              No Tickets Found
-                            </h3>
+                              View
+                            </button>
                           </td>
                         </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
+                      ))
+                    ) : (
+                      <tr className="text-center py-15">
+                        <td colSpan={10}>
+                          <h3 className="m-0 text-muted py-4">
+                            <i className="fa fa-warning me-2" />
+                            No Tickets Found
+                          </h3>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
 
-                {/* pagination */}
-                {ticketList && ticketList?.length > 0 && (
+              {recordCount > 0 && (
+                <div className={styles.paginationWrap}>
                   <PaginatedItems
                     itemsPerPage={itemsPerPage}
-                    items={ticketList}
+                    items={filteredTickets}
                     setItemOffset={setItemOffset}
-                  // currentPage={itemOffset}
+                    currentPage={itemOffset}
+                    previousLabel={null}
+                    nextLabel={null}
                   />
-                )}
-              </div>
-            </Spinner>
-          </div>
+                </div>
+              )}
+            </div>
+          </Spinner>
         </div>
       </div>
 
-      {/* request modal */}
       {openCreateRequestModal && (
         <CreateRequestModal
           userEmail={userEmail as string}
           handleSuccess={(newTicket: any) => {
-            // put at top as optimistic ticket
             setOptimisticTickets((prev) => [{ ...newTicket, _optimistic: true }, ...prev]);
-            // refetch to pick up server copy when ready
             refetchTicketList();
           }}
           handleClose={() => setOpenCreateRequestModal(false)}
@@ -294,7 +455,8 @@ const DisputeList = () => {
         <FilterModal
           onClose={() => {
             setOpen(false);
-          }} currentFilters={filters}
+          }}
+          currentFilters={filters}
           currentSort={sortingParam}
           onApply={(newFilters, newSort) => {
             setFilters(newFilters);

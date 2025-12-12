@@ -10,8 +10,12 @@ const Tooltip = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const [showTooltip, setShowTooltip] = useState(false);
   const [openAbove, setOpenAbove] = useState(false);
+  const [horizontalOffset, setHorizontalOffset] = useState(0);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const iconRef = useRef<HTMLSpanElement>(null);
+
+  const isOnOnboarding = typeof pathname === 'string' && pathname.startsWith('/onboarding');
+  const tooltipWidth = isOnOnboarding ? 300 : 400;
 
   const handleMouseEnter = () => {
     if (!iconRef.current) return;
@@ -19,17 +23,21 @@ const Tooltip = ({ children }: { children: React.ReactNode }) => {
     const iconRect = iconRef.current.getBoundingClientRect();
     const tooltipHeight = 250; // estimated height
     const spaceBelow = window.innerHeight - iconRect.bottom;
+    const overflowRight = iconRect.right + tooltipWidth + 16 - window.innerWidth;
 
     setOpenAbove(spaceBelow < tooltipHeight + 16);
+    setHorizontalOffset(
+      overflowRight > 0 && iconRect.left > 32
+        ? -Math.min(overflowRight, iconRect.left - 32)
+        : 0
+    );
     setShowTooltip(true);
   };
 
   const handleMouseLeave = () => {
     setShowTooltip(false);
+    setHorizontalOffset(0);
   };
-
-  const isOnOnboarding = typeof pathname === 'string' && pathname.startsWith('/onboarding');
-  const tooltipWidth = isOnOnboarding ? 300 : 400;
 
   return (
     <div
@@ -43,7 +51,8 @@ const Tooltip = ({ children }: { children: React.ReactNode }) => {
         style={{
           visibility: showTooltip ? 'visible' : 'hidden',
           opacity: showTooltip ? 1 : 0,
-          width: `${tooltipWidth}px`
+          width: `${tooltipWidth}px`,
+          transform: `translateX(${horizontalOffset}px)`,
         }}
       >
         {children}

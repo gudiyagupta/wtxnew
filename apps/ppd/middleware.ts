@@ -92,6 +92,8 @@ const guestRoutes = [
   '/register',
   '/user-selection',
   '/switch-to-ppd',
+  '/forgot-password',
+  '/update-password',
 ];
 const hybridRoutes = ['/'];
 

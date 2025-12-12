@@ -12,13 +12,16 @@ query GetOnboardingProgress {
     step3Completed
     step1Data {
       registeredBusinessName
-      addressLine
-      country
-      provinceState
-      city
-      zipPostalCode
       businessAssociationNumber
       serviceProvidedIn
+      addresses {
+        addressLine1
+        addressLine2
+        city
+        country
+        state
+        zipCode
+      }
     }
     step2Data {
       businessRegistrationNumber

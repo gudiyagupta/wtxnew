@@ -31,6 +31,7 @@ import AuthLayout from '../components/AuthLayout';
 import countriesList from '../../../data/countries.json';
 import googleIcon from '../../../assets/auth/google.png';
 import appleIcon from '../../../assets/auth/apple.png';
+import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -428,6 +429,43 @@ export default function RegisterControl() {
                     </div>
                   )}
 
+                  <div className="mb-3">
+                    <div className="form-check">
+                      <input
+                        className="form-check-input"
+                        type="checkbox"
+                        id="ssoConsent"
+                        name="ssoConsent"
+                        checked={values.ssoConsent || false}
+                        onChange={(e) => {
+                          setFieldValue('ssoConsent', e.target.checked);
+                        }}
+                      />
+                      <label
+                        className="form-check-label d-flex align-items-center gap-2"
+                        htmlFor="ssoConsent"
+                      >
+                        <span className="checkbox-label1 mb-0">
+                          I agree to data sharing across World TradeX platforms
+                        </span>
+                        <Tooltip>
+                          <p className="mb-0 fs-6 text-secondary">
+                            I authorize World TradeX to securely use this account across all its
+                            services to streamline login and onboarding, in accordance with the{' '}
+                            <a
+                              href="/privacy-policy"
+                              target="_blank"
+                              rel="noreferrer"
+                              style={{ color: '#183B59', fontWeight: 500 }}
+                            >
+                              Privacy Policy
+                            </a>
+                            .
+                          </p>
+                        </Tooltip>
+                      </label>
+                    </div>
+                  </div>
                   <div className="mb-2">
                     <div className="form-check">
                       <input
