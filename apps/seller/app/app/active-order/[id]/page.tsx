@@ -337,7 +337,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   packageDetails={detailPackageData}
                   trackerList={orderData.trackerList}
                   pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
-                  deliveryDate={orderData.deliveryDate}
+                  deliveryDate={transxDetail.expectedDeliveryDate}
                   onPostSecondaryMarket={() => {
                     window.location.href = '/app/secondary-market';
                   }}
