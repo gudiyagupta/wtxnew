@@ -73,10 +73,12 @@ const QRCodeModal = (props) => {
 
     try {
       const urlObj = new URL(qrText);
+      console.log("qrText",qrText)
+      console.log("urlObj",urlObj)
       setScanned(true);
       toastId = toast.loading('QR scanning..');
       const params = new URLSearchParams(urlObj.search);
-      consoloe.log("params",params)
+      console.log("params",params)
       const senderId = params.get('senderId');
       const poId = params.get('poId');
       const mainOrderId = params.get('mainOrderId');

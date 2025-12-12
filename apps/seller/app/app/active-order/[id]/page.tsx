@@ -43,7 +43,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
   const [GenerateLabel] = useMutation(GENERATE_LABEL);
 
-  const { data, loading } = useQuery(GET_ORDER_DETAIL, {
+  const { data, loading ,refetch} = useQuery(GET_ORDER_DETAIL, {
     variables: {
       orderId: orderId,
     },
@@ -329,6 +329,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
                   orderId={orderData.id}
                   rfqType={rfqType}
+                  isAllItemsAdded={transxDetail?.isAllItemsAdded}
                   title={transxDetail?.title || orderData.title}
                   transx={transxDetail?.transx || orderData.transx}
                   pickupAddress={transxDetail?.pickupAddress || orderData.pickupAddress}
@@ -368,6 +369,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               driverData={orderData.driverData}
               vehicleData={orderData.vehicleData}
               packageDetails={packageData}
+              
               trackerList={orderData.trackerList}
               pickupDate={orderData.pickupDate}
               deliveryDate={orderData.deliveryDate}
@@ -388,19 +390,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           )}
 
           {/* Track Order button - Show when status is IN_TRANSIT */}
-          {isInTransit && (
-            <div className={styles.actionButtons}>
-              <button
-                className={styles.primaryButton}
-                onClick={() => {
-                  // Navigate to track order page
-                  router.push(`/app/active-order/track-order/${orderId}`);
-                }}
-              >
-                Track Order
-              </button>
-            </div>
-          )}
+        
 
         {/* Show Tracker Information when trackerList exists or selected packages exist */}
         {(orderData?.trackerList && Array.isArray(orderData.trackerList) && orderData.trackerList.length > 0) ||
@@ -426,6 +416,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             setCurrentTransxRfqId(null);
           }}
           orderId={orderId}
+          refetchOrder={refetch}
           rfqId={currentTransxRfqId || orderData?.sellerPo?.rfqId || orderData?.transxPo?.rfqId || null}
           packages={packageData}
           onConfirm={(selectedPackageNames: string[]) => {
