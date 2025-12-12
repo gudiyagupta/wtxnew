@@ -71,7 +71,9 @@ interface ShipmentTrackingCardProps {
   packageDetails?: PackageDetail[];
   trackerList?: TrackerInfo[];
   pickupDate?: string;
+  nftHolder?: string;
   deliveryDate?: string;
+  isAllItemsAdded?: any;
   onPostSecondaryMarket?: () => void;
   onStatusUpdate?: () => void;
   onShippingLabel?: () => void;
@@ -87,12 +89,14 @@ interface ShipmentTrackingCardProps {
 
 export default function ShipmentTrackingCard({
   poId,
+  nftHolder,
   orderStatus,
   orderId,
   rfqType,
   title,
   transx,
   pickupAddress,
+  isAllItemsAdded,
   driverData,
   vehicleData,
   packageDetails = [],
@@ -153,13 +157,13 @@ export default function ShipmentTrackingCard({
 
   // Check if order status is READY_FOR_PICKUP_SELLER
   const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_SELLER';
-
+  const isInTransit = orderStatus === 'IN_TRANSIT';
   return (
     <div className={styles.shipmentCard}>
       {/* Header */}
       <div className={styles.cardHeader}>
         <h2 className={styles.poId}>{poId}</h2>
-        <div className={styles.currentOwner}>Current Owner - You</div>
+        <div className={styles.currentOwner}>Current Owner - { nftHolder || 'N/A' }</div>
       </div>
 
       {/* Progress Timeline */}
@@ -173,6 +177,7 @@ export default function ShipmentTrackingCard({
           onStatusUpdate={onStatusUpdate}
         />
       </div>
+
 
       {/* Carrier Information Section - Only show when transxOrderDetails has data */}
       {hasTransxOrderDetails && (
@@ -224,17 +229,32 @@ export default function ShipmentTrackingCard({
             </div>
             <div className={styles.carrierActions}>
               {/* Show Add Items when status is READY_FOR_PICKUP_SELLER and no items added */}
-              {isReadyForPickupSeller && onAddItems && (
+              {isReadyForPickupSeller && !isAllItemsAdded && onAddItems && (
                 <button className={styles.actionButton} onClick={() => onAddItems(transxPo?.rfqId)}>
                   Add Items
                 </button>
               )}
               {/* Show Generate QR when status is READY_FOR_PICKUP_SELLER and items are added */}
-              {isReadyForPickupSeller && onGenerateQR && (
+              {isReadyForPickupSeller && isAllItemsAdded && onGenerateQR && (
                 <button className={styles.generateQRButton} onClick={onGenerateQR}>
                   Generate QR
                 </button>
               )}
+                {isInTransit && (
+
+              <button
+              className={styles.actionButton} 
+                // className={styles.primaryButton}
+                onClick={() => {
+                  // Navigate to track order page
+                  window.location.href = `/app/active-order/track-order/${orderId}`;
+                 
+                }}
+              >
+                Track Order
+              </button>
+            
+          )}
               {/* {onShippingLabel && (
             <button className={styles.actionButton} onClick={onShippingLabel}>
               Shipping Label

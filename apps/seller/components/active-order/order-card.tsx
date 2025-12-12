@@ -24,6 +24,10 @@ export interface OrderCardProps {
     transx?: {
       businessName?: string;
     };
+    buyer?: {
+      fullName?: string;
+    };
+    additionalNotes?: string;
   };
   isExpanded?: boolean;
   subOrders?: any[];
@@ -63,16 +67,8 @@ const getPoTypeLabel = (poType?: string) => {
 };
 
 const getBusinessName = (order: OrderCardProps['order']) => {
-  if (order.poType === 'Seller') {
-    return order.seller?.businessName || 'N/A';
-  }
-  if (order.poType === 'Ppd') {
-    return order.ppd?.businessName || 'N/A';
-  }
-  if (order.poType === 'Transx') {
-    return order.transx?.businessName || 'N/A';
-  }
-  return order.seller?.businessName || 'N/A';
+ 
+  return order.buyer?.fullName || 'N/A';
 };
 
 const getProductName = (order: OrderCardProps['order']) => {
@@ -82,6 +78,7 @@ const getProductName = (order: OrderCardProps['order']) => {
 export const OrderCard = ({
   order,
   isExpanded = false,
+  additionalNotes = '',
   subOrders = [],
   isLoadingSubs = false,
   onToggleSubOrders,
@@ -114,9 +111,16 @@ export const OrderCard = ({
               </button>
             </div>
           </div>
-          <p className={styles.orderDescription}>
-            I am looking for a vendor who can handle packaging work. Please find the attached document outlining the requirements...
-          </p>
+          {
+            order?.additionalNotes &&
+            
+              <p className={styles.orderDescription}>
+                {order?.additionalNotes}
+              </p>
+            
+             
+          }
+        
           <div className={styles.orderTags}>
             <span className={`${styles.tag} ${statusBadge.className}`}>
               {statusBadge.label}

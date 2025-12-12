@@ -13,6 +13,7 @@ import { GET_COMBINED_RFQS } from 'apps/seller/graphql/queries/rfq';
 import Cookies from 'js-cookie';
 import { Spinner } from '@wtx/shared/ui';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
+import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 
 type SortKey = 'Sort By' | 'NEW_TO_OLD' | 'OLD_TO_NEW';
 
@@ -23,6 +24,7 @@ type GraphQLRfqItem = {
   buyerName: string;
   detailRequirements?: string | null;
   additionalNotes?: string | null;
+  preferredLocation?: string[] | null;
   status: string;
   expiryDate?: string | null;
   createdAt: string;
@@ -34,7 +36,10 @@ type GraphQLRfqItem = {
 // Mapping function to transform GraphQL response to RfqItem
 export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
   // Normalize status to match RfqStatus type based on typename
-  const normalizeStatus = (status: string | undefined, typename?: string): RfqStatus => {
+  const normalizeStatus = (
+    status: string | undefined,
+    typename?: string
+  ): RfqStatus => {
     // Use typename as primary source for determining status
     if (typename) {
       const normalizedTypeName = typename.toLowerCase();
@@ -45,27 +50,27 @@ export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
         return 'Open';
       }
     }
-    
+
     // Fallback to status field if typename is not available
     if (!status) {
       return 'Open';
     }
-    
+
     const normalized = status.toLowerCase();
-    
+
     // Map "Raised" status to "Open" (Raised RFQs are open for quotes)
     if (normalized === 'raised') {
       return 'Open';
     }
-    
+
     if (normalized === 'open' || normalized === 'invited') {
       return normalized === 'open' ? 'Open' : 'Invited';
     }
-    
+
     if (['draft', 'pending', 'awarded', 'expired'].includes(normalized)) {
       return normalized as RfqStatus;
     }
-    
+
     // Default to 'Open' if status doesn't match
     return 'Open';
   };
@@ -75,14 +80,19 @@ export const mapGraphQLRfqToRfqItem = (item: any): RfqItem => {
     id: String(item?.id || ''),
     title: String(item?.productName || ''),
     buyer: String(item?.buyerName || ''),
-    description: String(item?.detailRequirements || item?.additionalNotes || ''),
+    preferredLocation: String(item?.preferredLocation || ''),
+    description: String(
+      item?.detailRequirements || item?.additionalNotes || ''
+    ),
     status: normalizeStatus(item?.status, item?.typename),
     expiresOn: item?.expiryDate ? String(item.expiryDate) : undefined,
     createdAt: String(item?.createdAt || ''),
     metrics: {
-      views: Number(item?.currentBids) || 0,
-      replies: Array.isArray(item?.quoteSenderIds) ? item.quoteSenderIds.length : 0,
-      quotations: Array.isArray(item?.quoteSenderIds) ? item.quoteSenderIds.length : 0,
+      views: Number(item?.totalView) || 0,
+      replies: Array.isArray(item?.quoteSenderIds)
+        ? item.quoteSenderIds.length
+        : 0,
+      quotations: item?.totalNewQuote || 0,
     },
   };
 
@@ -118,9 +128,7 @@ const formatCountLabel = () => {
   return 'New Request for Quotation Found for You';
 };
 
-const ActiveRfq = ({
-  rfqs: propRfqs,
-}: ActiveRfqProps) => {
+const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilterType>('all');
   const [sortBy, setSortBy] = useState<SortKey>('NEW_TO_OLD');
@@ -178,16 +186,16 @@ const ActiveRfq = ({
     if (error) {
       return [];
     }
-    
+
     if (!data?.getCombinedRFQs?.items) {
       return [];
     }
-    
+
     const items = data.getCombinedRFQs.items;
     if (!Array.isArray(items)) {
       return [];
     }
-    
+
     return mapGraphQLRfqsToRfqItems(items);
   }, [data, error]);
 
@@ -227,9 +235,7 @@ const ActiveRfq = ({
       <div className={styles.inner}>
         <header className={styles.header}>
           <div>
-            <h3 className={styles.pageTitle}>
-              {formatCountLabel()}
-            </h3>
+            <h3 className={styles.pageTitle}>{formatCountLabel()}</h3>
           </div>
         </header>
 
@@ -245,38 +251,41 @@ const ActiveRfq = ({
           sortOptions={sortOptions}
         />
 
-        {loading && !propRfqs && (
+        {loading ? (
           <div className={styles.loadingContainer}>
-            <Spinner show={loading}>
-              <div className={styles.loadingText}>Loading RFQs...</div>
-            </Spinner>
+            <CenteredLoader />
           </div>
-        )}
-
-        {!loading && noResults && !propRfqs && (
-          <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No active RFQ found</h2>
-          </div>
-        )}
-
-        {!loading && hasRfqData && !noResults && (
+        ) : (
           <>
-            <div className={`${styles.rfqGrid} cursor-pointer`}>
-              {rfqs.map((rfq) => (
-                <RfqCard key={rfq.id} rfq={rfq} styles={styles} />
-              ))}
-            </div>
-            {!propRfqs && totalItems > pageSize && (
-              <CustomPaginationSeller
-                totalItems={totalItems}
-                currentPage={currentPage}
-                pageSize={pageSize}
-                onPageChange={handlePageChange}
-              />
+            {rfqs?.length > 0 ? (
+              <>
+                <>
+                  <div className={`${styles.rfqGrid} cursor-pointer `}>
+                    {rfqs.map((rfq) => (
+                      <RfqCard key={rfq.id} rfq={rfq} styles={styles} />
+                    ))}
+                  </div>
+                  {!propRfqs && totalItems > pageSize && (
+                    <CustomPaginationSeller
+                      totalItems={totalItems}
+                      currentPage={currentPage}
+                      pageSize={pageSize}
+                      onPageChange={handlePageChange}
+                    />
+                  )}
+                </>
+              </>
+            ) : (
+              <>
+                <div className={styles.emptyResult}>
+                  <h2 className={styles.emptyResultTitle}>
+                    No active RFQ found
+                  </h2>
+                </div>
+              </>
             )}
           </>
         )}
-
       </div>
     </section>
   );

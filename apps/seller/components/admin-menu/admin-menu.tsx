@@ -48,9 +48,9 @@ export function AdminMenu() {
   // Get existing menu items and map them
   const dashboardItem = items.find((item: any) => item.name === 'Dashboard');
   const productItem = items.find((item: any) => item.name === 'Products');
-  const rfqItem = items.find((item: any) => item.name === 'RFQ & PO');
+  // const rfqItem = items.find((item: any) => item.name === 'RFQ & PO');
   const newRfqItem = items.find((item: any) => item.name === 'New RFQs');
-  const orderItem = items.find((item: any) => item.name === 'Orders');
+  // const orderItem = items.find((item: any) => item.name === 'Orders');
   const activeOrderItem = items.find((item: any) => item.name === 'Active Orders');
   const trainingItem = items.find((item: any) => item.name === 'Training Resources');
   const transactionItem = items.find((item: any) => item.name === 'Payments');
@@ -68,7 +68,7 @@ export function AdminMenu() {
 
   const rfqItems = [
     { name: 'New RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: 'file-earmark-text' },
-    { name: 'RFQ & PO', href: rfqItem?.href || '/app/rfq', icon: 'file-earmark-text' },
+    // { name: 'RFQ & PO', href: rfqItem?.href || '/app/rfq', icon: 'file-earmark-text' },
     { name: 'Ongoing', href: '/app/ongoing-rfq', icon: 'clock' },
     { name: 'Awarded', href:  '/app/awarded-rfq' , icon: 'file-earmark-check' },
   ];
@@ -77,13 +77,13 @@ export function AdminMenu() {
 
   const orderItems = [
     { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon: 'cart' }, 
-    { name: 'Orders', href: orderItem?.href || '/app/order', icon: 'cart', }, // Badge shown in image// Badge shown in image
+    // { name: 'Orders', href: orderItem?.href || '/app/order', icon: 'cart', }, // Badge shown in image// Badge shown in image
     { name: 'Completed Order', href:  '/app/completed-order', icon: 'cart-check' },
+    { name: 'Transaction History', href: transactionItem?.href || '/app/payment', icon: 'currency-dollar' },
     { name: 'Tracker Manager', href: trackerManagerItem?.href || '/app/tracker-manager', icon: 'geo-alt' },
   ];
 
   const otherItems = [
-    { name: 'Transaction History', href: transactionItem?.href || '/app/payment', icon: 'currency-dollar' },
     { name: 'Training Resources', href: trainingItem?.href || '/app/training', icon: 'book' },
     { name: 'My Reviews', href: reviewItem?.href || '/app/review', icon: 'star' },
     { name: 'Disputes', href: disputesItem?.href || '/app/disputes', icon: 'question-circle' },

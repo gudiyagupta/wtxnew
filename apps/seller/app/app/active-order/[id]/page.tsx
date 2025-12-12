@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import moment from 'moment';
 import toast from 'react-hot-toast';
-import { GET_ORDER_DETAIL, GENERATE_RQ_CODE_SELLER, GENERATE_LABEL } from 'apps/seller/graphql/queries/order';
+import { GET_ORDER_DETAIL,   } from 'apps/seller/graphql/queries/new-rfq';
+import {  GENERATE_RQ_CODE_SELLER, GENERATE_LABEL } from 'apps/seller/graphql/queries/order';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import OrderOverview from 'apps/seller/components/active-order/order-overview';
 import RFQDetailsSection from 'apps/seller/components/rfq-components/rfq-details-section';
@@ -42,7 +43,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
   const [GenerateLabel] = useMutation(GENERATE_LABEL);
 
-  const { data, loading } = useQuery(GET_ORDER_DETAIL, {
+  const { data, loading ,refetch} = useQuery(GET_ORDER_DETAIL, {
     variables: {
       orderId: orderId,
     },
@@ -123,7 +124,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     estimateTime: orderData.pickupDate
     ? moment(orderData.pickupDate).diff(moment(orderData.createdAt), 'days')
     : undefined,
-    buyerName: orderData.buyer?.name || orderData.buyer?.businessName || 'N/A',
+    buyerName: orderData.buyer?.name || orderData.buyer?.fullName || 'N/A',
   };
 
   const quoteData = {
@@ -140,6 +141,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       ? orderData.packageDimensions
       : undefined,
     trackerData: orderData.trackerData,
+    
   };
 
   // Handler for Generate QR button
@@ -323,9 +325,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 <ShipmentTrackingCard
                   key={transxDetail?.id || index}
                   poId={detailPoId || orderData.id}
+                  nftHolder={orderData.nftDetails?.nftHolder}
                   orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
                   orderId={orderData.id}
                   rfqType={rfqType}
+                  isAllItemsAdded={transxDetail?.isAllItemsAdded}
                   title={transxDetail?.title || orderData.title}
                   transx={transxDetail?.transx || orderData.transx}
                   pickupAddress={transxDetail?.pickupAddress || orderData.pickupAddress}
@@ -334,7 +338,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   packageDetails={detailPackageData}
                   trackerList={orderData.trackerList}
                   pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
-                  deliveryDate={orderData.deliveryDate}
+                  deliveryDate={transxDetail.expectedDeliveryDate}
                   onPostSecondaryMarket={() => {
                     window.location.href = '/app/secondary-market';
                   }}
@@ -357,6 +361,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               poId={poId || orderData.id}
               orderStatus={orderData.orderStatus}
               orderId={orderData.id}
+              nftHolder={orderData.nftDetails?.nftHolder}
               rfqType={rfqType}
               title={orderData.title}
               transx={orderData.transx}
@@ -364,6 +369,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               driverData={orderData.driverData}
               vehicleData={orderData.vehicleData}
               packageDetails={packageData}
+              
               trackerList={orderData.trackerList}
               pickupDate={orderData.pickupDate}
               deliveryDate={orderData.deliveryDate}
@@ -384,19 +390,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           )}
 
           {/* Track Order button - Show when status is IN_TRANSIT */}
-          {isInTransit && (
-            <div className={styles.actionButtons}>
-              <button
-                className={styles.primaryButton}
-                onClick={() => {
-                  // Navigate to track order page
-                  router.push(`/app/active-order/track-order/${orderId}`);
-                }}
-              >
-                Track Order
-              </button>
-            </div>
-          )}
+        
 
         {/* Show Tracker Information when trackerList exists or selected packages exist */}
         {(orderData?.trackerList && Array.isArray(orderData.trackerList) && orderData.trackerList.length > 0) ||
@@ -422,6 +416,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             setCurrentTransxRfqId(null);
           }}
           orderId={orderId}
+          refetchOrder={refetch}
           rfqId={currentTransxRfqId || orderData?.sellerPo?.rfqId || orderData?.transxPo?.rfqId || null}
           packages={packageData}
           onConfirm={(selectedPackageNames: string[]) => {

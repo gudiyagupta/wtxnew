@@ -702,7 +702,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                           Ongoing RFQ
                         </h5>
                       </div>
-                      <div className="d-flex gap-2">
+                      {/* <div className="d-flex gap-2">
                         <button
                           className="btn btn-submit btn-update-quote mb-1"
                           onClick={() => {
@@ -711,7 +711,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         >
                           Cancel Quote
                         </button>
-                      </div>
+                      </div> */}
                     </div>
                   </div>
 
@@ -852,7 +852,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         rfqDetails={
                           rfqDetails
                             ? ({
-                                id: String(rfqDetails.id),
+                                id: id,
                                 productName: rfqDetails.productName,
                                 createdAt: rfqDetails.createdAt,
                                 quantity: String(rfqDetails.quantity),

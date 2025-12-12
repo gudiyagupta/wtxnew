@@ -26,6 +26,7 @@ interface AddItemsTransportModalProps {
   isOpen: boolean;
   onClose: () => void;
   orderId?: string;
+  refetchOrder?:any;
   rfqId?: string;
   packages?: PackageItem[]; // Keep for backward compatibility
   items?: any[]; // Keep for backward compatibility
@@ -37,6 +38,7 @@ const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
   onClose,
   orderId,
   rfqId,
+  refetchOrder,
   packages = [],
   items = [],
   onConfirm,
@@ -115,6 +117,7 @@ const AddItemsTransportModal: React.FC<AddItemsTransportModalProps> = ({
           }
           onClose();
           // Refetch boxes to update the list
+          refetchOrder();
           refetchBoxes();
         } else {
           toast.error(data?.assignBoxesToTransxRFQ?.message || 'Failed to assign boxes');

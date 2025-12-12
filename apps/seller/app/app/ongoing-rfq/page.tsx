@@ -10,7 +10,7 @@ import {
 import { RfqItem, RfqStatus } from 'apps/seller/components/new-rfq/types';
 import { GET_COMBINED_RFQS } from 'apps/seller/graphql/queries/rfq';
 import Cookies from 'js-cookie';
-import { Spinner } from '@wtx/shared/ui';
+import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
 import OngoingRfqCard from 'apps/seller/components/cards/OngoingRfqCard';
 
@@ -37,6 +37,7 @@ type GraphQLOngoingRfqItem = {
   productName: string;
   buyerName: string;
   detailRequirements?: string | null;
+  preferredLocation?: string[] | null;
   additionalNotes?: string | null;
   status?: string | null;
   expiryDate?: string | null;
@@ -45,6 +46,8 @@ type GraphQLOngoingRfqItem = {
   quoteSenderIds?: string[] | null;
   typename?: string;
   quantity?: number | null;
+  totalView?: number | null;
+  totalNewQuote?: number | null;
   unit?: string | null;
   integrityTracker?: boolean | null;
   productUnitPrice?: number | null;
@@ -87,8 +90,13 @@ const normalizeOngoingStatus = (
   return 'Open';
 };
 
-const mapOngoingGraphQLRfqToRfqItem = (item: GraphQLOngoingRfqItem): RfqItem => {
-  const status = normalizeOngoingStatus(item?.status || undefined, item?.typename);
+const mapOngoingGraphQLRfqToRfqItem = (
+  item: GraphQLOngoingRfqItem
+): RfqItem => {
+  const status = normalizeOngoingStatus(
+    item?.status || undefined,
+    item?.typename
+  );
 
   const quantity =
     typeof item?.quantity === 'number' ? item.quantity : undefined;
@@ -96,11 +104,17 @@ const mapOngoingGraphQLRfqToRfqItem = (item: GraphQLOngoingRfqItem): RfqItem => 
   const unit = item?.unit ? String(item.unit) : undefined;
 
   const productQuotePrice =
-    typeof item?.productUnitPrice === 'number' ? item.productUnitPrice : undefined;
+    typeof item?.productUnitPrice === 'number'
+      ? item.productUnitPrice
+      : undefined;
 
   const estimateDays = (() => {
     const value = item?.estimateTime;
-    if (Array.isArray(value) && value.length > 0 && typeof value[0] === 'number') {
+    if (
+      Array.isArray(value) &&
+      value.length > 0 &&
+      typeof value[0] === 'number'
+    ) {
       return value[0];
     }
     if (typeof value === 'number') return value;
@@ -126,18 +140,19 @@ const mapOngoingGraphQLRfqToRfqItem = (item: GraphQLOngoingRfqItem): RfqItem => 
     id: String(item?.id || ''),
     title: String(item?.productName || ''),
     buyer: String(item?.buyerName || ''),
-    description: String(item?.detailRequirements || item?.additionalNotes || ''),
+    description: String(
+      item?.detailRequirements || item?.additionalNotes || ''
+    ),
     status,
+    preferredLocation: String(item?.preferredLocation || ''),
     expiresOn: item?.expiryDate ? String(item.expiryDate) : undefined,
     createdAt: String(item?.createdAt || ''),
     metrics: {
-      views: Number(item?.currentBids) || 0,
+      views: Number(item?.totalView) || 0,
       replies: Array.isArray(item?.quoteSenderIds)
         ? item.quoteSenderIds.length
         : 0,
-      quotations: Array.isArray(item?.quoteSenderIds)
-        ? item.quoteSenderIds.length
-        : 0,
+      quotations: item?.totalNewQuote || 0,
     },
     quantity,
     unit,
@@ -221,7 +236,10 @@ const OngoingRfqPage = () => {
 
   // Map GraphQL data to RfqItem format (ongoing specific mapper)
   const graphqlRfqs: RfqItem[] = useMemo(() => {
-    if (!data?.getCombinedRFQs?.items || !Array.isArray(data.getCombinedRFQs.items)) {
+    if (
+      !data?.getCombinedRFQs?.items ||
+      !Array.isArray(data.getCombinedRFQs.items)
+    ) {
       return [];
     }
 
@@ -242,7 +260,12 @@ const OngoingRfqPage = () => {
   }, [statusFilter, sortBy, searchTerm]);
 
   const hasRfqData = rfqs.length > 0;
-  const noResults = !loading && rfqs.length === 0;
+  const hasError = Boolean(error);
+  const isInitializing = !currentSeller;
+  const showLoader = isInitializing || loading;
+  const noResults = Boolean(
+    !showLoader && queryInput && (hasError || rfqs.length === 0)
+  );
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
@@ -283,34 +306,34 @@ const OngoingRfqPage = () => {
           sortOptions={sortOptions}
         />
 
-        {loading && (
-          <div className={styles.emptyResult}>
-            <Spinner show={loading}>
-              <div>Loading RFQs...</div>
-            </Spinner>
+        {showLoader ? (
+          <div className={styles.loadingContainer}>
+            <CenteredLoader />
           </div>
-        )}
-
-        {!loading && noResults && (
-          <div className={styles.emptyResult}>
-            <h2 className={styles.emptyResultTitle}>No Ongoing RFQs Found</h2>
-          </div>
-        )}
-
-        {!loading && hasRfqData && !noResults && (
+        ) : (
           <>
-            <div className={styles.rfqGrid}>
-              {rfqs.map((rfq) => (
-                <OngoingRfqCard key={rfq.id} rfq={rfq} />
-              ))}
-            </div>
-            {totalItems > pageSize && (
-              <CustomPaginationSeller
-                totalItems={totalItems}
-                currentPage={currentPage}
-                pageSize={pageSize}
-                onPageChange={handlePageChange}
-              />
+            {rfqs?.length>0 ? (
+              <>
+                <div className={styles.rfqGrid}>
+                  {rfqs.map((rfq) => (
+                    <OngoingRfqCard key={rfq.id} rfq={rfq} />
+                  ))}
+                </div>
+                {totalItems > pageSize && (
+                  <CustomPaginationSeller
+                    totalItems={totalItems}
+                    currentPage={currentPage}
+                    pageSize={pageSize}
+                    onPageChange={handlePageChange}
+                  />
+                )}
+              </>
+            ) : (
+              <div className={styles.emptyResult}>
+                <h2 className={styles.emptyResultTitle}>
+                  No Ongoing RFQs Found
+                </h2>
+              </div>
             )}
           </>
         )}
@@ -320,4 +343,3 @@ const OngoingRfqPage = () => {
 };
 
 export default OngoingRfqPage;
-

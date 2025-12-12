@@ -105,9 +105,8 @@ export const OngoingRfqCard = ({ rfq }: OngoingRfqCardProps) => {
   const { label: statusLabel, tone } = statusMeta[rfq.status];
 
   const handleCardClick = useCallback(() => {
-    if (rfq.id) {
-      router.push(`/app/onGoing-rfq-view-quote/${rfq.id}`);
-    }
+      window.location.href = `/app/onGoing-rfq-view-quote/${rfq.id}`;
+    
   }, [router, rfq.id]);
 
   const rfqId = formatRfqId(rfq.id);
@@ -162,7 +161,7 @@ export const OngoingRfqCard = ({ rfq }: OngoingRfqCardProps) => {
 
   return (
     <article
-      className={`${styles.rfqCard} ${isNew ? styles.rfqCardNew : ''}`}
+      className={`${styles.rfqCard} mt-3 ${isNew ? styles.rfqCardNew : ''}`}
       onClick={handleCardClick}
       role="button"
     >
@@ -175,7 +174,7 @@ export const OngoingRfqCard = ({ rfq }: OngoingRfqCardProps) => {
             <p className={styles.rfqTimeAgo}>{relativeTime}</p>
           )}
           <h2 className={styles.rfqTitle}>
-            {rfqId && `${rfqId} - `}
+            { `RFQ${rfq?.id} - `}
             {rfq.title}
           </h2>
           <p className={styles.rfqSubtitle}>Posted by {rfq.buyer}</p>
@@ -187,7 +186,7 @@ export const OngoingRfqCard = ({ rfq }: OngoingRfqCardProps) => {
               type="button"
               className={styles.primaryActionButton}
               onClick={(e) => {
-                e.stopPropagation();
+              
                 handleCardClick();
               }}
             >
@@ -197,9 +196,10 @@ export const OngoingRfqCard = ({ rfq }: OngoingRfqCardProps) => {
           <button
             type="button"
             className={styles.rfqMenuButton}
-            onClick={(e) => {
-              e.stopPropagation();
-              // TODO: open ongoing RFQ messages thread
+            onClick={() => {
+              window.location.href="app/message";
+        
+           
             }}
             aria-label="View messages"
           >
@@ -229,9 +229,13 @@ export const OngoingRfqCard = ({ rfq }: OngoingRfqCardProps) => {
             {statusLabel}
           </span>
           <span className={styles.badge}>
-            {rfq.metrics.views.toString().padStart(2, '0')} Viewed
+            {rfq.metrics.views} Viewed
           </span>
-          <span className={styles.badge}>USA California</span>
+          {
+            rfq?.preferredLocation && (
+              <span className={styles.badge}>{rfq?.preferredLocation}</span>
+            )
+          }
         </div>
         <div className={styles.expiryBadge}>
           {formatExpiryLabel(rfq.expiresOn)}
