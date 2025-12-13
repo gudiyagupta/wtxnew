@@ -2218,8 +2218,9 @@ console.log("formdata",formData)
                                     fontWeight: 500,
                                     cursor: 'pointer',
                                   }}
-                                  // TODO: Wire this up to tracker purchase flow
-                                  onClick={() => {}}
+                                  onClick={() => {
+                                    window.location.href = '/app/tracker-manager';
+                                  }}
                                 >
                                   Purchase Tracker
                                 </button>

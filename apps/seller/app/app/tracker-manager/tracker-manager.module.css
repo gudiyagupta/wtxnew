@@ -18,7 +18,7 @@
 .orderBanner {
   background: #fef3c7;
   border-radius: 12px;
-  padding: 20px 24px;
+  padding: 16px 24px;
   border: 1px solid #fde68a;
 }
 
@@ -33,7 +33,7 @@
 .bannerLeft {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 24px;
   flex-wrap: wrap;
   flex: 1;
 }
@@ -73,10 +73,10 @@
 
 .markDeliveredBtn {
   padding: 10px 20px;
-  background: #fef3c7;
-  color: #6b7280;
-  border: 1px solid #fde68a;
-  border-radius: 8px;
+  background: #FFFFFF;
+  color: #404040;
+  border: none;
+  border-radius: 10px;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -90,10 +90,10 @@
 
 .trackNowBtn {
   padding: 10px 20px;
-  background: #d1fae5;
-  color: #065f46;
+  background: #00B555;
+  color: #FFFFFF;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -115,7 +115,7 @@
 
 .summaryCards {
   display: flex;
-  gap: 16px;
+  /* gap: 16px; */
   flex: 1;
   min-width: 0;
 }
@@ -123,9 +123,12 @@
 .summaryCard {
   background: #ffffff;
   border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 20px;
-  text-align: center;
+  /* border-radius: 12px; */
+  padding: 14px 24px;
+  text-align: start;
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column-reverse;
   flex: 1;
   min-width: 150px;
 }
@@ -134,31 +137,31 @@
   font-size: 32px;
   font-weight: 700;
   color: #101828;
-  margin-bottom: 8px;
 }
 
 .cardLabel {
-  font-size: 14px;
+  font-size: 16px;
   color: #667085;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .buySection {
   background: #ffffff;
-  border: 1px solid #e5e7eb;
+  border: 1px solid black;
   border-radius: 12px;
-  padding: 20px;
+  /* padding: 20px; */
   min-width: 200px;
   max-width: 250px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  /* gap: 16px; */
 }
 
 .buySectionTitle {
   font-size: 16px;
-  font-weight: 600;
-  color: #101828;
+  font-weight: 400;
+  padding: 7px 14px;
+  color: #393939;
 }
 
 .quantityControl {
@@ -166,21 +169,19 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
-  border: 1px solid #d0d5dd;
-  border-radius: 8px;
-  padding: 8px;
+  padding: 12px 12px;
+  border-top: 1px solid #d0d5dd;
 }
 
 .quantityBtn {
   width: 32px;
   height: 32px;
   border: none;
-  background: #f3f4f6;
-  border-radius: 6px;
-  font-size: 18px;
-  font-weight: 600;
-  color: #344054;
+  font-size: 24px;
+  font-weight: 700;
+  color: black;
   cursor: pointer;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -197,19 +198,19 @@
 }
 
 .quantityValue {
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: 700;
   color: #101828;
   min-width: 40px;
   text-align: center;
 }
 
 .payBtn {
-  padding: 12px 24px;
-  background: #6b7280;
+  padding: 8px 34px;
+  background: #404040;
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;

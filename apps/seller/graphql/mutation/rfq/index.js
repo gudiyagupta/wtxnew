@@ -89,3 +89,25 @@ export const ADD_ORDER_FOR_TRACKER = gql`
     }
   }
 `;
+
+// order tracker in bulk
+export const ORDER_TRACKER_IN_BULK = gql`
+  mutation OrderTrackerInBulk($quantity: Int!) {
+    orderTrackerInBulk(quantity: $quantity) {
+      success
+      message
+      orderId
+    }
+  }
+`;
+
+// mark tracker order as delivered
+export const MARK_TRACKER_ORDER_AS_DELIVERED = gql`
+  mutation MarkTrackerOrderAsDelivered($orderId: String!) {
+    markTrackerOrderAsDelivered(orderId: $orderId) {
+      success
+      message
+      orderId
+    }
+  }
+`;
