@@ -405,6 +405,19 @@ query GetCurrentOrderStatus($orderId: String) {
   }
 }
 `
+export const GET_TRANSX_ORDER_STATUS=gql`
+query GetCurrentTransXOrderStatus($orderId: String) {
+  getCurrentTransXOrderStatus(orderId: $orderId) {
+    data {
+      orderStatus
+      actualOrderStatus
+      timeline
+    }
+    success
+    message
+  }
+}
+`
 export const GET_ACTIVE_ORDERS=gql`
 query SearchOrders($input: OrdersListInput!) {
   searchOrders(input: $input) {
@@ -1517,6 +1530,18 @@ query ConfirmDelivery($poId: String!, $senderId: String!, $transxOrderId: String
       closed
     }
     totalCount
+  }
+}
+`
+export const GENERATE_QR_DATA_B2B_BUYER=gql`
+mutation GenerateQRDataB2B($poId: String!) {
+  generateQRDataB2B(poId: $poId) {
+    data {
+      id
+      senderId
+    }
+    success
+    message
   }
 }
 `

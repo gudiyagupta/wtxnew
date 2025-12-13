@@ -62,7 +62,18 @@
     align-items: center;
     gap: 16px;
   }
-  
+  .secondaryButton {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: 1px solid #E6E6E8;
+    font-size: 14px;
+    background: #ffffff;
+    color: #393939;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
   .languageSelector {
     display: flex;
     align-items: center;
