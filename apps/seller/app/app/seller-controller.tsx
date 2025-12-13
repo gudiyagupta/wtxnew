@@ -370,22 +370,8 @@ const SellerController = () => {
           </div>
         </li>
 
-        {/* message */}
-        <li className="dropdown ms-4">
-          <a href="/app/message" className="d-flex align-items-center w-auto">
-            <div className="notification-icon">
-              <img src={messageIcon?.src} alt="bell" height={32} width={32} />
-              {unreadCount > 0 && (
-                <span className="notification-count text-center d-flex align-items-center justify-content-center">
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </span>
-              )}
-            </div>
-          </a>
-        </li>
-
         {/* profile */}
-        <li className="dropdown ms-4">
+        {/* <li className="dropdown ms-4">
           <a
             href=""
             role="button"
@@ -455,7 +441,7 @@ const SellerController = () => {
               </div>
             </div>
           </div>
-        </li>
+        </li> */}
       </ul>
     </div>
   );

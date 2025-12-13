@@ -519,6 +519,10 @@
   color: black !important;
 }
 
+.navbar-vertical-nav {
+  width: 300px !important;
+}
+
 .menu-active {
   color: white;
 }
@@ -533,6 +537,10 @@
   .nav-link-text
   .log-text {
   color: red !important;
+}
+
+.navbar-vertical-nav .navbar-vertical {
+  width: 300px !important;
 }
 
 .navbar-vertical-nav

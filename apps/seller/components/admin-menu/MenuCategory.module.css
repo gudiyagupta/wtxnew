@@ -1,0 +1,22 @@
+.menuCategory {
+  margin: 12px 0;
+  padding: 0 8px;
+}
+
+.menuCategoryTitle {
+  font-size: 12px;
+  font-weight: 500;
+  color: #393939;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  padding: 4px 24px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.navbarNav {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
