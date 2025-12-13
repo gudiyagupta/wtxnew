@@ -1,0 +1,283 @@
+.rfqCard {
+  background: #ffffff;
+  border-radius: 18px;
+  /* padding: 24px 28px; */
+  border: 1px solid #D7D7D7;
+  position: relative;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  box-shadow: 0 2px 8px rgba(31, 193, 107, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+  margin-top: 12px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.rfqCardNew {
+  border: 10px solid #1FC16B21 !important;
+  /* box-shadow: 0 0 0 2px #a6f4c5,
+              0 4px 20px rgba(110, 231, 183, 0.4), 
+              0 2px 10px rgba(166, 244, 197, 0.3); */
+}
+
+.rfqCardExpired {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.newBadge {
+  position: absolute;
+  top: -30px;
+  left: 20px;
+  background-image: url('../../../newBadge.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  color: #ffffff;
+  padding: 8px 16px 10px 16px;
+  min-width: 68px;
+  min-height: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  z-index: 1;
+  /* box-shadow: 0 2px 6px rgba(31, 193, 107, 0.4); */
+  line-height: 1.2;
+  white-space: nowrap;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.rfqCardHeader {
+  display: flex;
+  padding: 13px 23px;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.rfqCardHeaderLeft {
+  flex: 1;
+  min-width: 0;
+}
+
+.rfqCardHeaderRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.rfqTimeAgo {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  font-weight: 400;
+  color: #00B555;
+  line-height: 1.4;
+}
+
+.rfqTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #101828;
+  line-height: 1.4;
+}
+
+.rfqSubtitle {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 400;
+  color: #393939;
+}
+
+.submitQuotationButton {
+  background: #1FC16B;
+  color: #ffffff;
+  border-radius: 12px;
+  border: none;
+  padding: 10px 20px;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(31, 193, 107, 0.25);
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.submitQuotationButton:hover {
+  background: #16a34a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(31, 193, 107, 0.35);
+}
+
+.submitQuotationButton:active {
+  transform: translateY(0);
+}
+
+.rfqMenuButton {
+  background: transparent;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  color: #667085;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  font-size: 20px;
+  line-height: 1;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.rfqMenuButton:hover {
+  background-color: #f2f4f7;
+  color: #101828;
+}
+
+.rfqMenuButton:focus {
+  outline: 2px solid #0fac6a;
+  outline-offset: 2px;
+}
+
+.rfqDescription {
+  font-size: 16px;
+  line-height: 1.6;
+  padding: 0px 23px;
+  color: #393939;
+}
+
+.rfqCardFooter {
+  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 23px;
+  border-top: 1px solid #E6E6E8;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rfqMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid #e6e6e8;
+  background-color: #ffffff;
+  color: #393939;
+  gap: 2px;
+  font-size: 16px;
+  font-weight: 400;
+  text-transform: capitalize;
+  line-height: 1.2;
+  min-height: 28px;
+}
+
+.badgeOpen {
+  background: #ffffff;
+  border: 1px solid #a6f4c5;
+  color: #099258;
+}
+
+.badgeViewed {
+  background: #ffffff;
+  border-color: #e6e6e8;
+  color: #393939;
+}
+
+.toneSuccess {
+  background: #ffffff;
+  border-color: #a6f4c5;
+  color: #099258;
+}
+
+.toneWarning {
+  background: #ffffff;
+  border-color: #fed7aa;
+  color: #b93815;
+}
+
+.toneInfo {
+  background: #ffffff;
+  border-color: #0088FF;
+  color: #0088FF;
+}
+
+.toneNeutral {
+  background: #ffffff;
+  border-color: #d0d5dd;
+  color: #475467;
+}
+
+.toneDanger {
+  background: #ffffff;
+  border-color: #f4aaaa;
+  color: #b42318;
+}
+
+.expiryBadge {
+  font-size: 16px;
+  font-weight: 400;
+  color: #393939;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.expiryExpired {
+  color: #b42318;
+}
+
+.expiryExpiring {
+  color: #393939;
+}
+
+.expiryNeutral {
+  color: #101828;
+}
+
+@media (max-width: 900px) {
+  .rfqCard {
+    padding: 22px 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .rfqCardHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .rfqCardHeaderRight {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .rfqCardFooter {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .newBadge {
+    left: 16px;
+    font-size: 11px;
+    padding: 3px 10px;
+  }
+}
+
