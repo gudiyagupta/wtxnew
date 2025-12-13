@@ -5,7 +5,7 @@ import MenuItem from './MenuItem';
 interface MenuItemData {
   name: string;
   href: string;
-  icon: string;
+  icon: any;
   badge?: number | null;
 }
 

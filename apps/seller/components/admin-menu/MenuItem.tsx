@@ -6,7 +6,7 @@ import styles from './MenuItem.module.css';
 interface MenuItemProps {
   name: string;
   href: string;
-  icon: string;
+  icon: any;
   badge?: number | null;
   onClick?: () => void;
 }
@@ -32,7 +32,8 @@ export default function MenuItem({
       <Link className={styles.navLink} href={href} onClick={onClick}>
         <div className={styles.navLinkContent}>
           <span className={styles.navLinkIcon}>
-            <i className={`bi bi-${icon}`}></i>
+            <img src={icon.src} alt={name} width={20} height={20} />
+            {/* <i className={`bi bi-${icon}`}></i> */}
           </span>
           <span className={styles.navLinkText}>{name}</span>
         </div>

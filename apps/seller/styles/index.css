@@ -1573,3 +1573,9 @@
 .btn.btn-custom-radius {
   border-radius: 10px !important;
 }
+/* New CSS */
+.header-layout{
+  padding-left: 20px!important;
+  border-bottom: 1px solid #D7D7D7!important;
+  height:75px!important
+}

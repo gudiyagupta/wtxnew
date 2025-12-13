@@ -1,6 +1,7 @@
 .menuCategory {
   margin: 12px 0;
   padding: 0 8px;
+  
 }
 
 .menuCategoryTitle {
@@ -12,6 +13,7 @@
   margin-bottom: 6px;
   padding: 4px 24px;
   font-family: 'DM Sans', sans-serif;
+  border-bottom: 1px solid #E8E8E8!important;
 }
 
 .navbarNav {

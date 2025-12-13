@@ -105,7 +105,7 @@ export default function SellerProfileSection({
         <div className={styles.avatarSection}>
           <div className={styles.avatarWrapper}>
             <div className={styles.avatarBackground}>
-              <Image
+              <img
                 src={profileImage}
                 alt={sellerName}
                 width={60}

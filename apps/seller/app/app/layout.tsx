@@ -54,7 +54,9 @@ export default function RootLayout({
       <div>
         {/* App banner above header */}
         {!pathname.includes('/seller-storefront') && <AppTopBanner brand="seller" />}
-        <nav className="navbar navbar-expand-lg navbar-glass mobile-redirection-popup">
+        <nav className="navbar navbar-expand-lg navbar-glass mobile-redirection-popup"
+        style={{ height: '75px!important',borderBottom: '1px solid #D7D7D7!important' }}
+        >
           <div className="container-fluid">
             <div className="d-flex justify-content-between align-items-center w-100">
               <div className="d-flex align-items-center">
@@ -88,9 +90,13 @@ export default function RootLayout({
         <div className="main-wrapper">
           <nav className="navbar-vertical-nav d-none d-xl-block ">
             <div className="navbar-vertical z-1">
-              <div className="px-4 py-5">
+              <div className="pr-4 py-4 header-layout"
+              >
                 <Link href="/" className="navbar-brand">
-                  <img src={WTX_LOGO} width={200} alt="wtx-logo" />
+                  <img src={WTX_LOGO}  alt="wtx-logo"
+                  width={192}
+                  height={44}
+                  />
                 </Link>
               </div>
               <div className="simplebar-wrapper" style={{ margin: '0px' }}>

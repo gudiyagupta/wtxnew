@@ -16,6 +16,7 @@ import items from '../../data/admin_menu';
 import applePlayImage from '../../assets/rfq/appleplay.png';
 import googlePlayImage from '../../assets/rfq/googleplay.png';
 import './admin.css';
+import { ACTIVE_ORDER_ICON, AWARDED_ICON, COMPLETED_ORDER_ICON, DASHBOARD_ICON, DISPUTE_ICON, MESSAGE_ICON, MYSTORE_ICON, NEW_RFQ_ICON, ONGOING_ICON, PRODUCT_ICON, PROFILE_ICON, REVIEW_ICON, TRACKER_ICON, TRAINING_ICON, TRANSACTION_ICON } from 'libs/shared/new-rfq/assets';
 
 export function AdminMenu() {
   const [unreadCount, setUnreadCount] = useState(0);
@@ -99,34 +100,34 @@ export function AdminMenu() {
     const productItem = items.find((item: any) => item.name === 'Products');
     
     return [
-      { name: 'Dashboard', href: dashboardItem?.href || '/app/dashboard', icon: 'grid-3x3-gap' },
-      { name: 'My Catalog', href: '/app/product', icon: 'file-earmark-text' },
-      { name: 'Services', href: '/app/product', icon: 'hand-thumbs-up' },
-      { name: 'Messages', href: '/app/message', icon: 'chat-dots', badge: unreadCount > 0 ? unreadCount : null },
+      { name: 'Dashboard', href: dashboardItem?.href || '/app/dashboard', icon: DASHBOARD_ICON },
+      { name: 'My Store', href: '/app/product', icon: MYSTORE_ICON},
+      { name: 'Product', href: '/app/product', icon: PRODUCT_ICON},
+      { name: 'Messages', href: '/app/message', icon: MESSAGE_ICON, badge: unreadCount > 0 ? unreadCount : null },
     ];
   }, [unreadCount]);
 
   const rfqItems = useMemo(() => {
     const newRfqItem = items.find((item: any) => item.name === 'New RFQs');
     return [
-      { name: 'New RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: 'file-earmark-text', badge: newRfqCount > 0 ? newRfqCount : null },
-      { name: 'Ongoing', href: '/app/ongoing-rfq', icon: 'clock' },
-      { name: 'Awarded', href: '/app/awarded-rfq', icon: 'file-earmark-check' },
+      { name: 'New RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: NEW_RFQ_ICON, badge: newRfqCount > 0 ? newRfqCount : null },
+      { name: 'Ongoing', href: '/app/ongoing-rfq', icon: ONGOING_ICON},
+      { name: 'Awarded', href: '/app/awarded-rfq', icon: AWARDED_ICON},
     ];
   }, [newRfqCount]);
 
   const orderItems = useMemo(() => {
     const activeOrderItem = items.find((item: any) => item.name === 'Active Orders');
     return [
-      { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon: 'cart' },
-      { name: 'Completed Order', href: '/app/completed-order', icon: 'cart-check' },
-      { name: 'Tracker Manager', href: '/app/tracker-manager', icon: 'cart-check' },
+      { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon:ACTIVE_ORDER_ICON},
+      { name: 'Completed Order', href: '/app/completed-order', icon: COMPLETED_ORDER_ICON},
+      { name: 'Tracker Manager', href: '/app/tracker-manager', icon: TRACKER_ICON },
     ];
   }, []);
 
   const transactionItem = useMemo(() => {
     const item = items.find((item: any) => item.name === 'Payments');
-    return { name: 'Transaction History', href: item?.href || '/app/payment', icon: 'currency-dollar' };
+    return { name: 'Transaction History', href: item?.href || '/app/payment', icon: TRANSACTION_ICON };
   }, []);
 
   const otherItems = useMemo(() => {
@@ -136,10 +137,10 @@ export function AdminMenu() {
     const profileItem = items.find((item: any) => item.name === 'Profile');
     
     return [
-      { name: 'Training Resources', href: trainingItem?.href || '/app/training', icon: 'book' },
-      { name: 'My Reviews', href: reviewItem?.href || '/app/review', icon: 'star' },
-      { name: 'Disputes', href: disputesItem?.href || '/app/disputes', icon: 'question-circle' },
-      { name: 'Profile', href: profileItem?.href || '/app/profile', icon: 'person' },
+      { name: 'Training Resources', href: trainingItem?.href || '/app/training', icon: TRAINING_ICON},
+      { name: 'My Reviews', href: reviewItem?.href || '/app/review', icon: REVIEW_ICON},
+      { name: 'Disputes', href: disputesItem?.href || '/app/disputes', icon: DISPUTE_ICON },
+      { name: 'Profile', href: profileItem?.href || '/app/profile', icon: PROFILE_ICON},
     ];
   }, []);
 
@@ -167,7 +168,7 @@ export function AdminMenu() {
               key={index}
               name={item.name}
               href={item.href}
-              icon={item.icon}
+              icon={item.icon }
               badge={item.badge}
               onClick={handleMenuClick}
             />

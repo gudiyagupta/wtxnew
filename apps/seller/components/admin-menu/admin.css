@@ -188,7 +188,7 @@
   color: #6c757d;
   margin-bottom: 12px;
   padding: 0 8px;
-  text-align: center;
+  /* text-align: center; */
 }
 
 .app-store-badges {
