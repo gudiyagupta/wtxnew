@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { useQuery } from '@apollo/client';
+import { useQuery, useMutation } from '@apollo/client';
 import Cookies from 'js-cookie';
+import toast from 'react-hot-toast';
 import { FilterToolbar } from '../../../components/table-header/filter-toolbar';
 import { DynamicTable, DynamicTableColumn } from '../../../components/table/dynamic-table';
 import CustomPaginationSeller from '../../../components/pagination/CustomPaginationSeller';
@@ -11,6 +12,11 @@ import { useDebounce } from '../../../hooks/useDebounce';
 import CenteredLoader from '../../../components/spinner/CenteredLoader';
 import styles from './tracker-manager.module.css';
 import Link from 'next/link';
+import ConfirmTrackerBulk from '../../../components/integrityTracker/confirmTrackerBulk';
+import PaymentOptionModal from '../../../components/modal/PaymentOptionModal';
+import DirectBankModal from '../../../components/modal/Direct-bank-Modal ';
+import { CREATE_DIRECT_PAYMENT } from '../../../graphql/mutation/direct-bank';
+import { MARK_TRACKER_ORDER_AS_DELIVERED } from '../../../graphql/mutation/rfq';
 
 interface Tracker {
   _id?: string;
@@ -41,6 +47,15 @@ const TrackerManagerPage = () => {
   const [trackerQuantity, setTrackerQuantity] = useState(100);
   const [currentPage, setCurrentPage] = useState(0);
   const pageSize = 10;
+  
+  // Modal states
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [showDirectBankModal, setShowDirectBankModal] = useState(false);
+  const [orderData, setOrderData] = useState<any>(null);
+  const [sendAmount, setSendAmount] = useState<string>('');
+  const [platformAmount, setPlatformAmount] = useState<string>('');
+  const [activeOrderId, setActiveOrderId] = useState<string | null>(null);
 
   const debouncedSearch = useDebounce(searchTerm, 1000);
 
@@ -137,14 +152,122 @@ const TrackerManagerPage = () => {
     setTrackerQuantity((prev) => Math.max(1, prev + delta));
   };
 
+  // Create payment mutation
+  const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
+  
+  // Mark tracker order as delivered mutation
+  const [markTrackerOrderAsDelivered] = useMutation(MARK_TRACKER_ORDER_AS_DELIVERED);
+
   const handlePay = () => {
-    // Handle payment logic
-    console.log('Pay for', trackerQuantity, 'trackers');
+    setShowConfirmModal(true);
   };
 
-  const handleMarkAsDelivered = () => {
-    // Handle mark as delivered logic
-    console.log('Mark as delivered');
+  const handleConfirmPay = (data: any) => {
+    setOrderData(data);
+    // Store the order ID for marking as delivered
+    if (data?.orderId) {
+      setActiveOrderId(data.orderId);
+    }
+    setShowConfirmModal(false);
+    setShowPaymentModal(true);
+  };
+
+  const handlePayxSuccess = () => {
+    // Handle PayX payment success
+    // This will be implemented based on your PayX integration
+    toast.success('PayX payment initiated');
+    setShowPaymentModal(false);
+    // Refetch trackers after payment
+    refetch();
+  };
+
+  const handleDirectBankSuccess = () => {
+    setShowPaymentModal(false);
+    setShowDirectBankModal(true);
+  };
+
+  const makeDirectTransferApiCall = async ({
+    transactionId,
+    receiptUrl,
+  }: {
+    transactionId: string;
+    receiptUrl: string;
+  }) => {
+    if (!orderData) return;
+
+    const toastId = toast.loading('Payment Initiated');
+    try {
+      const { data } = await createPayment({
+        variables: {
+          input: {
+            accountId: sellerId,
+            amount: orderData.totalAmount.toFixed(2),
+            receipientEmail: 'vani@yopmail.com',
+            receipientName: 'WTX',
+            receipientType: 'ADMIN',
+            image: receiptUrl,
+            referenceId: transactionId,
+            paymentBy: 'TRACKER',
+            trackerDeliveryAddress: orderData.selectedAddress,
+            orderId: orderData.orderId,
+          },
+        },
+      });
+
+      if (data?.createPayment?.success) {
+        toast.success(data?.createPayment?.message);
+        setShowPaymentModal(false);
+        setOrderData(null);
+        // Refetch trackers after payment
+        refetch();
+        // Keep the order ID for marking as delivered
+      } else {
+        toast.error(data?.createPayment?.message);
+      }
+      toast.dismiss(toastId);
+    } catch (err: any) {
+      console.error(err.message);
+      toast.error(err.message || 'Payment failed');
+      toast.dismiss(toastId);
+    }
+  };
+
+  // Get active order ID from state or trackers (first tracker with a valid orderId)
+  const currentActiveOrderId = useMemo(() => {
+    if (activeOrderId) return activeOrderId;
+    const trackerWithOrder = trackers.find(
+      (tracker) => tracker.orderId && tracker.orderId !== '-'
+    );
+    return trackerWithOrder?.orderId || null;
+  }, [activeOrderId, trackers]);
+
+  const handleMarkAsDelivered = async () => {
+    if (!currentActiveOrderId) {
+      toast.error('No active tracker order found');
+      return;
+    }
+
+    const toastId = toast.loading('Marking order as delivered...');
+    try {
+      const { data } = await markTrackerOrderAsDelivered({
+        variables: {
+          orderId: currentActiveOrderId,
+        },
+      });
+
+      if (data?.markTrackerOrderAsDelivered?.success) {
+        toast.success(data?.markTrackerOrderAsDelivered?.message || 'Order marked as delivered successfully');
+        // Refetch trackers to update the UI
+        refetch();
+      } else {
+        toast.error(data?.markTrackerOrderAsDelivered?.message || 'Failed to mark order as delivered');
+      }
+      toast.dismiss(toastId);
+    } catch (err: any) {
+      console.error('Error marking order as delivered:', err);
+      toast.error(err.message || 'Failed to mark order as delivered');
+      toast.dismiss(toastId);
+    }
   };
 
   const handleTrackNow = () => {
@@ -209,8 +332,8 @@ const TrackerManagerPage = () => {
           <div className={styles.bannerContent}>
             <div className={styles.bannerLeft}>
               <span className={styles.bannerLabel}>Active Tracker Order</span>
-              <span className={styles.orderId}>HDJK3739434</span>
-              <span className={styles.trackerCount}>100 Trackers</span>
+              <span className={styles.orderId}>{currentActiveOrderId || 'No Active Order'}</span>
+              <span className={styles.trackerCount}>{trackerQuantity} Trackers</span>
               <span className={styles.shippedBadge}>Shipped</span>
             </div>
             <div className={styles.bannerActions}>
@@ -254,10 +377,10 @@ const TrackerManagerPage = () => {
               <button className={styles.quantityBtn} onClick={() => handleQuantityChange(1)}>
                 +
               </button>
-            </div>
             <button className={styles.payBtn} onClick={handlePay}>
               Pay
             </button>
+            </div>
           </div>
         </div>
 
@@ -319,6 +442,49 @@ const TrackerManagerPage = () => {
           </>
         )}
       </div>
+
+      {/* Confirm Tracker Bulk Modal */}
+      {showConfirmModal && (
+        <ConfirmTrackerBulk
+          onClose={() => setShowConfirmModal(false)}
+          quantity={trackerQuantity}
+          handleConfirmPay={handleConfirmPay}
+        />
+      )}
+
+      {/* Payment Option Modal */}
+      {showPaymentModal && orderData && (
+        <PaymentOptionModal
+          setsendamount={setSendAmount}
+          setplatformamount={setPlatformAmount}
+          ordertype="tracker"
+          orderAmount={orderData.totalAmount.toFixed(2)}
+          TrackerNumber={orderData.quantity}
+          integrityTracker={true}
+          onClose={() => {
+            setShowPaymentModal(false);
+            setOrderData(null);
+          }}
+          successHandler={() => {
+            setShowPaymentModal(false);
+            // Handle bank list modal if needed
+          }}
+          PayxSuccessHandler={handlePayxSuccess}
+          DirectBankSuccessHandler={handleDirectBankSuccess}
+        />
+      )}
+
+      {/* Direct Bank Modal */}
+      {showDirectBankModal && orderData && (
+        <DirectBankModal
+          SellerDetail={null}
+          onClose={() => {
+            setShowDirectBankModal(false);
+            setOrderData(null);
+          }}
+          onSubmit={makeDirectTransferApiCall}
+        />
+      )}
     </section>
   );
 };
