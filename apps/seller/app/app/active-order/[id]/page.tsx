@@ -7,7 +7,7 @@ import { ArrowLeft } from 'lucide-react';
 import moment from 'moment';
 import toast from 'react-hot-toast';
 import { GET_ORDER_DETAIL,   } from 'apps/seller/graphql/queries/new-rfq';
-import {  GENERATE_RQ_CODE_SELLER, GENERATE_LABEL } from 'apps/seller/graphql/queries/order';
+import {  GENERATE_RQ_CODE_SELLER, GENERATE_LABEL, CheckOrderStatus } from 'apps/seller/graphql/queries/order';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import OrderOverview from 'apps/seller/components/active-order/order-overview';
 import RFQDetailsSection from 'apps/seller/components/rfq-components/rfq-details-section';
@@ -20,6 +20,7 @@ import ConfirmationModal from 'apps/seller/components/modal/ConfirmationModal';
 import ShowQRPickupModal from 'apps/seller/components/modal/ShowQRPickupModal';
 import styles from './page.module.css';
 import RfqDetailsCard from '../../../../components/active-order/rfq-details-card';
+import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
 
 interface OrderDetailsPageProps {
   params: { id: string };
@@ -38,12 +39,18 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [confirmed, setConfirmed] = useState(false);
   const [qrData, setQrData] = useState<any>(null);
   const [currentTransxRfqId, setCurrentTransxRfqId] = useState<string | null>(null);
+  const [showNftReceivedCard, setshowNftReceivedCard] = useState(false);
+  const [flipped, setFlipped] = useState(false);
+  const [vanished, setVanished] = useState(false);
+  const [initial, setInitial] = useState(false);
+  const [isflyDown, setFlyDown] = useState(true);
+  const [isflyUp, setFlyUp] = useState(true);
   const orderId = params.id;
   
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
   const [GenerateLabel] = useMutation(GENERATE_LABEL);
 
-  const { data, loading ,refetch} = useQuery(GET_ORDER_DETAIL, {
+  const { data, loading ,refetch:refetchOrderDetails} = useQuery(GET_ORDER_DETAIL, {
     variables: {
       orderId: orderId,
     },
@@ -56,6 +63,20 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       setOrderData(data.getOrderDetailsById.data);
     }
   }, [data]);
+  const { data: checkOrderData } = useQuery(CheckOrderStatus, {
+    pollInterval:
+    qrData && orderData?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+        ? 5000
+        : 0,
+    variables: {
+      orderId: orderId,
+      orderStatus: orderData?.orderStatus,
+    },
+    fetchPolicy: 'network-only',
+    skip: !orderId || !qrData,
+  });
+
+  const OrderStatusCheckInfo = checkOrderData?.orderStatusCheck?.data;
 
   // Get transxOrderDetails array
   const transxOrderDetails = orderData?.transxOrderDetails && Array.isArray(orderData.transxOrderDetails) && orderData.transxOrderDetails.length > 0
@@ -231,6 +252,25 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     setShowAddItemsModal(true);
   };
 
+  useEffect(() => {
+    if (
+      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT_PPD' ||
+      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT'
+    ) {
+      // close QR modal
+      if (showQRModal) setShowQRModal(false);
+
+      // show card animation
+      setFlyDown(false);
+      setshowNftReceivedCard(true);
+      setFlyUp(true);
+      setTimeout(() => {
+        setFlyUp(false);
+        setshowNftReceivedCard(false);
+        refetchOrderDetails();
+      }, 8000);
+    }
+  }, [OrderStatusCheckInfo]);
   // Parse packageDetails from API (it might be a JSON string or already an array)
   const parsePackageDetails = (packageDetails: any): any[] => {
     if (!packageDetails) return [];
@@ -249,6 +289,16 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const packageData = parsePackageDetails(
     transxOrderDetail?.packageDetails || orderData?.packageDetails
   );
+  const handleClick = () => {
+    if (!flipped) {
+      setFlipped(true);
+    }
+  };
+
+  const handleUpdate = () => {
+    setshowNftReceivedCard(false);
+    refetchOrderDetails();
+  };
 
   // Check if order status is READY_FOR_PICKUP_SELLER
   const showActionButtons = orderData?.orderStatus === 'READY_FOR_PICKUP_SELLER';
@@ -416,7 +466,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             setCurrentTransxRfqId(null);
           }}
           orderId={orderId}
-          refetchOrder={refetch}
+          refetchOrder={refetchOrderDetails}
           rfqId={currentTransxRfqId || orderData?.sellerPo?.rfqId || orderData?.transxPo?.rfqId || null}
           packages={packageData}
           onConfirm={(selectedPackageNames: string[]) => {
@@ -454,7 +504,22 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           onDownloadLabel={handleConfirmationDownloadLabel}
         />
       )}
-
+  {showNftReceivedCard && (
+          <NftSentCard
+            flipped={flipped}
+            setFlipped={setFlipped}
+            vanished={vanished}
+            setVanished={setVanished}
+            initial={initial}
+            setInitial={setInitial}
+            handleClick={handleClick}
+            order={orderData}
+            setshowNftReceivedCard={setshowNftReceivedCard}
+            isfly={isflyDown}
+            isflyUp={isflyUp}
+            handleUpdate={handleUpdate}
+          />
+        )}
       {/* QR Modal */}
       {showQRModal && (
         <ShowQRPickupModal

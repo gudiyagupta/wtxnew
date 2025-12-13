@@ -1,13 +1,17 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import moment from 'moment';
-import { ArrowLeft, Search } from 'lucide-react';
-import RFQStatusTracker from 'apps/buyer/components/rfq-components/rfq-status-tracker';
+import { ArrowLeft } from 'lucide-react';
+import RFQStatusTrackerGox from 'apps/buyer/components/rfq-components/rfq-status-tracker-gox';
 import { OrderOverview } from 'apps/buyer/components/active-order';
 import RFQDetailsSection from 'apps/buyer/components/rfq-components/rfq-details-section';
-import { CenteredLoader } from 'apps/buyer/components';
 import styles from './page.module.css';
+import { useState } from 'react';
+import ShowQRPickupModal from 'apps/buyer/components/modal/ShowQRPickupModal';
+import toast from 'react-hot-toast';
+import { GENERATE_BUYER_QR } from 'apps/buyer/graphql/queries/order';
+import { useMutation } from '@apollo/client';
+import { GENERATE_QR_DATA_B2B_BUYER } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 
 interface PaymentInfo {
   method: string;
@@ -67,39 +71,51 @@ export default function GoxOrder({
   orderData,
   poId,
   rfqType,
-  vendor,
-  paymentInfo,
   quoteData,
   rfqData,
-  readyItems,
-  totalItems,
-  ppdPoId,
   router,
-  isProcessingStatus,
-  rfqs,
-  rfqsLoading,
-  searchTerm,
-  setSearchTerm,
-  selectedRFQ,
-  isAssigning,
-  handleToggleSelect,
-  handleAssign,
-  getBoxCount,
-  getVendorName,
 }: GoxOrderProps) {
   if (!orderData) return null;
+  const [showQRModal, setShowQRModal] = useState(false);
+  const [qrData, setQrData] = useState<any>(null);
+  const [qrLoading, setQrLoading] = useState(false);
+  const [GenerateQRDataB2B] = useMutation(GENERATE_QR_DATA_B2B_BUYER);
+  
+  // Handler for Generate QR button - called on click
+  const handleGenerateQR = async () => {
+    // Validate poId before making API call
+    if (!poId) {
+      toast.error('PO ID is required to generate QR code');
+      return;
+    }
 
-  // GOX/Transx-specific data
-  const transxPo = orderData.transxPo;
-  const transxId = orderData.transxId;
-  const transx = orderData.transx || vendor;
-  const transxOrderId = orderData.transxOrderId;
-  const transXOrderType = orderData.transXOrderType;
-  const transxNotes = orderData.transxNotes;
-
-  // Sub-orders (GOX-specific)
-  const subOrders = orderData.subOrders || [];
-  const subDeliveryOrders = orderData.subDeliveryOrders || [];
+    setQrLoading(true);
+    const toastId = toast.loading('Generating QR code...');
+    try {
+      // API call to generate buyer QR
+      const { data } = await GenerateQRDataB2B({
+        variables: {
+          poId: poId,
+        },
+      });
+      
+      if (data?.generateQRDataB2B?.success) {
+        toast.success(data?.generateQRDataB2B?.message || 'QR code generated successfully');
+        setQrData(data?.generateQRDataB2B?.data);
+        setShowQRModal(true);
+        toast.dismiss(toastId);
+      } else {
+        toast.error(data?.generateQRDataB2B?.message || 'Failed to generate QR code');
+        toast.dismiss(toastId);
+      }
+    } catch (error: any) {
+      console.error('Error generating QR code:', error);
+      toast.error(error?.message || 'Failed to generate QR code');
+      toast.dismiss(toastId);
+    } finally {
+      setQrLoading(false);
+    }
+  };
 
   return (
     <>
@@ -117,11 +133,9 @@ export default function GoxOrder({
 
       {/* Status Tabs */}
       <div className={styles.statusTabs}>
-        <button className={`${styles.tab} ${styles.tabActive}`}>
-          Active
-        </button>
+        <button className={`${styles.tab} ${styles.tabActive}`}>Active</button>
         <button className={styles.tab}>Open RFQ</button>
-        <button className={styles.tab}>For Seller</button>
+        <button className={styles.tab}>For GOX</button>
       </div>
 
       {/* Choose Next Step Section */}
@@ -134,146 +148,13 @@ export default function GoxOrder({
         </div>
 
         {/* RFQ Status Tracker */}
-        <RFQStatusTracker
-          currentStatus={orderData.orderStatus}
+        <RFQStatusTrackerGox
+          orderData={orderData}
           orderId={orderData.id}
-          rfqType={rfqType}
-          poId={poId}
-          onPostSecondaryMarket={() => {
-            window.location.href = '/app/secondary-market';
-          }}
-          onStatusUpdate={() => {
-            // Refetch order details if needed
-          }}
+          onGenerateQR={handleGenerateQR}
+          qrLoading={qrLoading}
         />
       </div>
-
-      {/* Transport Arrangement Section */}
-      {isProcessingStatus && (
-        <div className={styles.transportSection}>
-          {/* Header */}
-          <div className={styles.transportHeader}>
-            <h2 className={styles.transportTitle}>
-              {readyItems} {readyItems === 1 ? 'Box' : 'Boxes'} Ready for Transport lets arrange transport
-            </h2>
-          </div>
-
-          {/* Search and Action Buttons */}
-          <div className={styles.transportControls}>
-            <div className={styles.searchWrapper}>
-              <Search size={20} className={styles.searchIcon} />
-              <input
-                type="text"
-                placeholder="Search by Quote ID or Name"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className={styles.searchInput}
-              />
-            </div>
-            <div className={styles.transportActionButtons}>
-              <button className={styles.transportButton}>
-                3rd Party Transport
-              </button>
-              <button 
-                className={styles.transportButton}
-                onClick={() => {
-                  window.location.href = `/app/new-rfq/create-gox-rfq?ppdPoId=${orderData.id}`;
-                }}
-              >
-                Post New Requirement
-              </button>
-              <button 
-                className={styles.assignButton}
-                onClick={handleAssign}
-                disabled={!selectedRFQ || isAssigning}
-              >
-                {isAssigning ? 'Assigning...' : 'Assign'}
-              </button>
-            </div>
-          </div>
-
-          {/* Table */}
-          {rfqsLoading ? (
-            <CenteredLoader />
-          ) : rfqs.length > 0 ? (
-            <div className={styles.transportTable}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Project Heading</th>
-                    <th>Posted Date</th>
-                    <th>Vendor</th>
-                    <th>No. of Box</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rfqs.map((rfq) => {
-                    const rfqId = rfq?.id || '';
-                    const isSelected = selectedRFQ === rfqId;
-                    const rfqTitle = rfq?.productName || rfq?.title || 'N/A';
-                    const postedDate = rfq?.createdAt
-                      ? moment(rfq.createdAt).format('DD MMM YYYY')
-                      : 'N/A';
-                    const vendorName = getVendorName(rfq);
-                    const boxCount = getBoxCount(rfq);
-                    // Format ID - use PO ID or RFQ ID with proper prefix
-                    let displayId = 'N/A';
-                    if (rfq.poId) {
-                      // If PO ID exists, format as PO + last 7-8 chars
-                      const poIdStr = String(rfq.poId);
-                      displayId = poIdStr.startsWith('PO') ? poIdStr : `PO${poIdStr.slice(-7)}`;
-                    } else if (rfq.id) {
-                      // For RFQ, use RFQ + last 6-7 chars
-                      const rfqIdStr = String(rfq.id);
-                      displayId = rfqIdStr.startsWith('RFQ') ? rfqIdStr : `RFQ${rfqIdStr.slice(-6)}`;
-                    }
-
-                    return (
-                      <tr key={rfqId}>
-                        <td className={styles.idColumn}>{displayId}</td>
-                        <td className={styles.headingColumn}>{rfqTitle}</td>
-                        <td className={styles.dateColumn}>{postedDate}</td>
-                        <td className={styles.vendorColumn}>
-                          {vendorName !== '--' ? (
-                            <a
-                              href="#"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                // Handle vendor click if needed
-                              }}
-                              className={styles.vendorLink}
-                            >
-                              {vendorName}
-                            </a>
-                          ) : (
-                            <span>--</span>
-                          )}
-                        </td>
-                        <td className={styles.boxColumn}>
-                          <div className={styles.boxCountWrapper}>
-                            <span>{boxCount}</span>
-                            <input
-                              type="checkbox"
-                              checked={isSelected}
-                              onChange={() => handleToggleSelect(rfqId)}
-                              className={styles.checkbox}
-                            />
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className={styles.noResults}>
-              <p>No transport requests found</p>
-            </div>
-          )}
-        </div>
-      )}
 
       {/* Order Overview Section */}
       <OrderOverview orderData={orderData} />
@@ -282,8 +163,22 @@ export default function GoxOrder({
       <div className={styles.rfqDetailsWrapper}>
         <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} />
       </div>
-
-     
+      {showQRModal && (
+        <ShowQRPickupModal
+          isOpen={showQRModal}
+          onClose={() => setShowQRModal(false)}
+          details={{
+            assignedDriver: orderData?.driverData?.firstName 
+              ? `${orderData.driverData.firstName} ${orderData.driverData.lastName || ''}`.trim()
+              : orderData?.deliveryAddress?.assignedDriverName || 'N/A',
+            connectNumber: orderData?.driverData?.phone || orderData?.deliveryAddress?.phone || 'N/A',
+            vehicle: orderData?.vehicleData?.vehicleNumber || orderData?.deliveryAddress?.assignedVehicleId || 'N/A',
+            poId: poId || 'N/A',
+            expectedDeliveryDate: orderData?.deliveryDate || undefined,
+            generateData: qrData || undefined,
+          }}
+        />
+      )}
     </>
   );
 }
