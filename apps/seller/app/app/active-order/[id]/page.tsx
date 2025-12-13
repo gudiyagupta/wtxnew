@@ -77,6 +77,25 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   });
 
   const OrderStatusCheckInfo = checkOrderData?.orderStatusCheck?.data;
+  useEffect(() => {
+    if (
+      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT_PPD' ||
+      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT'
+    ) {
+      // close QR modal
+      if (showQRModal) setShowQRModal(false);
+
+      // show card animation
+      setFlyDown(false);
+      setshowNftReceivedCard(true);
+      setFlyUp(true);
+      setTimeout(() => {
+        setFlyUp(false);
+        setshowNftReceivedCard(false);
+        refetchOrderDetails();
+      }, 8000);
+    }
+  }, [OrderStatusCheckInfo]);
 
   // Get transxOrderDetails array
   const transxOrderDetails = orderData?.transxOrderDetails && Array.isArray(orderData.transxOrderDetails) && orderData.transxOrderDetails.length > 0
@@ -252,25 +271,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     setShowAddItemsModal(true);
   };
 
-  useEffect(() => {
-    if (
-      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT_PPD' ||
-      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT'
-    ) {
-      // close QR modal
-      if (showQRModal) setShowQRModal(false);
 
-      // show card animation
-      setFlyDown(false);
-      setshowNftReceivedCard(true);
-      setFlyUp(true);
-      setTimeout(() => {
-        setFlyUp(false);
-        setshowNftReceivedCard(false);
-        refetchOrderDetails();
-      }, 8000);
-    }
-  }, [OrderStatusCheckInfo]);
   // Parse packageDetails from API (it might be a JSON string or already an array)
   const parsePackageDetails = (packageDetails: any): any[] => {
     if (!packageDetails) return [];
