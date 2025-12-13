@@ -27,15 +27,22 @@ import CustomAddressInput from 'apps/seller/app/(auth)/onboarding/CustomAddressI
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 
 const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
+  const primaryAddress = details?.addresses?.[0];
   // form values
   const stepOneInitialValues = {
     usdaNumber: details?.usdaNumber || '',
     registeredBusinessName: details?.registeredBusinessName || '',
-    addressLine: details?.addressLine || '',
-    country: details?.country || '',
-    provinceState: details?.provinceState || '',
-    city: details?.city || '',
-    zipPostalCode: details?.zipPostalCode || '',
+    addressLine:
+      primaryAddress?.addressLine1 ||
+      primaryAddress?.addressLine ||
+      details?.addressLine ||
+      '',
+    country: primaryAddress?.country || details?.country || '',
+    provinceState:
+      primaryAddress?.provinceState || details?.provinceState || '',
+    city: primaryAddress?.city || details?.city || '',
+    zipPostalCode:
+      primaryAddress?.zipPostalCode || details?.zipPostalCode || '',
   };
 
   // address dropdown
@@ -61,15 +68,19 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
           input: {
             step: 'STEP_1',
             skipStep: false,
-            step1Data: {
-              usdaNumber: values?.usdaNumber,
-              registeredBusinessName: values?.registeredBusinessName,
-              addressLine: values?.addressLine,
-              country: values?.country,
-              provinceState: values?.provinceState,
-              city: values?.city,
-              zipPostalCode: values?.zipPostalCode,
-            },
+              step1Data: {
+                usdaNumber: values?.usdaNumber,
+                registeredBusinessName: values?.registeredBusinessName,
+                addresses: [
+                  {
+                    addressLine1: values?.addressLine,
+                    country: values?.country,
+                    provinceState: values?.provinceState,
+                    city: values?.city,
+                    zipPostalCode: values?.zipPostalCode,
+                  },
+                ],
+              },
           },
         },
       });

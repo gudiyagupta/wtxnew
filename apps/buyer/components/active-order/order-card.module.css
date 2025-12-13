@@ -1,15 +1,27 @@
 .orderCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   background: #ffffff;
   border-radius: 12px;
-  padding: 20px 24px;
-  border: 1px solid #e5e7eb;
-  transition: box-shadow 0.2s ease;
+  padding: 16px 18px;
+  border: 1px solid #E6E6E8;
+  box-shadow: none;
+  transition: none;
   margin-bottom: 16px;
 }
 
-.orderCard:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+.subOrderCard {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #f0f0f033;
+  border: 1px solid #f0f0f033;
+  margin-bottom: 0;
+  box-shadow: none;
+  gap: 10px;
 }
+
+
 
 .orderCardHeader {
   display: flex;
@@ -26,16 +38,16 @@
 .orderHeaderRow {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 4px;
+  gap: 12px;
 }
 
 .orderId {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
-  color: #101828;
+  color: #1f2937;
   flex: 1;
   line-height: 1.4;
 }
@@ -43,40 +55,48 @@
 .orderHeaderRight {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .orderDate {
-  font-size: 14px;
-  color: #667085;
+  font-size: 13px;
+  color: #98a2b3;
   white-space: nowrap;
 }
 
 .menuButton {
   width: 32px;
   height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
+  border-radius: 8px;
+  border: 1px solid #e4e7ec;
+  background: #f8fafc;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #98a2b3;
+  color: #667085;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   flex-shrink: 0;
 }
 
-.menuButton:hover {
-  background: #f3f4f6;
-  color: #475467;
+
+
+.orderBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .orderDescription {
-  margin: 0 0 16px 0;
-  font-size: 14px;
+  margin: 0;
+  font-size: 13px;
   line-height: 1.6;
   color: #475467;
+  line-clamp: 2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .orderTags {
@@ -88,54 +108,57 @@
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  border: 1px solid #e5e7eb;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid  #E6E6E8;
   background: #ffffff;
-  color: #344054;
+  color: #393939;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .statusActive {
-  background: #d1fae5 !important;
-  border-color: #a7f3d0 !important;
-  color: #065f46 !important;
+  background: #fff !important;
+  border-color: #404040 !important;
+  color: #404040 !important;
 }
 
 .statusDelivered {
   background: #f3f4f6 !important;
   border-color: #e5e7eb !important;
-  color: #6b7280 !important;
+  color: #525866 !important;
 }
 
 .subOrderSection {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid #e5e7eb;
+  margin-top: 8px;
+  padding: 12px;
+  background: #D7D7D733;
+  border: 1px solid #D7D7D733;
+  border-radius: 12px;
 }
 
 .subOrderHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  gap: 12px;
+  margin-bottom: 6px;
 }
 
 .subOrderCount {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   color: #344054;
 }
 
 .viewListButton,
 .closeButton {
-  padding: 6px 16px;
+  padding: 8px 14px;
   background: #ffffff;
   border: 1px solid #d0d5dd;
   border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   color: #344054;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -143,83 +166,116 @@
 
 .viewListButton:hover,
 .closeButton:hover {
-  background: #f9fafb;
-  border-color: #98a2b3;
+  background: #f3f4f6;
+  border-color: #cbd2e0;
 }
 
 .subOrderList {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 12px;
-  background: #f9fafb;
-  border-radius: 8px;
+  padding: 10px;
+  /* background: #D7D7D733;
+  border: 1px solid #D7D7D733; */
+  border-radius: 10px;
+  border: none;
 }
 
 .subOrderItem {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: #D7D7D733;
+  border: 1px solid #D7D7D733;
+  border-radius: 10px;
 }
 
-.subOrderInfo {
+.subOrderCard .orderHeaderRow {
+  gap: 12px;
+}
+
+.subOrderCard .orderId {
+  font-size: 15px;
+}
+
+.subOrderCard .orderDate {
+  font-size: 13px;
+}
+
+.subOrderCard .orderTags {
+  margin-top: 6px;
+}
+
+.subOrderHeaderRow {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: center;
-  flex: 1;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.subOrderIdBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
 .subOrderId {
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #101828;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.subOrderTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.subOrderRight {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+  min-width: 140px;
+}
+
+.subOrderMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.subOrderTotal {
+  font-size: 16px;
   font-weight: 600;
   color: #101828;
 }
 
-.subOrderType {
+.viewSubOrderButton {
+  padding: 8px 14px;
+  background: #ffffff;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
   font-size: 13px;
-  color: #667085;
-  padding: 4px 8px;
-  background: #f3f4f6;
-  border-radius: 4px;
+  font-weight: 600;
+  color: #344054;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.subOrderTotal {
-  font-size: 14px;
-  font-weight: 500;
-  color: #344054;
+.viewSubOrderButton:hover {
+  background: #f3f4f6;
+  border-color: #cbd2e0;
 }
 
 .subOrderDate {
   font-size: 13px;
   color: #667085;
-}
-
-.subOrderStatus {
-  font-size: 13px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-weight: 500;
-}
-
-.viewSubOrderButton {
-  padding: 6px 16px;
-  background: #0fac6a;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.viewSubOrderButton:hover {
-  background: #099258;
 }
 
 .loadingSubs {
@@ -240,16 +296,16 @@
   .orderHeaderRow {
     flex-direction: column;
     align-items: flex-start;
+    gap: 6px;
   }
 
   .orderHeaderRight {
     width: 100%;
     justify-content: space-between;
+    gap: 8px;
   }
 
   .subOrderItem {
-    flex-direction: column;
-    align-items: flex-start;
     gap: 12px;
   }
 

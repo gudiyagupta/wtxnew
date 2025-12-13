@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useQuery, useLazyQuery } from '@apollo/client';
+import { useQuery } from '@apollo/client';
 import Cookies from 'js-cookie';
 import moment from 'moment';
-import { GET_ORDERS, GET_ORDER_DETAILS } from '../../../graphql/queries';
+import { GET_ORDER_LIST } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { CustomPagination, CenteredLoader } from 'apps/buyer/components';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { OrderCard, FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
@@ -54,6 +54,7 @@ const RATING_OPTIONS: FilterOption[] = [
 
 interface OrderItem {
   id: string;
+  title?: string;
   productName?: string;
   item?: {
     name?: string;
@@ -63,6 +64,41 @@ interface OrderItem {
   updatedAt?: string;
   total: number;
   poType?: string;
+  transxOrderDetail?: any[];
+  transxOrderDetails?: Array<{
+    id?: string;
+    title?: string;
+    transxNotes?: string;
+    orderStatus?: string;
+    poType?: string;
+    transXOrderType?: string;
+    transxOrderId?: string;
+    createdAt?: string;
+    updatedAt?: string;
+    total?: number;
+    productName?: string;
+    item?: {
+      id?: string;
+      name?: string;
+    };
+    seller?: {
+      businessName?: string;
+    };
+    ppd?: {
+      businessName?: string;
+    };
+    transx?: {
+      businessName?: string;
+    };
+    transxPo?: {
+      transxOrderId?: string;
+      bstPOId?: string;
+      ppdPOId?: string;
+      orderStatus?: string;
+      total?: number;
+      createdAt?: string;
+    };
+  }>;
   seller?: {
     businessName?: string;
   };
@@ -90,7 +126,6 @@ const ActiveOrderPage = () => {
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [expandedOrders, setExpandedOrders] = useState<ExpandedOrders>({});
   const [subOrdersData, setSubOrdersData] = useState<Record<string, any[]>>({});
-  const [loadingSubOrders, setLoadingSubOrders] = useState<Record<string, boolean>>({});
   
   const [currentPage, setCurrentPage] = useState(0);
   const pageSize = 10;
@@ -163,7 +198,7 @@ const ActiveOrderPage = () => {
     return filter;
   }, [userId, currentPage, pageSize, sortBy, statusFilter, debouncedSearch, datePreset, customDateRange]);
 
-  const { data, loading, refetch } = useQuery(GET_ORDERS, {
+  const { data, loading, refetch } = useQuery(GET_ORDER_LIST, {
     variables: {
       input: orderFilter,
     },
@@ -203,10 +238,47 @@ const ActiveOrderPage = () => {
     setCurrentPage(selectedPage);
   };
 
-  const [fetchOrderDetails] = useLazyQuery(GET_ORDER_DETAILS);
+  const normalizeTransxOrders = (orders: any[] = []) => {
+    return orders.map((subOrder) => {
+      const poTypeRaw =
+        subOrder.poType ||
+        subOrder.transXOrderType ||
+        (subOrder.transxPo?.isBST ? 'Ppd' : undefined);
+      const poType =
+        poTypeRaw === 'Transx_Delivery'
+          ? 'Transx'
+          : poTypeRaw?.toLowerCase() === 'ppd'
+            ? 'Ppd'
+            : poTypeRaw || 'Transx';
 
-  const toggleSubOrders = async (orderId: string) => {
-    if (expandedOrders[orderId]) {
+      return {
+        ...subOrder,
+        id:
+          subOrder.id ||
+          subOrder.transxOrderId ||
+          subOrder.transxPo?.transxOrderId ||
+          subOrder.transxPo?.bstPOId ||
+          subOrder.transxPo?.ppdPOId ||
+          subOrder.transxId,
+        poType,
+        title: subOrder.title || subOrder.productName || subOrder.item?.name || undefined,
+        transxNotes: subOrder.transxNotes || undefined,
+        createdAt:
+          subOrder.createdAt ||
+          subOrder.updatedAt ||
+          subOrder.transxPo?.createdAt ||
+          new Date().toISOString(),
+        orderStatus:
+          subOrder.orderStatus || subOrder.transxPo?.orderStatus || 'IN_TRANSIT',
+        total: subOrder.total ?? subOrder.transxPo?.total ?? 0,
+      };
+    });
+  };
+
+  const toggleSubOrders = (order: OrderItem, forceExpand = false) => {
+    const orderId = order.id;
+
+    if (expandedOrders[orderId] && !forceExpand) {
       setExpandedOrders((prev) => {
         const newState = { ...prev };
         delete newState[orderId];
@@ -216,36 +288,15 @@ const ActiveOrderPage = () => {
     }
 
     setExpandedOrders((prev) => ({ ...prev, [orderId]: true }));
-    setLoadingSubOrders((prev) => ({ ...prev, [orderId]: true }));
 
-    try {
-      const { data: orderData } = await fetchOrderDetails({
-        variables: { getOrderId: orderId },
-      });
-
-      if (orderData?.getOrder?.data?.subOrders) {
-        setSubOrdersData((prev) => ({
-          ...prev,
-          [orderId]: orderData.getOrder.data.subOrders,
-        }));
-      } else {
-        setSubOrdersData((prev) => ({
-          ...prev,
-          [orderId]: [],
-        }));
-      }
-    } catch (error) {
-      console.error('Error fetching sub-orders:', error);
+    // Seed sub-orders from searchOrders payload if available
+    if (!subOrdersData[orderId]) {
+      const transxOrderData = order?.transxOrderDetails || order?.transxOrderDetail || [];
+      const normalized = normalizeTransxOrders(transxOrderData);
       setSubOrdersData((prev) => ({
         ...prev,
-        [orderId]: [],
+        [orderId]: normalized,
       }));
-    } finally {
-      setLoadingSubOrders((prev) => {
-        const newState = { ...prev };
-        delete newState[orderId];
-        return newState;
-      });
     }
   };
 
@@ -266,6 +317,34 @@ const ActiveOrderPage = () => {
       setCustomUpdateDateRange(customRange);
     }
   };
+
+  useEffect(() => {
+    const newSubOrders: Record<string, any[]> = {};
+    orders.forEach((order) => {
+      const transxOrderData = order.transxOrderDetails || order.transxOrderDetail;
+      if (transxOrderData?.length) {
+        newSubOrders[order.id] = normalizeTransxOrders(transxOrderData);
+      }
+    });
+    if (Object.keys(newSubOrders).length) {
+      setSubOrdersData((prev) => ({ ...prev, ...newSubOrders }));
+    }
+  }, [orders]);
+
+  useEffect(() => {
+    orders.forEach((order) => {
+      const hasPrefetchedSubs = subOrdersData[order.id]?.length;
+      const transxOrderData = order.transxOrderDetails || order.transxOrderDetail;
+      if (
+        order.poType === 'Transx' &&
+        (transxOrderData?.length || hasPrefetchedSubs) &&
+        !expandedOrders[order.id]
+      ) {
+        toggleSubOrders(order, true);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orders, expandedOrders, subOrdersData]);
 
   if (loading && orders.length === 0) {
     return (
@@ -323,7 +402,7 @@ const ActiveOrderPage = () => {
               {orders.map((order) => {
                 const isExpanded = expandedOrders[order.id];
                 const subOrders = subOrdersData[order.id] || [];
-                const isLoadingSubs = loadingSubOrders[order.id];
+                const isLoadingSubs = false;
 
                 return (
                   <OrderCard
@@ -332,7 +411,7 @@ const ActiveOrderPage = () => {
                     isExpanded={isExpanded}
                     subOrders={subOrders}
                     isLoadingSubs={isLoadingSubs}
-                    onToggleSubOrders={() => toggleSubOrders(order.id)}
+                    onToggleSubOrders={() => toggleSubOrders(order)}
                     onViewOrder={handleViewOrder}
                     onMenuClick={() => {}}
                   />

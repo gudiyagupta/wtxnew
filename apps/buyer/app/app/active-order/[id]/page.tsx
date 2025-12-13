@@ -1,31 +1,27 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useQuery } from '@apollo/client';
-import { useRouter } from 'next/navigation';
-import { ArrowLeft, Bell, MoreVertical, MessageCircle } from 'lucide-react';
+import { useQuery, useMutation } from '@apollo/client';
+import { useRouter, useSearchParams } from 'next/navigation';
 import moment from 'moment';
-import { GET_ORDER_DETAILS } from '../../../../graphql/queries';
+import Cookies from 'js-cookie';
+import { GET_ORDER_DETAIL } from '../../../../graphql/queries/new-rfq/new-rfq';
+import { CONNECT_GOX_RFQ_ORDER } from '../../../../graphql/queries/new-rfq/new-rfq';
 import { CenteredLoader } from 'apps/buyer/components';
-import RFQDetailsSection from 'apps/buyer/components/rfq-components/rfq-details-section';
-import RFQStatusTracker from 'apps/buyer/components/rfq-components/rfq-status-tracker';
 import {
-  QuoteCard,
   QuoteCardData,
 } from 'apps/buyer/components/new-rfq/quote-card';
-import { OrderOverview } from 'apps/buyer/components/active-order';
 import { useMemo } from 'react';
+import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
+import toast from 'react-hot-toast';
+import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import styles from './page.module.css';
+import SellerOrder from './sellerorder';
+import PPDOrder from './ppdorder';
+import GoxOrder from './goxorder';
 
 interface OrderDetailsPageProps {
   params: { id: string };
-}
-
-// Format amount without dollar sign since we add currency prefix
-const formatAmount = (amount: number): string => {
-  if (!amount) return '0.00';
-  if (Number.isInteger(amount)) return amount.toString();
-  return amount.toFixed(2);
 };
 
 // Map order data to QuoteCardData format - moved outside component
@@ -90,10 +86,24 @@ const mapToQuoteCardData = (order: any): QuoteCardData | null => {
 
 export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [orderData, setOrderData] = useState<any>(null);
   const orderId = params.id;
+  const [buyerId, setBuyerId] = useState<string>('');
+  const [rfqs, setRfqs] = useState<any[]>([]);
+  const [rfqsLoading, setRfqsLoading] = useState(false);
+  const [connectLoading, setConnectLoading] = useState<Record<string, boolean>>({});
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedRFQ, setSelectedRFQ] = useState<string | null>(null);
+  const [isAssigning, setIsAssigning] = useState(false);
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
+  const { fetchRFQs } = useGetAllRFQs();
+  const [connectOrderToRFQ] = useMutation(CONNECT_GOX_RFQ_ORDER);
 
-  const { data, loading } = useQuery(GET_ORDER_DETAILS, {
+  // Get ppdPoId from URL params or use orderId as fallback
+  const ppdPoId = searchParams?.get('ppdPoId') || orderId;
+
+  const { data, loading ,refetch:refetchOrderDetails} = useQuery(GET_ORDER_DETAIL, {
     variables: {
       getOrderId: orderId,
     },
@@ -107,12 +117,162 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     }
   }, [data]);
 
-  // Map to QuoteCardData - MUST be called before any conditional returns
-  const quoteCardData = useMemo(() => {
-    if (!orderData) return null;
-    return mapToQuoteCardData(orderData);
+  // Get buyerId from cookies
+  useEffect(() => {
+    const userId = Cookies.get('userId') || '';
+    setBuyerId(userId);
+  }, []);
+
+  // Check if status is Processing
+  const isProcessingStatus = useMemo(() => {
+    if (!orderData) return false;
+    return (
+      orderData.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+      orderData.orderStatus === 'READY_FOR_PICKUP_BUYER'
+    );
   }, [orderData]);
 
+  // Fetch RFQs for Transx with Raised and Ongoing status
+  useEffect(() => {
+    if (!buyerId) return;
+
+    const loadRFQs = async () => {
+      setRfqsLoading(true);
+      try {
+        const input: any = {
+          buyerId,
+          createdFor: ['Transx'],
+          status: ['Raised', 'Ongoing_Discussion','Accepted'],
+          sort: 'NEW_TO_OLD' as const,
+          size: 100, // Show more items for table view
+          from: 0,
+          isConnected: false,
+        };
+
+        // Add search parameter only if user has entered a search term
+        const trimmedSearch = debouncedSearchTerm.trim();
+        if (trimmedSearch) {
+          input.search = trimmedSearch;
+        } else {
+          input.search = null;
+        }
+
+        console.log('Fetching RFQs with input:', input);
+        const response = await fetchRFQs(input);
+        console.log('RFQs response:', response);
+
+        if (response && response.success && response.items && Array.isArray(response.items)) {
+          setRfqs(response.items);
+        } else {
+          setRfqs([]);
+        }
+      } catch (error) {
+        console.error('Error fetching RFQs:', error);
+        setRfqs([]);
+      } finally {
+        setRfqsLoading(false);
+      }
+    };
+
+    loadRFQs();
+  }, [buyerId, fetchRFQs, debouncedSearchTerm]);
+
+  // Handle single selection toggle
+  const handleToggleSelect = (rfqId: string) => {
+    setSelectedRFQ((prev) => (prev === rfqId ? null : rfqId));
+  };
+
+  // Handle assign button click - connect single selected RFQ
+  const handleAssign = async () => {
+    if (!selectedRFQ) {
+      toast.error('Please select a transport request to assign');
+      return;
+    }
+
+    if (!ppdPoId) {
+      toast.error('Order ID is missing');
+      return;
+    }
+
+    setIsAssigning(true);
+    setConnectLoading((prev) => ({ ...prev, [selectedRFQ]: true }));
+
+    try {
+      const { data: mutationData } = await connectOrderToRFQ({
+        variables: {
+          input: {
+            ppdPoId: ppdPoId,
+            rfqId: selectedRFQ,
+          },
+        },
+      });
+
+      if (mutationData?.connectOrderToRFQ?.success) {
+        toast.success(
+          mutationData.connectOrderToRFQ.message || 'RFQ connected successfully'
+        );
+        // Clear selection after successful connection
+        setSelectedRFQ(null);
+        // Refetch RFQs after connection
+        if (buyerId) {
+          const input: any = {
+            buyerId,
+            createdFor: ['Transx'],
+            status: ['Raised', 'Ongoing_Discussion','Accepted'],
+            sort: 'NEW_TO_OLD' as const,
+            size: 100,
+            from: 0,
+          };
+          // Add search parameter only if user has entered a search term
+          const trimmedSearch = debouncedSearchTerm.trim();
+          if (trimmedSearch) {
+            input.search = trimmedSearch;
+          } else {
+            input.search = null;
+          }
+          const response = await fetchRFQs(input);
+          if (response && response.success && response.items) {
+            setRfqs(response.items);
+          }
+        }
+      } else {
+        toast.error(
+          mutationData?.connectOrderToRFQ?.message || 'Failed to connect RFQ'
+        );
+      }
+    } catch (error: any) {
+      console.error('Error connecting RFQ:', error);
+      toast.error(error.message || 'Failed to connect RFQ');
+    } finally {
+      setIsAssigning(false);
+      setConnectLoading((prev) => ({ ...prev, [selectedRFQ]: false }));
+    }
+  };
+
+  // Use rfqs directly since search is handled by API
+  const filteredRFQs = rfqs;
+
+  // Get box count from RFQ data
+  const getBoxCount = (rfq: any): number => {
+    // Try to get from deliveryData first
+    if (rfq.deliveryData?.[0]?.PackageDimesions?.boxCount) {
+      return rfq.deliveryData[0].PackageDimesions.boxCount;
+    }
+    // Try from quote data
+    if (rfq.quote?.PackageDimesions?.boxCount) {
+      return rfq.quote.PackageDimesions.boxCount;
+    }
+    // Default to order's box count if available
+    return orderData?.packageDimensions?.boxCount || readyItems || 0;
+  };
+
+  // Get vendor name from RFQ
+  const getVendorName = (rfq: any): string => {
+    if (rfq.quote?.transxName) return rfq.quote.transxName;
+    if (rfq.tranxName) return rfq.tranxName;
+    if (rfq.transportedBy) return rfq.transportedBy;
+    return '--';
+  };
   // Get PO ID for status tracker - moved before conditional returns
   const poId =
     orderData?.sellerPo?.poId ||
@@ -157,6 +317,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     unit: orderData.item?.unit,
     integrityTracker: orderData.integrityTracker || false,
     additionalNotes: orderData.notes,
+
   };
 
   const quoteData = {
@@ -173,6 +334,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       ? orderData.packageDimensions
       : undefined,
     trackerData: orderData.trackerData,
+    buyerData: orderData.buyer,
+    sellerData: orderData.seller,
+    goxData: orderData.transx,
   };
 
   // Get vendor information
@@ -191,139 +355,140 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   // Payment date - use updatedAt if payment was made, otherwise createdAt
   const paymentDate = orderData.updatedAt || orderData.createdAt;
 
-  // Check if status is Processing
-  const isProcessingStatus =
-    orderData.orderStatus === 'OPEN' ||
-    orderData.orderStatus === 'PROCESSING';
+  // Determine poType from orderData or URL params
+  const getPoType = (): string | null => {
+    // First check URL params (if provided)
+    const urlPoType = searchParams?.get('PoType');
+    if (urlPoType) {
+      const normalized = urlPoType.toLowerCase();
+      if (normalized === 'seller') return 'Seller';
+      if (normalized === 'ppd') return 'Ppd';
+      if (normalized === 'transx' || normalized === 'gox') return 'Transx';
+      return urlPoType;
+    }
+
+    // Check if poType is directly available in orderData
+    if (orderData.poType) {
+      const poType = orderData.poType.toLowerCase();
+      if (poType === 'seller') return 'Seller';
+      if (poType === 'ppd') return 'Ppd';
+      if (poType === 'transx' || poType === 'gox') return 'Transx';
+      return orderData.poType;
+    }
+    
+    // Fallback: determine from available IDs or PO objects
+    if (orderData.sellerId || orderData.sellerPo) return 'Seller';
+    if (orderData.ppdId || orderData.ppdPo) return 'Ppd';
+    if (orderData.transxId || orderData.transxPo) return 'Transx';
+    
+    return null;
+  };
+
+  const poType = getPoType();
 
   return (
     <div className={styles.container}>
       <div className={styles.inner}>
-        {/* Header Section */}
-        <header className={styles.header}>
-          <div className={styles.headerLeft}>
-            <button className={styles.backButton} onClick={() => router.back()}>
-              <ArrowLeft size={20} />
-            </button>
-            <h1 className={styles.pageTitle}>
-              {orderData.item?.name || orderData.productName || 'Order Details'}
-            </h1>
-          </div>
-        </header>
 
-        {/* Status Tabs */}
-        <div className={styles.statusTabs}>
-          <button className={`${styles.tab} ${styles.tabActive}`}>
-            Active
-          </button>
-          <button className={styles.tab}>Open RFQ</button>
-          <button className={styles.tab}>For Seller</button>
-        </div>
-
-        {/* Choose Next Step Section */}
-        <div className={styles.workflowSection}>
-          <div className={styles.workflowHeader}>
-            <h2 className={styles.sectionTitle}>Choose next Step</h2>
-            <div className={styles.currentOwner}>
-              <span>Current Owner - You</span>
-            </div>
-          </div>
-
-          {/* RFQ Status Tracker */}
-          <RFQStatusTracker
-            currentStatus={orderData.orderStatus}
-            orderId={orderData.id}
-            rfqType={rfqType}
+        {/* Order Type Specific Components - Render all UI */}
+        {poType === 'Seller' && (
+          <SellerOrder
+            orderData={orderData}
             poId={poId}
-            onPostSecondaryMarket={() => {
-              window.location.href = '/app/secondary-market';
+            rfqType={rfqType}
+            vendor={orderData.seller}
+            paymentInfo={{
+              method: paymentMethod,
+              currency,
+              status: paymentStatus,
+              date: paymentDate,
             }}
-            onStatusUpdate={() => {
-              // Refetch order details if needed
-            }}
+            quoteData={quoteData}
+            rfqData={rfqData}
+            readyItems={readyItems}
+            totalItems={totalItems}
+            ppdPoId={ppdPoId}
+            router={router}
+            isProcessingStatus={isProcessingStatus}
+            rfqs={filteredRFQs}
+            rfqsLoading={rfqsLoading}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            selectedRFQ={selectedRFQ}
+            isAssigning={isAssigning}
+            handleToggleSelect={handleToggleSelect}
+            handleAssign={handleAssign}
+            getBoxCount={getBoxCount}
+            getVendorName={getVendorName}
+            refetchOrderDetails={refetchOrderDetails}
           />
-
-          {/* Show items ready section only when status is Processing */}
-          {isProcessingStatus && (
-            <div className={styles.itemsReadyRow}>
-              <div className={styles.itemsReady}>
-                <span>
-                  {readyItems} of {totalItems} Items Ready for Delivery
-                </span>
-              </div>
-              <div className={styles.actionButtons}>
-                <button className={styles.primaryButton}>
-                  Arrange Transport
-                </button>
-                <button className={styles.secondaryButton}>
-                  + Create New RFQ
-                </button>
-                <button className={styles.confirmButton}>Confirm</button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* PO/RFQ Listings */}
-
-        {isProcessingStatus && (
-          <div className={styles.poRfqSection}>
-            <div className={styles.poRfqCard}>
-              <div className={styles.poRfqHeader}>
-                <h3 className={styles.poRfqTitle}>
-                  PO{orderData.id?.slice(-12)} -{' '}
-                  {orderData.item?.name || 'Product'}
-                </h3>
-                <button className={styles.disconnectButton}>Disconnect</button>
-              </div>
-              <p className={styles.poRfqDescription}>
-                I am looking for a vendor who can handle packaging work. Please
-                find the attached document.
-              </p>
-              <div className={styles.poRfqTags}>
-                <span className={styles.tag}>
-                  For Seller {vendor?.businessName || 'Food Chain'}
-                </span>
-                <span className={`${styles.tag} ${styles.tagActive}`}>
-                  Active
-                </span>
-                <span className={styles.tag}>29 Viewed</span>
-                <span className={styles.tag}>02 Replies</span>
-                <span className={styles.tag}>02 New Quotations</span>
-              </div>
-            </div>
-            <div className={styles.viewAllLink}>
-              <a href="/app/active-order">View All PO and RFQs</a>
-            </div>
-          </div>
         )}
-
-        {/* Quote Card */}
-        {quoteCardData && (
-          <div className={styles.quoteCardWrapper}>
-            <QuoteCard
-              quote={quoteCardData}
-              handlequoteclick={(quote: any) => {
-                // Handle quote click if needed
-              }}
-              onPayClick={() => {
-                // Handle pay click if needed
-              }}
-              showpay={false}
-            />
-          </div>
+        {poType === 'Ppd' && (
+          <PPDOrder
+            orderData={orderData}
+            poId={poId}
+            rfqType={rfqType}
+            vendor={orderData.ppd}
+            paymentInfo={{
+              method: paymentMethod,
+              currency,
+              status: paymentStatus,
+              date: paymentDate,
+            }}
+            quoteData={quoteData}
+            rfqData={rfqData}
+            readyItems={readyItems}
+            totalItems={totalItems}
+            ppdPoId={ppdPoId}
+            router={router}
+            isProcessingStatus={isProcessingStatus}
+            rfqs={filteredRFQs}
+            rfqsLoading={rfqsLoading}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            selectedRFQ={selectedRFQ}
+            isAssigning={isAssigning}
+            handleToggleSelect={handleToggleSelect}
+            handleAssign={handleAssign}
+            getBoxCount={getBoxCount}
+            getVendorName={getVendorName}
+          />
         )}
-
-        {/* Order Overview Section */}
-        <OrderOverview orderData={orderData} />
-
-        {/* RFQ Details Section */}
-        <div className={styles.rfqDetailsWrapper}>
-          <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} />
-        </div>
+        {(poType === 'Transx' || poType === 'GOX') && (
+          <GoxOrder
+            orderData={orderData}
+            poId={poId}
+            rfqType={rfqType}
+            vendor={orderData.transx}
+            paymentInfo={{
+              method: paymentMethod,
+              currency,
+              status: paymentStatus,
+              date: paymentDate,
+            }}
+            quoteData={quoteData}
+            rfqData={rfqData}
+            readyItems={readyItems}
+            totalItems={totalItems}
+            ppdPoId={ppdPoId}
+            router={router}
+            isProcessingStatus={isProcessingStatus}
+            rfqs={filteredRFQs}
+            rfqsLoading={rfqsLoading}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            selectedRFQ={selectedRFQ}
+            isAssigning={isAssigning}
+            handleToggleSelect={handleToggleSelect}
+            handleAssign={handleAssign}
+            getBoxCount={getBoxCount}
+            getVendorName={getVendorName}
+          />
+        )}
 
      
       </div>
     </div>
   );
 }
+

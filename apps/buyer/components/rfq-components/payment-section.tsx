@@ -1,13 +1,12 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Building2, CreditCard } from 'lucide-react';
 import { useQuery } from '@apollo/client';
 import styles from './new-rfq.module.css';
 import RFQStatusTracker from './rfq-status-tracker';
 import { GET_CURRENT_ORDER_STATUS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
-import DirectBankModal from '../modal/Direct-bank-Modal ';
 
 interface PaymentBreakdown {
   itemSubtotal: number;
@@ -48,6 +47,7 @@ interface PaymentSectionProps {
   poId?: string; // PO ID for updating order status
   onStatusUpdate?: () => void; // Callback after status update
   hideStatusTracker?: boolean; // Hide status tracker if already shown above
+  setDirectOpen?: (open: boolean) => void;
 }
 
 export default function PaymentSection({
@@ -55,6 +55,7 @@ export default function PaymentSection({
   currentOwner='You',
   onPaymentModeChange,
   selectedPaymentMode = 'bank',
+  setDirectOpen,
   onPayClick,
   paymentInstruction = "Let's process your payment to move to the next step.",
   orderId,
@@ -72,7 +73,11 @@ export default function PaymentSection({
   hideStatusTracker = false,
 }: PaymentSectionProps) {
   const [paymentMode, setPaymentMode] = useState<'bank' | 'payx'>(selectedPaymentMode);
-  const [showBankModal, setShowBankModal] = useState(false);
+
+  // Sync paymentMode with parent prop when it changes
+  useEffect(() => {
+    setPaymentMode(selectedPaymentMode);
+  }, [selectedPaymentMode]);
 
   // API: Get Current Order Status for Track Order Section
   const { data: orderStatusData, loading: orderStatusLoading } = useQuery(
@@ -161,17 +166,18 @@ export default function PaymentSection({
 
   const handlePayClick = () => {
     if (paymentMode === 'bank') {
-      setShowBankModal(true);
+      if (setDirectOpen) {
+        setDirectOpen(true);
+      } else {
+        // Fallback: call onPayClick if setDirectOpen is not provided
+        onPayClick?.(paymentMode);
+      }
     } else {
       onPayClick?.(paymentMode);
     }
   };
 
-  const handleBankModalSubmit = (data: { transactionId: string; receiptUrl: string }) => {
-    // Handle bank payment submission with receipt data
-    // You can extend onPayClick to accept receipt data if needed
-    onPayClick?.('bank');
-  };
+
 
   return (
     <div className={styles.paymentSection}>
@@ -308,14 +314,6 @@ export default function PaymentSection({
         </div>
       </div>
 
-      {/* Bank Details Modal */}
-      {showBankModal && (
-        <DirectBankModal
-          onClose={() => setShowBankModal(false)}
-          country={country}
-          onSubmit={handleBankModalSubmit}
-        />
-      )}
     </div>
   );
 }

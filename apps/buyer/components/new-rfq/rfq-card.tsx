@@ -72,22 +72,6 @@ const getExpiryTone = (expiresOn?: string): ToneKey => {
   return 'Success';
 };
 
-const formatRfqId = (id: string): string => {
-  // Format ID as RFQ followed by numbers (e.g., RFQ9839303)
-  if (!id) {
-    return '';
-  }
-  
-  // If ID already starts with RFQ, return as is
-  if (id.toUpperCase().startsWith('RFQ')) {
-    return id.toUpperCase();
-  }
-  
-  // Extract numbers from ID and format as RFQ + numbers
-  const numbers = id.replace(/\D/g, '');
-  return numbers ? `RFQ${numbers}` : id.toUpperCase();
-};
-
 const formatDateTime = (dateTimeStr: string): string => {
   if (!dateTimeStr) {
     return '';
@@ -134,7 +118,6 @@ export const RfqCard = ({
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
   const cardClasses = [styles.rfqCard];
-  const rfqId = formatRfqId(rfq.id);
   const formattedDateTime = formatDateTime(rfq.createdAt);
   const createdForLabel = getCreatedForLabel(rfq.createdFor, rfq.typename);
 
@@ -159,7 +142,7 @@ export const RfqCard = ({
             </p>
           )}
           <h2 className={styles.rfqTitle}>
-            {rfqId && `${rfqId} - `}{rfq?.title}
+            {`RFQ${rfq?.id} - `}{rfq?.title}
           </h2>
           <p className={styles.rfqSubtitle}>For {createdForLabel}</p>
         </div>

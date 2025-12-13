@@ -36,24 +36,24 @@ const data = [
     iconWhite: paymentWhite,
     href: '/app/payment',
   },
-  {
-    name: 'Orders',
-    iconBlack: orderBlack,
-    iconWhite: orderWhite,
-    href: '/app/order',
-  },
+  // {
+  //   name: 'Orders',
+  //   iconBlack: orderBlack,
+  //   iconWhite: orderWhite,
+  //   href: '/app/order',
+  // },
   {
     name: 'Active Orders',
     iconBlack: orderBlack,
     iconWhite: orderWhite,
     href: '/app/active-order',
   },
-  {
-    name: 'RFQ & PO',
-    iconBlack: rfqBlack,
-    iconWhite: rfqWhite,
-    href: '/app/rfq',
-  },
+  // {
+  //   name: 'RFQ & PO',
+  //   iconBlack: rfqBlack,
+  //   iconWhite: rfqWhite,
+  //   href: '/app/rfq',
+  // },
   {
     name: 'New RFQs',
     iconBlack: rfqBlack,

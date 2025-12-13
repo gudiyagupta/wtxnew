@@ -1099,16 +1099,6 @@
     position: relative;
   }
 
-  .transportGrid::before {
-    content: '';
-    position: absolute;
-    left: 60%;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: #e5e7eb;
-    transform: translateX(-50%);
-  }
 
   .transportLeft {
     display: flex;
@@ -1120,6 +1110,53 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+  }
+
+  /* Multi-package accordion (TransxRFQ) */
+  .packageList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .packageItem {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  .packageHeader {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: #f9fafb;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: #101828;
+  }
+
+  .packageTitle {
+    font-size: 14px;
+    font-weight: 600;
+    color: #101828;
+  }
+
+  .packageToggle {
+    font-size: 18px;
+    line-height: 1;
+    color: #4b5563;
+  }
+
+  .packageBody {
+    padding: 8px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
   .linkValue:hover {

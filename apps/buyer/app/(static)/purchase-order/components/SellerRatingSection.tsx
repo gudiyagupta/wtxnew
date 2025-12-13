@@ -74,8 +74,8 @@ export default function SellerRatingSection() {
   return (
     <div className={styles.ratingSection}>
       <div className={styles.ratingHeader}>
-        <h6 className={styles.ratingTitle}>Give Rating for this Service to Seller</h6>
-        <div className={styles.ratingButtons}>
+        <h6 className={styles.ratingTitle}>Post your Feedback and Confirm order</h6>
+        {/* <div className={styles.ratingButtons}>
           <button
             className={styles.noThanksButton}
             onClick={handleNoThanks}
@@ -86,29 +86,31 @@ export default function SellerRatingSection() {
             className={styles.giveRatingButton}
             onClick={handleGiveRating}
           >
-            Give Seller Rating
+            
           </button>
-        </div>
+        </div> */}
       </div>
 
       <div className={styles.ratingQuestions}>
         <div className={styles.ratingColumn}>
           <div className={styles.ratingQuestion}>
-            <p className={styles.ratingQuestionText}>Was the seller responsive and helpful?</p>
+            <p className={styles.ratingQuestionText}>Was the driver polite and responsive?
+            </p>
             <StarRating category="responsive" value={ratings.responsive} />
           </div>
           <div className={styles.ratingQuestion}>
-            <p className={styles.ratingQuestionText}>Was the product as described?</p>
+            <p className={styles.ratingQuestionText}>Was the delivery on time?</p>
             <StarRating category="productAsDescribed" value={ratings.productAsDescribed} />
           </div>
         </div>
         <div className={styles.ratingColumn}>
           <div className={styles.ratingQuestion}>
-            <p className={styles.ratingQuestionText}>Was the price fair for the quality</p>
+            <p className={styles.ratingQuestionText}>Was the packaging handled properly?
+           </p>
             <StarRating category="priceFair" value={ratings.priceFair} />
           </div>
           <div className={styles.ratingQuestion}>
-            <p className={styles.ratingQuestionText}>Was the packaging and handling proper?</p>
+            <p className={styles.ratingQuestionText}> Was the overall service worth the price?</p>
             <StarRating category="packagingProper" value={ratings.packagingProper} />
           </div>
         </div>

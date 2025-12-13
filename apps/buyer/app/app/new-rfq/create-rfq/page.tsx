@@ -20,7 +20,6 @@ import 'react-datepicker/dist/react-datepicker.css';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import { getKycStatus } from 'apps/buyer/utils/functions';
-import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_RFQSELLER_RAISEDRFQ } from 'apps/buyer/constants/mix_panel_constant';
 import { PROHIBITED_CHARS_REGEX } from 'apps/buyer/constants/regex';
@@ -518,6 +517,7 @@ const ViewRaisedDetails = () => {
         attachments: files,
         expiryDate: values.expiryDate,
         ...(sourcing === 'ppd' ? { expectedPrice: Number(expectedPrice) } : {}),
+        expectedDeliveryDate: values.expectedDeliveryDate,
       };
 
       if (sourcing !== 'ppd') {
@@ -565,7 +565,7 @@ const ViewRaisedDetails = () => {
       });
       if (data?.createOpenRFQ?.success || data?.raiseRFQPPD?.success) {
         toast.success('Open RFQ Raised Successfully!');
-        matchTopRfq(values, data?.createOpenRFQ?.rfqId || data?.raiseRFQPPD?.data?.rfqId);
+        matchTopRfq(values, data?.createOpenRFQ?.rfqId );
       } else {
         toast.error(data?.createOpenRFQ?.message || data?.raiseRFQPPD?.message);
       }

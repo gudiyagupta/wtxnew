@@ -11,6 +11,7 @@ export interface RfqItem {
   title: string;
   buyer: string;
   description: string;
+  preferredLocation: string;
   status: RfqStatus;
   expiresOn?: string;
   createdAt: string;

@@ -129,7 +129,9 @@ const RFQDetails: React.FC<RFQDetailsProps> = ({
   ];
 
   const handleViewProfile = () => {
+    
     // TODO: Implement view profile functionality
+
     console.log('View profile clicked');
   };
 
@@ -182,7 +184,7 @@ const RFQDetails: React.FC<RFQDetailsProps> = ({
             (rfqDetails as any)?.buyerName ||
             ''
           }
-          rating={ratingValue > 0 ? ratingValue : 5}
+          rating={ratingValue > 0 ? ratingValue : 0}
           ratingLabel={
             ratingValue > 0 ? Number(ratingValue).toFixed(1) : undefined
           }

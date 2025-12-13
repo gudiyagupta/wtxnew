@@ -72,7 +72,7 @@
 }
 
 .submitButton:hover:not(:disabled) {
-  background: #3b82f6;
+  /* background: #3b82f6; */
 }
 
 .submitButton:disabled {

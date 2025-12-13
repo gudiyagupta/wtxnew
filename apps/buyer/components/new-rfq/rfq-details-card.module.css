@@ -1,9 +1,21 @@
 .rfqDetailsSection {
+  margin-top: 8px;
+}
+
+.rfqDetailsHeader {
   background: #ffffff;
   border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 12px;
-  margin-top: 8px;
+  border-bottom: 1px solid #e5e7eb;
+  border-radius: 12px 12px 0 0;
+  padding: 16px 20px;
+}
+
+.rfqDetailsContainer {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  padding: 20px;
 }
 
 .rfqDetailsContainer {
@@ -31,7 +43,14 @@
   gap: 16px;
 }
 
-.rfqDetailsTitle,
+.rfqDetailsTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #101828;
+  font-family: 'DM Sans', sans-serif;
+}
+
 .deliveryAddressTitle {
   margin: 0 0 20px 0;
   font-size: 18px;

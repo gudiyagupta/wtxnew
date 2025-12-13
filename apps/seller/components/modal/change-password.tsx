@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 // Static imports
 import { SELLER_CHANGE_PASSWORD } from '../../graphql/mutation/product';
 import changePasswordValidationSchema from 'apps/seller/validations/changePasswordValidation';
-import { DynamicFormFields, FieldConfig } from 'apps/buyer/components/common';
+import { DynamicFormFields, FieldConfig } from '@wtx/shared/ui';
 import RightSidebarModal from './RightSidebarModal';
 
 const ForgotPassword = (props: any) => {

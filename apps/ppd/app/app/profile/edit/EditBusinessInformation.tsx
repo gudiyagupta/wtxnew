@@ -28,14 +28,14 @@ import CustomAddressInput from 'apps/ppd/app/(auth)/onboarding/CustomAddressInpu
 import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 
 const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
-  // form values
+  const primaryAddress = details?.addresses?.[0];
   const stepOneInitialValues = {
     registeredBusinessName: details?.registeredBusinessName || '',
-    addressLine: details?.addressLine || '',
-    country: details?.country || '',
-    provinceState: details?.provinceState || '',
-    city: details?.city || '',
-    zipPostalCode: details?.zipPostalCode || '',
+    addressLine: primaryAddress?.addressLine1 || '',
+    country: primaryAddress?.country || '',
+    provinceState: primaryAddress?.state || '',
+    city: primaryAddress?.city || '',
+    zipPostalCode: primaryAddress?.zipCode || '',
     serviceProvidedIn: details?.serviceProvidedIn || [],
     businessAssociationNumber: details?.businessAssociationNumber || '',
   };
@@ -68,13 +68,17 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
             step1Data: {
               usdaNumber: values?.usdaNumber,
               registeredBusinessName: values?.registeredBusinessName,
-              addressLine: values?.addressLine,
-              country: values?.country,
-              provinceState: values?.provinceState,
-              city: values?.city,
-              zipPostalCode: values?.zipPostalCode,
               serviceProvidedIn: values?.serviceProvidedIn,
               businessAssociationNumber: values?.businessAssociationNumber,
+              addresses: [
+                {
+                  addressLine1: values?.addressLine,
+                  country: values?.country,
+                  state: values?.provinceState,
+                  city: values?.city,
+                  zipCode: values?.zipPostalCode,
+                },
+              ],
             },
           },
         },
@@ -122,16 +126,16 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
   // fetch address dropdown values
   useEffect(() => {
     const fetchList = async () => {
-      if (details?.country && countryOptions?.length > 0) {
-        await handleCountryChange(details?.country);
-        if (details?.provinceState) {
-          await handleStateChange(details?.provinceState, details?.country);
+      if (primaryAddress?.country && countryOptions?.length > 0) {
+        await handleCountryChange(primaryAddress.country);
+        if (primaryAddress?.state) {
+          await handleStateChange(primaryAddress.state, primaryAddress.country);
         }
       }
     };
 
     fetchList();
-  }, [details?.country, details?.provinceState, countryOptions]);
+  }, [primaryAddress?.country, primaryAddress?.state, countryOptions]);
 
   return (
     <div>
