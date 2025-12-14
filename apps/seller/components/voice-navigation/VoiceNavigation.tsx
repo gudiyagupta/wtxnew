@@ -19,6 +19,7 @@ import {
 import './VoiceNavigation.css';
 import Cookies from 'js-cookie';
 import { TOP_MICROPHONE_URL } from 'apps/seller/constants/env';
+import { VOICE_ICON } from 'libs/shared/new-rfq/assets';
 
 interface VoiceNavigationProps {
   onClose?: () => void;
@@ -834,13 +835,17 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
   return (
     <>
       {/* Microphone Button */}
-      <button
+      {/* <button
         className="voice-nav-trigger"
         onClick={handleMicClick}
         title="Voice Navigation"
       >
         <Mic size={18} />
-      </button>
+      </button> */}
+      <img src={VOICE_ICON.src} alt="Voice Navigation" width={26} height={26}
+       onClick={handleMicClick}
+       title="Voice Navigation"
+       />
 
       {/* Modal using Portal */}
       {modalState !== 'closed' && portalContainer && createPortal(

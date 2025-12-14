@@ -24,6 +24,8 @@ import { MARK_AS_READ_NOTIFICATION } from 'apps/seller/graphql/mutation/notifica
 import { GET_USER_DETAILS } from '../../graphql/queries/profile';
 import { GET_MSG_UNREAD_COUNT } from 'apps/seller/graphql/queries';
 import VoiceNavigation from 'apps/seller/components/voice-navigation';
+import { BELL_ICON } from 'libs/shared/new-rfq/assets';
+import { Globe } from 'lucide-react';
 
 const SellerController = () => {
   const router = useRouter();
@@ -258,16 +260,19 @@ const SellerController = () => {
 
   return (
     <div>
-      <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
+      <ul className="list-unstyled d-flex align-items-center mb-1 ms-5 ms-lg-0 gap-4 ">
         {/* google translate */}
-        <li>
+      
+        {/* <li>
           <div id="google_translate_element"></div>{' '}
-        </li>
+        </li> */}
         {/* notification */}
-        <li className="ms-3">
+        <li className='cursor-pointer ' 
+        style={{ marginBottom:"2px" }}
+        >
           <VoiceNavigation />
         </li>
-        <li className="dropdown ms-4">
+        <li className="dropdown cursor-pointer">
           <a
             href=""
             role="button"
@@ -276,7 +281,11 @@ const SellerController = () => {
             onClick={() => refetchNotification()}
           >
             <img
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7nt53eowbn5.png"
+            src={BELL_ICON.src}
+            width={26}
+            height={26}
+
+ 
               alt="bell"
             />
             {/* unread count */}
@@ -369,23 +378,18 @@ const SellerController = () => {
             </div>
           </div>
         </li>
+        <li>
 
-        {/* message */}
-        <li className="dropdown ms-4">
-          <a href="/app/message" className="d-flex align-items-center w-auto">
-            <div className="notification-icon">
-              <img src={messageIcon?.src} alt="bell" height={32} width={32} />
-              {unreadCount > 0 && (
-                <span className="notification-count text-center d-flex align-items-center justify-content-center">
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </span>
-              )}
-            </div>
-          </a>
+        <div className="d-flex align-items-center gap-2 cursor-pointer">
+          {/* <img src={GLOBE_ICON.src} alt="English" width={24} height={24} /> */}
+          <Globe size={22} className="text-dark " />
+          {/* <div className="text-dark no-translate mt-1">ENG</div> */}
+          <div id="google_translate_element"></div>{' '}
+        </div>
         </li>
 
         {/* profile */}
-        <li className="dropdown ms-4">
+        {/* <li className="dropdown ms-4">
           <a
             href=""
             role="button"
@@ -455,7 +459,7 @@ const SellerController = () => {
               </div>
             </div>
           </div>
-        </li>
+        </li> */}
       </ul>
     </div>
   );

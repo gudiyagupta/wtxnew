@@ -1,149 +1,198 @@
 'use client';
-import Link from 'next/link';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { useEffect, useState, useMemo } from 'react';
 import { useQuery } from '@apollo/client';
-import LogoutBtn from './Logout';
-import items from '../../data/admin_menu';
-import "./admin.css"
 import Cookies from 'js-cookie';
 import { GET_MSG_UNREAD_COUNT } from '../../graphql/queries';
+import { GET_USER_DETAILS } from '../../graphql/queries/profile';
+import { GET_COMBINED_RFQS } from '../../graphql/queries/rfq';
 import { useMessageSocketHook } from '../../utils/useMessageSocketHook';
 import { UnReadCountListener } from '../../utils';
+import SellerProfileSection from './SellerProfileSection';
+import MenuCategory from './MenuCategory';
+import MenuItem from './MenuItem';
+import LogoutBtn from './Logout';
+import items from '../../data/admin_menu';
 import applePlayImage from '../../assets/rfq/appleplay.png';
 import googlePlayImage from '../../assets/rfq/googleplay.png';
+import './admin.css';
+import { ACTIVE_ORDER_ICON, AWARDED_ICON, COMPLETED_ORDER_ICON, DASHBOARD_ICON, DISPUTE_ICON, MESSAGE_ICON, MYSTORE_ICON, NEW_RFQ_ICON, ONGOING_ICON, PRODUCT_ICON, PROFILE_ICON, REVIEW_ICON, TRACKER_ICON, TRAINING_ICON, TRANSACTION_ICON } from 'libs/shared/new-rfq/assets';
 
 export function AdminMenu() {
-  const pathname = usePathname();
   const [unreadCount, setUnreadCount] = useState(0);
+  const [sellerId, setSellerId] = useState<string | null>(null);
+  const [newRfqCount, setNewRfqCount] = useState(0);
   const Messagesocket = useMessageSocketHook();
 
-  // prevent user to access site if onboarding isn't done
+  // Get seller ID from cookies
   useEffect(() => {
-    const onBoardingStatus = Cookies.get('onboardedStatus');
+    const id = Cookies.get('userId') || null;
+    setSellerId(id);
 
+    // Prevent user to access site if onboarding isn't done
+    const onBoardingStatus = Cookies.get('onboardedStatus');
     if (onBoardingStatus === 'false') {
       window.location.href = '/onboarding';
     }
   }, []);
 
+  // Get seller details
+  const { data: sellerData, loading: sellerLoading } = useQuery(GET_USER_DETAILS, {
+    variables: { sellerId },
+    skip: !sellerId,
+    fetchPolicy: 'cache-and-network',
+  });
+
   // Get unread message count
-  const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
+  const { data: messageData } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
   });
 
+  // Get new RFQ count
+  const { data: rfqData } = useQuery(GET_COMBINED_RFQS, {
+    variables: {
+      input: {
+        status: 'Raised',
+        sellerId: sellerId,
+        sort: 'NEW_TO_OLD',
+        size: 1,
+        from: 0,
+      },
+    },
+    skip: !sellerId,
+    fetchPolicy: 'network-only',
+  });
+
+  // Update unread message count
   useEffect(() => {
-    if (pathname === '/app/message' || !Messagesocket) return;
+    if (messageData?.unreadCount) {
+      setUnreadCount(messageData.unreadCount.total || 0);
+    }
+  }, [messageData]);
+
+  // Listen for real-time message updates
+  useEffect(() => {
+    if (!Messagesocket) return;
     const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
     return cleanup;
-  }, [Messagesocket, pathname]);
+  }, [Messagesocket]);
 
+  // Update new RFQ count
   useEffect(() => {
-    if (data && data.unreadCount) {
-      setUnreadCount(data.unreadCount.total);
+    if (rfqData?.getCombinedRFQs) {
+      const total = rfqData.getCombinedRFQs.total || rfqData.getCombinedRFQs.items?.length || 0;
+      setNewRfqCount(total);
     }
-  }, [data]);
+  }, [rfqData]);
 
-  // Get existing menu items and map them
-  const dashboardItem = items.find((item: any) => item.name === 'Dashboard');
-  const productItem = items.find((item: any) => item.name === 'Products');
-  // const rfqItem = items.find((item: any) => item.name === 'RFQ & PO');
-  const newRfqItem = items.find((item: any) => item.name === 'New RFQs');
-  // const orderItem = items.find((item: any) => item.name === 'Orders');
-  const activeOrderItem = items.find((item: any) => item.name === 'Active Orders');
-  const trainingItem = items.find((item: any) => item.name === 'Training Resources');
-  const transactionItem = items.find((item: any) => item.name === 'Payments');
-  const disputesItem = items.find((item: any) => item.name === 'Disputes');
-  const reviewItem = items.find((item: any) => item.name === 'Reviews');
-  const profileItem = items.find((item: any) => item.name === 'Profile');
+  // Extract seller data
+  const seller = sellerData?.getSellerDetailsById?.data || null;
 
-  // Menu structure based on image - exact match for seller
-  const mainMenuItems = [
-    { name: 'Dashboard', href: dashboardItem?.href || '/app/dashboard', icon: 'grid-3x3-gap' },
-    { name: 'My Store', href: '/app/profile', icon: 'shop' },
-    { name: 'Products', href: productItem?.href || '/app/product', icon: 'box' },
-    { name: 'Messages', href: '/app/message', icon: 'chat-dots', badge: unreadCount > 0 ? unreadCount : null },
-  ];
+  // Calculate rating (default to 4.7 if not available)
+  const rating = useMemo(() => {
+    // You can add logic here to calculate average rating from reviews if available
+    return 4.7;
+  }, []);
 
-  const rfqItems = [
-    { name: 'New RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: 'file-earmark-text' },
-    // { name: 'RFQ & PO', href: rfqItem?.href || '/app/rfq', icon: 'file-earmark-text' },
-    { name: 'Ongoing', href: '/app/ongoing-rfq', icon: 'clock' },
-    { name: 'Awarded', href:  '/app/awarded-rfq' , icon: 'file-earmark-check' },
-  ];
+  // Menu items configuration
+  const mainMenuItems = useMemo(() => {
+    const dashboardItem = items.find((item: any) => item.name === 'Dashboard');
+    const productItem = items.find((item: any) => item.name === 'Products');
+    
+    return [
+      { name: 'Dashboard', href: dashboardItem?.href || '/app/dashboard', icon: DASHBOARD_ICON },
+      { name: 'My Store', href: '/app/product', icon: MYSTORE_ICON},
+      { name: 'Product', href: '/app/product', icon: PRODUCT_ICON},
+      { name: 'Messages', href: '/app/message', icon: MESSAGE_ICON, badge: unreadCount > 0 ? unreadCount : null },
+    ];
+  }, [unreadCount]);
 
-  const trackerManagerItem = items.find((item: any) => item.name === 'Tracker Manager');
+  const rfqItems = useMemo(() => {
+    const newRfqItem = items.find((item: any) => item.name === 'New RFQs');
+    return [
+      { name: 'New RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: NEW_RFQ_ICON, badge: newRfqCount > 0 ? newRfqCount : null },
+      { name: 'Ongoing', href: '/app/ongoing-rfq', icon: ONGOING_ICON},
+      { name: 'Awarded', href: '/app/awarded-rfq', icon: AWARDED_ICON},
+    ];
+  }, [newRfqCount]);
 
-  const orderItems = [
-    { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon: 'cart' }, 
-    // { name: 'Orders', href: orderItem?.href || '/app/order', icon: 'cart', }, // Badge shown in image// Badge shown in image
-    { name: 'Completed Order', href:  '/app/completed-order', icon: 'cart-check' },
-    { name: 'Transaction History', href: transactionItem?.href || '/app/payment', icon: 'currency-dollar' },
-    { name: 'Tracker Manager', href: trackerManagerItem?.href || '/app/tracker-manager', icon: 'geo-alt' },
-  ];
+  const orderItems = useMemo(() => {
+    const activeOrderItem = items.find((item: any) => item.name === 'Active Orders');
+    return [
+      { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon:ACTIVE_ORDER_ICON},
+      { name: 'Completed Order', href: '/app/completed-order', icon: COMPLETED_ORDER_ICON},
+      { name: 'Tracker Manager', href: '/app/tracker-manager', icon: TRACKER_ICON },
+    ];
+  }, []);
 
-  const otherItems = [
-    { name: 'Training Resources', href: trainingItem?.href || '/app/training', icon: 'book' },
-    { name: 'My Reviews', href: reviewItem?.href || '/app/review', icon: 'star' },
-    { name: 'Disputes', href: disputesItem?.href || '/app/disputes', icon: 'question-circle' },
-    { name: 'Profile', href: profileItem?.href || '/app/profile', icon: 'person' },
-  ];
+  const transactionItem = useMemo(() => {
+    const item = items.find((item: any) => item.name === 'Payments');
+    return { name: 'Transaction History', href: item?.href || '/app/payment', icon: TRANSACTION_ICON };
+  }, []);
 
-  const renderMenuItem = (item: any, index: number) => {
-    // Check if pathname matches exactly or starts with the href (for nested routes)
-    const isActive = pathname === item.href || pathname.startsWith(item.href + '/') || 
-                     (item.href.includes('?') && pathname.includes(item.href.split('?')[0]));
-    return (
-      <li
-        key={index}
-        className={`nav-item ${isActive ? 'menu-background rounded' : ''}`}
-        data-bs-dismiss="offcanvas"
-      >
-        <Link className="nav-link" href={item.href}>
-          <div className="d-flex align-items-center justify-content-between w-100">
-            <div className="d-flex align-items-center">
-              <span className="nav-link-icon">
-                <i className={`bi bi-${item.icon} ${isActive ? 'menu-active' : ''}`}></i>
-              </span>
-              <span className={`nav-link-text ${isActive ? 'menu-active' : ''}`}>
-                {item.name}
-              </span>
-            </div>
-            {item.badge !== null && item.badge !== undefined && item.badge > 0 && (
-              <span className="message-badge">{item.badge > 99 ? '99+' : item.badge}</span>
-            )}
-          </div>
-        </Link>
-      </li>
-    );
+  const otherItems = useMemo(() => {
+    const trainingItem = items.find((item: any) => item.name === 'Training Resources');
+    const reviewItem = items.find((item: any) => item.name === 'Reviews');
+    const disputesItem = items.find((item: any) => item.name === 'Disputes');
+    const profileItem = items.find((item: any) => item.name === 'Profile');
+    
+    return [
+      { name: 'Training Resources', href: trainingItem?.href || '/app/training', icon: TRAINING_ICON},
+      { name: 'My Reviews', href: reviewItem?.href || '/app/review', icon: REVIEW_ICON},
+      { name: 'Disputes', href: disputesItem?.href || '/app/disputes', icon: DISPUTE_ICON },
+      { name: 'Profile', href: profileItem?.href || '/app/profile', icon: PROFILE_ICON},
+    ];
+  }, []);
+
+  const handleMenuClick = () => {
+    // Close mobile menu if needed
+    if (window.innerWidth < 1200) {
+      // You can add logic here to close mobile menu
+    }
   };
-
-  const renderCategory = (title: string, categoryItems: any[]) => (
-    <div className="menu-category">
-      <div className="menu-category-title">{title}</div>
-      <ul className="navbar-nav flex-column">
-        {categoryItems.map((item, index) => renderMenuItem(item, index))}
-      </ul>
-    </div>
-  );
 
   return (
     <div className="simplebar-content sidebar-menu-content">
+      {/* Profile Section */}
+      <SellerProfileSection
+        sellerData={seller}
+        rating={rating}
+        isLoading={sellerLoading}
+      />
+
       <ul className="navbar-nav flex-column" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-        {/* Main Menu Items - No category */}
+        {/* Main Menu Items */}
         <div className="menu-section">
-          {mainMenuItems.map((item, index) => renderMenuItem(item, index))}
+          {mainMenuItems.map((item, index) => (
+            <MenuItem
+              key={index}
+              name={item.name}
+              href={item.href}
+              icon={item.icon }
+              badge={item.badge}
+              onClick={handleMenuClick}
+            />
+          ))}
         </div>
 
         {/* RFQs Category */}
-        {renderCategory('RFQs', rfqItems)}
+        <MenuCategory title="RFQs" items={rfqItems} onItemClick={handleMenuClick} />
 
         {/* Order Category */}
-        {renderCategory('Order', orderItems)}
+        <MenuCategory title="Order" items={orderItems} onItemClick={handleMenuClick} />
+
+        {/* Transaction History - Separate */}
+        <div className="menu-section">
+          <MenuItem
+            name={transactionItem.name}
+            href={transactionItem.href}
+            icon={transactionItem.icon}
+            onClick={handleMenuClick}
+          />
+        </div>
 
         {/* Others Category */}
-        {renderCategory('Others', otherItems)}
+        <MenuCategory title="Others" items={otherItems} onItemClick={handleMenuClick} />
 
         {/* Logout */}
         <div className="menu-section">

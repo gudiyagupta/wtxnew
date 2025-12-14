@@ -185,7 +185,7 @@ export const RfqCard = ({
 
   return (
     <article className={`${styles.rfqCard} mt-3 ${isNew ? styles.rfqCardNew : ''} ${expired ? styles.rfqCardExpired : ''}`}>
-      {isNew && <span className={styles.newBadge}>New</span>}
+      <span className={styles.newBadge}>New</span>
       
       <header className={styles.rfqCardHeader}>
         <div className={styles.rfqCardHeaderLeft}>
