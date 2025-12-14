@@ -7,8 +7,7 @@ import {
   FilterOption,
   RfqToolbar,
 } from 'apps/seller/components/new-rfq/rfq-toolbar';
-import { RfqCard } from 'apps/seller/components/new-rfq/rfq-card';
-import { RfqItem, RfqStatus } from 'apps/seller/components/new-rfq/types';
+import { RfqCard, RfqItem, RfqStatus } from '@wtx/shared/ui';
 import { GET_COMBINED_RFQS } from 'apps/seller/graphql/queries/rfq';
 import Cookies from 'js-cookie';
 import { Spinner } from '@wtx/shared/ui';
@@ -230,6 +229,12 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
     setCurrentPage(selectedPage);
   };
 
+  const handleSubmitQuotation = (rfqId: string) => {
+    if (rfqId) {
+      window.location.href = `/app/open-rfq-quote-form/${rfqId}`;
+    }
+  };
+
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
@@ -262,7 +267,11 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
                 <>
                   <div className={`${styles.rfqGrid} cursor-pointer `}>
                     {rfqs.map((rfq) => (
-                      <RfqCard key={rfq.id} rfq={rfq} styles={styles} />
+                      <RfqCard
+                        key={rfq.id}
+                        rfq={rfq}
+                        onSubmitQuotation={handleSubmitQuotation}
+                      />
                     ))}
                   </div>
                   {!propRfqs && totalItems > pageSize && (

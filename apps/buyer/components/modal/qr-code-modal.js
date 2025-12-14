@@ -12,12 +12,12 @@ const QRCodeModal = (props) => {
   const [confirmDelivery] = useLazyQuery(CONFIRM_DELIVERY);
   const infoRows = useMemo(
     () => [
-      { label: 'Assigned Driver', value: 'Maclain' },
-      { label: 'Connect Number', value: '+01 39283 89323' },
-      { label: 'Vehicle', value: 'Transport Truck IL 318T92' },
-      { label: 'PO ID', value: 'POI4783924' },
-      { label: 'Pickup Date', value: '24 Jan 2025 8:00 PM' },
-      { label: 'Delivery Date', value: '25 Jan 2025 8:00 PM' },
+      { label: 'Assigned Driver', value: 'N/A' },
+      { label: 'Connect Number', value: 'N/A' },
+      { label: 'Vehicle', value: 'N/A' },
+      { label: 'PO ID', value: 'N/A' },
+      { label: 'Pickup Date', value: 'N/A' },
+      { label: 'Delivery Date', value: 'N/A' },
     ],
     []
   );

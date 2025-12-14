@@ -1,0 +1,395 @@
+.shipmentCard {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid #e5e7eb;
+  margin-bottom: 24px;
+}
+
+/* Header Section */
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.poId {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #101828;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.currentOwner {
+  font-size: 14px;
+  color: #344054;
+  font-weight: 500;
+}
+
+/* Progress Section */
+.progressSection {
+  margin-bottom: 24px;
+}
+
+/* Carrier Information Section */
+.carrierSection {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #e5e7eb;
+  flex-wrap: wrap;
+}
+
+.carrierInfo {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex: 1;
+  min-width: 300px;
+}
+
+.carrierLogo {
+  width: 48px;
+  height: 48px;
+  background: #dc2626;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.flameIcon {
+  width: 32px;
+  height: 32px;
+}
+
+.carrierDetails {
+  flex: 1;
+}
+
+.carrierHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.carrierName {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #101828;
+}
+
+.ratingStars {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.starIcon {
+  width: 16px;
+  height: 16px;
+}
+
+.carrierAddress {
+  margin: 0;
+  font-size: 14px;
+  color: #667085;
+  line-height: 1.5;
+}
+
+.carrierActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.actionButton {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #d0d5dd;
+  background: #ffffff;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.actionButton:hover {
+  background: #f9fafb;
+  border-color: #98a2b3;
+}
+
+.generateQRButton {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #475467;
+  background: #475467;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.generateQRButton:hover {
+  background: #344054;
+  border-color: #344054;
+}
+
+.moreButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #d0d5dd;
+  background: #ffffff;
+  color: #344054;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.moreButton:hover {
+  background: #f9fafb;
+  border-color: #98a2b3;
+}
+
+/* Shipment Details Section */
+.shipmentDetails {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.detailsColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detailRow {
+  display: flex;
+  justify-content: space-between;
+  /* flex-direction: column; */
+  gap: 4px;
+}
+
+.detailLabel {
+  font-size: 14px;
+  color: #667085;
+  font-weight: 500;
+}
+
+.detailValue {
+  font-size: 14px;
+  color: #101828;
+  font-weight: 400;
+}
+
+.detailValueLink {
+  font-size: 14px;
+  color: #3b82f6;
+  font-weight: 400;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.detailValueLink:hover {
+  text-decoration: underline;
+}
+
+/* View Items Section */
+.viewItemsSection {
+  margin-top: 16px;
+}
+
+.viewItemsLink {
+  background: none;
+  border: none;
+  color: #3b82f6;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: none;
+}
+
+.viewItemsLink:hover {
+  text-decoration: underline;
+}
+
+/* Items Table */
+.itemsTableContainer {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+
+.itemsTable {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+}
+
+.itemsTable thead {
+  background: #f9fafb;
+}
+
+.itemsTable th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  color: #344054;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.itemsTable td {
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #101828;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.itemsTable tbody tr:hover {
+  background: #f9fafb;
+}
+
+.tempHumidityCell {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.tempHumidityItem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: #101828;
+}
+
+.inlineIcon {
+  color: #667085;
+  flex-shrink: 0;
+}
+
+.lastUpdateCell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.activeBadge {
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: #d1fae5;
+  color: #065f46;
+  font-size: 12px;
+  font-weight: 500;
+  border: none;
+  cursor: default;
+}
+
+.moreButtonSmall {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid #d0d5dd;
+  background: #ffffff;
+  color: #344054;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.moreButtonSmall:hover {
+  background: #f9fafb;
+  border-color: #98a2b3;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .shipmentCard {
+    padding: 20px;
+  }
+
+  .cardHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .carrierSection {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .carrierActions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .shipmentDetails {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .itemsTable {
+    font-size: 12px;
+  }
+
+  .itemsTable th,
+  .itemsTable td {
+    padding: 8px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .shipmentCard {
+    padding: 16px;
+  }
+
+  .poId {
+    font-size: 20px;
+  }
+
+  .carrierHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .carrierActions {
+    flex-wrap: wrap;
+  }
+
+  .actionButton,
+  .generateQRButton {
+    flex: 1;
+    min-width: 100px;
+  }
+}
+

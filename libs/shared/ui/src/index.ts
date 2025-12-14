@@ -11,3 +11,4 @@ export * from './lib/chart/chart';
 export * from './lib/table-header/TableHeader'
 export * from './lib/dynamic-form-fields';
 export * from './lib/profile';
+export * from './lib/rfq-card';

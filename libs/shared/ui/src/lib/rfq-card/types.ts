@@ -1,0 +1,35 @@
+export type RfqStatus = 'Open' | 'Invited' | 'draft' | 'pending' | 'awarded' | 'expired';
+
+export interface RfqMetrics {
+  views: number;
+  replies: number;
+  quotations: number;
+}
+
+export interface RfqItem {
+  id: string;
+  title: string;
+  buyer: string;
+  description: string;
+  preferredLocation?: string;
+  status: RfqStatus;
+  expiresOn?: string;
+  createdAt: string;
+  metrics: RfqMetrics;
+  // Optional extended fields
+  quantity?: number;
+  unit?: string;
+  integrityTracker?: boolean | null;
+  productQuotePrice?: number;
+  totalEstimatedValue?: number;
+  estimatedPreparationTimeDays?: number;
+  hasChangeRequest?: boolean;
+}
+
+export interface RfqCardProps {
+  rfq: RfqItem;
+  onSubmitQuotation?: (rfqId: string) => void;
+  onMenuClick?: (rfqId: string, event: React.MouseEvent) => void;
+  className?: string;
+}
+
