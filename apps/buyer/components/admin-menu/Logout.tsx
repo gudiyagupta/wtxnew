@@ -1,6 +1,6 @@
 'use client';
 
-import { clearAllCookies, clearUserData } from 'apps/seller/utils/functions';
+import { clearAllCookies,clearUserData } from 'apps/buyer/utils/functions';
 import { Auth } from 'aws-amplify';
 import styles from './Logout.module.css';
 import { LOGOUT_ICON } from 'libs/shared/new-rfq/assets';
