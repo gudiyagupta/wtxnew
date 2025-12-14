@@ -19,3 +19,5 @@ export { default as TRACKER_ICON } from './tracker.png';
 export { default as TRAINING_ICON } from './training.png';
 export { default as TRANSACTION_ICON } from './transaction.png';
 export { default as VOICE_ICON } from './voice.png';
+export { default as LISTED_ORDER_ICON } from './listed-order.png';
+export { default as MANAGE_RFQ_ICON } from './manage-rfq.png';

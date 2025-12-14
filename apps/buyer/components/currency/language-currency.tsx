@@ -29,7 +29,7 @@ export default function LanguageDropdown() {
         type="button"
       >
         <div className="d-flex align-items-center gap-2">
-          <Globe size={18} className="text-dark" />
+          <Globe size={22} className="text-dark" />
           <div className="text-dark">English - {currency}</div>
         </div>
       </button>

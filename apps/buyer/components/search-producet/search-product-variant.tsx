@@ -7,6 +7,7 @@ import { BUYER_PRODUCT_SEARCH } from 'apps/buyer/constants/mix_panel_constant';
 import { MdHistory } from "react-icons/md";
 import { getAutocompleteSuggestions, addToRecentSearches, debounce } from 'apps/buyer/utils/elasticsearch';
 import './search-dropdown.css';
+import { usePathname } from 'next/navigation';
 
 const SearchProduct = () => {
   const [search, setSearch] = useState<string>('');
@@ -156,14 +157,15 @@ const SearchProduct = () => {
       window.removeEventListener('keydown', escClose);
     };
   }, []);
-
+const pathname = usePathname();
   return (
     <section className="position-relative">
       {/* <form action='#'> */}
       <div className="search_bar">
         <div className="input-wrapper">
           <input
-            className="form-control rounded"
+            className={`form-control rounded ${pathname?.includes("/app") || pathname?.includes("/search-page")  ? 'new-rfq-search' : ''}`}
+           
             type="search"
             ref={inputRef}
             onKeyDown={handleKeyDown}
@@ -208,6 +210,7 @@ const SearchProduct = () => {
             <circle cx={11} cy={11} r={8} />
             <line x1={21} y1={21} x2="16.65" y2="16.65" />
           </svg>
+            
         </div>
       </div>
       

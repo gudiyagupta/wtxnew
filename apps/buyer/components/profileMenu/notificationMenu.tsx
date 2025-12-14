@@ -3,6 +3,7 @@ import moment from 'moment';
 // import { useRouter } from 'next/router';
 import { useRouter } from 'next/navigation';
 import notification from '../../assets/notification-icon.png';
+import { BELL_ICON } from 'libs/shared/new-rfq/assets';
 
 export default function NotificationDropdown({
   list,
@@ -38,7 +39,8 @@ export default function NotificationDropdown({
         onClick={toggleDropdown}
       >
         <div className="notification-icon position-relative">
-          <img src={notification?.src} alt="bell" />
+          <img src={BELL_ICON.src} alt="bell" width={26} height={26} />
+          {/* <img src={notification?.src} alt="bell" /> */}
           {CountNumber > 0 && (
             <span
               className={`notification-count ${
@@ -51,7 +53,7 @@ export default function NotificationDropdown({
             </span>
           )}
         </div>
-        <p className="m-0 ms-2 text-primary d-none d-lg-block">Notifications</p>
+        {/* <p className="m-0 ms-2 text-primary d-none d-lg-block">Notifications</p> */}
       </div>
 
       {isDropdownOpen && (
