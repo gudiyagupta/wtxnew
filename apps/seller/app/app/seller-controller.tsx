@@ -260,14 +260,16 @@ const SellerController = () => {
 
   return (
     <div>
-      <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0 gap-4 mt-1">
+      <ul className="list-unstyled d-flex align-items-center mb-1 ms-5 ms-lg-0 gap-4 ">
         {/* google translate */}
       
         {/* <li>
           <div id="google_translate_element"></div>{' '}
         </li> */}
         {/* notification */}
-        <li className='cursor-pointer' >
+        <li className='cursor-pointer ' 
+        style={{ marginBottom:"2px" }}
+        >
           <VoiceNavigation />
         </li>
         <li className="dropdown cursor-pointer">
@@ -381,8 +383,8 @@ const SellerController = () => {
         <div className="d-flex align-items-center gap-2 cursor-pointer">
           {/* <img src={GLOBE_ICON.src} alt="English" width={24} height={24} /> */}
           <Globe size={22} className="text-dark " />
-          <div className="text-dark no-translate mt-1">ENG</div>
-          {/* <div id="google_translate_element"></div>{' '} */}
+          {/* <div className="text-dark no-translate mt-1">ENG</div> */}
+          <div id="google_translate_element"></div>{' '}
         </div>
         </li>
 
