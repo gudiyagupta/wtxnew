@@ -1,0 +1,126 @@
+.card {
+  background: #FFFAEB;
+  border: 4px solid #FFCC00;
+  border-radius: 15px;
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 11px 20px;
+}
+
+@media (min-width: 768px) {
+  .header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #404040;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .actions {
+    flex-direction: row;
+  }
+}
+
+.actionButton {
+  background: #FFFFFF;
+  border: 1px solid #D7D7D7;
+  border-radius: 10px;
+  padding: 8px 13px;
+  color: #0088FF;
+  font-weight: 400;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: 'DM Sans', sans-serif;
+  transition: background-color 0.2s ease;
+  white-space: nowrap;
+}
+
+.buttonIcon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.actionButton:hover {
+  background: #f9fafb;
+}
+
+.actionButton:active {
+  background: #005fa3;
+}
+
+.separator {
+  height: 1px;
+  background: #FEDF89;
+  width: 100%;
+}
+
+.content {
+  font-size: 16px;
+  padding: 18px 30px;
+}
+
+.buyerInfo {
+  margin-bottom: 8px;
+}
+
+.buyerName {
+  margin: 0 0 4px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #404040;
+  font-style: italic;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.timeAgo {
+  margin: 0;
+  font-size: 16px;
+  color: #404040;
+  font-weight: 400;
+  font-style: italic;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.message {
+  margin: 0;
+  font-size: 16px;
+  color: #404040;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.6;
+  font-family: 'DM Sans', sans-serif;
+}
+
+@media (max-width: 640px) {
+  .actionButton {
+    width: 100%;
+  }
+}
+

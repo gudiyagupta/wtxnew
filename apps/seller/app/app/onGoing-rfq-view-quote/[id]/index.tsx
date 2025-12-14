@@ -5,7 +5,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Spinner } from '@wtx/shared/ui';
+import { Spinner, RFQDetailsCard, ChangeRequestCard } from '@wtx/shared/ui';
 import { Formik } from 'formik';
 import parse from 'html-react-parser';
 // import article from '../../../../assets/article.png';
@@ -41,13 +41,6 @@ import Cookies from 'js-cookie';
 import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
 import CancelQuoteModal from 'apps/seller/components/modal/cancel-quote-modal';
 import { AddSellerQuoteRecommendation } from 'apps/seller/utils/axiosClient';
-import RFQDetails from 'apps/seller/app/app/open-rfq-quote-form/RFQDetails';
-import type {
-  RfqProps as OpenRfqDetailsProps,
-  attachmentProps as OpenAttachmentProps,
-  businessProps as OpenBusinessProps,
-  businessAddressProps as OpenBusinessAddressProps,
-} from 'apps/seller/app/app/open-rfq-quote-form/interfaces';
 // import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
@@ -686,7 +679,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
       <div className="container">
         <div className="row">
           <div className="col-12 col-md-12 col-lg-12">
-            <div className="card mt-3  rfq_card">
+            <div className="mt-3  rfq_card">
               <div className="card_header">
                 <Spinner show={showSpinner || getRfqLoading}>
                   <div className="profile_header">
@@ -715,131 +708,23 @@ const OngoingRfqSumbitQuote = (props: any) => {
                     </div>
                   </div>
 
-                  {/* Change Request banner (UI-only, logic unchanged) */}
-                  {productInfo?.getProductByQuoteID?.data?.changeRequest?.length >
-                    0 && (
+                  {/* Change Request banner */}
+                  {productInfo?.getProductByQuoteID?.data?.changeRequest?.length > 0 && (
                     <div className="row mb-3">
                       <div className="col-12">
-                        <div
-                          className="mb-2 mt-3"
-                          style={{
-                            background: '#FFFAEB',
-                            borderRadius: '12px',
-                            border: '2px solid #FDB022',
-                          }}
-                        >
-                          {/* Header */}
-                          <div 
-                            className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 p-3"
-                            style={{
-                              borderBottom: '1px solid #FEDF89',
+                        <div className="mb-2 mt-3">
+                          <ChangeRequestCard
+                            buyerBusinessName={productInfo?.getProductByQuoteID?.data?.buyerData?.businessName}
+                            changeRequest={productInfo?.getProductByQuoteID?.data?.changeRequest}
+                            updatedAt={productInfo?.getProductByQuoteID?.data?.updatedAt}
+                            onUpdateQuotation={() => {
+                              router.push(`/app/open-rfq-quote-form/${id}?mode=ongoingUpdate`);
                             }}
-                          >
-                            <h5
-                              className="mb-0"
-                              style={{
-                                fontSize: '16px',
-                                fontWeight: 600,
-                                color: '#1f2933',
-                              }}
-                            >
-                              Change Request
-                            </h5>
-                            {productInfo?.getProductByQuoteID?.data
-                              ?.furtherNegotiationPossible && (
-                              <div className="d-flex flex-column flex-sm-row gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    router.push(
-                                      `/app/open-rfq-quote-form/${id}?mode=ongoingUpdate`
-                                    );
-                                  }}
-                                  style={{
-                                    background: '#0088FF',
-                                    border: 'none',
-                                    borderRadius: '6px',
-                                    padding: '8px 16px',
-                                    color: '#fff',
-                                    fontWeight: 500,
-                                    cursor: 'pointer',
-                                    fontSize: '14px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '6px',
-                                  }}
-                                >
-                                  <Edit3 size={16} />
-                                  Update Quotation
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    // TODO: wire to chat thread
-                                  }}
-                                  style={{
-                                    background: '#0088FF',
-                                    border: 'none',
-                                    borderRadius: '6px',
-                                    padding: '8px 16px',
-                                    color: '#fff',
-                                    fontWeight: 500,
-                                    cursor: 'pointer',
-                                    fontSize: '14px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '6px',
-                                  }}
-                                >
-                                  <MessageCircle size={16} />
-                                  Reply on Chat
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                          
-                          {/* Content */}
-                          <div className="p-3">
-                            <div className="mb-2">
-                              <p
-                                className="mb-0"
-                                style={{
-                                  fontSize: '15px',
-                                  fontWeight: 600,
-                                  color: '#1f2933',
-                                }}
-                              >
-                                {productInfo?.getProductByQuoteID?.data?.buyerData?.businessName || 'Buyer Business Name'}
-                              </p>
-                              <p
-                                className="mb-0"
-                                style={{
-                                  fontSize: '13px',
-                                  color: '#9ca3af',
-                                  fontStyle: 'italic',
-                                }}
-                              >
-                                {productInfo?.getProductByQuoteID?.data?.updatedAt
-                                  ? moment(productInfo.getProductByQuoteID.data.updatedAt).fromNow()
-                                  : 'Recently'}
-                              </p>
-                            </div>
-                            <p
-                              className="mb-0"
-                              style={{ 
-                                fontSize: '14px', 
-                                color: '#374151',
-                                fontStyle: 'italic',
-                                lineHeight: '1.6',
-                              }}
-                            >
-                              {productInfo?.getProductByQuoteID?.data?.changeRequest?.length > 0
-                                ? productInfo.getProductByQuoteID.data.changeRequest[
-                                    productInfo.getProductByQuoteID.data.changeRequest.length - 1
-                                  ]?.message
-                                : 'Buyer has requested some changes to this quotation. Please review the request and update your quote accordingly.'}
-                            </p>
-                          </div>
+                            onReplyOnChat={() => {
+                              // TODO: Navigate to chat thread
+                            }}
+                            formatRelativeTime={(date) => moment(date).fromNow()}
+                          />
                         </div>
                       </div>
                     </div>
@@ -848,10 +733,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
                   {/* RFQ summary + about requirement (shared UI with open RFQ quote form) */}
                   <div className="row mb-3 mt-3">
                     <div className="col-12">
-                      <RFQDetails
+                      <RFQDetailsCard
                         rfqDetails={
                           rfqDetails
-                            ? ({
+                            ? {
                                 id: id,
                                 productName: rfqDetails.productName,
                                 createdAt: rfqDetails.createdAt,
@@ -861,20 +746,19 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 integrityTracker: rfqDetails.integrityTracker,
                                 expiryDate: rfqDetails.expiryDate,
                                 buyerData: productInfo?.getProductByQuoteID?.data?.buyerData,
-                              } as OpenRfqDetailsProps)
+                              }
                             : undefined
                         }
                         attachments={
-                          (attachments as OpenAttachmentProps[] | undefined) || []
+                          attachments?.map((item: any) => ({
+                            name: item?.name,
+                            url: item?.url,
+                            type: item?.type,
+                          })) || []
                         }
-                        businessDetails={
-                          (businessDetails as OpenBusinessProps | undefined) || undefined
-                        }
-                        businessAddress={
-                          (businessAddress as OpenBusinessAddressProps | undefined) ||
-                          undefined
-                        }
-                        setOpen={setOpen}
+                        businessDetails={businessDetails}
+                        businessAddress={businessAddress}
+                        formatDate={formatDate}
                       />
                     </div>
                   </div>
