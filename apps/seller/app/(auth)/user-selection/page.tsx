@@ -80,7 +80,7 @@ export default function RegisterControl() {
 
   return (
     <AuthLayout>
-      <p className="auth-instruction-text mt-4">
+      <p className="auth-instruction-text mt-10">
         Fill in your details to register and begin <br /> your journey in global
         trade.
       </p>

@@ -1,7 +1,7 @@
 'use client';
 // third party
-import { useRef, useState } from 'react';
-import { Field, FieldProps, Formik, getIn } from 'formik';
+import { useId, useRef, useState } from 'react';
+import { Field, FieldArray, FieldProps, Formik, getIn } from 'formik';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import { Storage } from 'aws-amplify';
@@ -13,6 +13,8 @@ import stepThreeValidationSchema from 'apps/seller/validations/onboarding/stepTh
 import { StepOnboardingProps } from './interface';
 import { ButtonSpinner } from 'apps/seller/components';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
+import { CustomDropdown } from 'apps/seller/components/customFields/customComponents';
+import { certificatesDropdown } from './constant';
 import layoutStyles from './OnboardingLayout.module.css';
 import styles from './StepThreeOnboarding.module.css';
 // api
@@ -35,28 +37,53 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
   const [fcmCalled, setFCMCalled] = useState(false);
 
 
-  const normalizedAdditionalCertifications = (() => {
+  const initialAdditionalCertificates = (() => {
     if (Array.isArray(stepData?.additionalCertificates) && stepData.additionalCertificates.length) {
-      return stepData.additionalCertificates.flatMap(
-        (group: any) => group?.additionalCertifications || []
-      );
+      return stepData.additionalCertificates.map((group: any) => ({
+        additionalCertificateName: group?.additionalCertificateName ?? '',
+        additionalCertifications: group?.additionalCertifications ?? [],
+      }));
     }
 
     if (Array.isArray(stepData?.additionalCertifications) && stepData.additionalCertifications.length) {
-      return stepData.additionalCertifications;
+      const grouped: Record<string, any[]> = {};
+      stepData.additionalCertifications.forEach((cert: any) => {
+        const key = cert?.desc || 'Other';
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(cert);
+      });
+      return Object.entries(grouped).map(([desc, files]) => ({
+        additionalCertificateName: desc,
+        additionalCertifications: files,
+      }));
     }
 
-    if (stepData?.additionalCertifications) {
-      return [stepData.additionalCertifications];
+    if (stepData?.additionalCertificateName || stepData?.additionalCertifications) {
+      return [
+        {
+          additionalCertificateName: stepData?.additionalCertificateName || '',
+          additionalCertifications: stepData?.additionalCertifications || [],
+        },
+      ];
     }
 
-    return [];
+    return [
+      {
+        additionalCertificateName: '',
+        additionalCertifications: [],
+      },
+    ];
   })();
+
+  const isFieldPathDesc = (desc: any) => {
+    if (!desc || typeof desc !== 'string') return false;
+    return /^additionalCertificates\[\d+\]\./.test(desc);
+  };
 
   // form values - step 3
   const stepThreeInitialValues = {
     businessRegistrationCertificate: stepData?.businessRegistrationCertificate || [],
-    additionalCertifications: normalizedAdditionalCertifications,
+    additionalCertificates: initialAdditionalCertificates,
     companyLogo: stepData?.companyLogo || null,
     companyImagesVideos: stepData?.companyImagesVideos || [],
     awardsRecognition: stepData?.awardsRecognition || [],
@@ -64,6 +91,23 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
 
   // handle submit step 3
   const handleSubmitStepThree = async (values: any) => {
+    const flattenedAdditionalCertifications = Array.isArray(values?.additionalCertificates)
+      ? values.additionalCertificates.flatMap((group: any) => {
+          const files = Array.isArray(group?.additionalCertifications)
+            ? group.additionalCertifications
+            : group?.additionalCertifications
+            ? [group.additionalCertifications]
+            : [];
+          return files.map((file: any) => {
+            const descFromFile = file?.desc;
+            const finalDesc =
+              isFieldPathDesc(descFromFile) || !descFromFile
+                ? group?.additionalCertificateName ?? ''
+                : descFromFile;
+            return { ...file, desc: finalDesc };
+          });
+        })
+      : [];
     try {
       const { data } = await stepWiseOnboardingAction({
         variables: {
@@ -72,7 +116,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
             skipStep: false,
             step3Data: {
               businessRegistrationCertificate: values?.businessRegistrationCertificate,
-              additionalCertifications: values?.additionalCertifications,
+              additionalCertifications: flattenedAdditionalCertifications,
               companyLogo: values?.companyLogo,
               companyImagesVideos: values?.companyImagesVideos,
               awardsRecognition: values?.awardsRecognition,
@@ -146,7 +190,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
           handleSubmitStepThree(values);
         }}
       >
-        {({ handleSubmit }) => (
+        {({ handleSubmit, values, handleChange, setFieldValue }) => (
           <form onSubmit={handleSubmit} className={layoutStyles.form}>
             <div className={`modal-body ${layoutStyles.scrollArea}`}>
               <div className={styles.sectionsCard}>
@@ -155,32 +199,117 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                   component={DocumentUploadField}
                   title="Business Registration Certificate"
                   description="Upload a valid copy of your business registration certificate."
-               
+                  tooltipText="Upload your official business registration document. For international sellers, provide the equivalent certificate used in your country."
+                  
                   multiple
                   maxFiles={3}
                   accept=".png,.jpg,.jpeg,.pdf"
                 />
 
-                <Field
-                  name="additionalCertifications"
-                  component={DocumentUploadField}
-                  title="Additional Certifications"
-                  description="Upload supporting certificates in PDF, JPG, or PNG format."
-                  optional
-                  multiple
-                  maxFiles={3}
-                  accept=".png,.jpg,.jpeg,.pdf"
-                />
+                <div className={styles.sectionRow}>
+                  <div className={styles.sectionHeader}>
+                    <p className={styles.sectionTitle}>
+                      Additional Certifications
+                    </p>
+                    <p className={styles.sectionDescription}>
+                      Upload supporting certificates in PDF, JPG, or PNG format.
+                    </p>
+                  </div>
+                  <div className={styles.sectionBody}>
+                    <FieldArray name="additionalCertificates">
+                      {({ push, remove }) => (
+                        <div className="d-flex flex-column ">
+                          {values?.additionalCertificates?.map(
+                            (group: any, index: number) => {
+                              const namePath = `additionalCertificates[${index}].additionalCertificateName`;
+                              const filesPath = `additionalCertificates[${index}].additionalCertifications`;
+                              return (
+                                <div key={index} className={styles.certificateGroup}>
+                                  {/* <p className={styles.inputLabel}>Certification type</p> */}
+                                  <Field
+                                    component={CustomDropdown}
+                                    name={namePath}
+                                    placeHolder="Select certification type"
+                                    className="form-control"
+                                    type="string"
+                                    showLabel={false}
+                                    showInputBelow
+                                    options={certificatesDropdown}
+                                    handleChange={(event: any) => {
+                                      handleChange(event);
+                                      const selectedName = event?.target?.value;
+                                      const existingFiles = getIn(
+                                        values,
+                                        filesPath
+                                      ) || [];
+                                      if (
+                                        Array.isArray(existingFiles) &&
+                                        existingFiles.length
+                                      ) {
+                                        const updatedFiles = existingFiles.map(
+                                          (file: any) => ({
+                                            ...file,
+                                            desc: selectedName,
+                                          })
+                                        );
+                                        setFieldValue(filesPath, updatedFiles);
+                                      }
+                                    }}
+                                    isRequired={false}
+                                  />
+
+                                  <Field
+                                    name={filesPath}
+                                    component={DocumentUploadField}
+                                    multiple
+                                    maxFiles={1}
+                                    accept=".png,.jpg,.jpeg,.pdf"
+                                    tileCount={1}
+                                  />
+
+                                  {index !== 0 && (
+                                    <div className="d-flex justify-content-end">
+                                      <button
+                                        type="button"
+                                        className={styles.removeGroup}
+                                        onClick={() => remove(index)}
+                                      >
+                                        Remove
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            }
+                          )}
+
+                          <button
+                            type="button"
+                            className={styles.addLink}
+                            onClick={() =>
+                              push({
+                                additionalCertificateName: '',
+                                additionalCertifications: [],
+                              })
+                            }
+                          >
+                            + Add Another Certificate
+                          </button>
+                        </div>
+                      )}
+                    </FieldArray>
+                  </div>
+                </div>
 
                 <Field
                   name="companyLogo"
                   component={DocumentUploadField}
                   title="Company logo"
-                  description="Add company logo to strengthen your profile (optional)"
+                  description="Add company logo to strengthen your profile "
                   multiple={false}
                   maxFiles={1}
                   accept=".png,.jpg,.jpeg"
-                  tileCount={3}
+                  tileCount={1}
                 />
 
                 <Field
@@ -251,6 +380,7 @@ interface DocumentUploadFieldExtras {
   maxFiles?: number;
   maxSizeMB?: number;
   accept?: string;
+  tooltipText?: string;
 }
 
 type DocumentUploadFieldProps = FieldProps<any> & DocumentUploadFieldExtras;
@@ -262,6 +392,7 @@ const DocumentUploadField: React.FC<DocumentUploadFieldProps> = ({
   description,
   optional = false,
   helperText,
+  tooltipText,
   tileCount,
   multiple = true,
   maxFiles,
@@ -269,6 +400,7 @@ const DocumentUploadField: React.FC<DocumentUploadFieldProps> = ({
   accept = '.png,.jpeg,.pdf',
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const tooltipId = useId();
   const value = field?.value;
   const filesArray = Array.isArray(value)
     ? value
@@ -369,10 +501,31 @@ const DocumentUploadField: React.FC<DocumentUploadFieldProps> = ({
   return (
     <div className={styles.sectionRow}>
       <div className={styles.sectionHeader}>
-        <p className={styles.sectionTitle}>
-          {title}
-          {optional && <span className={styles.optionalTag}>(optional)</span>}
-        </p>
+        <div className={styles.titleRow}>
+          <p className={styles.sectionTitle}>
+            {title}
+            {optional && <span className={styles.optionalTag}>(optional)</span>}
+          </p>
+          {tooltipText && (
+            <div className={styles.tooltipWrapper}>
+              <button
+                type="button"
+                aria-label={`More information on ${title}`}
+                aria-describedby={tooltipId}
+                className={styles.tooltipIcon}
+              >
+                ?
+              </button>
+              <div
+                className={styles.tooltipTip}
+                role="tooltip"
+                id={tooltipId}
+              >
+                <p className="mb-0">{tooltipText}</p>
+              </div>
+            </div>
+          )}
+        </div>
         <p className={styles.sectionDescription}>{description}</p>
         {helperText && <p className={styles.helperText}>{helperText}</p>}
       </div>

@@ -111,15 +111,19 @@ export default function Id({ params }: Props) {
           </div>
 
           <div className={styles.cardBody}>
-            <div className={styles.labelColumn}>
-              <span>Transaction Date</span>
-              <span>Transaction Amount</span>
-              <span>Status</span>
+            <div className={styles.detailRow}>
+              <span className={styles.detailLabel}>Transaction Date</span>
+              <span className={styles.detailValue}>{formattedDate}</span>
             </div>
-            <div className={styles.valueColumn}>
-              <span>{formattedDate}</span>
-              <span className={styles.amount}>{formattedAmount}</span>
-              <span>
+            <div className={styles.detailRow}>
+              <span className={styles.detailLabel}>Transaction Amount</span>
+              <span className={`${styles.detailValue} ${styles.amount}`}>
+                {formattedAmount}
+              </span>
+            </div>
+            <div className={styles.detailRow}>
+              <span className={styles.detailLabel}>Status</span>
+              <span className={styles.detailValue}>
                 {transactionDetail?.transactionStatus ? (
                   <span
                     className={`${styles.statusBadge} ${

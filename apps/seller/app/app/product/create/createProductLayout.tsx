@@ -172,7 +172,7 @@ const CreateProductLayout = () => {
   const [productStatus, setProductStatus] = useState<string>('');
   const [buttonText, setButtonText] = useState<string>('');
   const [disableForm, setDisableForm] = useState<boolean>(false);
- const [AIDescriptionLoading, setAidescriptionloading] = useState<boolean>(false);
+  const [AIDescriptionLoading, setAidescriptionloading] = useState<boolean>(false);
   const [categoryList, setCategoryList] = useState<Category[]>([]);
   const [subCategoryList, setSubCategoryList] = useState<subCategory[]>([]);
   const [storageList, setStorageList] = useState<Storage[]>([]);
@@ -182,7 +182,6 @@ const CreateProductLayout = () => {
   const [selectedFarmName, setSelectedFarmName] = useState('');
   const [selectedUnitType, setSelectedUnitType] = useState('');
   const [showaiUploadModal,setShowAiUploadModal]=useState(false)
-  const [selectedStorageType, setSelectedStorageType] = useState('');
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [textline1,setTextline1]=useState('')
   const [textline2,setTextline2]=useState('')
@@ -333,6 +332,18 @@ const CreateProductLayout = () => {
       value: item?.productName,
     }));
     setAdminProductNamesList([...tempList, ...adminProductNamesList]);
+  };
+
+  const hasInputValue = (value: string | number | null | undefined) => {
+    if (value === null || value === undefined) {
+      return false;
+    }
+
+    if (typeof value === 'string') {
+      return value.trim().length > 0;
+    }
+
+    return true;
   };
 
   // update list of admin product list
@@ -998,8 +1009,6 @@ else if (keywordsData.some((kw: any) => kw.length > 50)) {
       setSelectedSubCategory(productDetails?.productSubCategoryId);
       setSelectedFarmName(productDetails?.farmId);
       setSelectedUnitType(productDetails?.unitType);
-      setSelectedStorageType(productDetails?.attributes?.storageTypeId);
-
       if (productDetails?.productCategoryId) {
         handleGetSubCategoryList(productDetails?.productCategoryId);
       }
@@ -1329,50 +1338,46 @@ setAttributes(updatedAttributes);
       subCategory: matchedProduct?.subCategoryId || '',
     }));
   };
-const handleGenerateDescription= async () => {
-  try {
-    setAidescriptionloading(true);
- 
-    const payload = {
-      product_name: formData?.productName ,
-      category: formData?.category ,
-      description: formData?.description ,
-      // trade_info: formData?.trade_info || "Export quality, bulk orders accepted",
-      // logistics_info: formData?.logistics_info || "Delivered in temperature-controlled packaging",
-      // product_details: formData?.product_details || "Golden yellow, naturally ripened, sweet taste",
-    };
 
-    const res = await fetch(
-      `${SELLER_AI_PRODUCT_URL}generate-description`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
+  const handleGenerateDescription = async () => {
+    try {
+      setAidescriptionloading(true);
+
+      const payload = {
+        product_name: formData?.productName,
+        category: formData?.category,
+        description: formData?.description,
+      };
+
+      const res = await fetch(
+        `${SELLER_AI_PRODUCT_URL}generate-description`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        }
+      );
+
+      if (!res.ok) {
+        throw new Error(`API error: ${res.status}`);
       }
-    );
 
-    if (!res.ok) {
-      throw new Error(`API error: ${res.status}`);
+      const data = await res.json();
+      if (data?.product_description) {
+        setFormData((prev: any) => ({
+          ...prev,
+          description: data.product_description,
+        }));
+      }
+    } catch (error) {
+      console.error('Error generating description:', error);
+      toast.error('Error generating description');
+    } finally {
+      setAidescriptionloading(false);
     }
-
-    const data = await res.json();
-    if (data?.product_description) {
-      setFormData((prev: any) => ({
-        ...prev,
-        description: data.product_description,
-      }));
-    }
-  } catch (error) {
-    console.error("Error generating description:", error);
-    toast.error('Error generating description')
-    // alert("Failed to generate description. Please try again.");
-  } finally {
-    setAidescriptionloading(false);
-  }
-};
-
+  };
   return (
     <>
       <Spinner show={spinner}>
@@ -1838,22 +1843,22 @@ const handleGenerateDescription= async () => {
                                   ))}
                                   <option value="Add Farm">Add New Farm</option>
                                 </select>
-                                {errors.farmName && touched.farmName && (
-                                  <p className="text-danger mt-2 mb-0">
-                                    {errors.farmName}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
+                            {errors.farmName && touched.farmName && (
+                              <p className="text-danger mt-2 mb-0">
+                                {errors.farmName}
+                              </p>
+                            )}
+                          </div>
+                        </div>
 
-                            <div className="mt-2">
-                              <div className="form-group pb-3 mb-0">
-                                <div className="d-flex align-items-center gap-1 mb-2">
-                                  <span className="form-label-custom me-1">
-                                    Product Description
-                                  </span>
-                                </div>
-                                <div className="pi-editor-shell position-relative">
+                        <div className="mt-2">
+                          <div className="form-group pb-3 mb-0">
+                            <div className="d-flex align-items-center gap-1 mb-2">
+                              <span className="form-label-custom me-1">
+                                Product Description
+                              </span>
+                            </div>
+                                <div className="pi-editor-shell position-relative pi-editor-shell--ai">
                                   <button
                                     type="button"
                                     className="pi-ghost-btn pi-ai-btn"
@@ -1864,26 +1869,29 @@ const handleGenerateDescription= async () => {
                                       ? 'Generating...'
                                       : 'Generate Description using AI'}
                                   </button>
-                                  <TextEditor
-                                    defaultContent={values?.description}
-                                    type="product"
-                                    onChange={(val: string) => {
-                                      setFieldValue('description', val);
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        description: val,
-                                      }));
-                                    }}
-                                  />
-                                </div>
-
-                                {errors.description && touched.description && (
-                                  <p className="text-danger mt-2 mb-0">
-                                    {errors.description}
-                                  </p>
-                                )}
-                              </div>
+                                  <div className="pi-ai-divider" aria-hidden="true" />
+                              <TextEditor
+                                defaultContent={values?.description}
+                                type="product"
+                                hideToolbar
+                                onChange={(val: string) => {
+                                  setFieldValue('description', val);
+                                  setFormData((prev: any) => ({
+                                    ...prev,
+                                    description: val,
+                                  }));
+                                }}
+                              />
                             </div>
+
+                            {errors.description && touched.description && (
+                              <p className="text-danger mt-2 mb-0">
+                                {errors.description}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
                           </div>
                         </div>
                       </div>
@@ -1899,7 +1907,13 @@ const handleGenerateDescription= async () => {
                                 <label className="visually-hidden" htmlFor="unitType">
                                   Units
                                 </label>
-                                <div className="trade-input-shell">
+                                <div
+                                  className={`trade-input-shell ${
+                                    hasInputValue(formData?.unitType || selectedUnitType)
+                                      ? 'has-value'
+                                      : ''
+                                  }`}
+                                >
                                   <select
                                     className="trade-input"
                                     id="unitType"
@@ -1935,7 +1949,13 @@ const handleGenerateDescription= async () => {
                                 <label className="visually-hidden" htmlFor="availableQuantity">
                                   Available Quantity
                                 </label>
-                                <div className="trade-input-shell">
+                                <div
+                                  className={`trade-input-shell ${
+                                    hasInputValue(formData?.availableQuantity)
+                                      ? 'has-value'
+                                      : ''
+                                  }`}
+                                >
                                   <input
                                     className="trade-input"
                                     type="number"
@@ -1974,7 +1994,13 @@ const handleGenerateDescription= async () => {
                                 <label className="visually-hidden" htmlFor="minQuantity">
                                   Minimum Quantity
                                 </label>
-                                <div className="trade-input-shell">
+                                <div
+                                  className={`trade-input-shell ${
+                                    hasInputValue(formData?.minQuantity)
+                                      ? 'has-value'
+                                      : ''
+                                  }`}
+                                >
                                   <input
                                     className="trade-input"
                                     type="number"
@@ -2004,7 +2030,13 @@ const handleGenerateDescription= async () => {
                                 <label className="visually-hidden" htmlFor="actualPrice">
                                   Actual Price
                                 </label>
-                                <div className="trade-input-shell">
+                                <div
+                                  className={`trade-input-shell ${
+                                    hasInputValue(formData?.actualPrice)
+                                      ? 'has-value'
+                                      : ''
+                                  }`}
+                                >
                                   <input
                                     className="trade-input"
                                     type="text"
@@ -2041,7 +2073,13 @@ const handleGenerateDescription= async () => {
                                 <label className="visually-hidden" htmlFor="discountedPrice">
                                   Discounted Price
                                 </label>
-                                <div className="trade-input-shell">
+                                <div
+                                  className={`trade-input-shell ${
+                                    hasInputValue(formData?.discountedPrice)
+                                      ? 'has-value'
+                                      : ''
+                                  }`}
+                                >
                                   <input
                                     className="trade-input"
                                     type="text"
@@ -2305,12 +2343,11 @@ const handleGenerateDescription= async () => {
                                         dateFormat="yyyy-MM-dd"
                                         disabled={disableForm}
                                         popperPlacement="bottom-end"
-                                        isClearable
-                                        customInput={
-                                          <LogisticsDateInput
-                                            placeholder={placeholderText}
-                                            iconSrc={DATEPICKER_ICON.src}
-                                            disabled={disableForm}
+                                      customInput={
+                                        <LogisticsDateInput
+                                          placeholder={placeholderText}
+                                          iconSrc={DATEPICKER_ICON.src}
+                                          disabled={disableForm}
                                           />
                                         }
                                       />
@@ -2331,19 +2368,19 @@ const handleGenerateDescription= async () => {
                                           }}
                                           id="storageType"
                                           name="storageType"
-                                          defaultValue={selectedStorageType}
+                                          value={item?.value || ''}
                                           disabled={disableForm}
                                         >
-                                          <option value="" style={{color: '#393939'}} className="placeholder-option" disabled selected hidden >
-                                            Select Store type
+                                          <option
+                                            value=""
+                                            className="placeholder-option"
+                                            disabled
+                                          >
+                                            Select Storage type
                                           </option>
-                                          {storageList?.map((item, idx) => (
-                                            <option
-                                              value={item.id}
-                                              key={idx}
-                                              selected={item.id === selectedStorageType}
-                                            >
-                                              {item.type ? item.type : ''}
+                                          {storageList?.map((storage, idx) => (
+                                            <option value={storage.id} key={idx}>
+                                              {storage.type ? storage.type : ''}
                                             </option>
                                           ))}
                                         </select>

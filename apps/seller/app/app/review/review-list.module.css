@@ -304,4 +304,38 @@
     max-width: none;
     justify-content: flex-start;
   }
+
+  .controlsRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .searchWrapper,
+  .filterWrapper {
+    width: 100%;
+  }
+
+  .filterWrapper {
+    margin-top: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .searchWrapper {
+    min-width: auto;
+  }
+
+  .filterWrapper {
+    min-width: auto;
+    justify-content: flex-start;
+  }
+
+  .searchInput,
+  .filterSelect {
+    font-size: 13px;
+  }
+  .controlsRow {
+    align-items: flex-start;
+    gap: 8px;
+  }
 }
