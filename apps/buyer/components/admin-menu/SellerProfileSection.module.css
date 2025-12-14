@@ -1,0 +1,181 @@
+.profileSection {
+  padding: 16px;
+  background-color: #F7F7F7;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 12px;
+}
+
+.profileContent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+
+.avatarSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.avatarWrapper {
+  position: relative;
+}
+
+.avatarBackground {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background-color: #f5e6d3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.sellerLabel {
+  background-color: #FFFFFF;
+  border-radius: 5px;
+  padding: 0px 10px;
+  border: 1px solid #D7D7D7;
+  display: inline-block;
+  margin-top: -8px;
+  z-index: 2;
+}
+
+.sellerLabel p {
+  font-size: 12px;
+  font-weight: 400;
+  color: #4b5563;
+  margin: 0;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.profileInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.verifiedBadge {
+  color: #10b981;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.location {
+  font-size: 12px;
+  color: #6b7280;
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.4;
+  font-weight: 400;
+}
+
+.ratingBadge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background-color: transparent;
+  border: 1px solid #D7D7D7;
+  border-radius: 5px;
+  padding: 0px 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #111827;
+  flex-shrink: 0;
+  margin-right: 4px;
+  margin-left: auto;
+}
+
+.ratingValue {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.starIcon {
+  color: #404040;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.ppdTag {
+  margin-top: 8px;
+  display: inline-block;
+  background-color: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7280;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Loading states */
+.profileSkeleton {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.avatarSkeleton {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background-color: #e5e7eb;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.infoSkeleton {
+  flex: 1;
+}
+
+.nameSkeleton {
+  width: 120px;
+  height: 18px;
+  background-color: #e5e7eb;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.locationSkeleton {
+  width: 150px;
+  height: 14px;
+  background-color: #e5e7eb;
+  border-radius: 4px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+

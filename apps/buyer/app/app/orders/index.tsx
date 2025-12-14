@@ -46,10 +46,12 @@ const OrderHistoryTab = () => {
 
   return (
     <div className="table-tabs rounded poContainer mt-10 mt-md-0">
-      <h3 className="mb-3 ">
-        Order History
-      </h3>
-      <Tabs
+      <h4 className="mb-3 "
+      style={{ marginLeft: '17px' }}
+      >
+        Secondary Orders
+      </h4>
+      {/* <Tabs
         options={tabOptions}
         updateState={updateOptions}
         selectedTab={selectedMainTabIndex}
@@ -61,10 +63,10 @@ const OrderHistoryTab = () => {
         </>
       )}
       {(options[1]?.status || selectedMainTabIndex === '1') && (
-        <>
+        <> */}
           <SecondaryList onCountChange={setSecondaryCount} />
-        </>
-      )}
+        {/* </> */}
+      {/* )} */}
     </div>
   );
 };

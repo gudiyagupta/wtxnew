@@ -261,13 +261,14 @@ const SellerController = () => {
                   </svg>
                 </button>
               </div>
-              {pathname !== '/' && <div className="d-none d-md-block d-flex align-items-center w-50 px-2">
+              {pathname !== '/' && <div className="d-none d-md-block d-flex align-items-center w-75 px-2 "
+              style={{marginLeft:"25px"}}>
                 <SearchProduct />
               </div>}
               {/* navbar options */}
               <ul className="list-unstyled d-flex align-items-center mb-0 ms-2 ms-lg-0">
               
-      <LanguageDropdown/>
+    
 
 
                 {/* voice navigation */}
@@ -286,36 +287,43 @@ const SellerController = () => {
                 />
 
                 {/* messages */}
-                <li className="dropdown ms-4">
-                  <a
-                    href="/app/message"
-                    className="d-flex align-items-center w-auto"
-                  >
-                    <div className="notification-icon">
-                      <img src={messageIcon.src} alt="bell" />
-                      {unreadCount > 0 && (
-                        <span
-                          className={`notification-count ${pathname === '/payx'
-                            ? 'notification-count-payx'
-                            : 'notification-count-buyer'
-                            }`}
-                        >
-                          {unreadCount > 99 ? '99+' : unreadCount}
-                        </span>
-                      )}
-                    </div>
+               
+{
+  pathname === '/' && (
+    <>
+    <li className="dropdown ms-4">
+    <a
+      href="/app/message"
+      className="d-flex align-items-center w-auto"
+    >
+      <div className="notification-icon">
+        <img src={messageIcon.src} alt="bell" />
+        {unreadCount > 0 && (
+          <span
+            className={`notification-count ${pathname.includes('/payx')
+              ? 'notification-count-payx'
+              : 'notification-count-buyer'
+              }`}
+          >
+            {unreadCount > 99 ? '99+' : unreadCount}
+          </span>
+        )}
+      </div>
 
-                    <p className="m-0 ms-2 text-primary d-none d-lg-block">
-                      Messages
-                    </p>
-                  </a>
-                </li>
-
-                <ProfileDropdown
-                  buyerData={buyerData}
-                  profileName={profileName}
-                  handleLogout={handleLogout}
-                />
+      <p className="m-0 ms-2 text-primary d-none d-lg-block">
+        Messages
+      </p>
+    </a>
+  </li>
+    <ProfileDropdown
+      buyerData={buyerData}
+      profileName={profileName}
+      handleLogout={handleLogout}
+    />
+    </>
+  )
+}
+<LanguageDropdown/>
               </ul>
             </div>
           </>
