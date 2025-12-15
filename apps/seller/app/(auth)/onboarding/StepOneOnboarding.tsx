@@ -183,7 +183,12 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   return (
     <>
       {/* title */}
-      <h4 className="fw-bold info-title ">Business Identification </h4>
+      <div className="d-flex align-items-center gap-2 mb-3">
+        <h4 className="fw-bold info-title mb-0">Business Identification </h4>
+        <Tooltip>
+          Please enter the official business name, registered address, and (if you’re a U.S. seller) the USDA Farm Number exactly as they appear on your legal documents; this helps us verify your identity before progressing to document uploads.
+        </Tooltip>
+      </div>
 
       <Formik
         initialValues={stepOneInitialValues}

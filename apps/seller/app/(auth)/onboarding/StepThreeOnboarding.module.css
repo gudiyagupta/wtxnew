@@ -8,8 +8,8 @@
 .sectionRow {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 1.25rem 0;
+  /* gap: 1rem; */
+  padding: 1rem 0;
   border-bottom: 1px solid #eff1f6;
 }
 
@@ -21,6 +21,107 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  position: relative;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tooltipWrapper {
+  position: relative;
+  margin-left: auto;
+  display: inline-flex;
+}
+
+.tooltipIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #0d1c3f;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 16px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+}
+
+.tooltipIcon:focus-visible {
+  outline: 2px solid #ffffff;
+  box-shadow: 0 0 0 2px #0d1c3f;
+}
+
+.tooltipTip {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 320px;
+  max-width: 90vw;
+  background: #ffffff;
+  border: 1px solid #e9e9e9;
+  border-radius: 12px;
+  padding: 12px 16px;
+  box-shadow: 0 16px 32px rgba(12, 20, 45, 0.16);
+  color: #161b2c;
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.tooltipTip::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: 16px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 6px 6px 6px;
+  border-color: transparent transparent #ffffff transparent;
+}
+
+.tooltipWrapper:hover .tooltipTip,
+.tooltipWrapper:focus-within .tooltipTip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+@media (max-width: 768px) {
+  .tooltipTip {
+    top: auto;
+    bottom: calc(100% + 8px);
+    left: 0;
+    right: auto;
+    transform: translateY(0);
+  }
+
+  .tooltipTip::after {
+    top: auto;
+    bottom: -6px;
+    right: 16px;
+    border-width: 6px 6px 0 6px;
+    border-color: #ffffff transparent transparent transparent;
+  }
+}
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .sectionTitle {
@@ -47,6 +148,40 @@
   font-size: 0.8rem;
   color: #98a2b3;
   margin: 0;
+}
+
+.certificateGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.inputLabel {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #101828;
+}
+
+.addLink {
+  background: transparent;
+  border: none;
+  color: #0f172a;
+  font-weight: 700;
+  padding: 0.35rem 0;
+  width: fit-content;
+  text-align: left;
+}
+
+.removeGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: transparent;
+  border: none;
+  color: #d92d20;
+  font-weight: 600;
+  padding: 0.15rem 0.35rem;
 }
 
 .sectionUploader {
@@ -110,8 +245,8 @@
 
 .removeButton {
   position: absolute;
-  top: -6px;
-  right: -6px;
+  top: 1px;
+  right: 1px;
   width: 20px;
   height: 20px;
   border-radius: 50%;

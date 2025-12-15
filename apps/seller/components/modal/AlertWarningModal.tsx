@@ -28,15 +28,17 @@ const AlertWarningModal: React.FC<AlertModalProps> = ({
     return (
       <div className={styles.backdrop} role="dialog" aria-modal="true">
         <div className={styles.card}>
-          <button
-            type="button"
-            className={styles.closeButton}
-            onClick={handleClose}
-            aria-label="Close"
-          >
-            X
-          </button>
-          <h3 className={styles.title}>{title || 'KYB Verification'}</h3>
+          <div className={styles.headerRow}>
+            <h3 className={styles.title}>{title || 'KYB Verification'}</h3>
+            <button
+              type="button"
+              className={styles.closeButton}
+              onClick={handleClose}
+              aria-label="Close"
+            >
+              X
+            </button>
+          </div>
           <div className={styles.titleDivider} />
           <div className={styles.illustration}>
             <img src={kycIllustration?.src} alt="KYB verification" />

@@ -1,14 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
 
 .page {
-  padding: 48px 0 64px;
+  padding: clamp(32px, 4vw, 48px) clamp(18px, 4vw, 26px) clamp(40px, 5vw, 72px);
+  width: 100%;
+  max-width: 100%;
   font-family: 'DM Sans', sans-serif;
+  box-sizing: border-box;
 }
 
 .card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 16px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .cardHeader {
@@ -335,6 +340,7 @@
   margin-top: 24px;
   display: grid;
   gap: 24px;
+  width: 100%;
 }
 
 .statusBadge {
@@ -372,6 +378,19 @@
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
+}
+
+.farmList {
+  margin: 0 -24px;
+}
+
+.farmListItem {
+  padding: 16px 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.farmListItem:first-child {
+  border-top: none;
 }
 
 .noticeTitle {
@@ -421,5 +440,40 @@
   .pairedColumn:not(:first-child) {
     border-left: none;
     border-top: 1px solid #e2e8f0;
+  }
+
+  .pairedColumn {
+    padding: 20px 16px;
+  }
+
+  .cardBody {
+    padding: 16px;
+  }
+
+  .farmList {
+    margin: 0;
+    padding: 0;
+  }
+
+  .farmListItem {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 28px 14px 40px;
+  }
+
+  .card {
+    border-radius: 12px;
+  }
+
+  .sectionGrid {
+    gap: 20px;
+  }
+
+  .farmListItem {
+    padding: 12px 14px;
   }
 }

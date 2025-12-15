@@ -367,6 +367,7 @@
   border-radius: 10px;
   border: 1px solid #dfe2e1;
   padding: 10px 20px;
+  box-sizing: border-box;
   background: #ffffff;
   opacity: 1;
 }

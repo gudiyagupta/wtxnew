@@ -138,6 +138,9 @@ const OnboardingPage = () => {
     }
   };
 
+  const sellerName =
+    userDetails?.fullName || userDetails?.businessName || userDetails?.legalRepresentation?.fullName;
+
   return (
     <>
       <PageStepWrapper
@@ -145,6 +148,7 @@ const OnboardingPage = () => {
         totalSteps={totalSteps}
         completedCount={completedCount}
         onBack={step > 1 ? () => goToStep(step - 1) : undefined}
+        sellerName={sellerName}
       >
         {renderStep()}
       </PageStepWrapper>

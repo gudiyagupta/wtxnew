@@ -14,6 +14,7 @@ import stepTwoValidationSchema from 'apps/seller/validations/onboarding/stepTwoV
 import { StepOnboardingProps } from './interface';
 import { businessTypeDropdown, industryTypeDropdown } from './constant';
 import layoutStyles from './OnboardingLayout.module.css';
+import stepTwoStyles from './StepTwoOnboarding.module.css';
 
 const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
@@ -221,14 +222,38 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
               />
 
               {/* About Company  (Input field) - Not Required */}
-              <Field
-                component={CustomInput}
-                name="aboutCompany"
-                placeHolder="Provide a short overview of your company and its services."
-                className="form-control onboarding-long-input"
-                type="string"
-                isRequired={false}
-              />
+              <div className={stepTwoStyles.aboutCompanyWrapper}>
+                <Field
+                  component={CustomInput}
+                  name="aboutCompany"
+                  placeHolder="Provide a short overview of your company and its services?"
+                  className="form-control onboarding-long-input"
+                  type="string"
+                  isRequired={false}
+                />
+                <div className={stepTwoStyles.tooltipWrapper}>
+                  <button
+                    type="button"
+                    aria-label="About company description guidance"
+                    aria-describedby="about-company-tooltip"
+                    className={stepTwoStyles.tooltipIcon}
+                  >
+                    ?
+                  </button>
+                  <div
+                    className={stepTwoStyles.tooltipTip}
+                    role="tooltip"
+                    id="about-company-tooltip"
+                  >
+                    <p className="mb-0 ">
+                      Briefly describe what your business does, the products you
+                      sell, and your main market focus (e.g., farmer growing
+                      organic vegetables, dairy producer supplying local
+                      markets, or exporter of grains).
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* skip & next button */}

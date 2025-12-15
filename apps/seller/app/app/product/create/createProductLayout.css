@@ -306,6 +306,23 @@
   line-height: 1.5;
 }
 
+.pi-editor-shell--ai {
+  padding-top:32px;
+}
+
+.pi-editor-shell--ai .pi-ai-btn {
+  top: 5px;
+}
+
+.pi-editor-shell--ai .pi-ai-divider {
+  position: absolute;
+  top: 46px;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid #e7e7ea;
+  z-index: 1;
+}
+
 .pi-editor-shell .jodit-status-bar {
   background: #ffffff;
   border-top: 1px solid #e5e7eb;
@@ -854,6 +871,10 @@
 .logistics-input::placeholder {
   color: #9ca3af;
   font-weight: 500;
+}
+.logistics-select:has(option[value=""]:checked) {
+  /* styles when empty option is selected */
+  color: #9ca3af; /* gray placeholder */
 }
 
 .logistics-select {

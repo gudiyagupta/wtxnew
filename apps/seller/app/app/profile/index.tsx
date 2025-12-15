@@ -523,6 +523,9 @@ const UserProfile = () => {
     }
   }, [data?.getSellerDetailsById?.data]);
 
+  const hasPlaidAccount = Boolean(
+    bankListData?.fetchPlaidDetail?.accounts?.length
+  );
   const joinDate = formatDate(SellerDetail?.createdAt);
   const verificationStatus = KycStatus(SellerDetail?.kyc?.status || '');
   const isVerificationPending = getKycStatus(SellerDetail?.kyc);
@@ -991,37 +994,34 @@ const UserProfile = () => {
               </button>
             }
           >
-            {Array.isArray(FarmDetail) && FarmDetail.length > 0 ? (
-              <div style={{ margin: '0 -24px' }}>
-                {FarmDetail.map((farm: any, index: number) => (
-                  <div
-                    key={farm?.id || index}
+          {Array.isArray(FarmDetail) && FarmDetail.length > 0 ? (
+            <div className={profileStyles.farmList}>
+              {FarmDetail.map((farm: any, index: number) => (
+                <div
+                  key={farm?.id || index}
+                  className={profileStyles.farmListItem}
+                >
+                  <p
                     style={{
-                      padding: '16px 24px',
-                      borderTop: index > 0 ? '1px solid #e2e8f0' : 'none',
+                      margin: 0,
+                      fontWeight: 600,
+                      color: '#0f172a',
                     }}
                   >
-                    <p
-                      style={{
-                        margin: 0,
-                        fontWeight: 600,
-                        color: '#0f172a',
-                      }}
-                    >
-                      {farm?.farmName || `Farm ${index + 1}`}
+                    {farm?.farmName || `Farm ${index + 1}`}
+                  </p>
+                  {farm?.farmNumber && (
+                    <p style={{ margin: '4px 0', color: '#475569' }}>
+                      Farm Number: {farm.farmNumber}
                     </p>
-                    {farm?.farmNumber && (
-                      <p style={{ margin: '4px 0', color: '#475569' }}>
-                        Farm Number: {farm.farmNumber}
-                      </p>
-                    )}
-                    <p style={{ margin: 0, color: '#475569' }}>
-                      {formattedAddress(farm?.location)}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            ) : (
+                  )}
+                  <p style={{ margin: 0, color: '#475569' }}>
+                    {formattedAddress(farm?.location)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
               <p className={profileStyles.summarySub}>
                 No farms to display yet.
               </p>
@@ -1114,6 +1114,7 @@ const UserProfile = () => {
           UserData={data?.getSellerDetailsById?.data}
           setAddBankModal={setAddBankModal}
           setopenplaid={setopenplaid}
+          hasPlaidAccount={hasPlaidAccount}
         />
       )}
 

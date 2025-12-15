@@ -1,14 +1,15 @@
 'use client';
 
-import { SELLER_ONBOARDING_BG } from 'apps/seller/assets';
 import { ArrowLeft } from 'lucide-react';
+import MockDashboardBackground from './MockDashboardBackground';
 import styles from './PageStepWrapper.module.css';
 
 interface PageStepWrapperProps {
   currentStep: number;
   totalSteps: number;
-  completedCount?: number | undefined; 
+  completedCount?: number | undefined;
   onBack?: () => void;
+  sellerName?: string;
   children: React.ReactNode;
 }
 
@@ -18,6 +19,7 @@ const PageStepWrapper: React.FC<PageStepWrapperProps> = ({
   children,
   completedCount,
   onBack,
+  sellerName,
 }) => {
   // progressbar percent
   const safeCompleted = completedCount ?? 0;
@@ -25,21 +27,7 @@ const PageStepWrapper: React.FC<PageStepWrapperProps> = ({
 
   return (
     <section className={styles.wrapper}>
-      <div className={styles.ambient} aria-hidden="true">
-        <div className={styles.imagePane}>
-          {SELLER_ONBOARDING_BG?.src && (
-            <img
-              src={SELLER_ONBOARDING_BG.src}
-              alt=""
-              className={styles.heroImage}
-              aria-hidden="true"
-            />
-          )}
-          <div className={styles.imageOverlay} />
-        </div>
-        <div className={styles.neutralPane} />
-      </div>
-
+      <MockDashboardBackground sellerName={sellerName} />
       <div className={styles.content}>
         <div className={styles.card}>
           <div className={styles.headerRow}>
@@ -68,7 +56,7 @@ const PageStepWrapper: React.FC<PageStepWrapperProps> = ({
               style={{ width: `${percentage}%` }}
             />
           </div>
-          <div className={styles.divider} />
+          {/* <div className={styles.divider} /> */}
           <div className={styles.cardBody}>{children}</div>
         </div>
       </div>
