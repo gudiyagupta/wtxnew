@@ -20,7 +20,7 @@
 
 .backButton {
   background: transparent;
-  border: none;
+  border: 1px solid #D7D7D7;
   padding: 8px;
   cursor: pointer;
   display: flex;

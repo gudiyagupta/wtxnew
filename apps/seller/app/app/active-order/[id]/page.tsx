@@ -3,13 +3,13 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import moment from 'moment';
 import toast from 'react-hot-toast';
 import { GET_ORDER_DETAIL,   } from 'apps/seller/graphql/queries/new-rfq';
 import {  GENERATE_RQ_CODE_SELLER, GENERATE_LABEL, CheckOrderStatus } from 'apps/seller/graphql/queries/order';
+import { GET_PLATFORM_FEE } from 'apps/seller/graphql/queries/payment';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
-import OrderOverview from 'apps/seller/components/active-order/order-overview';
+import { OrderOverview } from '@wtx/shared/ui';
 import RFQDetailsSection from 'apps/seller/components/rfq-components/rfq-details-section';
 import RFQStatusTracker from 'apps/seller/components/rfq-components/rfq-status-tracker';
 import TrackerInformation from 'apps/seller/components/active-order/tracker-information';
@@ -18,8 +18,9 @@ import AddItemsTransportModal from 'apps/seller/components/modal/AddItemsTranspo
 import PackageSelectionModal from 'apps/seller/components/modal/PackageSelectionModal';
 import ConfirmationModal from 'apps/seller/components/modal/ConfirmationModal';
 import ShowQRPickupModal from 'apps/seller/components/modal/ShowQRPickupModal';
+import { PageHeader, Badge, RFQDetailsCard, TransportDetailsCard, AdditionalNotesSummaryCard } from '@wtx/shared/ui';
+import { formatDate } from 'apps/seller/utils/functions';
 import styles from './page.module.css';
-import RfqDetailsCard from '../../../../components/active-order/rfq-details-card';
 import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
 
 interface OrderDetailsPageProps {
@@ -57,6 +58,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     skip: !orderId,
     fetchPolicy: 'network-only',
   });
+
+  // Get Platform Fee from API
+  const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
+  const feedetail = platformFeeData?.getPlatFormFee?.data;
+  const platformFeeItem = feedetail?.find(
+    (fee: any) => fee.feeType === 'Platform Fee'
+  );
 
   useEffect(() => {
     if (data?.getOrderDetailsById?.data) {
@@ -339,25 +347,19 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     <div className={styles.container}>
       <div className={styles.inner}>
         {/* Header Section */}
-        <header className={styles.header}>
-          <div className={styles.headerLeft}>
-            <button className={styles.backButton} onClick={() => router.back()}>
-              <ArrowLeft size={20} />
-            </button>
-            <h1 className={styles.pageTitle}>
-              {orderData.item?.name || orderData.productName || 'Order Details'}
-            </h1>
-          </div>
-        </header>
+        <PageHeader
+          title={orderData.item?.name || orderData.productName || 'Order Details'}
+          onBack={() => router.back()}
+        />
 
         {/* Status Tabs */}
-        <div className={styles.statusTabs}>
+        {/* <div className={styles.statusTabs}>
           <button className={`${styles.tab} ${styles.tabActive}`}>
             Active
           </button>
           <button className={styles.tab}>Open RFQ</button>
           <button className={styles.tab}>For Seller</button>
-        </div>
+        </div> */}
 
           {/* Shipment Tracking Cards - Render all transxOrderDetails */}
           {transxOrderDetails.length > 0 ? (
@@ -448,14 +450,56 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         selectedPackages.length > 0 ? (
           <TrackerInformation trackerData={displayTrackerData()} />
         ) : null}
-        <RfqDetailsCard rfqDetails ={rfqData}  />
+        <RFQDetailsCard
+          rfqDetails={{
+            id: rfqData.id,
+            productName: rfqData.productName,
+            createdAt: rfqData.createdAt,
+            quantity: rfqData.quantity ? String(rfqData.quantity) : undefined,
+            unit: rfqData.unit,
+            detailRequirements: rfqData.additionalNotes,
+            integrityTracker: rfqData.integrityTracker,
+            buyerName: rfqData.buyerName,
+          }}
+          businessDetails={{
+            fullName: orderData.buyer?.fullName || orderData.buyer?.name,
+            businessName: orderData.buyer?.businessName,
+          }}
+          businessAddress={orderData.pickupAddress ? {
+            addressLine1: orderData.pickupAddress.addressLine1,
+            addressLine2: orderData.pickupAddress.addressLine2,
+            city: orderData.pickupAddress.city,
+            state: orderData.pickupAddress.state,
+            country: orderData.pickupAddress.country,
+            zipCode: orderData.pickupAddress.zipCode || orderData.pickupAddress.postalCode,
+          } : undefined}
+          formatDate={formatDate}
+        />
         {/* Order Overview Section */}
-        <OrderOverview orderData={orderData} />
+        <OrderOverview orderData={{ ...orderData, platformFeeItem }} />
 
-        {/* RFQ Details Section */}
-        <div className={styles.rfqDetailsWrapper}>
-          <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} />
-        </div>
+        {/* Transport Details Card */}
+        {(quoteData.packageDimensions?.length > 0 ||
+          quoteData.pickUpAddress ||
+          quoteData.trackerData) && (
+          <TransportDetailsCard
+            packages={quoteData.packageDimensions || []}
+            trackerData={quoteData.trackerData}
+            pickupAddress={quoteData.pickUpAddress}
+          />
+        )}
+
+        {/* Additional Notes Card */}
+        <AdditionalNotesSummaryCard
+          notes={orderData.notes || orderData.additionalNotes || 'N/A'}
+          furtherNegotiationText={
+            orderData.furtherNegotiationPossible === true
+              ? 'Yes'
+              : orderData.furtherNegotiationPossible === false
+              ? 'No'
+              : 'N/A'
+          }
+        />
       </div>
 
       {/* Add Items Modal */}

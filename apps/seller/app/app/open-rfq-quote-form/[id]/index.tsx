@@ -48,6 +48,7 @@ import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import Cookies from 'js-cookie';
 import { AddSellerQuoteRecommendation } from 'apps/seller/utils/axiosClient';
 import { CHECK_PRODUCT_STOCK } from 'apps/seller/graphql/queries';
+import { GET_TRACKER_INVENTORY } from 'apps/seller/graphql/queries/tracker';
 import StockWarningModal from '../../../../components/modal/StockWarningModal';
 import moment from 'moment';
 import { Edit3, MessageCircle } from 'lucide-react';
@@ -125,7 +126,15 @@ const RfqOpenSendQuote = (props: any) => {
     phone: '',
     email: '',
   });
-  
+
+  // Tracker inventory (for banner visibility)
+  const { data: trackerInventoryData } = useQuery(GET_TRACKER_INVENTORY, {
+    fetchPolicy: 'network-only',
+    skip: !currentSeller,
+  });
+  const trackerCurrentStock =
+    trackerInventoryData?.getTrackerInventory?.data?.currentStock;
+
   // open rfq list
   const { data: openRfqData, loading: openrfqloading } = useQuery(
     GET_SELLER_RFQ_DETAIL,
@@ -212,9 +221,6 @@ const RfqOpenSendQuote = (props: any) => {
           zipCode: matchedItem?.pickUpAddress?.zipCode || '',
           additionalNotes: matchedItem?.additionalNotes || '',
           furtherNegotiationPossible: matchedItem?.furtherNegotiationPossible ? 'Yes' : 'No',
-          noOfPallets: matchedItem?.trackerData?.pallets || '',
-          BoxesPerPallet: matchedItem?.trackerData?.boxesPerPallet || '',
-          TrackerPerPallet: matchedItem?.trackerData?.trackerPerPallet || '',
           TrackersRequired: matchedItem?.trackerData?.trackerRequired || '',
           trackerCost: matchedItem?.trackerData?.trackerCost || '',
         }));
@@ -288,9 +294,6 @@ const RfqOpenSendQuote = (props: any) => {
     zipCode: '',
     additionalNotes: '',
     furtherNegotiationPossible: '',
-    noOfPallets: '',
-    BoxesPerPallet: '',
-    TrackerPerPallet: '',
     TrackersRequired: '',
     trackerCost: '',
   });
@@ -332,24 +335,26 @@ const RfqOpenSendQuote = (props: any) => {
   ]);
 
   // function to call api - get total cost
-  const handleGetTotalCost = async () => {
-    const { data } = await getTotalCost({
-      variables: {
-        input: {
-          pallets: parseFloat(formData?.noOfPallets),
-          boxesPerPallet: parseFloat(formData?.BoxesPerPallet),
-          trackerPerPallet: parseFloat(formData?.TrackerPerPallet),
-          trackerRequired: parseFloat(formData?.TrackersRequired),
+  const handleGetTotalCost = async (trackerRequired: number) => {
+    try {
+      const { data } = await getTotalCost({
+        variables: {
+          input: {
+            trackerRequired: trackerRequired,
+          },
         },
-      },
-    });
-    if (data?.getTotalCost?.success) {
-      setFormData((prev: any) => ({
-        ...prev,
-        trackerCost: data?.getTotalCost?.data?.totalTrackerCost,
-      }));
-    } else {
-      toast.error(data?.getTotalCost?.message);
+      });
+      if (data?.getTotalCost?.success) {
+        setFormData((prev: any) => ({
+          ...prev,
+          trackerCost: data?.getTotalCost?.data?.totalTrackerCost,
+        }));
+      } else {
+        toast.error(data?.getTotalCost?.message || 'Failed to get tracker cost');
+      }
+    } catch (error: any) {
+      console.error('Error fetching tracker cost:', error);
+      toast.error(error?.message || 'Failed to get tracker cost');
     }
   };
 
@@ -639,9 +644,6 @@ const RfqOpenSendQuote = (props: any) => {
     if (rfqDetails?.integrityTracker === true) {
       // if integrityTracker is true -> compulsory
       if (
-        !values?.noOfPallets ||
-        !values?.BoxesPerPallet ||
-        !values?.TrackerPerPallet ||
         !values?.TrackersRequired ||
         !formData?.trackerCost
       ) {
@@ -652,15 +654,9 @@ const RfqOpenSendQuote = (props: any) => {
       // if integrityTracker is false -> fields are optional
       // but if seller still fills any data, all data will be compulsory
       const filledAny =
-        values?.noOfPallets ||
-        values?.BoxesPerPallet ||
-        values?.TrackerPerPallet ||
         values?.TrackersRequired ||
         formData?.trackerCost;
       const filledAll =
-        values?.noOfPallets &&
-        values?.BoxesPerPallet &&
-        values?.TrackerPerPallet &&
         values?.TrackersRequired &&
         formData?.trackerCost;
 
@@ -745,18 +741,16 @@ console.log("formdata",formData)
 
     // check if integrityTracker is true or any tracker data is provided
     const filledAnyTrackerData =
-      values?.noOfPallets ||
-      values?.BoxesPerPallet ||
-      values?.TrackerPerPallet ||
       values?.TrackersRequired ||
       formData?.trackerCost;
 
     if (rfqDetails?.integrityTracker === true || filledAnyTrackerData) {
+      // Convert trackerOn value to "Per Box" or "Per Pallet"
+      const trackerOnLabel = requiredTrackersOn === 'per_box' ? 'Per Box' : 'Per Pallet';
+      
       input.trackerData = {
-        pallets: parseFloat(values?.noOfPallets),
-        boxesPerPallet: parseFloat(values?.BoxesPerPallet),
-        trackerPerPallet: parseFloat(values?.TrackerPerPallet),
         trackerRequired: parseFloat(values?.TrackersRequired),
+        trackerOn: trackerOnLabel,
         trackerCost: parseFloat(formData?.trackerCost),
       };
     }
@@ -1010,44 +1004,7 @@ console.log("formdata",formData)
   ]);
 
   // api call - get total cost based on tracker inputs
-  useEffect(() => {
-    setTrackerDetailsError('');
-    if (
-      formData?.noOfPallets &&
-      formData?.BoxesPerPallet &&
-      formData?.TrackerPerPallet &&
-      formData?.TrackersRequired
-    ) {
-      handleGetTotalCost();
-    } else {
-      setFormData((prev: any) => ({
-        ...prev,
-        trackerCost: '',
-      }));
-    }
-  }, [
-    formData?.noOfPallets,
-    formData?.BoxesPerPallet,
-    formData?.TrackerPerPallet,
-    formData?.TrackersRequired,
-  ]);
-
-  // update value of trackers required based on pallets and trackers per pallet
-  useEffect(() => {
-    if (formData?.noOfPallets && formData?.TrackerPerPallet) {
-      setFormData((prev: any) => ({
-        ...prev,
-        TrackersRequired:
-          parseInt(formData?.noOfPallets) *
-          parseInt(formData?.TrackerPerPallet),
-      }));
-    } else {
-      setFormData((prev: any) => ({
-        ...prev,
-        TrackersRequired: '',
-      }));
-    }
-  }, [formData?.noOfPallets, formData?.TrackerPerPallet]);
+  // Removed duplicate useEffect - API call is now handled in TrackerRequirementCard with debouncing
 
   return (
     <section className="mt-12">
@@ -1407,27 +1364,6 @@ console.log("formdata",formData)
                             <TrackerRequirementCard
                               requiredTrackersOn={requiredTrackersOn}
                               onRequiredTrackersOnChange={(value) => setRequiredTrackersOn(value)}
-                              noOfPallets={formData?.noOfPallets}
-                              onNoOfPalletsChange={(value) => {
-                                setFormData((prev: any) => ({
-                                  ...prev,
-                                  noOfPallets: value,
-                                }));
-                              }}
-                              boxesPerPallet={formData.BoxesPerPallet}
-                              onBoxesPerPalletChange={(value) => {
-                                setFormData((prev: any) => ({
-                                  ...prev,
-                                  BoxesPerPallet: value,
-                                }));
-                              }}
-                              trackerPerBox={formData.TrackerPerPallet}
-                              onTrackerPerBoxChange={(value) => {
-                                setFormData((prev: any) => ({
-                                  ...prev,
-                                  TrackerPerPallet: value,
-                                }));
-                              }}
                               totalTrackersRequired={formData.TrackersRequired}
                               onTotalTrackersRequiredChange={(value) => {
                                 setFormData((prev: any) => ({
@@ -1438,11 +1374,12 @@ console.log("formdata",formData)
                               trackerCost={formData?.trackerCost}
                               integrityTrackerRequired={rfqDetails?.integrityTracker !== false}
                               integrityTrackerMessage="Buyer has set Integrity Tracker as 'No'. If you add trackers, you will be responsible for the charges."
-                              inventoryCount={0}
+                              inventoryCount={trackerCurrentStock}
                               onPurchaseTracker={() => {
                                 window.location.href = '/app/tracker-manager';
                               }}
                               trackerDetailsError={trackerDetailsError}
+                              onGetTotalCost={handleGetTotalCost}
                               tooltipContent={
                                 <Tooltip>
                                   At least one tracker is required for each individual pallet.
@@ -1543,7 +1480,7 @@ console.log("formdata",formData)
                                     type="submit"
                                     disabled={loading || sendFormLoading}
                                     style={{
-                                      background: loading || sendFormLoading ? '#9ca3af' : '#183B59',
+                                      background: loading || sendFormLoading ? '#183B59' : '#183B59',
                                       border: 'none',
                                       borderRadius: '8px',
                                       padding: '10px 24px',
