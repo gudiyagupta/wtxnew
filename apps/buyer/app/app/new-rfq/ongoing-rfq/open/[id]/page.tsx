@@ -102,7 +102,9 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     rating: 0, // Not available in current query
     address: address,
     farmName: quote?.farmName || rfq?.farmName || '',
-    isSelectedForPayment: rfq?.isSelectedForPayment || false,
+    isSelectedForPayment: sourcing === 'PpdrRFQ' 
+      ? (quote?.isSelectedForPayment || false)
+      : (rfq?.isSelectedForPayment || false),
     aiMatch: aiMatch,
     estimatedDays: Array.isArray(quote?.estimateTime) 
       ? Number(quote.estimateTime[0]) || 0
@@ -613,7 +615,9 @@ export default function QuoteDetailPage({
     const cardData = mapToQuoteCardData(rfqData, quoteData, sourcing);
     return {
       ...cardData,
-      isSelectedForPayment: rfqData?.isSelectedForPayment || false,
+      isSelectedForPayment: sourcing === 'PpdrRFQ'
+        ? (quoteData?.isSelectedForPayment || false)
+        : (rfqData?.isSelectedForPayment || false),
     };
   }, [rfqData, quoteData, sourcing]);
 
@@ -645,7 +649,7 @@ export default function QuoteDetailPage({
               </h1>
             </div>
             <div>
-            {rfqData?.isSelectedForPayment ? (
+            {(sourcing === 'PpdrRFQ' ? quoteData?.isSelectedForPayment : rfqData?.isSelectedForPayment) ? (
                 <button
                   onClick={handleUnselectPayment}
                   className={styles.moreButton}
@@ -751,7 +755,7 @@ export default function QuoteDetailPage({
             </div>
             <div className={styles.actionButtons}>
             {quoteData?.furtherNegotiationPossible &&
-                !rfqData?.isSelectedForPayment && (
+                !(sourcing === 'PpdrRFQ' ? quoteData?.isSelectedForPayment : rfqData?.isSelectedForPayment) && (
                   <button
                     className={styles.statusButton}
                     onClick={() => {
@@ -772,7 +776,7 @@ export default function QuoteDetailPage({
               <button className={styles.statusButton} aria-label="Print">
                 <Printer size={16} />
               </button>
-              {!rfqData?.isSelectedForPayment && (
+              {!(sourcing === 'PpdrRFQ' ? quoteData?.isSelectedForPayment : rfqData?.isSelectedForPayment) && (
                 <button
                   className={`${styles.actionButton} ${styles.acceptButton}`}
                   onClick={() => {
@@ -788,7 +792,7 @@ export default function QuoteDetailPage({
                 </button>
               )}
 
-              {!rfqData?.isSelectedForPayment && (
+              {!(sourcing === 'PpdrRFQ' ? quoteData?.isSelectedForPayment : rfqData?.isSelectedForPayment) && (
                 <button
                   className={`${styles.actionButton} ${styles.rejectButton}`}
                   onClick={() => {
@@ -812,7 +816,9 @@ export default function QuoteDetailPage({
               currentStatus={currentOrderStatus}
               rfqId={rfqId || quoteId}
               rfqType={rfqType}
-              isSelectedForPayment={rfqData?.isSelectedForPayment}
+              isSelectedForPayment={sourcing === 'PpdrRFQ' 
+                ? quoteData?.isSelectedForPayment 
+                : rfqData?.isSelectedForPayment}
               totalAmount={totalAmount}
               currency="$"
               showPayButton={showPayButton && !showPaymentSection}
@@ -835,7 +841,7 @@ export default function QuoteDetailPage({
           )}
 
           {/* Payment Completion Section */}
-          {rfqData?.isSelectedForPayment && showPaymentSection && (
+          {(sourcing === 'PpdrRFQ' ? quoteData?.isSelectedForPayment : rfqData?.isSelectedForPayment) && showPaymentSection && (
             <PaymentSection
               onPaymentModeChange={(mode) => setSelectedPaymentMode(mode)}
               selectedPaymentMode={selectedPaymentMode}
@@ -876,7 +882,7 @@ export default function QuoteDetailPage({
           )}
 
           {/* Change Request Section */}
-          {showChangeRequest && quoteData?.furtherNegotiationPossible && !rfqData?.isSelectedForPayment && (
+          {showChangeRequest && quoteData?.furtherNegotiationPossible && !(sourcing === 'PpdrRFQ' ? quoteData?.isSelectedForPayment : rfqData?.isSelectedForPayment) && (
             <ChangeRequestSection
               quoteId={quoteId || ''}
               quoteData={QuoteDetail}

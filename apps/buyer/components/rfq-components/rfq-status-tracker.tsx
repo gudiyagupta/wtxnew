@@ -572,8 +572,20 @@ export default function RFQStatusTracker({
         </div>
       )}
 
-      {/* PPD RFQ Material Provisioning Sections */}
+      {/* PPD RFQ Material Provisioning Sections - Show when Processing or after Start Processing */}
       {isPpdrRFQ && buyerMaterials.length > 0 && (
+        timeline?.PROCESSING === true || 
+        timeline?.READY_FOR_PICKUP_SELLER === true || 
+        timeline?.READY_FOR_PICKUP_PPD === true ||
+        timeline?.IN_TRANSIT === true ||
+        timeline?.DELIVERED === true ||
+        statusToUse === 'PROCESSING' ||
+        statusToUse === 'PROCESS' ||
+        statusToUse === 'READY_FOR_PICKUP_SELLER' ||
+        statusToUse === 'READY_FOR_PICKUP_PPD' ||
+        statusToUse === 'IN_TRANSIT' ||
+        statusToUse === 'DELIVERED'
+      ) ? (
         <div className={styles.ppdMaterialSections}>
           <div className={styles.materialHeader}>
             <h3 className={styles.materialHeaderTitle}>
@@ -875,7 +887,7 @@ export default function RFQStatusTracker({
             );
           })}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
