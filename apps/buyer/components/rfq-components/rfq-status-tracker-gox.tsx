@@ -355,7 +355,7 @@ export default function RFQStatusTrackerGox({
         </div>
        )} 
       {
-        statusToUse === 'READY_FOR_PICKUP' && (
+        (statusToUse === 'READY_FOR_PICKUP' || statusToUse === 'IN_TRANSIT') && (
     
       <ShipmentTrackingCard
       orderData={orderData}

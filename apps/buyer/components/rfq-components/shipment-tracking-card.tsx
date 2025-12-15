@@ -6,6 +6,7 @@ import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
 import { ConfirmItemsModal } from 'apps/buyer/components/modal/confirm-items-modal';
 import QRCodeModal from '../modal/qr-code-modal';
 import styles from './shipment-tracking-card.module.css';
+import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
 
 interface ShipmentTrackingCardProps {
   orderData?: any;
@@ -80,7 +81,7 @@ export default function ShipmentTrackingCard({
     orderStatus === 'READY_FOR_PICKUP' ||
     orderStatus === 'READY_FOR_PICKUP_BUYER';
   const isInTransit =
-    orderStatus === 'IN_TRANSIT' || orderStatus === 'IN_TRANSIT_PPD';
+    orderStatus === 'IN_TRANSIT'
   const hasPackageDetails =
     orderData?.packageDetails && orderData.packageDetails.length > 0;
 
@@ -437,11 +438,37 @@ export default function ShipmentTrackingCard({
       {showQrModal && (
         <QRCodeModal
           onClose={() => setShowQrModal(false)}
+          type="b2b"
           setshowNftReceivedCard={setshowNftReceivedCard}
           setFlyDown={setFlyDown}
           transxOrderId={orderData?.id}
         />
       )}
+      {showNftReceivedCard && (
+          <NftReceivedCard
+            flipped={flipped}
+            setFlipped={setFlipped}
+            vanished={vanished}
+            setVanished={setVanished}
+            initial={initial}
+            setInitial={setInitial}
+          
+         
+            order={orderData}
+            id={orderData?.id}
+            name={
+              orderData?.PoType === 'Seller'
+                ? orderData?.seller?.businessName
+                : orderData?.PoType === 'Ppd'
+                ? orderData?.ppd?.businessName
+                : orderData?.PoType === 'Transx'
+                ? orderData?.transx?.businessName
+                : ''
+            }
+            setshowNftReceivedCard={setshowNftReceivedCard}
+            isfly={isflyDown}
+          />
+        )}
     </div>
   );
 }

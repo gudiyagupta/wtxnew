@@ -8,7 +8,7 @@ import { useLazyQuery } from '@apollo/client';
 
 const QRCodeModal = (props) => {
   const [scanned, setScanned] = useState(false);
-  const { setshowNftReceivedCard, setFlyDown } = props;
+  const { setshowNftReceivedCard, setFlyDown, type } = props;
   const [confirmDelivery] = useLazyQuery(CONFIRM_DELIVERY);
   const infoRows = useMemo(
     () => [
@@ -24,11 +24,17 @@ const QRCodeModal = (props) => {
   const callQuery = async (senderId, poId, mainOrderId) => {
     try {
       const { data } = await confirmDelivery({
-        variables: {
-          poId:mainOrderId? mainOrderId : poId,
-          senderId: senderId,
-          ...(mainOrderId && { transxOrderId: poId }),
-        },
+        variables:
+          type === 'b2b'
+            ? {
+                transxOrderId: poId,
+                senderId: senderId,
+              }
+            : {
+                poId: mainOrderId,
+                senderId: senderId,
+                transxOrderId: poId,
+              },
       });
       if (data?.confirmDelivery?.success) {
         toast.dismiss(toastId);
@@ -42,6 +48,9 @@ const QRCodeModal = (props) => {
         setTimeout(() => {
           setFlyDown(false);
         }, 500);
+        setTimeout(() => {
+          window.location.reload();
+        }, 5000);
       } else {
         toast.error(data?.confirmDelivery?.message);
         props.onClose();
@@ -62,9 +71,7 @@ const QRCodeModal = (props) => {
 
     // react-qr-scanner returns the decoded string, not an object.
     const qrText =
-      typeof result === 'string'
-        ? result
-        : result?.text || result?.data || '';
+      typeof result === 'string' ? result : result?.text || result?.data || '';
 
     if (!qrText) {
       toast.error('Invalid QR code');
@@ -73,12 +80,12 @@ const QRCodeModal = (props) => {
 
     try {
       const urlObj = new URL(qrText);
-      console.log("qrText",qrText)
-      console.log("urlObj",urlObj)
+      console.log('qrText', qrText);
+      console.log('urlObj', urlObj);
       setScanned(true);
       toastId = toast.loading('QR scanning..');
       const params = new URLSearchParams(urlObj.search);
-      console.log("params",params)
+      console.log('params', params);
       const senderId = params.get('senderId');
       const poId = params.get('poId');
       const mainOrderId = params.get('mainOrderId');
@@ -111,7 +118,10 @@ const QRCodeModal = (props) => {
           aria-labelledby="exampleModalCenterTitle"
           aria-hidden="true"
         >
-          <div className="modal-dialog modal-dialog-centered justify-content-center" role="document">
+          <div
+            className="modal-dialog modal-dialog-centered justify-content-center"
+            role="document"
+          >
             <div
               className="modal-content position-relative"
               style={{
@@ -121,7 +131,10 @@ const QRCodeModal = (props) => {
                 padding: '14px',
               }}
             >
-              <div className="position-absolute" style={{ right: 12, top: 6, zIndex: 2 }}>
+              <div
+                className="position-absolute"
+                style={{ right: 12, top: 6, zIndex: 2 }}
+              >
                 <img
                   src={CloseIcon.src}
                   alt="close"
@@ -131,7 +144,10 @@ const QRCodeModal = (props) => {
                 />
               </div>
 
-              <div className="d-flex flex-column align-items-center" style={{ marginTop: 32, padding: '0 8px' }}>
+              <div
+                className="d-flex flex-column align-items-center"
+                style={{ marginTop: 32, padding: '0 8px' }}
+              >
                 <div
                   style={{
                     width: '100%',
@@ -153,7 +169,11 @@ const QRCodeModal = (props) => {
                       constraints={{ video: { facingMode: 'environment' } }}
                       onError={handleError}
                       onScan={handleScan}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                      }}
                     />
                     <div
                       style={{
@@ -166,12 +186,18 @@ const QRCodeModal = (props) => {
                     />
                   </div>
                 </div>
-                <p className="text-center mb-2 mt-2" style={{ fontSize: 13, color: '#555' }}>
+                <p
+                  className="text-center mb-2 mt-2"
+                  style={{ fontSize: 13, color: '#555' }}
+                >
                   Scan QR from Driver App
                 </p>
               </div>
 
-              <div className="pt-2 pb-1" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+              <div
+                className="pt-2 pb-1"
+                style={{ fontFamily: 'DM Sans, sans-serif' }}
+              >
                 {infoRows.map((row) => (
                   <div
                     key={row.label}
@@ -185,7 +211,13 @@ const QRCodeModal = (props) => {
                     }}
                   >
                     <span style={{ fontWeight: 400 }}>{row.label}</span>
-                    <span style={{ fontWeight: 600, textAlign: 'right', color: '#393939' }}>
+                    <span
+                      style={{
+                        fontWeight: 600,
+                        textAlign: 'right',
+                        color: '#393939',
+                      }}
+                    >
                       {row.value}
                     </span>
                   </div>
