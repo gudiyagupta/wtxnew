@@ -13,6 +13,7 @@ const ConfirmTrackerBulk = (props: any) => {
   const [orderId, setOrderId] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [selectedAddress, setSelectedAddress] = useState<any>(null);
+  const [selectedAddressIndex, setSelectedAddressIndex] = useState<number>(-1);
   const [totalAmount, setTotalAmount] = useState<number>(0);
   const [feeValue, setFeeValue] = useState<number>(0);
 
@@ -31,28 +32,31 @@ const ConfirmTrackerBulk = (props: any) => {
   // Order tracker in bulk mutation
   const [orderTrackerInBulk] = useMutation(ORDER_TRACKER_IN_BULK);
 
-  // Extract addresses from seller data
+  // Extract addresses from step1Data.addresses array (delivery addresses)
+  const step1DataAddresses = sellerData?.getSellerDetailsById?.data?.step1Data?.addresses
+    ? Array.isArray(sellerData.getSellerDetailsById.data.step1Data.addresses)
+      ? sellerData.getSellerDetailsById.data.step1Data.addresses.map((addr: any) => ({
+          addressLine1: addr.addressLine1,
+          addressLine2: addr.addressLine2,
+          city: addr.city,
+          state: addr.provinceState,
+          provinceState: addr.provinceState,
+          country: addr.country,
+          postalCode: addr.zipPostalCode,
+          zipPostalCode: addr.zipPostalCode,
+        }))
+      : []
+    : [];
+
+  // Extract addresses from seller data.address (fallback)
   const addresses = sellerData?.getSellerDetailsById?.data?.address
     ? Array.isArray(sellerData.getSellerDetailsById.data.address)
       ? sellerData.getSellerDetailsById.data.address
       : [sellerData.getSellerDetailsById.data.address]
     : [];
 
-  // Extract step1Data address if available
-  const step1DataAddress = sellerData?.getSellerDetailsById?.data?.step1Data
-    ? {
-        addressLine1: sellerData.getSellerDetailsById.data.step1Data.addressLine,
-        city: sellerData.getSellerDetailsById.data.step1Data.city,
-        state: sellerData.getSellerDetailsById.data.step1Data.provinceState,
-        country: sellerData.getSellerDetailsById.data.step1Data.country,
-        postalCode: sellerData.getSellerDetailsById.data.step1Data.zipPostalCode,
-      }
-    : null;
-
-  // Combine all addresses
-  const allAddresses = step1DataAddress
-    ? [step1DataAddress, ...addresses]
-    : addresses;
+  // Use step1Data.addresses as primary, fallback to data.address if step1Data.addresses is empty
+  const allAddresses = step1DataAddresses.length > 0 ? step1DataAddresses : addresses;
 
   // Get platform fee value and calculate total amount
   useEffect(() => {
@@ -87,10 +91,11 @@ const ConfirmTrackerBulk = (props: any) => {
 
   // Set default selected address
   useEffect(() => {
-    if (allAddresses.length > 0 && !selectedAddress) {
+    if (allAddresses.length > 0 && selectedAddressIndex === -1) {
       setSelectedAddress(allAddresses[0]);
+      setSelectedAddressIndex(0);
     }
-  }, [allAddresses]);
+  }, [allAddresses, selectedAddressIndex]);
 
   // Call orderTrackerInBulk API when modal opens
   useEffect(() => {
@@ -211,16 +216,24 @@ const ConfirmTrackerBulk = (props: any) => {
                           <label
                             key={index}
                             className={`border rounded p-3 cursor-pointer ${
-                              selectedAddress === address ? 'border-primary bg-light' : ''
+                              selectedAddressIndex === index ? 'border-primary bg-light' : ''
                             }`}
                             style={{ cursor: 'pointer' }}
+                            onClick={() => {
+                              setSelectedAddress(address);
+                              setSelectedAddressIndex(index);
+                            }}
                           >
                             <input
                               type="radio"
                               name="address"
-                              checked={selectedAddress === address}
-                              onChange={() => setSelectedAddress(address)}
+                              checked={selectedAddressIndex === index}
+                              onChange={() => {
+                                setSelectedAddress(address);
+                                setSelectedAddressIndex(index);
+                              }}
                               className="me-2"
+                              onClick={(e) => e.stopPropagation()}
                             />
                             <span className="form-label-custom-1">
                               {formattedAddress(address)}
