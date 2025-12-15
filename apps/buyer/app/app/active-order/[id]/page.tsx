@@ -10,7 +10,7 @@ import { CONNECT_GOX_RFQ_ORDER } from '../../../../graphql/queries/new-rfq/new-r
 import { CenteredLoader } from 'apps/buyer/components';
 import {
   QuoteCardData,
-} from 'apps/buyer/components/new-rfq/quote-card';
+} from 'apps/buyer/components/new-rfq/new-rfq-card/quote-card';
 import { useMemo } from 'react';
 import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
 import toast from 'react-hot-toast';

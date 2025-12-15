@@ -8,7 +8,7 @@ import styles from './page.module.css';
 import {
   FilterOption,
   RfqToolbar,
-} from 'apps/buyer/components/new-rfq/rfq-toolbar';
+} from 'apps/buyer/components/new-rfq/common/rfq-toolbar';
 import { PoRfqCard } from 'apps/buyer/components/po-rfq-card';
 import { RfqItem, RfqStatus } from 'apps/buyer/components/new-rfq/types';
 import { useGetAllRFQs } from 'apps/buyer/services/rfqService';

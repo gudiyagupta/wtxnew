@@ -1,11 +1,11 @@
 'use client';
-import Link from 'next/link';
 import Image from 'next/image';
 import clsx from 'clsx';
 import styles from './rfq-selection.module.css';
 import sellerIcon from '../../../../assets/rfq/seller.png';
 import ppdIcon from '../../../../assets/rfq/ppd.png';
 import goxIcon from '../../../../assets/rfq/gox.png';
+import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 
 const rfqSections = [
   {
@@ -53,7 +53,9 @@ const RfqSelectionPage = () => {
   return (
     <div className={styles.pageBackground}>
       <div className={clsx('container-xl', styles.pageWrapper)}>
-        {/* <h1 className={styles.sectionTitle}>Create Request for Quotation</h1> */}
+        <TopHeader title="Create Request for Quotation"
+        backoption={true}
+        />
 
         <div className={styles.sectionsContainer}>
           {rfqSections.map((section) => (
@@ -73,19 +75,17 @@ const RfqSelectionPage = () => {
                     </div>
                     <div className={styles.rfqContent}>
                       <h3 className={styles.rfqTitle}>{option.title}</h3>
-                      <p className={styles.rfqDescription}>{option.description}</p>
+                      <p className={styles.rfqDescription}>
+                        {option.description}
+                      </p>
                     </div>
                     <div className={styles.rfqAction}>
-                      <Link
-                        href={option.href}
-                        className={clsx(
-                          'btn px-4 text-nowrap',
-                          styles.actionButton,
-                          option.selected && styles.actionButtonSelected
-                        )}
+                      <button
+                        className={styles.actionButton}
+                        onClick={() => (window.location.href = option.href)}
                       >
                         Select
-                      </Link>
+                      </button>
                     </div>
                   </div>
                 ))}

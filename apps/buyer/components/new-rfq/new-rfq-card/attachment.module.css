@@ -1,0 +1,75 @@
+.attachmentsSection {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .attachmentsList {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  
+  .attachmentLink {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #DFDFDF;
+    background: #ffffff;
+    color: #000000;
+    text-decoration: none;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s ease;
+    min-width: 0;
+  }
+  
+  .attachmentLink:hover {
+    background: #f9fafb;
+    border-color: #d0d5dd;
+  }
+  
+  .attachmentIcon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    object-fit: contain;
+  }
+  
+  .attachmentIconImage,
+  .attachmentIconDefault {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  
+  .attachmentIconImage {
+    background: #10b981;
+  }
+  
+  .attachmentIconDefault {
+    background: #6b7280;
+  }
+  
+  .attachmentIconLetter {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1;
+  }
+  
+  .attachmentName {
+    font-family: DM Sans;
+    font-weight: 400;
+    font-style: Regular;
+    font-size: 16px;
+    color:#000000
+    
+  }

@@ -1,0 +1,182 @@
+.rfqDetailsSection {
+  margin-top: 4px;
+}
+
+.rfqDetailsHeader {
+  background: #ffffff;
+  border: 1px solid #e6e6e8;
+  border-bottom: 1px solid #dfdfdf;
+  border-radius: 15px 15px 0 0;
+  padding: 12px 15px;
+}
+
+.rfqDetailsContainer {
+  background: #ffffff;
+  border: 1px solid #e6e6e8;
+  border-top: none;
+  /* border-radius: 0 0 15px 15px; */
+  padding: 12px 15px;
+}
+
+.rfqDetailsContainer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  position: relative;
+}
+
+.rfqDetailsContainer::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #e5e7eb;
+  transform: translateX(-50%);
+}
+
+.rfqDetailsLeft,
+.rfqDetailsRight {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rfqDetailsTitle {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-style: Bold;
+  font-size: 20px;
+  color: #393939;
+}
+
+.deliveryAddressTitle {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-style: Bold;
+  font-size: 16px;
+  color: #404040;
+}
+
+.rfqDetailRow {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.rfqDetailLabel {
+  font-family: DM Sans;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 16px;
+  color: #393939;
+}
+
+.addressLines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Show More/Less Button */
+.showMoreButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  color: #0088ff;
+  font-family: DM Sans;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 16px;
+}
+
+/* Expanded Details */
+.expandedDetails {
+  padding: 12px 15px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.preferredLocationSection,
+.procurementSection,
+.attachmentsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #393939;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.preferredLocationText {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-style: Bold;
+  font-size: 16px;
+  color: #393939;
+}
+
+.procurementDescription {
+  font-weight: 400 !important;
+}
+.horizontalRule {
+  border-bottom: 1px solid #dfdfdf;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .rfqDetailsContainer {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .rfqDetailsContainer::before {
+    display: none;
+  }
+
+  .rfqDetailsSection {
+    padding: 20px;
+  }
+
+  .rfqDetailsTitle,
+  .deliveryAddressTitle {
+    font-size: 16px;
+  }
+
+  .sectionTitle {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .rfqDetailsSection {
+    padding: 16px;
+  }
+
+  .rfqDetailsTitle,
+  .deliveryAddressTitle {
+    font-size: 16px;
+  }
+
+  .rfqDetailValue,
+  .procurementDescription,
+  .preferredLocationText,
+  .addressLine {
+    font-size: 14px;
+  }
+}

@@ -1,7 +1,8 @@
 import { EllipsisVertical } from 'lucide-react';
-import { RfqItem, RfqStatus } from './types';
+import { RfqItem, RfqStatus } from '../types';
 import parse from 'html-react-parser';
 import moment from 'moment';
+import styles from './rfq-card.module.css';
 
 type ToneKey = 'Success' | 'Warning' | 'Info' | 'Neutral' | 'Danger';
 
@@ -106,12 +107,10 @@ type CardVariant = 'default' | 'ongoing';
 
 export const RfqCard = ({
   rfq,
-  styles,
   variant = 'default',
   handleCardClick,
 }: {
   rfq: RfqItem;
-  styles: Record<string, string>;
   variant?: CardVariant;
   handleCardClick?: (id: string, typename: any) => void;
 }) => {
@@ -127,7 +126,7 @@ export const RfqCard = ({
 
   return (
     <article
-      className={`${cardClasses.join(' ')} cursor-pointer`}
+      className={`${cardClasses.join(' ')} cursor-pointer ${rfq.status === 'expired' ? styles.rfqCardExpired : ''}`}
       onClick={() => {
         if (handleCardClick && rfq.rfqStatus === 'Ongoing_Discussion') {
           handleCardClick(rfq?.id, rfq?.typename);
@@ -137,14 +136,14 @@ export const RfqCard = ({
       <header className={styles.rfqCardHeader}>
         <div>
           {formattedDateTime && (
-            <p className={styles.rfqDateTime} style={{ fontSize: '0.875rem', color: '#666', marginBottom: '4px' }}>
+            <p className={styles.rfqDateTime}>
               {formattedDateTime}
             </p>
           )}
           <h2 className={styles.rfqTitle}>
             {`RFQ${rfq?.id} - `}{rfq?.title}
           </h2>
-          <p className={styles.rfqSubtitle}>For {createdForLabel}</p>
+          <p className={styles.rfqDateTime}>For {createdForLabel}</p>
         </div>
         <div className={styles.cardActions}>
           <div>
@@ -165,7 +164,7 @@ export const RfqCard = ({
       </header>
 
       <p className={styles.rfqDescription}>{parse(rfq.description)}</p>
-
+<hr className={styles.rfqDescriptionSeparator}/>
       <div className="d-flex justify-content-between align-items-center">
         <div className={styles.rfqMeta}>
           {variant !== 'ongoing' && (
@@ -182,11 +181,11 @@ export const RfqCard = ({
             <span className={styles.badge}>{rfq.rfqStatus}</span>
             {/* Notification badge for Ongoing status */}
           </div>
-          <span className={styles.badge}>{rfq?.metrics?.views} Viewed</span>
+          <span className={styles.badge}>{rfq?.metrics?.views}  Viewed</span>
 
           {rfq.pendingActions !== undefined && rfq.pendingActions > 0 && (
             <span className={styles.badge}>
-              <span>{rfq?.pendingActions} Applied</span>
+              <span>{rfq?.pendingActions}  Applied</span>
             </span>
           )}
 
@@ -195,7 +194,8 @@ export const RfqCard = ({
               {rfq?.metrics?.replies} Replies
             </span> */}
             <span className={styles.badge}>
-              {rfq?.metrics?.quotations} New Quotations
+
+              {rfq?.metrics?.quotations}  New Quotations
             </span>
             {rfq?.isSampleOrder && (
               <span className={styles.badge}>Sample Order</span>
@@ -205,7 +205,7 @@ export const RfqCard = ({
         <div>
           {variant !== 'ongoing' && (
             <div
-              className={`${styles.expiryBadge} ${styles[`tone${expiryTone}`]}`}
+              className={styles.expiryBadge}
             >
               {formatExpiryLabel(rfq?.expiresOn)}
             </div>

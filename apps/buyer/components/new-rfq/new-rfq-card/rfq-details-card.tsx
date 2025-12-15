@@ -4,6 +4,7 @@ import { useState } from 'react';
 import moment from 'moment';
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import styles from './rfq-details-card.module.css';
+import { AttachmentList } from './attachment-List';
 
 interface RfqDetailsCardProps {
   rfqDetails?: {
@@ -122,21 +123,21 @@ export default function RfqDetailsCard({
       <div className={styles.rfqDetailsHeader}>
         <h2 className={styles.rfqDetailsTitle}>RFQ Details</h2>
       </div>
-      
+
       {/* Content Box */}
       <div className={styles.rfqDetailsContainer}>
         {/* Left Column - RFQ Details */}
         <div className={styles.rfqDetailsLeft}>
           <div className={styles.rfqDetailRow}>
             <span className={styles.rfqDetailLabel}>RFQ ID:</span>
-            <span className={styles.rfqDetailValue}>
+            <span className={styles.rfqDetailLabel}>
               {rfqDetails?.id || 'N/A'}
             </span>
           </div>
 
           <div className={styles.rfqDetailRow}>
             <span className={styles.rfqDetailLabel}>RFQ Raised Date:</span>
-            <span className={styles.rfqDetailValue}>
+            <span className={styles.rfqDetailLabel}>
               {formatDate(rfqDetails?.createdAt)}
             </span>
           </div>
@@ -145,7 +146,7 @@ export default function RfqDetailsCard({
             <span className={styles.rfqDetailLabel}>
               Expected Delivery Date:
             </span>
-            <span className={styles.rfqDetailValue}>
+            <span className={styles.rfqDetailLabel}>
               {formatDate(rfqDetails?.expectedDeliveryDate)}
             </span>
           </div>
@@ -154,7 +155,7 @@ export default function RfqDetailsCard({
             <>
               <div className={styles.rfqDetailRow}>
                 <span className={styles.rfqDetailLabel}>Qty for quote:</span>
-                <span className={styles.rfqDetailValue}>
+                <span className={styles.rfqDetailLabel}>
                   {rfqDetails?.quantity || 0} {rfqDetails?.unit || ''}
                 </span>
               </div>
@@ -163,7 +164,7 @@ export default function RfqDetailsCard({
                 <span className={styles.rfqDetailLabel}>
                   Integrity Tracker Required:
                 </span>
-                <span className={styles.rfqDetailValue}>
+                <span className={styles.rfqDetailLabel}>
                   {rfqDetails?.integrityTracker ? 'Yes' : 'No'}
                 </span>
               </div>
@@ -180,7 +181,7 @@ export default function RfqDetailsCard({
             >
               {showMoreDetails ? (
                 <>
-                  <span>See less</span>
+                  <span>See Less</span>
                   <ChevronUp size={16} />
                 </>
               ) : (
@@ -196,8 +197,6 @@ export default function RfqDetailsCard({
         {/* Right Column - Conditional layout */}
         {isTransxRFQ ? (
           <div className={styles.rfqDetailsRight}>
-            
-
             <div className={styles.rfqDetailRow}>
               <span className={styles.rfqDetailLabel}>Qty for quote:</span>
               <span className={styles.rfqDetailValue}>
@@ -230,13 +229,13 @@ export default function RfqDetailsCard({
             <h2 className={styles.deliveryAddressTitle}>Delivery Address</h2>
 
             <div className={styles.addressLines}>
-              <div className={styles.addressLine}>{formatAddressLine1()}</div>
-              <div className={styles.addressLine}>{formatAddressLine2()}</div>
+              <div className={styles.rfqDetailValue}>
+                {formatAddressLine1()}
+              </div>
+              <div className={styles.rfqDetailValue}>
+                {formatAddressLine2()}
+              </div>
             </div>
-
-            {/* <div className={styles.contactPerson}>
-              {rfqDetails?.buyerName || 'N/A'}
-            </div> */}
           </div>
         )}
       </div>
@@ -248,9 +247,12 @@ export default function RfqDetailsCard({
           {rfqDetails?.preferredLocation && (
             <div className={styles.preferredLocationSection}>
               <h3 className={styles.sectionTitle}>Preferred Vendor Location</h3>
-              <p className={styles.preferredLocationText}>
+              <p
+                className={`${styles.preferredLocationText} ${styles.procurementDescription}`}
+              >
                 {rfqDetails.preferredLocation}
               </p>
+              <hr className={styles.horizontalRule} />
             </div>
           )}
 
@@ -268,70 +270,7 @@ export default function RfqDetailsCard({
 
           {/* Attached Documents */}
           {rfqDetails?.attachments && rfqDetails.attachments.length > 0 && (
-            <div className={styles.attachmentsSection}>
-              <h3 className={styles.sectionTitle}>Attached Documents</h3>
-              <div className={styles.attachmentsList}>
-                {rfqDetails.attachments.map((attachment, index) => {
-                  const fileExtension =
-                    attachment.url?.split('.').pop()?.toLowerCase() || '';
-                  const fileName = attachment.name || attachment.url || '';
-                  const lowerFileName = fileName.toLowerCase();
-
-                  // Determine file type
-                  const isPDF =
-                    fileExtension === 'pdf' ||
-                    attachment.type === 'pdf' ||
-                    lowerFileName.endsWith('.pdf');
-                  const isWord =
-                    fileExtension === 'doc' ||
-                    fileExtension === 'docx' ||
-                    attachment.type === 'word' ||
-                    attachment.type === 'doc' ||
-                    attachment.type === 'docx' ||
-                    lowerFileName.endsWith('.doc') ||
-                    lowerFileName.endsWith('.docx');
-                  const isImage =
-                    attachment.type === 'image' ||
-                    ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(
-                      fileExtension
-                    );
-
-                  // Get attachment icon class and letter
-                  let iconClass = styles.attachmentIconDefault;
-                  let iconLetter = '?';
-
-                  if (isPDF) {
-                    iconClass = styles.attachmentIconPdf;
-                    iconLetter = 'A';
-                  } else if (isWord) {
-                    iconClass = styles.attachmentIconWord;
-                    iconLetter = 'W';
-                  } else if (isImage) {
-                    iconClass = styles.attachmentIconImage;
-                    iconLetter = 'I';
-                  }
-
-                  return (
-                    <a
-                      key={attachment.id || index}
-                      href={attachment.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.attachmentLink}
-                    >
-                      <div className={iconClass}>
-                        <span className={styles.attachmentIconLetter}>
-                          {iconLetter}
-                        </span>
-                      </div>
-                      <span className={styles.attachmentName}>
-                        {attachment.name || `Document ${index + 1}`}
-                      </span>
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
+            <AttachmentList attachments={rfqDetails?.attachments} />
           )}
         </div>
       )}

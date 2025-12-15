@@ -21,3 +21,8 @@ export { default as TRANSACTION_ICON } from './transaction.png';
 export { default as VOICE_ICON } from './voice.png';
 export { default as LISTED_ORDER_ICON } from './listed-order.png';
 export { default as MANAGE_RFQ_ICON } from './manage-rfq.png';
+export { default as BACK_ICON } from './back-arrow.png';
+export { default as PDF_ICON } from './pdf.png';
+export { default as WORD_ICON } from './ms-word.png';
+
+

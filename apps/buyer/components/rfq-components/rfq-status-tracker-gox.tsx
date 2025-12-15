@@ -285,7 +285,7 @@ export default function RFQStatusTrackerGox({
       </div>
 
       {/* Payment Verified Action Section - Show when On Hold based on timeline or status */}
-      {statusToUse === 'PAYMENT_INITIATED'||statusToUse === 'ON_HOLD'||statusToUse === 'PROCESSING' && (
+      {(statusToUse === 'PAYMENT_INITIATED'|| statusToUse === 'ON_HOLD'|| statusToUse === 'PROCESSING') && (
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>
             {statusToUse === 'PAYMENT_INITIATED'
@@ -353,9 +353,9 @@ export default function RFQStatusTrackerGox({
             ) : ''}
           </div>
         </div>
-      )}
+       )} 
       {
-        statusToUse === 'READY_FOR_PICKUP' && (
+        (statusToUse === 'READY_FOR_PICKUP' || statusToUse === 'IN_TRANSIT') && (
     
       <ShipmentTrackingCard
       orderData={orderData}

@@ -8,12 +8,15 @@ import { ArrowLeft } from 'lucide-react';
 import {
   QuoteCard,
   QuoteCardData,
-} from 'apps/buyer/components/new-rfq/quote-card';
-import { RfqToolbar } from 'apps/buyer/components/new-rfq/rfq-toolbar';
-import RfqDetailsCard from 'apps/buyer/components/new-rfq/rfq-details-card';
+} from 'apps/buyer/components/new-rfq/new-rfq-card/quote-card';
+import { RfqToolbar } from 'apps/buyer/components/new-rfq/common/rfq-toolbar';
+import RfqDetailsCard from 'apps/buyer/components/new-rfq/new-rfq-card/rfq-details-card';
 import { CenteredLoader } from 'apps/buyer/components';
 import { GET_ALL_OPEN_QUOTE } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import styles from './page.module.css';
+import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
+import { TopStatusSection } from 'apps/buyer/components/new-rfq/common/top-status-section';
+import { NoResult } from 'apps/buyer/components/new-rfq/common/no-result';
 
 type StatusValue = 'all' | 'active' | 'pending' | 'closed';
 type SortKey = 'Sort By' | 'asc' | 'desc';
@@ -104,7 +107,7 @@ const mapQuoteToCardData = (
     productId: quote?.productId || '',
     sellerName: quote?.sellerName || 'N/A',
     sellerImage: quote?.sellerImage?.image || '',
-    isVerified: quote?.sellerVerified || false,
+    isVerified: quote?.sellerVerified || true,
     rating: rating,
     isSelectedForPayment: quote?.isSelectedForPayment || false,
     address: address,
@@ -117,7 +120,7 @@ const mapQuoteToCardData = (
     hsCode: quote?.hsnCode || undefined,
     category: quote?.categoryName || undefined,
     subCategory: quote?.subCategoryName || undefined,
-    isHighlighted: isHighlighted,
+    isHighlighted:   isHighlighted       ,
     quotationDate: quote?.createdAt || quote?.quoteCreatedAt || '',
     // Transport RFQ specific fields
     transportType: transportType,
@@ -150,8 +153,11 @@ export default function OpenRfqPage() {
   const [filterInput, setFilterInput] = useState<any>({
     sort: 'NEW_TO_OLD',
     rankSort: true,
+    search: null,
+    minRating: null,
   });
-const sourcing = searchParams?.get('sourcing') || '';
+  const [minRating, setMinRating] = useState<number | null>(null);
+  const sourcing = searchParams?.get('sourcing') || '';
   // Fetch quotes using GET_ALL_OPEN_QUOTE
   const { loading: quotesLoading, data: quotesData } = useQuery(
     GET_ALL_OPEN_QUOTE,
@@ -210,11 +216,24 @@ const sourcing = searchParams?.get('sourcing') || '';
         rfqDetails
       )
     );
-  }, [quotes, filterInput?.rankSort, filterInput?.sort, sortValue, sourcing, rfqDetails]);
+  }, [
+    quotes,
+    filterInput?.rankSort,
+    filterInput?.sort,
+    sortValue,
+    sourcing,
+    rfqDetails,
+  ]);
 
   // Filter quotes based on UI filters
   const filteredSuppliers = useMemo(() => {
     let result = [...mappedQuotes];
+
+    if (filterInput?.minRating) {
+      result = result.filter(
+        (supplier) => (supplier.rating || 0) >= filterInput.minRating
+      );
+    }
 
     // Filter by search
     if (searchValue.trim()) {
@@ -230,10 +249,15 @@ const sourcing = searchParams?.get('sourcing') || '';
     // Note: Sorting is handled both by backend (via filterInput.sort) and client-side (as fallback in mappedQuotes)
 
     return result;
-  }, [mappedQuotes, searchValue]);
+  }, [mappedQuotes, searchValue, filterInput?.minRating]);
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setSearchValue(event.target.value);
+    const value = event.target.value;
+    setSearchValue(value);
+    setFilterInput((prev: any) => ({
+      ...prev,
+      search: value.trim() ? value : null,
+    }));
   };
 
   const handleStatusChange = (event: ChangeEvent<HTMLSelectElement>) => {
@@ -296,56 +320,48 @@ const sourcing = searchParams?.get('sourcing') || '';
       ) : (
         <>
           <div className={styles.inner}>
-            {/* Header Section */}
-            <div className={styles.header}>
-              <div className={styles.headerLeft}>
-                <button
-                  onClick={() => router.back()}
-                  className={styles.backButton}
-                  aria-label="Go back"
-                >
-                  <ArrowLeft size={20} />
-                </button>
-                <h1 className={styles.pageTitle}>
-                  {rfqDetails?.productName || 'RFQ Details'}
-                </h1>
-              </div>
-            </div>
+            <TopHeader title={rfqDetails?.productName} backoption={true} />
 
-            {/* Status Buttons Section */}
-            <div className={styles.statusSection}>
-              <div className={styles.statusButtons}>
-                <button
-                  className={`${styles.statusButton} ${styles.statusButtonActive}`}
-                >
-                  Active
-                </button>
-                <button className={styles.statusButton}>Open RFQ</button>
-                <button className={styles.statusButton}>
-                  {rfqDetails?.totalView || 0} Viewed
-                </button>
-                <button className={styles.statusButton}>
-                  {rfqDetails?.currentBids || 0} New Quotations
-                </button>
-              </div>
-              <button className={styles.daysButton}>
-                Expired in {getExpiryDays()}
-              </button>
-            </div>
+            <TopStatusSection
+              totalView={rfqDetails?.totalView}
+              currentBids={rfqDetails?.currentBids}
+              getExpiryDays={getExpiryDays}
+            />
 
             {/* RFQ Details Section */}
             <RfqDetailsCard rfqDetails={rfqDetails} sourcing={sourcing} />
 
             {/* Search and Filter Toolbar */}
             <RfqToolbar
-              styles={styles}
+              placeholder="Search by Quote ID or Name"
               searchValue={searchValue}
+              rankSort={filterInput?.rankSort ?? true}
+              onRankSortChange={(event) =>
+                setFilterInput((prev: any) => ({
+                  ...prev,
+                  rankSort: event.target.checked,
+                }))
+              }
+              showRatingFilter={true}
+              showSortFilter={true}
               onSearchChange={handleSearchChange}
               statusValue={statusValue}
               onStatusChange={handleStatusChange}
               statusOptions={statusOptions}
               sortValue={sortValue}
               onSortChange={handleSortChange}
+              minRating={minRating}
+              onMinRatingChange={(event) => {
+                const value = event.target.value;
+                const ratingValue =
+                  value === '' ? null : Number.parseInt(value, 10);
+                setMinRating(ratingValue);
+                setFilterInput((prev: any) => ({
+                  ...prev,
+                  minRating: ratingValue,
+                }));
+              }}
+              showAiFilter={true}
               sortOptions={sortOptions}
             />
 
@@ -367,11 +383,8 @@ const sourcing = searchParams?.get('sourcing') || '';
                   />
                 ))
               ) : (
-                <div className={styles.emptyState}>
-                  <p className={styles.emptyText}>
-                    No suppliers found matching your criteria.
-                  </p>
-                </div>
+                <NoResult title="No Quotes Found" />
+               
               )}
             </div>
           </div>
