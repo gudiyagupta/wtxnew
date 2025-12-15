@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import { FilterToolbar } from '../../../components/table-header/filter-toolbar';
 import { DynamicTable, DynamicTableColumn } from '../../../components/table/dynamic-table';
 import CustomPaginationSeller from '../../../components/pagination/CustomPaginationSeller';
-import { GET_ALL_TRACKERS, GET_TRACKER_INVENTORY } from '../../../graphql/queries/tracker';
+import { GET_ALL_TRACKERS, GET_TRACKER_INVENTORY, GET_TRACKER_ORDERS_BY_SELLER_ID } from '../../../graphql/queries/tracker';
 import { useDebounce } from '../../../hooks/useDebounce';
 import CenteredLoader from '../../../components/spinner/CenteredLoader';
 import styles from './tracker-manager.module.css';
@@ -56,6 +56,7 @@ const TrackerManagerPage = () => {
   const [sendAmount, setSendAmount] = useState<string>('');
   const [platformAmount, setPlatformAmount] = useState<string>('');
   const [activeOrderId, setActiveOrderId] = useState<string | null>(null);
+  const [trackerOrders, setTrackerOrders] = useState<any[]>([]);
 
   const debouncedSearch = useDebounce(searchTerm, 1000);
 
@@ -101,6 +102,15 @@ const TrackerManagerPage = () => {
     fetchPolicy: 'network-only',
     skip: !sellerId,
   });
+
+  // Fetch tracker orders by seller ID
+  const { data: trackerOrdersData, loading: trackerOrdersLoading, refetch: refetchTrackerOrders } = useQuery(
+    GET_TRACKER_ORDERS_BY_SELLER_ID,
+    {
+      fetchPolicy: 'network-only',
+      skip: !sellerId,
+    }
+  );
 
   // Map API data to Tracker interface
   const trackers: Tracker[] = useMemo(() => {
@@ -202,10 +212,11 @@ const TrackerManagerPage = () => {
           input: {
             accountId: sellerId,
             amount: orderData.totalAmount.toFixed(2),
-            receipientEmail: 'vani@yopmail.com',
-            receipientName: 'WTX',
+            // receipientEmail: 'vani@yopmail.com',
+            // receipientName: 'WTX',
             receipientType: 'ADMIN',
             image: receiptUrl,
+            // receipientId:''
             referenceId: transactionId,
             paymentBy: 'TRACKER',
             trackerDeliveryAddress: orderData.selectedAddress,
@@ -220,6 +231,7 @@ const TrackerManagerPage = () => {
         setOrderData(null);
         // Refetch trackers after payment
         refetch();
+        refetchTrackerOrders();
         // Keep the order ID for marking as delivered
       } else {
         toast.error(data?.createPayment?.message);
@@ -232,18 +244,44 @@ const TrackerManagerPage = () => {
     }
   };
 
-  // Get active order ID from state or trackers (first tracker with a valid orderId)
-  const currentActiveOrderId = useMemo(() => {
-    if (activeOrderId) return activeOrderId;
-    const trackerWithOrder = trackers.find(
-      (tracker) => tracker.orderId && tracker.orderId !== '-'
-    );
-    return trackerWithOrder?.orderId || null;
-  }, [activeOrderId, trackers]);
+  // Get all tracker orders from API (excluding delivered orders)
+  useEffect(() => {
+    if (trackerOrdersData?.getTrackerOrdersBySellerId?.success && trackerOrdersData?.getTrackerOrdersBySellerId?.data) {
+      const ordersData = trackerOrdersData.getTrackerOrdersBySellerId.data;
+      // Handle both array and single object responses
+      const orders = Array.isArray(ordersData) ? ordersData : [ordersData];
+      
+      if (orders.length > 0) {
+        // Filter out delivered orders - only show non-delivered orders
+        const nonDeliveredOrders = orders.filter((order: any) => 
+          order.orderStatus && 
+          order.orderStatus.toLowerCase() !== 'delivered'
+        );
+        
+        // Store only non-delivered orders
+        setTrackerOrders(nonDeliveredOrders);
+        
+        // Set the first non-delivered order as active for backward compatibility
+        const activeOrder = nonDeliveredOrders.length > 0 
+          ? nonDeliveredOrders.find((order: any) => 
+              order.orderStatus && 
+              order.orderStatus.toLowerCase() !== 'cancelled'
+            ) || nonDeliveredOrders[0]
+          : null;
+        
+        if (activeOrder) {
+          setActiveOrderId(activeOrder._id);
+          setTrackerQuantity(activeOrder.totalTrackerQuantity || 100);
+        }
+      } else {
+        setTrackerOrders([]);
+      }
+    }
+  }, [trackerOrdersData]);
 
-  const handleMarkAsDelivered = async () => {
-    if (!currentActiveOrderId) {
-      toast.error('No active tracker order found');
+  const handleMarkAsDelivered = async (orderId: string) => {
+    if (!orderId) {
+      toast.error('No order ID provided');
       return;
     }
 
@@ -251,7 +289,7 @@ const TrackerManagerPage = () => {
     try {
       const { data } = await markTrackerOrderAsDelivered({
         variables: {
-          orderId: currentActiveOrderId,
+          orderId: orderId,
         },
       });
 
@@ -259,6 +297,7 @@ const TrackerManagerPage = () => {
         toast.success(data?.markTrackerOrderAsDelivered?.message || 'Order marked as delivered successfully');
         // Refetch trackers to update the UI
         refetch();
+        refetchTrackerOrders();
       } else {
         toast.error(data?.markTrackerOrderAsDelivered?.message || 'Failed to mark order as delivered');
       }
@@ -270,9 +309,13 @@ const TrackerManagerPage = () => {
     }
   };
 
-  const handleTrackNow = () => {
-    // Handle track now logic
-    console.log('Track now');
+  const handleTrackNow = (trackingLink?: string) => {
+    // Handle track now logic - open tracking link if available
+    if (trackingLink) {
+      window.open(trackingLink, '_blank');
+    } else {
+      toast.error('Tracking link not available');
+    }
   };
 
   const handlePageChange = (selected: number) => {
@@ -327,25 +370,64 @@ const TrackerManagerPage = () => {
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
-        {/* Active Tracker Order Banner */}
-        <div className={styles.orderBanner}>
-          <div className={styles.bannerContent}>
-            <div className={styles.bannerLeft}>
-              <span className={styles.bannerLabel}>Active Tracker Order</span>
-              <span className={styles.orderId}>{currentActiveOrderId || 'No Active Order'}</span>
-              <span className={styles.trackerCount}>{trackerQuantity} Trackers</span>
-              <span className={styles.shippedBadge}>Shipped</span>
-            </div>
-            <div className={styles.bannerActions}>
-              <button className={styles.markDeliveredBtn} onClick={handleMarkAsDelivered}>
-                Mark as Delivered
-              </button>
-              <button className={styles.trackNowBtn} onClick={handleTrackNow}>
-                Track Now
-              </button>
+        {/* Tracker Orders Banners */}
+        {trackerOrdersLoading ? (
+          <div className={styles.orderBanner}>
+            <div className={styles.bannerContent}>
+              <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '60px' }}>
+                <div className="spinner-border text-primary" role="status"></div>
+              </div>
             </div>
           </div>
-        </div>
+        ) : trackerOrders.length > 0 ? (
+          trackerOrders.map((order: any) => {
+            const isDelivered = order.orderStatus?.toLowerCase() === 'delivered';
+            return (
+              <div key={order._id} className={styles.orderBanner} style={{ marginBottom: '16px' }}>
+                <div className={styles.bannerContent}>
+                  <div className={styles.bannerLeft}>
+                    <span className={styles.bannerLabel}>Tracker Order</span>
+                    <span className={styles.orderId}>{order._id || 'N/A'}</span>
+                    <span className={styles.trackerCount}>
+                      {order.totalTrackerQuantity || 0} Trackers
+                    </span>
+                    {order.orderStatus && (
+                      <span className={styles.shippedBadge}>
+                        {order.orderStatus.charAt(0).toUpperCase() + order.orderStatus.slice(1)}
+                      </span>
+                    )}
+                  </div>
+                  <div className={styles.bannerActions}>
+                    {!isDelivered && (
+                      <button 
+                        className={styles.markDeliveredBtn} 
+                        onClick={() => handleMarkAsDelivered(order._id)}
+                      >
+                        Mark as Delivered
+                      </button>
+                    )}
+                    <button 
+                      className={styles.trackNowBtn} 
+                      onClick={() => handleTrackNow(order.trackingLink)}
+                      disabled={!order.trackingLink}
+                    >
+                      Track Now
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <div className={styles.orderBanner}>
+            <div className={styles.bannerContent}>
+              <div className={styles.bannerLeft}>
+                <span className={styles.bannerLabel}>No Tracker Orders</span>
+                <span className={styles.orderId}>No orders found</span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Summary Cards and Buy Section */}
         <div className={styles.summarySection}>

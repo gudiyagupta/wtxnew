@@ -45,3 +45,21 @@ export const GET_TRACKER_INVENTORY = gql`
   }
 `;
 
+export const GET_TRACKER_ORDERS_BY_SELLER_ID = gql`
+  query GetTrackerOrdersBySellerId {
+    getTrackerOrdersBySellerId {
+      success
+      message
+      data {
+        _id
+        orderStatus
+        totalTrackerQuantity
+        trackingLink
+        userId
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;
+
