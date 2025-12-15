@@ -1,7 +1,7 @@
 .pageBackground {
   background-color: #ffffff;
   min-height: calc(100vh - 112px);
-  padding: 32px 0 72px;
+  margin-bottom: 10px;
 }
 
 .pageWrapper {
@@ -9,14 +9,6 @@
   flex-direction: column;
   gap: 32px;
 }
-
-.sectionTitle {
-  font-size: 24px;
-  font-weight: 600;
-  color: #1a1a1a;
-  margin: 0;
-}
-
 .sectionsContainer {
   display: flex;
   flex-direction: column;
@@ -30,10 +22,13 @@
 }
 
 .sectionHeader {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-style: Bold;
   font-size: 20px;
-  font-weight: 600;
-  color: #1a1a1a;
-  margin: 0;
+  line-height: 29px;
+  letter-spacing: 0%;
+  color: #404040;
 }
 
 .cardList {
@@ -43,7 +38,7 @@
 }
 
 .groupedCardContainer {
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d7d7d7;
   border-radius: 16px;
   background-color: #ffffff;
   overflow: hidden;
@@ -72,11 +67,10 @@
   /* background-color: #f9fafb; */
   transform: none;
   box-shadow: none;
-  border-color: transparent;
 }
 
 .rfqCard {
-  border: 1px solid #D7D7D7;
+  border: 1px solid #d7d7d7;
   border-radius: 10px;
   padding: 28px 24px;
   background-color: #ffffff;
@@ -85,8 +79,6 @@
   align-items: center;
   gap: 24px;
 }
-
-
 
 .rfqIcon {
   flex-shrink: 0;
@@ -112,17 +104,23 @@
 }
 
 .rfqTitle {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: #1f2937;
+  font-family: DM Sans;
+  font-weight: 700;
+  font-style: Bold;
+  font-size: 16px;
+  line-height: 160%;
+  letter-spacing: 0%;
+  color: #404040;
 }
 
 .rfqDescription {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: #6b7280;
+  font-family: DM Sans;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 16px;
+  line-height: 160%;
+  letter-spacing: 0%;
+  color: #40404080;
 }
 
 .rfqAction {
@@ -130,97 +128,26 @@
 }
 
 .actionButton {
+  border: 1px solid #404040 !important;
   min-width: 112px !important;
-  height: 40px !important;
+  height: 43px !important;
   border-radius: 10px !important;
-  border: 1px solid #D7D7D7 !important;
   color: #404040 !important;
   background-color: #ffffff !important;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease !important;
-  font-weight: 500;
-  padding: 8px 16px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  font-family: DM Sans;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 16px;
+  line-height: 160%;
+  letter-spacing: 0%;
 }
-
-.actionButton,
-.actionButton *,
-.btn.actionButton,
-.btn.actionButton *,
-a.actionButton,
-a.btn.actionButton,
-a.actionButton:hover,
-a.btn.actionButton:hover,
-.actionButton:hover,
-.actionButton:focus,
-.actionButton:active,
-.actionButton:focus-visible,
-.btn.actionButton:hover,
-.btn.actionButton:focus,
-.btn.actionButton:active {
-  border-radius: 10px !important;
-}
-
-.actionButton:hover,
-.btn.actionButton:hover,
-a.actionButton:hover,
-a.btn.actionButton:hover {
-  border-color: #D7D7D7 !important;
-  border-radius: 10px !important;
-}
-
-.actionButton:focus,
-.actionButton:active,
-.actionButton:focus-visible,
-.btn.actionButton:focus,
-.btn.actionButton:active {
-  border-radius: 10px !important;
-  outline: none !important;
-}
-
-.actionButtonSelected {
+.actionButton:hover {
   background-color: #404040 !important;
   color: #ffffff !important;
   border-color: #404040 !important;
   border-radius: 10px !important;
 }
 
-.actionButtonSelected,
-.actionButtonSelected *,
-.btn.actionButtonSelected,
-.btn.actionButtonSelected *,
-a.actionButtonSelected,
-a.btn.actionButtonSelected,
-a.actionButtonSelected:hover,
-a.btn.actionButtonSelected:hover,
-.actionButtonSelected:hover,
-.actionButtonSelected:focus,
-.actionButtonSelected:active,
-.actionButtonSelected:focus-visible,
-.btn.actionButtonSelected:hover,
-.btn.actionButtonSelected:focus,
-.btn.actionButtonSelected:active {
-  border-radius: 10px !important;
-}
-
-.actionButtonSelected:hover,
-.btn.actionButtonSelected:hover,
-a.actionButtonSelected:hover,
-a.btn.actionButtonSelected:hover {
-  background-color: #2d2d2d !important;
-  border-color: #2d2d2d !important;
-  border-radius: 10px !important;
-}
-
-.actionButtonSelected:focus,
-.actionButtonSelected:active,
-.actionButtonSelected:focus-visible,
-.btn.actionButtonSelected:focus,
-.btn.actionButtonSelected:active {
-  border-radius: 10px !important;
-  outline: none !important;
-}
 @media (max-width: 992px) {
   .pageBackground {
     padding: 28px 0 60px;
@@ -311,4 +238,3 @@ a.btn.actionButtonSelected:hover {
     height: 50px;
   }
 }
-

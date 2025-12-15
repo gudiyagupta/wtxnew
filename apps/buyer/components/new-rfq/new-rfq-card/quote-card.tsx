@@ -1,6 +1,6 @@
 import moment from 'moment';
 import styles from './quote-card.module.css';
-import { NO_PROFILE_IMAGE } from '../../assets';
+import { NO_PROFILE_IMAGE } from '../../../assets';
 
 export interface QuoteCardData {
   id: string;
@@ -160,27 +160,8 @@ export const QuoteCard = ({
           <span
             className={`${styles.verifiedBadge} d-inline-flex align-items-center`}
           >
-            <div className={styles.shieldIcon}>
-              <svg
-                viewBox="0 0 24 24"
-                fill="#000000"
-                className={styles.shieldSvg}
-              >
-                <path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z" />
-              </svg>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className={styles.checkmarkSvg}
-              >
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-            </div>
-            <span className={styles.verifiedText}>Verified Profile</span>
+            
+           
           </span>
         </div>
       )}
@@ -347,14 +328,15 @@ export const QuoteCard = ({
                 Transport Type: {formatTransportType()}
               </p>
             )} */}
+            <div className='d-flex align-items-center gap-5'>
             <p className={styles.sellerName}>
               {isTransxRFQ && quote.transxName
                 ? quote.transxName
                 : quote.sellerName}
             </p>
             {/* {quote.rating > 0 && ( */}
-            <div className={`${styles.rating} d-flex align-items-center`}>
-              <div className={`${styles.stars} d-flex align-items-center`}>
+            
+              <div className={`${styles.stars} d-flex align-items-center gap-1 mb-4`}>
                 {[...Array(5)].map((_, i) => (
                   <svg
                     key={`star-${i}`}
@@ -368,12 +350,12 @@ export const QuoteCard = ({
                   </svg>
                 ))}
               </div>
-              <span className={styles.ratingValueInline}>
-                {quote.rating.toFixed(1)}
-              </span>
+             
+            
             </div>
+          
             {/* )} */}
-            <p className={styles.address}>
+            <p className={styles.sellerName}>
               {quote.farmName && !isTransxRFQ && (
                 <span className={styles.farmName}>{quote.farmName}, </span>
               )}

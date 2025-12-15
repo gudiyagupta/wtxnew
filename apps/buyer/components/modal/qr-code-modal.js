@@ -25,9 +25,9 @@ const QRCodeModal = (props) => {
     try {
       const { data } = await confirmDelivery({
         variables: {
-          poId:mainOrderId ,
+          poId:mainOrderId? mainOrderId : poId,
           senderId: senderId,
-          transxOrderId: poId,
+          ...(mainOrderId && { transxOrderId: poId }),
         },
       });
       if (data?.confirmDelivery?.success) {

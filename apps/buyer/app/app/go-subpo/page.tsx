@@ -3,12 +3,12 @@
 import { ChangeEvent, useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
 import styles from './page.module.css';
-import { EmptyState } from 'apps/buyer/components/new-rfq/empty-rfq';
+import { EmptyState } from 'apps/buyer/components/new-rfq/ui component/empty-rfq';
 import {
   FilterOption,
   RfqToolbar,
-} from 'apps/buyer/components/new-rfq/rfq-toolbar';
-import { RfqCard } from 'apps/buyer/components/new-rfq/rfq-card';
+} from 'apps/buyer/components/new-rfq/common/rfq-toolbar';
+import { RfqCard } from 'apps/buyer/components/new-rfq/new-rfq-card/rfq-card';
 import { RfqItem, RfqStatus } from 'apps/buyer/components/new-rfq/types';
 import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
 import { CustomPagination, CenteredLoader } from 'apps/buyer/components';

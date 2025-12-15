@@ -8,7 +8,7 @@ import { ArrowLeft, Printer, MoreVertical } from 'lucide-react';
 import {
   QuoteCard,
   QuoteCardData,
-} from 'apps/buyer/components/new-rfq/quote-card';
+} from 'apps/buyer/components/new-rfq/new-rfq-card/quote-card';
 import { CenteredLoader } from 'apps/buyer/components';
 import { GET_RFQ_QUOTE_DETAIL,GET_TRANSX_RFQ_DETAIL, SELECT_PAYMENT_CLICK, UNSELECT_PAYMENT_CLICK } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import PaymentSection from 'apps/buyer/components/rfq-components/payment-section';
