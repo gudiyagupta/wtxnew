@@ -311,7 +311,7 @@ Please ensure you mention your RFQ or Invoice Number in the payment reference. O
           {/* Payment Button */}
           <div className={styles.paymentButtonContainer}>
             <button 
-              className={styles.payButton}
+              className={styles.payButtonPayment}
               onClick={handlePayClick}
               disabled={platformFeeLoading}
             >
