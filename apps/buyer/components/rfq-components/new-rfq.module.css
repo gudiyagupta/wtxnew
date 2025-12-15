@@ -1016,6 +1016,18 @@ color:#404040
 
 .payButton {
   padding: 12px 32px;
+  background: #404040;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'DM Sans', sans-serif;
+}
+.payButtonPayment {
+  padding: 12px 32px;
   width:100%;
   background: #404040;
   color: #ffffff;
