@@ -253,7 +253,7 @@ export default function GoSubpoPage() {
             onBrowse={() => {
               router.push('/app/products');
             }}
-            styles={styles}
+            
           />
         </>
       ) : (
@@ -267,7 +267,7 @@ export default function GoSubpoPage() {
           </header>
 
           <RfqToolbar
-            styles={styles}
+            
             searchValue={searchTerm}
             onSearchChange={handleSearchChange}
             statusValue={statusFilter}
@@ -296,7 +296,7 @@ export default function GoSubpoPage() {
                   >
                     <RfqCard
                       rfq={rfq}
-                      styles={styles}
+                      
                     //   handleCardClick={handleCardClick}
                     />
                   </div>
