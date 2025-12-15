@@ -258,9 +258,10 @@ export default function RFQDetailsSection({
     <div className={className}>
       {/* Transport Details Card */}
       <div className={styles.combinedDetailsCard}>
-        <div className={styles.transportHeader}>
+        <div className={styles.transportHeader} >
           <h3 className={styles.transportTitle}>Transport Details</h3>
         </div>
+          <hr className={styles.panelTitleLine}/>
 
         <div className={styles.transportGrid}>
           {/* Left column: Package + Tracker */}
@@ -409,7 +410,6 @@ export default function RFQDetailsSection({
               </div>
             )}
           </div>
-
           {/* Right column: Pickup Address + Seller Name */}
           <div className={styles.transportRight}>
             <div className={styles.detailsSubSection}>
@@ -467,9 +467,16 @@ export default function RFQDetailsSection({
             {parse(quoteData?.additionalNotes ||
               rfqData?.additionalNotes ||
               'No additional notes available.')}
+              
           </p>
-          <p className={styles.negotiationText}>Further Negotiation Possible</p>
-          <span>{quoteData?.furtherNegotiationPossible ? 'Yes' : 'No'}</span>
+          {
+            quoteData?.furtherNegotiationPossible && (
+              <>
+                <p className={styles.negotiationText}>Further Negotiation Possible</p>
+                
+              </>
+            )
+          }
         </div>
       </div>
     </div>

@@ -15,6 +15,8 @@ export const TopHeader = ({
   const router = useRouter();
   return (
     <div className={`top-header-section ${backoption ? 'gap-4' : 'gap-2'}`}>
+      
+
       {backoption ? (
         <div className="cursor-pointer" onClick={() => router.back()}>
           <img
@@ -27,6 +29,7 @@ export const TopHeader = ({
         <div className="top-header-title">{count}</div>
       )}
       <div className="top-header-title">{title}</div>
+    
     </div>
   );
 };

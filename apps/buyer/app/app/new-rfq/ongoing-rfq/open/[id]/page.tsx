@@ -18,7 +18,6 @@ import ChangeRequestSection from 'apps/buyer/components/rfq-components/change-re
 import { GET_CURRENT_ORDER_STATUS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import styles from './page.module.css';
-import rfqStyles from 'apps/buyer/components/rfq-components/new-rfq.module.css';
 import { toast } from 'react-hot-toast';
 import Cookies from 'js-cookie';
 
@@ -53,6 +52,8 @@ import {
 } from 'apps/buyer/constants/mix_panel_constant';
 import { buildPayxExtraBody } from 'apps/buyer/utils/functions';
 import { usePathname } from 'next/navigation';
+import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
+import { PROFILE_LOG_ICON } from 'libs/shared/new-rfq/assets';
 
 /**
  * Maps API response to QuoteCardData format
@@ -592,22 +593,10 @@ export default function QuoteDetailPage({
     <>
       <div className={styles.container}>
         <div className={styles.inner}>
-          {/* Header Section */}
-          <div className={styles.header}>
-            <div className={styles.headerLeft}>
-              <button
-                onClick={() => router.back()}
-                className={styles.backButton}
-                aria-label="Go back"
-              >
-                <ArrowLeft size={20} />
-              </button>
-           
-              <h1 className={styles.pageTitle}>
-                {rfqData?.productName || 'RFQ Details'}
-              </h1>
-            </div>
-            <div>
+          <div className='d-flex justify-content-between align-items-center'>
+
+          <TopHeader title={rfqData?.productName } backoption={true} />
+          <div>
             {rfqData?.isSelectedForPayment ? (
                 <button
                   onClick={handleUnselectPayment}
@@ -619,23 +608,24 @@ export default function QuoteDetailPage({
                 </button>
               ) : null}
               </div>
+
           </div>
 
           {showAcceptConfirmation && (
-            <div className={rfqStyles.acceptConfirmationBanner}>
-              <p className={rfqStyles.confirmationMessage}>
+            <div className={styles.acceptConfirmationBanner}>
+              <p className={styles.confirmationMessage}>
                 Are you sure you want to accept this quotation?
               </p>
-              <div className={rfqStyles.confirmationButtons}>
+              <div className={styles.confirmationButtons}>
                 <button
-                  className={rfqStyles.confirmationNoButton}
+                  className={styles.confirmationNoButton}
                   onClick={() => setShowAcceptConfirmation(false)}
                   disabled={loading}
                 >
                   Not Now
                 </button>
                 <button
-                  className={rfqStyles.confirmationYesButton}
+                  className={styles.confirmationYesButton}
                   onClick={async () => {
                     if (!Rfq_Quote_Detail?.isBankAdded) {
                       const UserId = getUserId();
@@ -708,6 +698,14 @@ export default function QuoteDetailPage({
              
             
             </div>
+            {
+              !rfqData?.isSelectedForPayment && (
+                <button className={styles.statusButton} aria-label="Print">
+                  <Printer size={30} />
+                </button>
+              )
+            }
+           
             <div className={styles.actionButtons}>
             {quoteData?.furtherNegotiationPossible &&
                 !rfqData?.isSelectedForPayment && (
@@ -728,9 +726,7 @@ export default function QuoteDetailPage({
                     Change Request
                   </button>
                 )}
-              <button className={styles.statusButton} aria-label="Print">
-                <Printer size={16} />
-              </button>
+             
               {!rfqData?.isSelectedForPayment && (
                 <button
                   className={`${styles.actionButton} ${styles.acceptButton}`}
@@ -849,44 +845,20 @@ export default function QuoteDetailPage({
               {/* Verified Profile Badge */}
               <div className={styles.verifiedBadgeContainer}>
                 <div className={styles.verifiedBadge}>
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#ffffff"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={styles.checkmarkIcon}
-                  >
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span className={styles.verifiedText}>Verified Profile</span>
+                 
+                 
                 </div>
               </div>
 
               {/* Profile Card */}
               <div className={styles.profileCard}>
                 {/* Logo Section */}
-                <div className={styles.logoSection}>
-                  <div className={styles.logoPlaceholder}>
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      className={styles.flameIcon}
-                    >
-                      <path
-                        d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z"
-                        fill="url(#flameGradient)"
-                      />
-                      <defs>
-                        <linearGradient id="flameGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                          <stop offset="0%" stopColor="#FF8C00" />
-                          <stop offset="100%" stopColor="#FFD700" />
-                        </linearGradient>
-                      </defs>
-                    </svg>
-                  </div>
-                </div>
+               
+                   
+                      <img src={PROFILE_LOG_ICON.src} className={styles.logoSection} alt="Profile Logo" width={58} height={58} />
+                   
+                    
+              
 
                 {/* Company Info Section */}
                 <div className={styles.companyInfoSection}>
@@ -954,6 +926,8 @@ export default function QuoteDetailPage({
             <div className={styles.quoteCardWrapper}>
               <QuoteCard 
                 quote={quoteCardData} 
+                type="rfq-payment"
+                
                 sourcing={sourcing}
                 handlequoteclick={(quote: any) => {
                   router.push(`/app/new-rfq/ongoing-rfq/open/${quote.id}?rfqId=${rfqId || quoteId}`);

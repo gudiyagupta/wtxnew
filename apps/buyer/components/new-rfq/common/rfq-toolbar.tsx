@@ -92,9 +92,7 @@ export const RfqToolbar = <
               onChange={onMinRatingChange}
               className={styles.select}
             >
-              <option value="">
-                {minRatingPlaceholder || 'Min rating'}
-              </option>
+              <option value="">{minRatingPlaceholder || 'Min rating'}</option>
               {[1, 2, 3, 4, 5].map((value) => (
                 <option key={value} value={value}>
                   {value}
@@ -144,7 +142,9 @@ export const RfqToolbar = <
         <div>
           <button
             className={styles.actionButtonprimary}
-            onClick={actionButton.onClick}
+            onClick={() => {
+              window.location.href = '/app/new-rfq/rfq-selection';
+            }}
           >
             Post New Requirement
           </button>
@@ -152,15 +152,17 @@ export const RfqToolbar = <
       )}
     </div>
     <div>
-      {showAiFilter && typeof rankSort === 'boolean' && onRankSortChange  && (
+      {showAiFilter && typeof rankSort === 'boolean' && onRankSortChange && (
         <div className="d-flex align-items-center gap-2 float-right">
-          <input type="checkbox" className={styles.aiCheckBox}
+          <input
+            type="checkbox"
+            className={styles.aiCheckBox}
             checked={rankSort}
-            onChange={onRankSortChange} />
+            onChange={onRankSortChange}
+          />
           <label className={styles.aiText}>AI Recommended</label>
         </div>
       )}
-    
     </div>
   </>
 );
