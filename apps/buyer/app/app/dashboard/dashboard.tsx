@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 
-import { GET_PROFILE_INFO, GET_DASHBOARD_DATA } from '../../../graphql/queries';
+import { GET_PROFILE_INFO, GET_DASHBOARD_DATA,BROWSING_HISTORY } from '../../../graphql/queries';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_DASHBOARD_VIEW } from 'apps/buyer/constants/mix_panel_constant';
 import { getKycStatus, handleRequestKyc } from 'apps/buyer/utils/functions';
@@ -18,6 +18,97 @@ import { FiBell, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import 'apps/buyer/app/(auth)/components/auth-layout.css';
 import { show } from '@intercom/messenger-js-sdk';
 import KycCompleteModal from 'apps/buyer/components/modal/kyc/KycCompleteModal';
+import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
+
+const ACTIVE_RFQ_CREATED_FOR = ['Seller', 'PPD', 'Transx'];
+const ACTIVE_RFQ_STATUS = [
+  'Raised',
+  'Ongoing_Discussion',
+  'Cancelled',
+  'Accepted',
+];
+const ACTIVE_RFQ_PAGE_SIZE = 5;
+
+const getMetricValue = (rfq: any, fields: string[]): number => {
+  for (const field of fields) {
+    const value = rfq?.[field];
+    if (typeof value === 'number') return value;
+    if (typeof value === 'string') {
+      const parsed = Number(value);
+      if (!Number.isNaN(parsed)) return parsed;
+    }
+  }
+  return 0;
+};
+
+const formatMetricValue = (value: number): string =>
+  Math.max(0, value).toString().padStart(2, '0');
+
+const getActiveRfqTitle = (rfq: any): string =>
+  rfq?.title || rfq?.productName || rfq?.buyerName || 'RFQ';
+
+const getExpiresInText = (expiryDate?: string): string => {
+  if (!expiryDate) return 'N/A';
+  const deadline = new Date(expiryDate);
+  if (Number.isNaN(deadline.getTime())) return 'N/A';
+  const diffMs = deadline.getTime() - Date.now();
+  if (diffMs <= 0) return 'Expired';
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  if (diffDays === 0) return 'Today';
+  return diffDays === 1 ? '1 day' : `${diffDays} days`;
+};
+
+const PRODUCT_PLACEHOLDER_IMAGE =
+  'https://wtx-cdn.s3.amazonaws.com/img/placeholders/product-placeholder.png';
+
+const formatCurrency = (value?: number | string | null): string | null => {
+  if (value === undefined || value === null || value === '') {
+    return null;
+  }
+  const numericValue = typeof value === 'string' ? Number(value) : value;
+  if (Number.isNaN(numericValue)) {
+    return null;
+  }
+  return `$${numericValue.toLocaleString(undefined, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  })}`;
+};
+
+type RecentlyViewedItem = {
+  id?: string;
+  name?: string;
+  title?: string;
+  unitPrice?: number | string | null;
+  discountedPrice?: number | string | null;
+  minQuantity?: number | string | null;
+  minOrder?: string | null;
+  unitType?: string | null;
+  unit?: string | null;
+  rating?: number | string | null;
+  image?: string | null;
+  flag?: string | null;
+  country?: string | null;
+  productCategoryName?: string | null;
+  productSubCategoryName?: string | null;
+  subtitle?: string | null;
+};
+
+const buildCategoryLabel = (item: RecentlyViewedItem): string | null => {
+  const categories = [
+    item?.productCategoryName,
+    item?.productSubCategoryName,
+  ].filter(Boolean);
+
+  if (categories.length) {
+    return categories.join(', ');
+  }
+
+  return item?.subtitle ?? null;
+};
+
+const getUnitLabel = (item: RecentlyViewedItem): string | null =>
+  item?.unitType || item?.unit || null;
 
 const Dashboard = () => {
   const router = useRouter();
@@ -40,86 +131,13 @@ const Dashboard = () => {
     useQuery(GET_DASHBOARD_DATA);
 
   const [RequestKYC] = useMutation(REQUEST_KYC);
-  const [activeRfqList] = useState([
-    {
-      id: '4683394',
-      title: 'Required dragon fruit, for this Sunday’s party.',
-      status: 'Active',
-      viewed: 32,
-      applied: 2,
-      newProposal: 1,
-      expiresIn: '5 days',
-    },
-    {
-      id: '4683394',
-      title: 'Required dragon fruit, for this Sunday’s party.',
-      status: 'Active',
-      viewed: 32,
-      applied: 2,
-      newProposal: 1,
-      expiresIn: '5 days',
-    },
-  ]);
+  const { fetchRFQs } = useGetAllRFQs();
+  const [activeRfqList, setActiveRfqList] = useState<any[]>([]);
+  const [activeRfqLoading, setActiveRfqLoading] = useState(false);
 
-  const [recentlyViewed] = useState([
-    {
-      id: 'rv-1',
-      title: 'Fresh Organic Apple for wholesale',
-      subtitle: 'Vegetables, Tomatoes',
-      price: 300,
-      previousPrice: 400,
-      unit: 'Per Ton',
-      minOrder: 'Min order - 5 Ton',
-      country: 'USA',
-      flag: 'https://flagcdn.com/us.svg',
-      image:
-        'https://images.unsplash.com/photo-1471193945509-9ad0617afabf?auto=format&fit=crop&w=800&q=80',
-      rating: 4.7,
-    },
-    {
-      id: 'rv-2',
-      title: 'Fresh Grape direct for farms',
-      subtitle: 'Vegetables, Tomatoes',
-      price: 300,
-      previousPrice: 400,
-      unit: 'Per Ton',
-      minOrder: 'Min order - 5 Ton',
-      country: 'USA',
-      flag: 'https://flagcdn.com/us.svg',
-      image:
-        'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=800&q=80',
-      rating: 4.7,
-    },
-    {
-      id: 'rv-3',
-      title: 'Good Quality Mustard in California',
-      subtitle: 'Vegetables, Tomatoes',
-      price: 300,
-      previousPrice: 400,
-      unit: 'Per Ton',
-      minOrder: 'Min order - 5 Ton',
-      country: 'USA',
-      flag: 'https://flagcdn.com/us.svg',
-      image:
-        'https://images.unsplash.com/photo-1506617420156-8e4536971650?auto=format&fit=crop&w=800&q=80',
-      rating: 4.7,
-    },
-    {
-      id: 'rv-4',
-      title: 'Fresh Apples direct from farms',
-      subtitle: 'Vegetables, Tomatoes',
-      price: 300,
-      previousPrice: 400,
-      unit: 'Per Ton',
-      minOrder: 'Min order - 5 Ton',
-      country: 'USA',
-      flag: 'https://flagcdn.com/us.svg',
-      image:
-        'https://images.unsplash.com/photo-1448906654166-444d494666b3?auto=format&fit=crop&w=800&q=80',
-      rating: 4.7,
-    },
-  ]);
-
+  const { data: recentlyViewedData } = useQuery(BROWSING_HISTORY);
+  const recentlyViewed: RecentlyViewedItem[] =
+    recentlyViewedData?.getRecentlyViewedProducts?.items ?? [];
   const recentRef = React.useRef<HTMLDivElement>(null);
 
   const scrollRecent = (direction: 'left' | 'right') => {
@@ -142,6 +160,48 @@ const Dashboard = () => {
     setBuyerId(userid);
     trackMixpanelEvent(BUYER_DASHBOARD_VIEW);
   }, []);
+
+  useEffect(() => {
+    if (!buyerId) {
+      setActiveRfqList([]);
+      return;
+    }
+
+    let mounted = true;
+    const loadActiveRFQs = async () => {
+      setActiveRfqLoading(true);
+      try {
+        const response = await fetchRFQs({
+          buyerId,
+          createdFor: ACTIVE_RFQ_CREATED_FOR,
+          sort: 'NEW_TO_OLD',
+          size: ACTIVE_RFQ_PAGE_SIZE,
+          from: 0,
+          status: ACTIVE_RFQ_STATUS,
+          search: null,
+        });
+
+        if (mounted) {
+          setActiveRfqList(response?.items ?? []);
+        }
+      } catch (error) {
+        console.error('Failed to load active RFQs', error);
+        if (mounted) {
+          setActiveRfqList([]);
+        }
+      } finally {
+        if (mounted) {
+          setActiveRfqLoading(false);
+        }
+      }
+    };
+
+    loadActiveRFQs();
+
+    return () => {
+      mounted = false;
+    };
+  }, [buyerId, fetchRFQs]);
 
   const getData = dashboardData?.getDashboard?.data;
 
@@ -245,47 +305,63 @@ const Dashboard = () => {
               </div>
             </div>
             <div className="rfq-list">
-              {activeRfqList.map((rfq, idx) => (
-                <div key={`${rfq.id}-${idx}`} className="rfq-card">
-                  <div className="rfq-top">
-                    <div className="rfq-text">
-                      <p className="rfq-id">RFQ ID: {rfq.id}</p>
-                      <p className="rfq-title">{rfq.title}</p>
-                    </div>
-                    <div className="rfq-stats">
-                      <div className="rfq-stat">
-                        <p className="stat-num">
-                          {rfq.viewed.toString().padStart(2, '0')}
-                        </p>
-                        <p className="stat-caption">Viewed</p>
+              {activeRfqLoading ? (
+                <p className="rfq-loading">Loading active RFQs...</p>
+              ) : activeRfqList.length === 0 ? (
+                <p className="rfq-loading">No active RFQs to show right now.</p>
+              ) : (
+                activeRfqList.map((rfq, idx) => {
+                  const title = getActiveRfqTitle(rfq);
+                  const expiresInLabel = getExpiresInText(rfq?.expiryDate);
+                  const viewed = formatMetricValue(
+                    getMetricValue(rfq, ['totalView', 'viewed'])
+                  );
+                  const applied = formatMetricValue(
+                    getMetricValue(rfq, ['currentBids', 'applied'])
+                  );
+                  const newProposal = formatMetricValue(
+                    getMetricValue(rfq, ['totalNewQuote', 'newProposal'])
+                  );
+                  const key = rfq?.id ? `${rfq.id}-${idx}` : `active-rfq-${idx}`;
+                  return (
+                    <div key={key} className="rfq-card">
+                      <div className="rfq-top">
+                        <div className="rfq-text">
+                          <p className="rfq-id">RFQ ID: {rfq?.id ?? 'N/A'}</p>
+                          <p className="rfq-title">{title}</p>
+                        </div>
+                        <div className="rfq-stats">
+                          <div className="rfq-stat">
+                            <p className="stat-num">{viewed}</p>
+                            <p className="stat-caption">Viewed</p>
+                          </div>
+                          <div className="rfq-stat rfq-stat-divider">
+                            <p className="stat-num">{applied}</p>
+                            <p className="stat-caption">Applied</p>
+                          </div>
+                          <div className="rfq-stat rfq-stat-divider">
+                            <p className="stat-num">{newProposal}</p>
+                            <p className="stat-caption">New Proposal</p>
+                          </div>
+                        </div>
                       </div>
-                      <div className="rfq-stat rfq-stat-divider">
-                        <p className="stat-num">
-                          {rfq.applied.toString().padStart(2, '0')}
-                        </p>
-                        <p className="stat-caption">Applied</p>
-                      </div>
-                      <div className="rfq-stat rfq-stat-divider">
-                        <p className="stat-num">
-                          {rfq.newProposal.toString().padStart(2, '0')}
-                        </p>
-                        <p className="stat-caption">New Proposal</p>
+                      <div className="rfq-divider-horizontal" />
+                      <div className="rfq-bottom">
+                        <div className="rfq-tags">
+                          <span className="chip chip-success">
+                            {rfq?.status ?? 'N/A'}
+                          </span>
+                          <span className="chip">Open RFQ</span>
+                          <span className="chip">For Seller</span>
+                        </div>
+                        <span className="chip chip-muted">
+                          Expiring in&nbsp;{expiresInLabel}
+                        </span>
                       </div>
                     </div>
-                  </div>
-                  <div className="rfq-divider-horizontal" />
-                  <div className="rfq-bottom">
-                    <div className="rfq-tags">
-                      <span className="chip chip-success">{rfq.status}</span>
-                      <span className="chip">Open RFQ</span>
-                      <span className="chip">For Seller</span>
-                    </div>
-                    <span className="chip chip-muted">
-                      Expiring in&nbsp;{rfq.expiresIn}
-                    </span>
-                  </div>
-                </div>
-              ))}
+                  );
+                })
+              )}
             </div>
           </section>
 
@@ -310,42 +386,88 @@ const Dashboard = () => {
               </div>
             </div>
             <div className="recent-list" ref={recentRef}>
-              {recentlyViewed.map((item) => (
-                <div key={item.id} className="recent-card">
-                  <div className="recent-image-wrap">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      className="recent-image"
-                    />
-                    <span className="rating-pill">
-                      <i className="fa fa-star me-1" /> {item.rating}
-                    </span>
-                  </div>
-                  <div className="recent-body">
-                    <div className="recent-info">
-                      <p className="recent-title">{item.title}</p>
-                      <p className="recent-subtitle">{item.subtitle}</p>
+              {recentlyViewed.map((item) => {
+                const title = item?.name ?? item?.title ?? 'Product';
+                const categoryLabel = buildCategoryLabel(item);
+                const unitLabel = getUnitLabel(item);
+                const priceUnitLabel = unitLabel ? `Per ${unitLabel}` : null;
+                const discountedPriceValue =
+                  item?.discountedPrice ?? item?.unitPrice;
+                const primaryPrice = formatCurrency(discountedPriceValue);
+                const previousPrice =
+                  item?.discountedPrice && item?.unitPrice
+                    ? formatCurrency(item.unitPrice)
+                    : null;
+                const minOrderText = item?.minQuantity
+                  ? `Min order - ${item.minQuantity}${
+                      unitLabel ? ` ${unitLabel}` : ''
+                    }`
+                  : item?.minOrder;
+                const imageSrc = item?.image || PRODUCT_PLACEHOLDER_IMAGE;
+                const ratingLabel =
+                  item?.rating !== undefined && item?.rating !== null
+                    ? Number(item.rating).toFixed(1)
+                    : null;
+
+                return (
+                  <div key={item.id} className="recent-card">
+                    <div className="recent-image-wrap">
+                      <img
+                        src={imageSrc}
+                        alt={title}
+                        className="recent-image"
+                      />
+                      {ratingLabel && (
+                        <span className="rating-pill">
+                          <i className="fa fa-star me-1" aria-hidden="true" />{' '}
+                          {ratingLabel}
+                        </span>
+                      )}
                     </div>
-                    <div className="recent-divider" />
-                    <div className="recent-lower">
-                      <div className="recent-price-block">
-                        <div className="recent-price-row">
-                          <span className="price-main">${item.price}</span>
-                          <span className="price-strike">
-                            ${item.previousPrice}
-                          </span>
-                          <span className="price-unit">{item.unit}</span>
+                    <div className="recent-body">
+                      <div className="recent-info">
+                        <p className="recent-title">{title}</p>
+                        {categoryLabel && (
+                          <p className="recent-subtitle">{categoryLabel}</p>
+                        )}
+                      </div>
+                      <div className="recent-divider" />
+                      <div className="recent-bottom-row">
+                        <div className="recent-price-block">
+                          <div className="recent-price-row">
+                            {primaryPrice && (
+                              <span className="price-main">
+                                {primaryPrice}
+                              </span>
+                            )}
+                            {previousPrice && (
+                              <span className="price-strike">
+                                {previousPrice}
+                              </span>
+                            )}
+                            {priceUnitLabel && (
+                              <span className="price-unit">
+                                {priceUnitLabel}
+                              </span>
+                            )}
+                          </div>
+                          {minOrderText && (
+                            <p className="recent-meta">{minOrderText}</p>
+                          )}
                         </div>
-                        <p className="recent-meta">{item.minOrder}</p>
-                      </div>
-                      <div className="recent-flag">
-                        <img src={item.flag} alt={item.country} />
+                        {item.flag && (
+                          <div className="recent-flag">
+                            <img
+                              src={item.flag}
+                              alt={item.country ?? 'country flag'}
+                            />
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         </div>
