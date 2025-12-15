@@ -1,12 +1,13 @@
 import moment from 'moment';
 import styles from './quote-card.module.css';
-import { NO_PROFILE_IMAGE } from '../../../assets';
+import { NO_IMAGE_AVAILABLE_ICON, NO_PROFILE_IMAGE } from '../../../assets';
 
 export interface QuoteCardData {
   id: string;
   productName: string;
   productId: string;
   productImage?: string;
+  type?: string;
   sellerName: string;
   sellerImage?: string;
   isVerified: boolean;
@@ -60,6 +61,7 @@ interface QuoteCardProps {
   showQuotationId?: boolean;
   /** Optional: control visibility of AI Match section */
   showAiMatch?: boolean;
+  type?: string;
 }
 
 export const QuoteCard = ({
@@ -76,6 +78,7 @@ export const QuoteCard = ({
   showMoreButton,
   showQuotationId = true,
   showAiMatch = true,
+  type,
 }: QuoteCardProps) => {
   const hasAnyTopButtons =
     !!showAllTopButtons ||
@@ -290,7 +293,7 @@ export const QuoteCard = ({
         <div className={styles.leftSection}>
           <div className={`${styles.productImageWrapper} flex-shrink-0`}>
             <img
-              src={quote.productImage || NO_PROFILE_IMAGE.src}
+              src={quote.productImage || NO_IMAGE_AVAILABLE_ICON.src}
               alt={quote.productName}
               className={`${styles.productImage} w-100 h-100`}
             />
@@ -308,7 +311,8 @@ export const QuoteCard = ({
                   <p className={styles.productCode}>{formatProductCode()}</p>
                 )}
               </div>
-              {/* {quote.rating > 0 && ( */}
+             
+            
               <div className={styles.ratingBoxTopRight}>
                 <span className={styles.ratingValueBox}>
                   {quote.rating.toFixed(1)}
@@ -321,13 +325,10 @@ export const QuoteCard = ({
                   <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                 </svg>
               </div>
-              {/* )} */}
+             
             </div>
-            {/* {isTransxRFQ && formatTransportType() && (
-              <p className={styles.productCode}>
-                Transport Type: {formatTransportType()}
-              </p>
-            )} */}
+            
+        
             <div className='d-flex align-items-center gap-5'>
             <p className={styles.sellerName}>
               {isTransxRFQ && quote.transxName
@@ -354,7 +355,7 @@ export const QuoteCard = ({
             
             </div>
           
-            {/* )} */}
+           
             <p className={styles.sellerName}>
               {quote.farmName && !isTransxRFQ && (
                 <span className={styles.farmName}>{quote.farmName}, </span>

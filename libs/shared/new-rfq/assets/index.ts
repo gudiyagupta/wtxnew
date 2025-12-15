@@ -24,5 +24,6 @@ export { default as MANAGE_RFQ_ICON } from './manage-rfq.png';
 export { default as BACK_ICON } from './back-arrow.png';
 export { default as PDF_ICON } from './pdf.png';
 export { default as WORD_ICON } from './ms-word.png';
+export { default as PROFILE_LOG_ICON } from './profile-logo.png';
 
 

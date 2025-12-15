@@ -1,9 +1,8 @@
 .changeRequestSection {
-  background: #F3F5F7;
-  border-radius: 12px;
-  border: 1px solid #e5e7eb;
-  margin-bottom: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background: #f3f4f6;
+  border-radius: 15px;
+  border: 2px solid #e6e6e8;
+  margin-bottom: 12px;
 }
 
 .header {
@@ -15,11 +14,11 @@
 }
 
 .title {
-  margin: 0;
+  font-family: DM Sans;
+  font-weight: 700;
+  font-style: Bold;
   font-size: 20px;
-  font-weight: 600;
-  color: #1f2937;
-  font-family: 'DM Sans', sans-serif;
+  color: #404040;
 }
 
 .headerButtons {
@@ -31,21 +30,14 @@
 
 .cancelButton {
   padding: 8px 20px;
+  font-family: DM Sans;
+  font-weight: 400;
+  font-style: Regular;
   background: #ffffff;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  color: #374151;
-  font-size: 14px;
-  font-weight: 600;
-  font-family: 'DM Sans', sans-serif;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-
-.cancelButton:hover:not(:disabled) {
-  background: #f9fafb;
-  border-color: #d0d5dd;
+  font-size: 16px;
+  border-radius: 10px;
+  color: #404040;
+  border: 1px solid #d7d7d7;
 }
 
 .cancelButton:disabled {
@@ -56,28 +48,14 @@
 .submitButton {
   padding: 8px 20px;
   background: #ffffff;
-  border: 1px solid #D7D7D7;
+  border: 1px solid #d7d7d7;
 
-  border-radius: 8px;
-  color: #3b82f6;
-  font-size: 14px;
-  font-weight: 600;
-  font-family: 'DM Sans', sans-serif;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.submitButton:hover:not(:disabled) {
-  /* background: #3b82f6; */
-}
-
-.submitButton:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  border-radius: 10px;
+  color: #0088ff;
+  font-family: DM Sans;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 16px;
 }
 
 .spinner {
@@ -96,13 +74,11 @@
 }
 
 .divider {
-  height: 1px;
-  background: #e5e7eb;
-  margin: 0 24px;
+  border: 1px solid #e6e6e8;
 }
 
 .content {
-  padding: 20px 24px 24px 24px;
+  padding: 15px 20px 20px 20px;
 }
 
 .textarea {
@@ -187,4 +163,3 @@
     font-size: 13px;
   }
 }
-
