@@ -54,6 +54,7 @@ interface PPDOrderProps {
   rfqs: any[];
   rfqsLoading: boolean;
   searchTerm: string;
+  poType: string;
   setSearchTerm: (term: string) => void;
   selectedRFQ: string | null;
   isAssigning: boolean;
@@ -68,6 +69,7 @@ export default function PPDOrder({
   poId,
   rfqType,
   vendor,
+  poType,
   paymentInfo,
   quoteData,
   rfqData,
@@ -136,6 +138,7 @@ export default function PPDOrder({
           orderId={orderData.id}
           rfqType={rfqType}
           poId={poId}
+          poType={poType}
           onPostSecondaryMarket={() => {
             window.location.href = '/app/secondary-market';
           }}

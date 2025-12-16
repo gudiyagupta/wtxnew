@@ -281,6 +281,35 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     orderData?.id;
   const rfqType = orderData?.rfqType || 'Open';
 
+  // Determine if this is a PPD RFQ - check poType === 'Ppd'
+  const isPpdrRFQ = orderData?.poType === 'Ppd';
+  
+  // Construct ppdrData structure from order data for PPD RFQ
+  const ppdrData = useMemo(() => {
+    if (!isPpdrRFQ || !orderData?.additionalRequiredProduct) return null;
+    
+    // Filter materials that buyer needs to provide (isSellerOrderRequired === false means buyer provides)
+    const buyerMaterials = orderData.additionalRequiredProduct.filter(
+      (material: any) => !material.isSellerOrderRequired
+    );
+    
+    if (buyerMaterials.length === 0) return null;
+    
+    return {
+      getPPDRFQDetails: {
+        data: {
+          quote: {
+            ppdName: orderData.ppd?.businessName || 'PPD',
+            additionalRequiredProduct: buyerMaterials.map((material: any) => ({
+              ...material,
+              provider: 'Buyer', // Set provider as Buyer since isSellerOrderRequired is false
+            })),
+          },
+        },
+      },
+    };
+  }, [isPpdrRFQ, orderData]);
+
   // Calculate items ready (this would come from API in real scenario)
   const totalItems = orderData?.subOrders?.length || 1;
   const readyItems =
@@ -440,6 +469,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             readyItems={readyItems}
             totalItems={totalItems}
             ppdPoId={ppdPoId}
+            poType={poType}
             router={router}
             isProcessingStatus={isProcessingStatus}
             rfqs={filteredRFQs}

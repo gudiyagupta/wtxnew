@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { GET_CURRENT_ORDER_STATUS, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { UPDATE_ONHOLD_STATUS } from 'apps/buyer/graphql/queries/order';
 import toast from 'react-hot-toast';
+import MaterialProvisioningCard from './material-provisioning-card';
 import styles from './new-rfq.module.css';
 import SellerOrderSummary from './seller-order-summary';
 
@@ -20,9 +21,23 @@ const allSteps = [
   'Delivered',
 ];
 
+// PPD RFQ steps with "Deliver to PPD"
+const ppdSteps = [
+  'Accepted',
+  'Payment Initiated',
+  'Payment Verified',
+  'On Hold',
+  'Deliver to PPD',
+  'Processing',
+  'Ready To Pick-up',
+  'In Transit',
+  'Delivered',
+];
+
 // Communication Stage: first 4 steps (0-3)
 // Delivery Stage: remaining steps (4-7)
 const COMMUNICATION_STAGE_COUNT = 4;
+const PPD_COMMUNICATION_STAGE_COUNT = 5; // Includes "Deliver to PPD"
 
 interface RFQStatusTrackerProps {
   currentStatus?: string;
@@ -43,6 +58,9 @@ interface RFQStatusTrackerProps {
   currency?: string;
   onPayButtonClick?: () => void;
   showPayButton?: boolean;
+  // PPD RFQ specific props
+  sourcing?: string;
+  ppdrData?: any; // PPD RFQ data
   refetchOrderDetails?: () => void;
   // Props for SellerOrderSummary
   orderData?: any;
@@ -105,6 +123,8 @@ export default function RFQStatusTracker({
   currency = '$',
   onPayButtonClick,
   showPayButton = true,
+  sourcing,
+  ppdrData,
   orderData,
   vendor,
   quoteData,
@@ -112,6 +132,7 @@ export default function RFQStatusTracker({
   rfqData,
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);
+  const [selectedOrders, setSelectedOrders] = useState<Record<number, any[]>>({}); // Track multiple selected orders for each material
   
   // API: Get Current Order Status by Order ID (for order detail pages)
   const { data: orderStatusDataByOrderId, loading: orderStatusLoadingByOrderId, refetch: refetchOrderStatusByOrderId } = useQuery(
@@ -151,6 +172,43 @@ export default function RFQStatusTracker({
   const timeline = orderStatusData?.getCurrentOrderStatus?.data?.timeline;
   const statusToUse = apiStatus || currentStatus;
   
+  // Determine if this is PPD RFQ - check both sourcing and poType
+  const isPpdrRFQ = poType === 'Ppd';
+  const stepsToUse = isPpdrRFQ ? ppdSteps : allSteps;
+  const communicationStageCount = isPpdrRFQ ? PPD_COMMUNICATION_STAGE_COUNT : COMMUNICATION_STAGE_COUNT;
+  
+  // Get PPD name for display
+  const ppdName = isPpdrRFQ && ppdrData?.getPPDRFQDetails?.data?.quote?.ppdName
+    ? ppdrData.getPPDRFQDetails.data.quote.ppdName
+    : 'PPD';
+
+  // Handle order selection for a material - add to array
+  const handleOrderSelect = (materialIndex: number, order: any) => {
+    setSelectedOrders(prev => {
+      const existingOrders = prev[materialIndex] || [];
+      // Check if order already exists
+      const exists = existingOrders.some((o: any) => o.id === order.id);
+      if (!exists) {
+        return {
+          ...prev,
+          [materialIndex]: [...existingOrders, order],
+        };
+      }
+      return prev;
+    });
+  };
+
+  // Handle order removal (when Change is clicked)
+  const handleOrderChange = (materialIndex: number, orderId: string) => {
+    setSelectedOrders(prev => {
+      const existingOrders = prev[materialIndex] || [];
+      return {
+        ...prev,
+        [materialIndex]: existingOrders.filter((o: any) => o.id !== orderId),
+      };
+    });
+  };
+  
   // Determine if we have a valid status to highlight
   const hasValidStatus = !!statusToUse;
   
@@ -167,10 +225,10 @@ export default function RFQStatusTracker({
   
   if (timeline) {
     // Determine active step from timeline
-    if (timeline.DELIVERED === true) currentStepIndex = 7;
-    else if (timeline.IN_TRANSIT === true) currentStepIndex = 6;
-    else if (timeline.READY_FOR_PICKUP_SELLER === true) currentStepIndex = 5;
-    else if (timeline.PROCESSING === true) currentStepIndex = 4;
+    if (timeline.DELIVERED === true) currentStepIndex = isPpdrRFQ ? 8 : 7;
+    else if (timeline.IN_TRANSIT === true) currentStepIndex = isPpdrRFQ ? 7 : 6;
+    else if (timeline.READY_FOR_PICKUP_SELLER === true || timeline.READY_FOR_PICKUP_PPD === true) currentStepIndex = isPpdrRFQ ? 6 : 5;
+    else if (timeline.PROCESSING === true) currentStepIndex = isPpdrRFQ ? 5 : 4;
     else if (timeline.ON_HOLD === true) currentStepIndex = 3;
     else if (timeline.PAYMENT_PROCESSING === true) currentStepIndex = 2; // Payment Verified
     else if (timeline.PAYMENT_INITIATED === true) currentStepIndex = 1;
@@ -178,7 +236,7 @@ export default function RFQStatusTracker({
   } else {
     // Fallback to status-based calculation
     currentStepIndex = normalizedStatus 
-      ? allSteps.findIndex(step => 
+      ? stepsToUse.findIndex(step => 
           step.toLowerCase() === normalizedStatus.toLowerCase()
         )
       : -1;
@@ -197,25 +255,50 @@ export default function RFQStatusTracker({
   const isStepCompleted = (index: number) => {
     if (timeline) {
       // Check completed steps based on timeline
-      switch (index) {
-        case 0: // Accepted
-          return timeline.ACCEPTED === true;
-        case 1: // Payment Initiated
-          return timeline.PAYMENT_INITIATED === true;
-        case 2: // Payment Verified
-          return timeline.PAYMENT_PROCESSING === true || timeline.ON_HOLD === true;
-        case 3: // On Hold
-          return timeline.ON_HOLD === true;
-        case 4: // Processing
-          return timeline.PROCESSING === true;
-        case 5: // Ready To Pick-up
-          return timeline.READY_FOR_PICKUP_SELLER === true;
-        case 6: // In Transit
-          return timeline.IN_TRANSIT === true;
-        case 7: // Delivered
-          return timeline.DELIVERED === true;
-        default:
-          return false;
+      if (isPpdrRFQ) {
+        switch (index) {
+          case 0: // Accepted
+            return timeline.ACCEPTED === true;
+          case 1: // Payment Initiated
+            return timeline.PAYMENT_INITIATED === true;
+          case 2: // Payment Verified
+            return timeline.PAYMENT_PROCESSING === true || timeline.ON_HOLD === true;
+          case 3: // On Hold
+            return timeline.ON_HOLD === true;
+          case 4: // Deliver to PPD
+            return timeline.ON_HOLD === true || timeline.PROCESSING === true;
+          case 5: // Processing
+            return timeline.PROCESSING === true;
+          case 6: // Ready To Pick-up
+            return timeline.READY_FOR_PICKUP_SELLER === true || timeline.READY_FOR_PICKUP_PPD === true;
+          case 7: // In Transit
+            return timeline.IN_TRANSIT === true;
+          case 8: // Delivered
+            return timeline.DELIVERED === true;
+          default:
+            return false;
+        }
+      } else {
+        switch (index) {
+          case 0: // Accepted
+            return timeline.ACCEPTED === true;
+          case 1: // Payment Initiated
+            return timeline.PAYMENT_INITIATED === true;
+          case 2: // Payment Verified
+            return timeline.PAYMENT_PROCESSING === true || timeline.ON_HOLD === true;
+          case 3: // On Hold
+            return timeline.ON_HOLD === true;
+          case 4: // Processing
+            return timeline.PROCESSING === true;
+          case 5: // Ready To Pick-up
+            return timeline.READY_FOR_PICKUP_SELLER === true;
+          case 6: // In Transit
+            return timeline.IN_TRANSIT === true;
+          case 7: // Delivered
+            return timeline.DELIVERED === true;
+          default:
+            return false;
+        }
       }
     }
     // Fallback to index-based completion
@@ -230,6 +313,7 @@ export default function RFQStatusTracker({
 
   // Calculate progress fill width based on timeline or status
   const calculateProgressWidth = () => {
+    const totalSteps = stepsToUse.length;
     if (timeline) {
       // Find the highest completed step index
       let highestCompletedIndex = -1;
@@ -237,36 +321,37 @@ export default function RFQStatusTracker({
       if (timeline.ACCEPTED === true) highestCompletedIndex = 0;
       if (timeline.PAYMENT_INITIATED === true) highestCompletedIndex = 1;
       if (timeline.PAYMENT_PROCESSING === true) highestCompletedIndex = 2; // Payment Verified
-      if (timeline.ON_HOLD === true) highestCompletedIndex = 3; // On Hold
-      if (timeline.PROCESSING === true) highestCompletedIndex = 4;
-      if (timeline.READY_FOR_PICKUP_SELLER === true) highestCompletedIndex = 5;
-      if (timeline.IN_TRANSIT === true) highestCompletedIndex = 6;
-      if (timeline.DELIVERED === true) highestCompletedIndex = 7;
+      if (timeline.ON_HOLD === true) highestCompletedIndex = isPpdrRFQ ? 4 : 3; // On Hold or Deliver to PPD
+      if (timeline.PROCESSING === true) highestCompletedIndex = isPpdrRFQ ? 5 : 4;
+      if (timeline.READY_FOR_PICKUP_SELLER === true || timeline.READY_FOR_PICKUP_PPD === true) highestCompletedIndex = isPpdrRFQ ? 6 : 5;
+      if (timeline.IN_TRANSIT === true) highestCompletedIndex = isPpdrRFQ ? 7 : 6;
+      if (timeline.DELIVERED === true) highestCompletedIndex = isPpdrRFQ ? 8 : 7;
       
       if (highestCompletedIndex < 0) return '0%';
       if (highestCompletedIndex === 0) {
-        return `${(1 / (allSteps.length - 1)) * 100}%`;
+        return `${(1 / (totalSteps - 1)) * 100}%`;
       }
-      const progress = ((highestCompletedIndex + 0.5) / (allSteps.length - 1)) * 100;
+      const progress = ((highestCompletedIndex + 0.5) / (totalSteps - 1)) * 100;
       return `${Math.min(progress, 100)}%`;
     }
     
     // Fallback to status-based calculation
     if (activeStepIndex < 0) return '0%';
     if (activeStepIndex === 0) {
-      return `${(1 / (allSteps.length - 1)) * 100}%`;
+      return `${(1 / (totalSteps - 1)) * 100}%`;
     }
-    const progress = ((activeStepIndex + 0.5) / (allSteps.length - 1)) * 100;
+    const progress = ((activeStepIndex + 0.5) / (totalSteps - 1)) * 100;
     return `${Math.min(progress, 100)}%`;
   };
+  
 
   return (
     <div className={`${styles.progressTracker} ${className}`}>
       <div className={styles.stageLabelsContainer}>
-        <div className={styles.stageLabelWrapper} style={{ flex: COMMUNICATION_STAGE_COUNT }}>
+        <div className={styles.stageLabelWrapper} style={{ flex: communicationStageCount }}>
           <div className={styles.stageLabel}>Communication Stage</div>
         </div>
-        <div className={styles.stageLabelWrapper} style={{ flex: allSteps.length - COMMUNICATION_STAGE_COUNT }}>
+        <div className={styles.stageLabelWrapper} style={{ flex: stepsToUse.length - communicationStageCount }}>
           <div className={styles.stageLabel}>Delivery Stage</div>
         </div>
       </div>
@@ -280,7 +365,7 @@ export default function RFQStatusTracker({
           ></div>
         </div>
         <div className={styles.stepperSteps}>
-          {allSteps.map((step, index) => {
+          {stepsToUse.map((step, index) => {
             const completed = isStepCompleted(index);
             const active = isStepActive(index);
             
@@ -383,6 +468,25 @@ export default function RFQStatusTracker({
         </div>
       )}
 
+      {/* PPD RFQ Material Provisioning Sections */}
+      {poType === 'Ppd' && (<div className={styles.ppdMaterialSections}>
+        <div className={styles.materialHeader}>
+          <h3 className={styles.materialHeaderTitle}>
+            Material your need to provide to {ppdName || 'PPD'}
+          </h3>
+        </div>
+        
+        <MaterialProvisioningCard
+          materialName="Material"
+          materialIndex={0}
+          ppdName={ppdName || 'PPD'}
+          onOrderSelect={handleOrderSelect}
+          onOrderChange={handleOrderChange}
+          selectedOrders={selectedOrders[0] || []}
+          ppdPoId={poId || orderId}
+          productIdIndex={ppdrData?.getPPDRFQDetails?.data?.quote?.additionalRequiredProduct?.findIndex((m: any) => m.provider === 'Buyer' || m.provider === 'buyer')}
+        />
+      </div>)}
       {/* Seller Order Summary - Map transxOrderDetails array to show multiple cards */}
       {poType === 'Seller' && orderData?.transxOrderDetails && Array.isArray(orderData.transxOrderDetails) && orderData.transxOrderDetails.length > 0  && orderData?.remainingBoxes === 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', marginTop: '24px' }}>

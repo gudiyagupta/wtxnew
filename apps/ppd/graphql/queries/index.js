@@ -143,74 +143,125 @@ export const GET_ORDER_HISTORY = gql`
 `;
 
 export const GET_RFQ_VIEW_DETAIL = gql`
-  query GetRFQViewDetail($input: GetRfqDetail!) {
-    getRfqViewDetail(input: $input) {
-      data {
-        additionalRequiredProduct {
-          name
-          productId
-          quantity
-          unit
-        }
-        packageDimensions {
-          width
-          weight
-          unit
-          length
-          height
-          boxCount
-          measurementUnit
-        }
-        changeRequest {
-          message
-          read
-        }
-        furtherNegotiationPossible
-        estimatedDeliveryTime
-        expectedPrice
-        expiryDate
-        id
-        ordersPerYear
-        overallPrice
-        estimateTime
-        detailRequirements
-        deliveryAddress
-        currentBids
-        createdAt
-        category
-        cancelledReason
-        buyerName
-        buyerId
-        pickUpAddress
-        productId
-        productImage
-        phoneNo
-        productName
-        quantity
-        quoteAdditionalNotes
-        quoteId
-        quoteStatus
-        reason
-        sellerName
-        since
-        status
-        subCategory
-        businessType
-        businessName
-        attachments {
-          url
-          type
-          name
-          id
-          desc
-        }
-        additionalNotes
-        unit
+query GetRfqViewDetail($input: GetRfqDetail!) {
+  getRfqViewDetail(input: $input) {
+    data {
+      id
+      additionalNotes
+      buyerId
+      buyerName
+      buyerImage
+      buyerRating
+      buyerAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        phone
+        pincode
+        state
+        assignedDriverId
+        assignedDriverName
+        assignedDriverPhone
+        assignedVehicleId
+        assignedVehicleNumber
+        assignedVehicleType
       }
-      message
-      success
+      sellerName
+      updatedAt
+      createdAt
+      detailRequirements
+      estimateTime
+      expiryDate
+      expectedPrice
+      expectedDeliveryDate
+      integrityTracker
+      preferredLocation
+      pickUpAddress
+      deliveryAddress
+      productId
+      productImage
+      productName
+      reason
+      quantity
+      quoteStatus
+      status
+      currentBids
+      category
+      subCategory
+      phoneNo
+      since
+      businessName
+      businessType
+      ordersPerYear
+      quoteId
+      overallPrice
+      productQuotePrice
+      totalEstimatedValue
+      estimatedDeliveryTime
+      quoteAdditionalNotes
+      quoteUpdated
+      newQuote
+      cancelledReason
+      packageDimensions {
+        boxCount
+        height
+        length
+        measurementUnit
+        unit
+        weight
+        width
+      }
+      changeRequest {
+        message
+        read
+      }
+      furtherNegotiationPossible
+      attachments {
+        url
+        desc
+        name
+        type
+        id
+      }
+      unit
+      additionalRequiredProduct {
+        productId
+        name
+        HSNCode
+        image
+        price
+        unit
+        quantity
+        provider
+        mandatory
+        sellerPoId
+        seller
+        orderStatus
+        serviceType
+        masterTrackingNumber
+        thirdPartyServiceType
+        thirdPartyOrderType
+        logisticsBy
+        labelData
+      }
+      materialsDeliveryAddress
+      pickupAddress
+      productScore
+      deliveryScore
+      priceScore
+      notesScore
+      quantityScore
+      totalScore
+      rank
+      totalView
     }
+    success
+    message
   }
+}
 `;
 
 export const VIEW_RFQ_ORDER_HISTORY = gql`

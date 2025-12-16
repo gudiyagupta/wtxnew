@@ -42486,13 +42486,6 @@
         "type": "static"
       }
     ],
-    "npm:dedent@1.5.3": [
-      {
-        "source": "npm:dedent@1.5.3",
-        "target": "npm:babel-plugin-macros@3.1.0",
-        "type": "static"
-      }
-    ],
     "npm:jest-cli": [
       {
         "source": "npm:jest-cli",

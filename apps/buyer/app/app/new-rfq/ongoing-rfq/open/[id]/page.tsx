@@ -10,7 +10,7 @@ import {
   QuoteCardData,
 } from 'apps/buyer/components/new-rfq/new-rfq-card/quote-card';
 import { CenteredLoader } from 'apps/buyer/components';
-import { GET_RFQ_QUOTE_DETAIL,GET_TRANSX_RFQ_DETAIL, SELECT_PAYMENT_CLICK, UNSELECT_PAYMENT_CLICK } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { GET_RFQ_QUOTE_DETAIL,GET_TRANSX_RFQ_DETAIL, GET_PPDRFQ_DETAILS, SELECT_PAYMENT_CLICK, UNSELECT_PAYMENT_CLICK } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import PaymentSection from 'apps/buyer/components/rfq-components/payment-section';
 import RFQStatusTracker from 'apps/buyer/components/rfq-components/rfq-status-tracker';
 import RFQDetailsSection from 'apps/buyer/components/rfq-components/rfq-details-section';
@@ -25,6 +25,7 @@ import Cookies from 'js-cookie';
 import {
   ACCEPT_RFQ,
   ACCEPT_TRANSX_RFQ,
+  ACCEPT_PPD_RFQ,
   MARK_UNREAD,
   MARK_READ,
 } from 'apps/buyer/graphql/mutation';
@@ -102,7 +103,9 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     rating: 0, // Not available in current query
     address: address,
     farmName: quote?.farmName || rfq?.farmName || '',
-    isSelectedForPayment: rfq?.isSelectedForPayment || false,
+    isSelectedForPayment: sourcing === 'PpdrRFQ' 
+      ? (quote?.isSelectedForPayment || false)
+      : (rfq?.isSelectedForPayment || false),
     aiMatch: aiMatch,
     estimatedDays: Array.isArray(quote?.estimateTime) 
       ? Number(quote.estimateTime[0]) || 0
@@ -181,6 +184,7 @@ export default function QuoteDetailPage({
   const [markQuoteRead] = useMutation(MARK_READ);
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
   const [acceptTransxRFQ] = useMutation(ACCEPT_TRANSX_RFQ);
+  const [acceptPPDRFQ] = useMutation(ACCEPT_PPD_RFQ);
   const [selectPayment] = useMutation(SELECT_PAYMENT_CLICK);
   const [unselectPayment] = useMutation(UNSELECT_PAYMENT_CLICK);
 
@@ -230,9 +234,26 @@ export default function QuoteDetailPage({
     skip: sourcing !== 'TransxRFQ',
     fetchPolicy: 'network-only',
   });
+
+  const { data: ppdrData, refetch: refetchPPDRFQDetails } = useQuery(GET_PPDRFQ_DETAILS, {
+    variables: {
+      input: {
+        rfqId: rfqId || null,
+        quoteId: quoteId || null,
+      },
+    },
+    skip: sourcing !== 'PpdrRFQ',
+    fetchPolicy: 'network-only',
+  });
  
 
-  const rfqData = sourcing === 'SellerRFQ' ? data?.getRFQDetails?.data :sourcing === 'TransxRFQ' ? transxData?.getTransxRFQDetails?.data :  data?.getRFQDetails?.data;
+  const rfqData = sourcing === 'SellerRFQ' 
+    ? data?.getRFQDetails?.data 
+    : sourcing === 'TransxRFQ' 
+    ? transxData?.getTransxRFQDetails?.data 
+    : sourcing === 'PpdrRFQ'
+    ? ppdrData?.getPPDRFQDetails?.data
+    : data?.getRFQDetails?.data;
   const quoteData = rfqData?.quote;
   const Rfq_Quote_Detail = rfqData;
   const QuoteDetail = quoteData;
@@ -403,6 +424,14 @@ export default function QuoteDetailPage({
           },
         });
         data = response.data;
+      } else if (sourcing === 'PpdrRFQ') {
+        const response = await acceptPPDRFQ({
+          variables: {
+            quoteId: quoteId,
+            paymentId: paymentId,
+          },
+        });
+        data = response.data;
       } else {
         toast.error('Invalid sourcing type');
         setLoading(false);
@@ -421,11 +450,15 @@ export default function QuoteDetailPage({
       // Determine success status and message based on sourcing type
       const isSuccess = sourcing === 'SellerRFQ' 
         ? data?.acceptRFQ?.success 
-        : data?.acceptTransxRFQ?.success;
+        : sourcing === 'TransxRFQ'
+        ? data?.acceptTransxRFQ?.success
+        : data?.acceptRFQPPD?.success;
       
       const message = sourcing === 'SellerRFQ'
         ? data?.acceptRFQ?.message
-        : data?.acceptTransxRFQ?.message;
+        : sourcing === 'TransxRFQ'
+        ? data?.acceptTransxRFQ?.message
+        : data?.acceptRFQPPD?.message;
 
       // Track event
       trackMixpanelEvent(BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED, {
@@ -438,7 +471,9 @@ export default function QuoteDetailPage({
         // Set PoIdData based on sourcing type
         const poId = sourcing === 'SellerRFQ'
           ? data?.acceptRFQ?.data?.sellerPoId
-          : data?.acceptTransxRFQ?.data?.sellerPoId;
+          : sourcing === 'TransxRFQ'
+          ? data?.acceptTransxRFQ?.data?.sellerPoId
+          : data?.acceptRFQPPD?.id;
         
         setPoIdData(poId || '');
         setShowRedirectButton(true);
@@ -506,7 +541,11 @@ export default function QuoteDetailPage({
       if (data?.unSelectQuoteForPayment?.success) {
         toast.success(data?.unSelectQuoteForPayment?.message);
         // Refetch the API
-        sourcing === 'TransxRFQ' ? await refetchTransxRFQDetails() : await refetchRFQDetails();
+        sourcing === 'TransxRFQ' 
+          ? await refetchTransxRFQDetails() 
+          : sourcing === 'PpdrRFQ'
+          ? await refetchPPDRFQDetails()
+          : await refetchRFQDetails();
        
       } else {
         toast.error(data?.unSelectQuoteForPayment?.message || 'Failed to unselect quote for payment');
@@ -577,7 +616,9 @@ export default function QuoteDetailPage({
     const cardData = mapToQuoteCardData(rfqData, quoteData, sourcing);
     return {
       ...cardData,
-      isSelectedForPayment: rfqData?.isSelectedForPayment || false,
+      isSelectedForPayment: sourcing === 'PpdrRFQ'
+        ? (quoteData?.isSelectedForPayment || false)
+        : (rfqData?.isSelectedForPayment || false),
     };
   }, [rfqData, quoteData, sourcing]);
 
@@ -662,7 +703,11 @@ export default function QuoteDetailPage({
                       if (selectData?.selectQuoteForPayment?.success) {
                         toast.success(selectData?.selectQuoteForPayment?.message );
                         // Refetch the API
-                        sourcing === 'TransxRFQ' ? await refetchTransxRFQDetails() : await refetchRFQDetails();
+                        sourcing === 'TransxRFQ' 
+          ? await refetchTransxRFQDetails() 
+          : sourcing === 'PpdrRFQ'
+          ? await refetchPPDRFQDetails()
+          : await refetchRFQDetails();
                      
                         
                       
@@ -708,7 +753,7 @@ export default function QuoteDetailPage({
            
             <div className={styles.actionButtons}>
             {quoteData?.furtherNegotiationPossible &&
-                !rfqData?.isSelectedForPayment && (
+                !(sourcing === 'PpdrRFQ' ? quoteData?.isSelectedForPayment : rfqData?.isSelectedForPayment) && (
                   <button
                     className={styles.statusButton}
                     onClick={() => {
@@ -743,7 +788,7 @@ export default function QuoteDetailPage({
                 </button>
               )}
 
-              {!rfqData?.isSelectedForPayment && (
+              {!(sourcing === 'PpdrRFQ' ? quoteData?.isSelectedForPayment : rfqData?.isSelectedForPayment) && (
                 <button
                   className={`${styles.actionButton} ${styles.rejectButton}`}
                   onClick={() => {
@@ -762,12 +807,14 @@ export default function QuoteDetailPage({
           </div>
 
           {/* Status Tracker with Pay Button - Always show when selected for payment */}
-          {rfqData?.isSelectedForPayment && (
+          {(
             <RFQStatusTracker
               currentStatus={currentOrderStatus}
               rfqId={rfqId || quoteId}
               rfqType={rfqType}
-              isSelectedForPayment={rfqData?.isSelectedForPayment}
+              isSelectedForPayment={sourcing === 'PpdrRFQ' 
+                ? quoteData?.isSelectedForPayment 
+                : rfqData?.isSelectedForPayment}
               totalAmount={totalAmount}
               currency="$"
               showPayButton={showPayButton && !showPaymentSection}
@@ -777,14 +824,20 @@ export default function QuoteDetailPage({
                 setShowPaymentSection(true);
               }}
               poId={PoIDData || Rfq_Quote_Detail?.poId}
+              sourcing={sourcing}
+              ppdrData={ppdrData}
               onStatusUpdate={() => {
-                refetchRFQDetails();
+                sourcing === 'TransxRFQ' 
+                  ? refetchTransxRFQDetails() 
+                  : sourcing === 'PpdrRFQ'
+                  ? refetchPPDRFQDetails()
+                  : refetchRFQDetails();
               }}
             />
           )}
 
           {/* Payment Completion Section */}
-          {rfqData?.isSelectedForPayment && showPaymentSection && (
+          {(sourcing === 'PpdrRFQ' ? quoteData?.isSelectedForPayment : rfqData?.isSelectedForPayment) && showPaymentSection && (
             <PaymentSection
               onPaymentModeChange={(mode) => setSelectedPaymentMode(mode)}
               selectedPaymentMode={selectedPaymentMode}
@@ -825,7 +878,7 @@ export default function QuoteDetailPage({
           )}
 
           {/* Change Request Section */}
-          {showChangeRequest && quoteData?.furtherNegotiationPossible && !rfqData?.isSelectedForPayment && (
+          {showChangeRequest && quoteData?.furtherNegotiationPossible && !(sourcing === 'PpdrRFQ' ? quoteData?.isSelectedForPayment : rfqData?.isSelectedForPayment) && (
             <ChangeRequestSection
               quoteId={quoteId || ''}
               quoteData={QuoteDetail}
@@ -834,7 +887,11 @@ export default function QuoteDetailPage({
               }}
               onSuccess={() => {
                 setShowChangeRequest(false);
-                refetchRFQDetails();
+                sourcing === 'TransxRFQ' 
+                  ? refetchTransxRFQDetails() 
+                  : sourcing === 'PpdrRFQ'
+                  ? refetchPPDRFQDetails()
+                  : refetchRFQDetails();
               }}
             />
           )}
@@ -937,6 +994,44 @@ export default function QuoteDetailPage({
                 }}
                 showpay={false}
               />
+            </div>
+          )}
+
+          {/* Required Materials Table - Only for PpdrRFQ */}
+          {sourcing === 'PpdrRFQ' && ppdrData?.getPPDRFQDetails?.data?.quote?.additionalRequiredProduct && 
+           ppdrData.getPPDRFQDetails.data.quote.additionalRequiredProduct.length > 0 && (
+            <div className={styles.materialsSection}>
+              <h2 className={styles.materialsTitle}>Required Materials</h2>
+              <div className={styles.materialsTableWrapper}>
+                <table className={styles.materialsTable}>
+                  <thead>
+                    <tr>
+                      <th>Material</th>
+                      <th>Unit Type</th>
+                      <th>Quantity</th>
+                      <th>Provider</th>
+                      <th>Mandatory</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ppdrData.getPPDRFQDetails.data.quote.additionalRequiredProduct.map((material: any, index: number) => (
+                      <tr key={material.productId || index}>
+                        <td>{material.name || '-'}</td>
+                        <td>{material.unit || '-'}</td>
+                        <td>{material.quantity || '-'}</td>
+                        <td>
+                          {material.provider === 'PPD' || material.provider === 'ppd'
+                            ? 'PPD will provide'
+                            : material.provider === 'Buyer' || material.provider === 'buyer'
+                            ? 'Buyer will Provide'
+                            : material.provider || '-'}
+                        </td>
+                        <td>{material.mandatory ? 'Yes' : 'No'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
 

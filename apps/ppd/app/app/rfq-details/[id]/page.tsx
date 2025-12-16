@@ -655,7 +655,7 @@ const RFQDetails = (props: any) => {
                   <div className="col-md-2 col-xs-12"></div>
                   <div className="col-md-4 col-xs-12">
                     <h2 className="table-title1 mt-4">Packaging details</h2>
-                    {data?.getRfqViewDetail?.data?.packageDimensions.length > 0
+                    {data?.getRfqViewDetail?.data?.packageDimensions?.length > 0
                       ? data?.getRfqViewDetail?.data?.packageDimensions?.map(
                           (items: any, idx: number) => (
                             <div className="d-flex align-items-center info-item1 mb-3">

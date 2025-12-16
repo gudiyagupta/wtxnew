@@ -1545,3 +1545,187 @@ mutation GenerateQRDataB2B($poId: String!) {
   }
 }
 `
+
+export const GET_PPDRFQ_DETAILS = gql`
+  query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
+    getPPDRFQDetails(input: $input) {
+      data {
+        productName
+        productImage
+        createdAt
+        overallPrice
+        productQuotePrice
+        totalEstimatedValue
+        additionalNotes
+        attachments {
+          url
+          name
+          desc
+          type
+        }
+        expectedPrice
+        estimateTime
+        deliveryAddress {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+        }
+        pickupAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        pickUpAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        materialsDeliveryAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        packageDimensions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+          dimensionUnit
+        }
+        sellerPoId
+        quantity
+        unit
+        expiryDate
+        quote {
+          id
+          ppdId
+          ppdName
+          ppdImage {
+            image
+          }
+          openRFQPPDId
+          buyerId
+          productName
+          productImage
+          overallPrice
+          productQuotePrice
+          totalEstimatedValue
+          estimateTime
+          quoteStatus
+          newQuote
+          quoteUpdated
+          createdAt
+          updatedAt
+          expiryDate
+          additionalNotes
+          furtherNegotiationPossible
+          pickUpAddress {
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+          }
+          pickupAddress {
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+          }
+          materialsDeliveryAddress {
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+          }
+          additionalRequiredProduct {
+            productId
+            name
+            HSNCode
+            image
+            price
+            unit
+            quantity
+            sellerPoId
+            seller
+            orderStatus
+            isSellerOrderRequired
+            serviceType
+            masterTrackingNumber
+            thirdPartyServiceType
+            thirdPartyOrderType
+            logisticsBy
+            labelData
+            provider
+            mandatory
+          }
+          sellerPoIds
+          reason
+          isSelectedForPayment
+          rank
+          productScore
+          deliveryScore
+          priceScore
+          totalScore
+          quantityScore
+          notesScore
+          estimateTimeScore
+        }
+        country
+        isBankAdded
+        ppdPlaidAccountAdded
+        ppdBankAccountAdded
+        ppdBusinessInfo {
+          businessName
+          fullName
+          phone
+          address {
+            createdAt
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+          }
+        }
+        paymentDetails {
+          id
+          quoteId
+          fees
+          trackerFees
+          status
+          amount
+          orderId
+          paymentFlow
+          createdAt
+        }
+      }
+      success
+      message
+    }
+  }
+`
