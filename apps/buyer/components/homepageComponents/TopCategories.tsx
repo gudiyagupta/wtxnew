@@ -16,7 +16,15 @@ import {
 } from 'apps/buyer/assets';
 import React from 'react';
 
-const TopCategories: React.FC = () => {
+interface TopCategoriesProps {
+  paddingTop?: string;
+  paddingBottom?: string;
+}
+
+const TopCategories: React.FC<TopCategoriesProps> = ({
+  paddingTop = '80px',
+  paddingBottom = '80px',
+}) => {
   const categories = [
     { name: 'Nuts', icon: NUTS.src },
     { name: 'Vinegars', icon: VINEGARS.src },
@@ -33,7 +41,10 @@ const TopCategories: React.FC = () => {
   ];
 
   return (
-    <section className="top-categories-section">
+    <section
+      className="top-categories-section"
+      style={{ paddingTop, paddingBottom }}
+    >
       {/* Gradient background circles */}
       <div className="gradient-bg-circles">
         <div className="gradient-circle circle-1"></div>
