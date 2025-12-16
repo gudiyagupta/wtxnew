@@ -107,7 +107,6 @@ const ProductDetailLayout = () => {
   const router = useRouter();
   const { productDetailsRow } = useProduct();
   const [tab, setTab] = useState('details');
-  const [showAll, setShowAll] = useState(false);
   const [product, setProduct] = useState<Product>();
   const [currentSellerId, setCurrentSellerId] = useState<any>(null);
   const [attributes, setAttributes] = useState<Attribute[] | Attribute>();
@@ -160,6 +159,114 @@ const ProductDetailLayout = () => {
   const { data: StorageData } = useQuery(GET_STORAGE_DETAILS, {
     variables: {},
   });
+
+  const productMeta = productDetailData?.getProductDetailsById?.data;
+  const isFutureListing = productMeta?.isFutureHarvest;
+  const futureHarvestStatus = productMeta?.futureHarvestStatus;
+  const harvestDateRange = productMeta?.futureHarvestDateRange;
+  const productTypeLabel = isFutureListing ? 'Future Listing' : 'Current Listing';
+
+  const formatCurrencyValue = (
+    value: string | number | null | undefined
+  ): string => {
+    if (value === null || value === undefined || value === '') {
+      return 'N/A';
+    }
+    return `$${value}`;
+  };
+
+  const formatAttributeValue = (key: string, value: any) => {
+    if (
+      key === 'storageTypeId' &&
+      StorageData?.getStorageDetails?.data
+    ) {
+      const matched = StorageData.getStorageDetails?.data.find(
+        (item: any) => item?.id === value
+      );
+      if (matched?.type) {
+        return matched.type;
+      }
+    }
+    if (value === '' || value === null || value === undefined) {
+      return 'N/A';
+    }
+    if (Array.isArray(value)) {
+      return value.length ? value.join(', ') : 'N/A';
+    }
+    if (typeof value === 'object') {
+      return 'N/A';
+    }
+    return value;
+  };
+
+  const attributeSpecEntries = (() => {
+    if (!attributes) {
+      return [];
+    }
+    if (Array.isArray(attributes)) {
+      return attributes
+        .map((item) => ({
+          label: item?.name,
+          value: formatAttributeValue(item?.name || '', item?.value),
+        }))
+        .filter((entry) => entry.label);
+    }
+    if (typeof attributes === 'object') {
+      const attributeObject = attributes as Record<string, any>;
+      return Object.entries(attributeObject || {}).map(([key, value]) => {
+        const label = getProductAttribute(key) || key;
+        return {
+          label,
+          value: formatAttributeValue(key, value),
+        };
+      });
+    }
+    return [];
+  })();
+
+  const basePriceDisplay = formatCurrencyValue(product?.unitPrice);
+  const discountedPriceDisplay = formatCurrencyValue(product?.discountedPrice);
+
+  const readyDateRangeLabel =
+    isFutureListing &&
+    harvestDateRange?.startDate &&
+    harvestDateRange?.endDate
+      ? `${moment(harvestDateRange.startDate).format('DD/MM/YYYY')} - ${moment(
+          harvestDateRange.endDate
+        ).format('DD/MM/YYYY')}`
+      : null;
+
+  const metaSpecEntries = [
+    {
+      label: 'Product Type',
+      value: productTypeLabel,
+    },
+    ...(isFutureListing && futureHarvestStatus
+      ? [
+          {
+            label: 'Status',
+            value: futureHarvestStatus,
+          },
+        ]
+      : []),
+    ...(readyDateRangeLabel
+      ? [
+          {
+            label: 'Ready Date Range',
+            value: readyDateRangeLabel,
+          },
+        ]
+      : []),
+  ];
+
+  const combinedSpecEntries = [...attributeSpecEntries, ...metaSpecEntries];
+
+  const reviewsDisplayText =
+    sellerRating && sellerRating.length > 0
+      ? `${sellerRating.length} review${sellerRating.length > 1 ? 's' : ''}`
+      : 'No review found';
+
+  const ratingValue = avgRatingValue || 0;
 
   useEffect(() => {
     if (productDetailData || productReviewsData || getSellerData) {
@@ -268,278 +375,177 @@ const ProductDetailLayout = () => {
 
   return (
     <>
-      <div className="">
-        <div className="row mb-3 px-5">
-          <div className="col-md-12">
-            <div className="d-md-flex justify-content-between align-items-center">
-              <div>
-                <h2>Product Details</h2>
-              </div>
-              <div className="d-flex">
-                <div>
-                  {productDetailData?.getProductDetailsById?.data
-                    ?.isFutureHarvest &&
-                    productDetailData?.getProductDetailsById?.data
-                      ?.futureHarvestStatus !== 'harvested' && (
-                      <button
-                        className="btn btn-outline-secondary sub_button"
-                        onClick={() => {
-                          setopenharvested(true);
-                        }}
-                      >
-                        <>Mark As Harvested</>
-                      </button>
-                    )}
-                </div>
-                <div className="mx-5">
-                  <button
-                    className="btn btn-outline-secondary sub_button"
-                    disabled={
-                      isLoading ||
-                      productDetailData?.getProductDetailsById?.data
-                        ?.productStatus === 'pending' ||
-                      productDetailData?.getProductDetailsById?.data
-                        ?.productStatus === 'rejected'
-                    }
-                    onClick={() => updateProductStatusHandler(product?.status)}
-                  >
-                    {!isLoading ? (
-                      <>
-                        {product?.status
-                          ? 'Unpublish Product'
-                          : 'Publish Product'}
-                      </>
-                    ) : (
-                      <>
-                        <span
-                          className="spinner-border spinner-border-sm loader-btn"
-                          role="status"
-                          aria-hidden="true"
-                        ></span>
-                        <span className="sr-only"> Loading...</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                <div>
-                  <Link href="/app/product" className="btn btn-dark mb-1">
-                    Back
-                  </Link>
-                </div>
-              </div>
-            </div>
+      <div className="product-detail-header-container pt-4">
+        <div className="product-detail-header d-flex align-items-center justify-content-between">
+          <div className="d-flex align-items-center gap-3">
+            <Link href="/app/product" className="product-back-link">
+              <span className="back-arrow">&#8592;</span>
+            </Link>
+            <h2 className="mb-0">Product Details</h2>
           </div>
         </div>
       </div>
       <Spinner show={isLoading || loading}>
-        <div className="d-lg-flex pb-1">
-          <div className="card col p-5 p-md-0">
-            <div className="card-body ">
-              <div className="row align-items-center">
-                <div className="col-md-4 col-12">
-                  <div className="text-center position-relative">
-                    <span>
-                      <img
-                        src={product?.image ? product?.image : NO_IMAGE}
-                        alt="product-image"
-                        className="my-3 img-fluid mh200px"
-                      />
-                    </span>
+        <div className="product-detail-body px-5 pb-5">
+          <div className="product-summary-card mt-4">
+            <div className="d-flex flex-column flex-lg-row align-items-center gap-4">
+              <div className="product-summary-image-wrapper">
+                <img
+                  src={product?.image ? product?.image : NO_IMAGE}
+                  alt="product-image"
+                  className="img-fluid h-100 w-100"
+                />
+              </div>
+              <div className="flex-grow-1">
+                <h3 className="product-summary-title">
+                  {product?.productName || ''}
+                </h3>
+                <div className="product-summary-pricing mt-2">
+                  <div className="d-flex align-items-center gap-2">
+                    <span className="price-label">Price:</span>
+                    <span className="price-value">{basePriceDisplay}</span>
                   </div>
-                </div>
-                <div className="col-md-8 col-12 flex-grow-1">
-                  <h4 className="mt-3">
-                    {product?.productName ? product?.productName : ''}
-                  </h4>
-                  {/* {
-                    product?.description  &&
-                  
-                  <p>
-                    {showAll
-                      ? parse(product?.description)
-                      : parse( product?.description.substring(0, 200))}{' '}
-                    <span
-                      className="cursor-pointer"
-                      onClick={() => setShowAll(!showAll)}
-                    >
-                      {product?.description &&
-                    product?.description?.length > 200 ? (
-                        showAll ? (
-                          <b> Show Less</b>
-                        ) : (
-                          <b>Show More</b>
-                        )
-                      ) : (
-                        ''
-                      )}
-                    </span>
-                  </p>
-} */}
-                  <h4 className="mt-3">
-                    Price:{' '}
-                    {product?.discountedPrice ? (
-                      <del>$ {product?.unitPrice}</del>
-                    ) : (
-                      `$ ${product?.unitPrice}`
-                    )}
-                  </h4>
-
                   {product?.discountedPrice && (
-                    <h4 className="mt-3">
-                      Discounted Price: $ {product?.discountedPrice}
-                    </h4>
+                    <div className="d-flex align-items-center gap-2 discounted-price-line">
+                      <span className="price-label">Discounted Price:</span>
+                      <span className="discounted-price-value">
+                        {discountedPriceDisplay}
+                      </span>
+                      <span className="original-price-value">
+                        {basePriceDisplay}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <div className="product-summary-meta mt-3">
+                  <p className="mb-1">
+                    Product Type: <strong>{productTypeLabel}</strong>
+                  </p>
+                  {isFutureListing && futureHarvestStatus && (
+                    <p className="mb-1">
+                      Status: <strong>{futureHarvestStatus}</strong>
+                    </p>
+                  )}
+                  {readyDateRangeLabel && (
+                    <p className="mb-0">
+                      Ready Date Range: <strong>{readyDateRangeLabel}</strong>
+                    </p>
                   )}
                 </div>
               </div>
+              <div className="summary-card-actions d-flex flex-column align-items-end gap-2">
+                {isFutureListing &&
+                  futureHarvestStatus !== 'harvested' && (
+                    <button
+                      className="btn btn-outline-secondary sub_button summary-action-button"
+                      onClick={() => {
+                        setopenharvested(true);
+                      }}
+                    >
+                      Mark As Harvested
+                    </button>
+                  )}
+                <button
+                  className={`btn btn-outline-secondary sub_button summary-action-button ${
+                    product?.status ? 'summary-action-unpublish' : ''
+                  }`}
+                  disabled={
+                    isLoading ||
+                    productMeta?.productStatus === 'pending' ||
+                    productMeta?.productStatus === 'rejected'
+                  }
+                  onClick={() => updateProductStatusHandler(product?.status)}
+                >
+                  {!isLoading ? (
+                    product?.status ? (
+                      'Unpublish Product'
+                    ) : (
+                      'Publish Product'
+                    )
+                  ) : (
+                    <>
+                      <span
+                        className="spinner-border spinner-border-sm loader-btn"
+                        role="status"
+                        aria-hidden="true"
+                      ></span>
+                      <span className="sr-only"> Loading...</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-        {/* TABS */}
-        <div className="card-details product_details">
-          <ul className="nav nav-tabs nav-overflow header-tabs mt-1 cursor-pointer">
-            <li className="nav-item active">
-              <div
-                className={`nav-link ${tab === 'details' && 'active'}`}
-                aria-current="page"
-                onClick={() => {
-                  setTab('details');
-                }}
-              >
-                Product Details
-              </div>
-            </li>
-            <li className="nav-item">
-              <div
-                className={`nav-link ${tab === 'products' && 'active'}`}
-                onClick={() => {
-                  setTab('products');
-                }}
-              >
-                Seller Details
-              </div>
-            </li>
-          </ul>
-          {tab == 'details' ? (
-            <div className="ms-1 mt-5 px-4">
-              <h5>Product Specification</h5>
-               <p>{product?.description && parse(product?.description)||'M/A'}</p>
-              <div className=" col-12 flex-grow-1">
-                <h6 className="mt-3">
-                  Product Type:{' '}
-                  {productDetailData?.getProductDetailsById?.data
-                    ?.isFutureHarvest
-                    ? 'Future Listing'
-                    : 'Current Listing'}
-                </h6>
-                {productDetailData?.getProductDetailsById?.data
-                  ?.isFutureHarvest && (
-                  <>
-                    <h6 className="mt-3">
-                      Status:{' '}
-                      {
-                        productDetailData?.getProductDetailsById?.data
-                          ?.futureHarvestStatus
-                      }
-                    </h6>
-
-             
-                    <h6 className="mt-3">
-                      Ready Data Range:{' '}
-                      {`${moment(
-                        productDetailData?.getProductDetailsById?.data
-                          ?.futureHarvestDateRange?.startDate
-                      ).format('DD/MM/YYYY')} - ${moment(
-                        productDetailData?.getProductDetailsById?.data
-                          ?.futureHarvestDateRange?.endDate
-                      ).format('DD/MM/YYYY')}` || 'N/A'}
-                    </h6>
-                  </>
-                )}
-              </div>
-           
-              <>
-                <div className="row">
-                  <div className=" col-md-5">
-                    <h5 className="mt-5">Key Specifications</h5>
-                    {Array.isArray(attributes) ? (
-                      attributes?.map((data: Attribute, i: number) => (
-                        <div className="d-flex w-100" key={i}>
-                          <ul className="list-group rounded-0 w-100 w-md-50">
-                            {data?.name && (
-                              <li className="list-group-item list-group-item-secondary border-right-0">
-                                {data.name}
-                              </li>
-                            )}
-                          </ul>
-                          <ul className="list-group rounded-0 w-100 w-md-50">
-                            {data?.value && (
-                              <li className="list-group-item border-left-0">
-                                {data.value}
-                              </li>
-                            )}
-                          </ul>
-                        </div>
-                      ))
-                    ) : (
-                      <>
-                        <div>
-                          <div className="d-flex w-100">
-                            <ul className="list-group rounded-0 w-100 w-md-50">
-                              {Object.keys(attributes || {}).map(
-                                (key, index) => (
-                                  <li
-                                    key={index}
-                                    className="list-group-item list-group-item-secondary border-right-0"
-                                  >
-                                    {getProductAttribute(key)}
-                                  </li>
-                                )
-                              )}
-                            </ul>
-                            <ul className="list-group rounded-0 w-100 w-md-50">
-                              {Object.entries(attributes || {}).map(
-                                ([key, value], index) => {
-                                  let displayValue = value;
-
-                                  // Replace storageTypeId with its readable name
-                                  if (
-                                    key === 'storageTypeId' &&
-                                    StorageData?.getStorageDetails?.data
-                                  ) {
-                                    const matched =
-                                      StorageData.getStorageDetails?.data.find(
-                                        (item: any) => item.id === value
-                                      );
-                                    displayValue = matched?.type || 'N/A';
-                                  }
-
-                                  return (
-                                    <li
-                                      key={index}
-                                      className="list-group-item border-left-0"
-                                    >
-                                      {displayValue === '' ||
-                                      displayValue === null
-                                        ? 'N/A'
-                                        : displayValue}
-                                    </li>
-                                  );
-                                }
-                              )}
-                            </ul>
-                          </div>
-                        </div>
-                      </>
-                    )}
+          <div className="card-details product_details mt-4">
+            <div className="details-tab-wrapper">
+              <ul className="nav nav-tabs nav-overflow header-tabs mt-1 cursor-pointer">
+                <li className="nav-item active">
+                  <div
+                    className={`nav-link ${tab === 'details' && 'active'}`}
+                    aria-current="page"
+                    onClick={() => {
+                      setTab('details');
+                    }}
+                  >
+                    Product Details
                   </div>
-                  <div className="col-1"></div>
-
-                  {/* sample product details */}
-                  {product?.sampleAvailability && (
-                    <div className="col-5">
-                      <h5 className="mt-5">Sample Product Details</h5>
-                      <table className="table table-bordered product-details-table border-gray-400">
+                </li>
+                <li className="nav-item">
+                  <div
+                    className={`nav-link ${tab === 'products' && 'active'}`}
+                    onClick={() => {
+                      setTab('products');
+                    }}
+                  >
+                    Seller Details
+                  </div>
+                </li>
+              </ul>
+            </div>
+            {tab == 'details' ? (
+            <div className="details-content">
+              <div className="description-block mt-4">
+                <h5>Product Description</h5>
+                <p className="description-text">
+                  {product?.description
+                    ? parse(product?.description)
+                    : 'No description available'}
+                </p>
+              </div>
+              <div className="details-table mt-4">
+                <div className="details-table-header">
+                  <h5 className="mb-0">Product Details</h5>
+                </div>
+                <div className="details-table-columns mt-3">
+                  <div className="details-column">
+                    <div className="column-header">Key Specifications</div>
+                    <div className="spec-list">
+                      {combinedSpecEntries.length ? (
+                        combinedSpecEntries.map((attr, index) => (
+                          <div className="spec-row" key={index}>
+                            <span className="spec-label">{attr.label}</span>
+                            <span className="spec-value">{attr.value}</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="no-specs">No specifications available</p>
+                      )}
+                      <div className="spec-row">
+                        <span className="spec-label">Reviews</span>
+                        <span className="spec-value">{reviewsDisplayText}</span>
+                      </div>
+                      <div className="spec-row spec-row-rating">
+                        <span className="spec-label">Product Rating</span>
+                        <span className="spec-value">
+                          <Star rating={ratingValue} maxRating={5} />
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="details-column sample-column">
+                    <div className="column-header">Sample Product Details</div>
+                    {product?.sampleAvailability ? (
+                      <table className="table table-borderless product-details-table sample-details-table mb-0">
                         <tbody>
                           {productDetailsRow(
                             'Sample Price (Per Unit)',
@@ -563,102 +569,17 @@ const ProductDetailLayout = () => {
                           )}
                         </tbody>
                       </table>
-                    </div>
-                  )}
-
-                  {/* reviews */}
-                  <div className="col-7 col-md-5">
-                    <h5 className="mt-5">Reviews</h5>
-                    {sellerRating && sellerRating?.length > 0 ? (
-                      <div
-                        className="review_container custom_scrollbar"
-                        style={{ maxHeight: '592px', overflowY: 'auto' }}
-                      >
-                        {sellerRating?.map((item, index) => (
-                          <div
-                            className={`row mb-2 ${
-                              sellerRating?.length - 1 === index
-                                ? ''
-                                : 'review_details'
-                            }`}
-                            key={index}
-                          >
-                            {/* comment */}
-                            <div className="d-flex justify-content-between mt-3">
-                              <p className="overflow-auto overflow_break_word">
-                                {item?.comment}
-                              </p>
-                            </div>
-
-                            {/* details */}
-                            <div className="d-flex mt-1">
-                              <p>
-                                By:
-                                <span className="ms-1 review_info">
-                                  {item?.buyerName}
-                                </span>
-                              </p>
-                              <p className="mx-3">
-                                Order ID:{' '}
-                                <span className="ms-1 review_info">
-                                  {item?.orderId}
-                                </span>
-                              </p>
-                              <div className="d-flex">
-                                <p>Rating </p>{' '}
-                                <Star rating={item?.rating} maxRating={5} />
-                              </div>
-                            </div>
-
-                            {/* image */}
-                            <div className="d-flex gap-2 overflow-auto col-12 mt-1">
-                              {item?.media &&
-                                item?.media?.map(
-                                  (item: any) =>
-                                    item?.type === 'image' && (
-                                      <img
-                                        key={item?.id}
-                                        src={item?.url}
-                                        alt={item?.name || 'review_img'}
-                                        height={100}
-                                      />
-                                    )
-                                )}
-                            </div>
-
-                            {/* posted on */}
-                            <div>
-                              <p>
-                                Posted On:{' '}
-                                {item?.createdAt
-                                  ? formatDate(item?.createdAt)
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
                     ) : (
-                      'No Reviews Found'
+                      <p className="no-specs">No sample information available</p>
                     )}
                   </div>
                 </div>
-              </>
-              <h5 className="mt-5">Product Rating</h5>
-              <div className="col-auto mb-3">
-                <Star rating={avgRatingValue || 0} maxRating={5} />
               </div>
             </div>
           ) : (
-            <div>
-              {/* <div className="row">
-                <div className="col-12 ms-6 mt-4">
-                  <h5>{product?.farmId}</h5>
-                </div>
-              </div> */}
-              <div className="ms-1 mt-5 px-4">
+            <div className="seller-details-panel mt-4 px-4 pb-4">
                 <h5>{product?.farmName}</h5>
-                <div className="d-flex mt-5">
+                <div className="d-flex mt-4">
                   <table className="table table-bordered product-details-table border-gray-400">
                     <tbody>
                       {productDetailsRow(
@@ -675,34 +596,29 @@ const ProductDetailLayout = () => {
                       )}
                       {productDetailsRow(
                         'Address:',
-                        sellerAddress ? formattedAddress(sellerAddress) : 'N/A'
+                        sellerAddress
+                          ? formattedAddress(sellerAddress)
+                          : 'N/A'
                       )}
                     </tbody>
                   </table>
                 </div>
-                {/* <h5 className="mt-5">Seller Rating</h5>
-                <div className="col-auto  pb-3">
-                  <div>
-                    <Star rating={seller?.rating || 0} maxRating={5} />
-                  </div>
-                </div> */}
               </div>
-            </div>
-          )}
-          {openharvested && (
-            <ConfirmationModal
-              title="Update Harvest Status"
-              subtitle="Are you sure you want to update the harvest status"
-              btnName1="Yes"
-              btnName2="No"
-              onClose={() => setopenharvested(false)}
-              loading={loading}
-              successHandler={() => {
-                // addBankHandler();
-                updateHarvestStatusHandler();
-              }}
-            />
-          )}
+            )}
+            {openharvested && (
+              <ConfirmationModal
+                title="Update Harvest Status"
+                subtitle="Are you sure you want to update the harvest status"
+                btnName1="Yes"
+                btnName2="No"
+                onClose={() => setopenharvested(false)}
+                loading={loading}
+                successHandler={() => {
+                  updateHarvestStatusHandler();
+                }}
+              />
+            )}
+          </div>
         </div>
       </Spinner>
     </>
