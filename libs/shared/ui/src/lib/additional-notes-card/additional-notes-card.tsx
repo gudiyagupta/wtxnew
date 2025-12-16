@@ -3,6 +3,7 @@
 import React from 'react';
 import { ContentCard } from '../content-card';
 import DynamicTextarea from '../dynamic-form-fields/DynamicTextarea';
+import { CloudUpload } from 'lucide-react';
 
 export interface DocumentItem {
   id: string;
@@ -64,10 +65,8 @@ export const AdditionalNotesCard: React.FC<AdditionalNotesCardProps> = ({
 
       {/* Supporting Documents Section */}
       <div>
-        <label className="form-label mb-2" style={{ color: '#6b7280', fontSize: '14px' }}>
-          Attach any supporting document (optional)
-        </label>
-
+      
+<div className='d-flex align-items-center gap-4'>
         {/* Upload area */}
         <div
           style={{
@@ -110,7 +109,9 @@ export const AdditionalNotesCard: React.FC<AdditionalNotesCardProps> = ({
               }
             }}
           >
-            <svg
+            <CloudUpload size={20} color="#404040" />
+            {/* <img src={uploadIcon} alt="Upload" width={20} height={20} /> */}
+            {/* <svg
               width="20"
               height="20"
               viewBox="0 0 24 24"
@@ -123,7 +124,7 @@ export const AdditionalNotesCard: React.FC<AdditionalNotesCardProps> = ({
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="17 8 12 3 7 8"></polyline>
               <line x1="12" y1="3" x2="12" y2="15"></line>
-            </svg>
+            </svg> */}
             Add Document
           </button>
         </div>
@@ -134,6 +135,7 @@ export const AdditionalNotesCard: React.FC<AdditionalNotesCardProps> = ({
             {uploadHint}
           </p>
         )}
+        </div>
 
         {/* Uploaded documents preview */}
         {documents.length > 0 && (

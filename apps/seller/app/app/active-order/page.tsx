@@ -303,6 +303,7 @@ const ActiveOrderPage = () => {
         <FilterToolbar
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
+          placeholder='Search by Order ID or Name'
           sortValue={sortBy}
           onSortChange={setSortBy}
           sortOptions={SORT_OPTIONS}

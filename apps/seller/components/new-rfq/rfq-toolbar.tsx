@@ -30,6 +30,7 @@ export interface RfqToolbarProps<
   onSortChange: (event: ChangeEvent<HTMLSelectElement>) => void;
   sortOptions: FilterOption<SortValue>[];
   actionButton?: ToolbarAction;
+  placeholder?: string;
 
 }
 
@@ -47,13 +48,14 @@ export const RfqToolbar = <
   onSortChange,
   sortOptions,
   actionButton,
+  placeholder,
 }: RfqToolbarProps<StatusValue, SortValue>) => (
   <div className={styles.toolbar}>
     <div className={styles.searchField}>
       <SearchIcon className={styles.searchIcon} />
       <input
         type="search"
-        placeholder="Search by product name"
+        placeholder={placeholder || "Search by product name"}
         value={searchValue}
         onChange={onSearchChange}
         className={styles.searchInput}

@@ -19,8 +19,21 @@ const allSteps = [
 // Delivery Stage: remaining 5 steps (3-7): Process, Processing, Ready for Pickup, In Transport, Delivered
 const COMMUNICATION_STAGE_COUNT = 2;
 
+interface Timeline {
+  ACCEPTED?: boolean;
+  PAYMENT_INITIATED?: boolean;
+  PAYMENT_PROCESSING?: boolean;
+  PAYMENT_VERIFIED?: boolean;
+  ON_HOLD?: boolean;
+  PROCESSING?: boolean;
+  READY_FOR_PICKUP_SELLER?: boolean;
+  IN_TRANSIT?: boolean;
+  DELIVERED?: boolean;
+}
+
 interface OrderStatusStepperProps {
   currentStatus?: string;
+  timeline?: Timeline;
   className?: string;
 }
 
@@ -56,6 +69,7 @@ const mapApiStatusToStep = (apiStatus: string): string => {
 
 export function OrderStatusStepper({
   currentStatus = 'Accepted',
+  timeline,
   className = '',
 }: OrderStatusStepperProps) {
   const stepperStepsRef = useRef<HTMLDivElement>(null);
@@ -68,8 +82,24 @@ export function OrderStatusStepper({
   // Map current status to step name
   const currentStepName = mapApiStatusToStep(currentStatus);
   
-  // Find the index of the current step
-  const currentStepIndex = allSteps.findIndex(step => step === currentStepName);
+  // Calculate current step index based on timeline or status
+  let currentStepIndex = -1;
+  
+  if (timeline) {
+    // Determine active step from timeline
+    if (timeline.DELIVERED === true) currentStepIndex = 7;
+    else if (timeline.IN_TRANSIT === true) currentStepIndex = 6;
+    else if (timeline.READY_FOR_PICKUP_SELLER === true) currentStepIndex = 5;
+    else if (timeline.PROCESSING === true) currentStepIndex = 4;
+    else if (timeline.ON_HOLD === true) currentStepIndex = 3;
+    else if (timeline.PAYMENT_PROCESSING === true) currentStepIndex = 2; // Payment Verified
+    else if (timeline.PAYMENT_INITIATED === true) currentStepIndex = 1;
+    else if (timeline.ACCEPTED === true) currentStepIndex = 0;
+  } else {
+    // Fallback to status-based calculation
+    currentStepIndex = allSteps.findIndex(step => step === currentStepName);
+  }
+  
   const activeStepIndex = currentStepIndex >= 0 ? currentStepIndex : 0;
 
   // Calculate line position based on actual marker positions
@@ -128,8 +158,32 @@ export function OrderStatusStepper({
     };
   }, [currentStatus]);
   
-  // Determine if a step is completed or active
+  // Use timeline data if available to determine completed steps
   const isStepCompleted = (index: number): boolean => {
+    if (timeline) {
+      // Check completed steps based on timeline
+      switch (index) {
+        case 0: // Accepted
+          return timeline.ACCEPTED === true;
+        case 1: // Payment Initiated
+          return timeline.PAYMENT_INITIATED === true;
+        case 2: // Payment Verified
+          return timeline.PAYMENT_PROCESSING === true || timeline.ON_HOLD === true;
+        case 3: // Process (On Hold)
+          return timeline.ON_HOLD === true;
+        case 4: // Processing
+          return timeline.PROCESSING === true;
+        case 5: // Ready for Pickup
+          return timeline.READY_FOR_PICKUP_SELLER === true;
+        case 6: // In Transport
+          return timeline.IN_TRANSIT === true;
+        case 7: // Delivered
+          return timeline.DELIVERED === true;
+        default:
+          return false;
+      }
+    }
+    // Fallback to index-based completion
     return index < activeStepIndex;
   };
   
@@ -137,12 +191,30 @@ export function OrderStatusStepper({
     return index === activeStepIndex;
   };
   
-  // Calculate progress width - extends to center of active step
-  // Based on images: when "Ready for Pickup" is active, line extends to its center
-  // When "In Transport" is active, line extends to "Ready for Pickup" (special handling)
-  // The line container spans from center of first marker to center of last marker
-  // So width is simply a percentage of the container width
+  // Calculate progress width based on timeline or status
   const calculateProgressWidth = (): string => {
+    if (timeline) {
+      // Find the highest completed step index
+      let highestCompletedIndex = -1;
+      
+      if (timeline.ACCEPTED === true) highestCompletedIndex = 0;
+      if (timeline.PAYMENT_INITIATED === true) highestCompletedIndex = 1;
+      if (timeline.PAYMENT_PROCESSING === true) highestCompletedIndex = 2; // Payment Verified
+      if (timeline.ON_HOLD === true) highestCompletedIndex = 3; // Process (On Hold)
+      if (timeline.PROCESSING === true) highestCompletedIndex = 4;
+      if (timeline.READY_FOR_PICKUP_SELLER === true) highestCompletedIndex = 5;
+      if (timeline.IN_TRANSIT === true) highestCompletedIndex = 6;
+      if (timeline.DELIVERED === true) highestCompletedIndex = 7;
+      
+      if (highestCompletedIndex < 0) return '0px';
+      if (highestCompletedIndex === 0) {
+        return `${(1 / (allSteps.length - 1)) * 100}%`;
+      }
+      const progress = ((highestCompletedIndex + 0.5) / (allSteps.length - 1)) * 100;
+      return `${Math.min(progress, 100)}%`;
+    }
+    
+    // Fallback to status-based calculation
     if (activeStepIndex === 0) {
       return '0px';
     }

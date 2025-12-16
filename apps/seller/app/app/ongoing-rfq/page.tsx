@@ -172,8 +172,8 @@ const mapOngoingGraphQLRfqToRfqItem = (
 const formatCountLabel = (count: number) => {
   const suffix =
     count === 1
-      ? 'Ongoing Discussion Found for You'
-      : 'Ongoing Discussions Found for You';
+      ? `${count} Ongoing Discussion Found for You`
+      : `${count} Ongoing Discussions Found for You`;
   return ` ${suffix} `;
 };
 
@@ -296,6 +296,7 @@ const OngoingRfqPage = () => {
 
         <RfqToolbar
           styles={styles}
+          placeholder='Search by RFQ ID or Name'
           searchValue={searchTerm}
           onSearchChange={handleSearchChange}
           statusValue={statusFilter}
