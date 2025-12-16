@@ -1,0 +1,359 @@
+.rfqCard {
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #D7D7D7;
+  position: relative;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  margin-top: 12px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+
+.rfqCard:hover {
+  background-color: #f9fafb;
+}
+
+/* .rfqCardNew {
+  border: 10px solid #1FC16B21 !important;
+} */
+
+.rfqCardChangeRequest {
+  border: 3px solid #00B555 !important;
+}
+
+.rfqCardExpired {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.newBadge {
+  position: absolute;
+  top: -30px;
+  left: 20px;
+  background-image: url('../../../newBadge.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  color: #ffffff;
+  padding: 8px 16px 10px 16px;
+  min-width: 68px;
+  min-height: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  z-index: 1;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.rfqCardHeader {
+  display: flex;
+  padding: 13px 23px;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.rfqCardHeaderLeft {
+  flex: 1;
+  min-width: 0;
+}
+
+.rfqCardHeaderRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.rfqTimeAgo {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  font-weight: 400;
+  color: #404040;
+  line-height: 1.4;
+}
+
+.rfqTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #101828;
+  line-height: 1.4;
+}
+
+.rfqSubtitle {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 400;
+  color: #393939;
+}
+
+.rfqDescription {
+  font-size: 16px;
+  line-height: 1.6;
+  padding: 0px 20px;
+  color: #393939;
+}
+
+.changeRequestButton {
+  background: #00B555;
+  color: #ffffff;
+  border-radius: 12px;
+  border: none;
+  padding: 5px 20px;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.changeRequestButton:hover {
+  background: #16a34a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(31, 193, 107, 0.35);
+}
+
+.changeRequestButton:active {
+  transform: translateY(0);
+}
+
+.rfqMenuButton {
+  background: transparent;
+  border: none;
+  /* padding: 10px; */
+  cursor: pointer;
+  color: #667085;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  font-size: 20px;
+  line-height: 1;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.rfqMenuButton:hover {
+  background-color: #f2f4f7;
+  color: #101828;
+}
+
+.rfqMenuButton:focus {
+  outline: 2px solid #0fac6a;
+  outline-offset: 2px;
+}
+
+.rfqCardFooter {
+  /* margin-top: 20px; */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 23px;
+  /* border-top: 1px solid #E6E6E8; */
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rfqMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid #D7D7D7;
+  background-color: #ffffff;
+  color: #393939;
+  gap: 2px;
+  font-size: 16px;
+  font-weight: 400;
+  text-transform: capitalize;
+  line-height: 1.2;
+  min-height: 28px;
+}
+
+.badgeOpen {
+  background: #ffffff;
+  border: 1px solid #D7D7D7;
+  color: #00B555;
+}
+
+.badgeViewed {
+  background: #ffffff;
+  border-color: #D7D7D7;
+  color: #393939;
+}
+
+.toneSuccess {
+  background: #ffffff;
+  border-color: #D7D7D7;
+  color: #00B555;
+}
+
+.toneWarning {
+  background: #ffffff;
+  border-color: #fed7aa;
+  color: #b93815;
+}
+
+.toneInfo {
+  background: #ffffff;
+  border-color: #D7D7D7;
+  color: #0088FF;
+}
+
+.toneNeutral {
+  background: #ffffff;
+  border-color: #d0d5dd;
+  color: #475467;
+}
+
+.toneDanger {
+  background: #ffffff;
+  border-color: #f4aaaa;
+  color: #b42318;
+}
+
+.expiryBadge {
+  font-size: 16px;
+  font-weight: 400;
+  color: #393939;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.expiryExpired {
+  color: #b42318;
+}
+
+.expiryExpiring {
+  color: #393939;
+}
+
+.expiryNeutral {
+  color: #393939;
+}
+
+.rfqDetailsSection {
+  padding: 0px 23px;
+  background: #fff;
+  position: relative;
+  border-top: 1px solid #E6E6E8;
+  border-bottom-left-radius: 18px;
+  border-bottom-right-radius: 18px;
+  transition: background-color 0.2s ease;
+}
+
+.rfqCard:hover .rfqDetailsSection {
+  background-color: #f9fafb;
+}
+
+.rfqDetailsGrid {
+  padding: 13px 0px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+  position: relative;
+}
+
+.rfqDetailsGrid::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #E6E6E8;
+  transform: translateX(-50%);
+}
+
+.rfqColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rfqDetailRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+  position: relative;
+}
+
+.rfqLabel {
+  font-weight: 500;
+  color: #6b7280;
+  font-size: 16px;
+  white-space: nowrap;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.rfqValue {
+  font-weight: 500;
+  color: #111827;
+  font-size: 16px;
+  text-align: right;
+  font-family: 'DM Sans', sans-serif;
+}
+
+@media (max-width: 900px) {
+  .rfqCard {
+    padding: 22px 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .rfqCardHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .rfqCardHeaderRight {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .rfqCardFooter {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .newBadge {
+    left: 16px;
+    font-size: 11px;
+    padding: 3px 10px;
+  }
+
+  .rfqDetailsGrid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .rfqDetailsGrid::before {
+    display: none;
+  }
+}
+

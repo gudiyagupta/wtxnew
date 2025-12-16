@@ -15,13 +15,13 @@
 
 .modalContent {
   background: #f9fafb;
-  border-radius: 18px;
+  border-radius: 10px;
   width: 100%;
-  max-width: 500px;
+  max-width: 410px !important;
   position: relative;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
     0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  padding: 32px;
+  /* padding: 32px; */
 }
 
 .closeButton {
@@ -69,30 +69,28 @@
 }
 
 .qrTitle {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #111827;
+  margin: 16px 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: #393939;
   text-align: center;
 }
 
 .detailsSection {
   display: flex;
   flex-direction: column;
-  gap: 16px;
   background: #ffffff;
-  padding: 24px;
-  border-radius: 12px;
-  border: 1px solid #e5e7eb;
+  border-top: 1px solid #D7D7D7;
 }
 
 .detailRow {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #f0f2f5;
+  padding: 6px 0px;
+  font-size: 16px;
+  font-weight: 400;
+  color: #393939;
 }
 
 .detailRow:last-child {
@@ -102,15 +100,15 @@
 
 .detailLabel {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   color: #6b7280;
   flex-shrink: 0;
 }
 
 .detailValue {
   font-size: 14px;
-  font-weight: 600;
-  color: #111827;
+  font-weight: 400;
+  color: #393939;
   text-align: right;
   flex: 1;
 }

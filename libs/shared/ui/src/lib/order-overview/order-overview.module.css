@@ -1,0 +1,394 @@
+.orderOverview {
+  background: #ffffff;
+  border-radius: 15px;
+  border: 1px solid #D7D7D7;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.sectionTitle {
+  border-bottom: 1px solid #D7D7D7;
+  font-size: 20px;
+  font-weight: 700;
+  color: #404040;
+  padding: 10px 25px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.overviewContent {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+}
+
+/* Left Column - Order Details */
+.leftColumn {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #D7D7D7;
+}
+
+/* Product Header */
+.productHeader {
+  display: flex;
+  gap: 16px;
+  padding: 15px 25px;
+  align-items: flex-start;
+  position: relative;
+}
+
+.productImageContainer {
+  flex-shrink: 0;
+  width: 50px;
+  height: 46px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f9fafb;
+}
+
+.productImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.productInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 80px; /* Space for rating box */
+}
+
+.productName {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #393939;
+  line-height: 1.4;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.productCode {
+  margin: 0;
+  font-size: 16px;
+  color: #404040;
+  line-height: 1.4;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.ratingContainer {
+  position: absolute;
+  top: 15px;
+  right: 25px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  background: #ffffff;
+  border: 1px solid #D7D7D7;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.ratingValue {
+  font-size: 14px;
+  font-weight: 600;
+  color: #404040;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.ratingStar {
+  font-size: 16px;
+  color: #111827;
+  line-height: 1;
+}
+
+/* Seller Info */
+.sellerInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 15px 25px;
+}
+
+.sellerLabel {
+  font-size: 16px;
+  font-weight: 400;
+  color: #393939;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.sellerNameContainer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sellerName {
+  font-size: 16px;
+  font-weight: 500;
+  color: #404040;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.verifiedIcon {
+  color: #00B555;
+  flex-shrink: 0;
+}
+
+/* Order Identifiers */
+.orderIdentifiers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px 25px;
+  border-top: 1px solid #D7D7D7;
+}
+
+.identifierRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  color: #404040;
+  font-size: 16px;
+}
+
+.identifierLabel {
+  color: #404040;
+  font-weight: 400;
+  flex-shrink: 0;
+  font-size: 16px;
+  min-width: 180px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.identifierValue {
+  color: #404040;
+  font-weight: 500;
+  text-align: right;
+  word-break: break-word;
+  flex: 1;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Estimated Time */
+.estimatedTime {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 8px 25px;
+  border-top: 1px solid #D7D7D7;
+  font-size: 16px;
+}
+
+.estimatedTimeLabel {
+  color: #404040;
+  font-weight: 400;
+  flex-shrink: 0;
+  font-size: 16px;
+  min-width: 220px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.estimatedTimeValue {
+  color: #404040;
+  font-weight: 400;
+  font-size: 16px;
+  text-align: right;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Pricing Section */
+.pricingSection {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 25px;
+  gap: 10px;
+}
+
+.pricingRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  font-size: 16px;
+}
+
+.pricingLabel {
+  color: #404040;
+  font-weight: 400;
+  flex-shrink: 0;
+  min-width: 220px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.pricingValue {
+  color: #404040;
+  font-weight: 400;
+  text-align: right;
+  word-break: break-word;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Right Column - Payment Information */
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+}
+
+.paymentSection {
+  display: flex;
+  flex-direction: column;
+  padding: 15px 25px;
+}
+
+.paymentHeading {
+  font-size: 16px;
+  font-weight: 700;
+  color: #404040;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.paymentStatusContent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.paymentStatusText {
+  font-size: 16px;
+  font-weight: 400;
+  color: #404040;
+  line-height: 1.4;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.paymentMethodText {
+  font-size: 16px;
+  font-weight: 400;
+  color: #404040;
+  line-height: 1.4;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.paymentDateText {
+  font-size: 16px;
+  font-weight: 400;
+  color: #404040;
+  line-height: 1.4;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Payment Summary Section */
+.paymentSummarySection {
+  padding: 0px 25px;
+}
+
+.paymentSummaryList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.paymentSummaryItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-size: 16px;
+}
+
+.paymentSummaryLabel {
+  color: #6b7280;
+  font-weight: 400;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.paymentSummaryAmount {
+  color: #111827;
+  font-weight: 500;
+  text-align: right;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.paymentSummarySubtotal {
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid #D7D7D7;
+}
+
+.paymentSummarySubtotal .paymentSummaryLabel {
+  font-weight: 500;
+}
+
+.paymentSummarySubtotal .paymentSummaryAmount {
+  font-weight: 500;
+}
+
+.paymentSummaryTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-top: 8px;
+  margin-top: 8px;
+  font-size: 16px;
+}
+
+.paymentSummaryTotalLabel {
+  color: #111827;
+  font-weight: 700;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.paymentSummaryTotalAmount {
+  color: #111827;
+  font-weight: 700;
+  text-align: right;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .overviewContent {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .orderOverview {
+    padding: 16px;
+  }
+
+  .productHeader {
+    flex-direction: column;
+  }
+
+  .productImageContainer {
+    width: 100%;
+    height: 200px;
+  }
+
+  .identifierRow,
+  .estimatedTime,
+  .pricingRow {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .identifierLabel,
+  .estimatedTimeLabel,
+  .pricingLabel {
+    min-width: auto;
+  }
+
+  .identifierValue,
+  .estimatedTimeValue,
+  .pricingValue {
+    text-align: left;
+  }
+}
+

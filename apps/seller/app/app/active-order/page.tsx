@@ -8,7 +8,8 @@ import { GET_ORDER_DETAIL, GET_ORDER_LIST } from 'apps/seller/graphql/queries/ne
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
-import { OrderCard, FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
+import { FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
+import { ActiveOrderCard } from '@wtx/shared/ui';
 import { ThisMonthDate, ThisWeekDate, isCurrentday } from 'apps/seller/components/number-converter/utils';
 import { removeEmptyKeys } from 'apps/seller/utils/functions';
 import styles from './active-order.module.css';
@@ -337,7 +338,7 @@ const ActiveOrderPage = () => {
                 const isLoadingSubs = loadingSubOrders[order.id];
 
                 return (
-                  <OrderCard
+                  <ActiveOrderCard
                     key={order.id}
                     order={order}
                     isExpanded={isExpanded}

@@ -1,0 +1,194 @@
+.fieldsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.fieldWithLabel {
+  flex: 1 1 200px;
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+  border: 1px solid #D7D7D7;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.integratedLabel {
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #404040;
+  font-family: 'DM Sans', sans-serif;
+  border-right: 1px solid #D7D7D7;
+  white-space: nowrap;
+  background: #f9fafb;
+  flex-shrink: 0;
+}
+
+.fieldWithLabel .selectField {
+  flex: 1;
+  border: none;
+  border-radius: 0;
+  padding: 10px 36px 10px 12px;
+  background: transparent;
+}
+
+.combinedField {
+  flex: 1 1 500px;
+  min-width: 500px;
+  border: 1px solid #D7D7D7;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.cellRow {
+  display: flex;
+  width: 100%;
+}
+
+.cellLabel {
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #404040;
+  font-family: 'DM Sans', sans-serif;
+  border-right: 1px solid #D7D7D7;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  text-align: left;
+}
+
+.cellLabel:first-child {
+  flex: 2 1 auto;
+  min-width: 200px;
+}
+
+.cellValue {
+  font-size: 14px;
+  font-weight: 400;
+  color: #404040;
+  font-family: 'DM Sans', sans-serif;
+  border-right: 1px solid #D7D7D7;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+}
+
+.cellValue:last-child {
+  border-right: none;
+  justify-content: flex-start;
+}
+
+.selectField {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #D7D7D7;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  color: #404040;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23404040' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+
+.selectField:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.inputField {
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-size: 14px;
+  color: #404040;
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+}
+
+.inputField::placeholder {
+  color: #9ca3af;
+}
+
+.inputField:focus {
+  outline: none;
+  border: none;
+}
+
+.inputField:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.inventoryBanner {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background-color: #FFF7D1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  color: #4b5563;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.purchaseButton {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #0088FF;
+  font-weight: 500;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.purchaseButton:hover {
+  text-decoration: underline;
+}
+
+.purchaseButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.errorMessage {
+  color: #dc3545;
+  font-size: 14px;
+  margin-top: 12px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.integrityWarning {
+  background-color: #6c757d;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+@media (max-width: 768px) {
+  .fieldsRow {
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+

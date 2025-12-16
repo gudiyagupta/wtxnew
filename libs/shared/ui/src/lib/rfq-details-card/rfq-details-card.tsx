@@ -1,0 +1,469 @@
+'use client';
+
+import React, { useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { Spinner } from '@wtx/shared/ui';
+import styles from './rfq-details-card.module.css';
+
+export interface AttachmentItem {
+  id?: string;
+  url: string;
+  type?: string;
+  name?: string;
+}
+
+export interface BusinessAddress {
+  address_line1?: string;
+  addressLine1?: string;
+  address_line2?: string;
+  addressLine2?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  postal_code?: string;
+  postalCode?: string;
+  zipCode?: string;
+}
+
+export interface BusinessDetails {
+  fullName?: string;
+  name?: string;
+  businessName?: string;
+  companyName?: string;
+  rating?: number;
+  ratingValue?: number;
+  address?: BusinessAddress[];
+}
+
+export interface RFQDetailsData {
+  id?: string;
+  productName?: string;
+  categoryName?: string;
+  createdAt?: string;
+  expiryDate?: string;
+  quantity?: string;
+  unit?: string;
+  detailRequirements?: string;
+  integrityTracker?: boolean;
+  expectedPrice?: number | string;
+  productUnitPrice?: number | string;
+  price?: number | string;
+  buyerData?: {
+    image?: string;
+    address?: BusinessAddress[];
+    buyerRating?: number;
+    buyerName?: string;
+  };
+  buyerName?: string;
+  address?: BusinessAddress;
+}
+
+export interface RFQDetailsCardProps {
+  // Raw data props (preferred way)
+  rfqDetails?: RFQDetailsData;
+  attachments?: AttachmentItem[];
+  businessDetails?: BusinessDetails;
+  businessAddress?: BusinessAddress;
+  onViewProfile?: () => void;
+  formatDate?: (dateValue: any, format?: string) => string;
+  className?: string;
+  
+  // Direct props (for backward compatibility or direct usage)
+  avatarUrl?: string;
+  companyName?: string;
+  rating?: number;
+  address?: string;
+  rfqId?: string;
+  rfqRaisedDate?: string;
+  expectedDeliveryDate?: string;
+  quantity?: string;
+  integrityTracker?: string;
+  expectedPrice?: string;
+  preferredVendorLocation?: string;
+  requirementTitle?: string;
+  requirementDetails?: string;
+}
+
+const formatRfqId = (id: string): string => {
+  if (!id) {
+    return 'N/A';
+  }
+  
+  if (id.toUpperCase().startsWith('RFQ')) {
+    return id.toUpperCase();
+  }
+  
+  const numbers = id.replace(/\D/g, '');
+  return numbers ? `RFQ${numbers}` : id.toUpperCase();
+};
+
+const defaultFormatDate = (dateValue: any, format: string = 'MM/DD/YYYY, HH:mm'): string => {
+  if (!dateValue) return 'N/A';
+  
+  try {
+    const date = new Date(dateValue);
+    if (isNaN(date.getTime())) return 'N/A';
+    
+    if (format === 'MM/DD/YYYY, HH:mm') {
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const year = date.getFullYear();
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      return `${month}/${day}/${year}, ${hours}:${minutes}`;
+    }
+    
+    return date.toLocaleString();
+  } catch {
+    return 'N/A';
+  }
+};
+
+const formatAddress = (address?: BusinessAddress | any): string => {
+  if (!address) {
+    return '';
+  }
+
+  const parts = [
+    address.address_line1 || address.addressLine1,
+    address.address_line2 || address.addressLine2,
+    address.city,
+    address.state,
+    address.country,
+    address.postal_code || address.postalCode || address.zipCode,
+  ].filter(Boolean);
+
+  return parts.join(' ');
+};
+
+export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
+  // Raw data props
+  rfqDetails,
+  attachments = [],
+  businessDetails,
+  businessAddress,
+  onViewProfile,
+  formatDate = defaultFormatDate,
+  className = '',
+  // Direct props (for backward compatibility)
+  avatarUrl: directAvatarUrl,
+  companyName: directCompanyName,
+  rating: directRating,
+  address: directAddress,
+  rfqId: directRfqId,
+  rfqRaisedDate: directRfqRaisedDate,
+  expectedDeliveryDate: directExpectedDeliveryDate,
+  quantity: directQuantity,
+  integrityTracker: directIntegrityTracker,
+  expectedPrice: directExpectedPrice,
+  preferredVendorLocation: directPreferredVendorLocation,
+  requirementTitle: directRequirementTitle,
+  requirementDetails: directRequirementDetails,
+}) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const handleSeeMoreClick = () => {
+    setIsExpanded(!isExpanded);
+  };
+
+  const getFileIcon = (item: AttachmentItem) => {
+    const url = item?.url || '';
+    const fileType = url.split('.').pop()?.toLowerCase() || '';
+    
+    if (fileType === 'pdf') {
+      return '📄';
+    } else if (fileType === 'doc' || fileType === 'docx') {
+      return '📝';
+    } else {
+      return '📎';
+    }
+  };
+
+  // If raw data is provided, process it; otherwise use direct props
+  const isRawDataMode = !!rfqDetails;
+
+  // Process raw data if provided
+  const avatarUrl = isRawDataMode 
+    ? (rfqDetails as any)?.buyerData?.image 
+    : directAvatarUrl;
+
+  const ratingValue = isRawDataMode
+    ? Number(
+        (businessDetails as any)?.rating ??
+          (businessDetails as any)?.ratingValue ??
+          (rfqDetails as any)?.buyerRating ??
+          0
+      )
+    : (directRating ?? 0);
+
+  const companyName = isRawDataMode
+    ? (businessDetails?.businessName || 
+       (businessDetails as any)?.companyName ||
+       (rfqDetails as any)?.buyerName ||
+       'Buyer Company Pvt. LTD')
+    : (directCompanyName || 'Buyer Company Pvt. LTD');
+
+  const address = isRawDataMode
+    ? formatAddress(
+        businessAddress || 
+        (businessDetails as any)?.address?.[0] ||
+        (rfqDetails as any)?.buyerData?.address?.[0] ||
+        (rfqDetails as any)?.address
+      )
+    : directAddress;
+
+  const rfqId = isRawDataMode
+    ? formatRfqId(rfqDetails?.id || '')
+    : (directRfqId || 'N/A');
+
+  const rfqRaisedDate = isRawDataMode
+    ? (rfqDetails?.createdAt 
+        ? formatDate(rfqDetails.createdAt, 'MM/DD/YYYY, HH:mm') 
+        : 'N/A')
+    : (directRfqRaisedDate || 'N/A');
+
+  let expectedDeliveryDate = 'N/A';
+  if (isRawDataMode) {
+    if (rfqDetails?.expiryDate) {
+      expectedDeliveryDate = formatDate(rfqDetails.expiryDate, 'MM/DD/YYYY, HH:mm');
+    } else if (rfqDetails?.createdAt) {
+      const createdDate = new Date(rfqDetails.createdAt);
+      const deliveryDate = new Date(createdDate);
+      deliveryDate.setDate(deliveryDate.getDate() + 30);
+      expectedDeliveryDate = formatDate(deliveryDate.toISOString(), 'MM/DD/YYYY, HH:mm');
+    }
+  } else {
+    expectedDeliveryDate = directExpectedDeliveryDate || 'N/A';
+  }
+
+  const quantity = isRawDataMode
+    ? (rfqDetails?.quantity
+        ? `${rfqDetails.quantity} ${rfqDetails.unit || ''}`.trim()
+        : 'N/A')
+    : (directQuantity || 'N/A');
+
+  const integrityTracker = isRawDataMode
+    ? (rfqDetails?.integrityTracker === false
+        ? 'No'
+        : rfqDetails?.integrityTracker === true
+        ? 'Yes'
+        : 'N/A')
+    : (directIntegrityTracker || 'N/A');
+
+  const expectedPrice = isRawDataMode
+    ? ((rfqDetails as any)?.expectedPrice 
+        ? `$${(rfqDetails as any).expectedPrice}`
+        : (rfqDetails as any)?.productUnitPrice
+        ? `$${(rfqDetails as any).productUnitPrice}`
+        : (rfqDetails as any)?.price
+        ? `$${(rfqDetails as any).price}`
+        : 'N/A')
+    : (directExpectedPrice || 'N/A');
+
+  const formatPreferredVendorLocation = (): string => {
+    if (!isRawDataMode) return directPreferredVendorLocation || '';
+    
+    const buyerAddresses = (rfqDetails as any)?.buyerData?.address || [];
+    if (!buyerAddresses || buyerAddresses.length === 0) {
+      return '';
+    }
+    
+    return buyerAddresses
+      .map((addr: any) => {
+        const parts = [
+          addr.city,
+          addr.state,
+          addr.country,
+        ].filter(Boolean);
+        return parts.join(', ');
+      })
+      .filter(Boolean)
+      .join(', ');
+  };
+
+  const preferredVendorLocation = isRawDataMode
+    ? formatPreferredVendorLocation()
+    : directPreferredVendorLocation;
+
+  const requirementTitle = isRawDataMode
+    ? ((rfqDetails as any)?.productName 
+        ? `${(rfqDetails as any).productName}${(rfqDetails as any).categoryName ? ` and ${(rfqDetails as any).categoryName}` : ''} Procurement`
+        : undefined)
+    : directRequirementTitle;
+
+  const requirementDetails = isRawDataMode
+    ? (rfqDetails?.detailRequirements || undefined)
+    : directRequirementDetails;
+
+  const processedAttachments = isRawDataMode
+    ? (attachments?.map((item) => ({
+        url: item?.url,
+        type: item?.type,
+        name: item?.name,
+      })) || [])
+    : attachments || [];
+
+  const handleViewProfileClick = () => {
+    if (onViewProfile) {
+      onViewProfile();
+    } else {
+      console.log('View profile clicked');
+    }
+  };
+
+  const roundedRating = Math.max(0, Math.min(Math.round(ratingValue), 5));
+
+  const cardContent = (
+    <div className={`${styles.card} ${className}`}>
+      {/* Header Section */}
+      <div className={styles.header}>
+        <div className={styles.identity}>
+          <div className={styles.avatarWrapper}>
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt="company avatar"
+                className={styles.avatar}
+              />
+            ) : (
+              <div className={styles.avatarFallback}>
+                {companyName.charAt(0).toUpperCase()}
+              </div>
+            )}
+          </div>
+          <div className={styles.identityCopy}>
+            <div className={styles.titleRow}>
+              <p className={styles.title}>{companyName}</p>
+              {roundedRating > 0 && (
+                <div className={styles.starRow} aria-label="company rating">
+                  {Array.from({ length: 5 }).map((_, idx) => (
+                    <span
+                      key={idx}
+                      className={`${styles.star} ${
+                        idx < roundedRating ? styles.starFull : ''
+                      }`}
+                    >
+                      ★
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+            {address && <p className={styles.address}>{address}</p>}
+          </div>
+        </div>
+        {(onViewProfile || isRawDataMode) && (
+          <button className={styles.viewProfileButton} onClick={handleViewProfileClick}>
+            View Profile
+          </button>
+        )}
+      </div>
+
+      {/* RFQ Details Section */}
+      <div className={styles.rfqDetailsSection}>
+        <div className={styles.rfqDetailsGrid}>
+          {/* Left Column */}
+          <div className={styles.rfqColumn}>
+            <div className={styles.rfqDetailRow}>
+              <span className={styles.rfqLabel}>RFQ ID</span>
+              <span className={styles.rfqValue}>{rfqId}</span>
+            </div>
+            <div className={styles.rfqDetailRow}>
+              <span className={styles.rfqLabel}>RFQ Raised Date</span>
+              <span className={styles.rfqValue}>{rfqRaisedDate}</span>
+            </div>
+            <div className={styles.rfqDetailRow}>
+              <span className={styles.rfqLabel}>Expected Delivery Date</span>
+              <span className={styles.rfqValue}>{expectedDeliveryDate}</span>
+            </div>
+          </div>
+
+          {/* Vertical Divider */}
+          <div className={styles.divider}></div>
+
+          {/* Right Column */}
+          <div className={styles.rfqColumn}>
+            <div className={styles.rfqDetailRow}>
+              <span className={styles.rfqLabel}>Qty for quote</span>
+              <span className={styles.rfqValue}>{quantity}</span>
+            </div>
+            <div className={styles.rfqDetailRow}>
+              <span className={styles.rfqLabel}>Integrity Tracker Required</span>
+              <span className={styles.rfqValue}>{integrityTracker}</span>
+            </div>
+            <div className={styles.rfqDetailRow}>
+              <span className={styles.rfqLabel}>Expected Price ($)</span>
+              <span className={styles.rfqValue}>{expectedPrice}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* See More Button (only when collapsed) */}
+        {!isExpanded && (preferredVendorLocation || requirementDetails || processedAttachments.length > 0) && (
+          <button className={styles.seeMoreButton} onClick={handleSeeMoreClick}>
+            See More
+            <ChevronDown size={16} className={styles.chevronIcon} />
+          </button>
+        )}
+      </div>
+
+      {/* Expandable Section */}
+      {isExpanded && (
+        <div className={styles.expandedSection}>
+          {/* Preferred Vendor Location */}
+          {preferredVendorLocation && (
+            <div className={styles.expandedSectionItem}>
+              <h6 className={styles.expandedSectionTitle}>Preferred Vendor Location</h6>
+              <p className={styles.expandedSectionContent}>{preferredVendorLocation}</p>
+            </div>
+          )}
+
+          {/* Requirement Details */}
+          {requirementDetails && (
+            <div className={styles.expandedSectionItem}>
+              <h6 className={styles.expandedSectionTitle}>Requirement Details</h6>
+              {requirementTitle && (
+                <h6 className={styles.requirementSubtitle}>{requirementTitle}</h6>
+              )}
+              <div className={styles.requirementContent}>
+                {requirementDetails}
+              </div>
+              
+              {/* Attachments */}
+              {processedAttachments.length > 0 && (
+                <div className={styles.attachmentsSection}>
+                  {processedAttachments.map((item, index) => (
+                    <div key={index} className={styles.attachmentItem}>
+                      <span className={styles.attachmentIcon}>{getFileIcon(item)}</span>
+                      <span className={styles.attachmentText}>
+                        {item?.name || 'Attachment'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* See Less Button (at the bottom of expanded section) */}
+          <button className={styles.seeMoreButton} onClick={handleSeeMoreClick}>
+            See less
+            <ChevronUp size={16} className={styles.chevronIcon} />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
+  // Wrap with Spinner if raw data mode and no rfqDetails
+  if (isRawDataMode && !rfqDetails) {
+    return (
+      <Spinner show={true}>
+        {cardContent}
+      </Spinner>
+    );
+  }
+
+  return cardContent;
+};
+

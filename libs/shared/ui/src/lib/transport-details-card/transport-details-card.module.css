@@ -1,0 +1,100 @@
+.card {
+  border: 1px solid #D7D7D7;
+  border-radius: 15px;
+  background: #ffffff;
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+  margin-top: 16px;
+}
+
+.header {
+  padding: 10px 20px;
+  border-bottom: 1px solid #D7D7D7;
+  font-size: 20px;
+  font-weight: 700;
+  color: #404040;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.leftColumn,
+.rightColumn {
+  padding: 16px 20px 20px;
+}
+
+.leftColumn {
+  border-right: 1px solid #D7D7D7;
+}
+
+.section {
+  margin-bottom: 16px;
+}
+
+.sectionTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #404040;
+  margin-bottom: 10px;
+}
+
+.rowItem {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 16px;
+  font-weight: 400;
+  color: #393939;
+}
+
+.label {
+  color: #6B7280;
+  font-weight: 500;
+  margin-right: 16px;
+}
+
+.value {
+  color: #111827;
+  font-weight: 500;
+  text-align: right;
+}
+
+.addressBlock {
+  margin-bottom: 10px;
+}
+
+.addressLine {
+  font-size: 14px;
+  color: #111827;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.contactName {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  margin-top: 8px;
+}
+
+.contactPhone {
+  font-size: 14px;
+  color: #111827;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+@media (max-width: 768px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+
+  .leftColumn {
+    border-right: none;
+    border-bottom: 1px solid #D7D7D7;
+  }
+}
+
+

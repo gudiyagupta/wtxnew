@@ -5,7 +5,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Spinner } from '@wtx/shared/ui';
+import { Spinner, RFQDetailsCard, ChangeRequestCard, PageHeader, Badge, QuoteDetailsCard, TransportDetailsCard, AdditionalNotesSummaryCard } from '@wtx/shared/ui';
 import { Formik } from 'formik';
 import parse from 'html-react-parser';
 // import article from '../../../../assets/article.png';
@@ -41,19 +41,12 @@ import Cookies from 'js-cookie';
 import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
 import CancelQuoteModal from 'apps/seller/components/modal/cancel-quote-modal';
 import { AddSellerQuoteRecommendation } from 'apps/seller/utils/axiosClient';
-import RFQDetails from 'apps/seller/app/app/open-rfq-quote-form/RFQDetails';
-import type {
-  RfqProps as OpenRfqDetailsProps,
-  attachmentProps as OpenAttachmentProps,
-  businessProps as OpenBusinessProps,
-  businessAddressProps as OpenBusinessAddressProps,
-} from 'apps/seller/app/app/open-rfq-quote-form/interfaces';
 // import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
   id: string;
   isFutureHarvest: boolean;
-  futureHarvestDateRange:{
+  futureHarvestDateRange: {
     startDate: string;
     endDate: string;
   };
@@ -78,6 +71,7 @@ interface RfqProps {
   isSampleOrder?: boolean;
   sampleDescription?: string;
   customizationDetails?: any;
+  furtherNegotiationPossible?: boolean;
 }
 
 interface Dimension {
@@ -168,9 +162,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
   const [selectedProduct, setSelectedProduct] = useState('');
   const [selectedProductId, setSelectedProductId] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
-  const [openconfirmation,setOpenConfirmation]=useState(false)
-  const [openCancel,setOpenCancel]=useState(false)
-  const [QuoteId,setQuoteId]=useState('')
+  const [openconfirmation, setOpenConfirmation] = useState(false)
+  const [openCancel, setOpenCancel] = useState(false)
+  const [QuoteId, setQuoteId] = useState('')
   const [selectedSubCategoryId, setSelectedSubCategoryId] = useState('');
   const [productList, setProductList] = useState<any>();
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -539,11 +533,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
           setIsUpdating(false);
           toast.success(data?.insertOngoingDiscussionRFQDetailsById?.message);
         }
-         AddSellerQuoteRecommendation({
-                    rfqId: id,
-                    quoteId: data?.insertOngoingDiscussionRFQDetailsById?.quoteId,
-                   rfqType: 'Seller'
-                })
+        AddSellerQuoteRecommendation({
+          rfqId: id,
+          quoteId: data?.insertOngoingDiscussionRFQDetailsById?.quoteId,
+          rfqType: 'Seller'
+        })
         setLoading(false);
       }
     } catch (err: any) {
@@ -686,601 +680,236 @@ const OngoingRfqSumbitQuote = (props: any) => {
       <div className="container">
         <div className="row">
           <div className="col-12 col-md-12 col-lg-12">
-            <div className="card mt-3  rfq_card">
-              <div className="card_header">
-                <Spinner show={showSpinner || getRfqLoading}>
-                  <div className="profile_header">
-                    <div className="d-flex align-items-center justify-content-between">
-                      <div className="d-flex align-items-center">
-                        <img
-                          src={backButton.src}
-                          alt="close"
-                          className="cursor-pointer"
-                          onClick={() => router.back()}
-                        />
-                        <h5 className="my-3 ml-2" id="exampleModalLongTitle">
-                          Ongoing RFQ
-                        </h5>
-                      </div>
-                      {/* <div className="d-flex gap-2">
-                        <button
-                          className="btn btn-submit btn-update-quote mb-1"
-                          onClick={() => {
-                            setOpenConfirmation(true);
-                          }}
-                        >
-                          Cancel Quote
-                        </button>
-                      </div> */}
-                    </div>
-                  </div>
-
-                  {/* Change Request banner (UI-only, logic unchanged) */}
-                  {productInfo?.getProductByQuoteID?.data?.changeRequest?.length >
-                    0 && (
-                    <div className="row mb-3">
-                      <div className="col-12">
-                        <div
-                          className="mb-2 mt-3"
-                          style={{
-                            background: '#FFFAEB',
-                            borderRadius: '12px',
-                            border: '2px solid #FDB022',
-                          }}
-                        >
-                          {/* Header */}
-                          <div 
-                            className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 p-3"
-                            style={{
-                              borderBottom: '1px solid #FEDF89',
-                            }}
-                          >
-                            <h5
-                              className="mb-0"
-                              style={{
-                                fontSize: '16px',
-                                fontWeight: 600,
-                                color: '#1f2933',
-                              }}
-                            >
-                              Change Request
-                            </h5>
-                            {productInfo?.getProductByQuoteID?.data
-                              ?.furtherNegotiationPossible && (
-                              <div className="d-flex flex-column flex-sm-row gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    router.push(
-                                      `/app/open-rfq-quote-form/${id}?mode=ongoingUpdate`
-                                    );
-                                  }}
-                                  style={{
-                                    background: '#0088FF',
-                                    border: 'none',
-                                    borderRadius: '6px',
-                                    padding: '8px 16px',
-                                    color: '#fff',
-                                    fontWeight: 500,
-                                    cursor: 'pointer',
-                                    fontSize: '14px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '6px',
-                                  }}
-                                >
-                                  <Edit3 size={16} />
-                                  Update Quotation
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    // TODO: wire to chat thread
-                                  }}
-                                  style={{
-                                    background: '#0088FF',
-                                    border: 'none',
-                                    borderRadius: '6px',
-                                    padding: '8px 16px',
-                                    color: '#fff',
-                                    fontWeight: 500,
-                                    cursor: 'pointer',
-                                    fontSize: '14px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '6px',
-                                  }}
-                                >
-                                  <MessageCircle size={16} />
-                                  Reply on Chat
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                          
-                          {/* Content */}
-                          <div className="p-3">
-                            <div className="mb-2">
-                              <p
-                                className="mb-0"
-                                style={{
-                                  fontSize: '15px',
-                                  fontWeight: 600,
-                                  color: '#1f2933',
-                                }}
-                              >
-                                {productInfo?.getProductByQuoteID?.data?.buyerData?.businessName || 'Buyer Business Name'}
-                              </p>
-                              <p
-                                className="mb-0"
-                                style={{
-                                  fontSize: '13px',
-                                  color: '#9ca3af',
-                                  fontStyle: 'italic',
-                                }}
-                              >
-                                {productInfo?.getProductByQuoteID?.data?.updatedAt
-                                  ? moment(productInfo.getProductByQuoteID.data.updatedAt).fromNow()
-                                  : 'Recently'}
-                              </p>
-                            </div>
-                            <p
-                              className="mb-0"
-                              style={{ 
-                                fontSize: '14px', 
-                                color: '#374151',
-                                fontStyle: 'italic',
-                                lineHeight: '1.6',
-                              }}
-                            >
-                              {productInfo?.getProductByQuoteID?.data?.changeRequest?.length > 0
-                                ? productInfo.getProductByQuoteID.data.changeRequest[
-                                    productInfo.getProductByQuoteID.data.changeRequest.length - 1
-                                  ]?.message
-                                : 'Buyer has requested some changes to this quotation. Please review the request and update your quote accordingly.'}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* RFQ summary + about requirement (shared UI with open RFQ quote form) */}
-                  <div className="row mb-3 mt-3">
-                    <div className="col-12">
-                      <RFQDetails
-                        rfqDetails={
-                          rfqDetails
-                            ? ({
-                                id: id,
-                                productName: rfqDetails.productName,
-                                createdAt: rfqDetails.createdAt,
-                                quantity: String(rfqDetails.quantity),
-                                unit: rfqDetails.unit,
-                                detailRequirements: rfqDetails.additionalNotes,
-                                integrityTracker: rfqDetails.integrityTracker,
-                                expiryDate: rfqDetails.expiryDate,
-                                buyerData: productInfo?.getProductByQuoteID?.data?.buyerData,
-                              } as OpenRfqDetailsProps)
-                            : undefined
-                        }
-                        attachments={
-                          (attachments as OpenAttachmentProps[] | undefined) || []
-                        }
-                        businessDetails={
-                          (businessDetails as OpenBusinessProps | undefined) || undefined
-                        }
-                        businessAddress={
-                          (businessAddress as OpenBusinessAddressProps | undefined) ||
-                          undefined
-                        }
-                        setOpen={setOpen}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="row mb-3">
-                    <div className="mt-2">
-                      {/* Quote Details card - match open RFQ UI */}
-                      <div
-                        style={{
-                          border: '1px solid #eceff3',
-                          borderRadius: '18px',
-                          background: '#ffffff',
-                          boxShadow: '0 4px 16px rgb(15 23 42 / 4%)',
-                          padding: '20px 24px',
-                          fontFamily: "'DM Sans', sans-serif",
+            <div className="mt-3  rfq_card">
+              <Spinner show={showSpinner || getRfqLoading}>
+                <PageHeader
+                  title={rfqDetails?.productName || matchedItem?.productName || 'Ongoing RFQ'}
+                  onBack={() => router.back()}
+                  leftBadges={
+                    <>
+                      {businessAddress?.country && (
+                        <Badge>
+                          {businessAddress.country} {businessAddress.state}
+                        </Badge>
+                      )}
+                    </>
+                  }
+                  rightBadges={
+                    <div className="d-flex gap-2 align-items-center">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          // TODO: Navigate to chat
                         }}
-                      >
-                        <h3
-                          style={{
-                            margin: 0,
-                            marginBottom: '16px',
-                            fontSize: '16px',
-                            fontWeight: 700,
-                            color: '#111827',
-                          }}
-                        >
-                          Quote Details
-                        </h3>
-
-                        <div className="row">
-                          <div className="col-12 col-md-6 col-lg-6">
-                            <div className="mb-2 d-flex justify-content-between">
-                              <span style={{ color: '#6b7280', fontSize: '14px', fontWeight: 500 }}>
-                                Quotation Date
-                              </span>
-                              <span style={{ color: '#111827', fontSize: '14px', fontWeight: 500 }}>
-                                {matchedItem?.createdAt
-                                  ? formatDate(matchedItem.createdAt, 'DD MMM YYYY h:mm A')
-                                  : 'N/A'}
-                              </span>
-                            </div>
-                            <div className="mb-2 d-flex justify-content-between">
-                              <span style={{ color: '#6b7280', fontSize: '14px', fontWeight: 500 }}>
-                                Estimated Preparation Time (days)
-                              </span>
-                              <span style={{ color: '#111827', fontSize: '14px', fontWeight: 500 }}>
-                                {matchedItem?.estimateTime?.[0] 
-                                  ? `${matchedItem.estimateTime[0]} days`
-                                  : 'N/A'}
-                              </span>
-                            </div>
-                            <div className="mb-2 d-flex justify-content-between">
-                              <span style={{ color: '#6b7280', fontSize: '14px', fontWeight: 500 }}>
-                                Product Quote Price ($)
-                              </span>
-                              <span style={{ color: '#111827', fontSize: '14px', fontWeight: 500 }}>
-                                {matchedItem?.productQuotePrice
-                                  ? `$${Number(matchedItem.productQuotePrice).toLocaleString()}`
-                                  : 'N/A'}
-                              </span>
-                            </div>
-                            <div className="mb-2 d-flex justify-content-between">
-                              <span style={{ color: '#6b7280', fontSize: '14px', fontWeight: 500 }}>
-                                Total Estimated Value ($)
-                              </span>
-                              <span style={{ color: '#111827', fontSize: '14px', fontWeight: 500 }}>
-                                {matchedItem?.overallPrice
-                                  ? `$${Number(matchedItem.overallPrice).toLocaleString()}`
-                                  : 'N/A'}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="col-12 col-md-6 col-lg-6">
-                            <div className="mb-2 d-flex justify-content-between">
-                              <span style={{ color: '#6b7280', fontSize: '14px', fontWeight: 500 }}>
-                                Qty for quote
-                              </span>
-                              <span style={{ color: '#111827', fontSize: '14px', fontWeight: 500 }}>
-                                {matchedItem?.quantity
-                                  ? `${matchedItem.quantity} ${matchedItem.unit || ''}`
-                                  : 'N/A'}
-                              </span>
-                            </div>
-                            <div className="mb-2 d-flex justify-content-between">
-                              <span style={{ color: '#6b7280', fontSize: '14px', fontWeight: 500 }}>
-                                Integrity Tracker Required
-                              </span>
-                              <span style={{ color: '#111827', fontSize: '14px', fontWeight: 500 }}>
-                                {matchedItem?.integrityTracker === true
-                                  ? 'Yes'
-                                  : matchedItem?.integrityTracker === false
-                                  ? 'No'
-                                  : 'N/A'}
-                              </span>
-                            </div>
-                            <div className="mb-2 d-flex justify-content-between">
-                              <span style={{ color: '#6b7280', fontSize: '14px', fontWeight: 500 }}>
-                                Expiring in
-                              </span>
-                              <span style={{ color: '#111827', fontSize: '14px', fontWeight: 500 }}>
-                                {rfqDetails?.expiryDate
-                                  ? (() => {
-                                      const expiryDate = new Date(rfqDetails.expiryDate);
-                                      const today = new Date();
-                                      const diffTime = expiryDate.getTime() - today.getTime();
-                                      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                                      return diffDays > 0 ? `${diffDays} day${diffDays === 1 ? '' : 's'}` : 'Expired';
-                                    })()
-                                  : 'N/A'}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Product Information Card */}
-                      <div
                         style={{
-                          border: '1px solid #eceff3',
-                          borderRadius: '12px',
-                          background: '#ffffff',
-                          boxShadow: '0 2px 8px rgb(15 23 42 / 3%)',
-                          padding: '16px 20px',
-                          fontFamily: "'DM Sans', sans-serif",
-                          marginTop: '16px',
+                          background: '#fff',
+                          border: '1px solid #D7D7D7',
+                          borderRadius: '8px',
+                          padding: '8px',
+                          cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
-                          gap: '16px',
+                          justifyContent: 'center',
+                          width: '36px',
+                          height: '36px',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = '#f9fafb';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = '#fff';
                         }}
                       >
-                        {/* Product Image */}
-                        <div
-                          style={{
-                            width: '80px',
-                            height: '80px',
-                            borderRadius: '8px',
-                            overflow: 'hidden',
-                            flexShrink: 0,
-                            background: '#f3f4f6',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
+                        <MessageCircle size={18} color="#404040" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          // TODO: Open menu
+                        }}
+                        style={{
+                          background: '#fff',
+                          border: '1px solid #D7D7D7',
+                          borderRadius: '8px',
+                          padding: '8px',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          width: '36px',
+                          height: '36px',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = '#f9fafb';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = '#fff';
+                        }}
+                      >
+                        <i className="bi bi-three-dots-vertical" style={{ fontSize: '18px', color: '#404040' }}></i>
+                      </button>
+                    </div>
+                  }
+                />
+
+                {/* Change Request banner */}
+                {productInfo?.getProductByQuoteID?.data?.changeRequest?.length > 0 && (
+                  <div className="row mb-3">
+                    <div className="col-12">
+                      <div className="mb-2 mt-3">
+                        <ChangeRequestCard
+                          buyerBusinessName={productInfo?.getProductByQuoteID?.data?.buyerData?.businessName}
+                          changeRequest={productInfo?.getProductByQuoteID?.data?.changeRequest}
+                          updatedAt={productInfo?.getProductByQuoteID?.data?.updatedAt}
+                          onUpdateQuotation={() => {
+                            router.push(`/app/open-rfq-quote-form/${id}?mode=ongoingUpdate`);
                           }}
-                        >
-                          {productListData?.find((p: any) => p.id === matchedItem?.productId)?.images?.[0] ? (
-                            <img
-                              src={productListData.find((p: any) => p.id === matchedItem?.productId).images[0]}
-                              alt={matchedItem?.productName || 'Product'}
-                              style={{
-                                width: '100%',
-                                height: '100%',
-                                objectFit: 'cover',
-                              }}
-                            />
-                          ) : (
-                            <span style={{ fontSize: '32px', color: '#9ca3af' }}></span>
-                          )}
-                        </div>
-
-                        {/* Product Details */}
-                        <div style={{ flex: 1 }}>
-                          <h4
-                            style={{
-                              margin: 0,
-                              fontSize: '15px',
-                              fontWeight: 600,
-                              color: '#111827',
-                              marginBottom: '6px',
-                            }}
-                          >
-                            {matchedItem?.productName || 'N/A'}
-                          </h4>
-                          <p
-                            style={{
-                              margin: 0,
-                              fontSize: '13px',
-                              color: '#6b7280',
-                              fontWeight: 500,
-                            }}
-                          >
-                            {[
-                              matchedItem?.quoteId ? `#${matchedItem.quoteId}` : null,
-                              matchedItem?.categoryName,
-                              matchedItem?.subCategoryName,
-                            ]
-                              .filter(Boolean)
-                              .join(', ')}
-                          </p>
-                        </div>
-
-                        {/* Product Rating */}
-                        {productListData?.find((p: any) => p.id === matchedItem?.productId)?.rating && (
-                          <div
-                            style={{
-                              background: '#f3f4f6',
-                              border: '1px solid #d1d5db',
-                              borderRadius: '6px',
-                              padding: '6px 12px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              flexShrink: 0,
-                            }}
-                          >
-                            <span style={{ fontSize: '14px', fontWeight: 600, color: '#111827' }}>
-                              {Number(
-                                productListData.find((p: any) => p.id === matchedItem?.productId).rating
-                              ).toFixed(1)}
-                            </span>
-                            <span style={{ fontSize: '14px', color: '#fbbf24' }}>★</span>
-                          </div>
-                        )}
+                          onReplyOnChat={() => {
+                            // TODO: Navigate to chat thread
+                          }}
+                          formatRelativeTime={(date) => moment(date).fromNow()}
+                        />
                       </div>
+                    </div>
+                  </div>
+                )}
 
-                      {/* Transport Details Card */}
-                      {(matchedItem?.packageDimensions?.length > 0 || matchedItem?.pickUpAddress || matchedItem?.trackerData) && (
-                        <div
-                          style={{
-                            border: '1px solid #eceff3',
-                            borderRadius: '18px',
-                            background: '#ffffff',
-                            boxShadow: '0 4px 16px rgb(15 23 42 / 4%)',
-                            padding: '20px 24px',
-                            fontFamily: "'DM Sans', sans-serif",
-                            marginTop: '16px',
-                          }}
-                        >
-                          <h3
-                            style={{
-                              margin: 0,
-                              marginBottom: '16px',
-                              fontSize: '16px',
-                              fontWeight: 700,
-                              color: '#111827',
-                            }}
-                          >
-                            Transport Details
-                          </h3>
+                {/* RFQ summary + about requirement (shared UI with open RFQ quote form) */}
+                <div className="row mb-3 mt-3">
+                  <div className="col-12">
+                    <RFQDetailsCard
+                      rfqDetails={
+                        rfqDetails
+                          ? {
+                            id: id,
+                            productName: rfqDetails.productName,
+                            createdAt: rfqDetails.createdAt,
+                            quantity: String(rfqDetails.quantity),
+                            unit: rfqDetails.unit,
+                            detailRequirements: rfqDetails.additionalNotes,
+                            integrityTracker: rfqDetails.integrityTracker,
+                            expiryDate: rfqDetails.expiryDate,
+                            buyerData: productInfo?.getProductByQuoteID?.data?.buyerData,
+                          }
+                          : undefined
+                      }
+                      attachments={
+                        attachments?.map((item: any) => ({
+                          name: item?.name,
+                          url: item?.url,
+                          type: item?.type,
+                        })) || []
+                      }
+                      businessDetails={businessDetails}
+                      businessAddress={businessAddress}
+                      formatDate={formatDate}
+                    />
+                  </div>
+                </div>
 
-                          <div className="row">
-                            {/* Left Column - Package Details */}
-                            <div className="col-12 col-md-6">
-                              {matchedItem?.packageDimensions?.length > 0 && (
-                                <>
-                                  {matchedItem.packageDimensions.map((pkg: any, index: number) => (
-                                    <div key={index} style={{ marginBottom: '16px' }}>
-                                      <h6
-                                        style={{
-                                          fontSize: '14px',
-                                          fontWeight: 600,
-                                          color: '#111827',
-                                          marginBottom: '12px',
-                                        }}
-                                      >
-                                        Package dimension/weight
-                                      </h6>
-                                      <div className="mb-2 d-flex justify-content-between">
-                                        <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
-                                          Length:
-                                        </span>
-                                        <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
-                                          {pkg.length} {pkg.measurementUnit?.toUpperCase() || 'CM'}
-                                        </span>
-                                      </div>
-                                      <div className="mb-2 d-flex justify-content-between">
-                                        <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
-                                          Width:
-                                        </span>
-                                        <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
-                                          {pkg.width} {pkg.measurementUnit?.toUpperCase() || 'CM'}
-                                        </span>
-                                      </div>
-                                      <div className="mb-2 d-flex justify-content-between">
-                                        <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
-                                          Height:
-                                        </span>
-                                        <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
-                                          {pkg.height} {pkg.measurementUnit?.toUpperCase() || 'CM'}
-                                        </span>
-                                      </div>
-                                      <div className="mb-2 d-flex justify-content-between">
-                                        <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
-                                          Weight (Per Box):
-                                        </span>
-                                        <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
-                                          {pkg.weight} {pkg.unit?.toUpperCase() || 'KG'}
-                                        </span>
-                                      </div>
-                                      <div className="mb-2 d-flex justify-content-between">
-                                        <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
-                                          No. of Boxes:
-                                        </span>
-                                        <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
-                                          {pkg.boxCount || 'N/A'}
-                                        </span>
-                                      </div>
-                                    </div>
-                                  ))}
+                <div className="row mb-3">
+                  <div className="mt-2">
 
-                                  {/* Tracker Details */}
-                                  {matchedItem?.trackerData && (
-                                    <div style={{ marginTop: '20px' }}>
-                                      <h6
-                                        style={{
-                                          fontSize: '14px',
-                                          fontWeight: 600,
-                                          color: '#111827',
-                                          marginBottom: '12px',
-                                        }}
-                                      >
-                                        Tracker Details
-                                      </h6>
-                                      <div className="mb-2 d-flex justify-content-between">
-                                        <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
-                                          Trackers Required Per box:
-                                        </span>
-                                        <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
-                                          {matchedItem.trackerData.trackerRequired || 'N/A'}
-                                        </span>
-                                      </div>
-                                      <div className="mb-2 d-flex justify-content-between">
-                                        <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
-                                          Total Cost:
-                                        </span>
-                                        <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
-                                          ${matchedItem.trackerData.trackerCost || '0.00'}
-                                        </span>
-                                      </div>
-                                    </div>
-                                  )}
-                                </>
-                              )}
-                            </div>
+                    <QuoteDetailsCard
+                      quotationDate={
+                        matchedItem?.createdAt
+                          ? formatDate(matchedItem.createdAt, 'DD MMM YYYY h:mm A')
+                          : 'N/A'
+                      }
+                      estimatedPreparationText={
+                        matchedItem?.estimateTime?.[0]
+                          ? `${matchedItem.estimateTime[0]} days`
+                          : 'N/A'
+                      }
+                      productQuotePrice={
+                        matchedItem?.productQuotePrice
+                          ? `$${Number(matchedItem.productQuotePrice).toLocaleString()}`
+                          : 'N/A'
+                      }
+                      totalEstimatedValue={
+                        matchedItem?.overallPrice
+                          ? `$${Number(matchedItem.overallPrice).toLocaleString()}`
+                          : 'N/A'
+                      }
+                      quantityText={
+                        matchedItem?.quantity
+                          ? `${matchedItem.quantity} ${matchedItem.unit || ''}`
+                          : 'N/A'
+                      }
+                      integrityTrackerText={
+                        matchedItem?.integrityTracker === true
+                          ? 'Yes'
+                          : matchedItem?.integrityTracker === false
+                          ? 'No'
+                          : 'N/A'
+                      }
+                      expiringInText={
+                        rfqDetails?.expiryDate
+                          ? (() => {
+                              const expiryDate = new Date(rfqDetails.expiryDate);
+                              const today = new Date();
+                              const diffTime = expiryDate.getTime() - today.getTime();
+                              const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                              return diffDays > 0
+                                ? `${diffDays} day${diffDays === 1 ? '' : 's'}`
+                                : 'Expired';
+                            })()
+                          : 'N/A'
+                      }
+                      productImageUrl={
+                        productListData?.find((p: any) => p.id === matchedItem?.productId)
+                          ?.images?.[0]
+                      }
+                      productName={matchedItem?.productName || 'N/A'}
+                      productMeta={[
+                        matchedItem?.quoteId ? `#${matchedItem.quoteId}` : null,
+                        matchedItem?.categoryName,
+                        matchedItem?.subCategoryName,
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
+                      ratingValue={
+                        productListData?.find((p: any) => p.id === matchedItem?.productId)
+                          ?.rating
+                      }
+                    />
 
-                            {/* Right Column - Pickup Address */}
-                            <div className="col-12 col-md-6">
-                              {matchedItem?.pickUpAddress && (
-                                <div>
-                                  <h6
-                                    style={{
-                                      fontSize: '14px',
-                                      fontWeight: 600,
-                                      color: '#111827',
-                                      marginBottom: '12px',
-                                    }}
-                                  >
-                                    Pickup Address
-                                  </h6>
-                                  <div className="mb-2 d-flex justify-content-between">
-                                    <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
-                                      Firm Name:
-                                    </span>
-                                    <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
-                                      {matchedItem.pickUpAddress.firmName || 'N/A'}
-                                    </span>
-                                  </div>
-                                  <div className="mb-2">
-                                    <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500, display: 'block', marginBottom: '4px' }}>
-                                      Address:
-                                    </span>
-                                    <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500, lineHeight: '1.6' }}>
-                                      {[
-                                        matchedItem.pickUpAddress.addressLine1,
-                                        matchedItem.pickUpAddress.addressLine2,
-                                        matchedItem.pickUpAddress.city,
-                                        matchedItem.pickUpAddress.state,
-                                        matchedItem.pickUpAddress.country,
-                                        matchedItem.pickUpAddress.zipCode,
-                                      ]
-                                        .filter(Boolean)
-                                        .join(', ')}
-                                    </span>
-                                  </div>
-                                  <div className="mb-2 d-flex justify-content-between">
-                                    <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
-                                      Contact Person:
-                                    </span>
-                                    <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
-                                      {matchedItem.pickUpAddress.contactPerson || 'N/A'}
-                                    </span>
-                                  </div>
-                                  <div className="mb-2 d-flex justify-content-between">
-                                    <span style={{ color: '#6b7280', fontSize: '13px', fontWeight: 500 }}>
-                                      Phone Number:
-                                    </span>
-                                    <span style={{ color: '#111827', fontSize: '13px', fontWeight: 500 }}>
-                                      {matchedItem.pickUpAddress.phoneNumber || 'N/A'}
-                                    </span>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      )}
+                    {/* Transport Details Card – shared UI */}
+                    {(matchedItem?.packageDimensions?.length > 0 ||
+                      matchedItem?.pickUpAddress ||
+                      matchedItem?.trackerData) && (
+                      <TransportDetailsCard
+                        packages={matchedItem?.packageDimensions || []}
+                        trackerData={matchedItem?.trackerData}
+                        pickupAddress={matchedItem?.pickUpAddress}
+                      />
+                    )}
 
-                      {/* Buyer customization / notes section is now handled inside RFQDetails header card */}
+                    {/* Additional Notes – shared UI, read-only */}
+                    <AdditionalNotesSummaryCard
+                      notes={
+                        rfqDetails?.detailRequirements ||
+                        rfqDetails?.additionalNotes ||
+                        'N/A'
+                      }
+                      furtherNegotiationText={
+                        rfqDetails?.furtherNegotiationPossible === true
+                          ? 'Yes'
+                          : rfqDetails?.furtherNegotiationPossible === false
+                          ? 'No'
+                          : 'N/A'
+                      }
+                    />
 
-                      {/* attachments are displayed via RFQDetails */}
+                    {/* Buyer customization / notes section is now handled inside RFQDetails header card */}
 
-                      {/* detail Requirements - already shown in RFQDetails card */}
+                    {/* attachments are displayed via RFQDetails */}
 
-                      {/* update once done by backend */}
-                      {/* attachments of open RFQ */}
-                      {/* {attachments && attachments?.length > 0 ? (
+                    {/* detail Requirements - already shown in RFQDetails card */}
+
+                    {/* update once done by backend */}
+                    {/* attachments of open RFQ */}
+                    {/* {attachments && attachments?.length > 0 ? (
                           <div className="rfq_attachents">
                             <p className="tit-7 ms-0">Attachments</p>
                             {attachments?.map((item, index) => (
@@ -1336,7 +965,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         ) : (
                           ''
                         )} */}
-                      {showQuoteForm && (
+                    {showQuoteForm && (
                       <Formik
                         initialValues={formData}
                         enableReinitialize
@@ -1904,405 +1533,309 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               )}
                             </div>
 
-                         <div className="row">
-  <div className="col-12 mt-3">
-    <div className="row mb-2">
-      <div>
-        <h5 className="mt-5">
-          Package dimension/weight
-          <span className="text-danger">*</span>
-          <Tooltip>
-            <RecommendedDimensions />
-          </Tooltip>
-        </h5>
+                            <div className="row">
+                              <div className="col-12 mt-3">
+                                <div className="row mb-2">
+                                  <div>
+                                    <h5 className="mt-5">
+                                      Package dimension/weight
+                                      <span className="text-danger">*</span>
+                                      <Tooltip>
+                                        <RecommendedDimensions />
+                                      </Tooltip>
+                                    </h5>
 
-        {packages?.map((packageItem, index) => (
-          <div
-            key={index}
-            className="row align-items-center mb-3 dimensions_section position-relative"
-          >
-            {/* Dimension Section */}
-            <div className="col-md-6 mb-3 mb-md-0">
-              <label htmlFor="dimension" className="py-2">
-                Dimension (L x W x H Per Box)
-              </label>
+                                    {packages?.map((packageItem, index) => (
+                                      <div
+                                        key={index}
+                                        className="row align-items-center mb-3 dimensions_section position-relative"
+                                      >
+                                        {/* Dimension Section */}
+                                        <div className="col-md-6 mb-3 mb-md-0">
+                                          <label htmlFor="dimension" className="py-2">
+                                            Dimension (L x W x H Per Box)
+                                          </label>
 
-              <div className="d-flex flex-column flex-md-row">
-                {/* Length */}
-                <div className="d-flex align-items-center input-group me-md-1 mb-2 mb-md-0">
-                  <label htmlFor="length" className="me-2">Length</label>
-                  <input
-                    type="text"
-                    id="length"
-                    className="form-control"
-                    placeholder="Length"
-                    value={packageItem.dimension.length}
-                    onChange={(e) => handleDimensionChange(index, "length", e.target.value)}
-                    disabled={!isUpdating}
-                    onWheel={(e) => e.currentTarget.blur()}
-                  />
-                </div>
+                                          <div className="d-flex flex-column flex-md-row">
+                                            {/* Length */}
+                                            <div className="d-flex align-items-center input-group me-md-1 mb-2 mb-md-0">
+                                              <label htmlFor="length" className="me-2">Length</label>
+                                              <input
+                                                type="text"
+                                                id="length"
+                                                className="form-control"
+                                                placeholder="Length"
+                                                value={packageItem.dimension.length}
+                                                onChange={(e) => handleDimensionChange(index, "length", e.target.value)}
+                                                disabled={!isUpdating}
+                                                onWheel={(e) => e.currentTarget.blur()}
+                                              />
+                                            </div>
 
-                {/* Width */}
-                <div className="d-flex align-items-center input-group me-md-1 mb-2 mb-md-0">
-                  <label htmlFor="width" className="me-2">Width</label>
-                  <input
-                    type="text"
-                    id="width"
-                    className="form-control"
-                    placeholder="Width"
-                    value={packageItem.dimension.width}
-                    onChange={(e) => handleDimensionChange(index, "width", e.target.value)}
-                    disabled={!isUpdating}
-                    onWheel={(e) => e.currentTarget.blur()}
-                  />
-                </div>
+                                            {/* Width */}
+                                            <div className="d-flex align-items-center input-group me-md-1 mb-2 mb-md-0">
+                                              <label htmlFor="width" className="me-2">Width</label>
+                                              <input
+                                                type="text"
+                                                id="width"
+                                                className="form-control"
+                                                placeholder="Width"
+                                                value={packageItem.dimension.width}
+                                                onChange={(e) => handleDimensionChange(index, "width", e.target.value)}
+                                                disabled={!isUpdating}
+                                                onWheel={(e) => e.currentTarget.blur()}
+                                              />
+                                            </div>
 
-                {/* Height */}
-                <div className="d-flex align-items-center input-group me-md-1 mb-2 mb-md-0">
-                  <label htmlFor="height" className="me-2">Height</label>
-                  <input
-                    type="text"
-                    id="height"
-                    className="form-control"
-                    placeholder="Height"
-                    value={packageItem.dimension.height}
-                    onChange={(e) => handleDimensionChange(index, "height", e.target.value)}
-                    disabled={!isUpdating}
-                    onWheel={(e) => e.currentTarget.blur()}
-                  />
-                </div>
+                                            {/* Height */}
+                                            <div className="d-flex align-items-center input-group me-md-1 mb-2 mb-md-0">
+                                              <label htmlFor="height" className="me-2">Height</label>
+                                              <input
+                                                type="text"
+                                                id="height"
+                                                className="form-control"
+                                                placeholder="Height"
+                                                value={packageItem.dimension.height}
+                                                onChange={(e) => handleDimensionChange(index, "height", e.target.value)}
+                                                disabled={!isUpdating}
+                                                onWheel={(e) => e.currentTarget.blur()}
+                                              />
+                                            </div>
 
-                {/* Unit */}
-                <select
-                  className="input-group-text dropdown_small_screen"
-                  id="lengthUnit"
-                  onChange={(e) => handleDimensionChange(index, "unit", e.target.value)}
-                  value={packageItem.dimension.unit}
-                  disabled={!isUpdating}
-                >
-                  <option value="">Select</option>
-                  <option value="cm">CM</option>
-                  <option value="in">IN</option>
-                </select>
-              </div>
-            </div>
+                                            {/* Unit */}
+                                            <select
+                                              className="input-group-text dropdown_small_screen"
+                                              id="lengthUnit"
+                                              onChange={(e) => handleDimensionChange(index, "unit", e.target.value)}
+                                              value={packageItem.dimension.unit}
+                                              disabled={!isUpdating}
+                                            >
+                                              <option value="">Select</option>
+                                              <option value="cm">CM</option>
+                                              <option value="in">IN</option>
+                                            </select>
+                                          </div>
+                                        </div>
 
-            {/* Weight + Boxes */}
-            <div className="col-md-5 d-flex flex-column flex-md-row">
-              {/* Weight */}
-              <div className="d-flex flex-column justify-content-between text-start me-md-2 mb-3 mb-md-0">
-                <label htmlFor="weight-div" className="py-2">Weight (Per Box)</label>
-                <div id="weight-div" className="d-flex flex-column flex-sm-row">
-                  <input
-                    type="text"
-                    id="weight"
-                    className="form-control me-sm-2 mb-2 mb-sm-0"
-                    value={packageItem.weight.noOfboxes}
-                    onChange={(e) => handleWeightChange(index, "noOfboxes", e.target.value)}
-                    disabled={!isUpdating}
-                    onWheel={(e) => e.currentTarget.blur()}
-                  />
-                  <select
-                    className="input-group-text dropdown_small_screen"
-                    id="weightUnit"
-                    onChange={(e) => handleWeightChange(index, "unit", e.target.value)}
-                    value={packageItem?.weight?.unit}
-                    disabled={!isUpdating}
-                  >
-                    <option value="">Select</option>
-                    <option value="kg">KG</option>
-                    <option value="lbs">LBS</option>
-                  </select>
-                </div>
-              </div>
+                                        {/* Weight + Boxes */}
+                                        <div className="col-md-5 d-flex flex-column flex-md-row">
+                                          {/* Weight */}
+                                          <div className="d-flex flex-column justify-content-between text-start me-md-2 mb-3 mb-md-0">
+                                            <label htmlFor="weight-div" className="py-2">Weight (Per Box)</label>
+                                            <div id="weight-div" className="d-flex flex-column flex-sm-row">
+                                              <input
+                                                type="text"
+                                                id="weight"
+                                                className="form-control me-sm-2 mb-2 mb-sm-0"
+                                                value={packageItem.weight.noOfboxes}
+                                                onChange={(e) => handleWeightChange(index, "noOfboxes", e.target.value)}
+                                                disabled={!isUpdating}
+                                                onWheel={(e) => e.currentTarget.blur()}
+                                              />
+                                              <select
+                                                className="input-group-text dropdown_small_screen"
+                                                id="weightUnit"
+                                                onChange={(e) => handleWeightChange(index, "unit", e.target.value)}
+                                                value={packageItem?.weight?.unit}
+                                                disabled={!isUpdating}
+                                              >
+                                                <option value="">Select</option>
+                                                <option value="kg">KG</option>
+                                                <option value="lbs">LBS</option>
+                                              </select>
+                                            </div>
+                                          </div>
 
-              {/* Boxes */}
-              <div className="d-flex flex-column">
-                <label htmlFor="boxes" className="py-2">No. of Boxes</label>
-                <input
-                  type="number"
-                  id="boxes"
-                  className="form-control"
-                  value={packageItem.numberOfBoxes}
-                  onChange={(e) => handleNumberOfBoxesChange(index, e.target.value)}
-                  disabled={!isUpdating}
-                  onWheel={(e) => e.currentTarget.blur()}
-                />
-              </div>
-            </div>
+                                          {/* Boxes */}
+                                          <div className="d-flex flex-column">
+                                            <label htmlFor="boxes" className="py-2">No. of Boxes</label>
+                                            <input
+                                              type="number"
+                                              id="boxes"
+                                              className="form-control"
+                                              value={packageItem.numberOfBoxes}
+                                              onChange={(e) => handleNumberOfBoxesChange(index, e.target.value)}
+                                              disabled={!isUpdating}
+                                              onWheel={(e) => e.currentTarget.blur()}
+                                            />
+                                          </div>
+                                        </div>
 
-            {/* Delete icon - mobile */}
-            <div className="col-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end mt-1  mt-md-0">
-              <img
-                src={trash.src}
-                onClick={isUpdating ? () => removePackage(index) : () => {}}
-                className={isUpdating ? "cursor-pointer " : "cursor_default"}
-              />
-            </div>
+                                        {/* Delete icon - mobile */}
+                                        <div className="col-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end mt-1  mt-md-0">
+                                          <img
+                                            src={trash.src}
+                                            onClick={isUpdating ? () => removePackage(index) : () => { }}
+                                            className={isUpdating ? "cursor-pointer " : "cursor_default"}
+                                          />
+                                        </div>
 
-            {/* Delete icon - desktop */}
-            <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-              <img
-                src={trash.src}
-                alt="del icon"
-                onClick={isUpdating ? () => removePackage(index) : () => {}}
-                className={isUpdating ? "d-block" : "d-none"}
-              />
-            </div>
-          </div>
-        ))}
+                                        {/* Delete icon - desktop */}
+                                        <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                          <img
+                                            src={trash.src}
+                                            alt="del icon"
+                                            onClick={isUpdating ? () => removePackage(index) : () => { }}
+                                            className={isUpdating ? "d-block" : "d-none"}
+                                          />
+                                        </div>
+                                      </div>
+                                    ))}
 
-        {/* Add package */}
-        <div
-          className={`col-12 col-md-3 d-flex my-4 tit-11 package_container ${
-            !isUpdating ? "d-none" : "d-block"
-          }`}
-          onClick={isUpdating ? () => addPackage() : () => {}}
-        >
-          <i className="bi bi-plus mx-2 add_package_icon"></i>
-          <p className="mb-0 mt-1">Add another package</p>
-        </div>
+                                    {/* Add package */}
+                                    <div
+                                      className={`col-12 col-md-3 d-flex my-4 tit-11 package_container ${!isUpdating ? "d-none" : "d-block"
+                                        }`}
+                                      onClick={isUpdating ? () => addPackage() : () => { }}
+                                    >
+                                      <i className="bi bi-plus mx-2 add_package_icon"></i>
+                                      <p className="mb-0 mt-1">Add another package</p>
+                                    </div>
 
-        {error && <p className="text-danger">{error}</p>}
-      </div>
-    </div>
-  </div>
-</div>
+                                    {error && <p className="text-danger">{error}</p>}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
 
 
                             {/* Tracker Requirements */}
-                       <div className="d-flex flex-column">
-  <div>
-    <h5 className="mt-5">Tracker Requirement</h5>
-  </div>
+                            <div className="d-flex flex-column">
+                              <div>
+                                <h5 className="mt-5">Tracker Requirement</h5>
+                              </div>
 
-  <div className="row g-2">
-    {/* No of Pallets */}
-    <div className="col-12 col-md-auto d-flex align-items-center overflow_break_word">
-      <label htmlFor="noOfPallets" className="me-1">
-        No of Pallets
-      </label>
-      <input
-        type="number"
-        id="noOfPallets"
-        className="form-control rounded-2 mw_120px"
-        min={1}
-        step={1}
-        value={formData?.noOfPallets}
-        onKeyDown={(event) => {
-          if (event.key === '.' || event.key === '-') {
-            event.preventDefault();
-          }
-        }}
-        onChange={(e) =>
-          setFormData((prev: any) => ({
-            ...prev,
-            noOfPallets: e.target.value,
-          }))
-        }
-        onWheel={(e) => e.currentTarget.blur()}
-        disabled={!isUpdating}
-      />
-    </div>
-
-    {/* Boxes/Pallet */}
-    <div className="col-12 col-md-auto d-flex align-items-center overflow_break_word">
-      <label htmlFor="BoxesPerPallet" className="me-1">
-        Boxes/Pallet
-      </label>
-      <input
-        type="number"
-        id="BoxesPerPallet"
-        className="form-control rounded-2 mw_120px"
-        min={1}
-        step={1}
-        value={formData?.BoxesPerPallet}
-        onKeyDown={(event) => {
-          if (event.key === '.' || event.key === '-') {
-            event.preventDefault();
-          }
-        }}
-        onChange={(e) =>
-          setFormData((prev: any) => ({
-            ...prev,
-            BoxesPerPallet: e.target.value,
-          }))
-        }
-        onWheel={(e) => e.currentTarget.blur()}
-        disabled={!isUpdating}
-      />
-    </div>
-
-    {/* Tracker/Pallet */}
-    <div className="col-12 col-md-auto d-flex align-items-center overflow_break_word">
-      <label htmlFor="TrackerPerPallet" className="me-1">
-        Tracker/Pallet
-      </label>
-      <input
-        type="number"
-        id="TrackerPerPallet"
-        className="form-control rounded-2 mw_120px"
-        min={1}
-        step={1}
-        value={formData?.TrackerPerPallet}
-        onKeyDown={(event) => {
-          if (event.key === '.' || event.key === '-') {
-            event.preventDefault();
-          }
-        }}
-        onChange={(e) =>
-          setFormData((prev: any) => ({
-            ...prev,
-            TrackerPerPallet: e.target.value,
-          }))
-        }
-        onWheel={(e) => e.currentTarget.blur()}
-        disabled={!isUpdating}
-      />
-    </div>
-
-    {/* Trackers Required */}
-    <div className="col-12 col-md-auto d-flex align-items-center overflow_break_word">
-      <label htmlFor="TrackersRequired" className="me-1">
-        Trackers Required
-      </label>
-      <input
-        type="number"
-        id="TrackersRequired"
-        className="form-control rounded-2 mw_120px"
-        min={1}
-        step={1}
-        value={formData?.TrackersRequired}
-        onKeyDown={(event) => {
-          if (event.key === '.' || event.key === '-') {
-            event.preventDefault();
-          }
-        }}
-        onChange={(e) =>
-          setFormData((prev: any) => ({
-            ...prev,
-            TrackersRequired: e.target.value,
-          }))
-        }
-        onWheel={(e) => e.currentTarget.blur()}
-        disabled={!isUpdating}
-      />
-    </div>
-
-    {/* Total Cost */}
-    <div className="col-12 col-md-auto d-flex align-items-center">
-      <div>
-        Total Cost $ ={" "}
-        {formData?.trackerCost
-          ? parseFloat(formData?.trackerCost).toFixed(2)
-          : "0.00"}
-      </div>
-    </div>
-  </div>
-
-  {trackerDetailsError && (
-    <p className="text-danger">{trackerDetailsError}</p>
-  )}
-</div>
-
-
-                            {/* Additional Notes card – matches open RFQ layout */}
-                            <div
-                              style={{
-                                border: '1px solid #eceff3',
-                                borderRadius: '18px',
-                                background: '#ffffff',
-                                boxShadow: '0 4px 16px rgb(15 23 42 / 4%)',
-                                padding: '20px 24px',
-                                fontFamily: "'DM Sans', sans-serif",
-                                marginTop: '16px',
-                              }}
-                            >
-                              <h3
-                                style={{
-                                  margin: 0,
-                                  marginBottom: '16px',
-                                  fontSize: '16px',
-                                  fontWeight: 700,
-                                  color: '#111827',
-                                }}
-                              >
-                                Additional Notes
-                              </h3>
-
-                              {/* Read-only text when not updating – show buyer requirement/notes */}
-                              {!isUpdating && (
-                                <p style={{ fontSize: '13px', color: '#111827', whiteSpace: 'pre-line' }}>
-                                  {rfqDetails?.detailRequirements ||
-                                    rfqDetails?.additionalNotes ||
-                                    'N/A'}
-                                </p>
-                              )}
-
-                              {/* Editable textarea when updating */}
-                              {isUpdating && (
-                                <div className="mb-3">
-                                  <textarea
-                                    className="form-control description"
-                                    name="additionalNotes"
-                                    value={formData?.additionalNotes}
-                                    onChange={(e) => {
+                              <div className="row g-2">
+                                {/* No of Pallets */}
+                                <div className="col-12 col-md-auto d-flex align-items-center overflow_break_word">
+                                  <label htmlFor="noOfPallets" className="me-1">
+                                    No of Pallets
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="noOfPallets"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData?.noOfPallets}
+                                    onKeyDown={(event) => {
+                                      if (event.key === '.' || event.key === '-') {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    onChange={(e) =>
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        additionalNotes: e.target.value,
-                                      }));
-                                    }}
-                                  ></textarea>
-                                  {errors.additionalNotes &&
-                                    touched.additionalNotes && (
-                                      <p className="text-danger">
-                                        {errors.additionalNotes}
-                                      </p>
-                                    )}
+                                        noOfPallets: e.target.value,
+                                      }))
+                                    }
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                    disabled={!isUpdating}
+                                  />
                                 </div>
-                              )}
 
-                              <div className="mt-3">
-                                <h5 className="mb-2">Further Negotiation Possible</h5>
-                                <div className="col-md-3 mt-2">
-                                  <label>
-                                    <input
-                                      type="radio"
-                                      name="furtherNegotiationPossible"
-                                      value="Yes"
-                                      checked={
-                                        formData.furtherNegotiationPossible === 'Yes'
-                                      }
-                                      onChange={handleFurtherNegotiationChange}
-                                      className="mx-1"
-                                      disabled={!isUpdating}
-                                    />
-                                    Yes
+                                {/* Boxes/Pallet */}
+                                <div className="col-12 col-md-auto d-flex align-items-center overflow_break_word">
+                                  <label htmlFor="BoxesPerPallet" className="me-1">
+                                    Boxes/Pallet
                                   </label>
-                                  <label className="ms-10">
-                                    <input
-                                      type="radio"
-                                      value="No"
-                                      name="furtherNegotiationPossible"
-                                      checked={
-                                        formData.furtherNegotiationPossible === 'No'
+                                  <input
+                                    type="number"
+                                    id="BoxesPerPallet"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData?.BoxesPerPallet}
+                                    onKeyDown={(event) => {
+                                      if (event.key === '.' || event.key === '-') {
+                                        event.preventDefault();
                                       }
-                                      onChange={handleFurtherNegotiationChange}
-                                      className="mx-1"
-                                      disabled={!isUpdating}
-                                    />
-                                    No
-                                  </label>
+                                    }}
+                                    onChange={(e) =>
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        BoxesPerPallet: e.target.value,
+                                      }))
+                                    }
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                    disabled={!isUpdating}
+                                  />
                                 </div>
-                                {errors.furtherNegotiationPossible &&
-                                  touched.furtherNegotiationPossible && (
-                                    <p className="text-danger">
-                                      {errors.furtherNegotiationPossible}
-                                    </p>
-                                  )}
+
+                                {/* Tracker/Pallet */}
+                                <div className="col-12 col-md-auto d-flex align-items-center overflow_break_word">
+                                  <label htmlFor="TrackerPerPallet" className="me-1">
+                                    Tracker/Pallet
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="TrackerPerPallet"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData?.TrackerPerPallet}
+                                    onKeyDown={(event) => {
+                                      if (event.key === '.' || event.key === '-') {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    onChange={(e) =>
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        TrackerPerPallet: e.target.value,
+                                      }))
+                                    }
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                    disabled={!isUpdating}
+                                  />
+                                </div>
+
+                                {/* Trackers Required */}
+                                <div className="col-12 col-md-auto d-flex align-items-center overflow_break_word">
+                                  <label htmlFor="TrackersRequired" className="me-1">
+                                    Trackers Required
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="TrackersRequired"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData?.TrackersRequired}
+                                    onKeyDown={(event) => {
+                                      if (event.key === '.' || event.key === '-') {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    onChange={(e) =>
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        TrackersRequired: e.target.value,
+                                      }))
+                                    }
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                    disabled={!isUpdating}
+                                  />
+                                </div>
+
+                                {/* Total Cost */}
+                                <div className="col-12 col-md-auto d-flex align-items-center">
+                                  <div>
+                                    Total Cost $ ={" "}
+                                    {formData?.trackerCost
+                                      ? parseFloat(formData?.trackerCost).toFixed(2)
+                                      : "0.00"}
+                                  </div>
+                                </div>
                               </div>
+
+                              {trackerDetailsError && (
+                                <p className="text-danger">{trackerDetailsError}</p>
+                              )}
                             </div>
+
+
+                            
                             <div
                               className={`row mt-8 mb-15 submit_quote_btn ${isUpdating ? 'd-block' : 'd-none'
                                 }`}
@@ -2333,48 +1866,46 @@ const OngoingRfqSumbitQuote = (props: any) => {
                           </form>
                         )}
                       </Formik>
-                      )}
-                      {open && (
-                        <Filters
-                          onClose={() => setOpen(false)}
-                          content={rfqDetails?.additionalNotes}
-                          isParse
-                        />
-                      )}
-                        {openconfirmation && (
-            <ConfirmationModal
-             title="Cancel Quote"
-              subtitle="Are you sure you want to cancel this quote? This action cannot be undone."
-              btnName1="Yes, Cancel"
-              btnName2="No, Keep Quote"
-              onClose={() => setOpenConfirmation(false)}
-              successHandler={() => {
-                setOpenCancel(true)              
-              }}
-            />
-          )}
-          {
-            openCancel &&
-            <CancelQuoteModal
-            quoteId={rfqDetails?.quoteId}
-          
-           type="detail"
-            onClose={() => {setOpenCancel(false)
-                setOpenConfirmation(false);
-            }}
-           
-            />
-          }
-                    </div>
+                    )}
+                    {open && (
+                      <Filters
+                        onClose={() => setOpen(false)}
+                        content={rfqDetails?.additionalNotes}
+                        isParse
+                      />
+                    )}
+                    {openconfirmation && (
+                      <ConfirmationModal
+                        title="Cancel Quote"
+                        subtitle="Are you sure you want to cancel this quote? This action cannot be undone."
+                        btnName1="Yes, Cancel"
+                        btnName2="No, Keep Quote"
+                        onClose={() => setOpenConfirmation(false)}
+                        successHandler={() => {
+                          setOpenCancel(true);
+                        }}
+                      />
+                    )}
+                    {openCancel && (
+                      <CancelQuoteModal
+                        quoteId={rfqDetails?.quoteId}
+                        type="detail"
+                        onClose={() => {
+                          setOpenCancel(false);
+                          setOpenConfirmation(false);
+                        }}
+                      />
+                    )}
                   </div>
-                </Spinner>
-              </div>
+                </div>
+
+              </Spinner>
             </div>
           </div>
         </div>
       </div>
     </section>
   );
-};
+}
 
 export default OngoingRfqSumbitQuote;

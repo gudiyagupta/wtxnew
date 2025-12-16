@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
-
 .page {
   padding: clamp(32px, 4vw, 48px) clamp(18px, 4vw, 26px) clamp(40px, 5vw, 72px);
   width: 100%;

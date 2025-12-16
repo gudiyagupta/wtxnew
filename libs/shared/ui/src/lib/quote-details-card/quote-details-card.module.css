@@ -1,0 +1,129 @@
+.card {
+  border: 1px solid #D7D7D7;
+  border-radius: 15px;
+  background: #ffffff;
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+}
+
+.header {
+  padding: 10px 20px;
+  border-bottom: 1px solid #D7D7D7;
+  font-size: 20px;
+  font-weight: 700;
+  color: #404040;
+}
+
+.detailsRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid #D7D7D7;
+}
+
+.detailsColumn {
+  padding: 11px 20px;
+}
+
+.detailsColumn + .detailsColumn {
+  border-left: 1px solid #D7D7D7;
+}
+
+.detailItem {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 400;
+  color: #393939;
+}
+
+.detailLabel {
+  color: #6b7280;
+  font-weight: 500;
+  margin-right: 16px;
+  white-space: nowrap;
+}
+
+.detailValue {
+  color: #111827;
+  font-weight: 500;
+  text-align: right;
+}
+
+.productRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 25px 20px;
+}
+
+.productImageWrapper {
+  width: 50px;
+  height: 46px;
+  border-radius: 5px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.productDetails {
+  flex: 1;
+  min-width: 0;
+}
+
+.productName {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.productMeta {
+  margin: 0;
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.ratingBox {
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #d7d7d7;
+  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.ratingStar {
+  font-size: 16px;
+}
+
+@media (max-width: 768px) {
+  .detailsRow {
+    grid-template-columns: 1fr;
+  }
+
+  .detailsColumn + .detailsColumn {
+    border-left: none;
+    border-top: 1px solid #eceff3;
+  }
+
+  .detailItem {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .detailValue {
+    margin-top: 4px;
+  }
+}
+
+

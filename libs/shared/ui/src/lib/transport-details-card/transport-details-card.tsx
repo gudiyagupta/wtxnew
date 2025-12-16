@@ -1,0 +1,170 @@
+'use client';
+
+import React from 'react';
+import styles from './transport-details-card.module.css';
+
+export interface TransportPackage {
+  length?: number | string;
+  width?: number | string;
+  height?: number | string;
+  measurementUnit?: string;
+  weight?: number | string;
+  unit?: string;
+  boxCount?: number | string;
+}
+
+export interface TransportTrackerData {
+  trackerRequired?: number | string;
+  trackerCost?: number | string;
+}
+
+export interface TransportPickupAddress {
+  firmName?: string;
+  addressLine1?: string;
+  addressLine2?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  zipCode?: string;
+  contactPerson?: string;
+  phoneNumber?: string;
+}
+
+export interface TransportDetailsCardProps {
+  packages?: TransportPackage[];
+  trackerData?: TransportTrackerData | null;
+  pickupAddress?: TransportPickupAddress | null;
+}
+
+export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
+  packages = [],
+  trackerData,
+  pickupAddress,
+}) => {
+  const hasPackages = packages && packages.length > 0;
+  const hasTracker = Boolean(trackerData);
+  const hasAddress = Boolean(pickupAddress);
+
+  const formatUnit = (unit?: string, fallback: string = '') =>
+    unit ? unit.toUpperCase() : fallback;
+
+  const formatCurrency = (value?: number | string) => {
+    if (value === undefined || value === null || value === '') return '$0.00';
+    const num = Number(value);
+    if (Number.isNaN(num)) return String(value);
+    return `$${num.toFixed(2)}`;
+  };
+
+  const fullAddress = pickupAddress
+    ? [
+        pickupAddress.addressLine1,
+        pickupAddress.addressLine2,
+        pickupAddress.city,
+        pickupAddress.state,
+        pickupAddress.country,
+        pickupAddress.zipCode,
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : '';
+
+  return (
+    <div className={styles.card}>
+      <div className={styles.header}>Transport Details</div>
+      <div className={styles.body}>
+        <div className={styles.leftColumn}>
+          {hasPackages &&
+            packages.map((pkg, index) => (
+              <div key={index} className={styles.section}>
+                <div className={styles.sectionTitle}>Package dimension/weight</div>
+
+                <div className={styles.rowItem}>
+                  <span className={styles.label}>Length</span>
+                  <span className={styles.value}>
+                    {pkg.length ?? 'N/A'} {formatUnit(pkg.measurementUnit)}
+                  </span>
+                </div>
+
+                <div className={styles.rowItem}>
+                  <span className={styles.label}>Width</span>
+                  <span className={styles.value}>
+                    {pkg.width ?? 'N/A'} {formatUnit(pkg.measurementUnit)}
+                  </span>
+                </div>
+
+                <div className={styles.rowItem}>
+                  <span className={styles.label}>Height</span>
+                  <span className={styles.value}>
+                    {pkg.height ?? 'N/A'} {formatUnit(pkg.measurementUnit)}
+                  </span>
+                </div>
+
+                <div className={styles.rowItem}>
+                  <span className={styles.label}>Weight (Per Box)</span>
+                  <span className={styles.value}>
+                    {pkg.weight ?? 'N/A'} {formatUnit(pkg.unit)}
+                  </span>
+                </div>
+
+                <div className={styles.rowItem}>
+                  <span className={styles.label}>No. of Boxes</span>
+                  <span className={styles.value}>{pkg.boxCount ?? 'N/A'}</span>
+                </div>
+              </div>
+            ))}
+
+          {hasTracker && (
+            <div className={styles.section}>
+              <div className={styles.sectionTitle}>Package dimension/weight</div>
+
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Trackers Required Per box</span>
+                <span className={styles.value}>
+                  {trackerData?.trackerRequired ?? 'N/A'}
+                </span>
+              </div>
+
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Total Cost</span>
+                <span className={styles.value}>
+                  {formatCurrency(trackerData?.trackerCost)}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className={styles.rightColumn}>
+          {hasAddress && (
+            <div className={styles.section}>
+              <div className={styles.sectionTitle}>Pickup Address</div>
+
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Firm Name</span>
+                <span className={styles.value}>
+                  {pickupAddress?.firmName || 'N/A'}
+                </span>
+              </div>
+
+              <div className={styles.addressBlock}>
+                <span className={styles.label}>Address</span>
+                <div className={styles.addressLine}>{fullAddress || 'N/A'}</div>
+              </div>
+
+              {pickupAddress?.contactPerson && (
+                <div className={styles.contactName}>{pickupAddress.contactPerson}</div>
+              )}
+              {pickupAddress?.phoneNumber && (
+                <div className={styles.contactPhone}>
+                  {pickupAddress.phoneNumber}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+

@@ -1,0 +1,270 @@
+'use client';
+
+import React, { useCallback } from 'react';
+import styles from './ongoing-rfq-card.module.css';
+import { RfqItem, RfqStatus } from '../rfq-card/types';
+
+type ToneKey = 'Success' | 'Warning' | 'Info' | 'Neutral' | 'Danger';
+
+const statusMeta: Record<
+  RfqStatus,
+  {
+    label: string;
+    tone: ToneKey;
+  }
+> = {
+  Open: { label: 'Open', tone: 'Success' },
+  Invited: { label: 'Invited', tone: 'Info' },
+  draft: { label: 'Draft', tone: 'Neutral' },
+  pending: { label: 'Pending', tone: 'Warning' },
+  awarded: { label: 'Awarded', tone: 'Info' },
+  expired: { label: 'Expired', tone: 'Danger' },
+};
+
+const formatDateTime = (dateString?: string) => {
+  if (!dateString) return 'N/A';
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return 'N/A';
+  return date.toLocaleString('en-US', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+};
+
+const formatDateTimeDisplay = (dateString?: string): string => {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleString('en-US', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+};
+
+const formatExpiryLabel = (expiresOn?: string) => {
+  if (!expiresOn) return 'No expiry date';
+
+  const now = new Date();
+  const expiry = new Date(expiresOn);
+  const diffInMs = expiry.getTime() - now.getTime();
+  const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
+
+  if (Number.isNaN(diffInDays)) return 'No expiry date';
+  if (diffInDays > 1) return `Expiring in ${diffInDays} days`;
+  if (diffInDays === 1) return 'Expiring tomorrow';
+  if (diffInDays === 0) return 'Expiring today';
+
+  const absDays = Math.abs(diffInDays);
+  if (absDays === 1) return 'Expired 1 day ago';
+  return `Expired ${absDays} days ago`;
+};
+
+
+const isNewRfq = (createdAt: string): boolean => {
+  if (!createdAt) return false;
+  const now = new Date();
+  const created = new Date(createdAt);
+  const diffInMs = now.getTime() - created.getTime();
+  const diffInHours = diffInMs / (1000 * 60 * 60);
+  return diffInHours <= 24 && !Number.isNaN(diffInHours);
+};
+
+export interface OngoingRfqCardProps {
+  rfq: RfqItem;
+  onCardClick?: (rfqId: string) => void;
+  onChangeRequestClick?: (rfqId: string) => void;
+  onMessageClick?: (rfqId: string) => void;
+  onMenuClick?: (rfqId: string, event: React.MouseEvent) => void;
+  className?: string;
+}
+
+export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
+  rfq,
+  onCardClick,
+  onChangeRequestClick,
+  onMessageClick,
+  onMenuClick,
+  className = '',
+}) => {
+  const { label: statusLabel, tone } = statusMeta[rfq.status];
+  const rfqId = rfq.id
+  const isNew = isNewRfq(rfq.createdAt);
+  const dateTime = formatDateTimeDisplay(rfq.createdAt);
+
+  const handleCardClick = useCallback(() => {
+    if (onCardClick) {
+      onCardClick(rfq.id);
+    } else if (rfq.id) {
+      window.location.href = `/app/onGoing-rfq-view-quote/${rfq.id}`;
+    }
+  }, [onCardClick, rfq.id]);
+
+  const handleChangeRequestClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onChangeRequestClick) {
+      onChangeRequestClick(rfq.id);
+    } else {
+      handleCardClick();
+    }
+  };
+
+  const handleMessageClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onMessageClick) {
+      onMessageClick(rfq.id);
+    } else {
+      window.location.href = '/app/message';
+    }
+  };
+
+  const handleMenuClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onMenuClick) {
+      onMenuClick(rfq.id, e);
+    }
+  };
+
+  const quantityLabel =
+    typeof rfq.quantity === 'number'
+      ? `${rfq.quantity}${rfq.unit ? ` ${rfq.unit}` : ''}`
+      : 'N/A';
+
+  const integrityLabel =
+    rfq.integrityTracker === true
+      ? 'Yes'
+      : rfq.integrityTracker === false
+      ? 'No'
+      : 'N/A';
+
+  const quotePriceLabel =
+    typeof rfq.productQuotePrice === 'number'
+      ? `$${rfq.productQuotePrice.toLocaleString('en-US', {
+          maximumFractionDigits: 2,
+        })}`
+      : 'N/A';
+
+  const totalValueLabel =
+    typeof rfq.totalEstimatedValue === 'number'
+      ? `$${rfq.totalEstimatedValue.toLocaleString('en-US', {
+          maximumFractionDigits: 2,
+        })}`
+      : 'N/A';
+
+  const estimateDaysLabel =
+    typeof rfq.estimatedPreparationTimeDays === 'number'
+      ? `${rfq.estimatedPreparationTimeDays} days`
+      : 'N/A';
+
+  const metricColumns = [
+    [
+      { label: 'Quotation Date', value: formatDateTime(rfq.createdAt) },
+      { label: 'Estimated Preparation Time (days)', value: estimateDaysLabel },
+      { label: 'Product Quote Price ($)', value: quotePriceLabel },
+      { label: 'Total Estimated Value ($)', value: totalValueLabel },
+    ],
+    [
+      { label: 'RFQ ID', value: rfqId || 'N/A' },
+      { label: 'Qty for quote', value: quantityLabel },
+      { label: 'Integrity Tracker Required', value: integrityLabel },
+      { label: 'Expiring in', value: formatExpiryLabel(rfq.expiresOn) },
+    ],
+  ];
+
+  return (
+    <article
+      className={`${styles.rfqCard} ${rfq.hasChangeRequest ? styles.rfqCardChangeRequest : ''} ${className}`}
+      onClick={handleCardClick}
+      role="button"
+      tabIndex={0}
+    >
+      <header className={styles.rfqCardHeader}>
+        <div className={styles.rfqCardHeaderLeft}>
+          {dateTime && (
+            <p className={styles.rfqTimeAgo}>{dateTime}</p>
+          )}
+          <h2 className={styles.rfqTitle}>
+            RFQ{rfqId} - {rfq.title}
+          </h2>
+          <p className={styles.rfqSubtitle}>Posted by {rfq.buyer}</p>
+        </div>
+        <div className={styles.rfqCardHeaderRight}>
+          <button
+            type="button"
+            className={styles.rfqMenuButton}
+            onClick={handleMessageClick}
+            aria-label="View messages"
+          >
+            <i className="bi bi-chat-dots fs-2" />
+          </button>
+          {rfq.hasChangeRequest && (
+            <button
+              type="button"
+              className={styles.changeRequestButton}
+              onClick={handleChangeRequestClick}
+            >
+              Change Request
+            </button>
+          )}
+          <button
+            type="button"
+            className={styles.rfqMenuButton}
+            onClick={handleMenuClick}
+            aria-label="More options"
+          >
+            <i className="bi bi-three-dots-vertical" />
+          </button>
+        </div>
+      </header>
+
+      <p className={styles.rfqDescription}>{rfq.description}</p>
+
+      <div className={styles.rfqCardFooter}>
+        <div className={styles.rfqMeta}>
+          <span
+            className={`${styles.badge} ${
+              rfq.status === 'Open' ? styles.badgeOpen : styles[`tone${tone}`]
+            }`}
+          >
+            {statusLabel}
+          </span>
+          <span className={`${styles.badge} ${styles.badgeViewed}`}>
+            {rfq.metrics.views} Viewed
+          </span>
+          {rfq?.preferredLocation && (
+            <span className={styles.badge}>{rfq.preferredLocation}</span>
+          )}
+        </div>
+      </div>
+
+      <div className={styles.rfqDetailsSection}>
+        <div className={styles.rfqDetailsGrid}>
+          <div className={styles.rfqColumn}>
+            {metricColumns[0].map((metric, idx) => (
+              <div key={idx} className={styles.rfqDetailRow}>
+                <span className={styles.rfqLabel}>{metric.label}</span>
+                <span className={styles.rfqValue}>{metric.value}</span>
+              </div>
+            ))}
+          </div>
+          <div className={styles.rfqColumn}>
+            {metricColumns[1].map((metric, idx) => (
+              <div key={idx} className={styles.rfqDetailRow}>
+                <span className={styles.rfqLabel}>{metric.label}</span>
+                <span className={styles.rfqValue}>{metric.value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+};
+
