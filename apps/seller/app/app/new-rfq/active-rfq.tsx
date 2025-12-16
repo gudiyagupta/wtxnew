@@ -123,8 +123,8 @@ const sortOptions: FilterOption<SortKey>[] = [
   { label: 'Oldest To Latest', value: 'OLD_TO_NEW' },
 ];
 
-const formatCountLabel = () => {
-  return 'New Request for Quotation Found for You';
+const formatCountLabel = (totalItems: number) => {
+  return  `${totalItems} New Request for Quotation Found for You`;
 };
 
 const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
@@ -240,12 +240,13 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       <div className={styles.inner}>
         <header className={styles.header}>
           <div>
-            <h3 className={styles.pageTitle}>{formatCountLabel()}</h3>
+            <h3 className={styles.pageTitle}>{formatCountLabel(totalItems)}</h3>
           </div>
         </header>
 
         <RfqToolbar
           styles={styles}
+          placeholder='Search by RFQ ID or Name'
           searchValue={searchTerm}
           onSearchChange={handleSearchChange}
           statusValue={statusFilter}

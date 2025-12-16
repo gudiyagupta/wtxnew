@@ -19,27 +19,22 @@
 }
 
 .backButton {
-  background: transparent;
-  border: 1px solid #D7D7D7;
+  /* background: transparent; */
+  /* border: 1px solid #D7D7D7; */
   padding: 8px;
   cursor: pointer;
   display: flex;
+  border:none;
+  background: #ffffff;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
-  transition: background-color 0.2s ease;
+  /* border-radius: 8px; */
+  /* transition: background-color 0.2s ease; */
   color: #101828;
   flex-shrink: 0;
 }
 
-.backButton:hover {
-  background-color: #f2f4f7;
-}
 
-.backButton:focus {
-  outline: 2px solid #0fac6a;
-  outline-offset: 2px;
-}
 
 .backIcon {
   width: 20px;

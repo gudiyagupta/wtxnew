@@ -23,6 +23,7 @@ export interface FilterToolbarProps {
   onSortChange: (value: SortKey) => void;
   sortOptions: FilterOption[];
   statusValue: string;
+  placeholder?: string;
   onStatusChange: (value: string) => void;
   statusOptions: FilterOption[];
   amountValue: string;
@@ -49,6 +50,7 @@ const datePresets = [
 
 export const FilterToolbar = ({
   searchValue,
+  placeholder,
   onSearchChange,
   sortValue,
   onSortChange,
@@ -247,7 +249,7 @@ export const FilterToolbar = ({
         <SearchIcon className={styles.searchIcon} />
         <input
           type="search"
-          placeholder="Search by product name"
+          placeholder={placeholder || "Search by product name"}
           value={searchValue}
           onChange={(e) => onSearchChange(e.target.value)}
           className={styles.searchInput}

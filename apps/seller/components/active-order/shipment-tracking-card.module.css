@@ -433,3 +433,142 @@
   }
 }
 
+  /* Payment Verified Section */
+  .paymentVerifiedSection {
+    margin-top: 24px;
+    padding: 20px;
+    background: #ffffff;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .paymentVerifiedMessage {
+    font-size: 14px;
+    font-weight: 500;
+    color: #6b7280;
+    margin: 0;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.5;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .paymentVerifiedActions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .postSecondaryButton {
+    padding: 10px 20px;
+    background: #f3f4f6;
+    color: #101828;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .postSecondaryButton:hover {
+    background: #e5e7eb;
+    border-color: #9ca3af;
+  }
+.datePickerWrapper {
+  flex-shrink: 0;
+  width: 154px !important;
+  display: inline-block !important;
+}
+
+.datePickerWrapper :global(.react-datepicker__input-container) {
+  width: 100% !important;
+  display: block !important;
+}
+
+
+.customDateInputWrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #F3F5F7;
+  border: 1px solid #F3F5F7;
+  border-radius: 10px;
+  cursor: pointer;
+  width: 154px;
+  box-sizing: border-box;
+  height: 40px;
+}
+
+.customDateInputWrapper:hover {
+  border-color: #9ca3af;
+  background: #ffffff;
+}
+
+.customDateInputWrapper:focus-within {
+  border-color: #9ca3af;
+  background: #ffffff;
+  outline: none;
+}
+
+.calendarIconLeft {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.dateInputField {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  outline: none;
+  padding: 0;
+  width: 100%;
+}
+
+.dateInputField::placeholder {
+  color: #6b7280;
+}
+
+.startProcessingButton {
+  padding: 7px 24px;
+  background: #404040;
+  color: #ffffff;
+  border: 1px solid #404040;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'DM Sans', sans-serif;
+  height: 40px;
+  white-space: nowrap;
+  height:40px;
+  flex-shrink: 0;
+}
+
+.startProcessingButton:hover:not(:disabled) {
+  background: #1f2937;
+  border-color: #1f2937;
+}
+
+.startProcessingButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+

@@ -1,10 +1,36 @@
 'use client';
 
-import { useState } from 'react';
-import moment from 'moment';
+import { useState,forwardRef } from 'react';
 import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
+import { useMutation, useQuery } from '@apollo/client';
+import { GET_CURRENT_ORDER_STATUS, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,CONFIRM_PICKUP_DATE } from 'apps/seller/graphql/queries/new-rfq';
 import { OrderStatusStepper } from '@wtx/shared/ui';
 import styles from './shipment-tracking-card.module.css';
+import { UPDATE_ORDER_STATUS } from 'apps/seller/graphql/queries/order';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import moment from 'moment';
+import { DATEPICKER_ICON } from 'apps/seller/assets';
+import toast from 'react-hot-toast';
+import SellerRatingSection from './SellerRatingSection';
+const CustomDateInput = forwardRef<HTMLInputElement, any>(({ value, onClick, placeholder }, ref) => (
+  <div className={styles.customDateInputWrapper} onClick={onClick}>
+    <img
+      src={typeof DATEPICKER_ICON === 'string' ? DATEPICKER_ICON : DATEPICKER_ICON?.src}
+      alt="datePicker"
+      className={styles.calendarIconLeft}
+    />
+    <input
+      ref={ref}
+      type="text"
+      value={value || ''}
+      placeholder={placeholder}
+      readOnly
+      className={styles.dateInputField}
+    />
+  </div>
+));
+CustomDateInput.displayName = 'CustomDateInput';
 
 interface PackageDetail {
   packageName: string;
@@ -112,6 +138,33 @@ export default function ShipmentTrackingCard({
   transxPo,
 }: ShipmentTrackingCardProps) {
   const [showItems, setShowItems] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
+  const [confirmPickupDate] = useMutation(CONFIRM_PICKUP_DATE);
+  
+  // Date picker state
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [isDateConfirmed, setIsDateConfirmed] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(true);
+  const [isConfirmingDate, setIsConfirmingDate] = useState(false);
+
+  // API: Get Current Order Status by RFQ ID
+  const rfqId = transxPo?.rfqId;
+  const { data: orderStatusData, refetch:refetchOrderStatus } = useQuery(
+    GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,
+    {
+      variables: {
+        orderId: orderId || null,
+       
+      },
+      fetchPolicy: 'network-only',
+    }
+  );
+
+  // Get status and timeline from API or use prop
+  const apiStatus = orderStatusData?.getCurrentOrderStatus?.data?.orderStatus;
+  const timeline = orderStatusData?.getCurrentOrderStatus?.data?.timeline;
+  const statusToUse = apiStatus || orderStatus;
 
   const formatAddress = (address?: ShipmentTrackingCardProps['pickupAddress']) => {
     if (!address) return 'N/A';
@@ -168,12 +221,130 @@ export default function ShipmentTrackingCard({
 
       {/* Progress Timeline */}
       <div className={styles.progressSection}>
-        <OrderStatusStepper currentStatus={orderStatus} />
+        <OrderStatusStepper currentStatus={statusToUse} timeline={timeline} />
       </div>
+          {/* Date Selection Section - Show when status is OPEN */}
+          {statusToUse=== 'PROCESSING' && (
+        <div className={styles.paymentVerifiedSection}>
+          {showDatePicker && !isDateConfirmed ? (
+            <>
+              <p className={styles.paymentVerifiedMessage}>
+                Please specify the date when the product will be ready for pickup
+              </p>
+              <DatePicker
+                selected={selectedDate}
+                onChange={(date: Date | null) => setSelectedDate(date)}
+                placeholderText="Select Date"
+                dateFormat="yyyy-MM-dd"
+                minDate={new Date()}
+                customInput={<CustomDateInput />}
+                wrapperClassName={styles.datePickerWrapper}
+              />
+              <button
+                className={styles.startProcessingButton}
+                onClick={async () => {
+                  if (!selectedDate) {
+                    toast.error('Please select a date');
+                    return;
+                  }
+                  if (!poId) {
+                    toast.error('Order ID is required');
+                    return;
+                  }
+                  
+                  setIsConfirmingDate(true);
+                  try {
+                    const formattedDate = moment(selectedDate).format('YYYY-MM-DD');
+                    const { data } = await confirmPickupDate({
+                      variables: {
+                        poId: poId,
+                        pickupDate: formattedDate,
+                      },
+                    });
 
+                    if (!data?.updatePickupDate?.success) {
+                      toast.error(data?.updatePickupDate?.message || 'Failed to confirm pickup date');
+                    } else {
+                      toast.success(data?.updatePickupDate?.message || 'Pickup date confirmed successfully');
+                      setIsDateConfirmed(true);
+                      setShowDatePicker(false);
+                      // Refetch order status to update the tracker
+                      await refetchOrderStatus();
+                      onStatusUpdate?.();
+                    }
+                  } catch (err: any) {
+                    console.error('Error confirming pickup date:', err);
+                    toast.error(err?.message || 'Failed to confirm pickup date');
+                  } finally {
+                    setIsConfirmingDate(false);
+                  }
+                }}
+                disabled={isConfirmingDate || !poId || !selectedDate}
+              >
+                {isConfirmingDate ? 'Confirming...' : 'Confirm'}
+              </button>
+            </>
+          ) : (
+            <>
+              <p className={styles.paymentVerifiedMessage}>
+                {selectedDate ? `Pickup date confirmed: ${moment(selectedDate).format('DD MMM YYYY')}` : 'Pickup date confirmed'}
+              </p>
+              <button
+                className={styles.postSecondaryButton}
+                onClick={() => {
+                  setShowDatePicker(true);
+                  setIsDateConfirmed(false);
+                }}
+                disabled={isProcessing}
+              >
+                Change
+              </button>
+              <button
+                className={styles.startProcessingButton}
+                onClick={async () => {
+                  if (!poId) {
+                    toast.error('Order ID is required');
+                    return;
+                  }
+                  
+                  setIsProcessing(true);
+                  try {
+                    const { data } = await updateOrderStatus({
+                      variables: {
+                        
+                          poId: poId,
+                      
+                      },
+                    });
+
+                    if (!data?.updateOrderStatus?.success) {
+                      toast.error(data?.updateOrderStatus?.message || 'Failed to update order status');
+                    } else {
+                      toast.success(data?.updateOrderStatus?.message || 'Order status updated to Ready for Pickup');
+                      // Refetch order status to update the tracker
+                      await refetchOrderStatus();
+                      // Call custom handler if provided
+                   
+                      onStatusUpdate?.();
+                    }
+                  } catch (err: any) {
+                    console.error('Error updating order status:', err);
+                    toast.error(err?.message || 'Failed to update order status');
+                  } finally {
+                    setIsProcessing(false);
+                  }
+                }}
+                disabled={isProcessing || !poId}
+              >
+                {isProcessing ? 'Loading...' : 'Ready For Pick-up'}
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
       {/* Carrier Information Section - Only show when transxOrderDetails has data */}
-      {hasTransxOrderDetails && (
+      {hasTransxOrderDetails && statusToUse !== 'DELIVERED' && (
         <>
           <div className={styles.carrierSection}>
             <div className={styles.carrierInfo}>
@@ -292,7 +463,13 @@ export default function ShipmentTrackingCard({
           </div>
         </>
       )}
-
+{
+  statusToUse === 'DELIVERED' 
+  &&
+  <>
+  <SellerRatingSection/>
+  </>
+}
       {/* View Items Link */}
       {packageDetails?.length > 0 && (
         <div className={styles.viewItemsSection}>
