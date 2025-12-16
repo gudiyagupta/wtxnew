@@ -376,7 +376,7 @@ export const FilterToolbar = ({
             </div>
           )}
         </div>
-
+{/* 
         <label className={styles.selectWrapper}>
           <select
             value={amountValue}
@@ -389,9 +389,9 @@ export const FilterToolbar = ({
               </option>
             ))}
           </select>
-        </label>
+        </label> */}
 
-        <label className={styles.selectWrapper}>
+        {/* <label className={styles.selectWrapper}>
           <select
             value={ratingValue}
             onChange={(e) => onRatingChange(e.target.value)}
@@ -403,7 +403,7 @@ export const FilterToolbar = ({
               </option>
             ))}
           </select>
-        </label>
+        </label> */}
 
         <label className={styles.selectWrapper}>
           <select
