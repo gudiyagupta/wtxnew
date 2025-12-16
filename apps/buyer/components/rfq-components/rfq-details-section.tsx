@@ -69,6 +69,18 @@ interface RFQDetailsSectionProps {
     overallPrice?: number;
     estimateTime?: number | number[];
     additionalNotes?: string;
+    sellerData?: {
+      businessName?: string;
+      fullName?: string;
+    };
+    goxData?: {
+      businessName?: string;
+      fullName?: string;
+    };
+    buyerData?: {
+      businessName?: string;
+      fullName?: string;
+    };
     furtherNegotiationPossible?: boolean;
     sellerName?: string;
     transxName?: string;
@@ -213,7 +225,7 @@ export default function RFQDetailsSection({
   // Determine seller/transx name based on sourcing type
   const sellerName = isTransxRFQ
     ? quoteData?.transxName || rfqData?.buyerData?.businessName || rfqData?.buyerData?.fullName || rfqData?.transxName || 'N/A'
-    : quoteData?.sellerName || quoteData?.ppdName || 'N/A';
+    : quoteData?.sellerData?.businessName || quoteData?.sellerName|| quoteData?.ppdName || 'N/A';
   
   // Resolve package dimensions - Transx can have multiple from deliveryData
   const packageList = useMemo(() => {
@@ -246,9 +258,10 @@ export default function RFQDetailsSection({
     <div className={className}>
       {/* Transport Details Card */}
       <div className={styles.combinedDetailsCard}>
-        <div className={styles.transportHeader}>
+        <div className={styles.transportHeader} >
           <h3 className={styles.transportTitle}>Transport Details</h3>
         </div>
+          <hr className={styles.panelTitleLine}/>
 
         <div className={styles.transportGrid}>
           {/* Left column: Package + Tracker */}
@@ -367,11 +380,11 @@ export default function RFQDetailsSection({
               </div>
             </div>
 
-            {!isTransxRFQ && (
+            {!isTransxRFQ && quoteData?.trackerData  && (
               <div className={styles.detailsSubSection}>
                 <div className={styles.subSectionTitle}>Tracker Requirement</div>
                 <div className={styles.subSectionContent}>
-                  {quoteData?.trackerData ? (
+                 
                     <>
                       <div className={styles.detailItem}>
                         <span className={styles.detailLabel}>
@@ -392,16 +405,11 @@ export default function RFQDetailsSection({
                         </span>
                       </div>
                     </>
-                  ) : (
-                    <div className={styles.detailItem}>
-                      <span className={styles.detailValue}>N/A</span>
-                    </div>
-                  )}
+                 
                 </div>
               </div>
             )}
           </div>
-
           {/* Right column: Pickup Address + Seller Name */}
           <div className={styles.transportRight}>
             <div className={styles.detailsSubSection}>
@@ -459,9 +467,16 @@ export default function RFQDetailsSection({
             {parse(quoteData?.additionalNotes ||
               rfqData?.additionalNotes ||
               'No additional notes available.')}
+              
           </p>
-          <p className={styles.negotiationText}>Further Negotiation Possible</p>
-          <span>{quoteData?.furtherNegotiationPossible ? 'Yes' : 'No'}</span>
+          {
+            quoteData?.furtherNegotiationPossible && (
+              <>
+                <p className={styles.negotiationText}>Further Negotiation Possible</p>
+                
+              </>
+            )
+          }
         </div>
       </div>
     </div>

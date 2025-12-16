@@ -1,0 +1,390 @@
+.container {
+  width: 100%;
+  min-height: calc(100vh - 140px);
+  padding: 5px;
+  background: #ffffff;
+}
+
+.inner {
+  margin: 0 auto;
+  max-width: 1400px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px;
+}
+
+/* Active Tracker Order Banner */
+.orderBanner {
+  background: #fef3c7;
+  border-radius: 12px;
+  padding: 16px 24px;
+  border: 1px solid #fde68a;
+}
+
+.bannerContent {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.bannerLeft {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.bannerLabel {
+  font-size: 16px;
+  font-weight: 700;
+  color: #101828;
+  margin-right: 4px;
+}
+
+.orderId {
+  font-size: 14px;
+  font-weight: 600;
+  color: #101828;
+}
+
+.trackerCount {
+  font-size: 14px;
+  color: #344054;
+}
+
+.shippedBadge {
+  padding: 4px 12px;
+  background: #10b981;
+  color: white;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.bannerActions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.markDeliveredBtn {
+  padding: 10px 20px;
+  background: #FFFFFF;
+  color: #404040;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.markDeliveredBtn:hover {
+  background: #fde68a;
+  border-color: #fcd34d;
+}
+
+.trackNowBtn {
+  padding: 10px 20px;
+  background: #00B555;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.trackNowBtn:hover {
+  background: #a7f3d0;
+}
+
+/* Summary Section */
+.summarySection {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.summaryCards {
+  display: flex;
+  /* gap: 16px; */
+  flex: 1;
+  min-width: 0;
+}
+
+.summaryCard {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  /* border-radius: 12px; */
+  padding: 14px 24px;
+  text-align: start;
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column-reverse;
+  flex: 1;
+  min-width: 150px;
+}
+
+.cardValue {
+  font-size: 32px;
+  font-weight: 700;
+  color: #101828;
+}
+
+.cardLabel {
+  font-size: 16px;
+  color: #667085;
+  font-weight: 400;
+}
+
+.buySection {
+  background: #ffffff;
+  border: 1px solid black;
+  border-radius: 12px;
+  /* padding: 20px; */
+  min-width: 200px;
+  max-width: 250px;
+  display: flex;
+  flex-direction: column;
+  /* gap: 16px; */
+}
+
+.buySectionTitle {
+  font-size: 16px;
+  font-weight: 400;
+  padding: 7px 14px;
+  color: #393939;
+}
+
+.quantityControl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 12px 12px;
+  border-top: 1px solid #d0d5dd;
+}
+
+.quantityBtn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  font-size: 24px;
+  font-weight: 700;
+  color: black;
+  cursor: pointer;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.quantityBtn:hover:not(:disabled) {
+  background: #e5e7eb;
+}
+
+.quantityBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.quantityValue {
+  font-size: 24px;
+  font-weight: 700;
+  color: #101828;
+  min-width: 40px;
+  text-align: center;
+}
+
+.payBtn {
+  padding: 8px 34px;
+  background: #404040;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.payBtn:hover {
+  background: #4b5563;
+}
+
+/* Table Styles */
+.tableWrapper {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table thead {
+  background: #f9fafb;
+}
+
+.table th {
+  padding: 16px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: #667085;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.table td {
+  padding: 16px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 14px;
+  color: #101828;
+}
+
+.table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.emptyValue {
+  color: #98a2b3;
+}
+
+.statusBadge {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-block;
+}
+
+.statusConnected {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.statusNotConnected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.actionCell {
+  display: flex;
+  align-items: center;
+}
+
+.trackLink {
+  color: #2563eb;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.trackLink:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+.noAction {
+  color: #98a2b3;
+  font-size: 14px;
+}
+
+.emptyRow {
+  background: #ffffff;
+}
+
+.emptyCell {
+  padding: 40px;
+  text-align: center;
+  color: #667085;
+  font-size: 14px;
+}
+
+.loaderWrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.paginationWrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+  padding: 20px 0;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .summarySection {
+    grid-template-columns: 1fr;
+  }
+
+  .bannerContent {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bannerActions {
+    width: 100%;
+  }
+
+  .markDeliveredBtn,
+  .trackNowBtn {
+    flex: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 16px;
+  }
+
+  .inner {
+    padding: 12px;
+    gap: 16px;
+  }
+
+  .summaryCards {
+    grid-template-columns: 1fr;
+  }
+
+  .buySection {
+    width: 100%;
+  }
+
+  .table {
+    font-size: 12px;
+  }
+
+  .table th,
+  .table td {
+    padding: 12px 8px;
+  }
+
+  .statusCell {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+

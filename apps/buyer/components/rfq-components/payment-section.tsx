@@ -7,6 +7,7 @@ import styles from './new-rfq.module.css';
 import RFQStatusTracker from './rfq-status-tracker';
 import { GET_CURRENT_ORDER_STATUS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
+import { BANK_ICON, PAYX_ICON } from 'apps/buyer/assets';
 
 interface PaymentBreakdown {
   itemSubtotal: number;
@@ -181,12 +182,12 @@ export default function PaymentSection({
 
   return (
     <div className={styles.paymentSection}>
-      <div className={styles.paymentHeader}>
+      {/* <div className={styles.paymentHeader}>
         <h2 className={styles.paymentTitle}>Complete your payment</h2>
         <div className={styles.currentOwner}>
           <span className={styles.ownerLabel}>Current Owner - {currentOwner}</span>
         </div>
-      </div>
+      </div> */}
       
       {/* Status Tracker Component */}
       {!hideStatusTracker && (
@@ -213,14 +214,15 @@ export default function PaymentSection({
         {/* Left Panel: Price Breakdown */}
         <div className={styles.priceBreakdown}>
           <h3 className={styles.panelTitle}>Price Breakdown</h3>
+          <hr className={styles.panelTitleLine}/>
           {platformFeeLoading ? (
             <div style={{ padding: '20px', textAlign: 'center' }}>Loading...</div>
           ) : (
             <>
               <div className={styles.priceList}>
                 <div className={styles.priceItem}>
-                  <span className={styles.priceLabel}>Order Amount:</span>
-                  <span className={styles.priceValue}>
+                  <span className={styles.priceLabel}>item subtotal:</span>
+                  <span className={styles.priceLabel}>
                     {finalPaymentBreakdown?.currency || '$'} {integrityTracker && trackerCost 
                       ? (parseFloat(String(orderAmount || 0)) - parseFloat(String(trackerCost))).toFixed(2)
                       : (orderAmount ? parseFloat(String(orderAmount)).toFixed(2) : finalPaymentBreakdown?.itemSubtotal.toFixed(2) || '0.00')}
@@ -229,7 +231,7 @@ export default function PaymentSection({
                 {integrityTracker && trackerCost && (
                   <div className={styles.priceItem}>
                     <span className={styles.priceLabel}>Tracker Cost ({trackerNumber || 'N/A'}):</span>
-                    <span className={styles.priceValue}>
+                    <span className={styles.priceLabel}>
                       {finalPaymentBreakdown?.currency || '$'} {parseFloat(String(trackerCost)).toFixed(2)}
                     </span>
                   </div>
@@ -239,7 +241,7 @@ export default function PaymentSection({
                     <span className={styles.priceLabel}>
                       Platform Fee ({platformFeeItem?.feeValue}%):
                     </span>
-                    <span className={styles.priceValue}>
+                    <span className={styles.priceLabel}>
                       {finalPaymentBreakdown?.currency || '$'} {finalPaymentBreakdown?.platformCharge.toFixed(2) || '0.00'}
                     </span>
                   </div>
@@ -249,14 +251,14 @@ export default function PaymentSection({
                     <span className={styles.priceLabel}>
                       Dsr Fee ({dsrFeeItem?.feeValue}%):
                     </span>
-                    <span className={styles.priceValue}>
+                    <span className={styles.priceLabel}>
                       {finalPaymentBreakdown?.currency || '$'} {finalPaymentBreakdown?.platformCharge.toFixed(2) || '0.00'}
                     </span>
                   </div>
                 )}
               </div>
               <div className={styles.totalAmount}>
-                <span className={styles.totalLabel}>Total</span>
+                <span className={styles.totalLabel}>Total:</span>
                 <span className={styles.totalValue}>
                   {finalPaymentBreakdown?.currency || '$'} {finalPaymentBreakdown?.total.toFixed(2) || '0.00'}
                 </span>
@@ -281,7 +283,8 @@ export default function PaymentSection({
                 onChange={() => handlePaymentModeChange('bank')}
                 className={styles.radioInput}
               />
-              <Building2 size={20} className={styles.optionIcon} />
+              <img src={BANK_ICON.src} alt="Bank Icon" className={styles.optionIcon} />
+          
               <span>Direct Bank Transfer</span>
             </label>
             
@@ -296,15 +299,19 @@ export default function PaymentSection({
                 onChange={() => handlePaymentModeChange('payx')}
                 className={styles.radioInput}
               />
+             
               <CreditCard size={20} className={styles.optionIcon} />
               <span>PayX</span>
             </label>
           </div>
-
+<hr className={styles.panelTitleLine}/>
+<div className={styles.paymentNote}>
+Please ensure you mention your RFQ or Invoice Number in the payment reference. Once payment is completed, kindly Upload the transaction id or payment receipt for confirmation.
+</div>
           {/* Payment Button */}
           <div className={styles.paymentButtonContainer}>
             <button 
-              className={styles.payButton}
+              className={styles.payButtonPayment}
               onClick={handlePayClick}
               disabled={platformFeeLoading}
             >

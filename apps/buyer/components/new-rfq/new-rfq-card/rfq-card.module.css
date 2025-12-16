@@ -1,0 +1,196 @@
+.rfqCard {
+  position: relative;
+  background: #ffffff;
+  border-radius: 15px;
+  padding: 24px 28px;
+  border: 3px solid #d7d7d7;
+}
+
+.rfqCardOngoing {
+  border-color: #22c55e;
+  /* box-shadow: 0 10px 30px rgba(34, 197, 94, 0.18); */
+}
+
+.rfqCardExpired {
+  background: #fdfdfd;
+  border-radius: 15px;
+  border: 1px solid #d7d7d7 !important;
+  /* color: #a0a4b0; */
+  opacity: 0.7;
+}
+
+.rfqDescriptionSeparator {
+  border: 1px solid #e6e6e8;
+}
+.rfqCardExpired * {
+  color: inherit;
+}
+
+.rfqCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.cardActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.menuButton {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #98a2b3;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.menuButton:hover {
+  background: #f3f4f6;
+  color: #475467;
+}
+.rfqDateTime {
+  font-family: DM Sans;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 16px;
+  color: #404040;
+}
+.rfqTitle {
+  font-size: 20px;
+  font-weight: 700;
+  color: #393939;
+  font-family: DM Sans;
+}
+
+.expiryBadge {
+  font-family: DM Sans;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 16px;
+  color: #393939;
+}
+
+.rfqDescription {
+  font-family: DM Sans;
+  font-weight: 500;
+  font-style: Regular;
+  font-size: 16px;
+  letter-spacing: 0%;
+  color: #393939;
+}
+
+.rfqMeta {
+  margin-top: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 5px;
+  border: 1px solid #e6e6e8;
+  background-color: #ffffff;
+  color: #393939;
+  font-family: DM Sans;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 16px;
+}
+
+.notificationBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 50%;
+  background-color: #fb3748;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.toneSuccess {
+  background: #fff;
+  border-color: #1fc16b;
+  color: #1fc16b;
+}
+
+.toneWarning {
+  background: #ffffff;
+  border: 1px solid #d7d7d7;
+  color: #b93815;
+}
+
+.toneInfo {
+  background: #eef4ff;
+  border-color: #c7d7fe;
+  color: #1849a9;
+}
+
+.toneNeutral {
+  background: #f2f4f7;
+  border-color: #d0d5dd;
+  color: #475467;
+}
+
+.toneDanger {
+  background: #ffffff;
+  border: 1px solid #d7d7d7;
+  color: #ff383c;
+}
+.emptyResult {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 40px 32px;
+  text-align: center;
+  border: 1px dashed #d0d5dd;
+}
+.filterNote {
+    background: #eef4ff;
+    color: #3538cd;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+
+.emptyResultTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #101828;
+}
+
+@media (max-width: 900px) {
+  .rfqCard {
+    padding: 22px 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .rfqCardHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (min-width: 1200px) {
+  .pageTitle {
+    font-size: 30px;
+  }
+}

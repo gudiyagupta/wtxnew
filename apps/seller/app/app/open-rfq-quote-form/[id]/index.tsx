@@ -199,7 +199,7 @@ const RfqOpenSendQuote = (props: any) => {
           state: matchedItem?.pickUpAddress?.state || '',
           zipCode: matchedItem?.pickUpAddress?.zipCode || '',
           additionalNotes: matchedItem?.additionalNotes || '',
-          furtherNegotiationPossible: matchedItem?.furtherNegotiationPossible ? 'true' : 'false',
+          furtherNegotiationPossible: matchedItem?.furtherNegotiationPossible ? 'Yes' : 'No',
           noOfPallets: matchedItem?.trackerData?.pallets || '',
           BoxesPerPallet: matchedItem?.trackerData?.boxesPerPallet || '',
           TrackerPerPallet: matchedItem?.trackerData?.trackerPerPallet || '',
@@ -1104,6 +1104,7 @@ console.log("formdata",formData)
                         <RFQDetails
                           setOpen={setOpen}
                           rfqDetails={rfqDetails}
+                          
                           attachments={attachments}
                           businessDetails={businessDetails}
                           businessAddress={businessAddress}
@@ -2218,8 +2219,9 @@ console.log("formdata",formData)
                                     fontWeight: 500,
                                     cursor: 'pointer',
                                   }}
-                                  // TODO: Wire this up to tracker purchase flow
-                                  onClick={() => {}}
+                                  onClick={() => {
+                                    window.location.href = '/app/tracker-manager';
+                                  }}
                                 >
                                   Purchase Tracker
                                 </button>

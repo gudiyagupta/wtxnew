@@ -130,6 +130,7 @@ function Header() {
                     <img
                       src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
                       alt="WTX Logo"
+                      style={{ width: '192px', height: '44px' ,paddingLeft:"7px"}}
                       className="responsive-logo"
                       onClick={() => setFCMCalled(true)}
                     />

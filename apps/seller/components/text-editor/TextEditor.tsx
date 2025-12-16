@@ -10,6 +10,7 @@ interface TextEditorProps {
   onChange: (value: string) => void;
   placeholder?: string;
   type?: 'product' | 'simple';
+  hideToolbar?: boolean;
 }
 
 const TextEditor: React.FC<TextEditorProps> = ({
@@ -17,9 +18,11 @@ const TextEditor: React.FC<TextEditorProps> = ({
   onChange,
   placeholder,
   type,
+  hideToolbar,
 }) => {
   const editor = useRef(null);
   const [content, setContent] = useState('');
+  const toolbarEnabled = !hideToolbar;
 
   useEffect(() => {
     setContent(defaultContent || '');
@@ -42,10 +45,10 @@ const TextEditor: React.FC<TextEditorProps> = ({
         readonly: false,
         placeholder: placeholder || '',
         height: type === 'product' ? 250 : 300,
-        toolbar: true,
+        toolbar: toolbarEnabled,
         // toolbar buttons
-        buttons:
-          type === 'product'
+        buttons: toolbarEnabled
+          ? type === 'product'
             ? [
                 'paragraph',
                 'h1',
@@ -67,7 +70,8 @@ const TextEditor: React.FC<TextEditorProps> = ({
                 'undo',
                 'redo',
               ]
-            : ['bold', 'italic', '|', 'ul', 'ol'],
+            : ['bold', 'italic', '|', 'ul', 'ol']
+          : [],
 
         removeButtons: [],
         toolbarAdaptive: false,

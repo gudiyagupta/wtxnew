@@ -135,6 +135,19 @@ const SellerProfileEditPage = () => {
   });
 
   const sellerData = data?.getSellerDetailsById?.data;
+  const primaryAddress = sellerData?.step1Data?.addresses?.[0];
+  const resolvedAddressLine =
+    primaryAddress?.addressLine1 ||
+    primaryAddress?.addressLine ||
+    sellerData?.step1Data?.addressLine;
+  const resolvedCountry =
+    primaryAddress?.country || sellerData?.step1Data?.country;
+  const resolvedProvinceState =
+    primaryAddress?.provinceState || sellerData?.step1Data?.provinceState;
+  const resolvedCity =
+    primaryAddress?.city || sellerData?.step1Data?.city;
+  const resolvedZipPostalCode =
+    primaryAddress?.zipPostalCode || sellerData?.step1Data?.zipPostalCode;
 
   useEffect(() => {
     if (!sellerData) return;
@@ -167,11 +180,11 @@ const SellerProfileEditPage = () => {
       businessPhoneNumber: sellerData?.step2Data?.businessPhoneNumber || '',
       companyWebsite: sellerData?.step2Data?.companyWebsite || '',
       aboutCompany: sellerData?.step2Data?.aboutCompany || '',
-      addressLine: sellerData?.step1Data?.addressLine || '',
-      country: sellerData?.step1Data?.country || '',
-      provinceState: sellerData?.step1Data?.provinceState || '',
-      city: sellerData?.step1Data?.city || '',
-      zipPostalCode: sellerData?.step1Data?.zipPostalCode || '',
+      addressLine: resolvedAddressLine || '',
+      country: resolvedCountry || '',
+      provinceState: resolvedProvinceState || '',
+      city: resolvedCity || '',
+      zipPostalCode: resolvedZipPostalCode || '',
     });
   }, [sellerData]);
 
@@ -190,12 +203,12 @@ const SellerProfileEditPage = () => {
   }, []);
 
   useEffect(() => {
-    if (!countriesAndStates?.length || !sellerData?.step1Data?.country) return;
+    if (!countriesAndStates?.length || !resolvedCountry) return;
     const selectedCountryData = countriesAndStates.find(
-      (item: any) => item?.name === sellerData?.step1Data?.country
+      (item: any) => item?.name === resolvedCountry
     );
     setStates(selectedCountryData?.states || []);
-  }, [countriesAndStates, sellerData?.step1Data?.country]);
+  }, [countriesAndStates, resolvedCountry]);
 
   const getCities = async (state: string, country: string) => {
     if (!state || !country) return;
@@ -225,16 +238,10 @@ const SellerProfileEditPage = () => {
   };
 
   useEffect(() => {
-    if (
-      sellerData?.step1Data?.country &&
-      sellerData?.step1Data?.provinceState
-    ) {
-      getCities(
-        sellerData?.step1Data?.provinceState,
-        sellerData?.step1Data?.country
-      );
+    if (resolvedCountry && resolvedProvinceState) {
+      getCities(resolvedProvinceState, resolvedCountry);
     }
-  }, [sellerData?.step1Data?.country, sellerData?.step1Data?.provinceState]);
+  }, [resolvedCountry, resolvedProvinceState]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -510,11 +517,15 @@ const SellerProfileEditPage = () => {
             step1Data: {
               usdaNumber: values.usdaNumber,
               registeredBusinessName: values.registeredBusinessName,
-              addressLine: combinedAddress || values.addressLine,
-              country: values.country,
-              provinceState: values.provinceState,
-              city: values.city,
-              zipPostalCode: values.zipPostalCode,
+              addresses: [
+                {
+                  addressLine1: combinedAddress || values.addressLine,
+                  country: values.country,
+                  provinceState: values.provinceState,
+                  city: values.city,
+                  zipPostalCode: values.zipPostalCode,
+                },
+              ],
             },
           },
         },

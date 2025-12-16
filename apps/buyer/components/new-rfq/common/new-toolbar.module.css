@@ -1,0 +1,153 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 5px;
+  gap: 10px;
+}
+
+.searchField {
+  position: relative;
+  flex: 1 1 260px;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: #393939;
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 10px 14px 10px 42px;
+  height: 45px;
+  border-radius: 10px;
+  border: 1px solid #d7d7d7;
+  background-color: #ffffff;
+  color: #393939;
+  font-size: 15px;
+}
+.selectGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.selectWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 160px;
+}
+
+.selectLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: #475467;
+}
+
+.select {
+  width: 100%;
+  padding: 10px 14px;
+  height: 45px;
+  border: 1px solid #d7d7d7;
+  background-color: #ffffff;
+  color: #101828;
+  border-radius: 10px;
+  font-size: 14px;
+  appearance: none;
+  background-image: url('../../../assets/dropdown-arrow.png');
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px 8px;
+}
+.actionButtonprimary {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-style: Bold;
+  font-size: 14px;
+  text-align: center;
+  width: 203px;
+  height: 45px;
+  border-radius: 10px;
+  background: #1fc16b;
+  border: none;
+  color: #ffffff;
+}
+.aiCheckBox{
+  border: 1px solid #D7D7D7;
+  width:16px;
+  height:16px;
+  border-radius: 5px;
+}
+.aiText{
+  font-family: DM Sans;
+font-weight: 400;
+font-style: Regular;
+font-size: 16px;
+color:#393939;
+
+}
+@media (max-width: 900px) {
+  .toolbar {
+    align-items: stretch;
+  }
+
+  .selectWrapper {
+    min-width: 140px;
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 24px 16px 48px;
+  }
+  .searchField {
+    position: relative;
+    flex: 1 1 10px;
+  }
+
+  .pageTitle {
+    font-size: 24px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .selectGroup {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .selectWrapper {
+    width: 100%;
+  }
+
+  .actionButton {
+    width: 100%;
+  }
+
+  .rfqCardHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .rfqGrid {
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .pageTitle {
+    font-size: 30px;
+  }
+}

@@ -13,6 +13,7 @@ interface RFQDetailsSectionProps {
     unit?: string;
     integrityTracker?: boolean;
     additionalNotes?: string;
+    buyerName?: string;
     buyerData?: {
       fullName?: string;
       name?: string;
@@ -166,10 +167,11 @@ export default function RFQDetailsSection({
               </div>
             </div>
 
+                {quoteData?.trackerData && (
             <div className={styles.detailsSubSection}>
+
               <div className={styles.subSectionTitle}>Tracker Requirement</div>
               <div className={styles.subSectionContent}>
-                {quoteData?.trackerData ? (
                   <>
                     <div className={styles.detailItem}>
                       <span className={styles.detailLabel}>
@@ -190,13 +192,11 @@ export default function RFQDetailsSection({
                       </span>
                     </div>
                   </>
-                ) : (
-                  <div className={styles.detailItem}>
-                    <span className={styles.detailValue}>N/A</span>
-                  </div>
-                )}
+                
+                  
               </div>
             </div>
+                )}
           </div>
 
           {/* Right column: Pickup Address + Seller Name */}
@@ -221,7 +221,7 @@ export default function RFQDetailsSection({
             </div>
 
             <div className={styles.detailsSubSection}>
-              <div className={styles.subSectionTitle}>{sellerName}</div>
+              <div className={styles.subSectionTitle}>{rfqData?.buyerName}</div>
             </div>
           </div>
         </div>

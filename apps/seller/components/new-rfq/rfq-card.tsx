@@ -184,8 +184,8 @@ export const RfqCard = ({
   };
 
   return (
-    <article className={`${styles.rfqCard} ${isNew ? styles.rfqCardNew : ''} ${expired ? styles.rfqCardExpired : ''}`}>
-      {isNew && <span className={styles.newBadge}>New</span>}
+    <article className={`${styles.rfqCard} mt-3 ${isNew ? styles.rfqCardNew : ''} ${expired ? styles.rfqCardExpired : ''}`}>
+      <span className={styles.newBadge}>New</span>
       
       <header className={styles.rfqCardHeader}>
         <div className={styles.rfqCardHeaderLeft}>
@@ -193,7 +193,7 @@ export const RfqCard = ({
             <p className={styles.rfqTimeAgo}>{relativeTime}</p>
           )}
           <h2 className={styles.rfqTitle}>
-            {rfqId && `${rfqId} - `}{rfq.title}
+            {`RFQ${rfq?.id} - `}{rfq.title}
           </h2>
           <p className={styles.rfqSubtitle}>Posted by {rfq.buyer}</p>
         </div>
@@ -221,11 +221,16 @@ export const RfqCard = ({
         <div className={styles.rfqMeta}>
           <span className={`${styles.badge} ${styles[`tone${tone}`]}`}>{label}</span>
           <span className={styles.badge}>
-            {rfq.metrics.views.toString().padStart(2, '0')} Viewed
+            {rfq.metrics.views} Viewed
           </span>
-          <span className={styles.badge}>
-            USA California
-          </span>
+          {
+            rfq?.preferredLocation && (
+              <span className={styles.badge}>
+                {rfq?.preferredLocation}
+              </span>
+            )
+          }
+         
         </div>
         <div className={`${styles.expiryBadge} ${styles[`expiry${expiryTone.charAt(0).toUpperCase() + expiryTone.slice(1)}`]}`}>
           {formatExpiryLabel(rfq.expiresOn)}

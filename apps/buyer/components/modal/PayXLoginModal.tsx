@@ -3,7 +3,7 @@ import { Formik } from 'formik';
 import { useMemo } from 'react';
 
 // custom
-import { DynamicFormFields, FieldConfig } from '../common';
+import { DynamicFormFields, FieldConfig } from '@wtx/shared/ui';
 import PrimaryButton from '../buttons/PrimaryButton';
 import validationSchema from '../../validations/loginValidation';
 import RightSidebarModal from './RightSidebarModal';

@@ -13,7 +13,11 @@
   overflow-y: auto;
   margin-top: 4px;
 }
-
+.new-rfq-search{
+  background:#D7D7D733!important;
+  border:none!important;
+  color:#393939!important;
+}
 .suggestion-item-elastic {
   padding: 12px 16px;
   cursor: pointer;

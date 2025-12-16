@@ -18,7 +18,7 @@ import Cookies from 'js-cookie';
 import { REQUEST_KYC } from '../../../graphql/mutation/shufti-pro';
 import { handleRequestKyc } from 'apps/buyer/utils/functions';
 import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
-import { DynamicInput, DynamicSelect } from 'apps/buyer/components/common';
+import { DynamicInput, DynamicSelect } from '@wtx/shared/ui';
 import '../components/auth-layout.css';
 interface CountryState {
   name: string;

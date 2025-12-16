@@ -1,0 +1,30 @@
+import styles from './top-status.module.css';
+export const TopStatusSection = ({
+  totalView,
+  currentBids,
+  getExpiryDays,
+}: {
+  totalView: number;
+  currentBids: number;
+  getExpiryDays: () => string;
+}) => {
+  return (
+    <div className={styles.statusSection}>
+      <div className={styles.statusButtons}>
+        <button
+          className={`${styles.statusButton} ${styles.statusButtonActive}`}
+        >
+          Active
+        </button>
+        <button className={styles.statusButton}>Open RFQ</button>
+        <button className={styles.statusButton}>{totalView || 0} Viewed</button>
+        <button className={styles.statusButton}>
+          {currentBids || 0} New Quotations
+        </button>
+      </div>
+      <button className={styles.statusButton}>
+        Expiring in {getExpiryDays()}
+      </button>
+    </div>
+  );
+};

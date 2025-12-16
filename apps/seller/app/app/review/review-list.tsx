@@ -111,8 +111,8 @@ const ReviewList = () => {
       <div className={'container p-0 m-0'}>
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
-            <div className={`card h-100 card-lg py-3 disputes-card ${styles.card}`}>
-              <div className={`px-md-4 px-3 ${styles.toolbarWrapper}`}>
+            <div className={`card h-100 card-lg  disputes-card ${styles.card}`}>
+              <div className={`px-md-4 ${styles.toolbarWrapper}`}>
                 <div className={styles.controlsRow}>
                   <div className={styles.searchWrapper}>
                     <Image

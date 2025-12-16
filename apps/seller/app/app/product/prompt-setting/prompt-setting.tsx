@@ -203,18 +203,14 @@ const AIManagement = () => {
 
   return (
     <Container fluid className="p-4 ai-management">
-      <Card className="shadow-sm border-0 rounded-3 ai-management__card">
-        <Card.Body className="p-4">
+      <Card className="shadow-sm ai-management__card">
+        <Card.Body className="p-4 ai-management__main-body">
           {/* Header */}
-          <Row className="align-items-center mb-3 ai-management__header">
-            <Col xs={12} md={6} className="ai-management__column">
+          <Row className="align-items-center mb-4 ai-management__header">
+            <Col>
               <h5 className="fw-bold mb-0">AI Prompt Management</h5>
             </Col>
-            <Col
-              xs={12}
-              md={6}
-              className="d-flex justify-content-md-end justify-content-start mt-2 mt-md-0 ai-management__toggle"
-            >
+            <Col xs="auto" className="ai-management__toggle">
               <Form.Check
                 type="switch"
                 id="enable-switch"
@@ -224,13 +220,14 @@ const AIManagement = () => {
                 onChange={async (e) => {
                   try {
                     const { data } = await toggleAI({
-                      variables: { toggle: e.target.checked ,
-                        productId:id
+                      variables: {
+                        toggle: e.target.checked,
+                        productId: id,
                       },
                     });
                     if (data?.toggleAIPromptManagement?.success) {
                       toast.success(data.toggleAIPromptManagement.message);
-                      getproduct()
+                      getproduct();
                     } else {
                       toast.error(data?.toggleAIPromptManagement?.message);
                     }
@@ -243,43 +240,73 @@ const AIManagement = () => {
           </Row>
 
           {/* Product Description */}
-          <div className="mb-4 mt-1 ai-management__description">
-            <h5 className="fw-semibold mb-1">Tell us about your product</h5>
+          <div className="mb-4 ai-management__description">
+            <h5 className="fw-semibold mb-2">Tell us about your product</h5>
             <Form.Control
               as="textarea"
               rows={4}
-              className="bg-light border rounded-3 p-2 mt-1"
+              className="ai-management__textarea"
               placeholder="Tell us about your product"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
           </div>
 
+          <div className="ai-management__section-header-row">
+            <div className="ai-management__section-header-group">
+              <h5 className="fw-semibold mb-0">Your Product Prompts</h5>
+              <button
+                className="btn_dark_blue ai-management__add-prompt"
+                onClick={() => setShowModal(true)}
+              >
+                <Plus size={14} /> Add Custom Prompt
+              </button>
+            </div>
+            <div className="ai-management__section-header-group ai-management__section-header-group--right">
+              <h5 className="fw-semibold mb-0">AI Prompt Suggestions</h5>
+              <button
+                className="btn_light_blue d-flex align-items-center gap-1 ai-management__generate-btn"
+                onClick={handleGeneratePrompts}
+                disabled={generating}
+              >
+                {generating ? (
+                  <Spinner animation="border" size="sm" />
+                ) : (
+                  <>
+                    <RefreshCw size={14} /> Generate New Prompts
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          <Row className="ai-management__section-subtext-row">
+            <Col xs={12} md={6}>
+              {!loading && prompts.length === 0 && (
+                <p className="ai-management__subtitle mb-0">
+                  No prompts added yet.
+                </p>
+              )}
+            </Col>
+            <Col xs={12} md={6} className="text-md-end">
+              {suggestions.length === 0 && !generating && (
+                <p className="ai-management__subtitle mb-0">
+                  Click “Generate New Prompts” to get suggestions.
+                </p>
+              )}
+            </Col>
+          </Row>
+
           <Row className="ai-management__content-row">
             {/* Left Section - Your Prompts */}
             <Col xs={12} md={6} className="pe-md-3 mb-4 mb-md-0 ai-management__column">
-              <div className="d-flex justify-content-between align-items-center mb-3 ai-management__section-header">
-                <h5 className="fw-semibold mb-0">Your Product Prompts</h5>
-                <button
-                  className="btn_dark_blue"
-                  onClick={() => setShowModal(true)}
-                  style={{ fontSize: '0.8rem', padding: '0.40rem 0.6rem' }}
-                >
-                  <Plus size={14} /> Add Custom Prompt
-                </button>
-              </div>
-
               {loading && <p>Loading prompts...</p>}
               {error && <p className="text-danger">Error loading prompts</p>}
-
-              {!loading && prompts.length === 0 && (
-                <p className="text-muted small">No prompts added yet.</p>
-              )}
 
               {prompts?.map((prompt, i) => (
                 <Card
                   key={prompt._id || i}
-                  className="mb-3 border-0 rounded-3 ai-management__prompt-card"
+                  className="mb-3 ai-management__prompt-card"
                 >
                   <Card.Body className="p-3 ai-management__card-body">
                     <div className="ai-management__card-text">
@@ -294,16 +321,16 @@ const AIManagement = () => {
                         variant="link"
                         className="p-1 text-danger"
                         disabled={deleting[prompt._id || '']}
-                          onClick={() =>
-                            prompt._id && handleDeletePrompt(prompt._id)
-                          }
-                        >
-                          {deleting[prompt._id || ''] ? (
-                            <Spinner animation="border" size="sm" />
-                          ) : (
-                            <Trash size={16} />
-                          )}
-                        </Button>
+                        onClick={() =>
+                          prompt._id && handleDeletePrompt(prompt._id)
+                        }
+                      >
+                        {deleting[prompt._id || ''] ? (
+                          <Spinner animation="border" size="sm" />
+                        ) : (
+                          <Trash size={16} />
+                        )}
+                      </Button>
                     </div>
                   </Card.Body>
                 </Card>
@@ -312,31 +339,8 @@ const AIManagement = () => {
 
             {/* Right Section - Suggestions */}
             <Col xs={12} md={6} className="ps-md-3 ai-management__column">
-              <div className="d-flex justify-content-between align-items-center mb-3 ai-management__section-header">
-                <h5 className="fw-semibold mb-0">AI Prompt Suggestions</h5>
-                <button
-                  className="btn_light_blue d-flex align-items-center gap-1"
-                  onClick={handleGeneratePrompts}
-                  disabled={generating}
-                >
-                  {generating ? (
-                    <Spinner animation="border" size="sm" />
-                  ) : (
-                    <>
-                      <RefreshCw size={14} /> Generate New Prompts
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {suggestions.length === 0 && !generating && (
-                <p className="text-muted small">
-                  Click "Generate New Prompts" to get suggestions.
-                </p>
-              )}
-
               {suggestions?.map((sug, i) => (
-                <Card key={i} className="mb-3 border-0 rounded-3 bg-light ai-management__suggestion-card">
+                <Card key={i} className="mb-3 ai-management__suggestion-card">
                   <Card.Body className="p-3 d-flex justify-content-between align-items-start ai-management__card-body">
                     <div className="ai-management__card-text">
                       <h6 className="fw-semibold">{sug.prompt}</h6>

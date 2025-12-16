@@ -1,0 +1,507 @@
+.quoteCard {
+  position: relative;
+  background: #ffffff;
+  border-radius: 15px;
+  border: 1px solid #d7d7d7;
+  padding: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  font-family: 'DM Sans', sans-serif;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.quoteCardVerified {
+  border: 1px solid #00b555;
+  background-color: #eaf3ef;
+}
+
+.quoteCardHighlighted {
+  border: 1px solid #00b555;
+  background-color: #eaf3ef;
+}
+
+.verifiedBadge {
+  position: absolute;
+  top: -37px;
+  left: 20px;
+  background-image: url('../../../assets/verify-badge.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  color: #ffffff;
+  padding: 8px 16px 10px 16px;
+  width: 122px;
+  height: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  z-index: 1;
+  /* box-shadow: 0 2px 6px rgba(31, 193, 107, 0.4); */
+  line-height: 1.2;
+  white-space: nowrap;
+  font-family: 'DM Sans', sans-serif;
+}
+.quoteCard:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* Top Section */
+.topSection {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
+  gap: 16px;
+}
+
+.topSectionNoButtons {
+  justify-content: space-between;
+}
+
+.topLeft {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.quotationId {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-style: Bold;
+  font-size: 16px;
+  color: #393939;
+}
+
+.topCenter {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: 0;
+}
+
+.topRight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.actionButton {
+  padding: 6px 14px;
+  background: transparent;
+  color: #404040;
+  border: 1px solid #D7D7D7;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.actionButton:hover {
+  background: #f9fafb;
+  border-color: #d0d5dd;
+  color: #101828;
+}
+
+.actionButtonActive {
+  background: transparent;
+  color: #0088ff;
+  border: 1px solid #0088ff;
+}
+
+.actionButtonActive:hover {
+  background: #f0f7ff;
+  border-color: #0088ff;
+  color: #0088ff;
+}
+
+/* Main Content Section */
+.mainContent {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+  position: relative;
+}
+
+/* Left Section: Product Details */
+.leftSection {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.productImageWrapper {
+  flex-shrink: 0;
+
+  width: 50px;
+  height: 48px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+}
+
+.productImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.productInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.productHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.productTitleSection {
+  flex: 1;
+  min-width: 0;
+}
+
+.productName {
+  margin: 0;
+  font-family: DM Sans;
+  font-weight: 700;
+  font-style: Bold;
+  font-size: 16px;
+  color:#393939;
+  
+}
+
+.productCode {
+  font-family: DM Sans;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 15px;
+ color:#404040
+  
+}
+
+.ratingBoxTopRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 10px;
+  background: #ffffff;
+  border: 1px solid #404040;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.ratingValueBox {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.ratingStarIcon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.sellerName {
+  font-family: DM Sans;
+font-weight: 400;
+font-style: Regular;
+font-size: 16px;
+color:#404040;
+
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  /* margin: 4px 0; */
+}
+
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.starIcon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.ratingValue {
+  font-size: 13px;
+  font-weight: 600;
+  color: #101828;
+  font-family: 'DM Sans', sans-serif;
+  margin-left: 2px;
+}
+
+.ratingValueInline {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  font-family: 'DM Sans', sans-serif;
+  margin-left: 4px;
+}
+
+.ratingBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  background: #f3f4f6;
+  border-radius: 3px;
+  padding: 1px;
+  margin-left: 3px;
+}
+
+.ratingBox svg {
+  width: 10px;
+  height: 10px;
+}
+
+.address {
+  margin: 0;
+  font-size: 12px;
+  color: #6b7280;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 400;
+  line-height: 1.4;
+  margin-top: 2px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.farmName {
+  font-weight: 500;
+  color: #374151;
+}
+
+/* Right Section: Quotation Details */
+.rightSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.detailRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.detailLabel {
+  font-family: DM Sans;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 16px;
+color:#393939
+  
+}
+
+.detailValue {
+  font-family: DM Sans;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 16px;
+color:#393939
+}
+
+/* AI Match Styles */
+.aiMatchContainer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.aiSquare {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 20px;
+  border: 1px solid #1fc16b;
+  background-color: ffffff;
+  color: #374151;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'DM Sans', sans-serif;
+  flex-shrink: 0;
+  letter-spacing: 0.5px;
+}
+
+.aiMatchLabel {
+  color: #404040;
+  font-family: DM Sans;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 16px;
+}
+
+.aiMatchValue {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-style: Bold;
+  font-size: 16px;
+  color: #393939;
+}
+
+.aiMatchGauge {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Pay Button Section */
+.payButtonSection {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.payButton {
+  padding: 10px 12px;
+  background:#1FC16B;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'DM Sans', sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(34, 197, 94, 0.2);
+  min-width: 100px;
+}
+
+.payButton:hover {
+  background: #16a34a;
+  box-shadow: 0 4px 8px rgba(34, 197, 94, 0.3);
+  transform: translateY(-1px);
+}
+
+.payButton:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(34, 197, 94, 0.2);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .quoteCard {
+    padding: 12px;
+  }
+
+  .topSection {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .topCenter {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .topRight {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .actionButton {
+    flex: 1;
+    min-width: 100px;
+  }
+
+  .mainContent {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .leftSection {
+    flex-direction: row;
+  }
+
+  .productImageWrapper {
+    width: 60px;
+    height: 60px;
+  }
+
+  .rightSection {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .quoteCard {
+    padding: 10px;
+  }
+
+  .quotationId {
+    font-size: 14px;
+  }
+
+  .productImageWrapper {
+    width: 60px;
+    height: 60px;
+  }
+
+  .productName {
+    font-size: 14px;
+  }
+
+  .actionButton {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+
+  .detailLabel,
+  .detailValue {
+    font-size: 12px;
+  }
+
+  .ratingValue {
+    font-size: 12px;
+  }
+
+  .starIcon {
+    width: 12px;
+    height: 12px;
+  }
+}

@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import { BUYER_CHANGE_PASSWORD } from 'apps/buyer/graphql/mutation/auth';
 import changePasswordValidationSchema from 'apps/buyer/validations/changePasswordValidation';
 import RightSidebarModal from './RightSidebarModal';
-import { DynamicFormFields, FieldConfig } from 'apps/buyer/components/common';
+import { DynamicFormFields, FieldConfig } from '@wtx/shared/ui';
 
 const ForgotPassword = (props: any) => {
   const [isLoading, setIsLoading] = React.useState(false);

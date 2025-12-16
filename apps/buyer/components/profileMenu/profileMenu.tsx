@@ -84,9 +84,9 @@ const ProfileDropdown = ({ buyerData, profileName, handleLogout }: any) => {
               <li>
                 <a
                   className="dropdown-item cursor-pointer"
-                  onClick={() => (window.location.href = '/app/orders')}
+                  onClick={() => (window.location.href = '/app/new-rfq')}
                 >
-                  Orders
+                  Manage RFQs
                 </a>
               </li>
               <li>
@@ -100,25 +100,20 @@ const ProfileDropdown = ({ buyerData, profileName, handleLogout }: any) => {
               <li>
                 <a
                   className="dropdown-item cursor-pointer"
-                  onClick={() => (window.location.href = '/app/rfq')}
+                  onClick={() => (window.location.href = '/app/active-order')}
                 >
-                  RFQ & PO
+                 Active Orders
                 </a>
               </li>
-              <li>
-                <a
-                  className="dropdown-item cursor-pointer"
-                  onClick={() => (window.location.href = '/app/new-rfq')}
-                >
-                  New RFQ
-                </a>
-              </li>
+            
+             
+           
               <li>
                 <a
                   className="dropdown-item cursor-pointer"
                   onClick={() => (window.location.href = '/app/profile')}
                 >
-                  My Profile
+                Profile
                 </a>
               </li>
               <li>
@@ -127,7 +122,7 @@ const ProfileDropdown = ({ buyerData, profileName, handleLogout }: any) => {
                   style={{ cursor: 'pointer' }}
                   onClick={handleLogout}
                 >
-                  Sign Out
+                  Logout
                 </button>
               </li>
             </ul>

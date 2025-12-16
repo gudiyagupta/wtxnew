@@ -43,7 +43,11 @@ export default function OrderOverview({ orderData }: OrderOverviewProps) {
   const category = orderData.categoryName || orderData.item?.categoryName || 'N/A';
   const subCategory =
     orderData.subcategoryName || orderData.item?.subCategoryName || 'N/A';
-  const productDescription = `${hsCode}, ${category}, ${subCategory}`;
+  const productDescription = [
+    hsCode !== 'N/A' && hsCode ? hsCode : null,
+    category !== 'N/A' ? category : null,
+    subCategory !== 'N/A' ? subCategory : null
+  ].filter(Boolean).join(', ');
 
   // Rating - default to 4.7 if not available
   const rating = 4.7;

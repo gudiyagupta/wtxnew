@@ -367,6 +367,7 @@
   border-radius: 10px;
   border: 1px solid #dfe2e1;
   padding: 10px 20px;
+  box-sizing: border-box;
   background: #ffffff;
   opacity: 1;
 }
@@ -519,6 +520,10 @@
   color: black !important;
 }
 
+.navbar-vertical-nav {
+  width: 300px !important;
+}
+
 .menu-active {
   color: white;
 }
@@ -533,6 +538,10 @@
   .nav-link-text
   .log-text {
   color: red !important;
+}
+
+.navbar-vertical-nav .navbar-vertical {
+  width: 300px !important;
 }
 
 .navbar-vertical-nav
@@ -1564,4 +1573,10 @@
 
 .btn.btn-custom-radius {
   border-radius: 10px !important;
+}
+/* New CSS */
+.header-layout{
+  padding-left: 20px!important;
+  border-bottom: 1px solid #D7D7D7!important;
+  height:75px!important
 }

@@ -8,7 +8,12 @@ import ReactCountryFlag from 'react-country-flag';
 import { usePlaidLink } from 'react-plaid-link';
 import Cookies from 'js-cookie';
 // Static
-import { Spinner } from '@wtx/shared/ui';
+import {
+  profileStyles,
+  ProfileCard,
+  ProfileInfoGrid,
+  Spinner,
+} from '@wtx/shared/ui';
 import OtpPage from '../../../components/modal/otp-modal';
 import UpdateEmailModal from '../../../components/modal/update-email-modal';
 import BankListModal from '../../../components/modal/bank-list-modal';
@@ -46,8 +51,6 @@ import { GDPR_DELETE_USER } from 'apps/buyer/graphql/queries/gdpr';
 import { MixpanelUserReset } from 'apps/buyer/utils/mixPanel';
 import BankPayoutModal from 'apps/buyer/components/modal/selectbankmodal';
 import clsx from 'clsx';
-import profileStyles from 'apps/buyer/components/profile/profile.module.css';
-import { ProfileCard, ProfileInfoGrid } from 'apps/buyer/components/profile/profile-card';
 import KycStartModal from 'apps/buyer/components/modal/kyc/KycStartModal';
 
 const BuyerProfile = () => {

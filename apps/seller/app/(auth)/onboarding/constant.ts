@@ -36,4 +36,5 @@ export const certificatesDropdown = [
   { label: 'Trade Certificate', value: 'Trade Certificate' },
   { label: 'FSSAI Certificate', value: 'FSSAI Certificate' },
   { label: 'Agriculture Certificate', value: 'Agriculture Certificate' },
+  { label: 'Other', value: 'Other' },
 ];

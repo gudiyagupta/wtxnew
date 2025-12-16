@@ -792,6 +792,9 @@ export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
 export const GET_COMBINED_RFQS = gql`
 query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
   getCombinedRFQs(input: $input) {
+    success
+    message
+    total
     items {
       id
       typename
@@ -874,6 +877,8 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       futureHarvestStatus
       futureHarvestDateRange
       updateType
+      totalView
+      totalNewQuote
       reason
       cancelUsersObject
       cancelledQuoteSenderIds

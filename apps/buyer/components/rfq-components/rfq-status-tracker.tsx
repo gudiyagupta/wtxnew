@@ -7,6 +7,7 @@ import { UPDATE_ONHOLD_STATUS } from 'apps/buyer/graphql/queries/order';
 import toast from 'react-hot-toast';
 import MaterialProvisioningCard from './material-provisioning-card';
 import styles from './new-rfq.module.css';
+import SellerOrderSummary from './seller-order-summary';
 
 // All steps in order
 const allSteps = [
@@ -46,6 +47,7 @@ interface RFQStatusTrackerProps {
   rfqId?: string;
   rfqType?: string;
   poId?: string; // PO ID for updating order status
+  poType?: string; // PO Type (Seller, Ppd, Transx)
   // Callbacks for action buttons
   onPostSecondaryMarket?: () => void;
   onStartProcessing?: () => void;
@@ -59,7 +61,20 @@ interface RFQStatusTrackerProps {
   // PPD RFQ specific props
   sourcing?: string;
   ppdrData?: any; // PPD RFQ data
-  poType?: string; // PO Type to determine if PPD RFQ
+  refetchOrderDetails?: () => void;
+  // Props for SellerOrderSummary
+  orderData?: any;
+  vendor?: any;
+  quoteData?: {
+    id?: string;
+    productQuotePrice?: number;
+    overallPrice?: number;
+    estimateTime?: number;
+  };
+  rfqData?: {
+    id?: string;
+    createdAt?: string;
+  };
 }
 
 // Map API status values to display steps
@@ -99,6 +114,7 @@ export default function RFQStatusTracker({
   rfqId,
   rfqType,
   poId,
+  poType,
   onPostSecondaryMarket,
   onStartProcessing,
   onStatusUpdate,
@@ -109,7 +125,11 @@ export default function RFQStatusTracker({
   showPayButton = true,
   sourcing,
   ppdrData,
-  poType,
+  orderData,
+  vendor,
+  quoteData,
+  refetchOrderDetails,
+  rfqData,
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedOrders, setSelectedOrders] = useState<Record<number, any[]>>({}); // Track multiple selected orders for each material
@@ -153,7 +173,7 @@ export default function RFQStatusTracker({
   const statusToUse = apiStatus || currentStatus;
   
   // Determine if this is PPD RFQ - check both sourcing and poType
-  const isPpdrRFQ = sourcing === 'PpdrRFQ' || poType === 'Ppd';
+  const isPpdrRFQ = poType === 'Ppd';
   const stepsToUse = isPpdrRFQ ? ppdSteps : allSteps;
   const communicationStageCount = isPpdrRFQ ? PPD_COMMUNICATION_STAGE_COUNT : COMMUNICATION_STAGE_COUNT;
   
@@ -224,6 +244,12 @@ export default function RFQStatusTracker({
   
   // If status is null or not found, set activeStepIndex to -1 (no highlighting)
   const activeStepIndex = hasValidStatus && currentStepIndex >= 0 ? currentStepIndex : -1;
+
+  const isInTransit:boolean =
+    timeline?.IN_TRANSIT === true ||
+    timeline?.IN_TRANSIT_PPD === true ||
+    normalizedStatus?.toLowerCase() === 'in transit';
+    
   
   // Use timeline data if available to determine completed steps
   const isStepCompleted = (index: number) => {
@@ -281,23 +307,6 @@ export default function RFQStatusTracker({
   
   const isStepActive = (index: number) => activeStepIndex >= 0 && index === activeStepIndex;
 
-  // Determine payment conditions based on timeline and status
-  const shouldShowPayButton = () => {
-    if (timeline) {
-      // Don't show pay button if payment is already verified/processed
-      if (timeline.PAYMENT_PROCESSING === true || timeline.ON_HOLD === true) {
-        return false;
-      }
-      // Show pay button if:
-      // 1. ACCEPTED is true but PAYMENT_INITIATED is false (ready to initiate payment)
-      // 2. PAYMENT_INITIATED is true (payment initiated but not completed)
-      return (timeline.ACCEPTED === true && timeline.PAYMENT_INITIATED === false) ||
-             timeline.PAYMENT_INITIATED === true ||
-             statusToUse === 'PAYMENT_INITIATED';
-    }
-    // Fallback: show if selected for payment and status allows it
-    return isSelectedForPayment && (normalizedStatus === 'Accepted' || normalizedStatus === 'Payment Initiated');
-  };
 
   // Determine if On Hold actions should be shown
 
@@ -460,7 +469,7 @@ export default function RFQStatusTracker({
       )}
 
       {/* PPD RFQ Material Provisioning Sections */}
-      <div className={styles.ppdMaterialSections}>
+      {poType === 'Ppd' && (<div className={styles.ppdMaterialSections}>
         <div className={styles.materialHeader}>
           <h3 className={styles.materialHeaderTitle}>
             Material your need to provide to {ppdName || 'PPD'}
@@ -477,7 +486,72 @@ export default function RFQStatusTracker({
           ppdPoId={poId || orderId}
           productIdIndex={ppdrData?.getPPDRFQDetails?.data?.quote?.additionalRequiredProduct?.findIndex((m: any) => m.provider === 'Buyer' || m.provider === 'buyer')}
         />
-      </div>
+      </div>)}
+      {/* Seller Order Summary - Map transxOrderDetails array to show multiple cards */}
+      {poType === 'Seller' && orderData?.transxOrderDetails && Array.isArray(orderData.transxOrderDetails) && orderData.transxOrderDetails.length > 0  && orderData?.remainingBoxes === 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', marginTop: '24px' }}>
+          {orderData.transxOrderDetails.map((transxOrder: any, index: number) => {
+            // Determine if this order is in transit
+            const orderIsInTransit = 
+              transxOrder.orderStatus === 'IN_TRANSIT' 
+             
+            // Filter packageDetails by transxId if available
+            const transxId = transxOrder.transxId || transxOrder.id;
+            const filteredPackageDetails = orderData?.packageDetails 
+
+            return (
+              <SellerOrderSummary
+                key={transxOrder.id || transxOrder.transxId || index}
+                orderData={transxOrder}
+                vendor={transxOrder.transx || vendor}
+                isInTransit={orderIsInTransit}
+                isProcessing={isProcessing}
+                quoteData={quoteData}
+                rfqData={rfqData}
+                refetchOrderDetails={refetchOrderDetails}
+                poId={ transxOrder.id }
+                packageDetails={filteredPackageDetails}
+                onStartProcessing={async () => {
+                  const currentPoId =  transxOrder.id ;
+                  if (!currentPoId) {
+                    toast.error('Order ID is required');
+                    return;
+                  }
+                  
+                  setIsProcessing(true);
+                  try {
+                    const { data } = await updateOnholdStatusAction({
+                      variables: {
+                        input: {
+                          id: currentPoId,
+                          orderStatus: 'PROCESSING',
+                        },
+                      },
+                    });
+
+                    if (!data?.updateOrder?.success) {
+                      toast.error(data?.updateOrder?.message || 'Failed to update order status');
+                    } else {
+                      toast.success(data?.updateOrder?.message || 'Order status updated to Processing');
+                      refetchOrderDetails?.();
+                      // Refetch order status to update the tracker
+                      await refetchOrderStatus();
+                      // Call custom handler if provided
+                      onStartProcessing?.();
+                      onStatusUpdate?.();
+                    }
+                  } catch (err: any) {
+                    console.error('Error updating order status:', err);
+                    toast.error(err?.message || 'Failed to update order status');
+                  } finally {
+                    setIsProcessing(false);
+                  }
+                }}
+              />
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

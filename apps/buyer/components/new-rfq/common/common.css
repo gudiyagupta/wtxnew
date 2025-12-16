@@ -1,0 +1,17 @@
+.top-header-section {
+  display: flex;
+  align-items: center;
+}
+.top-header-title {
+  font-family: Inter;
+  font-weight: 700;
+  font-style: Bold;
+  font-size: 23px;
+  line-height: 100%;
+  letter-spacing: 0%;
+  color: #404040;
+}
+.top-header-back-icon {
+    color:#000000;
+    width: 16px;
+}

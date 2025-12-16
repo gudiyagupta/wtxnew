@@ -1,0 +1,184 @@
+import { ChangeEvent, ReactNode } from 'react';
+import { ActionButton, ButtonVariant } from '../ui component/rfq-ui';
+import styles from './new-toolbar.module.css';
+
+export interface FilterOption<T extends string> {
+  label: string;
+  value: T;
+}
+
+export interface ToolbarAction {
+  label: string;
+  onClick: () => void;
+  variant?: ButtonVariant;
+  icon?: ReactNode;
+  disabled?: boolean;
+  hidden?: boolean;
+  manualclass?: string;
+  placeholder?: string;
+}
+
+export interface RfqToolbarProps<
+  StatusValue extends string,
+  SortValue extends string
+> {
+  searchValue: string;
+  onSearchChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  rankSort?: boolean;
+  onRankSortChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+  statusValue?: StatusValue;
+  onStatusChange?: (event: ChangeEvent<HTMLSelectElement>) => void;
+  statusOptions?: FilterOption<StatusValue>[];
+  sortValue: SortValue;
+  onSortChange: (event: ChangeEvent<HTMLSelectElement>) => void;
+  sortOptions: FilterOption<SortValue>[];
+  actionButton?: any;
+  placeholder?: string;
+  minRating?: number | null;
+  onMinRatingChange?: (event: ChangeEvent<HTMLSelectElement>) => void;
+  minRatingPlaceholder?: string;
+  showSortFilter?: boolean;
+  showStatusFilter?: boolean;
+  showRatingFilter?: boolean;
+  showDateFilter?: boolean;
+  showAiFilter?: boolean;
+  dateFilterContent?: ReactNode;
+}
+
+export const RfqToolbar = <
+  StatusValue extends string,
+  SortValue extends string
+>({
+  searchValue,
+  onSearchChange,
+  rankSort,
+  onRankSortChange,
+  statusValue,
+  onStatusChange,
+  statusOptions,
+  sortValue,
+  onSortChange,
+  sortOptions,
+  actionButton,
+  placeholder,
+  minRating,
+  onMinRatingChange,
+  minRatingPlaceholder,
+  showSortFilter,
+  showStatusFilter,
+  showRatingFilter,
+  showDateFilter,
+  showAiFilter,
+  dateFilterContent,
+}: RfqToolbarProps<StatusValue, SortValue>) => (
+  <>
+    <div className={styles.toolbar}>
+      <div className={styles.searchField}>
+        <SearchIcon className={styles.searchIcon} />
+        <input
+          type="search"
+          placeholder={placeholder || 'Search by product name'}
+          value={searchValue}
+          onChange={onSearchChange}
+          className={styles.searchInput}
+        />
+      </div>
+
+      <div className={styles.selectGroup}>
+        {showRatingFilter && (
+          <label className={styles.selectWrapper}>
+            <select
+              value={minRating ?? ''}
+              onChange={onMinRatingChange}
+              className={styles.select}
+            >
+              <option value="">{minRatingPlaceholder || 'Min rating'}</option>
+              {[1, 2, 3, 4, 5].map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        {showStatusFilter && (
+          <label className={styles.selectWrapper}>
+            <select
+              value={statusValue}
+              onChange={onStatusChange}
+              className={styles.select}
+            >
+              {statusOptions?.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        {showSortFilter && (
+          <label className={styles.selectWrapper}>
+            <select
+              value={sortValue}
+              onChange={onSortChange}
+              className={styles.select}
+            >
+              {sortOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        {showDateFilter && (
+          <div className={styles.selectWrapper}>{dateFilterContent}</div>
+        )}
+      </div>
+      {actionButton && (
+        <div>
+          <button
+            className={styles.actionButtonprimary}
+            onClick={() => {
+              window.location.href = '/app/new-rfq/rfq-selection';
+            }}
+          >
+            Post New Requirement
+          </button>
+        </div>
+      )}
+    </div>
+    <div>
+      {showAiFilter && typeof rankSort === 'boolean' && onRankSortChange && (
+        <div className="d-flex align-items-center gap-2 float-right">
+          <input
+            type="checkbox"
+            className={styles.aiCheckBox}
+            checked={rankSort}
+            onChange={onRankSortChange}
+          />
+          <label className={styles.aiText}>AI Recommended</label>
+        </div>
+      )}
+    </div>
+  </>
+);
+
+const SearchIcon = ({ className }: { className?: string }) => (
+  <svg
+    className={className}
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <circle cx="11" cy="11" r="7" />
+    <line x1="20" y1="20" x2="16.65" y2="16.65" />
+  </svg>
+);
