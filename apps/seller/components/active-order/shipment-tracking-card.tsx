@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import moment from 'moment';
 import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
-import RFQStatusTracker from '../rfq-components/rfq-status-tracker';
+import { OrderStatusStepper } from '@wtx/shared/ui';
 import styles from './shipment-tracking-card.module.css';
 
 interface PackageDetail {
@@ -168,14 +168,7 @@ export default function ShipmentTrackingCard({
 
       {/* Progress Timeline */}
       <div className={styles.progressSection}>
-        <RFQStatusTracker
-          currentStatus={orderStatus}
-          orderId={orderId}
-          rfqType={rfqType}
-          poId={poId}
-          onPostSecondaryMarket={onPostSecondaryMarket}
-          onStatusUpdate={onStatusUpdate}
-        />
+        <OrderStatusStepper currentStatus={orderStatus} />
       </div>
 
 
@@ -303,13 +296,6 @@ export default function ShipmentTrackingCard({
       {/* View Items Link */}
       {packageDetails?.length > 0 && (
         <div className={styles.viewItemsSection}>
-          <button
-            className={styles.viewItemsLink}
-            onClick={() => setShowItems(!showItems)}
-          >
-            {showItems ? 'Close Items' : 'View Items'}
-          </button>
-
           {/* Items Table */}
           {showItems && (
             <div className={styles.itemsTableContainer}>
@@ -346,20 +332,20 @@ export default function ShipmentTrackingCard({
 
                       return (
                         <tr key={index}>
-                          <td>{pkg.packageName || '--'}</td>
-                          <td>{trackerInfo?.trackerId || pkg.transxId || '--'}</td>
-                          <td>
+                          <td className={styles.boxCell}>{pkg.packageName || '--'}</td>
+                          <td className={styles.trackerCell}>{trackerInfo?.trackerId || pkg.transxId || '--'}</td>
+                          <td className={styles.tempDateCell}>
                             {(hasTemperature || hasHumidity) ? (
                               <div className={styles.tempHumidityCell}>
                                 {hasTemperature && (
                                   <span className={styles.tempHumidityItem}>
-                                    <Thermometer size={14} className={styles.inlineIcon} />
+                                    <Thermometer size={16} className={styles.inlineIcon} />
                                     {trackerInfo.temperature} °C
                                   </span>
                                 )}
                                 {hasHumidity && trackerInfo && (
                                   <span className={styles.tempHumidityItem}>
-                                    <Droplets size={14} className={styles.inlineIcon} />
+                                    <Droplets size={16} className={styles.inlineIcon} />
                                     {trackerInfo.humidity?.toFixed(2)}%
                                   </span>
                                 )}
@@ -368,19 +354,19 @@ export default function ShipmentTrackingCard({
                               '--'
                             )}
                           </td>
-                          <td>
-                            <div className={styles.lastUpdateCell}>
-                              <span>{hasLastUpdate ? formatLastUpdate(trackerInfo.lastUpdatedAt) : '--'}</span>
+                          <td className={styles.lastUpdateCell}>
+                            <div className={styles.lastUpdateWrapper}>
+                              <span className={styles.lastUpdateText}>
+                                {hasLastUpdate ? formatLastUpdate(trackerInfo.lastUpdatedAt) : '--'}
+                              </span>
                               {trackerInfo?.trackerId ? (
                                 <>
                                   <button className={styles.activeBadge}>Active</button>
                                   <button className={styles.moreButtonSmall}>
-                                    <MoreVertical size={14} />
+                                    <MoreVertical size={16} />
                                   </button>
                                 </>
-                              ) : (
-                                <button className={styles.activeBadge}>Not Found</button>
-                              )}
+                              ) : null}
                             </div>
                           </td>
                         </tr>
@@ -397,6 +383,12 @@ export default function ShipmentTrackingCard({
               </table>
             </div>
           )}
+          <button
+            className={styles.viewItemsLink}
+            onClick={() => setShowItems(!showItems)}
+          >
+            {showItems ? 'Close Items' : 'View Items'}
+          </button>
         </div>
       )}
     </div>

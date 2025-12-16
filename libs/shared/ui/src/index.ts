@@ -28,3 +28,4 @@ export * from './lib/quotation-form-card';
 export * from './lib/quote-details-card';
 export * from './lib/transport-details-card';
 export * from './lib/order-overview';
+export * from './lib/order-status-stepper';

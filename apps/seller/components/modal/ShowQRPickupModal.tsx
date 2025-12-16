@@ -83,8 +83,8 @@ const ShowQRPickupModal: React.FC<ShowQRPickupModalProps> = ({
       aria-hidden="true"
       onClick={onClose}
     >
-      <div className="modal-dialog modal-dialog-centered" role="document" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-content">
+      <div className="modal-dialog modal-dialog-centered" role="document" onClick={(e) => e.stopPropagation()} style={{width: '410px'}}>
+        <div className="modal-content" style={{borderRadius: '10px'}}>
           <div className="d-flex justify-content-end pt-2 pe-2 close_icon">
             <span
               className="cursor-pointer"
@@ -104,7 +104,7 @@ const ShowQRPickupModal: React.FC<ShowQRPickupModalProps> = ({
                   </div>
                   
                   {/* Title */}
-                  <div className="text-center mb-4">
+                  <div className="text-center">
                     <h3 className={styles.qrTitle}>Show QR for pickup</h3>
                   </div>
 
@@ -134,14 +134,20 @@ const ShowQRPickupModal: React.FC<ShowQRPickupModalProps> = ({
                         {displayDetails.poId || 'N/A'}
                       </span>
                     </div>
-                    {displayDetails.expectedDeliveryDate && (
+                    {/* {displayDetails.expectedDeliveryDate && ( */}
+                    <div className={styles.detailRow}>
+                        <span className={styles.detailLabel}>Expected Pickup Date:</span>
+                        <span className={styles.detailValue}>
+                          {formatDate(displayDetails.expectedDeliveryDate) || 'N/A'}
+                        </span>
+                      </div>
                       <div className={styles.detailRow}>
                         <span className={styles.detailLabel}>Expected Delivery Date:</span>
                         <span className={styles.detailValue}>
-                          {formatDate(displayDetails.expectedDeliveryDate)}
+                          {formatDate(displayDetails.expectedDeliveryDate) || 'N/A'}
                         </span>
                       </div>
-                    )}
+                    {/* )} */}
                   </div>
                 </div>
               </div>
