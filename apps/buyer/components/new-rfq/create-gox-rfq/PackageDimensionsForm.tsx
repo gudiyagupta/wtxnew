@@ -57,100 +57,123 @@ const PackageDimensionsForm: React.FC<PackageDimensionsFormProps> = ({
             </div>
           )}
           <div className='package-dimensions-row'>
-            <div className='package-field-wrapper'>
-              <select
-                className='rfq-field-input package-unit-select'
-                value={pkg.dimensionUnit}
-                onChange={e => onChange(index, 'dimensionUnit', e.target.value)}
-              >
-                <option value='CM'>CM</option>
-                <option value='IN'>IN</option>
-                <option value='FT'>FT</option>
-              </select>
+            {/* Dimensions Group: Unit + Length + Width + Height */}
+            <div className={`package-input-group package-dimensions-group ${packageErrors[index]?.length || packageErrors[index]?.width || packageErrors[index]?.height ? 'package-input-group-error' : ''}`}>
+              <div className='package-group-field package-unit-field'>
+                <select
+                  className='package-unit-select'
+                  value={pkg.dimensionUnit}
+                  onChange={e => onChange(index, 'dimensionUnit', e.target.value)}
+                >
+                  <option value='CM'>CM</option>
+                  <option value='IN'>IN</option>
+                  <option value='FT'>FT</option>
+                </select>
+                <i className='bi bi-chevron-down package-dropdown-icon'></i>
+              </div>
+              <div className='package-group-divider'></div>
+              <div className='package-group-field'>
+                <input
+                  type='text'
+                  className={`package-dimension-input ${packageErrors[index]?.length ? 'package-field-error' : ''}`}
+                  placeholder='Length'
+                  value={pkg.length}
+                  onChange={e => onChange(index, 'length', e.target.value)}
+                />
+              </div>
+              <div className='package-group-divider'></div>
+              <div className='package-group-field'>
+                <input
+                  type='text'
+                  className={`package-dimension-input ${packageErrors[index]?.width ? 'package-field-error' : ''}`}
+                  placeholder='Width'
+                  value={pkg.width}
+                  onChange={e => onChange(index, 'width', e.target.value)}
+                />
+              </div>
+              <div className='package-group-divider'></div>
+              <div className='package-group-field'>
+                <input
+                  type='text'
+                  className={`package-dimension-input ${packageErrors[index]?.height ? 'package-field-error' : ''}`}
+                  placeholder='Height'
+                  value={pkg.height}
+                  onChange={e => onChange(index, 'height', e.target.value)}
+                />
+              </div>
             </div>
-            <div className='package-field-wrapper'>
-              <input
-                type='text'
-                className={`rfq-field-input package-dimension-input ${packageErrors[index]?.length ? 'rfq-field-error' : ''}`}
-                placeholder='Length *'
-                value={pkg.length}
-                onChange={e => onChange(index, 'length', e.target.value)}
-              />
-              {packageErrors[index]?.length && (
-                <div className='rfq-error-message mt-1' style={{ fontSize: '0.75rem' }}>
-                  {packageErrors[index].length}
-                </div>
-              )}
+
+            {/* Weight & Boxes Group: Unit + Weight + No. of Box */}
+            <div className={`package-input-group package-weight-group ${packageErrors[index]?.weight || packageErrors[index]?.numberOfBoxes ? 'package-input-group-error' : ''}`}>
+              <div className='package-group-field package-unit-field'>
+                <select
+                  className='package-unit-select'
+                  value={pkg.weightUnit}
+                  onChange={e => onChange(index, 'weightUnit', e.target.value)}
+                >
+                  <option value='KG'>KG</option>
+                  <option value='LB'>LB</option>
+                  <option value='OZ'>OZ</option>
+                </select>
+                <i className='bi bi-chevron-down package-dropdown-icon'></i>
+              </div>
+              <div className='package-group-divider'></div>
+              <div className='package-group-field'>
+                <input
+                  type='text'
+                  className={`package-weight-input ${packageErrors[index]?.weight ? 'package-field-error' : ''}`}
+                  placeholder='Weight'
+                  value={pkg.weight}
+                  onChange={e => onChange(index, 'weight', e.target.value)}
+                />
+              </div>
+              <div className='package-group-divider'></div>
+              <div className='package-group-field'>
+                <input
+                  type='text'
+                  className={`package-box-input ${packageErrors[index]?.numberOfBoxes ? 'package-field-error' : ''}`}
+                  placeholder='No. of Box'
+                  value={pkg.numberOfBoxes}
+                  onChange={e =>
+                    onChange(index, 'numberOfBoxes', e.target.value)
+                  }
+                />
+              </div>
             </div>
-            <div className='package-field-wrapper'>
-              <input
-                type='text'
-                className={`rfq-field-input package-dimension-input ${packageErrors[index]?.width ? 'rfq-field-error' : ''}`}
-                placeholder='Width *'
-                value={pkg.width}
-                onChange={e => onChange(index, 'width', e.target.value)}
-              />
-              {packageErrors[index]?.width && (
-                <div className='rfq-error-message mt-1' style={{ fontSize: '0.75rem' }}>
-                  {packageErrors[index].width}
-                </div>
-              )}
-            </div>
-            <div className='package-field-wrapper'>
-              <input
-                type='text'
-                className={`rfq-field-input package-dimension-input ${packageErrors[index]?.height ? 'rfq-field-error' : ''}`}
-                placeholder='Height *'
-                value={pkg.height}
-                onChange={e => onChange(index, 'height', e.target.value)}
-              />
-              {packageErrors[index]?.height && (
-                <div className='rfq-error-message mt-1' style={{ fontSize: '0.75rem' }}>
-                  {packageErrors[index].height}
-                </div>
-              )}
-            </div>
-            <div className='package-field-wrapper'>
-              <select
-                className='rfq-field-input package-unit-select'
-                value={pkg.weightUnit}
-                onChange={e => onChange(index, 'weightUnit', e.target.value)}
-              >
-                <option value='KG'>KG</option>
-                <option value='LB'>LB</option>
-                <option value='OZ'>OZ</option>
-              </select>
-            </div>
-            <div className='package-field-wrapper'>
-              <input
-                type='text'
-                className={`rfq-field-input package-weight-input ${packageErrors[index]?.weight ? 'rfq-field-error' : ''}`}
-                placeholder='Weight *'
-                value={pkg.weight}
-                onChange={e => onChange(index, 'weight', e.target.value)}
-              />
-              {packageErrors[index]?.weight && (
-                <div className='rfq-error-message mt-1' style={{ fontSize: '0.75rem' }}>
-                  {packageErrors[index].weight}
-                </div>
-              )}
-            </div>
-            <div className='package-field-wrapper'>
-              <input
-                type='text'
-                className={`rfq-field-input package-box-input ${packageErrors[index]?.numberOfBoxes ? 'rfq-field-error' : ''}`}
-                placeholder='No. of Box *'
-                value={pkg.numberOfBoxes}
-                onChange={e =>
-                  onChange(index, 'numberOfBoxes', e.target.value)
-                }
-              />
-              {packageErrors[index]?.numberOfBoxes && (
-                <div className='rfq-error-message mt-1' style={{ fontSize: '0.75rem' }}>
-                  {packageErrors[index].numberOfBoxes}
-                </div>
-              )}
-            </div>
+          </div>
+          
+          {/* Error messages below the groups */}
+          <div className='package-errors-container'>
+            {packageErrors[index]?.length && (
+              <div className='rfq-error-message'>
+                <i className='bi bi-exclamation-triangle-fill'></i>
+                <span>{packageErrors[index].length}</span>
+              </div>
+            )}
+            {packageErrors[index]?.width && (
+              <div className='rfq-error-message'>
+                <i className='bi bi-exclamation-triangle-fill'></i>
+                <span>{packageErrors[index].width}</span>
+              </div>
+            )}
+            {packageErrors[index]?.height && (
+              <div className='rfq-error-message'>
+                <i className='bi bi-exclamation-triangle-fill'></i>
+                <span>{packageErrors[index].height}</span>
+              </div>
+            )}
+            {packageErrors[index]?.weight && (
+              <div className='rfq-error-message'>
+                <i className='bi bi-exclamation-triangle-fill'></i>
+                <span>{packageErrors[index].weight}</span>
+              </div>
+            )}
+            {packageErrors[index]?.numberOfBoxes && (
+              <div className='rfq-error-message'>
+                <i className='bi bi-exclamation-triangle-fill'></i>
+                <span>{packageErrors[index].numberOfBoxes}</span>
+              </div>
+            )}
           </div>
         </div>
       ))}

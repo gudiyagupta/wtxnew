@@ -586,60 +586,128 @@
   width: 100%;
 }
 
-/* Input Group - Unified border container */
+/* Input Group - Unified border container matching Figma */
 .package-input-group {
   display: flex;
-  align-items: stretch;
-  border: 1px solid #D7D7D7;
-  border-radius: 10px;
+  align-items: center;
+  border: 1px solid #E0E0E0;
+  border-radius: 4px;
   background: #fff;
   overflow: hidden;
   flex: 1 1 0%;
   min-width: 0;
   height: 42px;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.package-input-group-error {
+  border-color: #FF383C !important;
+  background-color: rgba(251, 55, 72, 0.12) !important;
 }
 
 /* Fields inside the group */
 .package-group-field {
   border: none !important;
   border-radius: 0 !important;
+  background: transparent;
+  padding: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  position: relative;
   flex: 1 1 0%;
   min-width: 0;
-  height: 42px;
-  padding: 10px 14px;
-  box-sizing: border-box;
 }
 
-.package-group-field:focus {
+.package-group-field:focus-within {
   outline: none;
   box-shadow: none;
-  border-color: transparent;
 }
 
-/* Vertical dividers between fields */
+/* Unit field (with dropdown) */
+.package-unit-field {
+  flex: 0 0 auto;
+  min-width: 70px;
+  max-width: 90px;
+  padding: 0 12px;
+  justify-content: center;
+  position: relative;
+}
+
+/* Vertical dividers between fields - matching Figma */
 .package-group-divider {
   width: 1px;
-  background-color: #D7D7D7;
+  height: 24px;
+  background-color: #E0E0E0;
   flex-shrink: 0;
-  margin: 8px 0;
-  align-self: stretch;
+  align-self: center;
 }
 
+/* Unit select styling */
 .package-unit-select {
-  flex: 0 0 auto;
-  min-width: 60px;
-  max-width: 80px;
-  padding-left: 12px;
-  padding-right: 28px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #404040;
+  padding: 0;
+  padding-right: 24px;
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23404040' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 12px;
   cursor: pointer;
-  height: 42px;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  font-weight: 400;
+}
+
+.package-unit-select option {
+  color: #404040;
+  background: #fff;
+}
+
+.package-dropdown-icon {
+  position: absolute;
+  right: 10px;
+  font-size: 12px;
+  color: #404040;
+  pointer-events: none;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+}
+
+/* Input fields styling */
+.package-group-field input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #333;
+  padding: 0 14px;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  font-weight: 400;
+}
+
+.package-group-field input::placeholder {
+  color: #757575;
+  opacity: 1;
+}
+
+.package-group-field input:focus {
+  outline: none;
+  border: none;
+  box-shadow: none;
+}
+
+.package-field-error::placeholder {
+  color: #FF383C !important;
 }
 
 .package-dimension-input {
@@ -659,6 +727,9 @@
 
 .package-errors-container {
   margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .package-add-button {
@@ -680,8 +751,22 @@
 
 /* Location Tags Input - Match design with tags inside input */
 .location-tags-input {
-  margin-bottom: 0;
-  margin-top: 16px;
+  margin-bottom: 6px;
+  margin-top: 6px;
+}
+
+.location-input-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.location-input-row .location-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
 }
 
 .location-input-container {
