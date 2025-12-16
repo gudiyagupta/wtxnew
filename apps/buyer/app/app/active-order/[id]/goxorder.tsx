@@ -10,8 +10,11 @@ import { useState } from 'react';
 import ShowQRPickupModal from 'apps/buyer/components/modal/ShowQRPickupModal';
 import toast from 'react-hot-toast';
 import { GENERATE_BUYER_QR } from 'apps/buyer/graphql/queries/order';
-import { useMutation } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { GENERATE_QR_DATA_B2B_BUYER } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { AdditionalNotesSummaryCard, TransportDetailsCard } from '@wtx/shared/ui';
+import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
+import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 
 interface PaymentInfo {
   method: string;
@@ -80,6 +83,11 @@ export default function GoxOrder({
   const [qrData, setQrData] = useState<any>(null);
   const [qrLoading, setQrLoading] = useState(false);
   const [GenerateQRDataB2B] = useMutation(GENERATE_QR_DATA_B2B_BUYER);
+  const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
+  const feedetail = platformFeeData?.getPlatFormFee?.data;
+  const platformFeeItem = feedetail?.find(
+    (fee: any) => fee.feeType === 'Platform Fee'
+  );
   
   // Handler for Generate QR button - called on click
   const handleGenerateQR = async () => {
@@ -120,28 +128,28 @@ export default function GoxOrder({
   return (
     <>
       {/* Header Section */}
-      <header className={styles.header}>
-        <div className={styles.headerLeft}>
-          <button className={styles.backButton} onClick={() => router.back()}>
-            <ArrowLeft size={20} />
-          </button>
-          <h1 className={styles.pageTitle}>
-            {orderData.item?.name || orderData.productName || 'Order Details'}
-          </h1>
-        </div>
-      </header>
+    
+
+    
+      <TopHeader 
+      title={orderData.item?.name || orderData.productName || 'Order Details'}
+      backoption={true}
+    />
 
       {/* Status Tabs */}
       <div className={styles.statusTabs}>
-        <button className={`${styles.tab} ${styles.tabActive}`}>Active</button>
+        <button className={`${styles.tab} ${styles.tabActive}`}>
+          Active
+        </button>
         <button className={styles.tab}>Open RFQ</button>
-        <button className={styles.tab}>For GOX</button>
+        <button className={styles.tab}>For Gox</button>
       </div>
 
       {/* Choose Next Step Section */}
       <div className={styles.workflowSection}>
         <div className={styles.workflowHeader}>
-          <h2 className={styles.sectionTitle}>Choose next Step</h2>
+          <h2 className={styles.sectionTitle}>PO{poId}</h2>
+
           <div className={styles.currentOwner}>
             <span>Current Owner - {orderData.nftDetails?.nftHolder}</span>
           </div>
@@ -154,15 +162,40 @@ export default function GoxOrder({
           onGenerateQR={handleGenerateQR}
           qrLoading={qrLoading}
         />
+   
       </div>
 
       {/* Order Overview Section */}
-      <OrderOverview orderData={orderData} />
+      <OrderOverview orderData={{ ...orderData, platformFeeItem }} />
+      {/* <OrderOverview orderData={orderData} /> */}
+      {(quoteData.packageDimensions?.length > 0 ||
+          quoteData.pickUpAddress ||
+          quoteData.trackerData) && (
+          <TransportDetailsCard
+            packages={quoteData.packageDimensions || []}
+            trackerData={quoteData.trackerData}
+            pickupAddress={quoteData.pickUpAddress}
+          />
+        )}
+
+        {/* Additional Notes Card */}
+        <AdditionalNotesSummaryCard
+          notes={orderData.notes || orderData.additionalNotes || 'N/A'}
+          furtherNegotiationText={
+            orderData.furtherNegotiationPossible === true
+              ? 'Yes'
+              : orderData.furtherNegotiationPossible === false
+              ? 'No'
+              : 'N/A'
+          }
+        />
+
+      {/* <OrderOverview orderData={orderData} /> */}
 
       {/* RFQ Details Section */}
-      <div className={styles.rfqDetailsWrapper}>
+      {/* <div className={styles.rfqDetailsWrapper}>
         <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} />
-      </div>
+      </div> */}
       {showQRModal && (
         <ShowQRPickupModal
           isOpen={showQRModal}
@@ -178,7 +211,7 @@ export default function GoxOrder({
             generateData: qrData || undefined,
           }}
         />
-      )}
+      )} 
     </>
   );
 }

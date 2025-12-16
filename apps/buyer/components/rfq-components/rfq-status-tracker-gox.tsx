@@ -7,6 +7,7 @@ import { UPDATE_ONHOLD_STATUS } from 'apps/buyer/graphql/queries/order';
 import toast from 'react-hot-toast';
 import styles from './new-rfq.module.css';
 import ShipmentTrackingCard from './shipment-tracking-card';
+import { OrderStatusStepper } from '@wtx/shared/ui';
 
 // All steps in order
 const allSteps = [
@@ -232,58 +233,8 @@ export default function RFQStatusTrackerGox({
 
   return (
     <div className={`${styles.progressTracker} `}>
-      <div className={styles.stageLabelsContainer}>
-        <div
-          className={styles.stageLabelWrapper}
-          style={{ flex: COMMUNICATION_STAGE_COUNT }}
-        >
-          <div className={styles.stageLabel}>Communication Stage</div>
-        </div>
-        <div
-          className={styles.stageLabelWrapper}
-          style={{ flex: allSteps.length - COMMUNICATION_STAGE_COUNT }}
-        >
-          <div className={styles.stageLabel}>Delivery Stage</div>
-        </div>
-      </div>
-      <div className={styles.stepperContainer}>
-        <div className={styles.stepperLine}>
-          <div
-            className={styles.stepperLineFill}
-            style={{
-              width: calculateProgressWidth(),
-            }}
-          ></div>
-        </div>
-        <div className={styles.stepperSteps}>
-          {allSteps.map((step, index) => {
-            const completed = isStepCompleted(index);
-            const active = isStepActive(index);
-
-            return (
-              <div key={step} className={styles.stepperStep}>
-                <div
-                  className={`${styles.stepMarker} ${
-                    completed || active
-                      ? styles.stepMarkerActive
-                      : styles.stepMarkerInactive
-                  }`}
-                ></div>
-                <span
-                  className={`${styles.stepLabel} ${
-                    completed || active
-                      ? styles.stepLabelActive
-                      : styles.stepLabelInactive
-                  }`}
-                >
-                  {step}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
+    
+    <OrderStatusStepper currentStatus={statusToUse} timeline={timeline} />
       {/* Payment Verified Action Section - Show when On Hold based on timeline or status */}
       {(statusToUse === 'PAYMENT_INITIATED'|| statusToUse === 'ON_HOLD'|| statusToUse === 'PROCESSING') && (
         <div className={styles.paymentVerifiedSection}>
@@ -354,15 +305,15 @@ export default function RFQStatusTrackerGox({
           </div>
         </div>
        )} 
-      {
-        (statusToUse === 'READY_FOR_PICKUP' || statusToUse === 'IN_TRANSIT') && (
+       {
+        (statusToUse === 'READY_FOR_PICKUP' || statusToUse === 'IN_TRANSIT') && ( 
     
       <ShipmentTrackingCard
       orderData={orderData}
       onGenerateQR={onGenerateQR}
       qrLoading={qrLoading}
       />
-      )}
+       )} 
 
    
     </div>

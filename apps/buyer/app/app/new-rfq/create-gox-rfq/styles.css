@@ -2,7 +2,7 @@
 .create-gox-page {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 5px;
   background-color: #ffffff;
   min-height: 100vh;
   position: relative;
@@ -11,29 +11,270 @@
 .create-gox-container {
   max-width: 1200px;
   margin: 0 auto;
-  padding-bottom: 100px;
+  padding-bottom: 45px;
 }
 
 .create-gox-card {
+  /* margin-top: 15px; */
   background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  padding: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border: 1px solid #D7D7D7;
+  border-radius: 10px;
+  box-shadow: none;
 }
 
+
 .create-gox-card-heading {
-  font-size: 18px;
-  font-weight: 600;
+  font-family: DM Sans;
+  font-weight: 700;
+  font-style: Bold;
+  font-size: 20px;
+  color: #404040;
+  border-bottom: 1px solid #DFDFDF;
+  padding:10px 14px
+
+
+}
+.create-gox-card-content{
+  padding:5px 10px 10px 14px;
+}
+/* Specify Needs Section Styles */
+.specify-needs-separator {
+  width: 100%;
+  height: 1px;
+  background-color: #E0E0E0;
+  margin-bottom: 24px;
+  margin-top: 0;
+}
+
+.specify-needs-grid {
+  margin-top: 0;
+}
+
+.specify-needs-grid .row {
+  margin: 0;
+}
+
+.specify-needs-grid [class*="col-"] {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.specify-needs-grid .g-3 {
+  --bs-gutter-x: 1rem;
+  --bs-gutter-y: 1rem;
+}
+
+/* Divided Input Wrapper */
+.specify-needs-input-wrapper {
+  display: flex;
+  align-items: center;
+  /* border: 1px solid #D7D7D7; */
+  border-radius: 10px;
+  background: #fff;
+  overflow: visible;
+  height: 42px;
+  min-height: 42px;
+  transition: border-color 0.2s ease;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+}
+
+.specify-needs-input-wrapper:focus-within {
+  border-color: #D7D7D7;
+  outline: none;
+}
+
+.specify-needs-input-wrapper-error {
+  border-color: #FF383C !important;
+  background-color: rgba(251, 55, 72, 0.12) !important;
+}
+
+.specify-needs-input-left {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.specify-needs-placeholder {
+  font-size: 14px;
+  color: #404040;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.specify-needs-info-icon {
+  font-size: 14px;
+  color: #666;
+  margin-left: 6px;
+  flex-shrink: 0;
+}
+
+.specify-needs-divider {
+  width: 1px;
+  height: 24px;
+  background-color: #D7D7D7;
+  flex-shrink: 0;
+  margin: 0 4px;
+  align-self: center;
+}
+
+.specify-needs-input-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  padding-left: 8px;
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.specify-needs-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
   color: #333;
-  margin: 0 0 20px 0;
-  padding-bottom: 0;
-  border-bottom: none;
+  padding: 0;
+  min-width: 0;
+  height: 100%;
+  line-height: 22px;
+  box-sizing: border-box;
+}
+
+.specify-needs-input::placeholder {
+  color: #404040;
+  opacity: 1;
+}
+
+.specify-needs-input-wrapper-error .specify-needs-input::placeholder {
+  color: #FF383C !important;
+}
+
+.specify-needs-date-input {
+  flex: 1;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  font-size: 14px !important;
+  color: #333 !important;
+  padding: 0 !important;
+  min-width: 0;
+  width: 100% !important;
+  height: 100% !important;
+  line-height: 22px !important;
+  box-sizing: border-box !important;
+}
+
+.specify-needs-date-input::placeholder {
+  color: #404040 !important;
+  opacity: 1;
+}
+
+.specify-needs-input-wrapper-error .specify-needs-date-input::placeholder {
+  color: #FF383C !important;
+}
+
+.specify-needs-icon {
+  font-size: 16px;
+  color: #666;
+  margin-left: 8px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.specify-needs-select {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #333;
+  padding: 0;
+  padding-right: 20px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  cursor: pointer;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  line-height: 22px;
+  box-sizing: border-box;
+}
+
+.specify-needs-select:invalid {
+  color: #333;
+}
+
+.specify-needs-select option {
+  color: #333;
+  background: #fff;
+}
+
+.specify-needs-select option[value=""] {
+  color: #333;
+}
+
+.specify-needs-dropdown-icon {
+  font-size: 12px;
+  color: #666;
+  flex-shrink: 0;
+  pointer-events: none;
+  margin-left: 4px;
+}
+
+/* DatePicker wrapper adjustments */
+.specify-needs-date-wrapper {
+  width: 100% !important;
+  flex: 1;
+}
+
+.specify-needs-input-right :global(.react-datepicker-wrapper) {
+  width: 100%;
+  flex: 1;
+  height: 100%;
+}
+
+.specify-needs-input-right :global(.react-datepicker__input-container) {
+  width: 100%;
+  height: 100%;
+}
+
+.specify-needs-input-right :global(.react-datepicker__input-container input) {
+  width: 100% !important;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  height: 100% !important;
+  line-height: 22px !important;
+  font-size: 14px !important;
+  color: #333 !important;
+  box-sizing: border-box !important;
+}
+
+.specify-needs-input-right :global(.react-datepicker__input-container input::placeholder) {
+  color: #404040 !important;
+  opacity: 1 !important;
+}
+
+.specify-needs-input-wrapper-error :global(.react-datepicker__input-container input::placeholder) {
+  color: #FF383C !important;
 }
 
 /* Form Field Styles - Reusing RFQ styles */
 .rfq-form-field {
-  margin-bottom: 20px;
+  margin-bottom: 0;
+  width: 100%;
 }
 
 .rfq-field-label {
@@ -47,8 +288,8 @@
 .rfq-field-input {
   width: 100%;
   padding: 10px 14px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
+  border: 1px solid #D7D7D7;
+  border-radius: 10px;
   font-size: 14px;
   color: #333;
   background: #fff;
@@ -57,27 +298,27 @@
 }
 
 .rfq-field-input:focus {
-  border-color: #007bff;
-  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  border-color: #D7D7D7;
+  box-shadow: none;
   outline: none;
 }
 
 .rfq-field-error {
-  border-color: #dc3545 !important;
-  background-color: #fff5f5 !important;
+  border-color: #FF383C !important;
+  background-color: rgba(251, 55, 72, 0.12) !important;
 }
 
 .rfq-field-error::placeholder {
-  color: #dc3545 !important;
+  color: #FF383C !important;
   opacity: 1;
 }
 
 .rfq-field-input::placeholder {
-  color: #999;
+  color: #404040;
 }
 
 .rfq-field-input[placeholder*="*"]::placeholder {
-  color: #dc3545;
+  color: #404040;
   opacity: 1;
 }
 
@@ -85,60 +326,136 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #dc3545;
+  color: #FF383C;
   font-size: 13px;
-  margin-bottom: 6px;
+  margin-top: 8px;
+  margin-bottom: 0;
   font-weight: 400;
 }
 
 .rfq-error-message i {
   font-size: 14px;
-  color: #dc3545;
+  color: #FF383C;
 }
 
 /* Rich Text Editor Styles */
 .rfq-textarea-wrapper {
-  margin-bottom: 16px;
+  margin-top: 16px;
+  margin-bottom: 0;
+  width: 100%;
 }
 
 .rfq-textarea-wrapper :global(.jodit-container) {
-  border: 1px solid #007bff !important;
-  border-radius: 6px;
-  background: #fff;
+  border: 1px solid #D7D7D7 !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  transition: border-color 0.2s ease !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.rfq-textarea-wrapper :global(.jodit-container.jodit-focused) {
+  border: 2px solid #007bff !important;
+  outline: none !important;
+}
+
+.rfq-textarea-wrapper :global(.jodit-container:focus-within) {
+  border: 2px solid #007bff !important;
+  outline: none !important;
+}
+
+.rfq-textarea-wrapper :global(.jodit) {
+  width: 100% !important;
+  border: none !important;
+}
+
+.rfq-textarea-wrapper :global(.jodit-toolbar-editor-collection) {
+  border-bottom: 1px solid #E0E0E0 !important;
+  background: #fff !important;
+  border-top-left-radius: 10px !important;
+  border-top-right-radius: 10px !important;
+}
+
+.rfq-textarea-wrapper :global(.jodit-toolbar) {
+  background: #fff !important;
+  border-top-left-radius: 10px !important;
+  border-top-right-radius: 10px !important;
+  border: none !important;
+  border-bottom: 1px solid #E0E0E0 !important;
+}
+
+.rfq-textarea-wrapper :global(.jodit-toolbar-editor-collection .jodit-toolbar-editor-collection__item) {
+  border-bottom: 1px solid #E0E0E0 !important;
+}
+
+.rfq-textarea-wrapper :global(.jodit-toolbar-button) {
+  color: #404040 !important;
+}
+
+.rfq-textarea-wrapper :global(.jodit-toolbar-button:hover) {
+  background: #f5f5f5 !important;
 }
 
 .rfq-textarea-wrapper :global(.jodit-wysiwyg) {
-  min-height: 200px;
-  padding: 12px;
+  min-height: 160px !important;
+  padding: 12px !important;
+  background: #fff !important;
+  border-bottom-left-radius: 10px !important;
+  border-bottom-right-radius: 10px !important;
+}
+
+.rfq-textarea-wrapper :global(.jodit-wysiwyg[placeholder]:empty::before) {
+  color: #999 !important;
+  opacity: 1;
+}
+
+.rfq-textarea-wrapper :global(.jodit-workplace) {
+  border: none !important;
 }
 
 /* Document Upload Styles */
+.rfq-doc-upload-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
 .rfq-doc-hint {
   font-size: 13px;
   color: #666;
   margin: 0;
   display: inline-block;
+  line-height: 1.5;
+  margin-left: 2px;
 }
 
 .rfq-add-doc-button {
   background: #f8f9fa;
-  border: 1px solid #ddd;
-  border-radius: 6px;
+  border: 1px solid #D7D7D7;
+  border-radius: 8px;
   padding: 10px 16px;
   font-size: 14px;
   font-weight: 500;
-  color: #333;
+  color: #404040;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   transition: all 0.2s;
   margin-top: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.rfq-add-doc-button i {
+  font-size: 16px;
+  color: #404040;
 }
 
 .rfq-add-doc-button:hover:not(:disabled) {
-  background: #e9ecef;
-  border-color: #007bff;
-  color: #007bff;
+  background: #f0f0f0;
+  border-color: #c0c0c0;
 }
 
 .rfq-add-doc-button:disabled {
@@ -225,10 +542,23 @@
 }
 
 .package-dimensions-header {
-  background-color: #ffffff;
-  padding: 12px 16px;
-  margin: 0 0 16px 0;
-  border-radius: 6px 6px 0 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.package-dimensions-header .create-gox-card-heading {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.package-dimensions-header::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 1px;
+  background-color: #E0E0E0;
+  margin-top: 16px;
+  margin-bottom: 0;
 }
 
 .package-dimensions-title {
@@ -240,39 +570,95 @@
 
 .package-dimensions-container {
   background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  padding: 16px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  margin-top: 24px;
+  margin-bottom: 0;
 }
 
 .package-dimensions-row {
   display: flex;
   flex-wrap: nowrap;
-  gap: 12px;
-  align-items: center;
+  gap: 24px;
+  align-items: flex-start;
   width: 100%;
 }
 
+/* Input Group - Unified border container */
+.package-input-group {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid #D7D7D7;
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 42px;
+}
+
+/* Fields inside the group */
+.package-group-field {
+  border: none !important;
+  border-radius: 0 !important;
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 42px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+}
+
+.package-group-field:focus {
+  outline: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+/* Vertical dividers between fields */
+.package-group-divider {
+  width: 1px;
+  background-color: #D7D7D7;
+  flex-shrink: 0;
+  margin: 8px 0;
+  align-self: stretch;
+}
+
 .package-unit-select {
-  flex: 0 0 70px;
-  min-width: 70px;
-  max-width: 70px;
+  flex: 0 0 auto;
+  min-width: 60px;
+  max-width: 80px;
+  padding-left: 12px;
+  padding-right: 28px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23404040' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px;
+  cursor: pointer;
+  height: 42px;
 }
 
 .package-dimension-input {
   flex: 1 1 0%;
-  min-width: 100px;
+  min-width: 80px;
 }
 
 .package-weight-input {
   flex: 1 1 0%;
-  min-width: 120px;
+  min-width: 100px;
 }
 
 .package-box-input {
   flex: 1 1 0%;
-  min-width: 120px;
+  min-width: 100px;
+}
+
+.package-errors-container {
+  margin-top: 8px;
 }
 
 .package-add-button {
@@ -280,10 +666,10 @@
   border: none;
   color: #007bff;
   padding: 0;
-  margin-top: 12px;
+  margin-top: 24px;
   font-size: 14px;
   cursor: pointer;
-  text-decoration: none;
+  text-decoration: underline;
   transition: color 0.2s;
 }
 
@@ -292,44 +678,75 @@
   text-decoration: underline;
 }
 
-/* Location Tags Input - Match create-rfq preferred location styling */
+/* Location Tags Input - Match design with tags inside input */
 .location-tags-input {
-  margin-bottom: 20px;
+  margin-bottom: 0;
+  margin-top: 16px;
 }
 
-.location-input-row {
+.location-input-container {
   display: flex;
-  gap: 12px;
   align-items: center;
-  position: relative;
+  border: 1px solid #D7D7D7;
+  border-radius: 10px;
+  background: #fff;
+  padding: 10px 14px;
+  height: 42px;
+  min-height: 42px;
+  gap: 10px;
+  transition: border-color 0.2s ease;
+  box-sizing: border-box;
 }
 
-.location-tag-list {
+.location-input-container:focus-within {
+  border-color: #D7D7D7;
+  outline: none;
+}
+
+.location-input-container-error {
+  border-color: #FF383C !important;
+  background-color: rgba(251, 55, 72, 0.12) !important;
+}
+
+.location-search-icon {
+  font-size: 16px;
+  color: #404040;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.location-tags-wrapper {
+  flex: 1;
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 12px;
+  gap: 8px;
+  min-width: 0;
 }
 
-.location-tag {
+.location-tag-inline {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border-radius: 8px;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
   background: #F4F6F7;
   color: #404040;
   font-size: 14px;
   font-weight: 400;
-  line-height: 1.5;
-}
-
-.location-tag-text {
-  flex: 1;
+  line-height: 1.4;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.location-tag-remove {
+.location-tag-text-inline {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+.location-tag-remove-inline {
   border: none;
   background: transparent;
   color: #404040;
@@ -338,25 +755,42 @@
   align-items: center;
   justify-content: center;
   padding: 0;
-  margin-left: 4px;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   line-height: 1;
   transition: color 0.2s;
   flex-shrink: 0;
   border-radius: 2px;
+  margin-left: 2px;
 }
 
-.location-tag-remove:hover {
+.location-tag-remove-inline:hover {
   color: #dc3545;
   background: rgba(220, 53, 69, 0.1);
 }
 
-.location-tag-remove i {
-  font-size: 16px;
+.location-tag-remove-inline i {
+  font-size: 14px;
   line-height: 1;
   display: inline-block;
   font-weight: 600;
+}
+
+.location-input-field {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #333;
+  padding: 0;
+  min-width: 120px;
+  min-height: 22px;
+}
+
+.location-input-field::placeholder {
+  color: #999;
+  opacity: 1;
 }
 
 /* Address Selector Styles - Match create-rfq */
@@ -369,18 +803,26 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #E0E0E0;
   position: relative;
 }
 
-.address-selector-label-wrapper {
+.address-selector-heading-wrapper {
   display: flex;
   align-items: center;
   gap: 12px;
   flex: 1;
+  width: 100%;
 }
 
-.address-selector-label {
-  margin-bottom: 0;
+.address-selector-heading {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-size: 20px;
+  color: #404040;
+  margin: 0;
+  padding: 0;
 }
 
 .my-address-button-inline {
@@ -389,11 +831,12 @@
   gap: 6px;
   background: none;
   border: none;
-  color: #333;
-  font-size: 14px;
-  font-weight: 500;
+  color: #404040;
+  font-size: 20px;
+  font-weight: 700;
+  font-family: DM Sans;
   cursor: pointer;
-  padding: 4px 8px;
+  padding: 0;
   transition: color 0.2s;
   white-space: nowrap;
 }
@@ -403,7 +846,8 @@
 }
 
 .my-address-button-inline i {
-  font-size: 12px;
+  font-size: 14px;
+  margin-left: 4px;
 }
 
 .my-address-dropdown-wrapper {
@@ -931,39 +1375,60 @@
 .create-gox-form-actions {
   margin-top: 24px;
   padding-top: 0;
-  position: sticky;
+  position: fixed;
   bottom: 0;
+  left: 299px;
+  right: 0;
   z-index: 100;
   background: #ffffff;
-  padding: 16px 0;
-  margin-left: -20px;
-  margin-right: -20px;
-  padding-left: 20px;
-  padding-right: 20px;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
-  width: calc(100% + 40px);
+  border-top: 1px solid #E0E0E0;
+  padding: 20px;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .create-gox-form-actions-inner {
+  max-width: 1200px;
+  margin: 0 auto;
   background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  padding: 16px 20px;
+  padding: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 
 .create-gox-rfq-expiry-wrapper {
   flex: 0 0 auto;
-  min-width: 200px;
+  min-width: 250px;
+  max-width: 300px;
   margin-right: auto;
+  position: relative;
+  visibility: visible !important;
+  opacity: 1 !important;
+  display: block !important;
 }
 
 .create-gox-rfq-expiry-wrapper :global(.rfq-form-field) {
   margin-bottom: 0;
+  width: 100%;
+  visibility: visible !important;
+  opacity: 1 !important;
+  display: block !important;
+}
+
+.create-gox-rfq-expiry-wrapper :global(.rfq-field-label) {
+  display: none;
+}
+
+.create-gox-rfq-expiry-wrapper :global(.rfq-error-message) {
+  position: absolute;
+  top: -24px;
+  left: 0;
+  margin-bottom: 0;
+  font-size: 13px;
+  z-index: 101;
 }
 
 .create-gox-form-buttons {
@@ -976,20 +1441,20 @@
 .create-gox-cancel-button {
   background: #fff;
   color: #333;
-  border: 1px solid #ddd;
+  border: 1px solid #D7D7D7;
   padding: 10px 24px;
-  border-radius: 6px;
-  font-size: 15px;
+  border-radius: 10px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
   min-width: 100px;
-  height: 40px;
+  height: 42px;
 }
 
 .create-gox-cancel-button:hover {
   background: #f8f9fa;
-  border-color: #999;
+  border-color: #c0c0c0;
 }
 
 .create-gox-submit-button {
@@ -997,13 +1462,13 @@
   color: #fff;
   border: none;
   padding: 10px 24px;
-  border-radius: 6px;
-  font-size: 15px;
+  border-radius: 10px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
   min-width: 100px;
-  height: 40px;
+  height: 42px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1032,8 +1497,8 @@
   width: 100%;
   padding: 10px 14px;
   padding-right: 40px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
+  border: 1px solid #D7D7D7;
+  border-radius: 10px;
   font-size: 14px;
   color: #333;
   background: #fff;
@@ -1042,9 +1507,94 @@
 }
 
 .react-datepicker__input-container input:focus {
-  border-color: #007bff;
-  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  border-color: #D7D7D7;
+  box-shadow: none;
   outline: none;
+}
+
+/* Footer Date Picker Styles */
+.create-gox-rfq-expiry-wrapper :global(.position-relative) {
+  position: relative !important;
+  width: 100% !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  display: block !important;
+}
+
+.create-gox-rfq-expiry-wrapper :global(.react-datepicker-wrapper) {
+  width: 100% !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.create-gox-rfq-expiry-wrapper :global(.react-datepicker__input-container) {
+  position: relative !important;
+  width: 100% !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  display: block !important;
+}
+
+.create-gox-rfq-expiry-wrapper :global(.react-datepicker__input-container input) {
+  width: 100% !important;
+  padding: 10px 14px !important;
+  padding-right: 40px !important;
+  border: 1px solid #D7D7D7 !important;
+  border-radius: 10px !important;
+  font-size: 14px !important;
+  color: #333 !important;
+  background: #fff !important;
+  transition: all 0.2s;
+  height: 42px !important;
+  box-sizing: border-box !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  display: block !important;
+}
+
+.create-gox-rfq-expiry-wrapper :global(.react-datepicker__input-container input::placeholder) {
+  color: #999 !important;
+  opacity: 1 !important;
+  font-size: 14px !important;
+}
+
+.create-gox-rfq-expiry-wrapper :global(.react-datepicker__input-container input::-webkit-input-placeholder) {
+  color: #999 !important;
+  opacity: 1 !important;
+  font-size: 14px !important;
+}
+
+.create-gox-rfq-expiry-wrapper :global(.react-datepicker__input-container input::-moz-placeholder) {
+  color: #999 !important;
+  opacity: 1 !important;
+  font-size: 14px !important;
+}
+
+.create-gox-rfq-expiry-wrapper :global(.react-datepicker__input-container input:-ms-input-placeholder) {
+  color: #999 !important;
+  opacity: 1 !important;
+  font-size: 14px !important;
+}
+
+.create-gox-rfq-expiry-wrapper :global(.react-datepicker__input-container input:focus) {
+  border-color: #D7D7D7 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.create-gox-rfq-expiry-wrapper :global(.position-relative .bi-calendar3) {
+  position: absolute !important;
+  right: 14px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  pointer-events: none !important;
+  color: #666 !important;
+  font-size: 16px !important;
+  z-index: 2 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  display: inline-block !important;
 }
 
 /* Responsive Styles */
@@ -1062,6 +1612,7 @@
     flex-wrap: nowrap !important;
     overflow-x: auto;
     padding-bottom: 4px;
+    gap: 16px;
   }
   
   .package-dimensions-row::-webkit-scrollbar {
@@ -1082,16 +1633,22 @@
     background: #555;
   }
   
-  .package-dimensions-header {
-    margin: -16px -16px 16px -16px;
+  .package-input-group {
+    min-width: 280px;
+  }
+  
+  .package-dimensions-container {
+    margin-top: 20px;
   }
 
   .create-gox-form-actions {
-    margin-left: -16px;
-    margin-right: -16px;
-    padding-left: 16px;
-    padding-right: 16px;
-    width: calc(100% + 32px);
+    left: 0;
+    right: 0;
+    padding: 16px;
+  }
+  
+  .create-gox-form-actions-inner {
+    max-width: 100%;
   }
 
   .create-gox-form-actions-inner {

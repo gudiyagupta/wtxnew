@@ -5,22 +5,24 @@ import QrScanner from 'react-qr-scanner';
 import { CONFIRM_DELIVERY } from '../../graphql/queries/new-rfq/new-rfq';
 import toast from 'react-hot-toast';
 import { useLazyQuery } from '@apollo/client';
+import styles from './qr.module.css';
 
 const QRCodeModal = (props) => {
   const [scanned, setScanned] = useState(false);
-  const { setshowNftReceivedCard, setFlyDown, type } = props;
+  const { setshowNftReceivedCard, setFlyDown, type, displaydata } = props;
   const [confirmDelivery] = useLazyQuery(CONFIRM_DELIVERY);
-  const infoRows = useMemo(
-    () => [
-      { label: 'Assigned Driver', value: 'N/A' },
-      { label: 'Connect Number', value: 'N/A' },
-      { label: 'Vehicle', value: 'N/A' },
-      { label: 'PO ID', value: 'N/A' },
-      { label: 'Pickup Date', value: 'N/A' },
-      { label: 'Delivery Date', value: 'N/A' },
-    ],
-    []
-  );
+  const formatDate = (dateString) => {
+    if (!dateString) return 'N/A';
+    try {
+      return new Date(dateString).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    } catch {
+      return dateString;
+    }
+  };
   const callQuery = async (senderId, poId, mainOrderId) => {
     try {
       const { data } = await confirmDelivery({
@@ -103,68 +105,33 @@ const QRCodeModal = (props) => {
   };
 
   return (
-    <>
-      <div className="modal-wrapper">
-        <div
-          className="modal show d-block"
-          style={{
-            background: ' #00000080',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-          id="exampleModalCenter"
-          role="dialog"
-          aria-labelledby="exampleModalCenterTitle"
-          aria-hidden="true"
-        >
-          <div
-            className="modal-dialog modal-dialog-centered justify-content-center"
-            role="document"
-          >
-            <div
-              className="modal-content position-relative"
-              style={{
-                width: 380,
-                borderRadius: 14,
-                overflow: 'hidden',
-                padding: '14px',
-              }}
-            >
-              <div
-                className="position-absolute"
-                style={{ right: 12, top: 6, zIndex: 2 }}
-              >
-                <img
-                  src={CloseIcon.src}
-                  alt="close"
-                  className="cursor-pointer"
-                  onClick={props.onClose}
-                  style={{ width: 16, height: 16 }}
-                />
-              </div>
-
-              <div
-                className="d-flex flex-column align-items-center"
-                style={{ marginTop: 32, padding: '0 8px' }}
-              >
-                <div
-                  style={{
-                    width: '100%',
-                    borderRadius: 10,
-                    overflow: 'hidden',
-                    background: '#f5f6f8',
-                    border: '1px solid #eceff3',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '100%',
-                      aspectRatio: '4 / 3',
-                      position: 'relative',
-                    }}
-                  >
-                    <QrScanner
+       <div
+       className="modal show d-block"
+       style={{ background: '#00000080' }}
+       id="qrPickupModal"
+       role="dialog"
+       aria-labelledby="qrPickupModalTitle"
+       aria-hidden="true"
+       onClick={props.onClose}
+     >
+       <div className="modal-dialog modal-dialog-centered" role="document" onClick={(e) => e.stopPropagation()} style={{width: '410px'}}>
+         <div className="modal-content" style={{borderRadius: '10px'}}>
+           <div className="d-flex justify-content-end pt-2 pe-2 close_icon">
+             <span
+               className="cursor-pointer"
+               onClick={props.onClose}
+               style={{ fontSize: '24px', color: '#667085', padding: '4px 8px' }}
+             >
+               ×
+             </span>
+           </div>
+           <div className="modal-body">
+             <div className="col-lg-3 col-md-4 col-12 mb-lg-0 w-100">
+               <div className="container">
+                 <div className="row">
+                   {/* QR Code Section */}
+                   <div className="d-flex justify-content-center mb-3">
+                   <QrScanner
                       delay={300}
                       constraints={{ video: { facingMode: 'environment' } }}
                       onError={handleError}
@@ -175,59 +142,61 @@ const QRCodeModal = (props) => {
                         objectFit: 'cover',
                       }}
                     />
-                    <div
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        pointerEvents: 'none',
-                        border: '2px solid rgba(255,255,255,0.7)',
-                        borderRadius: 12,
-                      }}
-                    />
-                  </div>
-                </div>
-                <p
-                  className="text-center mb-2 mt-2"
-                  style={{ fontSize: 13, color: '#555' }}
-                >
-                  Scan QR from Driver App
-                </p>
-              </div>
-
-              <div
-                className="pt-2 pb-1"
-                style={{ fontFamily: 'DM Sans, sans-serif' }}
-              >
-                {infoRows.map((row) => (
-                  <div
-                    key={row.label}
-                    className="d-flex justify-content-between align-items-center py-2"
-                    style={{
-                      fontSize: 14,
-                      paddingInline: 4,
-                      color: '#393939',
-                      lineHeight: '160%',
-                      letterSpacing: '0',
-                    }}
-                  >
-                    <span style={{ fontWeight: 400 }}>{row.label}</span>
-                    <span
-                      style={{
-                        fontWeight: 600,
-                        textAlign: 'right',
-                        color: '#393939',
-                      }}
-                    >
-                      {row.value}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </>
+                   </div>
+                   
+                   {/* Title */}
+                   <div className="text-center">
+                     <h3 className={styles.qrTitle}>  Scan QR from Driver App</h3>
+                   </div>
+ 
+                   {/* Details Section */}
+                   <div className={styles.detailsSection}>
+                     <div className={styles.detailRow}>
+                       <span className={styles.detailLabel}>Assigned Drive:</span>
+                       <span className={styles.detailValue}>
+                         {displaydata?.assignedDriver || 'N/A'}
+                       </span>
+                     </div>
+                     <div className={styles.detailRow}>
+                       <span className={styles.detailLabel}>Connect Number:</span>
+                       <span className={styles.detailValue}>
+                         {displaydata?.connectNumber || 'N/A'}
+                       </span>
+                     </div>
+                     <div className={styles.detailRow}>
+                       <span className={styles.detailLabel}>Vehicle:</span>
+                       <span className={styles.detailValue}>
+                         {displaydata?.vehicle || 'N/A'}
+                       </span>
+                     </div>
+                     <div className={styles.detailRow}>
+                       <span className={styles.detailLabel}>PO ID:</span>
+                       <span className={styles.detailValue}>
+                         {displaydata?.id || 'N/A'}
+                       </span>
+                     </div>
+                     {/* {displayDetails.expectedDeliveryDate && ( */}
+                     <div className={styles.detailRow}>
+                         <span className={styles.detailLabel}>Expected Pickup Date:</span>
+                         <span className={styles.detailValue}>
+                           {formatDate(displaydata?.expectedDeliveryDate) || 'N/A'}
+                         </span>
+                       </div>
+                       <div className={styles.detailRow}>
+                         <span className={styles.detailLabel}>Expected Delivery Date:</span>
+                         <span className={styles.detailValue}>
+                           {formatDate(displaydata?.expectedDeliveryDate) || 'N/A'}
+                         </span>
+                       </div>
+                     {/* )} */}
+                   </div>
+                 </div>
+               </div>
+             </div>
+           </div>
+         </div>
+       </div>
+     </div>
   );
 };
 

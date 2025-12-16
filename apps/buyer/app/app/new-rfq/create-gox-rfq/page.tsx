@@ -23,6 +23,7 @@ import type { Package } from 'apps/buyer/components/new-rfq/create-gox-rfq'
 import type { Address } from 'apps/buyer/components/new-rfq/create-gox-rfq'
 import { GER_ADDRESS, SAVE_ADDRESS, CREATE_GOX_RFQ } from 'apps/buyer/graphql/queries/new-rfq/new-rfq'
 import './styles.css'
+import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader'
 
 interface Document {
   id?: string | null
@@ -842,8 +843,12 @@ const CreateGoxPage = () => {
             handleBlur
           }) => (
             <Form>
+              <TopHeader 
+              title='GOX Solutions'
+              backoption={true}
+              />
               {/* Requirement Title */}
-              <div className='create-gox-card mb-4'>
+              <div className='create-gox-card mb-4 mt-5'>
                 <FormInput
                  
                   name='requirementTitle'
@@ -862,8 +867,12 @@ const CreateGoxPage = () => {
 
               {/* Explain in Details */}
               <div className='create-gox-card mb-4'>
+              <h5 className='create-gox-card-heading mb-4'>Explain in Details</h5>
+              <div className='create-gox-card-content'>
+
+              
                 <RichTextEditor
-                  label='Explain in Details'
+                  // label='Explain in Details'
                   value={values.requirementDetails}
                   onChange={(value: string) => setFieldValue('requirementDetails', value)}
                   placeholder='Type here'
@@ -881,11 +890,13 @@ const CreateGoxPage = () => {
                   maxFiles={3}
                   disabled={isLoading}
                 />
+                </div>
               </div>
 
               {/* Specify Needs */}
               <div className='create-gox-card mb-4'>
                 <h5 className='create-gox-card-heading mb-4'>Specify Needs</h5>
+                <div className='create-gox-card-content'>
                 <div className='row g-3'>
                   <div className='col-12 col-md-6'>
                     <DatePickerField
@@ -948,10 +959,12 @@ const CreateGoxPage = () => {
                     />
                   </div>
                 </div>
+                </div>
               </div>
 
               {/* Package Dimensions & Weight */}
               <div className='create-gox-card mb-4'>
+                <div className='create-gox-card-content'>
                 <PackageDimensionsForm
                   packages={packages}
                   onChange={handlePackageChange}
@@ -959,12 +972,15 @@ const CreateGoxPage = () => {
                   onRemove={handleRemovePackage}
                   packageErrors={packageErrors}
                 />
+                </div>
               </div>
 
               {/* Preferred Vendor Location */}
               <div className='create-gox-card mb-4'>
+                <h5 className='create-gox-card-heading mb-4'>Preferred Vendor Location</h5>
+                <div className='create-gox-card-content'>
                 <LocationTagsInput
-                  label='Preferred Vendor Location'
+                  // label='Preferred Vendor Location'
                   locations={values.preferredVendorLocations}
                   onAdd={(location: string) => handleAddLocation(location, setFieldValue, values.preferredVendorLocations)}
                   onRemove={(index: number) => handleRemoveLocation(index, setFieldValue, values.preferredVendorLocations)}
@@ -977,11 +993,14 @@ const CreateGoxPage = () => {
                   }
                 />
               </div>
+              </div>
 
               {/* Pickup Address */}
               <div className='create-gox-card mb-4'>
+                <h5 className='create-gox-card-heading mb-4'>Pickup Address</h5>
+                <div className='create-gox-card-content'>
                 <AddressSelector
-                  label='Pickup Address'
+                  // label='Pickup Address'
                   addresses={pickupAddresses}
                   selectedAddress={values.pickupAddressId}
                   loading={addressesLoading}
@@ -1141,12 +1160,15 @@ const CreateGoxPage = () => {
                     </div>
                   </div>
                 )}
+                </div>
               </div>
 
               {/* Delivery Address */}
               <div className='create-gox-card mb-4'>
+                <h5 className='create-gox-card-heading mb-4'>Delivery Address</h5>
+                <div className='create-gox-card-content'>
                 <AddressSelector
-                  label='Delivery Address'
+                  // label='Delivery Address'
                   addresses={deliveryAddresses}
                   selectedAddress={values.deliveryAddressId}
                   loading={addressesLoading}
@@ -1310,7 +1332,7 @@ const CreateGoxPage = () => {
                   </div>
                 )}
               </div>
-
+</div>
               {/* Form Actions */}
               <div className='create-gox-form-actions'>
                 <div className='create-gox-form-actions-inner'>

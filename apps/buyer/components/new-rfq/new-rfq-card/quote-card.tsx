@@ -371,7 +371,7 @@ export const QuoteCard = ({
             <span className={styles.detailLabel}>Quotation Date</span>
             <span className={styles.detailValue}>{formatQuotationDate()}</span>
           </div>
-          {showEstimatedRow && (
+          {/* {showEstimatedRow && ( */}
             <div className={styles.detailRow}>
               <span className={styles.detailLabel}>
                 {isTransxRFQ
@@ -380,7 +380,7 @@ export const QuoteCard = ({
               </span>
               <span className={styles.detailValue}>{quote.estimatedDays}</span>
             </div>
-          )}
+          {/* )} */}
           {showQuotePriceRow && (
             <div className={styles.detailRow}>
               <span className={styles.detailLabel}>

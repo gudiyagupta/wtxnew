@@ -104,9 +104,8 @@ export const ActiveOrderCard: React.FC<ActiveOrderCardProps> = ({
   variant = 'default',
 }) => {
   const statusBadge = getOrderStatusBadge(order.orderStatus);
-  const hasSubOrders = order.poType === 'Ppd' || order.poType === 'Transx';
-  const orderPrefix = order.poType === 'Transx' ? 'RFQ' : 'PO';
-  const subOrdersCount = subOrders.length || 0;
+  const orderPrefix ='PO';
+  const subOrdersCount = subOrders?.length || 0;
 
   const handleCardClick = (e: React.MouseEvent) => {
     // Don't navigate if clicking on menu button or view list button
@@ -115,7 +114,7 @@ export const ActiveOrderCard: React.FC<ActiveOrderCardProps> = ({
     }
     onViewOrder?.(order.id, order.poType);
   };
-
+console.log("suborders",subOrders);
   return (
     <div 
       className={`${styles.orderCard} ${variant === 'nested' ? styles.nestedCard : ''}`}
@@ -162,10 +161,10 @@ export const ActiveOrderCard: React.FC<ActiveOrderCardProps> = ({
       </div>
 
       {/* Show count and View List/Close button BELOW card content */}
-      {variant !== 'nested' && hasSubOrders && (
+      {variant !== 'nested' && subOrders?.length > 0 && (
         <div className={styles.subOrderFooter}>
           <span className={styles.subOrderCount}>
-            {subOrdersCount > 0 ? `${subOrdersCount} Products` : '5 Products'}
+            {subOrdersCount > 0 ? `${subOrders?.length} Products` : '0 Products'}
           </span>
           {!isExpanded ? (
             <button
@@ -192,12 +191,15 @@ export const ActiveOrderCard: React.FC<ActiveOrderCardProps> = ({
       )}
 
       {/* Nested cards with grey background when expanded */}
-      {variant !== 'nested' && isExpanded && hasSubOrders && (
+      {variant !== 'nested' && isExpanded && (
         <div className={styles.nestedCardsContainer}>
-          {isLoadingSubs ? (
+          {
+          isLoadingSubs ? (
             <div className={styles.loadingSubs}>Loading...</div>
-          ) : subOrders.length > 0 ? (
+          ) : 
+          subOrders.length > 0 ? (
             subOrders.map((subOrder: any) => {
+              console.log("subOrderdata",subOrder);
               return (
                 <ActiveOrderCard
                   key={subOrder.id}

@@ -55,7 +55,7 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({
   }
 
   return (
-    <div className='rfq-form-field'>
+    <div className='rfq-form-field mt-4'>
       {label && <label className='rfq-field-label'>{label}</label>}
       {error && (
         <div className='rfq-error-message'>
@@ -81,7 +81,8 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({
         <i className='bi bi-paperclip me-2'></i>
         Add Document
       </button>
-      <p className='rfq-doc-hint mt-2'>
+      <p className='rfq-doc-hint mt-2 '
+      >
         Attach any supporting document (optional) Note you can upload maximum{' '}
         {maxFiles} document{maxFiles > 1 ? 's' : ''}
       </p>

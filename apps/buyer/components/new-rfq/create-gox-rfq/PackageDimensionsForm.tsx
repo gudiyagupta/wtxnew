@@ -32,9 +32,10 @@ const PackageDimensionsForm: React.FC<PackageDimensionsFormProps> = ({
 }) => {
   return (
     <div className='rfq-form-field package-dimensions-form'>
-      <div className='package-dimensions-header'>
-        <h6 className='package-dimensions-title'>Package Dimensions & Weight</h6>
-      </div>
+      {/* <div className='package-dimensions-header'> */}
+        {/* <h6 className='package-dimensions-title'>Package Dimensions & Weight</h6> */}
+        <h5 className='create-gox-card-heading mb-4'>Package Dimensions & Weight</h5>
+      {/* </div> */}
       {error && (
         <div className='rfq-error-message mb-3'>
           <i className='bi bi-exclamation-triangle-fill'></i>
