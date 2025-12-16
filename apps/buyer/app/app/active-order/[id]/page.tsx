@@ -378,6 +378,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             poId={poId}
             sourcing={isPpdrRFQ ? 'PpdrRFQ' : undefined}
             ppdrData={ppdrData}
+            poType={orderData.poType}
             onPostSecondaryMarket={() => {
               window.location.href = '/app/secondary-market';
             }}
