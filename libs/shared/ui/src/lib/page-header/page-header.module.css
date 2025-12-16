@@ -1,0 +1,192 @@
+.pageHeader {
+  margin-bottom: 24px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.headerContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.backButton {
+  background: transparent;
+  border: 1px solid #D7D7D7;
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+  color: #101828;
+  flex-shrink: 0;
+}
+
+.backButton:hover {
+  background-color: #f2f4f7;
+}
+
+.backButton:focus {
+  outline: 2px solid #0fac6a;
+  outline-offset: 2px;
+}
+
+.backIcon {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.titleWrapper {
+  flex: 1;
+  min-width: 0;
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #404040;
+  line-height: 1.4;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.badgesRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.leftBadges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rightBadges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.rightContent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.badgesSection {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-left: 36px;
+}
+
+.headerBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1px solid #D7D7D7;
+  background-color: #ffffff;
+  color: #393939;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+  min-height: 28px;
+  white-space: nowrap;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.headerBadgeActive {
+  border-color: #E6E6E8;
+  color: #00B555;
+}
+
+.headerBadgeExpired {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.headerBadgeDays {
+  background: #ffffff;
+  border-color: #e5e7eb;
+  color: #374151;
+}
+
+@media (max-width: 600px) {
+  .headerContent {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .headerLeft {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .pageTitle {
+    font-size: 20px;
+  }
+
+  .headerRight {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .badgesRow {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-left: 0;
+    gap: 8px;
+  }
+
+  .leftBadges {
+    width: 100%;
+  }
+
+  .rightBadges {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .badgesSection {
+    padding-left: 0;
+    margin-top: 8px;
+  }
+}
+

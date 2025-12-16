@@ -1,0 +1,87 @@
+.addressCard {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'DM Sans', sans-serif;
+  color: #404040;
+}
+
+.addressContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.companyName {
+  font-size: 16px;
+  font-weight: 600;
+  color: #404040;
+  margin-bottom: 6px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.address {
+  font-size: 16px;
+  color: #404040;
+  margin-bottom: 6px;
+  line-height: 1.5;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.contactInfo {
+  font-size: 14px;
+  color: #4b5563;
+  margin-bottom: 0;
+  line-height: 1.5;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.rightSection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  margin-left: 16px;
+}
+
+.linkedLabel {
+  display: inline-block;
+  padding: 4px 12px;
+  background: #00B5550D;
+  color: #00B555;
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.radioContainer {
+  flex-shrink: 0;
+}
+
+.radioButton {
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  margin-top: 4px;
+  accent-color: #404040;
+}
+
+@media (max-width: 768px) {
+  .addressCard {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .rightSection {
+    margin-left: 0;
+    align-self: flex-end;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+

@@ -1,0 +1,51 @@
+.card {
+  border: 1px solid #D7D7D7;
+  border-radius: 15px;
+  background: #ffffff;
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+  margin-top: 16px;
+}
+
+.header {
+  padding: 10px 20px;
+  border-bottom: 1px solid #D7D7D7;
+  font-size: 20px;
+  font-weight: 700;
+  color: #404040;
+}
+
+.body {
+  padding: 14px 20px;
+  font-size: 16px;
+  color: #404040;
+  line-height: 1.6;
+}
+
+.footer {
+  padding: 14px 20px;
+  border-top: 1px solid #E5E7EB;
+  font-size: 16px;
+  color: #404040;
+  font-weight: 400;
+}
+
+.footerLabel {
+  color: #6B7280;
+  margin-right: 4px;
+}
+
+.footerValue {
+  color: #111827;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .body,
+  .footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+

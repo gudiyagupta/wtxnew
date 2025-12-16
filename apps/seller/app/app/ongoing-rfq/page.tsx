@@ -12,7 +12,7 @@ import { GET_COMBINED_RFQS } from 'apps/seller/graphql/queries/rfq';
 import Cookies from 'js-cookie';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
-import OngoingRfqCard from 'apps/seller/components/cards/OngoingRfqCard';
+import { OngoingRfqCard } from '@wtx/shared/ui';
 
 type SortKey = 'Sort By' | 'NEW_TO_OLD' | 'OLD_TO_NEW';
 
