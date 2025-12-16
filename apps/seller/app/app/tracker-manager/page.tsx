@@ -212,11 +212,11 @@ const TrackerManagerPage = () => {
           input: {
             accountId: sellerId,
             amount: orderData.totalAmount.toFixed(2),
-            // receipientEmail: 'vani@yopmail.com',
-            // receipientName: 'WTX',
+            receipientEmail: 'vani@yopmail.com',
+            receipientName: 'WTX ADMIN',
             receipientType: 'ADMIN',
             image: receiptUrl,
-            // receipientId:''
+            receipientId:'ad3e07ce-c502-40fd-bce2-842616837ac9',
             referenceId: transactionId,
             paymentBy: 'TRACKER',
             trackerDeliveryAddress: orderData.selectedAddress,
