@@ -1,21 +1,81 @@
 'use client';
 // third party modules
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
 // custom
 import { Spinner } from '@wtx/shared/ui';
 import CreateRequestModal from './CreateRequestModal';
-import disputeListData from '../../../data/disputeList.json';
 import { capitalizeString, formatDate } from 'apps/buyer/utils/functions';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 // api
 import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
 import { CREATE_CLIENT_API } from 'apps/buyer/graphql/mutation/disputes';
 import { LIST_TICKET_API } from 'apps/buyer/graphql/queries/disputes';
-import TableHeader from 'apps/buyer/components/table-header/TableHeader';
 import FilterModal from 'apps/buyer/components/modal/DisputeFilter';
 import Cookies from 'js-cookie';
+import styles from './dispute-list.module.css';
+
+const columns = [
+  { name: 'Ticket ID', key: 'ticketID', status: false },
+  { name: 'Subject', key: 'subject', status: false },
+  { name: 'Description', key: 'description', status: false },
+  { name: 'Status', key: 'status', status: false },
+  { name: 'Created On', key: 'createdAt', status: false },
+  { name: 'Action', key: 'action', status: false },
+];
+
+const summaryConfig = [
+  {
+    label: 'New',
+    keys: ['new'],
+    iconText: 'NEW',
+    iconBg: 'linear-gradient(180deg, #ffe9ef 0%, #ffd0da 100%)',
+    iconColor: '#1b1b1b',
+  },
+  {
+    label: 'Open',
+    keys: ['open'],
+    icon: 'bi-arrow-up-right-circle-fill',
+    iconBg: '#d7e6ff',
+    iconColor: '#2651a2',
+  },
+  {
+    label: 'In Progress',
+    keys: ['in_progress', 'pending'],
+    icon: 'bi-stopwatch-fill',
+    iconBg: '#fff4d3',
+    iconColor: '#c67d0c',
+  },
+  {
+    label: 'Closed',
+    keys: ['closed'],
+    iconSvg: (
+      <svg
+        viewBox="0 0 24 24"
+        width="24"
+        height="24"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      >
+        <rect x="3.25" y="3.25" width="17.5" height="17.5" rx="5" />
+        <path d="M12 7v5m-2.5-2.5 2.5 2.5 2.5-2.5" />
+        <path d="M8 16h8" />
+      </svg>
+    ),
+    iconBg: '#f3f3f7',
+    iconColor: '#667085',
+  },
+  {
+    label: 'Resolved',
+    keys: ['solved', 'resolved'],
+    icon: 'bi-check-circle-fill',
+    iconBg: '#dcf4df',
+    iconColor: '#1f7c44',
+  },
+];
 const DisputeList = () => {
   // states
   const [openCreateRequestModal, setOpenCreateRequestModal] =
@@ -40,9 +100,12 @@ const DisputeList = () => {
     ...ticketList.filter((t: any) => !optimisticTickets.some((o: any) => o.id === t.id)),
   ];
 
-  const currentItems = mergedList
-    ? mergedList!.slice(indexOfFirstItem, indexOfLastItem)
-    : [];
+  const currentItems = mergedList.slice(indexOfFirstItem, indexOfLastItem);
+
+  const toggleSortOrder = () => {
+    setSortingParam((current) => (current === 'asc' ? 'desc' : 'asc'));
+    setItemOffset(0);
+  };
 
   // api - create client
   const [createClientAction] = useMutation(CREATE_CLIENT_API);
@@ -62,7 +125,7 @@ const DisputeList = () => {
     refetch: refetchTicketList,
   } = useQuery(LIST_TICKET_API, {
     variables: {
-      sortOrder: sortingParam,
+      sortOrder: sortingParam || 'desc',
       filters: {
         ...(filters.subject ? { subject: filters.subject } : {}),
         ...(filters.status ? { status: filters.status } : {}),
@@ -154,122 +217,228 @@ const DisputeList = () => {
       // reconcile optimistic ones that now exist on server (by id)
       setOptimisticTickets((prev) => prev.filter((ot) => !serverTickets.some((st: any) => st.id === ot.id)));
     } else {
-      setTicketList([])
+      setTicketList([]);
     }
   }, [ticketListData]);
 
+  useEffect(() => {
+    const pageCount = Math.ceil(mergedList.length / itemsPerPage);
+    if (pageCount === 0) {
+      if (itemOffset !== 0) {
+        setItemOffset(0);
+      }
+      return;
+    }
+    if (itemOffset > pageCount - 1) {
+      setItemOffset(pageCount - 1);
+    }
+  }, [mergedList.length, itemsPerPage, itemOffset]);
+
+  const statusCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    mergedList.forEach((ticket: any) => {
+      const key =
+        ticket?.status?.toLowerCase?.().replace(/\s+/g, '_') || '';
+      counts[key] = (counts[key] || 0) + 1;
+    });
+    return counts;
+  }, [mergedList]);
+
+  const formatCount = (count: number) => count.toString().padStart(2, '0');
+  const summaryCards = summaryConfig.map((item) => {
+    const count = item.keys.reduce((acc, key) => acc + (statusCounts[key] || 0), 0);
+    return {
+      ...item,
+      count: formatCount(count),
+    };
+  });
+
+  const recordCount = mergedList.length;
+
   return (
     <>
-      <div>
-        {/* page title */}
-        <div className="d-flex justify-content-between align-items-center mt-5">
-          <div>
-            <h2>Disputes</h2>
-          </div>
-          <div className='d-flex align-items-center me-5'>
-            <button className="btn btn-dark" onClick={handleOpenRequestModal}>
-              Create New Support Ticket
-            </button>
-            <TableHeader
-              isCalendar={false}
-              customFilter
-              onFilter={() => {
-                setOpen(!open);
-              }}
-            />
+      <div className={styles.page}>
+        <div className={styles.pageHeader}>
+          <h2 className={styles.pageTitle}>Disputes</h2>
+        </div>
+
+        <div className={styles.summaryRow}>
+          <div className={styles.summaryGrid}>
+            {summaryCards.map((item) => {
+              const hasIcon = Boolean(item.icon || item.iconText || item.iconSvg);
+              return (
+                <div key={item.label} className={styles.summaryCard}>
+                  <div className={styles.summaryMeta}>
+                    <span className={styles.summaryLabel}>{item.label}</span>
+                    {hasIcon && (
+                      <span
+                        className={`${styles.summaryIcon} ${
+                          item.iconText ? styles.summaryIconText : ''
+                        }`}
+                        style={{
+                          background: item.iconBg,
+                          color: item.iconColor,
+                        }}
+                        aria-hidden="true"
+                      >
+                        {item.iconSvg
+                          ? item.iconSvg
+                          : item.iconText
+                          ? item.iconText
+                          : <i className={`bi ${item.icon}`} />}
+                      </span>
+                    )}
+                  </div>
+                  <span className={styles.summaryValue}>{item.count}</span>
+                </div>
+              );
+            })}
           </div>
         </div>
-        {/* request list */}
-      </div>
-      <div className="row ">
-        <div className="col-xl-12 col-12 mb-5">
-          <div className="card h-100 card-lg py-3">
-            <Spinner show={ticketListLoading}>
-              <div className="card-body pt-2">
-                <div className="table-responsive">
-                  <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
-                    <thead className="bg-primary-subtle text-center">
-                      <tr>
-                        {disputeListData?.data[
-                          disputeListData?.data?.length - 1
-                        ].tableColumn?.map((column: any) => (
-                          <th key={column?.name}>
+
+        <div className={styles.recordsRow}>
+          <div className={styles.recordsText}>
+            {recordCount} {recordCount === 1 ? 'Record Found' : 'Records Found'}
+          </div>
+          <div className={styles.recordsActions}>
+            <button
+              className={styles.primaryButton}
+              onClick={handleOpenRequestModal}
+              type="button"
+            >
+              Create New Support Ticket
+            </button>
+            <button
+              type="button"
+              className={styles.filterButton}
+              onClick={() => {
+                setOpen(true);
+              }}
+            >
+              <span className={styles.filterButtonIcon} aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                  <path
+                    d="M3 4h18l-7 9.5v6l-4-3.5v-2L3 4Z"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              <span>Filters</span>
+            </button>
+          </div>
+        </div>
+
+        <div className={` h-100 card-lg  disputes-card ${styles.card}`} style={{padding:"0px", border: "1px solid #e8ecf4", background: "#ffffff"}}>
+          <Spinner show={ticketListLoading}>
+            <div className={`card-body ${styles.cardBody}`}>
+              <div className={styles.tableContainer}>
+                <table className={`table ${styles.table}`}>
+                  <thead>
+                    <tr>
+                      {columns?.map((column: any) => (
+                        <th
+                          key={column?.name}
+                          className={
+                            column?.name === 'Action' ? styles.actionHeader : undefined
+                          }
+                        >
+                          <div className={styles.headerContent}>
                             <span>{column?.name}</span>
-                            <span
-                              className={`${!column?.status && 'd-none'
-                                } cursor-pointer`}
-                              style={{ marginLeft: '5px' }}
-                            >
-                              <i className="fa fa-fw fa-sort"></i>
-                            </span>
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="text-center">
-                      {currentItems?.length !== 0 ? (
-                        currentItems?.map((ticket: any, index: number) => {
-                          return (
-                            <tr key={ticket?.id} className="cursor-pointer">
-                              {/* Ticket ID */}
-                              <td>{ticket?.id}</td>
-                              {/* Subject */}
-                              <td className="text-truncate-container">
-                                {ticket?.subject ?? 'N/A'}
-                              </td>
-                              {/* Description */}
-                              <td className="text-truncate-container">
-                                {ticket?.description ?? 'N/A'}
-                              </td>
-                              {/* Status */}
-                              <td>
-                                {ticket?.status
-                                  ? capitalizeString(ticket?.status)
-                                  : 'N/A'}
-                              </td>
-                              {/* Created On */}
-                              <td>
-                                {ticket?.created_at
-                                  ? formatDate(ticket?.created_at)
-                                  : 'N/A'}
-                              </td>
-                              {/* action */}
-                              <td
-                                className="link_button view-link"
+                            {column?.status && (
+                              <button
+                                type="button"
+                                className={styles.sortButton}
+                                onClick={toggleSortOrder}
+                                aria-label="Sort by created date"
+                              >
+                                <span className={styles.sortIcon}>
+                                  <i
+                                    className={`bi bi-caret-up-fill ${sortingParam === 'asc' ? styles.sortActive : ''}`}
+                                    aria-hidden
+                                  />
+                                  <i
+                                    className={`bi bi-caret-down-fill ${sortingParam === 'desc' ? styles.sortActive : ''}`}
+                                    aria-hidden
+                                  />
+                                </span>
+                              </button>
+                            )}
+                          </div>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {currentItems?.length !== 0 ? (
+                      currentItems?.map((ticket: any) => {
+                        return (
+                          <tr className={styles.tableRow} key={ticket?.id}>
+                            {/* Ticket ID */}
+                            <td className={styles.ticketId}>{ticket?.id}</td>
+                            {/* Subject */}
+                            <td className="text-truncate-container">
+                              {ticket?.subject ?? 'N/A'}
+                            </td>
+                            {/* Description */}
+                            <td className="text-truncate-container">
+                              {ticket?.description ?? 'N/A'}
+                            </td>
+                            {/* Status */}
+                            <td className={styles.statusText}>
+                              {ticket?.status
+                                ? capitalizeString(ticket?.status)
+                                : 'N/A'}
+                            </td>
+                            {/* Created On */}
+                            <td>
+                              {ticket?.created_at
+                                ? formatDate(ticket?.created_at)
+                                : 'N/A'}
+                            </td>
+                            {/* action */}
+                            <td className={styles.actionCell}>
+                              <button
+                                className={styles.viewButton}
                                 onClick={() => {
                                   window.location.href = `/app/disputes/${ticket?.id}`;
                                 }}
+                                type="button"
                               >
                                 View
-                              </td>
-                            </tr>
-                          );
-                        })
-                      ) : (
-                        <tr className="text-center py-15">
-                          <td colSpan={10}>
-                            <h3 className="m-0 text-muted py-4">
-                              <i className="fa fa-warning me-2" />
-                              No Tickets Found
-                            </h3>
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    ) : (
+                      <tr className="text-center py-15">
+                        <td colSpan={10}>
+                          <h3 className="m-0 text-muted py-4">
+                            <i className="fa fa-warning me-2" />
+                            No Tickets Found
+                          </h3>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
 
-                {/* pagination */}
-                {ticketList && ticketList?.length > 0 && (
+              {/* pagination */}
+              {recordCount > 0 && (
+                <div className={styles.paginationWrap}>
                   <PaginatedItems
                     itemsPerPage={itemsPerPage}
-                    items={ticketList}
+                    items={mergedList}
                     setItemOffset={setItemOffset}
                   />
-                )}
-              </div>
-            </Spinner>
-          </div>
+                </div>
+              )}
+            </div>
+          </Spinner>
         </div>
       </div>
 
@@ -291,11 +460,13 @@ const DisputeList = () => {
         <FilterModal
           onClose={() => {
             setOpen(false);
-          }} currentFilters={filters}
+          }}
+          currentFilters={filters}
           currentSort={sortingParam}
           onApply={(newFilters, newSort) => {
             setFilters(newFilters);
-            setSortingParam(newSort);
+            setSortingParam(newSort || 'desc');
+            setItemOffset(0);
             setOpen(false);
           }}
         />

@@ -185,7 +185,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
             {({ values, errors, touched, handleChange, handleSubmit, setFieldValue }) => (
               <form onSubmit={handleSubmit}>
                 <div className="modal-header p-0 justify-content-center border-0">
-                  <h5>Create New Support Ticket</h5>
+                  <h5>Create New Support Ticket </h5>
                 </div>
 
                 <div className="modal-body">
