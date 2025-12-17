@@ -48,6 +48,7 @@ const flyAnim = useSpring({
         width: '100%',
         height: '100%',
         perspective: '1000px',
+        zIndex: 1000,
       }}
     >
       <animated.div

@@ -55,6 +55,7 @@ const NftReceivedCard = (props: any) => {
         height: '100vh',
         width: '100vw',
         overflow: 'hidden',
+        zIndex: 1000,
       }}
       onClick={() => setshowNftReceivedCard(false)}
     >
