@@ -539,7 +539,7 @@ const ViewRaisedDetails = () => {
           : { requiredTracker: values?.integrityTracker === 'Yes' }),
         attachments: files,
         expiryDate: values.expiryDate,
-        ...(sourcing === 'ppd' ? { expectedPrice: Number(expectedPrice) } : {}),
+        expectedPrice: Number(expectedPrice),
         expectedDeliveryDate: values.expectedDeliveryDate,
       };
 
@@ -1228,7 +1228,7 @@ const ViewRaisedDetails = () => {
                             <i className={`bi bi-calendar3 ${styles.datePickerIconRight}`}></i>
                           </div>
                         </div>
-                        {sourcing === 'ppd' && (
+                        {/* {sourcing === 'ppd' && ( */}
                           <div className="col-12 col-md-6">
                             {errors.expectedPrice && touched.expectedPrice && (
                               <div className={styles.errorMessage}>
@@ -1264,7 +1264,7 @@ const ViewRaisedDetails = () => {
                               />
                             </div>
                           </div>
-                        )}
+                        {/* )} */}
                       </div>
                     </section>
 
