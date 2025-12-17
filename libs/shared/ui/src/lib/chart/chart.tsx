@@ -1,79 +1,166 @@
-'use client'
+'use client';
 import { Doughnut } from 'react-chartjs-2';
-import { ArcElement } from "chart.js";
-import Chart from "chart.js/auto";
 import {
-    CategoryScale,
-    LinearScale,
-    PointElement,
-    LineElement,
-    Title,
-    Tooltip,
-    Legend,
+  Chart as ChartJS,
+  ArcElement,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
 } from 'chart.js';
+import './chart.css';
 
-Chart.register(
-    CategoryScale,
-    LinearScale,
-    PointElement,
-    LineElement,
-    Title,
-    Tooltip,
-    Legend
+ChartJS.register(
+  ArcElement,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
 );
 
 interface DoughnutChartProps {
-    data?: any,
-    width?: any,
-    height?: any,
-    total?: any
+  data?: any;
+  width?: number;
+  height?: number;
+  total?: number;
 }
 
-const DoughnutChart = (props: DoughnutChartProps) => {
-    const chartData: any = {
-        labels: props?.data?.labels,
-        datasets: [{
-            data: props?.data?.dataSet,
-            backgroundColor: [
-                'rgb(74,195,232)',
-                'rgb(242,242,49)',
-                'rgb(246,167,0)',
-                'rgb(33,135,33)',
-                'rgb(247,198,0)',
-                'rgb(247,0,0)',
-                'rgb(132,8,8)',
-            ],
-        }],
-    };
+const STATUS_ORDER = [
+  'ON_HOLD',
+  'PAYMENT_INITIATED',
+  'OPEN',
+  'READY_FOR_PICKUP_SELLER',
+  'DELIVERED',
+  'IN_TRANSIT',
+];
 
-    const chartOptions: any = {
-        maintainAspectRatio: false,
-        cutout: '85%',
-        plugins: {
-            title: { display: false },
-            legend: {
-                position: 'bottom',
-                padding: { top: 100 },
-                title: {
-                    fontColor: 'black',
-                    fontSize: 12,
-                },
-                labels: {
-                    pointStyle: 'circle',
-                    usePointStyle: true,
-                },
-            },
-        },
-    };
-
-    return (
-        <section>
-            {chartData?.labels?.length > 0 && (
-                <Doughnut data={chartData} options={chartOptions} width={props?.width || 400} height={props?.height || 300} />
-            )}
-        </section>
-    );
+const STATUS_COLOR_MAP: Record<string, string> = {
+  ON_HOLD: '#0b2a45',
+  PAYMENT_INITIATED: '#143d5f',
+  OPEN: '#1e5887',
+  READY_FOR_PICKUP_SELLER: '#2a75aa',
+  DELIVERED: '#57a3d9',
+  IN_TRANSIT: '#9fcbf4',
 };
 
-export default DoughnutChart
+const FALLBACK_COLORS = ['#0b2a45', '#143d5f', '#1e5887', '#2a75aa', '#57a3d9', '#83c1e8', '#aacdea'];
+
+const FRIENDLY_LABEL_MAP: Record<string, string> = {
+  ON_HOLD: 'On Hold',
+  PAYMENT_INITIATED: 'Payment Initiated',
+  OPEN: 'Open',
+  READY_FOR_PICKUP_SELLER: 'Ready for Pickup Seller',
+  DELIVERED: 'Delivered',
+  IN_TRANSIT: 'In Transit',
+};
+
+const formatLabel = (label?: string) => {
+  if (!label) {
+    return 'Unknown';
+  }
+  const normalized = label.replace(/\s+/g, '_').toUpperCase();
+  if (FRIENDLY_LABEL_MAP[normalized]) {
+    return FRIENDLY_LABEL_MAP[normalized];
+  }
+  return normalized
+    .split('_')
+    .map((part) => part.charAt(0) + part.slice(1).toLowerCase())
+    .join(' ');
+};
+
+const getColorForStatus = (label: string | undefined, index: number) => {
+  if (!label) {
+    return FALLBACK_COLORS[index % FALLBACK_COLORS.length];
+  }
+  const normalized = label.replace(/\s+/g, '_').toUpperCase();
+  return STATUS_COLOR_MAP[normalized] ?? FALLBACK_COLORS[index % FALLBACK_COLORS.length];
+};
+
+const sortEntries = (entries: Array<{ label?: string; value: number }>) =>
+  [...entries].sort((a, b) => {
+    const getIndex = (label?: string) => {
+      if (!label) {
+        return Number.MAX_SAFE_INTEGER;
+      }
+      const normalized = label.replace(/\s+/g, '_').toUpperCase();
+      const orderIndex = STATUS_ORDER.indexOf(normalized);
+      return orderIndex === -1 ? Number.MAX_SAFE_INTEGER : orderIndex;
+    };
+    return getIndex(a.label) - getIndex(b.label);
+  });
+
+const DoughnutChart = (props: DoughnutChartProps) => {
+  const labels: string[] = props?.data?.labels ?? [];
+  const dataSet: number[] = props?.data?.dataSet ?? [];
+
+  const entries = labels.map((label, index) => ({
+    label,
+    value: Number(dataSet[index]) || 0,
+  }));
+
+  const hasChartData = entries.length > 0 && entries.some((entry) => entry.value > 0);
+  if (!entries.length) {
+    return (
+      <section className="doughnut-chart">
+        <div className="doughnut-chart__empty">No data available</div>
+      </section>
+    );
+  }
+
+  const sortedEntries = sortEntries(entries);
+  const chartData = {
+    labels: sortedEntries.map((entry) => formatLabel(entry.label)),
+    datasets: [
+      {
+        data: sortedEntries.map((entry) => entry.value),
+        backgroundColor: sortedEntries.map((entry, index) => getColorForStatus(entry.label, index)),
+        borderColor: '#fff',
+        borderWidth: 4,
+        hoverOffset: 6,
+      },
+    ],
+  };
+
+  const chartOptions = {
+    maintainAspectRatio: false,
+    cutout: '72%',
+    plugins: {
+      legend: {
+        display: false,
+      },
+      title: {
+        display: false,
+      },
+    },
+  };
+
+  return (
+    <section className="doughnut-chart">
+      <div className="doughnut-chart__canvas">
+        <Doughnut data={chartData} options={chartOptions} />
+      </div>
+      {hasChartData && (
+        <div className="doughnut-chart__legend">
+          {sortedEntries.map((entry, index) => (
+            <div className="doughnut-chart__legend-item" key={`${entry.label}-${index}`}>
+              <span
+                className="doughnut-chart__legend-dot"
+                style={{ backgroundColor: getColorForStatus(entry.label, index) }}
+              />
+              <span className="doughnut-chart__legend-label">{formatLabel(entry.label)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+};
+
+export default DoughnutChart;
 
