@@ -1533,6 +1533,24 @@ query ConfirmDelivery($poId: String!, $senderId: String!, $transxOrderId: String
   }
 }
 `
+export const CONFIRM_B2B_DELIVERY=gql`
+query ConfirmDelivery($senderId: String!, $transxOrderId: String!) {
+  confirmDelivery(senderId: $senderId, transxOrderId: $transxOrderId) {
+    success
+    message
+    isBankAdded
+    data
+    statusCounts {
+      new
+      pending
+      open
+      solved
+      closed
+    }
+    totalCount
+  }
+}
+`
 export const GENERATE_QR_DATA_B2B_BUYER=gql`
 mutation GenerateQRDataB2B($poId: String!) {
   generateQRDataB2B(poId: $poId) {

@@ -160,6 +160,7 @@ const ActiveOrderPage = () => {
     const filter: any = {
       buyerId: userId,
       limit: pageSize,
+      isCompleted: false,
       skip: currentPage * pageSize,
       asc: sortBy === 'asc' ? true : sortBy === 'desc' ? false : false,
     };
