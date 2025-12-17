@@ -1,9 +1,10 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { Mic, X } from 'lucide-react';
+import { AlertTriangle, Mic, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { IoInformationCircleSharp } from "react-icons/io5";
 import { FaMicrophone } from "react-icons/fa6";
@@ -658,7 +659,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
               <Mic size={64} />
             </div>
             <h3>Microphone Access Required</h3>
-            <p>Please allow microphone access to use voice navigation. Click "Allow" when your browser asks for permission.</p>
+            <p>Please allow microphone access to use voice navigation. Click &quot;Allow&quot; when your browser asks for permission.</p>
             <div className="permission-note">
               <div className="info-icon"><IoInformationCircleSharp size={20}/>
               </div>
@@ -699,9 +700,9 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
 
       case 'listening':
         return (
-          <div className="voice-nav-listening">
+          <div className="voice-nav-listening" style={{paddingTop:"0px", padding:"15px"}}>
             <div className="voice-nav-mic-container">
-              <button className="voice-nav-mic-button active">
+              <button className="voice-nav-mic-button active" style={{padding:"10px", width:"80px", height:"80px"}}>
                 <Mic size={32} />
               </button>
               <div className="voice-nav-pulse-rings">
@@ -745,9 +746,9 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
                   <span>Navigation</span>
                 </div>
                 <div className="category-examples ">
-                  <span className='blue'>"Go to Dashboard"</span>
-                  <span className='blue'>"Open RFQ"</span>
-                  {/* <span className='blue'>"Show Analytics"</span> */}
+                  <span className='blue'>&quot;Go to Dashboard&quot;</span>
+                  <span className='blue'>&quot;Open RFQ&quot;</span>
+                  {/* <span className='blue'>&quot;Show Analytics&quot;</span> */}
                 </div>
               </div>
               <div className="category-section-2">
@@ -759,7 +760,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
                 <div className="category-examples green">
                   {/* <span className='green'>"Search products"</span> */}
                   {/* <span className='green'>"Find suppliers"</span> */}
-                  <span className='green'>"Show recent RFQs"</span>
+                  <span className='green'>&quot;Show recent RFQs&quot;</span>
                 </div>
               </div>
             </div>
@@ -787,7 +788,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
             <h3>Command Recognized!</h3>
             <div className="command-display">
               <p>You said:</p>
-              <div className="command-text">"{transcript}"</div>
+              <div className="command-text">&quot;{transcript}&quot;</div>
               <p>Action:</p>
               <div className="action-text">{identifiedAction}</div>
             </div>
@@ -811,16 +812,20 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
         return (
           <div className="voice-nav-error">
             <div className="error-icon">
-              <div className="warning-triangle">⚠</div>
+              <div className="warning-triangle">
+                <AlertTriangle fill='white'  style={{color:"red"}} size={30}/>
+              </div>
             </div>
             <h3>Speech Not Recognized</h3>
             <p>{errorMessage}</p>
-            <div className="error-actions">
-              <button className="voice-nav-try-again" onClick={handleRetry}>
-                <span><BsArrowRepeat /></span> Try Again
-              </button>
-              <button className="voice-nav-cancel" onClick={handleClose}>
+            <div className="error-actions" style={{width:"100%"}}>
+              <button className="voice-nav-cancel" onClick={handleClose}
+                style={{backgroundColor:"transparent", color:"black", boxShadow:"none", border:"1px solid #D7D7D7"}}
+              >
                 Cancel
+              </button>
+              <button className="voice-nav-try-again" onClick={handleRetry}>
+                Try Again
               </button>
             </div>
           </div>
@@ -845,14 +850,18 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       {/* Modal using Portal */}
       {modalState !== 'closed' && portalContainer && createPortal(
         <div className="voice-nav-overlay">
-          <div className="voice-nav-modal">
-            <div className="voice-nav-header">
-              <h3 className="voice-nav-title">Voice Navigation</h3>
-              <button className="voice-nav-close" onClick={handleClose}>
-                <X size={20} />
+          <div className="voice-nav-modal"
+            style={{position:"relative", width:"486px", padding:"30px"}}
+          >
+              <button className="voice-nav-close" onClick={handleClose}
+                style={{position:"absolute", top:"10px", right:"10px"}}
+              >
+                <X size={25} />
               </button>
-            </div>
-            <div className="voice-nav-content">
+              <h2 className="voice-nav-title"
+                style={{textAlign:"center", fontSize:"30px", fontWeight:"bold", padding:"10px", paddingTop:"30px"}}
+              >Voice Navigation</h2>
+            <div className="voice-nav-content" style={{padding:"10px", paddingTop:"0px"}}>
               {renderModalContent()}
             </div>
           </div>
