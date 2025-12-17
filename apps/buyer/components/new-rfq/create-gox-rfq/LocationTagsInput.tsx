@@ -128,6 +128,7 @@ const LocationTagsInput: React.FC<LocationTagsInputProps> = ({
         </div>
       )}
       <div className='location-input-row' style={{ position: 'relative' }}>
+        <i className='bi bi-search location-search-icon'></i>
         <input
           ref={locationInputRef}
           id='locationInput'
@@ -137,6 +138,7 @@ const LocationTagsInput: React.FC<LocationTagsInputProps> = ({
           value={searchQuery}
           onChange={handleSearchChange}
           onKeyDown={handleKeyDown}
+          style={{ paddingLeft: '38px' }}
         />
       </div>
       {locations.length > 0 && (

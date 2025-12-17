@@ -8,19 +8,12 @@
   width: 100%;
   margin: 0 auto;
 }
-
-
-
-
-
-
-
-
 .form {
   display: flex;
   flex-direction: column;
   gap: 24px;
   margin-top: 25px;
+  padding-bottom: 120px; /* Add padding to prevent content from being hidden behind fixed footer */
 }
 
 .sectionCard {
@@ -1287,22 +1280,28 @@ select.specifySelectInline {
 }
 
 .footerBar {
-  margin-top: 32px;
-  padding: 16px 20px;
-  border-top: 1px solid #D7D7D7;
-  border-radius: 16px;
+  margin-top: 8px;
+  padding-top: 0;
+  position: fixed;
+  bottom: 0;
+  left: 299px;
+  right: 0;
+  z-index: 100;
+  background: #ffffff;
+  border-top: 1px solid #E0E0E0;
+  padding: 20px;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
   display: flex;
-  gap: 20px;
   align-items: center;
   justify-content: space-between;
-  background: #ffffff;
+  gap: 20px;
   /* box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); */
 }
 
 .footerDateField {
-  flex: 1;
-  min-width: 140px;
-  display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 240px;
+  display: flex;
   align-items: center;
 }
 
@@ -1381,7 +1380,8 @@ select.specifySelectInline {
   gap: 12px;
   align-items: center;
   justify-content: flex-end;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .cancelButton {
@@ -1498,4 +1498,10 @@ select.specifySelectInline {
     gap: 8px;
   }
 }
+
+
+
+
+
+
 

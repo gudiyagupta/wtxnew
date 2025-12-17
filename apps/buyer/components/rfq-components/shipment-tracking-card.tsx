@@ -442,6 +442,7 @@ export default function ShipmentTrackingCard({
           setshowNftReceivedCard={setshowNftReceivedCard}
           setFlyDown={setFlyDown}
           transxOrderId={orderData?.id}
+          displaydata={orderData}
         />
       )}
       {showNftReceivedCard && (

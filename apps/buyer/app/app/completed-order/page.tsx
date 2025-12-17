@@ -10,6 +10,8 @@ import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { OrderCard, FilterToolbar, DatePresetKey, SortKey, FilterOption } from '../../../components/active-order';
 import { ThisMonthDate, ThisWeekDate, isoDateToday } from 'apps/buyer/components/number-converter/utils';
 import styles from '../active-order/active-order.module.css';
+import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
+import { ActiveOrderCard } from '@wtx/shared/ui';
 
 type StatusFilter = 'all' | string;
 
@@ -115,7 +117,11 @@ interface ExpandedOrders {
   [key: string]: boolean;
 }
 
-
+const formatCountLabel = (count: number) => {
+  const padded = count.toString().padStart(2, '0');
+  const suffix = count === 1 ? 'Active Order' : 'Active Orders';
+  return `${padded} ${suffix}`;
+};
 
 const ActiveOrderPage = () => {
   const [userId, setUserId] = useState<string>('');
@@ -154,6 +160,7 @@ const ActiveOrderPage = () => {
     const filter: any = {
       buyerId: userId,
       limit: pageSize,
+      isCompleted: true,
       skip: currentPage * pageSize,
       asc: sortBy === 'asc' ? true : sortBy === 'desc' ? false : false,
     };
@@ -341,13 +348,8 @@ const ActiveOrderPage = () => {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orders, expandedOrders, subOrdersData]);
-  const completedOrders = orders?.filter((order) => order.orderStatus === 'DELIVERED');
-  const formatCountLabel = (count: number) => {
-    const padded = count.toString().padStart(2, '0');
-    const suffix = count === 1 ? ' Completed Order' : ' Completed Orders';
-    return `${padded} ${suffix}`;
-  };
-  if (loading && completedOrders.length === 0) {
+
+  if (loading && orders.length === 0) {
     return (
       <section className={styles.container}>
         <div className={styles.inner}>
@@ -360,14 +362,9 @@ const ActiveOrderPage = () => {
   return (
     <section className={styles.container}>
       <div className={styles.inner}>
-        <header className={styles.header}>
-          <div>
-            <h3 className={styles.pageTitle}>
-              {formatCountLabel(completedOrders?.length)}
-            </h3>
-          </div>
-        </header>
+     <TopHeader title="Completed Orders" count={totalCount} backoption={false} />
 
+  
         <FilterToolbar
           searchValue={searchTerm}
           onSearchChange={setSearchTerm}
@@ -397,19 +394,17 @@ const ActiveOrderPage = () => {
           </div>
         )}
 
-        {completedOrders.length > 0 && (
+        {orders.length > 0 && (
           <>
             <div className={styles.orderList + ' cursor-pointer'}>
-              {completedOrders.map((order) => {
+              {orders.map((order) => {
                 const isExpanded = expandedOrders[order.id];
                 const subOrders = subOrdersData[order.id] || [];
                 const isLoadingSubs = false;
-               
 
                 return (
-                 
-                  <OrderCard
-                    key={order.id}
+                  <ActiveOrderCard
+                      key={order.id}
                     order={order}
                     isExpanded={isExpanded}
                     subOrders={subOrders}
@@ -417,9 +412,28 @@ const ActiveOrderPage = () => {
                     onToggleSubOrders={() => toggleSubOrders(order)}
                     onViewOrder={handleViewOrder}
                     onMenuClick={() => {}}
-                  />
-                  )
-                })}
+
+                  // key={order.id}
+                  // order={order}
+                  // isExpanded={isExpanded}
+                  // subOrders={subOrders}
+                  // isLoadingSubs={isLoadingSubs}
+                  // onToggleSubOrders={() => toggleSubOrders(order)}
+                  // onViewOrder={handleViewOrder}
+                  // onMenuClick={() => {}}
+                />
+                  // <OrderCard
+                  //   key={order.id}
+                  //   order={order}
+                  //   isExpanded={isExpanded}
+                  //   subOrders={subOrders}
+                  //   isLoadingSubs={isLoadingSubs}
+                  //   onToggleSubOrders={() => toggleSubOrders(order)}
+                  //   onViewOrder={handleViewOrder}
+                  //   onMenuClick={() => {}}
+                  // />
+                );
+              })}
             </div>
 
             {totalCount > pageSize && (

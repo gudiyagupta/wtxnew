@@ -9,9 +9,9 @@
   cursor: pointer;
 }
 
-.orderCard:hover {
+/* .orderCard:hover {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
+} */
 
 .nestedCard {
   /* Nested cards sit inside the grey container, no own white box */
@@ -190,7 +190,7 @@
   margin-right: -24px;
   margin-bottom: -20px;
   padding: 16px 24px 20px;
-  background: #f9fafb;
+  background: #D7D7D733;
   border-top: 1px solid #D7D7D7;
   border-bottom-left-radius: 12px;
   border-bottom-right-radius: 12px;

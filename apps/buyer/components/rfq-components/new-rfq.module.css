@@ -436,10 +436,10 @@
 }
 
 /* RFQ Status Tracker */
-.progressTracker {
+/* .progressTracker {
   margin-bottom: 24px;
   width: 100%;
-}
+} */
 
 /* Payment Action Section */
 .paymentActionSection {
@@ -488,11 +488,11 @@
 
 /* Payment Verified Section */
 .paymentVerifiedSection {
-  margin-top: 24px;
-  padding: 20px;
-  background: #f9fafb;
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
+  margin-top: 3px;
+  padding: 10px 20px;
+  background: #ffffff;
+  /* border-radius: 10px; */
+  border: 1px solid #D7D7D7;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -503,7 +503,7 @@
 .paymentVerifiedMessage {
   font-size: 16px;
   font-weight: 500;
-  color: #101828;
+  color: #404040;
   margin: 0;
   font-family: 'DM Sans', sans-serif;
   line-height: 1.5;
@@ -521,14 +521,15 @@
 
 .postSecondaryButton {
   padding: 10px 20px;
-  background: #f3f4f6;
-  color: #101828;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font-size: 14px;
+  background: #F3F5F7;
+  color: #404040;
+  border: 1px solid #F3F5F7;
+  border-radius: 10px;
+  font-family: DM Sans;
   font-weight: 500;
+  font-style: Medium;
+  font-size: 16px;
   cursor: pointer;
-  transition: all 0.2s ease;
   font-family: 'DM Sans', sans-serif;
 }
 
@@ -539,22 +540,23 @@
 
 .startProcessingButton {
   padding: 10px 20px;
-  background: #374151;
+  background:#404040;
   color: #ffffff;
-  border: 1px solid #374151;
-  border-radius: 8px;
-  font-size: 14px;
+  border: 1px solid #404040;
+  font-family: DM Sans;
+  border-radius: 10px;
   font-weight: 500;
+  font-style: Medium;
+  font-size: 16px;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: 'DM Sans', sans-serif;
 }
 
 .startProcessingButton:hover {
   background: #1f2937;
   border-color: #1f2937;
 }
-
+/* 
 .stageLabelsContainer {
   display: flex;
   width: 100%;
@@ -663,7 +665,7 @@
 .stepLabelInactive {
   color: #9ca3af;
   font-weight: 400;
-}
+} */
 
 /* Responsive adjustments for status tracker */
 @media (max-width: 1024px) {

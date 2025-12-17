@@ -1,3 +1,5 @@
+
+
 'use client';
 
 import React, { useState } from 'react';
@@ -8,6 +10,7 @@ import styles from './seller-order-summary.module.css';
 import QRCodeModal from '../modal/qr-code-modal';
 import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
 import SellerRatingSection from 'apps/buyer/app/(static)/purchase-order/components/SellerRatingSection';
+import { MoreVertical } from 'lucide-react';
 
 interface SellerOrderSummaryProps {
   orderData: any;
@@ -56,6 +59,7 @@ export default function SellerOrderSummary({
   const orderStatus = orderData.orderStatus || '';
   const isOnHold = orderStatus === 'ON_HOLD' || orderStatus === 'ONHOLD'||orderStatus==='OPEN';
   const isInTransitStatus = orderStatus === 'IN_TRANSIT' || orderStatus === 'INTRANSIT' || isInTransit;
+ 
 
   // Get vendor information - handle both seller and transx structures
   const seller = orderData.seller || orderData.transx || vendor;
@@ -166,30 +170,59 @@ export default function SellerOrderSummary({
   };
 
   return (
-    <div className={styles.summaryContainer}>
-      {/* Company Header Section */}
-      <div className={styles.companyHeader}>
-        <div className={styles.companyInfo}>
-          <div className={styles.logoContainer}>
-            {vendorImage ? (
-              <img src={vendorImage} alt={businessName} className={styles.logo} />
-            ) : (
-              <div className={styles.logoPlaceholder}>
-                {businessName.charAt(0).toUpperCase()}
-              </div>
-            )}
-          </div>
-          <div className={styles.companyDetails}>
-            <h3 className={styles.companyName}>{businessName}</h3>
-            <div className={styles.ratingContainer}>
-              <Star rating={rating} maxRating={5} />
-            </div>
-            <p className={styles.companyAddress}>{vendorAddress}</p>
-          </div>
+  
+    
+  <>
+    <div className={styles.carrierSection}>
+      <div className={styles.carrierInfo}>
+        <div className={styles.carrierLogo}>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            className={styles.flameIcon}
+          >
+            <path
+              d="M12 2C8 2 6 5 6 8C6 10.5 7.5 12.5 9 14C10.5 15.5 12 17 12 19C12 17 13.5 15.5 15 14C16.5 12.5 18 10.5 18 8C18 5 16 2 12 2Z"
+              fill="url(#flameGradient)"
+            />
+            <defs>
+              <linearGradient id="flameGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#FF8C00" />
+                <stop offset="100%" stopColor="#FFD700" />
+              </linearGradient>
+            </defs>
+          </svg>
         </div>
-        <div className={styles.headerActions}>
+        <div className={styles.carrierDetails}>
+          <div className={styles.carrierHeader}>
+            <h3 className={styles.carrierName}>
+              {orderData.title || 'Transport Company'}
+            </h3>
+            <div className={styles.ratingStars}>
+              {[...Array(5)].map((_, i) => (
+                <svg
+                  key={`star-${i}`}
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill={i < 4 ? "#FFB800" : "#E5E7EB"}
+                  className={styles.starIcon}
+                >
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                </svg>
+              ))}
+            </div>
+          </div>
+          <p className={styles.carrierAddress}>
+            {formatAddress(orderData.pickupAddress)}
+          </p>
+        </div>
+      </div>
+      <div className={styles.carrierActions}>
+      
+      
           {isInTransitStatus ? (
-            <div className={styles.inTransitActions}>
+            <div className='d-flex align-items-center gap-2'>
               <button className={styles.secondaryButton} onClick={handleTrackOrder}>
                 Track Order
               </button>
@@ -216,19 +249,23 @@ export default function SellerOrderSummary({
           Submit
         </button> : null}
         </div>
-      </div>
+        {/* <button className={styles.moreButton}>
+          <MoreVertical size={16} />
+        </button> */}
+      
+    </div>
 
-      {/* Transaction Details Section */}
-      {
-        orderData?.orderStatus === 'DELIVERED'? (
-          <>
-          <SellerRatingSection/>
-          </>
-        )
+    {/* Shipment Details Section - Only show when transxOrderDetails has data */}
+    {
+      orderData?.orderStatus === 'DELIVERED' ? (
+        <>
+        <SellerRatingSection/>
+        </>
+      )
       :
       <>
-      <div className={styles.transactionDetails}>
-        <div className={styles.detailsColumn}>
+        <div className={styles.shipmentDetails}>
+    <div className={styles.detailsColumn}>
           <div className={styles.detailRow}>
             <span className={styles.detailLabel}>RFQ ID:</span>
             <span className={styles.detailValue}>{rfqId}</span>
@@ -284,60 +321,65 @@ export default function SellerOrderSummary({
             <span className={styles.detailValue}>{vehicle}</span>
           </div>
         </div>
-      </div>
-      </>
-}
-
-      <ConfirmItemsModal
-        open={showAcceptModal}
-        boxes={boxes.length > 0 ? boxes : ['No packages available']}
-        onClose={() => setShowAcceptModal(false)}
-        onScanQr={() => {
-          setShowAcceptModal(false);
-          setShowQrModal(true);
-        }}
-      />
-
-      {showQrModal && (
-          
-    <QRCodeModal
-    onClose={() => setShowQrModal(false)}
-    setshowNftReceivedCard={setshowNftReceivedCard}
-    setFlyDown={setFlyDown}
-    transxOrderId={orderData?.id}
-     
-      
-    />
-      )}
-        {showNftReceivedCard && (
-          <NftReceivedCard
-            flipped={flipped}
-            setFlipped={setFlipped}
-            vanished={vanished}
-            setVanished={setVanished}
-            initial={initial}
-            setInitial={setInitial}
-          
-            refetchData={()=>{
-
-               refetchOrderDetails();
-            }}
-            order={orderData}
-            id={orderData?.id}
-            name={
-              orderData?.PoType === 'Seller'
-                ? orderData?.seller?.businessName
-                : orderData?.PoType === 'Ppd'
-                ? orderData?.ppd?.businessName
-                : orderData?.PoType === 'Transx'
-                ? orderData?.transx?.businessName
-                : ''
-            }
-            setshowNftReceivedCard={setshowNftReceivedCard}
-            isfly={isflyDown}
-          />
-        )}
     </div>
+      </>
+    }
+    
+<ConfirmItemsModal
+open={showAcceptModal}
+boxes={boxes.length > 0 ? boxes : ['No packages available']}
+onClose={() => setShowAcceptModal(false)}
+onScanQr={() => {
+  setShowAcceptModal(false);
+  setShowQrModal(true);
+}}
+/>
+
+{showQrModal && (
+  
+<QRCodeModal
+onClose={() => setShowQrModal(false)}
+setshowNftReceivedCard={setshowNftReceivedCard}
+setFlyDown={setFlyDown}
+transxOrderId={orderData?.id}
+displaydata={orderData}
+
+
+/>
+ )}
+{showNftReceivedCard && (
+  <NftReceivedCard
+    flipped={flipped}
+    setFlipped={setFlipped}
+    vanished={vanished}
+    setVanished={setVanished}
+    initial={initial}
+    setInitial={setInitial}
+  
+    refetchData={()=>{
+
+       refetchOrderDetails();
+    }}
+    order={orderData}
+    id={orderData?.id}
+    name={
+      orderData?.PoType === 'Seller'
+        ? orderData?.seller?.businessName
+        : orderData?.PoType === 'Ppd'
+        ? orderData?.ppd?.businessName
+        : orderData?.PoType === 'Transx'
+        ? orderData?.transx?.businessName
+        : ''
+    }
+    setshowNftReceivedCard={setshowNftReceivedCard}
+    isfly={isflyDown}
+  />
+)}
+  
+  </>
+    
+ 
   );
 }
+
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { GET_CURRENT_ORDER_STATUS, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { UPDATE_ONHOLD_STATUS } from 'apps/buyer/graphql/queries/order';
@@ -8,6 +8,8 @@ import toast from 'react-hot-toast';
 import MaterialProvisioningCard from './material-provisioning-card';
 import styles from './new-rfq.module.css';
 import SellerOrderSummary from './seller-order-summary';
+import { OrderStatusStepper } from '@wtx/shared/ui';
+import { ThirdPartySection } from './third-party-section';
 
 // All steps in order
 const allSteps = [
@@ -75,6 +77,18 @@ interface RFQStatusTrackerProps {
     id?: string;
     createdAt?: string;
   };
+  handleassign?: any;
+  selectedRFQ?: any;
+  isassigning?: any;
+  searchTerm?:any;
+  setSearchTerm?: any;
+  readyItems?: any;
+  rfqs?: any;
+  handleAssign?:any;
+  getVendorName?:any;
+  getBoxCount?:any;
+  rfqloading?:any;
+  handleToggleSelect?:any;
 }
 
 // Map API status values to display steps
@@ -108,6 +122,7 @@ const mapApiStatusToStep = (apiStatus: string): string => {
 };
 
 export default function RFQStatusTracker({ 
+  handleToggleSelect,
   currentStatus = 'Accepted',
   className = '',
   orderId,
@@ -130,6 +145,17 @@ export default function RFQStatusTracker({
   quoteData,
   refetchOrderDetails,
   rfqData,
+  handleassign,
+  selectedRFQ,
+  isassigning,
+  searchTerm,
+  setSearchTerm,
+  readyItems,
+  rfqs,
+  handleAssign,
+  getVendorName,
+  getBoxCount,
+  rfqloading,
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedOrders, setSelectedOrders] = useState<Record<number, any[]>>({}); // Track multiple selected orders for each material
@@ -158,6 +184,13 @@ export default function RFQStatusTracker({
       fetchPolicy: 'network-only',
     }
   );
+  const isProcessingStatus = useMemo(() => {
+    if (!orderData) return false;
+    return (
+      orderData.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+      orderData.orderStatus === 'READY_FOR_PICKUP_BUYER'
+    );
+  }, [orderData]);
 
   // Use the appropriate data based on which query was called
   const orderStatusData = orderId ? orderStatusDataByOrderId : orderStatusDataByRfqId;
@@ -347,7 +380,7 @@ export default function RFQStatusTracker({
 
   return (
     <div className={`${styles.progressTracker} ${className}`}>
-      <div className={styles.stageLabelsContainer}>
+      {/* <div className={styles.stageLabelsContainer}>
         <div className={styles.stageLabelWrapper} style={{ flex: communicationStageCount }}>
           <div className={styles.stageLabel}>Communication Stage</div>
         </div>
@@ -387,7 +420,8 @@ export default function RFQStatusTracker({
             );
           })}
         </div>
-      </div>
+      </div> */}
+      <OrderStatusStepper currentStatus={statusToUse} timeline={timeline} />
 
       {/* Pay Button Section - Show based on timeline and status */}
       {
@@ -409,6 +443,25 @@ export default function RFQStatusTracker({
           </button>
         </div>
       )}
+
+     {/* Transport Arrangement Section */}
+     {isProcessingStatus && orderData?.remainingBoxes > 0 && (
+    <ThirdPartySection
+    readyItems={readyItems}
+    rfqs={rfqs}
+    getVendorName={getVendorName}
+    getBoxCount={getBoxCount}
+    rfqloading={rfqloading}
+    handleToggleSelect={handleToggleSelect}
+    handleAssign={handleAssign}
+    selectedRFQ={selectedRFQ}
+    isassigning={isassigning}
+    searchTerm={searchTerm}
+    setSearchTerm={setSearchTerm}
+    orderData={orderData}
+
+    />
+    )}
 
       {/* Payment Verified Action Section - Show when On Hold based on timeline or status */}
       {orderStatusData?.getCurrentOrderStatus?.data?.orderStatus === 'ON_HOLD' && (
