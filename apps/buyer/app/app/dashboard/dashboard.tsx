@@ -262,7 +262,7 @@ const Dashboard = () => {
     <Spinner show={profileLoader || dashboardLoader}>
       <>
         <IntercomDemo />
-        <div className="buyer-dashboard">
+        <div>
           <div className="dashboard-top">
             <div>
               <h1 className="welcome-title">Welcome , {firstName}</h1>

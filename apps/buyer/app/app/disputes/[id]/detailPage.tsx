@@ -8,18 +8,12 @@ import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
 import { capitalizeString } from 'apps/buyer/utils/functions';
 import { DisputeMessageCard, ReplyModal } from 'apps/buyer/components';
+import styles from './detailPage.module.css';
 // api
 import {
   ADD_COMMENT_API,
   GET_TICKET_API,
 } from 'apps/buyer/graphql/mutation/disputes';
-
-interface Attachment {
-  id: string;
-  name: string;
-  type: string;
-  url: string;
-}
 
 const DetailPage = () => {
   // get ticket id from route
@@ -27,6 +21,19 @@ const DetailPage = () => {
   // states
   const [ticketDetails, setTicketDetails] = useState<any>(null);
   const [showReplyModal, setShowReplyModal] = useState<boolean>(false);
+  // computed data
+  const requesterEmail =
+    ticketDetails?.requester?.email ||
+    ticketDetails?.email ||
+    (typeof window !== 'undefined'
+      ? window?.localStorage?.getItem('email')
+      : null);
+  const attachments =
+    ticketDetails?.comments?.flatMap((comment: any) => comment?.attachments || []) || [];
+  const formattedStatus = ticketDetails?.status
+    ? capitalizeString(ticketDetails?.status?.replace(/_/g, ' '))
+    : 'New';
+  const subjectValue = ticketDetails?.subject || 'Order related';
 
   // api
   const [getTicketAction, { loading: getTicketLoading }] =
@@ -37,6 +44,13 @@ const DetailPage = () => {
   // opens reply modal
   const openReplyModal = () => {
     setShowReplyModal(true);
+  };
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      window.location.href = '/app/disputes';
+    }
   };
 
   // function to handle get ticket
@@ -78,7 +92,6 @@ const DetailPage = () => {
     }
   };
 
-
   // check for ticket id
   useEffect(() => {
     if (id) {
@@ -93,57 +106,150 @@ const DetailPage = () => {
   return (
     <>
       <Spinner show={getTicketLoading}>
-        <div className="mt-2">
-          <div className="d-flex justify-content-start">
-            <button
-              className="btn btn-dark btn-sm"
-              onClick={() => {
-                window.location.href = '/app/disputes';
+        <div className={styles.page}>
+          <div className={styles.header}>
+            <span
+              role="button"
+              tabIndex={0}
+              className={styles.backArrow}
+              onClick={handleBack}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  handleBack();
+                }
               }}
+              aria-label="Back to disputes list"
             >
-              Back
-            </button>
-          </div>
-            <div className="d-flex flex-column justify-content-between pt-2">
-              <h6>Ticket ID : {ticketDetails?.id}</h6>
-              <h6>
-                Subject : {ticketDetails?.subject}
-              </h6>
-              <h6>Status : {capitalizeString(ticketDetails?.status)}</h6>
+              &larr;
+            </span>
+            <div>
+              <h1 className={styles.pageTitle}>Disputes Detail</h1>
             </div>
-          <div className="col-xl-12 col-12 max-h-60vh dispute-back-content p-4 rounded">
-            {/* ticket details */}
-            {/* comments */}
-            {ticketDetails?.comments?.length &&
-              ticketDetails?.comments?.map((item: any, index: number) => (
-                <DisputeMessageCard
-                  key={item?.id}
-                  from={item?.via?.channel}
-                  content={item?.html_body}
-                  creationTime={item?.created_at}
-                  attachments={item?.attachments}
-                />
-              ))}
-            {/* reply on ticket if not solved yet */}
           </div>
-            {ticketDetails?.status !== 'solved' && (
-              <div className="d-flex justify-content-center mt-2">
-                <button className="btn btn-dark" onClick={openReplyModal}>
-                  Reply
-                </button>
+
+          <div className={styles.detailCard}>
+            <div className={styles.ticketHeader}>
+              <span className={styles.ticketLabel}>Ticket ID:</span>
+              <span className={styles.ticketValue}>
+                {ticketDetails?.id || id || 'N/A'}
+              </span>
+            </div>
+            <div className={styles.sectionDivider} />
+            <div className={styles.infoGrid}>
+              <div className={styles.infoLeft}>
+                <div className={styles.infoRow}>
+                  <span className={styles.label}>To</span>
+                  <span className={styles.value}>Support Team</span>
+                </div>
+                <div className={styles.infoRow}>
+                  <span className={styles.label}>Status</span>
+                  <span className={styles.value}>{formattedStatus}</span>
+                </div>
+                <div className={styles.infoRow}>
+                  <span className={styles.label}>Subject</span>
+                  <span className={styles.value}>{subjectValue}</span>
+                </div>
               </div>
-            )}
-          {/* reply modal */}
-          {showReplyModal && (
-            <ReplyModal
-              isLoading={addCommentLoading}
-              onClose={() => setShowReplyModal(false)}
-              onSubmit={(replyContent: string, uploads: string[]) =>
-                handleReplySubmit(replyContent, uploads)
-              }
-            />
+              <div className={styles.verticalDivider} />
+              <div className={styles.infoRight}>
+                <div className={styles.infoRow}>
+                  <span className={styles.label}>From</span>
+                  <span className={styles.value}>{requesterEmail || 'N/A'}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.sectionCard}>
+            <div className={styles.sectionHeader}>Attachments</div>
+            <div className={styles.sectionDivider} />
+            <div className={styles.attachmentWrap}>
+              {attachments?.length ? (
+                <div className={styles.attachmentGrid}>
+                  {attachments?.map((attachment: any, index: number) => {
+                    const url = attachment?.content_url || attachment?.url;
+                    const isImage =
+                      attachment?.content_type?.startsWith('image') ||
+                      (url && /\.(png|jpe?g|gif|webp)$/i.test(url));
+
+                    return (
+                      <div
+                        key={attachment?.id || attachment?.file_name || index}
+                        className={styles.attachmentItem}
+                      >
+                        {isImage && url ? (
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles.previewLink}
+                          >
+                            <img
+                              src={url}
+                              alt={attachment?.file_name || 'Attachment'}
+                              className={styles.attachmentImage}
+                            />
+                          </a>
+                        ) : (
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles.fileLink}
+                          >
+                            {attachment?.file_name || 'View file'}
+                          </a>
+                        )}
+                        {attachment?.file_name && (
+                          <span className={styles.attachmentName}>
+                            {attachment?.file_name}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className={styles.emptyText}>No attachments added.</p>
+              )}
+            </div>
+          </div>
+
+          {ticketDetails?.comments?.length ? (
+            <div className={styles.sectionCard}>
+              <div className={styles.sectionDivider} />
+              <div className={styles.messageList}>
+                {ticketDetails?.comments?.map((item: any) => (
+                  <DisputeMessageCard
+                    key={item?.id}
+                    from={item?.via?.channel}
+                    content={item?.html_body}
+                    creationTime={item?.created_at}
+                    attachments={item?.attachments}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {ticketDetails?.status !== 'solved' && (
+            <div className={styles.replyRow}>
+              <button className={styles.replyButton} onClick={openReplyModal}>
+                Reply
+              </button>
+            </div>
           )}
         </div>
+        {/* reply modal */}
+        {showReplyModal && (
+          <ReplyModal
+            isLoading={addCommentLoading}
+            onClose={() => setShowReplyModal(false)}
+            onSubmit={(replyContent: string, uploads: string[]) =>
+              handleReplySubmit(replyContent, uploads)
+            }
+          />
+        )}
       </Spinner>
     </>
   );
