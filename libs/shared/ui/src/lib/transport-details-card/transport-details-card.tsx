@@ -34,12 +34,14 @@ export interface TransportDetailsCardProps {
   packages?: TransportPackage[];
   trackerData?: TransportTrackerData | null;
   pickupAddress?: TransportPickupAddress | null;
+  integrityTracker?: boolean;
 }
 
 export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   packages = [],
   trackerData,
   pickupAddress,
+  integrityTracker,
 }) => {
   const hasPackages = packages && packages.length > 0;
   const hasTracker = Boolean(trackerData);
@@ -113,7 +115,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
               </div>
             ))}
 
-          {hasTracker && (
+          {hasTracker && integrityTracker && (
             <div className={styles.section}>
               <div className={styles.sectionTitle}>Package dimension/weight</div>
 

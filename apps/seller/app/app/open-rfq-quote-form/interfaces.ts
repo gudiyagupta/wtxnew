@@ -28,6 +28,7 @@ export interface RfqProps {
   quantity: string;
   unit: string;
   detailRequirements: string;
+  preferredLocation?:string;
   integrityTracker: boolean;
   expiryDate?: string;
 }
