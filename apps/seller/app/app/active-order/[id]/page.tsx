@@ -486,6 +486,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             packages={quoteData.packageDimensions || []}
             trackerData={quoteData.trackerData}
             pickupAddress={quoteData.pickUpAddress}
+            farmName={orderData?.farmData?.farmName}
           />
         )}
 
@@ -497,7 +498,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               ? 'Yes'
               : orderData.furtherNegotiationPossible === false
               ? 'No'
-              : 'N/A'
+              : 'No'
           }
         />
       </div>

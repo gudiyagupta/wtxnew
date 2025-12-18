@@ -174,6 +174,7 @@ export default function SellerOrder({
             packages={quoteData.packageDimensions || []}
             trackerData={quoteData.trackerData}
             pickupAddress={quoteData.pickUpAddress}
+            farmName={orderData?.farmData?.farmName}
           />
         )}
 
@@ -185,7 +186,7 @@ export default function SellerOrder({
               ? 'Yes'
               : orderData.furtherNegotiationPossible === false
               ? 'No'
-              : 'N/A'
+              : 'No'
           }
         />
 
