@@ -100,7 +100,7 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     sellerName: sellerName,
     sellerImage: quote?.sellerImage?.image || quote?.ppdImage?.image || quote?.transxImage?.image || '',
     isVerified: false, // Not available in current query
-    rating: 0, // Not available in current query
+    rating: quote?.averageRating || 0, // Not available in current query
     address: address,
     farmName: quote?.farmName || rfq?.farmName || '',
     isSelectedForPayment: sourcing === 'PpdrRFQ' 
@@ -503,6 +503,108 @@ export default function QuoteDetailPage({
     // window.location.href = `/app/rfq`;
     setShowRedirectButton(false);
   };
+
+  // Download HTML function
+  const downloadHTML = () => {
+    try {
+      // Get the main container element
+      const container = document.querySelector(`.${styles.container}`);
+      if (!container) {
+        toast.error('Content not found');
+        return;
+      }
+
+      // Clone the container to avoid modifying the original
+      const clonedContainer = container.cloneNode(true) as HTMLElement;
+
+      // Get all stylesheets and inline styles
+      const allStyles: string[] = [];
+      
+      // Get styles from all stylesheets
+      const styleSheets = Array.from(document.styleSheets);
+      styleSheets.forEach((sheet) => {
+        try {
+          const rules = Array.from(sheet.cssRules || sheet.rules || []);
+          rules.forEach((rule) => {
+            if (rule instanceof CSSStyleRule) {
+              allStyles.push(rule.cssText);
+            } else if (rule instanceof CSSMediaRule) {
+              allStyles.push(rule.cssText);
+            } else if (rule instanceof CSSKeyframesRule) {
+              allStyles.push(rule.cssText);
+            }
+          });
+        } catch (e) {
+          // Cross-origin stylesheets may throw errors, skip them
+        }
+      });
+
+      // Get inline styles from style tags
+      const styleTags = Array.from(document.querySelectorAll('style'));
+      styleTags.forEach((styleTag) => {
+        if (styleTag.textContent) {
+          allStyles.push(styleTag.textContent);
+        }
+      });
+
+      // Create a complete HTML document
+      const htmlContent = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RFQ Quote Details - ${rfqData?.productName || 'Quote'}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            padding: 20px;
+            background-color: #f5f5f5;
+            line-height: 1.6;
+        }
+        ${allStyles.join('\n')}
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+            }
+            @page {
+                margin: 1cm;
+            }
+        }
+    </style>
+</head>
+<body>
+    ${clonedContainer.innerHTML}
+</body>
+</html>
+      `.trim();
+
+      // Create a blob and download
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      const fileName = `RFQ-Quote-${quoteId || 'details'}-${new Date().toISOString().split('T')[0]}.html`;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      
+      toast.success('HTML file downloaded successfully');
+    } catch (error: any) {
+      console.error('Error downloading HTML:', error);
+      toast.error('Failed to download HTML file');
+    }
+  };
   // Mark as Read
   const MarkQuoteRead = async () => {
     if (!quoteId) return;
@@ -745,7 +847,11 @@ export default function QuoteDetailPage({
             </div>
             {
               !rfqData?.isSelectedForPayment && (
-                <button className={styles.statusButton} aria-label="Print">
+                <button 
+                  className={styles.statusButton} 
+                  aria-label="Print"
+                  onClick={downloadHTML}
+                >
                   <Printer size={30} />
                 </button>
               )
@@ -900,19 +1006,22 @@ export default function QuoteDetailPage({
           {quoteData && (
             <div className={styles.profileSection}>
               {/* Verified Profile Badge */}
+              {
+                quoteData?.sellerVerified && (
               <div className={styles.verifiedBadgeContainer}>
                 <div className={styles.verifiedBadge}>
                  
                  
                 </div>
               </div>
+             ) }
 
               {/* Profile Card */}
               <div className={styles.profileCard}>
                 {/* Logo Section */}
                
                    
-                      <img src={PROFILE_LOG_ICON.src} className={styles.logoSection} alt="Profile Logo" width={58} height={58} />
+                      <img src={quoteData?.sellerImage?.image || PROFILE_LOG_ICON.src} className={styles.logoSection} alt="Profile Logo" width={58} height={58} />
                    
                     
               
@@ -926,7 +1035,7 @@ export default function QuoteDetailPage({
                         : quoteCardData?.farmName || quoteData?.sellerName || quoteData?.ppdName || rfqData?.sellerName || 'Company Name'}
                     </h3>
                     <div className={styles.ratingStars}>
-                      {[...Array(5)].map((_, i) => (
+                      {[...Array(quoteData?.averageRating || 0)].map((_, i) => (
                         <svg
                           key={`star-${i}`}
                           width="16"

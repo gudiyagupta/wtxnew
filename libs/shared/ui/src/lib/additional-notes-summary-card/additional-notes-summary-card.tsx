@@ -15,7 +15,7 @@ export const AdditionalNotesSummaryCard: React.FC<AdditionalNotesSummaryCardProp
   const furtherText =
     furtherNegotiationText && furtherNegotiationText.trim().length > 0
       ? furtherNegotiationText
-      : 'N/A';
+      : 'No';
 
   return (
     <div className={styles.card}>

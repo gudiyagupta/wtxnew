@@ -338,7 +338,7 @@ export const QuoteCard = ({
             {/* {quote.rating > 0 && ( */}
             
               <div className={`${styles.stars} d-flex align-items-center gap-1 mb-4`}>
-                {[...Array(5)].map((_, i) => (
+                {[...Array(quote?.rating || 0)].map((_, i) => (
                   <svg
                     key={`star-${i}`}
                     width="14"
