@@ -12,7 +12,6 @@ import {
   ChangeRequestCard,
   QuotationFormCard,
   PickupAddressCard,
-  PackageDimensionsCard,
   TrackerRequirementCard,
   AdditionalNotesCard,
   ContentCard,
@@ -52,6 +51,7 @@ import { GET_TRACKER_INVENTORY } from 'apps/seller/graphql/queries/tracker';
 import StockWarningModal from '../../../../components/modal/StockWarningModal';
 import moment from 'moment';
 import { Edit3, MessageCircle } from 'lucide-react';
+import { PackageDimensionsCard } from '../package-dimensions-card';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -1244,7 +1244,7 @@ console.log("formdata",formData)
                                             states={states}
                                             cities={cities}
                                           />
-                                          <div className="d-flex gap-2 mt-3">
+                                          <div className="d-flex gap-2 mt-5">
                                             <button
                                               type="button"
                                               className="btn btn-primary"
