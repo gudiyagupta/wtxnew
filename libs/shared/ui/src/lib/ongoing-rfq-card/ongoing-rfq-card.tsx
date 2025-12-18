@@ -3,6 +3,8 @@
 import React, { useCallback } from 'react';
 import styles from './ongoing-rfq-card.module.css';
 import { RfqItem, RfqStatus } from '../rfq-card/types';
+import messageIcon from '../../assets/message-icon.svg';
+import Image from 'next/image';
 
 type ToneKey = 'Success' | 'Warning' | 'Info' | 'Neutral' | 'Danger';
 
@@ -202,7 +204,7 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
             onClick={handleMessageClick}
             aria-label="View messages"
           >
-            <i className="bi bi-chat-dots fs-2" />
+            <Image src={messageIcon} alt="Messages" width={26} height={26} />
           </button>
           {rfq.hasChangeRequest && (
             <button
