@@ -1,0 +1,269 @@
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.backArrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 22px;
+  color: #111827;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease-in-out;
+}
+
+.backArrow:hover,
+.backArrow:focus-visible {
+  transform: translateX(-2px);
+}
+
+.pageTitle {
+  margin: 0;
+  color: #111827;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.subTitle {
+  margin: 4px 0 0;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.detailCard {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  margin-bottom: 26px;
+  overflow: hidden;
+}
+
+.ticketHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px 10px;
+}
+
+.ticketLabel {
+  color: #111827;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.ticketValue {
+  color: #111827;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.infoGrid {
+  display: flex;
+  align-items: stretch;
+  padding: 12px 16px 16px;
+}
+
+.infoLeft {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.infoRight {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: flex-start;
+}
+
+.verticalDivider {
+  width: 1px;
+  background: #e5e7eb;
+  margin: 0 16px;
+}
+
+.infoRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  column-gap: 24px;
+}
+
+.label {
+  color: #6b7280;
+  font-weight: 700;
+  font-size: 14px;
+  min-width: 64px;
+}
+
+.value {
+  color: #393939;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-align: right;
+  word-break: break-word;
+}
+
+.sectionCard {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  margin-bottom: 26px;
+  overflow: hidden;
+}
+
+.sectionHeader {
+  padding: 14px 16px 10px;
+  font-weight: 800;
+  color: #111827;
+  font-size: 18px;
+  margin: 0;
+}
+
+.sectionDivider {
+  height: 1px;
+  background: #e5e7eb;
+}
+
+.attachmentWrap {
+  padding: 14px 16px 18px;
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+}
+
+.attachmentGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  width: 100%;
+}
+
+.attachmentItem {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 10px;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.attachmentImage {
+  width: 120px;
+  height: 96px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+}
+
+.previewLink {
+  display: inline-flex;
+}
+
+.fileLink {
+  color: #183b59;
+  font-weight: 700;
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.fileLink:hover {
+  text-decoration: underline;
+}
+
+.attachmentName {
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.emptyText {
+  margin: 0;
+  color: #9ca3af;
+  font-weight: 600;
+}
+
+
+
+.replyRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+  padding-bottom: 12px;
+}
+
+.replyButton {
+  background: #183b59;
+  color: #ffffff;
+  border: 1px solid #183b59;
+  border-radius: 10px;
+  width: 85px;
+  height: 39px;
+  padding: 8px 12px;
+  font-weight: 700;
+  min-width: unset;
+  box-shadow: none;
+  transition: all 0.15s ease-in-out;
+}
+
+.replyButton:hover {
+  background: #0f274b;
+  border-color: #0f274b;
+}
+
+@media (max-width: 900px) {
+  .infoGrid {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .verticalDivider {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 12px 12px 28px;
+  }
+
+  .header {
+    align-items: center;
+  }
+
+  .pageTitle {
+    font-size: 20px;
+  }
+
+  .detailCard,
+  .sectionCard {
+    padding: 14px 14px 16px;
+  }
+
+  .attachmentWrap {
+    padding: 14px;
+  }
+}
