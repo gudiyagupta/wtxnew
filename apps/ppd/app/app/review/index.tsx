@@ -1,6 +1,5 @@
 'use client';
 
-import { TableHeader } from '@wtx/shared/ui';
 import React, { useState } from 'react';
 
 // Static imports
@@ -33,24 +32,9 @@ const RFQ = () => {
     <div className="table-tabs rounded poContainer">
       <Tabs options={options} updateState={updateOptions} />
       <div className="mt-5">
-        <h2 className="table-title">Reviews</h2>
-        <div style={{ marginRight: '-10px' }}>
-          <TableHeader
-            isCalendar={false}
-            customFilter
-            statusOptions={['Filter 1']}
-            onFilter={() => {
-              setOpen(!open);
-            }}
-            // onChange={(e: any) => {
-            //   setSearchParam(e.target.value);
-            // }}
-            // handleChange={(e: any) => setSelectFilter(e.target.value)}
-          />
-        </div>
         {options[0]?.status && (
           <>
-            <SellerReviews />
+            <SellerReviews onOpenFilters={() => setOpen(true)} />
           </>
         )}
         {options[1]?.status && (
