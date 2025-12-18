@@ -45,6 +45,7 @@ import { AddSellerQuoteRecommendation } from 'apps/seller/utils/axiosClient';
 
 interface RfqProps {
   id: string;
+  preferredLocation?: string;
   isFutureHarvest: boolean;
   futureHarvestDateRange: {
     startDate: string;
@@ -784,6 +785,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                             id: id,
                             productName: rfqDetails.productName,
                             createdAt: rfqDetails.createdAt,
+                          
                             quantity: String(rfqDetails.quantity),
                             unit: rfqDetails.unit,
                             detailRequirements: rfqDetails.additionalNotes,
@@ -803,6 +805,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       businessDetails={businessDetails}
                       businessAddress={businessAddress}
                       formatDate={formatDate}
+                      preferredVendorLocation={rfqDetails?.preferredLocation}
                     />
                   </div>
                 </div>
@@ -857,8 +860,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                           : 'N/A'
                       }
                       productImageUrl={
-                        productListData?.find((p: any) => p.id === matchedItem?.productId)
-                          ?.images?.[0]
+                        // productListData?.find((p: any) => p.id === matchedItem?.productId)
+                        //   ?.images?.[0]
+                        matchedItem?.productImage
                       }
                       productName={matchedItem?.productName || 'N/A'}
                       productMeta={[
@@ -882,6 +886,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         packages={matchedItem?.packageDimensions || []}
                         trackerData={matchedItem?.trackerData}
                         pickupAddress={matchedItem?.pickUpAddress}
+                        integrityTracker={matchedItem?.integrityTracker}
                       />
                     )}
 

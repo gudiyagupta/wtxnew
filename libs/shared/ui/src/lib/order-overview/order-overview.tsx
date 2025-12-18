@@ -38,6 +38,7 @@ export interface OrderOverviewProps {
     quoteCreatedAt?: string;
     updatedAt?: string;
     pickupDate?: string;
+    averageRating?: number;
     currency?: string;
     subTotal?: number;
     total?: number;
@@ -94,7 +95,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, classNa
   ].filter(Boolean).join(', ') || 'N/A';
 
   // Rating - default to 4.7 if not available
-  const rating = 4.7;
+  const rating = orderData.averageRating || 0;
 
   // Order identifiers
   const quoteId =

@@ -329,7 +329,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                         <span>
                           {(productDetails.rating ||
                             productDetails.ratingValue ||
-                            4.7)?.toFixed(1)}
+                            0.0)?.toFixed(1)}
                         </span>
                         <span style={{ color: '#000', fontSize: '16px', lineHeight: '1' }}>★</span>
                       </div>

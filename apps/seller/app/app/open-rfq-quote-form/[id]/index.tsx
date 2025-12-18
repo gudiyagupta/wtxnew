@@ -1045,6 +1045,7 @@ console.log("formdata",formData)
                           businessDetails={businessDetails}
                           businessAddress={businessAddress}
                           formatDate={formatDate}
+                          preferredVendorLocation={rfqDetails?.preferredLocation}
                         />
                       ) : (
                         <>
@@ -1361,6 +1362,9 @@ console.log("formdata",formData)
 
 
                             {/* Tracker Requirements */}
+                            {
+                              rfqDetails?.integrityTracker &&
+                            
                             <TrackerRequirementCard
                               requiredTrackersOn={requiredTrackersOn}
                               onRequiredTrackersOnChange={(value) => setRequiredTrackersOn(value)}
@@ -1372,7 +1376,7 @@ console.log("formdata",formData)
                                 }));
                               }}
                               trackerCost={formData?.trackerCost}
-                              integrityTrackerRequired={rfqDetails?.integrityTracker !== false}
+                              integrityTrackerRequired={rfqDetails?.integrityTracker ? true : false}
                               integrityTrackerMessage="Buyer has set Integrity Tracker as 'No'. If you add trackers, you will be responsible for the charges."
                               inventoryCount={trackerCurrentStock}
                               onPurchaseTracker={() => {
@@ -1386,6 +1390,7 @@ console.log("formdata",formData)
                                 </Tooltip>
                               }
                             />
+}
 
                             {/* Additional Notes and Supporting Documents */}
                             <AdditionalNotesCard

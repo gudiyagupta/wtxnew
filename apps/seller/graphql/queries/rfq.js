@@ -520,6 +520,8 @@ export const GET_SELLER_RFQ_DETAIL = gql`
           deleted
           detailRequirements
           estimateTime
+          expectedPrice
+          preferredLocation
           expiryDate
           HSNCode
           id
@@ -674,119 +676,136 @@ export const GET_SELLER_RFQ_DETAIL = gql`
   }
 `;
 export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL = gql`
-  query Data($rfqId: ID!, $status: Status) {
-    getProductByQuoteID(rfqID: $rfqId, status: $status) {
-      data {
-       isFutureHarvest
+ query Data($rfqId: ID!, $status: Status) {
+  getProductByQuoteID(rfqID: $rfqId, status: $status) {
+    data {
+      expiryDate
+      attachments {
+        url
+        name
+        type
+        size
+        id
+      }
+      additionalNotes
+      categoryId
+      estimateTime
+      furtherNegotiationPossible
+      HSNCode
+      minOrderQuantity
+      overallPrice
+      packageDimensions {
+        boxCount
+        height
+        length
+        measurementUnit
+        unit
+        weight
+        width
+      }
+      pickUpAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        state
+        zipCode
+      }
+      productId
+      productName
+      categoryName
+      productQuotePrice
+      subCategoryId
+      subCategoryName
+      changeRequest {
+        message
+        read
+      }
+      trackerData {
+        pallets
+        boxesPerPallet
+        trackerPerPallet
+        trackerRequired
+        trackerCost
+        isPayed
+        trackerOrderStatus
+        trackingLink
+        trackerOrderDate
+      }
+      customizationDetails {
+        id
+        name
+        type
+        url
+      }
+      createdAt
+      updatedAt
+      quantity
+      productUnitPrice
+      sellerPoId
+      unit
+      buyerData {
+        address {
+          address_line1
+          address_line2
+          city
+          country
+          country_code
+          label
+          latitude
+          location
+          longitude
+          postal_code
+          state
+          state_code
+        }
+        businessName
+        businessType
+        createdAt
+        fullName
+        image
+        name
+        onboardedStatus
+        phone
+        registeredEmail
+        updatedAt
+        userStatus
+      }
+      isSampleOrder
+      status
+      orderStatus
+      integrityTracker
+      farmLocation {
+        lat
+        lan
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        state
+        zipCode
+      }
+      quoteId
+      isFutureHarvest
       futureHarvestStatus
       futureHarvestDateRange {
         startDate
         endDate
       }
-        additionalNotes
-        categoryId
-        estimateTime
-        furtherNegotiationPossible
-        HSNCode
-        minOrderQuantity
-        overallPrice
-        packageDimensions {
-          boxCount
-          height
-          length
-          measurementUnit
-          unit
-          weight
-          width
-        }
-        pickUpAddress {
-          addressLine1
-          addressLine2
-          city
-          country
-          state
-          zipCode
-        }
-        productId
-        productName
-        categoryName
-        productQuotePrice
-        subCategoryId
-        subCategoryName
-        changeRequest {
-          message
-          read
-        }
-        trackerData {
-          pallets
-          boxesPerPallet
-          trackerPerPallet
-          trackerRequired
-          trackerCost
-          isPayed
-          trackerOrderStatus
-          trackingLink
-          trackerOrderDate
-        }
-        customizationDetails {
-          id
-          name
-          type
-          url
-        }
-        createdAt
-        updatedAt
-        quantity
-        productUnitPrice
-        sellerPoId
-        unit
-        buyerData {
-          address {
-            address_line1
-            address_line2
-            city
-            country
-            country_code
-            label
-            latitude
-            location
-            longitude
-            postal_code
-            state
-            state_code
-          }
-          businessName
-          businessType
-          createdAt
-          fullName
-          image
-          name
-          onboardedStatus
-          phone
-          registeredEmail
-          updatedAt
-          userStatus
-        }
-        isSampleOrder
-        status
-        orderStatus
-        integrityTracker
-        farmLocation {
-          lat
-          lan
-          addressLine1
-          addressLine2
-          city
-          country
-          latitude
-          longitude
-          state
-          zipCode
-        }
-        quoteId
-      }
+      averageRating
+      preferredLocation
+      productImage
+      businessName
+      sellerName
+      phone
+      rfqId
     }
+    message
+    success
   }
+}
 `;
 
 export const GET_COMBINED_RFQS = gql`
@@ -803,6 +822,7 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       detailRequirements
       createdFor
       status
+      productQuotePrice
       createdAt
       updatedAt
       buyerId

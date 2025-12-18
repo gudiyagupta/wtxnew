@@ -261,7 +261,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
     : (directExpectedPrice || 'N/A');
 
   const formatPreferredVendorLocation = (): string => {
-    if (!isRawDataMode) return directPreferredVendorLocation || '';
+    if (isRawDataMode) return directPreferredVendorLocation || '';
     
     const buyerAddresses = (rfqDetails as any)?.buyerData?.address || [];
     if (!buyerAddresses || buyerAddresses.length === 0) {
