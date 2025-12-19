@@ -1,12 +1,19 @@
 .emptyState {
   background: #ffffff;
   border-radius: 20px;
-  padding: 30px 20px;
+  padding: 135px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 24px;
+  gap: 61px;
+}
+
+.emptyContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
 }
 
 .emptyIllustration {
@@ -15,34 +22,40 @@
   justify-content: center;
 }
 
+.emptyTextContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .emptyTitle {
   font-family: DM Sans;
   font-weight: 700;
-  font-style: Bold;
   font-size: 20px;
-  line-height: 15px;
+  line-height: 29px;
   letter-spacing: 0%;
   text-align: center;
   color: #393939;
+  margin: 0 !important;
 }
 
 .emptyDescription {
   font-family: DM Sans;
   font-weight: 400;
-  font-style: Regular;
   font-size: 16px;
   line-height: 160%;
   letter-spacing: 0%;
   text-align: center;
   color: #404040;
+  margin: 0 !important;
 }
 
 .emptyActions {
   display: flex;
   flex-direction: column;
-  flex-wrap: wrap;
-  gap: 12px;
+  gap: 16px;
   justify-content: center;
+  align-items: center;
 }
 
 
@@ -51,42 +64,45 @@
   font-size: 16px;
   color: #667085;
 }
+
 .emptyActionsButton {
   background: #404040;
-  border-color: #404040;
-  padding: 8px 20px;
+  border: none;
+  padding: 20px;
   border-radius: 10px;
-  font-weight: 600;
-  height: 50px;
-  width: 320px;
+  width: 352px;
   font-family: DM Sans;
   font-weight: 700;
-  font-style: Bold;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 29px;
   letter-spacing: 0%;
   color: #ffffff;
+  cursor: pointer;
 }
+
 .actionButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 12px 20px;
-  border-radius: 12px;
-  font-weight: 600;
-  font-size: 18px;
-  border: 1px solid transparent;
+  padding: 20px;
+  border-radius: 10px;
+  width: 352px;
   transition: transform 0.2s ease, box-shadow 0.2s ease,
     background-color 0.2s ease, border-color 0.2s ease;
   cursor: pointer;
   white-space: nowrap;
+  font-family: DM Sans;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 29px;
+  letter-spacing: 0%;
 }
 
 .default-active-button {
   background-color: #d7d7d733 !important;
   color: white !important;
 }
+
 .actionButton:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -96,13 +112,10 @@
 
 .actionButtonsecondary {
   background: #ffffff;
-  border-color: #d0d5dd;
+  border: 2px solid #DFDFDF;
   color: #393939;
-  font-family: DM Sans;
-  font-weight: 700;
-  font-style: Bold;
-  font-size: 18px;
 }
+
 .actionButtonsecondary:hover:not(:disabled) {
   background: #f9fafb;
   transform: translateY(-1px);

@@ -7,6 +7,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import ReactDatePicker from 'react-datepicker';
+import { IoWarning, IoCalendarOutline } from 'react-icons/io5';
+import { RiDeleteBinLine } from 'react-icons/ri';
 
 // Static imports
 import ToolTip from '../../../../components/tooltip/variant';
@@ -565,15 +567,15 @@ const ViewRaisedDetails = () => {
       const { data } =
         sourcing !== 'ppd'
           ? await createOpenRFQ({
-              variables: {
-                input: inputPayload,
-              },
-            })
+            variables: {
+              input: inputPayload,
+            },
+          })
           : await createOpenRFQPPD({
-              variables: {
-                input: inputPayload,
-              },
-            });
+            variables: {
+              input: inputPayload,
+            },
+          });
 
       // else {
       //   const { data } = await createOpenRFQPPD({
@@ -675,17 +677,17 @@ const ViewRaisedDetails = () => {
   return (
     <>
       <div className={styles.pageWrapper}>
-        <div className={styles.inner}>
-          <TopHeader
-            backoption={true}
-            title={
-              sourcing === 'ppd'
-                ? 'Need Packers, Processors & Distributors'
-                : sourcing === 'logistics'
+        <TopHeader
+          backoption={true}
+          title={
+            sourcing === 'ppd'
+              ? 'Need Packers, Processors & Distributors'
+              : sourcing === 'logistics'
                 ? 'Need Transport & Logistics'
                 : 'Looking for Sellers & Farmers'
-            }
-          />
+          }
+        />
+        <div className={styles.inner}>
           <Formik
             innerRef={formRef}
             initialValues={initialValues}
@@ -880,7 +882,7 @@ const ViewRaisedDetails = () => {
                   } else {
                     toast.error(
                       saveAddressData?.addMyAddress?.message ||
-                        'Failed to save address'
+                      'Failed to save address'
                     );
                   }
                 } catch (error: any) {
@@ -900,348 +902,353 @@ const ViewRaisedDetails = () => {
               return (
                 <>
                   <form onSubmit={handleSubmit} className={styles.form}>
-                    <div className={styles.fieldGroup}>
-                     
-                      {errors.productName && touched.productName && (
-                        <div className={styles.errorMessage}>
-                          <span className={styles.errorIcon}>⚠</span>
-                          <span>{errors.productName}</span>
-                        </div>
-                      )}
-                      <input
-                        type="text"
-                        id="productName"
-                        name="productName"
-                        className={`${styles.inputControl} ${
-                          errors.productName && touched.productName
+                    <div className={styles.firstSectionWrapper}>
+                      <div className={`${styles.fieldGroup} ${styles.firstInput}`}>
+
+                        {errors.productName && touched.productName && (
+                          <div className={styles.errorMessage}>
+                            <IoWarning className={styles.errorIcon} size={15} />
+                            <span>{errors.productName}</span>
+                          </div>
+                        )}
+                        <input
+                          type="text"
+                          id="productName"
+                          name="productName"
+                          className={`${styles.inputControl} ${errors.productName && touched.productName
                             ? styles.inputError
                             : ''
-                        }`}
-                        placeholder="Enter a title for your requirement*"
-                        value={productName}
-                        onChange={(event) =>
-                          handleProductNameChange(event, setFieldValue)
-                        }
-                        onBlur={() => {
-                          setFieldValue('productName', productName);
-                          setFieldTouched('productName', true);
-                        }}
-                      />
-                    </div>
-                    <section className={styles.sectionCard}>
-                      <header className={styles.sectionHeader}>
-                        <div>
-                          <h2 className={styles.sectionTitle}>
-                            Explain in Details
-                          </h2>
-                        </div>
-                      </header>
-
-                      <div className={styles.fieldGroup}>
-                        {errors.detailRequirements &&
-                          touched.detailRequirements && (
-                            <div className={styles.errorMessage}>
-                              <span className={styles.errorIcon}>⚠</span>
-                              <span>{errors.detailRequirements}</span>
-                            </div>
-                          )}
-                        <textarea
-                          id="detailRequirements"
-                          name="detailRequirements"
-                          className={`${styles.textareaControl} ${
-                            errors.detailRequirements && touched.detailRequirements
-                              ? styles.inputError
-                              : ''
-                          }`}
-                          rows={6}
-                          placeholder="Type here*"
-                          value={values.detailRequirements}
-                          onChange={handleChange}
+                            }`}
+                          placeholder="Enter a title for your requirement*"
+                          value={productName}
+                          onChange={(event) =>
+                            handleProductNameChange(event, setFieldValue)
+                          }
                           onBlur={() => {
-                            setFieldValue(
-                              'detailRequirements',
-                              values.detailRequirements
-                            );
-                            setFieldTouched('detailRequirements', true);
+                            setFieldValue('productName', productName);
+                            setFieldTouched('productName', true);
                           }}
                         />
                       </div>
-                      <div className={styles.fieldGroup}>
-                        {errors.attachments &&
-                          touched.attachments &&
-                          typeof errors.attachments === 'string' && (
-                            <div className={styles.errorMessage}>
-                              <span className={styles.errorIcon}>⚠</span>
-                              <span>{errors.attachments}</span>
-                            </div>
-                          )}
-                        <div className={styles.attachmentUploadRow}>
-                          <input
-                            id="attachment-upload"
-                            type="file"
-                            disabled={isLoading}
-                            className={styles.uploadInput}
-                            accept=".png,.jpeg,.jpg,.pdf,.mp4"
-                            onChange={(event) =>
-                              handleUploadDocx(event, values, setFieldValue)
-                            }
-                          />
-                          <button
-                            type="button"
-                            className={styles.addDocButton}
-                            onClick={() => {
-                              const input = document.getElementById('attachment-upload') as HTMLInputElement;
-                              if (input) input.click();
-                            }}
-                            disabled={values.attachments?.length >= 6 || isLoading}
-                          >
-                            <i className="bi bi-cloud-upload me-2"></i>
-                            Add Document
-                          </button>
-                          <span className={styles.docHint}>
-                            You can upload up to 6 files (Images, PDF, or DOC). Maximum size: 10MB each.
-                          </span>
-                        </div>
-                        {values.attachments?.length > 0 && (
-                          <div className={styles.docsList}>
-                            {values.attachments.map(
-                              (media: any, index: number) => (
-                                <div
-                                  key={media?.id || index}
-                                  className={styles.docItem}
-                                >
-                                  <span className={styles.docName}>
-                                    {media?.name || media?.id || 'Untitled'}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    className={styles.docRemove}
-                                    onClick={() => {
-                                      const updatedMedias =
-                                        values.attachments?.filter(
-                                          (_: any, mediaIndex: number) =>
-                                            mediaIndex !== index
-                                        );
-                                      setFiles(updatedMedias);
-                                      setFieldValue(
-                                        'attachments',
-                                        updatedMedias
-                                      );
-                                    }}
-                                    aria-label="Remove document"
-                                  >
-                                    <i className="bi bi-trash"></i>
-                                  </button>
-                                </div>
-                              )
-                            )}
+                      <section className={styles.sectionCard}>
+                        <header className={styles.sectionHeader}>
+                          <div>
+                            <h2 className={styles.sectionTitle}>
+                              Explain in Details
+                            </h2>
                           </div>
-                        )}
-                      </div>
-                    </section>
+                        </header>
+
+                        <div className={styles.sectionCardBody}>
+                          <div className={styles.explainDetailsWrapper}>
+                            <div className={`${styles.fieldGroup} ${styles.noMargin}`}>
+                              {errors.detailRequirements &&
+                                touched.detailRequirements && (
+                                  <div className={styles.errorMessage}>
+                                    <IoWarning className={styles.errorIcon} size={15} />
+                                    <span>{errors.detailRequirements}</span>
+                                  </div>
+                                )}
+                              <textarea
+                                id="detailRequirements"
+                                name="detailRequirements"
+                                className={`${styles.textareaControl} ${errors.detailRequirements && touched.detailRequirements
+                                  ? styles.inputError
+                                  : ''
+                                  }`}
+                                rows={6}
+                                placeholder="Type here*"
+                                value={values.detailRequirements}
+                                onChange={handleChange}
+                                onBlur={() => {
+                                  setFieldValue(
+                                    'detailRequirements',
+                                    values.detailRequirements
+                                  );
+                                  setFieldTouched('detailRequirements', true);
+                                }}
+                              />
+                            </div>
+                            <div className={`${styles.fieldGroup} ${styles.noMargin}`}>
+                              {errors.attachments &&
+                                touched.attachments &&
+                                typeof errors.attachments === 'string' && (
+                                  <div className={styles.errorMessage}>
+                                    <IoWarning className={styles.errorIcon} size={15} />
+                                    <span>{errors.attachments}</span>
+                                  </div>
+                                )}
+                              <div className={styles.attachmentUploadRow}>
+                                <input
+                                  id="attachment-upload"
+                                  type="file"
+                                  disabled={isLoading}
+                                  className={styles.uploadInput}
+                                  accept=".png,.jpeg,.jpg,.pdf,.mp4"
+                                  onChange={(event) =>
+                                    handleUploadDocx(event, values, setFieldValue)
+                                  }
+                                />
+                                <button
+                                  type="button"
+                                  className={styles.addDocButton}
+                                  onClick={() => {
+                                    const input = document.getElementById('attachment-upload') as HTMLInputElement;
+                                    if (input) input.click();
+                                  }}
+                                  disabled={values.attachments?.length >= 6 || isLoading}
+                                >
+                                  <i className="bi bi-cloud-upload me-2"></i>
+                                  Add Document
+                                </button>
+                                <span className={styles.docHint}>
+                                  You can upload up to 6 files (Images, PDF, or DOC). Maximum size: 10MB each.
+                                </span>
+                              </div>
+                              {values.attachments?.length > 0 && (
+                                <div className={styles.docsList}>
+                                  {values.attachments.map(
+                                    (media: any, index: number) => (
+                                      <div
+                                        key={media?.id || index}
+                                        className={styles.docItem}
+                                      >
+                                        <span className={styles.docName}>
+                                          {media?.name || media?.id || 'Untitled'}
+                                        </span>
+                                        <button
+                                          type="button"
+                                          className={styles.docRemove}
+                                          onClick={() => {
+                                            const updatedMedias =
+                                              values.attachments?.filter(
+                                                (_: any, mediaIndex: number) =>
+                                                  mediaIndex !== index
+                                              );
+                                            setFiles(updatedMedias);
+                                            setFieldValue(
+                                              'attachments',
+                                              updatedMedias
+                                            );
+                                          }}
+                                          aria-label="Remove document"
+                                        >
+                                          <RiDeleteBinLine size={23} color="#404040" />
+                                        </button>
+                                      </div>
+                                    )
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </section>
+                    </div>
 
                     <section className={styles.sectionCard}>
                       <h5 className={styles.sectionCardHeading}>Specify Needs</h5>
-                      <div className="row g-3">
-                        <div className="col-12 col-md-6">
-                          {(errors.quantity || errors.unit) &&
-                            (touched.quantity || touched.unit) && (
-                              <div className={styles.errorMessage}>
-                                <span className={styles.errorIcon}>⚠</span>
-                                <span>{errors.quantity || errors.unit}</span>
-                              </div>
-                            )}
-                          <div
-                            className={`${styles.specifyPillContainer} ${
-                              (errors.quantity || errors.unit) &&
-                              (touched.quantity || touched.unit)
-                                ? styles.pillError
-                                : ''
-                            }`}
-                          >
-                            <input
-                              id="quantity"
-                              className={styles.specifyInput}
-                              name="quantity"
-                              placeholder="Required Quantity*"
-                              type="number"
-                              min="1"
-                              max="9999999999"
-                              step="1"
-                              value={values.quantity}
-                              onChange={(event) => {
-                                const inputValue = event.target.value;
-                                if (
-                                  inputValue === '' ||
-                                  (parseInt(inputValue, 10) >= 1 &&
-                                    parseInt(inputValue, 10) <= 9999999999)
-                                ) {
-                                  setFieldValue('quantity', inputValue);
-                                }
-                              }}
-                              onBlur={() => {
-                                setFieldValue('quantity', values.quantity);
-                                setFieldTouched('quantity', true);
-                              }}
-                              onKeyDown={(event) => {
-                                if (event.key === '.' || event.key === '-') {
-                                  event.preventDefault();
-                                }
-                              }}
-                            />
-                            <select
-                              className={styles.specifySelectInline}
-                              name="unit"
-                              onChange={handleChange}
-                              value={values.unit || ''}
-                              onBlur={() => {
-                                setFieldValue('unit', values.unit);
-                                setFieldTouched('unit', true);
-                              }}
-                            >
-                              <option value="" disabled>
-                                Unit*
-                              </option>
-                              <option value="tons">TON</option>
-                              <option value="kilograms">Kilograms</option>
-                              <option value="meters">Meters</option>
-                              <option value="units">Units</option>
-                              <option value="liters">Litres</option>
-                            </select>
-                          </div>
-                        </div>
-
-                        <div className="col-12 col-md-6">
-                          {errors.integrityTracker &&
-                            touched.integrityTracker && (
-                              <div className={styles.errorMessage}>
-                                <span className={styles.errorIcon}>⚠</span>
-                                <span>{errors.integrityTracker}</span>
-                              </div>
-                            )}
-                          <div
-                            className={`${styles.specifyPillContainer} ${styles.integrityTrackerPill} ${
-                              errors.integrityTracker && touched.integrityTracker
-                                ? styles.pillError
-                                : ''
-                            }`}
-                          >
-                            <div className={styles.integrityTrackerLabelGroup}>
-                              <span className={styles.specifyLabelInline}>
-                                Require Integrity Tracker?
-                              </span>
-                              <ToolTip text="aaa">
-                                <div>
-                                  <p className="form-label-custom me-2">
-                                    The Integrity Tracker is a feature that
-                                    ensures the security and accuracy of your
-                                    shipment data. By opting in, you can:
-                                  </p>
-                                  <p className="form-label-custom me-2 m-0">
-                                    <b>Monitor Changes</b>: Keep track of any
-                                    modifications to your shipment details in
-                                    real-time.
-                                  </p>
-                                  <p className="form-label-custom me-2 m-0">
-                                    <b>Ensure Accuracy</b>: Verify that your data
-                                    remains consistent and unaltered from origin
-                                    to destination.
-                                  </p>
-                                  <p className="form-label-custom me-2 m-0">
-                                    <b>Receive Alerts</b>: Get immediate
-                                    notifications if any unexpected changes occur,
-                                    helping to prevent potential issues.
-                                  </p>
-                                  <p className="form-label-custom me-2 m-0">
-                                    <b>Maintain Records</b>: Access detailed logs
-                                    for auditing and compliance purposes.
-                                  </p>
-                                  <p className="form-label-custom me-2 mb-2 mt-2">
-                                    Opting in enhances the reliability of your
-                                    shipment information, providing peace of mind
-                                    and safeguarding your goods.
-                                  </p>
-                                  <p className="form-label-custom me-2">
-                                    Note: Opting for integrity tracker may result
-                                    in higher quotation amount
-                                  </p>
+                      <div className={styles.sectionCardBody}>
+                        <div className={styles.specifyNeedsGrid}>
+                          <div className={styles.specifyNeedsItem}>
+                            {(errors.quantity || errors.unit) &&
+                              (touched.quantity || touched.unit) && (
+                                <div className={styles.errorMessage}>
+                                  <IoWarning className={styles.errorIcon} size={15} />
+                                  <span>{errors.quantity || errors.unit}</span>
                                 </div>
-                              </ToolTip>
-                            </div>
-                            <select
-                              className={styles.specifySelectInline}
-                              value={values.integrityTracker}
-                              onChange={(event) => {
-                                setFieldValue(
-                                  'integrityTracker',
-                                  event.target.value as IntegrityTrackerOption
-                                );
-                                setOpenTracker(event.target.value === 'No');
-                              }}
-                              onBlur={() => {
-                                setFieldTouched('integrityTracker', true);
-                              }}
-                            >
-                              <option value="" disabled>
-                                Select*
-                              </option>
-                              <option value="Yes">Yes</option>
-                              <option value="No">No</option>
-                            </select>
-                          </div>
-                        </div>
-
-                        <div className="col-12 col-md-6">
-                          {errors.expectedDeliveryDate &&
-                            touched.expectedDeliveryDate && (
-                              <div className={styles.errorMessage}>
-                                <span className={styles.errorIcon}>⚠</span>
-                                <span>{errors.expectedDeliveryDate}</span>
-                              </div>
-                            )}
-                          <div
-                            className={`${styles.specifyPillContainer} ${
-                              errors.expectedDeliveryDate &&
-                              touched.expectedDeliveryDate
+                              )}
+                            <div
+                              className={`${styles.specifyPillContainer} ${(errors.quantity || errors.unit) &&
+                                (touched.quantity || touched.unit)
                                 ? styles.pillError
                                 : ''
-                            }`}
-                          >
-                            <div className={styles.expectedDatePickerInline}>
-                              <ReactDatePicker
-                                placeholderText="Expected Delivery Date*"
-                                dateFormat="dd/MM/yyyy"
-                                selected={
-                                  values.expectedDeliveryDate
-                                    ? new Date(values.expectedDeliveryDate as any)
-                                    : null
-                                }
-                                onChange={(date) => {
-                                  setFieldValue('expectedDeliveryDate', date);
+                                }`}
+                            >
+                              <input
+                                id="quantity"
+                                className={styles.specifyInput}
+                                name="quantity"
+                                placeholder="Required Quantity*"
+                                type="number"
+                                min="1"
+                                max="9999999999"
+                                step="1"
+                                value={values.quantity}
+                                onChange={(event) => {
+                                  const inputValue = event.target.value;
+                                  if (
+                                    inputValue === '' ||
+                                    (parseInt(inputValue, 10) >= 1 &&
+                                      parseInt(inputValue, 10) <= 9999999999)
+                                  ) {
+                                    setFieldValue('quantity', inputValue);
+                                  }
                                 }}
                                 onBlur={() => {
-                                  setFieldTouched('expectedDeliveryDate', true);
+                                  setFieldValue('quantity', values.quantity);
+                                  setFieldTouched('quantity', true);
                                 }}
-                                minDate={new Date()}
+                                onKeyDown={(event) => {
+                                  if (event.key === '.' || event.key === '-') {
+                                    event.preventDefault();
+                                  }
+                                }}
                               />
+                              <select
+                                className={styles.specifySelectInline}
+                                name="unit"
+                                onChange={handleChange}
+                                value={values.unit || ''}
+                                onBlur={() => {
+                                  setFieldValue('unit', values.unit);
+                                  setFieldTouched('unit', true);
+                                }}
+                              >
+                                <option value="" disabled>
+                                  Unit*
+                                </option>
+                                <option value="tons">TON</option>
+                                <option value="kilograms">Kilograms</option>
+                                <option value="meters">Meters</option>
+                                <option value="units">Units</option>
+                                <option value="liters">Litres</option>
+                              </select>
                             </div>
-                            <i className={`bi bi-calendar3 ${styles.datePickerIconRight}`}></i>
                           </div>
-                        </div>
-                        {/* {sourcing === 'ppd' && ( */}
-                          <div className="col-12 col-md-6">
+
+                          <div className={styles.specifyNeedsItem}>
+                            {errors.integrityTracker &&
+                              touched.integrityTracker && (
+                                <div className={styles.errorMessage}>
+                                  <IoWarning className={styles.errorIcon} size={15} />
+                                  <span>{errors.integrityTracker}</span>
+                                </div>
+                              )}
+                            <div
+                              className={`${styles.specifyPillContainer} ${styles.integrityTrackerPill} ${errors.integrityTracker && touched.integrityTracker
+                                ? styles.pillError
+                                : ''
+                                }`}
+                            >
+                              <div className={styles.integrityTrackerLabelGroup}>
+                                <span className={styles.specifyLabelInline}>
+                                  Require Integrity Tracker?
+                                </span>
+                                <ToolTip text="aaa">
+                                  <div>
+                                    <p className="form-label-custom me-2">
+                                      The Integrity Tracker is a feature that
+                                      ensures the security and accuracy of your
+                                      shipment data. By opting in, you can:
+                                    </p>
+                                    <p className="form-label-custom me-2 m-0">
+                                      <b>Monitor Changes</b>: Keep track of any
+                                      modifications to your shipment details in
+                                      real-time.
+                                    </p>
+                                    <p className="form-label-custom me-2 m-0">
+                                      <b>Ensure Accuracy</b>: Verify that your data
+                                      remains consistent and unaltered from origin
+                                      to destination.
+                                    </p>
+                                    <p className="form-label-custom me-2 m-0">
+                                      <b>Receive Alerts</b>: Get immediate
+                                      notifications if any unexpected changes occur,
+                                      helping to prevent potential issues.
+                                    </p>
+                                    <p className="form-label-custom me-2 m-0">
+                                      <b>Maintain Records</b>: Access detailed logs
+                                      for auditing and compliance purposes.
+                                    </p>
+                                    <p className="form-label-custom me-2 mb-2 mt-2">
+                                      Opting in enhances the reliability of your
+                                      shipment information, providing peace of mind
+                                      and safeguarding your goods.
+                                    </p>
+                                    <p className="form-label-custom me-2">
+                                      Note: Opting for integrity tracker may result
+                                      in higher quotation amount
+                                    </p>
+                                  </div>
+                                </ToolTip>
+                              </div>
+                              <select
+                                className={styles.specifySelectInline}
+                                value={values.integrityTracker}
+                                onChange={(event) => {
+                                  setFieldValue(
+                                    'integrityTracker',
+                                    event.target.value as IntegrityTrackerOption
+                                  );
+                                  setOpenTracker(event.target.value === 'No');
+                                }}
+                                onBlur={() => {
+                                  setFieldTouched('integrityTracker', true);
+                                }}
+                              >
+                                <option value="" disabled>
+                                  Select*
+                                </option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                              </select>
+                            </div>
+                          </div>
+
+                          <div className={styles.specifyNeedsItem}>
+                            {errors.expectedDeliveryDate &&
+                              touched.expectedDeliveryDate && (
+                                <div className={styles.errorMessage}>
+                                  <IoWarning className={styles.errorIcon} size={15} />
+                                  <span>{errors.expectedDeliveryDate}</span>
+                                </div>
+                              )}
+                            <div
+                              className={`${styles.specifyPillContainer} ${errors.expectedDeliveryDate &&
+                                touched.expectedDeliveryDate
+                                ? styles.pillError
+                                : ''
+                                }`}
+                            >
+                              <div className={styles.expectedDatePickerInline}>
+                                <ReactDatePicker
+                                  placeholderText="Expected Delivery Date*"
+                                  dateFormat="dd/MM/yyyy"
+                                  selected={
+                                    values.expectedDeliveryDate
+                                      ? new Date(values.expectedDeliveryDate as any)
+                                      : null
+                                  }
+                                  onChange={(date) => {
+                                    setFieldValue('expectedDeliveryDate', date);
+                                  }}
+                                  onBlur={() => {
+                                    setFieldTouched('expectedDeliveryDate', true);
+                                  }}
+                                  minDate={new Date()}
+                                />
+                              </div>
+                              <div className={styles.datePickerSeparator}></div>
+                              <div className={styles.datePickerIconWrapper}>
+                                <span className={styles.datePickerPlaceholder}>DDMMYY</span>
+                                <IoCalendarOutline className={styles.datePickerIcon} size={20} />
+                              </div>
+                            </div>
+                          </div>
+                          {/* {sourcing === 'ppd' && ( */}
+                          <div className={styles.specifyNeedsItem}>
                             {errors.expectedPrice && touched.expectedPrice && (
                               <div className={styles.errorMessage}>
-                                <span className={styles.errorIcon}>⚠</span>
+                                <IoWarning className={styles.errorIcon} size={15} />
                                 <span>{errors.expectedPrice}</span>
                               </div>
                             )}
                             <div
-                              className={`${styles.specifyPillContainer} ${
-                                errors.expectedPrice && touched.expectedPrice
-                                  ? styles.pillError
-                                  : ''
-                              }`}
+                              className={`${styles.specifyPillContainer} ${errors.expectedPrice && touched.expectedPrice
+                                ? styles.pillError
+                                : ''
+                                }`}
                             >
                               {/* <i className={`bi bi-currency-dollar ${styles.priceIcon}`}></i> */}
                               <input
@@ -1264,7 +1271,8 @@ const ViewRaisedDetails = () => {
                               />
                             </div>
                           </div>
-                        {/* )} */}
+                          {/* )} */}
+                        </div>
                       </div>
                     </section>
 
@@ -1276,348 +1284,349 @@ const ViewRaisedDetails = () => {
                           </h2>
                         </div>
                       </header>
-                      <div className={styles.fieldGroup}>
-                        <div className={styles.locationInputWrapper}>
-                          <i className={`bi bi-search ${styles.locationSearchIcon}`}></i>
-                          <input
-                            ref={preferredLocationInputRef}
-                            id="preferredLocationInput"
-                            type="text"
-                            className={styles.inputControl}
-                            placeholder="Type a city, state, or country"
-                            value={preferredLocationInput}
-                            onChange={(event) =>
-                              setPreferredLocationInput(event.target.value)
-                            }
-                            onKeyDown={handlePreferredLocationKeyDown}
-                          />
-                        </div>
-                        {values.preferredLocations.length > 0 && (
-                          <div className={styles.tagList}>
-                            {values.preferredLocations.map((location) => (
-                              <span key={location} className={styles.tag}>
-                                {location}
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleRemovePreferredLocation(location)
-                                  }
-                                  aria-label={`Remove ${location}`}
-                                >
-                                  <i className="bi bi-x"></i>
-                                </button>
-                              </span>
-                            ))}
+                      <div className={styles.sectionCardBody}>
+                        <div className={styles.fieldGroup}>
+                          <div className={styles.locationInputWrapper}>
+                            <i className={`bi bi-search ${styles.locationSearchIcon}`}></i>
+                            <input
+                              ref={preferredLocationInputRef}
+                              id="preferredLocationInput"
+                              type="text"
+                              className={styles.inputControl}
+                              placeholder="Type a city, state, or country"
+                              value={preferredLocationInput}
+                              onChange={(event) =>
+                                setPreferredLocationInput(event.target.value)
+                              }
+                              onKeyDown={handlePreferredLocationKeyDown}
+                            />
                           </div>
-                        )}
+                          {values.preferredLocations.length > 0 && (
+                            <div className={styles.tagList}>
+                              {values.preferredLocations.map((location) => (
+                                <span key={location} className={styles.tag}>
+                                  {location}
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleRemovePreferredLocation(location)
+                                    }
+                                    aria-label={`Remove ${location}`}
+                                  >
+                                    <i className="bi bi-x"></i>
+                                  </button>
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </section>
                     {sourcing !== 'ppd' && (
                       <section className={styles.sectionCard}>
-                        <div className={styles.addressSelectorWrapper}>
-                          <div className={styles.addressSelectorHeader}>
-                            <h5 className={styles.sectionCardHeading}>
-                              Delivery Address
-                            </h5>
-                          </div>
-                          {errors.selectedDeliveryAddressId &&
-                            touched.selectedDeliveryAddressId && (
-                              <div className={styles.errorMessage}>
-                                <span className={styles.errorIcon}>⚠</span>
-                                <span>{errors.selectedDeliveryAddressId}</span>
-                              </div>
-                            )}
-                          <div className={styles.addressList}>
-                            {addressesLoading ? (
-                              <div className={styles.emptyAddressState}>
-                                <p>Loading addresses...</p>
-                              </div>
-                            ) : values.deliveryAddresses.length > 0 ? (
-                              values.deliveryAddresses.map((address) => {
-                                const addressLine = [
-                                  address.addressLine1,
-                                  address.addressLine2,
-                                ]
-                                  .filter(Boolean)
-                                  .join(', ');
-                                const regionLine = [
-                                  address.city,
-                                  address.state,
-                                  address.country,
-                                ]
-                                  .filter(Boolean)
-                                  .join(', ');
-                                const fullAddressLine = [
-                                  addressLine,
-                                  regionLine,
-                                  address.zipCode,
-                                ]
-                                  .filter(Boolean)
-                                  .join(', ');
-                                const contactLine = [
-                                  address.contactName,
-                                  address.contactPhone,
-                                ]
-                                  .filter(Boolean)
-                                  .join(', ');
+                        <h5 className={styles.sectionCardHeading}>
+                          Delivery Address
+                        </h5>
+                        <div className={styles.sectionCardBody}>
+                          <div className={styles.addressSelectorWrapper}>
+                            {errors.selectedDeliveryAddressId &&
+                              touched.selectedDeliveryAddressId && (
+                                <div className={styles.errorMessage}>
+                                  <IoWarning className={styles.errorIcon} size={15} />
+                                  <span>{errors.selectedDeliveryAddressId}</span>
+                                </div>
+                              )}
+                            <div className={styles.addressList}>
+                              {addressesLoading ? (
+                                <div className={styles.emptyAddressState}>
+                                  <p>Loading addresses...</p>
+                                </div>
+                              ) : values.deliveryAddresses.length > 0 ? (
+                                values.deliveryAddresses.map((address) => {
+                                  const addressLine = [
+                                    address.addressLine1,
+                                    address.addressLine2,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(', ');
+                                  const regionLine = [
+                                    address.city,
+                                    address.state,
+                                    address.country,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(', ');
+                                  const fullAddressLine = [
+                                    addressLine,
+                                    regionLine,
+                                    address.zipCode,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(', ');
+                                  const contactLine = [
+                                    address.contactName,
+                                    address.contactPhone,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(', ');
 
-                                return (
-                                  <div
-                                    key={address.id}
-                                    className={`${styles.addressCard} ${
-                                      values.selectedDeliveryAddressId ===
-                                      address.id
+                                  return (
+                                    <div
+                                      key={address.id}
+                                      className={`${styles.addressCard} ${values.selectedDeliveryAddressId ===
+                                        address.id
                                         ? styles.addressCardSelected
                                         : ''
-                                    }`}
-                                    role="button"
-                                    tabIndex={0}
-                                    onClick={() => handleSelectAddress(address)}
-                                    onKeyDown={(event) => {
-                                      if (
-                                        event.key === 'Enter' ||
-                                        event.key === ' '
-                                      ) {
-                                        event.preventDefault();
-                                        handleSelectAddress(address);
-                                      }
-                                    }}
-                                  >
-                                    <div className={styles.addressContent}>
-                                      {address.contactName && (
-                                        <p className={styles.addressTitle}>
-                                          {address.contactName}
-                                        </p>
-                                      )}
-                                      <p className={styles.addressLine}>
-                                        {fullAddressLine}
-                                      </p>
-                                      {contactLine && (
-                                        <p className={styles.addressLine}>
-                                          {contactLine}
-                                        </p>
-                                      )}
-                                      {!address.id.startsWith('buyer-address-') &&
-                                        !address.id.startsWith(
-                                          'temp-address-'
-                                        ) && (
-                                          <button
-                                            type="button"
-                                            className={styles.removeAddressLink}
-                                            onClick={(event) =>
-                                              handleRemoveAddress(event, address)
-                                            }
-                                          >
-                                            Remove
-                                          </button>
+                                        }`}
+                                      role="button"
+                                      tabIndex={0}
+                                      onClick={() => handleSelectAddress(address)}
+                                      onKeyDown={(event) => {
+                                        if (
+                                          event.key === 'Enter' ||
+                                          event.key === ' '
+                                        ) {
+                                          event.preventDefault();
+                                          handleSelectAddress(address);
+                                        }
+                                      }}
+                                    >
+                                      <div className={styles.addressContent}>
+                                        {address.contactName && (
+                                          <div className={styles.addressTitle}>
+                                            {address.contactName}
+                                          </div>
                                         )}
+                                        {address.addressLine1 && (
+                                          <div className={styles.addressLine}>
+                                            {address.addressLine1}
+                                          </div>
+                                        )}
+                                        {address.addressLine2 && (
+                                          <div className={styles.addressLine}>
+                                            {address.addressLine2}
+                                          </div>
+                                        )}
+                                        <div className={styles.addressLine}>
+                                          {[address.city, address.state, address.country]
+                                            .filter(Boolean)
+                                            .join(', ')}
+                                          {address.zipCode ? ` - ${address.zipCode}` : ''}
+                                        </div>
+                                        {address.contactPhone && (
+                                          <div className={styles.addressContact}>
+                                            {address.contactName && `${address.contactName}, `}
+                                            {address.contactPhone}
+                                          </div>
+                                        )}
+                                      </div>
+                                      <div className={styles.addressRadio}>
+                                        <input
+                                          type="radio"
+                                          name="selectedDeliveryAddress"
+                                          checked={
+                                            values.selectedDeliveryAddressId ===
+                                            address.id
+                                          }
+                                          onChange={() =>
+                                            handleSelectAddress(address)
+                                          }
+                                        />
+                                      </div>
                                     </div>
-                                    <div className={styles.addressRadio}>
-                                      <input
-                                        type="radio"
-                                        name="selectedDeliveryAddress"
-                                        checked={
-                                          values.selectedDeliveryAddressId ===
-                                          address.id
-                                        }
-                                        onChange={() =>
-                                          handleSelectAddress(address)
-                                        }
-                                      />
-                                    </div>
+                                  );
+                                })
+                              ) : (
+                                <div className={styles.emptyAddressState}>
+                                  <p>No addresses added yet.</p>
+                                </div>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              className={styles.addressAddButton}
+                              onClick={() => setShowAddressForm(true)}
+                            >
+                              + Add New Address
+                            </button>
+
+                            {showAddressForm && (
+                              <div className={styles.addressFormInline}>
+                                <div className={styles.addressFormRow}>
+                                  <div className={styles.addressFormField}>
+                                    <label
+                                      className={styles.addressFormLabel}
+                                      htmlFor="newAddressLine1"
+                                    >
+                                      Address Line 1 <span className={styles.required}>*</span>
+                                    </label>
+                                    <input
+                                      ref={addressLine1Ref}
+                                      id="newAddressLine1"
+                                      type="text"
+                                      className={styles.addressFormInput}
+                                      value={newAddress.addressLine1}
+                                      onChange={(event) =>
+                                        handleNewAddressFieldChange(
+                                          'addressLine1',
+                                          event.target.value
+                                        )
+                                      }
+                                      placeholder="Start typing address..."
+                                    />
+                                    {addressErrors.addressLine1 && (
+                                      <p className={styles.addressFormError}>
+                                        {addressErrors.addressLine1}
+                                      </p>
+                                    )}
                                   </div>
-                                );
-                              })
-                            ) : (
-                              <div className={styles.emptyAddressState}>
-                                <p>No addresses added yet.</p>
+                                  <div className={styles.addressFormField}>
+                                    <label
+                                      className={styles.addressFormLabel}
+                                      htmlFor="newAddressLine2"
+                                    >
+                                      Address Line 2
+                                    </label>
+                                    <input
+                                      id="newAddressLine2"
+                                      type="text"
+                                      className={styles.addressFormInput}
+                                      value={newAddress.addressLine2}
+                                      onChange={(event) =>
+                                        handleNewAddressFieldChange(
+                                          'addressLine2',
+                                          event.target.value
+                                        )
+                                      }
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className={styles.addressFormRow}>
+                                  <div className={styles.addressFormField}>
+                                    <label
+                                      className={styles.addressFormLabel}
+                                      htmlFor="newAddressCity"
+                                    >
+                                      City <span className={styles.required}>*</span>
+                                    </label>
+                                    <input
+                                      id="newAddressCity"
+                                      type="text"
+                                      className={styles.addressFormInput}
+                                      value={newAddress.city}
+                                      onChange={(event) =>
+                                        handleNewAddressFieldChange(
+                                          'city',
+                                          event.target.value
+                                        )
+                                      }
+                                    />
+                                    {addressErrors.city && (
+                                      <p className={styles.addressFormError}>
+                                        {addressErrors.city}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div className={styles.addressFormField}>
+                                    <label
+                                      className={styles.addressFormLabel}
+                                      htmlFor="newAddressState"
+                                    >
+                                      State / Province <span className={styles.required}>*</span>
+                                    </label>
+                                    <input
+                                      id="newAddressState"
+                                      type="text"
+                                      className={styles.addressFormInput}
+                                      value={newAddress.state}
+                                      onChange={(event) =>
+                                        handleNewAddressFieldChange(
+                                          'state',
+                                          event.target.value
+                                        )
+                                      }
+                                    />
+                                    {addressErrors.state && (
+                                      <p className={styles.addressFormError}>
+                                        {addressErrors.state}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className={styles.addressFormRow}>
+                                  <div className={styles.addressFormField}>
+                                    <label
+                                      className={styles.addressFormLabel}
+                                      htmlFor="newAddressCountry"
+                                    >
+                                      Country <span className={styles.required}>*</span>
+                                    </label>
+                                    <input
+                                      id="newAddressCountry"
+                                      type="text"
+                                      className={styles.addressFormInput}
+                                      value={newAddress.country}
+                                      onChange={(event) =>
+                                        handleNewAddressFieldChange(
+                                          'country',
+                                          event.target.value
+                                        )
+                                      }
+                                    />
+                                    {addressErrors.country && (
+                                      <p className={styles.addressFormError}>
+                                        {addressErrors.country}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div className={styles.addressFormField}>
+                                    <label
+                                      className={styles.addressFormLabel}
+                                      htmlFor="newAddressZip"
+                                    >
+                                      Zip / Postal Code <span className={styles.required}>*</span>
+                                    </label>
+                                    <input
+                                      id="newAddressZip"
+                                      type="text"
+                                      className={styles.addressFormInput}
+                                      value={newAddress.zipCode}
+                                      onChange={(event) =>
+                                        handleNewAddressFieldChange(
+                                          'zipCode',
+                                          event.target.value
+                                        )
+                                      }
+                                    />
+                                    {addressErrors.zipCode && (
+                                      <p className={styles.addressFormError}>
+                                        {addressErrors.zipCode}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className={styles.addressFormActions}>
+                                  <button
+                                    type="button"
+                                    className={styles.addressFormCancel}
+                                    onClick={handleCancelNewAddress}
+                                  >
+                                    Cancel
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className={styles.addressFormSave}
+                                    onClick={handleSaveNewAddress}
+                                  >
+                                    Save Address
+                                  </button>
+                                </div>
                               </div>
                             )}
                           </div>
-                          <button
-                            type="button"
-                            className={styles.addressAddButton}
-                            onClick={() => setShowAddressForm(true)}
-                          >
-                            + Add New Address
-                          </button>
-
-                          {showAddressForm && (
-                            <div className={styles.addressFormInline}>
-                              <div className={styles.addressFormRow}>
-                                <div className={styles.addressFormField}>
-                                  <label
-                                    className={styles.addressFormLabel}
-                                    htmlFor="newAddressLine1"
-                                  >
-                                    Address Line 1 <span className={styles.required}>*</span>
-                                  </label>
-                                  <input
-                                    ref={addressLine1Ref}
-                                    id="newAddressLine1"
-                                    type="text"
-                                    className={styles.addressFormInput}
-                                    value={newAddress.addressLine1}
-                                    onChange={(event) =>
-                                      handleNewAddressFieldChange(
-                                        'addressLine1',
-                                        event.target.value
-                                      )
-                                    }
-                                    placeholder="Start typing address..."
-                                  />
-                                  {addressErrors.addressLine1 && (
-                                    <p className={styles.addressFormError}>
-                                      {addressErrors.addressLine1}
-                                    </p>
-                                  )}
-                                </div>
-                                <div className={styles.addressFormField}>
-                                  <label
-                                    className={styles.addressFormLabel}
-                                    htmlFor="newAddressLine2"
-                                  >
-                                    Address Line 2
-                                  </label>
-                                  <input
-                                    id="newAddressLine2"
-                                    type="text"
-                                    className={styles.addressFormInput}
-                                    value={newAddress.addressLine2}
-                                    onChange={(event) =>
-                                      handleNewAddressFieldChange(
-                                        'addressLine2',
-                                        event.target.value
-                                      )
-                                    }
-                                  />
-                                </div>
-                              </div>
-
-                              <div className={styles.addressFormRow}>
-                                <div className={styles.addressFormField}>
-                                  <label
-                                    className={styles.addressFormLabel}
-                                    htmlFor="newAddressCity"
-                                  >
-                                    City <span className={styles.required}>*</span>
-                                  </label>
-                                  <input
-                                    id="newAddressCity"
-                                    type="text"
-                                    className={styles.addressFormInput}
-                                    value={newAddress.city}
-                                    onChange={(event) =>
-                                      handleNewAddressFieldChange(
-                                        'city',
-                                        event.target.value
-                                      )
-                                    }
-                                  />
-                                  {addressErrors.city && (
-                                    <p className={styles.addressFormError}>
-                                      {addressErrors.city}
-                                    </p>
-                                  )}
-                                </div>
-                                <div className={styles.addressFormField}>
-                                  <label
-                                    className={styles.addressFormLabel}
-                                    htmlFor="newAddressState"
-                                  >
-                                    State / Province <span className={styles.required}>*</span>
-                                  </label>
-                                  <input
-                                    id="newAddressState"
-                                    type="text"
-                                    className={styles.addressFormInput}
-                                    value={newAddress.state}
-                                    onChange={(event) =>
-                                      handleNewAddressFieldChange(
-                                        'state',
-                                        event.target.value
-                                      )
-                                    }
-                                  />
-                                  {addressErrors.state && (
-                                    <p className={styles.addressFormError}>
-                                      {addressErrors.state}
-                                    </p>
-                                  )}
-                                </div>
-                              </div>
-
-                              <div className={styles.addressFormRow}>
-                                <div className={styles.addressFormField}>
-                                  <label
-                                    className={styles.addressFormLabel}
-                                    htmlFor="newAddressCountry"
-                                  >
-                                    Country <span className={styles.required}>*</span>
-                                  </label>
-                                  <input
-                                    id="newAddressCountry"
-                                    type="text"
-                                    className={styles.addressFormInput}
-                                    value={newAddress.country}
-                                    onChange={(event) =>
-                                      handleNewAddressFieldChange(
-                                        'country',
-                                        event.target.value
-                                      )
-                                    }
-                                  />
-                                  {addressErrors.country && (
-                                    <p className={styles.addressFormError}>
-                                      {addressErrors.country}
-                                    </p>
-                                  )}
-                                </div>
-                                <div className={styles.addressFormField}>
-                                  <label
-                                    className={styles.addressFormLabel}
-                                    htmlFor="newAddressZip"
-                                  >
-                                    Zip / Postal Code <span className={styles.required}>*</span>
-                                  </label>
-                                  <input
-                                    id="newAddressZip"
-                                    type="text"
-                                    className={styles.addressFormInput}
-                                    value={newAddress.zipCode}
-                                    onChange={(event) =>
-                                      handleNewAddressFieldChange(
-                                        'zipCode',
-                                        event.target.value
-                                      )
-                                    }
-                                  />
-                                  {addressErrors.zipCode && (
-                                    <p className={styles.addressFormError}>
-                                      {addressErrors.zipCode}
-                                    </p>
-                                  )}
-                                </div>
-                              </div>
-
-                              <div className={styles.addressFormActions}>
-                                <button
-                                  type="button"
-                                  className={styles.addressFormCancel}
-                                  onClick={handleCancelNewAddress}
-                                >
-                                  Cancel
-                                </button>
-                                <button
-                                  type="button"
-                                  className={styles.addressFormSave}
-                                  onClick={handleSaveNewAddress}
-                                >
-                                  Save Address
-                                </button>
-                              </div>
-                            </div>
-                          )}
                         </div>
                       </section>
                     )}
@@ -1626,7 +1635,7 @@ const ViewRaisedDetails = () => {
                         <div className={styles.footerDatePicker}>
                           {errors.expiryDate && touched.expiryDate && (
                             <div className={styles.errorMessage}>
-                              <span className={styles.errorIcon}>⚠</span>
+                              <IoWarning className={styles.errorIcon} size={15} />
                               <span>{errors.expiryDate}</span>
                             </div>
                           )}

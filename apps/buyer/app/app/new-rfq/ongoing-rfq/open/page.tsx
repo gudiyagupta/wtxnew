@@ -74,19 +74,19 @@ const mapQuoteToCardData = (
   const estimatedDays = quote?.estimateTime
     ? Number(quote.estimateTime)
     : rfqDetails?.estimateTime
-    ? Number(rfqDetails.estimateTime)
-    : 0;
+      ? Number(rfqDetails.estimateTime)
+      : 0;
 
   // Get product/transport quote price
   const productQuotePrice = isTransxRFQ
     ? quote?.transportQuote
       ? Number(quote.transportQuote)
       : quote?.productQuotePrice
-      ? Number(quote.productQuotePrice)
-      : 0
+        ? Number(quote.productQuotePrice)
+        : 0
     : quote?.productQuotePrice
-    ? Number(quote.productQuotePrice)
-    : 0;
+      ? Number(quote.productQuotePrice)
+      : 0;
 
   // Get overall invoice amount
   const overallInvoiceAmount = quote?.overallPrice
@@ -120,7 +120,7 @@ const mapQuoteToCardData = (
     hsCode: quote?.hsnCode || undefined,
     category: quote?.categoryName || undefined,
     subCategory: quote?.subCategoryName || undefined,
-    isHighlighted:   isHighlighted       ,
+    isHighlighted: isHighlighted,
     quotationDate: quote?.createdAt || quote?.quoteCreatedAt || '',
     // Transport RFQ specific fields
     transportType: transportType,
@@ -169,8 +169,8 @@ export default function OpenRfqPage() {
             sourcing === 'PpdrRFQ'
               ? 'PPD'
               : sourcing === 'TransxRFQ'
-              ? 'Seller'
-              : 'Seller',
+                ? 'Seller'
+                : 'Seller',
           ...filterInput,
         },
       },
@@ -319,8 +319,8 @@ export default function OpenRfqPage() {
         <CenteredLoader />
       ) : (
         <>
+          <TopHeader title={rfqDetails?.productName} backoption={true} />
           <div className={styles.inner}>
-            <TopHeader title={rfqDetails?.productName} backoption={true} />
 
             <TopStatusSection
               totalView={rfqDetails?.totalView}
@@ -332,39 +332,40 @@ export default function OpenRfqPage() {
             <RfqDetailsCard rfqDetails={rfqDetails} sourcing={sourcing} />
 
             {/* Search and Filter Toolbar */}
-            <RfqToolbar
-              placeholder="Search by Quote ID or Name"
-              searchValue={searchValue}
-              rankSort={filterInput?.rankSort ?? true}
-              onRankSortChange={(event) =>
-                setFilterInput((prev: any) => ({
-                  ...prev,
-                  rankSort: event.target.checked,
-                }))
-              }
-              showRatingFilter={true}
-              showSortFilter={true}
-              onSearchChange={handleSearchChange}
-              statusValue={statusValue}
-              onStatusChange={handleStatusChange}
-              statusOptions={statusOptions}
-              sortValue={sortValue}
-              onSortChange={handleSortChange}
-              minRating={minRating}
-              onMinRatingChange={(event) => {
-                const value = event.target.value;
-                const ratingValue =
-                  value === '' ? null : Number.parseInt(value, 10);
-                setMinRating(ratingValue);
-                setFilterInput((prev: any) => ({
-                  ...prev,
-                  minRating: ratingValue,
-                }));
-              }}
-              showAiFilter={true}
-              sortOptions={sortOptions}
-            />
-
+            <div>
+              <RfqToolbar
+                placeholder="Search by Quote ID or Name"
+                searchValue={searchValue}
+                rankSort={filterInput?.rankSort ?? true}
+                onRankSortChange={(event) =>
+                  setFilterInput((prev: any) => ({
+                    ...prev,
+                    rankSort: event.target.checked,
+                  }))
+                }
+                showRatingFilter={true}
+                showSortFilter={true}
+                onSearchChange={handleSearchChange}
+                statusValue={statusValue}
+                onStatusChange={handleStatusChange}
+                statusOptions={statusOptions}
+                sortValue={sortValue}
+                onSortChange={handleSortChange}
+                minRating={minRating}
+                onMinRatingChange={(event) => {
+                  const value = event.target.value;
+                  const ratingValue =
+                    value === '' ? null : Number.parseInt(value, 10);
+                  setMinRating(ratingValue);
+                  setFilterInput((prev: any) => ({
+                    ...prev,
+                    minRating: ratingValue,
+                  }));
+                }}
+                showAiFilter={true}
+                sortOptions={sortOptions}
+              />
+            </div>
             {/* Supplier Cards Grid */}
 
             <div className={styles.suppliersGrid}>
@@ -384,7 +385,7 @@ export default function OpenRfqPage() {
                 ))
               ) : (
                 <NoResult title="No Quotes Found" />
-               
+
               )}
             </div>
           </div>

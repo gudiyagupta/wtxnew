@@ -249,70 +249,73 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
         </div>
       ) : showEmptyState ? (
         <>
-          <EmptyState
-            onCreate={handleCreateRequirement}
-            onBrowse={() => {
-              window.location.href = '/app/products';
-            }}
+          <TopHeader
+            title="0 RFQs found"
+            backoption={false}
           />
+          <div>
+            <EmptyState
+              onCreate={handleCreateRequirement}
+              onBrowse={() => {
+                window.location.href = '/app/products';
+              }}
+            />
+          </div>
         </>
       ) : (
-        <div className={styles.inner}>
+        <>
           <TopHeader
             title="Request for Quotation"
             count={totalCount}
             backoption={false}
           />
+          <div className={styles.inner}>
+            <RfqToolbar
+              placeholder="Search by RFQ ID or Name"
+              searchValue={searchTerm}
+              showStatusFilter={true}
+              showSortFilter={true}
+              onSearchChange={handleSearchChange}
+              statusValue={statusFilter}
+              onStatusChange={handleStatusChange}
+              statusOptions={statusOptions}
+              sortValue={sortBy}
+              onSortChange={handleSortChange}
+              sortOptions={sortOptions}
+              actionButton={true}
+            />
 
-          <RfqToolbar
-            placeholder="Search by RFQ ID or Name"
-            searchValue={searchTerm}
-            showStatusFilter={true}
-            showSortFilter={true}
-            onSearchChange={handleSearchChange}
-            statusValue={statusFilter}
-            onStatusChange={handleStatusChange}
-            statusOptions={statusOptions}
-            sortValue={sortBy}
-            onSortChange={handleSortChange}
-            sortOptions={sortOptions}
-            actionButton={true}
-          />
-
-          {showNoResults && (
+            {/* {showNoResults && (
             <NoResult title="No RFQs Found" />
-           
-          )}
+          )} */}
 
-          {hasRfqData && (
-            <>
-              <div className={styles.rfqGrid}>
-                {rfqs.map((rfq) => (
-                  <div
-                    key={rfq.id}
-                    className={
-                      rfq.status === 'expired' ? styles.rfqCardExpired : ''
-                    }
-                  >
-                    <RfqCard rfq={rfq} handleCardClick={handleCardClick} />
-                  </div>
-                ))}
-              </div>
-
-              {/* Pagination Controls */}
-              {rfqs.length > 0 && totalCount > pageSize && (
-                <div style={{ marginTop: '2rem', padding: '1rem' }}>
-                  <CustomPagination
-                    totalItems={totalCount}
-                    currentPage={currentPage}
-                    pageSize={pageSize}
-                    onPageChange={handlePageChange}
-                  />
+            {hasRfqData && (
+              <>
+                <div className={styles.rfqGrid}>
+                  {rfqs.map((rfq) => (
+                    <div
+                      key={rfq.id}
+                    >
+                      <RfqCard rfq={rfq} handleCardClick={handleCardClick} />
+                    </div>
+                  ))}
                 </div>
-              )}
-            </>
-          )}
-        </div>
+
+                {/* Pagination Controls */}
+                {rfqs.length > 0 && totalCount > pageSize && (
+                  <div style={{ marginTop: '2rem', padding: '1rem' }}>
+                    <CustomPagination
+                      totalItems={totalCount}
+                      currentPage={currentPage}
+                      pageSize={pageSize}
+                      onPageChange={handlePageChange}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </>
       )}
     </section>
   );

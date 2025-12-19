@@ -1,30 +1,55 @@
+/* Main Section Container */
 .rfqDetailsSection {
   margin-top: 4px;
 }
 
+/* Main Card Container with Smooth Expansion */
+.rfqDetailsCard {
+  background: #ffffff;
+  border: 1px solid #E6E6E8;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: max-height 0.4s ease-in-out;
+}
+
+/* When card is collapsed */
+.rfqDetailsCard:not(.rfqDetailsCardExpanded) {
+  max-height: 400px;
+  /* Adjust based on your collapsed height */
+}
+
+/* When card is expanded */
+.rfqDetailsCard.rfqDetailsCardExpanded {
+  max-height: 2000px;
+  /* Large enough to fit all content */
+}
+
+/* Header Section - Inside Card */
 .rfqDetailsHeader {
-  background: #ffffff;
-  border: 1px solid #e6e6e8;
-  border-bottom: 1px solid #dfdfdf;
-  border-radius: 15px 15px 0 0;
-  padding: 12px 15px;
+  padding: 14px 24px 16px 24px;
+  border-bottom: 1px solid #DFDFDF;
 }
 
-.rfqDetailsContainer {
-  background: #ffffff;
-  border: 1px solid #e6e6e8;
-  border-top: none;
-  /* border-radius: 0 0 15px 15px; */
-  padding: 12px 15px;
+.rfqDetailsTitle {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 29px;
+  letter-spacing: 0%;
+  color: #393939;
+  margin: 0;
 }
 
+/* Top Section - Always Visible */
 .rfqDetailsContainer {
+  padding: 14px 24px 40px 24px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 40px;
   position: relative;
 }
 
+/* Divider between left and right */
 .rfqDetailsContainer::before {
   content: '';
   position: absolute;
@@ -32,10 +57,11 @@
   top: 0;
   bottom: 0;
   width: 1px;
-  background: #e5e7eb;
+  background: #DFDFDF;
   transform: translateX(-50%);
 }
 
+/* Left and Right Columns */
 .rfqDetailsLeft,
 .rfqDetailsRight {
   display: flex;
@@ -43,22 +69,7 @@
   gap: 10px;
 }
 
-.rfqDetailsTitle {
-  font-family: DM Sans;
-  font-weight: 700;
-  font-style: Bold;
-  font-size: 20px;
-  color: #393939;
-}
-
-.deliveryAddressTitle {
-  font-family: DM Sans;
-  font-weight: 700;
-  font-style: Bold;
-  font-size: 16px;
-  color: #404040;
-}
-
+/* Detail Rows */
 .rfqDetailRow {
   display: flex;
   flex-direction: row;
@@ -70,9 +81,31 @@
 .rfqDetailLabel {
   font-family: DM Sans;
   font-weight: 400;
-  font-style: Regular;
   font-size: 16px;
+  line-height: 160%;
+  letter-spacing: 0%;
   color: #393939;
+}
+
+.rfqDetailValue {
+  font-family: DM Sans;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 160%;
+  letter-spacing: 0%;
+  color: #393939;
+  text-align: right;
+}
+
+/* Delivery Address Section */
+.deliveryAddressTitle {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 160%;
+  letter-spacing: 0%;
+  color: #393939;
+  margin: 0;
 }
 
 .addressLines {
@@ -81,30 +114,24 @@
   gap: 4px;
 }
 
-/* Show More/Less Button */
-.showMoreButton {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 0;
-  border: none;
-  cursor: pointer;
-  background: transparent;
-  color: #0088ff;
-  font-family: DM Sans;
-  font-weight: 400;
-  font-style: Regular;
-  font-size: 16px;
-}
-
-/* Expanded Details */
+/* Expanded Details - Hidden by default */
 .expandedDetails {
-  padding: 12px 15px;
-  border-top: 1px solid #e5e7eb;
+  padding: 0 30px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transition: opacity 0.3s ease-in-out, max-height 0.4s ease-in-out, padding 0.4s ease-in-out;
+}
+
+/* When card is expanded, show the details */
+.rfqDetailsCardExpanded .expandedDetails {
+  opacity: 1;
+  max-height: 1500px;
+  padding: 16px 30px;
+  border-top: 1px solid #DFDFDF;
 }
 
 .preferredLocationSection,
@@ -112,30 +139,67 @@
 .attachmentsSection {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
 }
 
 .sectionTitle {
   margin: 0;
-  font-size: 16px;
+  font-family: DM Sans;
   font-weight: 700;
+  font-size: 16px;
+  line-height: 160%;
+  letter-spacing: 0%;
   color: #393939;
-  font-family: 'DM Sans', sans-serif;
 }
 
 .preferredLocationText {
   font-family: DM Sans;
-  font-weight: 700;
-  font-style: Bold;
+  font-weight: 400;
   font-size: 16px;
-  color: #393939;
+  line-height: 160%;
+  letter-spacing: 0%;
+  color: #404040;
+  margin: 0;
 }
 
 .procurementDescription {
-  font-weight: 400 !important;
+  font-family: DM Sans;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 160%;
+  letter-spacing: 0%;
+  color: #404040;
+  margin: 0;
 }
+
 .horizontalRule {
-  border-bottom: 1px solid #dfdfdf;
+  border: none;
+  border-bottom: 1px solid #DFDFDF;
+  margin: 10px 0 0 0;
+}
+
+/* Show More/Less Button - Always at bottom with divider */
+.showMoreButton {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 16px 24px;
+  border: none;
+  border-top: 1px solid #DFDFDF;
+  cursor: pointer;
+  background: transparent;
+  color: #0088ff;
+  font-family: DM Sans;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 160%;
+  transition: background-color 0.2s ease;
+}
+
+.showMoreButton:hover {
+  background-color: #F5F5F5;
 }
 
 /* Responsive Design */
@@ -149,11 +213,14 @@
     display: none;
   }
 
-  .rfqDetailsSection {
+  .rfqDetailsHeader {
+    padding: 12px 20px 14px 20px;
+  }
+
+  .rfqDetailsContainer {
     padding: 20px;
   }
 
-  .rfqDetailsTitle,
   .deliveryAddressTitle {
     font-size: 16px;
   }
@@ -161,22 +228,41 @@
   .sectionTitle {
     font-size: 16px;
   }
+
+  .showMoreButton {
+    padding: 14px 20px;
+  }
+
+  .rfqDetailsCard:not(.rfqDetailsCardExpanded) {
+    max-height: 500px;
+  }
 }
 
 @media (max-width: 480px) {
-  .rfqDetailsSection {
+  .rfqDetailsHeader {
+    padding: 10px 16px 12px 16px;
+  }
+
+  .rfqDetailsContainer {
     padding: 16px;
   }
 
-  .rfqDetailsTitle,
+  .rfqDetailsTitle {
+    font-size: 18px;
+  }
+
   .deliveryAddressTitle {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .rfqDetailValue,
+  .rfqDetailLabel,
   .procurementDescription,
-  .preferredLocationText,
-  .addressLine {
+  .preferredLocationText {
     font-size: 14px;
+  }
+
+  .showMoreButton {
+    padding: 12px 16px;
   }
 }

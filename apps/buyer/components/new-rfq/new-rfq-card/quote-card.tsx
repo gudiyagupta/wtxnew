@@ -1,6 +1,8 @@
 import moment from 'moment';
 import styles from './quote-card.module.css';
 import { NO_IMAGE_AVAILABLE_ICON, NO_PROFILE_IMAGE } from '../../../assets';
+import PERCENT_ARC from '../../../assets/rfq/percentArc.svg';
+import VERIFY_BADGE from '../../../assets/verify-badge.png';
 
 export interface QuoteCardData {
   id: string;
@@ -157,104 +159,83 @@ export const QuoteCard = ({
 
   return (
     <div className={`${cardClasses.join(' ')} position-relative`}>
-      {/* Verified Profile Badge - Top Left */}
+      {/* Verified Profile Badge - Outside Top Left Corner */}
       {quote.isVerified && (
-        <div className={`${styles.verifiedBadgeContainer} position-absolute`}>
-          <span
-            className={`${styles.verifiedBadge} d-inline-flex align-items-center`}
-          >
-            
-           
-          </span>
+        <div className={styles.verifiedBadgeContainer}>
+          <img
+            src={VERIFY_BADGE.src}
+            alt="Verified"
+            className={styles.verifiedBadge}
+          />
         </div>
       )}
 
       {/* Top Section: Quotation ID, AI Match, Action Buttons */}
-      <div
-        className={`${styles.topSection} ${
-          !hasAnyTopButtons ? styles.topSectionNoButtons : ''
-        }`}
-      >
-        {/* Quotation ID (optional) */}
-        {showQuotationId && (
-          <div className={styles.topLeft}>
+      <div className={`${styles.topSection} ${!hasAnyTopButtons ? styles.topSectionNoButtons : ''
+        }`}>
+        {/* Left: Quotation ID + AI Match */}
+        <div className={styles.topLeft}>
+          {/* Quotation ID */}
+          {showQuotationId && (
             <span className={styles.quotationId}>QTI{quote.id}</span>
-          </div>
-        )}
+          )}
 
-        {/* AI Match (optional) */}
-        {showAiMatch && quote.aiMatch && (
-          <div className={styles.topCenter}>
-            <div
-              className={`${styles.aiMatchContainer} d-flex align-items-center`}
-            >
-              <div
-                className={`${styles.aiSquare} d-inline-flex align-items-center justify-content-center`}
-              >
-                AI
-              </div>
-              <span className={styles.aiMatchLabel}>Good match</span>
+          {/* AI Match */}
+          {showAiMatch && quote.aiMatch !== undefined && quote.aiMatch !== null && (
+            <div className={styles.aiMatchContainer}>
+              <div className={styles.aiSquare}>AI</div>
+              <span className={styles.aiMatchLabel}>
+                {quote.aiMatch === 0 ? 'Bad match' : 'Good match'}
+              </span>
               <span className={styles.aiMatchValue}>{quote.aiMatch}%</span>
-              <div
-                className={`${styles.aiMatchGauge} d-flex align-items-center justify-content-center`}
-              >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                  <defs>
-                    <linearGradient
-                      id={`gaugeGradient-${quote.id}`}
-                      x1="0%"
-                      y1="0%"
-                      x2="100%"
-                      y2="0%"
-                    >
-                      <stop offset="0%" stopColor="#F5B23D" />
-                      <stop offset="50%" stopColor="#257DD6" />
-                      <stop offset="100%" stopColor="#30FA0E" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M 4 12 A 8 8 0 0 1 20 12"
-                    stroke="#E5E7EB"
-                    strokeWidth="2.5"
-                    fill="none"
-                    strokeLinecap="round"
+              <div className={styles.aiMatchGauge}>
+                <div className={styles.gaugeWrapper}>
+                  {/* Arc background image */}
+                  <img
+                    src={PERCENT_ARC.src}
+                    alt="gauge"
+                    className={styles.gaugeArc}
                   />
-                  <path
-                    d="M 4 12 A 8 8 0 0 1 20 12"
-                    stroke={`url(#gaugeGradient-${quote.id})`}
-                    strokeWidth="2.5"
-                    fill="none"
-                    strokeLinecap="round"
-                    strokeDasharray={`${(quote.aiMatch / 100) * 25.13} 25.13`}
-                  />
-                  <line
-                    x1="12"
-                    y1="12"
-                    x2={
-                      12 +
-                      8 * Math.cos(Math.PI - (quote.aiMatch / 100) * Math.PI)
-                    }
-                    y2={
-                      12 -
-                      8 * Math.sin(Math.PI - (quote.aiMatch / 100) * Math.PI)
-                    }
-                    stroke="#257DD6"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
+                  {/* Tick/needle overlay */}
+                  <svg
+                    width="41"
+                    height="21"
+                    viewBox="0 0 41 21"
+                    className={styles.gaugeTick}
+                  >
+                    {/* Needle/tick based on percentage - moves based on aiMatch */}
+                    <line
+                      x1="20.5"
+                      y1="20.5"
+                      x2={
+                        20.5 +
+                        16 * Math.cos(Math.PI - (quote.aiMatch / 100) * Math.PI)
+                      }
+                      y2={
+                        20.5 -
+                        16 * Math.sin(Math.PI - (quote.aiMatch / 100) * Math.PI)
+                      }
+                      stroke="#404040"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                    />
+                    {/* Center dot */}
+                    <circle cx="20.5" cy="20.5" r="2" fill="#404040" />
+                  </svg>
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
-        {/* Top Action Buttons (optional / combined control) */}
+        {/* Right: Action Buttons */}
         {hasAnyTopButtons && (
           <div className={styles.topRight}>
             {(showAllTopButtons || showViewProductButton) && (
               <button
                 className={styles.actionButton}
                 onClick={(e) => {
+                  e.stopPropagation();
                   onViewProduct?.(quote);
                 }}
               >
@@ -264,8 +245,9 @@ export const QuoteCard = ({
 
             {(showAllTopButtons || showViewQuotationButton) && (
               <button
-                className={`${styles.actionButton} ${styles.actionButtonActive}`}
+                className={styles.actionButton}
                 onClick={(e) => {
+                  e.stopPropagation();
                   handlequoteclick?.(quote);
                 }}
               >
@@ -277,6 +259,7 @@ export const QuoteCard = ({
               <button
                 className={styles.actionButton}
                 onClick={(e) => {
+                  e.stopPropagation();
                   handleMore?.(quote);
                 }}
               >
@@ -287,91 +270,93 @@ export const QuoteCard = ({
         )}
       </div>
 
-      {/* Main Content Section */}
-      <div className={styles.mainContent}>
-        {/* Left Section: Product Details */}
-        <div className={styles.leftSection}>
-          <div className={`${styles.productImageWrapper} flex-shrink-0`}>
-            <img
-              src={quote.productImage || NO_IMAGE_AVAILABLE_ICON.src}
-              alt={quote.productName}
-              className={`${styles.productImage} w-100 h-100`}
-            />
-          </div>
+      {/* Divider */}
+      <div className={styles.cardDivider}></div>
 
-          <div className={styles.productInfo}>
-            <div className={styles.productHeader}>
+      {/* Bottom Section: Main Content */}
+      <div className={styles.bottomSection}>
+        <div className={styles.mainContent}>
+          {/* Left Section: Product Details */}
+          <div className={styles.leftSection}>
+            {/* Top Section: Image, Title, Rating */}
+            <div className={styles.leftTop}>
+              <div className={styles.productImageWrapper}>
+                <img
+                  src={quote.productImage || NO_IMAGE_AVAILABLE_ICON.src}
+                  alt={quote.productName}
+                  className={styles.productImage}
+                />
+              </div>
+
               <div className={styles.productTitleSection}>
-               { isTransxRFQ?
-              <h3 className={styles.productName}>     Transport Type: {formatTransportType()}</h3>:
-                 
-               <h3 className={styles.productName}>{quote.productName}</h3>
-               }
+                {isTransxRFQ ? (
+                  <h3 className={styles.productName}>
+                    Transport Type: {formatTransportType()}
+                  </h3>
+                ) : (
+                  <h3 className={styles.productName}>{quote.productName}</h3>
+                )}
                 {!isTransxRFQ && formatProductCode() && (
                   <p className={styles.productCode}>{formatProductCode()}</p>
                 )}
               </div>
-             
-            
-              <div className={styles.ratingBoxTopRight}>
-                <span className={styles.ratingValueBox}>
+
+              <div className={styles.ratingBox}>
+                <span className={styles.ratingValue}>
                   {quote.rating.toFixed(1)}
                 </span>
                 <svg
                   viewBox="0 0 24 24"
-                  fill="#101828"
+                  fill="#404040"
                   className={styles.ratingStarIcon}
                 >
                   <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                 </svg>
               </div>
-             
             </div>
-            
-        
-            <div className='d-flex align-items-center gap-5'>
-            <p className={styles.sellerName}>
-              {isTransxRFQ && quote.transxName
-                ? quote.transxName
-                : quote.sellerName}
-            </p>
-            {/* {quote.rating > 0 && ( */}
-            
-              <div className={`${styles.stars} d-flex align-items-center gap-1 mb-4`}>
-                {[...Array(5)].map((_, i) => (
-                  <svg
-                    key={`star-${i}`}
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="#FFB800"
-                    className={styles.starIcon}
-                  >
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                  </svg>
-                ))}
-              </div>
-             
-            
-            </div>
-          
-           
-            <p className={styles.sellerName}>
-              {quote.farmName && !isTransxRFQ && (
-                <span className={styles.farmName}>{quote.farmName}, </span>
-              )}
-              {quote.address}
-            </p>
-          </div>
-        </div>
 
-        {/* Right Section: Quotation Details */}
-        <div className={styles.rightSection}>
-          <div className={styles.detailRow}>
-            <span className={styles.detailLabel}>Quotation Date</span>
-            <span className={styles.detailValue}>{formatQuotationDate()}</span>
+            {/* Bottom Section: Firm Name with Stars, Address */}
+            <div className={styles.leftBottom}>
+              <div className={styles.firmNameRow}>
+                <p className={styles.firmName}>
+                  {isTransxRFQ && quote.transxName
+                    ? quote.transxName
+                    : quote.sellerName}
+                </p>
+                <div className={styles.stars}>
+                  {[...Array(5)].map((_, i) => (
+                    <svg
+                      key={`star-${i}`}
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="#FFB800"
+                      className={styles.starIcon}
+                    >
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                  ))}
+                </div>
+              </div>
+              <p className={styles.firmAddress}>
+                {quote.farmName && !isTransxRFQ && (
+                  <span>{quote.farmName}, </span>
+                )}
+                {quote.address}
+              </p>
+            </div>
           </div>
-          {/* {showEstimatedRow && ( */}
+
+          {/* Divider */}
+          <div className={styles.verticalDivider}></div>
+
+          {/* Right Section: Quotation Details */}
+          <div className={styles.rightSection}>
+            <div className={styles.detailRow}>
+              <span className={styles.detailLabel}>Quotation Date</span>
+              <span className={styles.detailValue}>{formatQuotationDate()}</span>
+            </div>
+            {/* {showEstimatedRow && ( */}
             <div className={styles.detailRow}>
               <span className={styles.detailLabel}>
                 {isTransxRFQ
@@ -380,49 +365,50 @@ export const QuoteCard = ({
               </span>
               <span className={styles.detailValue}>{quote.estimatedDays}</span>
             </div>
-          {/* )} */}
-          {showQuotePriceRow && (
+            {/* )} */}
+            {showQuotePriceRow && (
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>
+                  {isTransxRFQ
+                    ? `Transport Quote Price (${quote.currency || '$'})`
+                    : `Product Quote Price (${quote.currency || '$'})`}
+                </span>
+                <span className={styles.detailValue}>
+                  {quote.currency || '$'}
+                  {formatCurrency(
+                    isTransxRFQ && quote.transportQuotePrice !== undefined
+                      ? quote.transportQuotePrice
+                      : quote.productQuotePrice
+                  )}
+                </span>
+              </div>
+            )}
             <div className={styles.detailRow}>
               <span className={styles.detailLabel}>
-                {isTransxRFQ
-                  ? `Transport Quote Price (${quote.currency || '$'})`
-                  : `Product Quote Price (${quote.currency || '$'})`}
+                Total Estimated Value ({quote.currency || '$'})
               </span>
               <span className={styles.detailValue}>
                 {quote.currency || '$'}
-                {formatCurrency(
-                  isTransxRFQ && quote.transportQuotePrice !== undefined
-                    ? quote.transportQuotePrice
-                    : quote.productQuotePrice
-                )}
+                {formatCurrency(quote.overallInvoiceAmount)}
               </span>
             </div>
-          )}
-          <div className={styles.detailRow}>
-            <span className={styles.detailLabel}>
-              Total Estimated Value ({quote.currency || '$'})
-            </span>
-            <span className={styles.detailValue}>
-              {quote.currency || '$'}
-              {formatCurrency(quote.overallInvoiceAmount)}
-            </span>
+            {isTransxRFQ && quote.quantity !== undefined && (
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>Quantity for quote</span>
+                <span className={styles.detailValue}>
+                  {quote.quantity || 'N/A'} {quote.unit || ''}
+                </span>
+              </div>
+            )}
+            {isTransxRFQ && quote.integrityTracker !== undefined && (
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>Integrity tracker</span>
+                <span className={styles.detailValue}>
+                  {quote.integrityTracker ? 'Yes' : 'No'}
+                </span>
+              </div>
+            )}
           </div>
-          {isTransxRFQ && quote.quantity !== undefined && (
-            <div className={styles.detailRow}>
-              <span className={styles.detailLabel}>Quantity for quote</span>
-              <span className={styles.detailValue}>
-                {quote.quantity ||'N/A'} {quote.unit || ''}
-              </span>
-            </div>
-          )}
-          {isTransxRFQ && quote.integrityTracker !== undefined && (
-            <div className={styles.detailRow}>
-              <span className={styles.detailLabel}>Integrity tracker</span>
-              <span className={styles.detailValue}>
-                {quote.integrityTracker ? 'Yes' : 'No'}
-              </span>
-            </div>
-          )}
         </div>
       </div>
 
@@ -436,8 +422,8 @@ export const QuoteCard = ({
               handlequoteclick?.(quote);
             }}
           >
-            Pay 
-           
+            Pay
+
           </button>
         </div>
       )}

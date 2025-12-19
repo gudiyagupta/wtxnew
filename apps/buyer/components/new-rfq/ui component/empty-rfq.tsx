@@ -11,20 +11,25 @@ export const EmptyState = ({
   onBrowse: () => void;
 }) => (
   <div className={styles.emptyState}>
-    <div className={styles.emptyIllustration}>
-      <Image
-        src={blankRfqIllustration}
-        alt="No active RFQs illustration"
-        width={250}
-        height={131}
-        priority
-      />
+    <div className={styles.emptyContent}>
+      <div className={styles.emptyIllustration}>
+        <Image
+          src={blankRfqIllustration}
+          alt="No active RFQs illustration"
+          width={250}
+          height={131}
+          priority
+        />
+      </div>
+      <div className={styles.emptyTextContainer}>
+        <h2 className={styles.emptyTitle}>There are no active RFQs found</h2>
+        <p className={styles.emptyDescription}>
+          Post your requirement to get offers from <br /> sellers, PPDs, and GoX
+          partners.
+        </p>
+      </div>
     </div>
-    <h2 className={styles.emptyTitle}>There are no active RFQs found</h2>
-    <p className={styles.emptyDescription}>
-      Post your requirement to get offers from <br /> sellers, PPDs, and GoX
-      partners.
-    </p>
+
     <div className={styles.emptyActions}>
       <button className={styles.emptyActionsButton} onClick={onCreate}>
         Post Requirement

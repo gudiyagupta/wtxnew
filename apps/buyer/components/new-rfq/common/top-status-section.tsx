@@ -22,9 +22,11 @@ export const TopStatusSection = ({
           {currentBids || 0} New Quotations
         </button>
       </div>
-      <button className={styles.statusButton}>
-        Expiring in {getExpiryDays()}
-      </button>
+      <div className={styles.statusRightSection}>
+        <button className={styles.statusButton}>
+          Expiring in {getExpiryDays()}
+        </button>
+      </div>
     </div>
   );
 };
