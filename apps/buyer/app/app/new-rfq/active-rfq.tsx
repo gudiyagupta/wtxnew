@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, useEffect, useState } from 'react';
+import { ChangeEvent, useEffect, useState, useCallback } from 'react';
 import Cookies from 'js-cookie';
 import styles from './active-rfq.module.css';
 import { EmptyState } from 'apps/buyer/components/new-rfq/ui component/empty-rfq';
@@ -14,6 +14,8 @@ import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
 import { CustomPagination, CenteredLoader } from 'apps/buyer/components';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 import { NoResult } from 'apps/buyer/components/new-rfq/common/no-result';
+import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
+import { useQuery } from '@apollo/client';
 
 const mapGraphQLRFQToRfqItem = (rfq: any): RfqItem => {
   // Get title from productName or show N/A
@@ -110,7 +112,7 @@ const mapStatusToAPI = (status: StatusFilter): string[] => {
   // Map UI status to API status values
   const statusMap: Record<string, string> = {
     Raised: 'Raised',
-    Ongoing: 'Ongoing_Discussion',
+    Ongoing: 'OngoingDiscussion',
     Cancelled: 'Cancelled',
     Accepted: 'Accepted',
   };
@@ -151,6 +153,17 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
     setBuyerId(userId);
   }, []);
 
+  const {
+    data,
+    refetch: getprofile,
+  } = useQuery(GET_PROFILE_INFO, {
+    variables: {
+      getBuyerId: buyerId,
+    },
+    skip: !buyerId,
+  });
+  const buyerData = data?.getBuyer?.data;
+  
   // Fetch RFQs when filters, pagination, or buyerId changes
   useEffect(() => {
     if (!buyerId) return;
@@ -214,109 +227,126 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
   }, [statusFilter, sortBy, searchTerm]);
 
   // Function to handle page change (0-based)
-  const handlePageChange = (selectedPage: number) => {
+  const handlePageChange = useCallback((selectedPage: number) => {
     setCurrentPage(selectedPage);
-  };
+  }, []);
 
   const hasRfqData = rfqs.length > 0;
-  const isSearchEmpty = !searchTerm.trim();
-  const showEmptyState = !loading && !hasRfqData && isSearchEmpty;
-  const showNoResults = !loading && !hasRfqData && !isSearchEmpty;
+  // Track if user has interacted with search or filters
+  const hasUserInteracted = searchTerm.trim() !== '' || statusFilter !== 'all';
+  // Show empty state only when no interaction and list is empty (and not loading)
+  const showEmptyState = !loading && !hasRfqData && !hasUserInteracted;
+  // Show no results when user has interacted and list is empty (and not loading)
+  const showNoResults = !loading && !hasRfqData && hasUserInteracted;
+  // Show loading only when actually loading and no data
+  const showLoading = loading && !hasRfqData;
 
-  const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleSearchChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
-  };
+  }, []);
 
-  const handleStatusChange = (event: ChangeEvent<HTMLSelectElement>) => {
+  const handleStatusChange = useCallback((event: ChangeEvent<HTMLSelectElement>) => {
     setStatusFilter(event.target.value as StatusFilter);
-  };
+  }, []);
 
-  const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
+  const handleSortChange = useCallback((event: ChangeEvent<HTMLSelectElement>) => {
     setSortBy(event.target.value as SortKey);
-  };
+  }, []);
 
-  const handleCreateRequirement = () => {
+  const handleCreateRequirement = useCallback(() => {
     window.location.href = '/app/new-rfq/rfq-selection';
-  };
-  const handleCardClick = (id: string, typename: any) => {
+  }, []);
+
+  const handleCardClick = useCallback((id: string, typename: any) => {
     window.location.href = `/app/new-rfq/ongoing-rfq/open?id=${id}&sourcing=${typename}`;
-  };
-  return (
-    <section className={styles.container}>
-      {loading && rfqs.length === 0 ? (
+  }, []);
+
+  const handleBrowse = useCallback(() => {
+    window.location.href = '/app/products';
+  }, []);
+  // Render loading state
+  if (showLoading) {
+    return (
+      <section className={styles.container}>
         <div className={styles.inner}>
           <CenteredLoader />
         </div>
-      ) : showEmptyState ? (
-        <>
-          <TopHeader
-            title="0 RFQs found"
-            backoption={false}
-          />
-          <div>
-            <EmptyState
-              onCreate={handleCreateRequirement}
-              onBrowse={() => {
-                window.location.href = '/app/products';
-              }}
-            />
-          </div>
-        </>
-      ) : (
-        <>
-          <TopHeader
-            title="Request for Quotation"
-            count={totalCount}
-            backoption={false}
-          />
-          <div className={styles.inner}>
-            <RfqToolbar
-              placeholder="Search by RFQ ID or Name"
-              searchValue={searchTerm}
-              showStatusFilter={true}
-              showSortFilter={true}
-              onSearchChange={handleSearchChange}
-              statusValue={statusFilter}
-              onStatusChange={handleStatusChange}
-              statusOptions={statusOptions}
-              sortValue={sortBy}
-              onSortChange={handleSortChange}
-              sortOptions={sortOptions}
-              actionButton={true}
-            />
+      </section>
+    );
+  }
 
-            {/* {showNoResults && (
-            <NoResult title="No RFQs Found" />
-          )} */}
+  // Render empty state (no user interaction)
+  if (showEmptyState) {
+    return (
+      <section className={styles.container}>
+        <TopHeader
+          title="0 RFQs found"
+          backoption={false}
+        />
+        <div>
+          <EmptyState
+            onCreate={handleCreateRequirement}
+            onBrowse={handleBrowse}
+            buyerData={buyerData}
+          />
+        </div>
+      </section>
+    );
+  }
 
-            {hasRfqData && (
-              <>
-                <div className={styles.rfqGrid}>
-                  {rfqs.map((rfq) => (
-                    <div
-                      key={rfq.id}
-                    >
-                      <RfqCard rfq={rfq} handleCardClick={handleCardClick} />
-                    </div>
-                  ))}
+  // Render main content (with toolbar, results, or no results)
+  return (
+    <section className={styles.container}>
+      <TopHeader
+        title="Request for Quotation"
+        count={totalCount}
+        backoption={false}
+      />
+      <div className={styles.inner}>
+        <RfqToolbar
+          placeholder="Search by RFQ ID or Name"
+          searchValue={searchTerm}
+          showStatusFilter={true}
+          showSortFilter={true}
+          onSearchChange={handleSearchChange}
+          statusValue={statusFilter}
+          onStatusChange={handleStatusChange}
+          statusOptions={statusOptions}
+          sortValue={sortBy}
+          onSortChange={handleSortChange}
+          sortOptions={sortOptions}
+          actionButton={true}
+          buyerData={buyerData}
+        />
+
+        {showNoResults && (
+          <NoResult title="No RFQs Found" />
+        )}
+
+        {hasRfqData && (
+          <>
+            <div className={styles.rfqGrid}>
+              {rfqs.map((rfq) => (
+                <div key={rfq.id}>
+                  <RfqCard rfq={rfq} handleCardClick={handleCardClick} />
                 </div>
+              ))}
+            </div>
 
-                {/* Pagination Controls */}
-                {rfqs.length > 0 && totalCount > pageSize && (
-                  <div style={{ marginTop: '2rem', padding: '1rem' }}>
-                    <CustomPagination
-                      totalItems={totalCount}
-                      currentPage={currentPage}
-                      pageSize={pageSize}
-                      onPageChange={handlePageChange}
-                    />
-                  </div>
-                )}
-              </>
+            {/* Pagination Controls */}
+            {rfqs.length > 0 && totalCount > pageSize && (
+              <div style={{ marginTop: '2rem', padding: '1rem' }}>
+                <CustomPagination
+                  totalItems={totalCount}
+                  currentPage={currentPage}
+                  pageSize={pageSize}
+                  onPageChange={handlePageChange}
+                />
+              </div>
             )}
-          </div>
-        </>
-      )}
+          </>
+        )}
+      </div>
     </section>
   );
 };

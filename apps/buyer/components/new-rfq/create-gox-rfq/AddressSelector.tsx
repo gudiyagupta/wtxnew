@@ -229,9 +229,11 @@ const AddressSelector: React.FC<AddressSelectorProps> = ({
                 <div className='address-radio'>
                   <input
                     type='radio'
-                    name={`address-${label}`}
+                    name={`address-${label || 'default'}`}
+                    id={`address-${address.id}`}
                     checked={selectedAddress === address.id}
                     onChange={() => onSelect(address.id)}
+                    onClick={(e) => e.stopPropagation()}
                   />
                   <span></span>
                 </div>

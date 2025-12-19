@@ -38,238 +38,12 @@
   padding:5px 10px 10px 14px;
 }
 /* Specify Needs Section Styles */
-.specify-needs-separator {
-  width: 100%;
-  height: 1px;
-  background-color: #E0E0E0;
-  margin-bottom: 24px;
-  margin-top: 0;
-}
 
-.specify-needs-grid {
-  margin-top: 0;
-}
 
-.specify-needs-grid .row {
-  margin: 0;
-}
 
-.specify-needs-grid [class*="col-"] {
-  padding-left: 12px;
-  padding-right: 12px;
-}
 
-.specify-needs-grid .g-3 {
-  --bs-gutter-x: 1rem;
-  --bs-gutter-y: 1rem;
-}
 
-/* Divided Input Wrapper */
-.specify-needs-input-wrapper {
-  display: flex;
-  align-items: center;
-  /* border: 1px solid #D7D7D7; */
-  border-radius: 10px;
-  background: #fff;
-  overflow: visible;
-  height: 42px;
-  min-height: 42px;
-  transition: border-color 0.2s ease;
-  box-sizing: border-box;
-  position: relative;
-  z-index: 1;
-}
 
-.specify-needs-input-wrapper:focus-within {
-  border-color: #D7D7D7;
-  outline: none;
-}
-
-.specify-needs-input-wrapper-error {
-  border-color: #FF383C !important;
-  background-color: rgba(251, 55, 72, 0.12) !important;
-}
-
-.specify-needs-input-left {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  padding: 10px 14px;
-  min-width: 0;
-  height: 100%;
-  box-sizing: border-box;
-}
-
-.specify-needs-placeholder {
-  font-size: 14px;
-  color: #404040;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.specify-needs-info-icon {
-  font-size: 14px;
-  color: #666;
-  margin-left: 6px;
-  flex-shrink: 0;
-}
-
-.specify-needs-divider {
-  width: 1px;
-  height: 24px;
-  background-color: #D7D7D7;
-  flex-shrink: 0;
-  margin: 0 4px;
-  align-self: center;
-}
-
-.specify-needs-input-right {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  padding: 10px 14px;
-  padding-left: 8px;
-  position: relative;
-  min-width: 0;
-  height: 100%;
-  box-sizing: border-box;
-}
-
-.specify-needs-input {
-  flex: 1;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-size: 14px;
-  color: #333;
-  padding: 0;
-  min-width: 0;
-  height: 100%;
-  line-height: 22px;
-  box-sizing: border-box;
-}
-
-.specify-needs-input::placeholder {
-  color: #404040;
-  opacity: 1;
-}
-
-.specify-needs-input-wrapper-error .specify-needs-input::placeholder {
-  color: #FF383C !important;
-}
-
-.specify-needs-date-input {
-  flex: 1;
-  border: none !important;
-  outline: none !important;
-  background: transparent !important;
-  font-size: 14px !important;
-  color: #333 !important;
-  padding: 0 !important;
-  min-width: 0;
-  width: 100% !important;
-  height: 100% !important;
-  line-height: 22px !important;
-  box-sizing: border-box !important;
-}
-
-.specify-needs-date-input::placeholder {
-  color: #404040 !important;
-  opacity: 1;
-}
-
-.specify-needs-input-wrapper-error .specify-needs-date-input::placeholder {
-  color: #FF383C !important;
-}
-
-.specify-needs-icon {
-  font-size: 16px;
-  color: #666;
-  margin-left: 8px;
-  flex-shrink: 0;
-  pointer-events: none;
-}
-
-.specify-needs-select {
-  flex: 1;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-size: 14px;
-  color: #333;
-  padding: 0;
-  padding-right: 20px;
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  cursor: pointer;
-  min-width: 0;
-  width: 100%;
-  height: 100%;
-  line-height: 22px;
-  box-sizing: border-box;
-}
-
-.specify-needs-select:invalid {
-  color: #333;
-}
-
-.specify-needs-select option {
-  color: #333;
-  background: #fff;
-}
-
-.specify-needs-select option[value=""] {
-  color: #333;
-}
-
-.specify-needs-dropdown-icon {
-  font-size: 12px;
-  color: #666;
-  flex-shrink: 0;
-  pointer-events: none;
-  margin-left: 4px;
-}
-
-/* DatePicker wrapper adjustments */
-.specify-needs-date-wrapper {
-  width: 100% !important;
-  flex: 1;
-}
-
-.specify-needs-input-right :global(.react-datepicker-wrapper) {
-  width: 100%;
-  flex: 1;
-  height: 100%;
-}
-
-.specify-needs-input-right :global(.react-datepicker__input-container) {
-  width: 100%;
-  height: 100%;
-}
-
-.specify-needs-input-right :global(.react-datepicker__input-container input) {
-  width: 100% !important;
-  border: none !important;
-  outline: none !important;
-  background: transparent !important;
-  padding: 0 !important;
-  height: 100% !important;
-  line-height: 22px !important;
-  font-size: 14px !important;
-  color: #333 !important;
-  box-sizing: border-box !important;
-}
-
-.specify-needs-input-right :global(.react-datepicker__input-container input::placeholder) {
-  color: #404040 !important;
-  opacity: 1 !important;
-}
-
-.specify-needs-input-wrapper-error :global(.react-datepicker__input-container input::placeholder) {
-  color: #FF383C !important;
-}
 
 /* Form Field Styles - Reusing RFQ styles */
 .rfq-form-field {
@@ -740,7 +514,7 @@
   margin-top: 24px;
   font-size: 14px;
   cursor: pointer;
-  text-decoration: underline;
+  text-decoration: none;
   transition: color 0.2s;
 }
 
@@ -876,6 +650,64 @@
 .location-input-field::placeholder {
   color: #999;
   opacity: 1;
+}
+
+.location-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.location-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #F4F6F7;
+  color: #404040;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: none;
+}
+
+.location-tag-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+.location-tag-remove {
+  border: none;
+  background: transparent;
+  color: #404040;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: 16px;
+  height: 16px;
+  line-height: 1;
+  transition: color 0.2s;
+  flex-shrink: 0;
+  margin-left: 2px;
+}
+
+.location-tag-remove:hover {
+  color: #dc3545;
+}
+
+.location-tag-remove i {
+  font-size: 14px;
+  line-height: 1;
+  display: inline-block;
+  font-weight: 600;
 }
 
 /* Address Selector Styles - Match create-rfq */
@@ -1133,11 +965,18 @@
 .address-radio {
   display: flex;
   align-items: center;
+  justify-content: center;
   margin-left: 16px;
+  flex-shrink: 0;
 }
 
 .address-radio input {
-  display: none;
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
 }
 
 .address-radio span {
@@ -1149,18 +988,27 @@
   align-items: center;
   justify-content: center;
   position: relative;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #ffffff;
+}
+
+.address-radio:hover span {
+  border-color: #94a3b8;
 }
 
 .address-radio input:checked + span {
-  border-color: #d7d7d7;
+  border-color: #183B59;
+  background: #ffffff;
 }
 
 .address-radio input:checked + span::after {
   content: '';
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: #183B59;
+  position: absolute;
 }
 
 .address-empty-state {
@@ -1571,115 +1419,6 @@
 .create-gox-submit-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-/* Date Picker Styles */
-.react-datepicker-wrapper {
-  width: 100%;
-}
-
-.react-datepicker__input-container input {
-  width: 100%;
-  padding: 10px 14px;
-  padding-right: 40px;
-  border: 1px solid #D7D7D7;
-  border-radius: 10px;
-  font-size: 14px;
-  color: #333;
-  background: #fff;
-  transition: all 0.2s;
-  height: 42px;
-}
-
-.react-datepicker__input-container input:focus {
-  border-color: #D7D7D7;
-  box-shadow: none;
-  outline: none;
-}
-
-/* Footer Date Picker Styles */
-.create-gox-rfq-expiry-wrapper :global(.position-relative) {
-  position: relative !important;
-  width: 100% !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  display: block !important;
-}
-
-.create-gox-rfq-expiry-wrapper :global(.react-datepicker-wrapper) {
-  width: 100% !important;
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-
-.create-gox-rfq-expiry-wrapper :global(.react-datepicker__input-container) {
-  position: relative !important;
-  width: 100% !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  display: block !important;
-}
-
-.create-gox-rfq-expiry-wrapper :global(.react-datepicker__input-container input) {
-  width: 100% !important;
-  padding: 10px 14px !important;
-  padding-right: 40px !important;
-  border: 1px solid #D7D7D7 !important;
-  border-radius: 10px !important;
-  font-size: 14px !important;
-  color: #333 !important;
-  background: #fff !important;
-  transition: all 0.2s;
-  height: 42px !important;
-  box-sizing: border-box !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  display: block !important;
-}
-
-.create-gox-rfq-expiry-wrapper :global(.react-datepicker__input-container input::placeholder) {
-  color: #999 !important;
-  opacity: 1 !important;
-  font-size: 14px !important;
-}
-
-.create-gox-rfq-expiry-wrapper :global(.react-datepicker__input-container input::-webkit-input-placeholder) {
-  color: #999 !important;
-  opacity: 1 !important;
-  font-size: 14px !important;
-}
-
-.create-gox-rfq-expiry-wrapper :global(.react-datepicker__input-container input::-moz-placeholder) {
-  color: #999 !important;
-  opacity: 1 !important;
-  font-size: 14px !important;
-}
-
-.create-gox-rfq-expiry-wrapper :global(.react-datepicker__input-container input:-ms-input-placeholder) {
-  color: #999 !important;
-  opacity: 1 !important;
-  font-size: 14px !important;
-}
-
-.create-gox-rfq-expiry-wrapper :global(.react-datepicker__input-container input:focus) {
-  border-color: #D7D7D7 !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
-
-.create-gox-rfq-expiry-wrapper :global(.position-relative .bi-calendar3) {
-  position: absolute !important;
-  right: 14px !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  pointer-events: none !important;
-  color: #666 !important;
-  font-size: 16px !important;
-  z-index: 2 !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  display: inline-block !important;
 }
 
 /* Responsive Styles */
