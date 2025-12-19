@@ -195,6 +195,7 @@ export default function RootLayout({
                 }`
                 : 'w-100 '
             }
+            style={{ padding: '0 30px' }}
           >
             <section className="container-fluid back-content">
               {children}
