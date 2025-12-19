@@ -1146,20 +1146,18 @@ export default function QuoteDetailPage({
           )}
 
           {/* RFQ Details Section - Summary, Combined Details, and Additional Notes */}
-          {(quoteData.packageDimensions?.length > 0 ||
-          quoteData.pickUpAddress ||
-          quoteData.trackerData) && (
-          <TransportDetailsCard
-            packages={quoteData.packageDimensions || []}
-            trackerData={quoteData.trackerData}
-            pickupAddress={quoteData.pickUpAddress}
+         
+          {/* <TransportDetailsCard
+            packages={quoteData?.packageDimensions || []}
+            trackerData={quoteData?.trackerData}
+            pickupAddress={quoteData?.pickUpAddress}
             farmName={rfqData?.farmName}
-          />
-        )}
+          /> */}
+        
 
         {/* Additional Notes Card */}
-        <AdditionalNotesSummaryCard
-          notes={rfqData.notes || rfqData.additionalNotes ||rfqData.detailRequirements || 'N/A'}
+        {/* <AdditionalNotesSummaryCard
+          notes={rfqData?.notes || rfqData?.additionalNotes ||rfqData?.detailRequirements || 'N/A'}
           furtherNegotiationText={
             rfqData.furtherNegotiationPossible === true
               ? 'Yes'
@@ -1167,8 +1165,8 @@ export default function QuoteDetailPage({
               ? 'No'
               : 'No'
           }
-        />
-          {/* <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} sourcing={sourcing} /> */}
+        /> */}
+          <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} sourcing={sourcing} />
         </div>
       </div>
 
