@@ -19,6 +19,7 @@ interface DocumentUploadProps {
   label?: string
   error?: string
   disabled?: boolean
+  styles?: any
 }
 
 const DocumentUpload: React.FC<DocumentUploadProps> = ({
@@ -26,6 +27,7 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({
   onChange,
   onFileUpload,
   onRemove,
+  styles,
   maxFiles = 3,
   label,
   error,
@@ -63,29 +65,34 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({
           <span>{error}</span>
         </div>
       )}
-      <input
-        ref={fileInputRef}
-        type='file'
-        multiple={!onFileUpload}
-        onChange={handleFileChange}
-        style={{ display: 'none' }}
-        accept='.pdf,.doc,.docx,.jpg,.jpeg,.png,.mp4'
-        disabled={disabled}
-      />
-      <button
-        type='button'
-        className='rfq-add-doc-button'
-        onClick={handleButtonClick}
-        disabled={files.length >= maxFiles || disabled}
-      >
-        <i className='bi bi-paperclip me-2'></i>
-        Add Document
-      </button>
-      <p className='rfq-doc-hint mt-2 '
-      >
-          You can upload up to 6 files (Images, PDF, or DOC). Maximum size: 10MB each.
-        {maxFiles} document{maxFiles > 1 ? 's' : ''}
-      </p>
+        <div className={styles.attachmentUploadRow}>
+                                <input
+                               ref={fileInputRef}
+                                  type='file'
+                                  multiple={!onFileUpload}
+                                  onChange={handleFileChange}
+                                  className={styles.uploadInput}
+                                
+                                  accept='.pdf,.doc,.docx,.jpg,.jpeg,.png,.mp4'
+                                  disabled={disabled}
+                                />
+                                <button
+                                   type='button'
+                                 
+                                   onClick={handleButtonClick}
+                                   disabled={files.length >= maxFiles || disabled}
+                                 
+                                  className={styles.addDocButton}
+                                
+                                >
+                                  <i className="bi bi-cloud-upload me-2"></i>
+                                  Add Document
+                                </button>
+                                <span className={styles.docHint}>
+                                  You can upload up to 6 files (Images, PDF, or DOC). Maximum size: 10MB each.
+                                </span>
+                              </div>
+     
       {files.length > 0 && (
         <div className='rfq-docs-list'>
           {files.map((file, index) => (

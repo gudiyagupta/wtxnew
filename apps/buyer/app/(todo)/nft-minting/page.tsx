@@ -7,6 +7,7 @@ import { useAnimationFrame } from 'framer-motion';
 
 const MovingCard = (props: any) => {
   const {
+    sourcing,
     PoIDData,
     showNFTCard,
     OngoingInviteDetail,
@@ -152,7 +153,12 @@ const MovingCard = (props: any) => {
                           {OngoingInviteDetail?.unit}
                         </p>
                         <p className="nft-subtitle">
-                          Sold By:{OngoingInviteDetail?.quote?.sellerName}
+                          Sold By:{
+                            sourcing === 'TransxRFQ' ? OngoingInviteDetail?.quote?.transxName : sourcing === 'PpdRFQ' ? 
+                            OngoingInviteDetail?.quote?.ppdName:
+                             OngoingInviteDetail?.quote?.sellerName
+                          
+                          }
                         </p>
                       </div>
                       <div className="col-4">

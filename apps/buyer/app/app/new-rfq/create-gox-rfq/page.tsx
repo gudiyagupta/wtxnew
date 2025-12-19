@@ -922,6 +922,7 @@ const CreateGoxPage = () => {
                   onRemove={handleRemoveDocument}
                   maxFiles={3}
                   disabled={isLoading}
+                  styles={styles}
                 />
                 </div>
               </div>
