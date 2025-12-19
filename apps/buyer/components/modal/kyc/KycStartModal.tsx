@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import kycStartIllustration from '../../../assets/auth/kycstart.png';
+import kycStartIllustration from '../../../assets/kyc-symbol.jpg';
 import { GetVerificationStatus } from 'apps/buyer/utils/functions';
 
 interface KycStartModalProps {
@@ -28,7 +28,7 @@ export default function KycStartModal({
   };
 
   return (
-    <div className="kyc-modal-backdrop" role="dialog" aria-modal="true">
+    <div className="kyc-modal-backdrop" role="dialog" aria-modal="true" id="exampleModalCenter" style={{ background: ' #00000080' }}>
       <div className="kyc-modal-card position-relative">
         <div
           style={{
@@ -37,6 +37,8 @@ export default function KycStartModal({
             alignItems: 'center',
             width: '100%',
             marginBottom: '8px',
+            padding: '6px',
+            borderBottom: '1px solid #E6E6E8',
           }}
         >
           <button
@@ -87,9 +89,7 @@ export default function KycStartModal({
           </h3>
           <div style={{ width: '36px', flexShrink: 0 }}></div>
         </div>
-        <p className="kyc-modal-subtitle mb-4">
-          {verificationType} verification is required to activate your profile.
-        </p>
+        <div className='p-4 mt-10'>
         <div className="kyc-modal-illustration mb-4">
           <Image
             src={kycStartIllustration}
@@ -99,14 +99,18 @@ export default function KycStartModal({
             priority
           />
         </div>
+        <p className="kyc-modal-subtitle mb-10">
+          {verificationType} verification is required to activate your profile.
+        </p>
         <button
           type="button"
           className="kyc-start-btn"
           onClick={handleStart}
           disabled={loading}
-        >
+        >     
           {loading ? 'Starting...' : 'Start'}
         </button>
+        </div>
       </div>
     </div>
   );

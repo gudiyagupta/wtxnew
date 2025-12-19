@@ -53,6 +53,8 @@ export interface FilterToolbarSearchConfig {
   widthClassName?: string;
   isDisabled?: boolean;
   hideIcon?: boolean;
+  inputStyle?: React.CSSProperties;
+  inputClassName?: string;
   onChange?: (value: string, event: ChangeEvent<HTMLInputElement>) => void;
   onSubmit?: (value: string, event: FormEvent<HTMLFormElement>) => void;
 }
@@ -117,27 +119,16 @@ export const FilterToolbar = ({
         >
           {!searchConfig.hideIcon && (
             <span className="filter-toolbar__search-icon position-absolute top-50 translate-middle-y ms-3">
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden
-              >
-                <path
-                  d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.71.71l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0a5 5 0 1 1 0-10 5 5 0 0 1 0 10Z"
-                  fill="currentColor"
-                />
-              </svg>
+             <i className="bi bi-search" style={{ fontSize: '15px', color: '#393939' }}></i>
             </span>
           )}
           <input
             type="search"
             className={[
               'form-control',
-              searchConfig.hideIcon ? '' : 'ps-8',
+              searchConfig.hideIcon ? '' : 'ps-9',
               searchConfig.isDisabled ? 'disabled' : '',
+              searchConfig.inputClassName ?? '',
             ]
               .filter(Boolean)
               .join(' ')}
@@ -146,6 +137,7 @@ export const FilterToolbar = ({
             value={searchConfig.value ?? ''}
             onChange={handleSearchChange}
             disabled={searchConfig.isDisabled}
+            style={searchConfig.inputStyle}
           />
         </form>
       )}

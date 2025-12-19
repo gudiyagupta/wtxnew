@@ -51,7 +51,7 @@ export default function RegisterControl() {
   const [cities, setCities] = useState<string[]>([]);
   const router = useRouter();
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
-  const [showKycModal, setShowKycModal] = useState(false);
+  // const [showKycModal, setShowKycModal] = useState(false);
   const [selectedBusinessType, setSelectedBusinessType] = useState<string>('');
 
   // List out of all categories api call
@@ -384,8 +384,9 @@ export default function RegisterControl() {
           expires: 1,
           secure: true,
         });
+        window.location.href = '/app/dashboard';
         setSelectedBusinessType(business_type);
-        setShowKycModal(true);
+        // setShowKycModal(true);
         setLoading(false);
         return;
       }
@@ -782,7 +783,7 @@ export default function RegisterControl() {
           </div>
         </div>
       </div>
-      <KycStartModal
+      {/* <KycStartModal
         open={showKycModal}
         loading={kycLoading}
         businessType={selectedBusinessType}
@@ -800,7 +801,7 @@ export default function RegisterControl() {
             setKycLoading(false);
           }
         }}
-      />
+      /> */}
       <Toaster />
     </>
   );

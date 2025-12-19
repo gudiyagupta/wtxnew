@@ -4,7 +4,6 @@ import { useQuery } from '@apollo/client';
 import moment from 'moment';
 
 import { GET_TRANSACTIONS } from '../../../graphql/queries';
-import { Spinner } from '@wtx/shared/ui';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import {
@@ -18,19 +17,31 @@ import DynamicTable, {
   DynamicTableColumn,
 } from 'apps/buyer/components/table/dynamic-table';
 import dynamicTableStyles from 'apps/buyer/components/table/dynamic-table.module.css';
+import { useDebounce } from 'apps/buyer/hooks/useDebounce';
+import type { SortDirection } from 'apps/buyer/components/table/dynamic-table';
 
 const TransactionList = () => {
   const [listTransactions, setListTransactions] = useState([]);
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10); // Set the number of items per page
   const [selectFilter, setSelectFilter] = useState<any>('');
+  const [searchId, setSearchId] = useState<string>('');
+  const debouncedSearchId = useDebounce(searchId, 2000); // 2 second debounce
+  const [sortColumn, setSortColumn] = useState<string>('');
+  const [sortDirection, setSortDirection] = useState<SortDirection>(null);
+
+  // Build sortBy parameter for API
+  const sortBy = useMemo(() => {
+    if (!sortColumn || !sortDirection) return undefined;
+    return `${sortColumn}:${sortDirection}`;
+  }, [sortColumn, sortDirection]);
 
   const { data, loading } = useQuery(GET_TRANSACTIONS, {
-    variables: selectFilter.length
-      ? {
-          transactionStatus: selectFilter,
-        }
-      : {},
+    variables: {
+      ...(selectFilter.length ? { transactionStatus: selectFilter } : {}),
+      ...(debouncedSearchId.length ? { searchId: debouncedSearchId } : {}),
+      ...(sortBy ? { sortBy } : {}),
+    },
   });
 
   const getData = data?.getTransactions?.items;
@@ -41,6 +52,16 @@ const TransactionList = () => {
       trackMixpanelEvent(BUYER_TRANSACTION_HISTORY_VIEWLIST);
     }
   }, [getData]);
+
+  // Reset pagination when search, filter, or sort changes
+  useEffect(() => {
+    setItemOffset(0);
+  }, [debouncedSearchId, selectFilter, sortColumn, sortDirection]);
+
+  const handleSort = useCallback((columnKey: string, direction: SortDirection) => {
+    setSortColumn(direction ? columnKey : '');
+    setSortDirection(direction);
+  }, []);
 
   const getTransactionStatus = (value: any) => {
     switch (value) {
@@ -145,6 +166,7 @@ const TransactionList = () => {
         header: 'Created On',
         render: (row) => moment(row?.createdAt)?.format('lll'),
         mobileLabel: 'Created At',
+        sortable: true,
       },
       {
         key: 'action',
@@ -177,71 +199,94 @@ const TransactionList = () => {
 
   return (
     <>
-      <Spinner show={loading}>
-        <>
-          <div className="row mb-5 mt-10 mt-md-5 align-items-center">
-            <div className="col-12 col-md-12 mb-3 mb-md-0">
-              <h3 className="text-center text-md-start">Transactions</h3>
-            </div>
-            <div className="col-12 col-md-12">
-              <FilterToolbar
-                className="justify-content-md-end"
-                dropdowns={[
-                  {
-                    id: 'transaction-status-filter',
-                    placeholder: 'All',
-                    value: selectFilter,
-                    widthClassName: 'w-100 w-md-auto',
-                    options: [
-                      { label: 'Initiated', value: 'INITIATED' },
-                      { label: 'In Escrow', value: 'IN_ESCROW' },
-                      { label: 'Processing', value: 'PROCESSING' },
-                      { label: 'Paid', value: 'PAID' },
-                      { label: 'Refunded', value: 'REFUNDED' },
-                      { label: 'Failed', value: 'FAILED' },
-                    ],
-                    onChange: (value) => {
-                      const nextValue = typeof value === 'string' ? value : '';
-                      setSelectFilter(nextValue);
-                      trackMixpanelEvent(BUYER_TRANSACTION_HISTORY_FILTER, {
-                        filterKeyword: nextValue,
-                      });
-                    },
-                  },
-                
-                ]}
-           
-              />
-            </div>
-          </div>
+      <style>{`
+        .transaction-search-input::placeholder {
+          color: #393939 !important;
+        }
+        .transaction-search-form {
+          width: 40% !important;
+          flex-grow: 0 !important;
+          max-width: 40% !important;
+        }
+        .transaction-filter-toolbar {
+          justify-content: space-between !important;
+        }
+        .transaction-filter-toolbar .filter-toolbar__dropdown {
+          margin-left: auto !important;
+        }
+      `}</style>
+      <div className="row mb-5 mt-10 mt-md-5 align-items-center">
+        <div className="col-12 col-md-12 mb-3 mb-md-0">
+          <h3 className="text-center text-md-start border-bottom border-gray-300 pb-2">Transactions</h3>
+        </div>
+        <div className="col-12 col-md-12 mt-4">
+          <FilterToolbar
+            className="transaction-filter-toolbar"
+            searchConfig={{
+              placeholder: 'Search by PO ID',
+              value: searchId,
+              className: 'transaction-search-form',
+              inputClassName: 'transaction-search-input',
+              onChange: (value) => {
+                setSearchId(value);
+              },
+              onSubmit: (value) => {
+                setSearchId(value);
+              },
+            }}
+            dropdowns={[
+              {
+                id: 'transaction-status-filter',
+                placeholder: 'All',
+                value: selectFilter,
+                widthClassName: 'w-100 w-md-auto',
+                options: [
+                  { label: 'Initiated', value: 'INITIATED' },
+                  { label: 'In Escrow', value: 'IN_ESCROW' },
+                  { label: 'Processing', value: 'PROCESSING' },
+                  { label: 'Paid', value: 'PAID' },
+                  { label: 'Refunded', value: 'REFUNDED' },
+                  { label: 'Failed', value: 'FAILED' },
+                ],
+                onChange: (value) => {
+                  const nextValue = typeof value === 'string' ? value : '';
+                  setSelectFilter(nextValue);
+                  trackMixpanelEvent(BUYER_TRANSACTION_HISTORY_FILTER, {
+                    filterKeyword: nextValue,
+                  });
+                },
+              },
+            
+            ]}           
+          />
+        </div>
+      </div>
 
+      {!loading && (
+        <div className="mb-4" style={{ fontSize: '16px', color: '#393939', fontWeight: 400 }}>
+          {listTransactions?.length === 1
+            ? '1 record found'
+            : `${listTransactions?.length || 0} records found`}
+        </div>
+      )}
 
-          {!loading && (
-            <div className="mb-2" style={{ fontSize: '14px', color: '#6c757d' }}>
-              {listTransactions?.length === 1
-                ? '1 record found'
-                : `${listTransactions?.length || 0} records found`}
-            </div>
-          )}
+      <DynamicTable
+        columns={columns}
+        data={currentItems ?? []}
+        emptyState={emptyState}
+        onRowClick={handleViewTransaction}
+        rowKey={(row: any) => row?.id ?? row?.orderId ?? ''}
+        loading={loading}
+        sortColumn={sortColumn}
+        sortDirection={sortDirection}
+        onSort={handleSort}
+      />
 
-          {loading ? (
-            <h2>Loading...</h2>
-          ) : (
-            <DynamicTable
-              columns={columns}
-              data={currentItems ?? []}
-              emptyState={emptyState}
-              onRowClick={handleViewTransaction}
-              rowKey={(row: any) => row?.id ?? row?.orderId ?? ''}
-            />
-          )}
-        </>
-        <PaginatedItems
-          itemsPerPage={itemsPerPage}
-          items={listTransactions}
-          setItemOffset={setItemOffset}
-        />
-      </Spinner>
+      <PaginatedItems
+        itemsPerPage={itemsPerPage}
+        items={listTransactions}
+        setItemOffset={setItemOffset}
+      />
     </>
   );
 };

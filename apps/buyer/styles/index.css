@@ -181,11 +181,11 @@
 
 .btn-custom {
   background-color: #183b59 !important;
-  color: white;
-  height: 48px;
-  border-radius: 4px;
-  font-size: 16px;
-  font-weight: 500;
+  color: #FFFFFF;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 400;
   line-height: 24px;
   letter-spacing: 0em;
   border: none;
