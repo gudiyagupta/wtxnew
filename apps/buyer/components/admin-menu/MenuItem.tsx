@@ -32,7 +32,7 @@ export default function MenuItem({
       <Link className={styles.navLink} href={href} onClick={onClick}>
         <div className={styles.navLinkContent}>
           <span className={styles.navLinkIcon}>
-            <img src={icon.src} alt={name} width={20} height={20} />
+            <img src={icon.src} alt={name} width={24} height={24} />
             {/* <i className={`bi bi-${icon}`}></i> */}
           </span>
           <span className={styles.navLinkText}>{name}</span>

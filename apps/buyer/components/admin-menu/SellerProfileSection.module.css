@@ -8,7 +8,7 @@
 .profileContent {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 15px;
   position: relative;
 }
 
@@ -27,11 +27,11 @@
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background-color: #f5e6d3;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 .avatar {
@@ -68,7 +68,7 @@
 .nameRow {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 0px;
 }
 
 .name {
@@ -76,6 +76,11 @@
   font-weight: 700;
   color: #111827;
   font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
 }
 
 .verifiedBadge {
@@ -92,6 +97,9 @@
   font-family: 'DM Sans', sans-serif;
   line-height: 1.4;
   font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ratingBadge {
