@@ -27,7 +27,7 @@
 .stepperContainer {
   position: relative;
   width: 100%;
-  padding: 24px 0 16px 0;
+  padding: 24px 10px 16px 10px;
 }
 
 .stepperLine {
@@ -107,7 +107,7 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  flex: 1;
+  /* flex: 1; */
   min-width: 0;
   position: relative;
   z-index: 3;
@@ -172,8 +172,8 @@
   }
 
   .stepMarker {
-    width: 18px;
-    height: 18px;
+    width: 14px;
+    height: 14px;
     border-width: 2px;
   }
 }
@@ -188,7 +188,7 @@
   }
 
   .stepperContainer {
-    padding: 20px 0 12px 0;
+    padding: 20px 8px 12px 8px;
   }
 
   .stepLabel {
@@ -198,8 +198,8 @@
   }
 
   .stepMarker {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     border-width: 2px;
   }
 

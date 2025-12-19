@@ -483,6 +483,7 @@ export default function ShipmentTrackingCard({
                     <th>Tracker Info</th>
                     <th>Temperate Date</th>
                     <th>Last Update</th>
+                    <th></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -532,26 +533,26 @@ export default function ShipmentTrackingCard({
                             )}
                           </td>
                           <td className={styles.lastUpdateCell}>
-                            <div className={styles.lastUpdateWrapper}>
-                              <span className={styles.lastUpdateText}>
-                                {hasLastUpdate ? formatLastUpdate(trackerInfo.lastUpdatedAt) : '--'}
-                              </span>
-                              {trackerInfo?.trackerId ? (
-                                <>
-                                  <button className={styles.activeBadge}>Active</button>
-                                  <button className={styles.moreButtonSmall}>
-                                    <MoreVertical size={16} />
-                                  </button>
-                                </>
-                              ) : null}
-                            </div>
+                            {hasLastUpdate ? formatLastUpdate(trackerInfo.lastUpdatedAt) : '--'}
+                          </td>
+                          <td className={styles.statusActionsCell}>
+                            {trackerInfo?.trackerId ? (
+                              <div className={styles.statusActionsWrapper}>
+                                <button className={styles.activeBadge}>Active</button>
+                                <button className={styles.moreButtonSmall}>
+                                  <MoreVertical size={16} />
+                                </button>
+                              </div>
+                            ) : (
+                              '--'
+                            )}
                           </td>
                         </tr>
                       );
                     })
                   ) : (
                     <tr>
-                      <td colSpan={4} style={{ textAlign: 'center', padding: '20px', color: '#667085' }}>
+                      <td colSpan={5} style={{ textAlign: 'center', padding: '20px', color: '#667085' }}>
                         No package details available
                       </td>
                     </tr>

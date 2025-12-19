@@ -3,8 +3,9 @@
 import React, { useCallback } from 'react';
 import styles from './ongoing-rfq-card.module.css';
 import { RfqItem, RfqStatus } from '../rfq-card/types';
-import messageIcon from '../../assets/message-icon.svg';
+import messageIcon from '../../assets/message-icon.png';
 import Image from 'next/image';
+import maskGroupIcon from '../../assets/Mask group.svg';
 
 type ToneKey = 'Success' | 'Warning' | 'Info' | 'Neutral' | 'Danger';
 
@@ -195,7 +196,12 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
           <h2 className={styles.rfqTitle}>
             RFQ{rfqId} - {rfq.title}
           </h2>
-          <p className={styles.rfqSubtitle}>Posted by {rfq.buyer}</p>
+          <p className={styles.rfqSubtitle}>
+            Posted by {rfq.buyer}
+            <span style={{ marginLeft: '8px', display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle' }}>
+              <Image src={maskGroupIcon} alt="Verified" width={16} height={16} />
+            </span>
+          </p>
         </div>
         <div className={styles.rfqCardHeaderRight}>
           <button
