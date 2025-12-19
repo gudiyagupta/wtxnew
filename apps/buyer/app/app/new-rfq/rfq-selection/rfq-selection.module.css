@@ -7,8 +7,10 @@
 .pageWrapper {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  margin: 0 !important;
+  gap: 34px;
 }
+
 .sectionsContainer {
   display: flex;
   flex-direction: column;
@@ -18,17 +20,17 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 15px;
 }
 
 .sectionHeader {
   font-family: DM Sans;
   font-weight: 700;
-  font-style: Bold;
   font-size: 20px;
   line-height: 29px;
   letter-spacing: 0%;
   color: #404040;
+  margin: 0 !important;
 }
 
 .cardList {
@@ -38,8 +40,8 @@
 }
 
 .groupedCardContainer {
-  border: 1px solid #d7d7d7;
-  border-radius: 16px;
+  border: 1px solid #D7D7D7;
+  border-radius: 10px;
   background-color: #ffffff;
   overflow: hidden;
   display: flex;
@@ -50,11 +52,11 @@
   border: none;
   border-radius: 0;
   box-shadow: none;
-  padding: 28px 24px;
+  padding: 24px 40px 24px 47px;
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 24px;
+  gap: 27px;
   transition: background-color 0.2s ease;
 }
 
@@ -64,7 +66,7 @@
 
 .groupedCardContainer .rfqCard:hover,
 .groupedCardContainer .rfqCard:focus-within {
-  /* background-color: #f9fafb; */
+  background-color: #D7D7D733;
   transform: none;
   box-shadow: none;
 }
@@ -98,54 +100,56 @@
 .rfqContent {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
   flex: 1;
   min-width: 0;
+  max-width: 679px;
 }
 
 .rfqTitle {
   font-family: DM Sans;
   font-weight: 700;
-  font-style: Bold;
   font-size: 16px;
   line-height: 160%;
   letter-spacing: 0%;
   color: #404040;
+  margin: 0 !important;
 }
 
 .rfqDescription {
   font-family: DM Sans;
   font-weight: 400;
-  font-style: Regular;
   font-size: 16px;
   line-height: 160%;
   letter-spacing: 0%;
   color: #40404080;
+  margin: 0 !important;
 }
 
 .rfqAction {
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .actionButton {
-  border: 1px solid #404040 !important;
-  min-width: 112px !important;
-  height: 43px !important;
-  border-radius: 10px !important;
-  color: #404040 !important;
-  background-color: #ffffff !important;
+  border: 1px solid #404040;
+  padding: 10px 32px;
+  border-radius: 10px;
+  color: #404040;
+  background-color: #ffffff;
   font-family: DM Sans;
   font-weight: 400;
-  font-style: Regular;
   font-size: 16px;
   line-height: 160%;
   letter-spacing: 0%;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
+
 .actionButton:hover {
-  background-color: #404040 !important;
-  color: #ffffff !important;
-  border-color: #404040 !important;
-  border-radius: 10px !important;
+  background-color: #404040;
+  color: #ffffff;
+  border: 1px solid #404040;
 }
 
 @media (max-width: 992px) {

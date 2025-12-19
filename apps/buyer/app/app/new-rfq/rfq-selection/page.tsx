@@ -52,12 +52,12 @@ const rfqSections = [
 const RfqSelectionPage = () => {
   return (
     <div className={styles.pageBackground}>
-      <div className={clsx('container-xl', styles.pageWrapper)}>
+      <div className={styles.pageWrapper}>
         <TopHeader title="Create Request for Quotation"
-        backoption={true}
+          backoption={true}
         />
 
-        <div className={styles.sectionsContainer}>
+        <div className={clsx('container-xl', styles.sectionsContainer)}>
           {rfqSections.map((section) => (
             <div key={section.id} className={styles.section}>
               <h2 className={styles.sectionHeader}>{section.title}</h2>

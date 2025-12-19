@@ -119,129 +119,108 @@ export default function RfqDetailsCard({
 
   return (
     <div className={styles.rfqDetailsSection}>
-      {/* Header Banner - Outside the box */}
-      <div className={styles.rfqDetailsHeader}>
-        <h2 className={styles.rfqDetailsTitle}>RFQ Details</h2>
-      </div>
+      {/* Main Card Container */}
+      <div className={`${styles.rfqDetailsCard} ${showMoreDetails ? styles.rfqDetailsCardExpanded : ''}`}>
+        {/* Header */}
+        <div className={styles.rfqDetailsHeader}>
+          <h2 className={styles.rfqDetailsTitle}>RFQ Details</h2>
+        </div>
 
-      {/* Content Box */}
-      <div className={styles.rfqDetailsContainer}>
-        {/* Left Column - RFQ Details */}
-        <div className={styles.rfqDetailsLeft}>
-          <div className={styles.rfqDetailRow}>
-            <span className={styles.rfqDetailLabel}>RFQ ID:</span>
-            <span className={styles.rfqDetailLabel}>
-              {rfqDetails?.id || 'N/A'}
-            </span>
+        {/* Top Section - Always Visible */}
+        <div className={styles.rfqDetailsContainer}>
+          {/* Left Column - RFQ Details */}
+          <div className={styles.rfqDetailsLeft}>
+            <div className={styles.rfqDetailRow}>
+              <span className={styles.rfqDetailLabel}>RFQ ID</span>
+              <span className={styles.rfqDetailLabel}>
+                {rfqDetails?.id || 'N/A'}
+              </span>
+            </div>
+
+            <div className={styles.rfqDetailRow}>
+              <span className={styles.rfqDetailLabel}>RFQ Raised Date</span>
+              <span className={styles.rfqDetailLabel}>
+                {formatDate(rfqDetails?.createdAt)}
+              </span>
+            </div>
+
+            <div className={styles.rfqDetailRow}>
+              <span className={styles.rfqDetailLabel}>
+                Expected Delivery Date
+              </span>
+              <span className={styles.rfqDetailLabel}>
+                {formatDate(rfqDetails?.expectedDeliveryDate)}
+              </span>
+            </div>
+            {/* SellerRFQ: show Qty/Integrity in See More; TransxRFQ handled on right */}
+            {!isTransxRFQ && (
+              <>
+                <div className={styles.rfqDetailRow}>
+                  <span className={styles.rfqDetailLabel}>Qty for quote</span>
+                  <span className={styles.rfqDetailLabel}>
+                    {rfqDetails?.quantity || 0} {rfqDetails?.unit || ''}
+                  </span>
+                </div>
+
+                <div className={styles.rfqDetailRow}>
+                  <span className={styles.rfqDetailLabel}>
+                    Integrity Tracker Required
+                  </span>
+                  <span className={styles.rfqDetailLabel}>
+                    {rfqDetails?.integrityTracker ? 'Yes' : 'No'}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
 
-          <div className={styles.rfqDetailRow}>
-            <span className={styles.rfqDetailLabel}>RFQ Raised Date:</span>
-            <span className={styles.rfqDetailLabel}>
-              {formatDate(rfqDetails?.createdAt)}
-            </span>
-          </div>
-
-          <div className={styles.rfqDetailRow}>
-            <span className={styles.rfqDetailLabel}>
-              Expected Delivery Date:
-            </span>
-            <span className={styles.rfqDetailLabel}>
-              {formatDate(rfqDetails?.expectedDeliveryDate)}
-            </span>
-          </div>
-          {/* SellerRFQ: show Qty/Integrity in See More; TransxRFQ handled on right */}
-          {!isTransxRFQ && showMoreDetails && (
-            <>
+          {/* Right Column - Conditional layout */}
+          {isTransxRFQ ? (
+            <div className={styles.rfqDetailsRight}>
               <div className={styles.rfqDetailRow}>
-                <span className={styles.rfqDetailLabel}>Qty for quote:</span>
-                <span className={styles.rfqDetailLabel}>
+                <span className={styles.rfqDetailLabel}>Qty for quote</span>
+                <span className={styles.rfqDetailValue}>
                   {rfqDetails?.quantity || 0} {rfqDetails?.unit || ''}
                 </span>
               </div>
 
               <div className={styles.rfqDetailRow}>
                 <span className={styles.rfqDetailLabel}>
-                  Integrity Tracker Required:
+                  Integrity Tracker Required
                 </span>
-                <span className={styles.rfqDetailLabel}>
+                <span className={styles.rfqDetailValue}>
                   {rfqDetails?.integrityTracker ? 'Yes' : 'No'}
                 </span>
               </div>
-            </>
-          )}
 
-          {/* Show More Button - Only when there are extra details */}
-          {(rfqDetails?.preferredLocation ||
-            rfqDetails?.detailRequirements ||
-            (rfqDetails?.attachments && rfqDetails.attachments.length > 0)) && (
-            <button
-              className={styles.showMoreButton}
-              onClick={() => setShowMoreDetails(!showMoreDetails)}
-            >
-              {showMoreDetails ? (
-                <>
-                  <span>See Less</span>
-                  <ChevronUp size={16} />
-                </>
-              ) : (
-                <>
-                  <span>See More</span>
-                  <ChevronDown size={16} />
-                </>
+              {formatTransportType() && (
+                <div className={styles.rfqDetailRow}>
+                  <span className={styles.rfqDetailLabel}>
+                    Preferred Transport Type
+                  </span>
+                  <span className={styles.rfqDetailValue}>
+                    {formatTransportType()}
+                  </span>
+                </div>
               )}
-            </button>
+            </div>
+          ) : (
+            <div className={styles.rfqDetailsRight}>
+              <h2 className={styles.deliveryAddressTitle}>Delivery Address</h2>
+
+              <div className={styles.addressLines}>
+                <div className={styles.rfqDetailValue}>
+                  {formatAddressLine1()}
+                </div>
+                <div className={styles.rfqDetailValue}>
+                  {formatAddressLine2()}
+                </div>
+              </div>
+            </div>
           )}
         </div>
 
-        {/* Right Column - Conditional layout */}
-        {isTransxRFQ ? (
-          <div className={styles.rfqDetailsRight}>
-            <div className={styles.rfqDetailRow}>
-              <span className={styles.rfqDetailLabel}>Qty for quote:</span>
-              <span className={styles.rfqDetailValue}>
-                {rfqDetails?.quantity || 0} {rfqDetails?.unit || ''}
-              </span>
-            </div>
-
-            <div className={styles.rfqDetailRow}>
-              <span className={styles.rfqDetailLabel}>
-                Integrity Tracker Required:
-              </span>
-              <span className={styles.rfqDetailValue}>
-                {rfqDetails?.integrityTracker ? 'Yes' : 'No'}
-              </span>
-            </div>
-
-            {formatTransportType() && (
-              <div className={styles.rfqDetailRow}>
-                <span className={styles.rfqDetailLabel}>
-                  Preferred Transport Type:
-                </span>
-                <span className={styles.rfqDetailValue}>
-                  {formatTransportType()}
-                </span>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className={styles.rfqDetailsRight}>
-            <h2 className={styles.deliveryAddressTitle}>Delivery Address</h2>
-
-            <div className={styles.addressLines}>
-              <div className={styles.rfqDetailValue}>
-                {formatAddressLine1()}
-              </div>
-              <div className={styles.rfqDetailValue}>
-                {formatAddressLine2()}
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Expanded Details (Show More) */}
-      {showMoreDetails && (
+        {/* Expanded Details (Hidden by default) */}
         <div className={styles.expandedDetails}>
           {/* Preferred Vendor Location */}
           {rfqDetails?.preferredLocation && (
@@ -273,7 +252,29 @@ export default function RfqDetailsCard({
             <AttachmentList attachments={rfqDetails?.attachments} />
           )}
         </div>
-      )}
+
+        {/* Show More Button - Always at bottom */}
+        {(rfqDetails?.preferredLocation ||
+          rfqDetails?.detailRequirements ||
+          (rfqDetails?.attachments && rfqDetails.attachments.length > 0)) && (
+            <button
+              className={styles.showMoreButton}
+              onClick={() => setShowMoreDetails(!showMoreDetails)}
+            >
+              {showMoreDetails ? (
+                <>
+                  <span>See less</span>
+                  <ChevronUp size={16} />
+                </>
+              ) : (
+                <>
+                  <span>See more</span>
+                  <ChevronDown size={16} />
+                </>
+              )}
+            </button>
+          )}
+      </div>
     </div>
   );
 }

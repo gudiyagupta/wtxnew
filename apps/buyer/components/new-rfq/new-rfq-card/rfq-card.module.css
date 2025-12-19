@@ -2,8 +2,9 @@
   position: relative;
   background: #ffffff;
   border-radius: 15px;
-  padding: 24px 28px;
-  border: 3px solid #d7d7d7;
+  padding: 0;
+  border: 4px solid #D7D7D7;
+  overflow: hidden;
 }
 
 .rfqCardOngoing {
@@ -12,18 +13,25 @@
 }
 
 .rfqCardExpired {
-  background: #fdfdfd;
+  background: #FDFDFD;
   border-radius: 15px;
-  border: 1px solid #d7d7d7 !important;
-  /* color: #a0a4b0; */
+  border: 1px solid #D7D7D7 !important;
+}
+
+.rfqCardTopContainerExpired {
   opacity: 0.7;
 }
 
-.rfqDescriptionSeparator {
-  border: 1px solid #e6e6e8;
-}
+
 .rfqCardExpired * {
   color: inherit;
+}
+
+.rfqCardTopContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+  padding: 16px 28px;
 }
 
 .rfqCardHeader {
@@ -31,12 +39,24 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
+  margin-bottom: 0;
+}
+
+.rfqCardDivider {
+  width: 99.7%;
+  height: 1px;
+  background-color: #E6E6E8;
+  margin: 0 auto;
+}
+
+.rfqCardBottomContainer {
+  padding: 17px 24px 17px 24px;
 }
 
 .cardActions {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  /* gap: 8px; */
 }
 
 .menuButton {
@@ -57,18 +77,25 @@
   background: #f3f4f6;
   color: #475467;
 }
+
 .rfqDateTime {
   font-family: DM Sans;
   font-weight: 400;
-  font-style: Regular;
   font-size: 16px;
-  color: #404040;
-}
-.rfqTitle {
-  font-size: 20px;
-  font-weight: 700;
+  line-height: 160%;
+  letter-spacing: 0%;
   color: #393939;
+  margin: 0;
+}
+
+.rfqTitle {
   font-family: DM Sans;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 29px;
+  letter-spacing: 0%;
+  color: #404040;
+  margin: 0;
 }
 
 .expiryBadge {
@@ -81,15 +108,16 @@
 
 .rfqDescription {
   font-family: DM Sans;
-  font-weight: 500;
-  font-style: Regular;
+  font-weight: 400;
   font-size: 16px;
+  line-height: 160%;
   letter-spacing: 0%;
   color: #393939;
+  margin: 0;
 }
 
 .rfqMeta {
-  margin-top: 5px;
+  /* margin-top: 5px; */
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -99,7 +127,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 14px;
+  padding: 4px 10px;
   border-radius: 5px;
   border: 1px solid #e6e6e8;
   background-color: #ffffff;
@@ -108,21 +136,26 @@
   font-weight: 400;
   font-style: Regular;
   font-size: 16px;
+  display: flex;
+  gap: 3px;
 }
 
 .notificationBadge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 50%;
-  background-color: #fb3748;
+  min-width: 41px;
+  height: 34px;
+  padding: 5px 10px;
+  border-radius: 30px;
+  background-color: #FB3748;
   color: #ffffff;
-  font-size: 12px;
+  font-family: DM Sans;
   font-weight: 600;
-  line-height: 1;
+  font-style: SemiBold;
+  font-size: 16px;
+  line-height: 150%;
+  letter-spacing: 0%;
 }
 
 .toneSuccess {
@@ -154,6 +187,7 @@
   border: 1px solid #d7d7d7;
   color: #ff383c;
 }
+
 .emptyResult {
   background: #ffffff;
   border-radius: 16px;
@@ -161,13 +195,14 @@
   text-align: center;
   border: 1px dashed #d0d5dd;
 }
+
 .filterNote {
-    background: #eef4ff;
-    color: #3538cd;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-weight: 500;
-  }
+  background: #eef4ff;
+  color: #3538cd;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 500;
+}
 
 .emptyResultTitle {
   margin: 0;

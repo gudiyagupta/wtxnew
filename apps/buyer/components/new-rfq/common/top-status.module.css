@@ -16,9 +16,9 @@
 .statusButton {
   font-family: DM Sans;
   font-weight: 400;
-  font-style: Regular;
   font-size: 16px;
- padding: 4px 10px;
+  line-height: 160%;
+  padding: 4px 10px;
   border-radius: 5px;
   border: 1px solid #e6e6e8;
   background: #ffffff;
@@ -30,5 +30,6 @@
   color: #1fc16b;
 }
 
-
-
+.statusRightSection {
+  margin-left: auto;
+}
