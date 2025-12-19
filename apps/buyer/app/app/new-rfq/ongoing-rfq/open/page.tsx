@@ -254,10 +254,7 @@ export default function OpenRfqPage() {
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
     setSearchValue(value);
-    setFilterInput((prev: any) => ({
-      ...prev,
-      search: value.trim() ? value : null,
-    }));
+    // Search is handled client-side in filteredSuppliers, no need to trigger backend query
   };
 
   const handleStatusChange = (event: ChangeEvent<HTMLSelectElement>) => {
