@@ -225,6 +225,8 @@ query GetRFQDetails($input: GetRFQDetailsInput!) {
     data {
       HSNCode
       additionalNotes
+        farmName
+      detailRequirements
       isSelectedForPayment
       attachments {
         url

@@ -55,6 +55,7 @@ import { buildPayxExtraBody } from 'apps/buyer/utils/functions';
 import { usePathname } from 'next/navigation';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 import { PROFILE_LOG_ICON } from 'libs/shared/new-rfq/assets';
+import { AdditionalNotesSummaryCard, TransportDetailsCard } from '@wtx/shared/ui';
 
 /**
  * Maps API response to QuoteCardData format
@@ -1145,7 +1146,29 @@ export default function QuoteDetailPage({
           )}
 
           {/* RFQ Details Section - Summary, Combined Details, and Additional Notes */}
-          <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} sourcing={sourcing} />
+          {(quoteData.packageDimensions?.length > 0 ||
+          quoteData.pickUpAddress ||
+          quoteData.trackerData) && (
+          <TransportDetailsCard
+            packages={quoteData.packageDimensions || []}
+            trackerData={quoteData.trackerData}
+            pickupAddress={quoteData.pickUpAddress}
+            farmName={rfqData?.farmName}
+          />
+        )}
+
+        {/* Additional Notes Card */}
+        <AdditionalNotesSummaryCard
+          notes={rfqData.notes || rfqData.additionalNotes ||rfqData.detailRequirements || 'N/A'}
+          furtherNegotiationText={
+            rfqData.furtherNegotiationPossible === true
+              ? 'Yes'
+              : rfqData.furtherNegotiationPossible === false
+              ? 'No'
+              : 'No'
+          }
+        />
+          {/* <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} sourcing={sourcing} /> */}
         </div>
       </div>
 
@@ -1250,6 +1273,8 @@ export default function QuoteDetailPage({
           redirectToRFQ={redirectToRFQ}
           setCountdown={setCountdown}
           type="new-rfq"
+          sourcing={sourcing}
+        
           apiSuccess={apiSuccess}
           setShowNFTCard={setShowNFTCard}
         />

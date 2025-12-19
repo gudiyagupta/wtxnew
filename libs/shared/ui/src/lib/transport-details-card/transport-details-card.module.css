@@ -29,6 +29,54 @@
   border-right: 1px solid #D7D7D7;
 }
 
+.packageAccordion {
+  overflow: hidden;
+  background: #fff;
+  margin-bottom: 12px;
+}
+
+.packageAccordion:last-child {
+  margin-bottom: 0;
+}
+
+.packageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 12px 0;
+  background: #fff;
+  border: none;
+  border-bottom: 1px solid #E6E6E8;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: background-color 0.2s ease;
+}
+
+.packageHeader:hover {
+  background-color: #f9fafb;
+}
+
+.packageTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.packageIcon {
+  font-size: 20px;
+  font-weight: 400;
+  color: #111827;
+  line-height: 1;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.packageContent {
+  padding: 12px 0;
+  background: #fff;
+}
+
 .section {
   margin-bottom: 16px;
 }
