@@ -76,7 +76,7 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                 type="text"
                 id="addressLine2"
                 name="addressLine2"
-                className="form-control custom-input mt-3"
+                className="form-control custom-input"
                 value={values?.addressLine2}
                 onChange={(e) => {
                   handleChange(e);

@@ -102,7 +102,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
         <h3
           style={{
             margin: 0,
-            fontSize: '1.1rem',
+            fontSize: '20px',
             fontWeight: 700,
             color: '#404040',
             fontFamily: "'DM Sans', sans-serif",
@@ -117,6 +117,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
         style={{
           padding: '16px 20px',
           background: '#F3F5F7',
+          borderRadius: '15px',
         }}
       >
         <div className="row">
@@ -134,7 +135,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                   fullWidth
                   showError={!!productQuotePriceError && !!productQuotePriceTouched}
                   errorMessage={productQuotePriceError}
-                  inputClassName="form-control custom-input"
+                  inputClassName="form-control custom-input placeholder-dark"
                 />
               </div>
               <div className="col-12 col-md-4 mb-3 mb-md-0">
@@ -157,7 +158,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                   fullWidth
                   showError={!!estimatedPreparationTimeError && !!estimatedPreparationTimeTouched}
                   errorMessage={estimatedPreparationTimeError}
-                  inputClassName="form-control custom-input"
+                  inputClassName="form-control custom-input placeholder-dark"
                 />
               </div>
               <div className="col-12 col-md-4">
@@ -171,7 +172,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                   fullWidth
                   showError={!!totalEstimatedValueError && !!totalEstimatedValueTouched}
                   errorMessage={totalEstimatedValueError}
-                  inputClassName="form-control custom-input"
+                  inputClassName="form-control custom-input placeholder-dark"
                 />
               </div>
             </div>
@@ -181,7 +182,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
               <div className="col-md-12">
                 {productSelectComponent || (
                   <select
-                    className="form-select"
+                    className="form-select placeholder-dark"
                     disabled={disabled}
                     value={productId || ''}
                     onChange={(e) => {
@@ -191,9 +192,10 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                     style={{
                       border: '1px solid #e5e7eb',
                       borderRadius: '8px',
+                      color: 'black'
                     }}
                   >
-                    <option value="">Select Product</option>
+                    <option value="" style={{ color: 'black' }}>Select Product</option>
                     {productList.map((product) => (
                       <option key={product.id} value={product.id}>
                         {product.label || product.value}
@@ -327,7 +329,7 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                         <span>
                           {(productDetails.rating ||
                             productDetails.ratingValue ||
-                            4.7)?.toFixed(1)}
+                            0.0)?.toFixed(1)}
                         </span>
                         <span style={{ color: '#000', fontSize: '16px', lineHeight: '1' }}>★</span>
                       </div>

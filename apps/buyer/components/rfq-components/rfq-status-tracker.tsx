@@ -453,7 +453,7 @@ export default function RFQStatusTracker({
     getBoxCount={getBoxCount}
     rfqloading={rfqloading}
     handleToggleSelect={handleToggleSelect}
-    handleAssign={handleAssign}
+    handleAssign={handleassign || handleAssign}
     selectedRFQ={selectedRFQ}
     isassigning={isassigning}
     searchTerm={searchTerm}

@@ -275,6 +275,18 @@ query GetRFQDetails($input: GetRFQDetailsInput!) {
       quote {
         HSNCode
         additionalNotes
+         productImage
+        productExtraImage {
+          url
+          name
+          desc
+          type
+        }
+          averageRating
+        sellerVerified
+                sellerImage {
+          image
+        }
         category {
           name
         }
@@ -1178,6 +1190,30 @@ query GetOrder($getOrderId: String!) {
     data {
       id
       createdAt
+        averageRating
+      attachments {
+        url
+        name
+        desc
+        type
+      }
+      assignedDriverName
+      assignedVehicleNumber
+      assignedVehicleType
+      farmData {
+        farmNumber
+        farmName
+        location {
+          latitude
+          longitude
+          zipCode
+          state
+          country
+          city
+          addressLine2
+          addressLine1
+        }
+      }
       notes
       currency
       total

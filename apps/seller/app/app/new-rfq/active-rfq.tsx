@@ -124,7 +124,7 @@ const sortOptions: FilterOption<SortKey>[] = [
 ];
 
 const formatCountLabel = (totalItems: number) => {
-  return  `${totalItems} New Request for Quotation Found for You`;
+  return totalItems > 0 ? `${totalItems} New Request for Quotation Found for You` : '';
 };
 
 const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {

@@ -4,6 +4,10 @@ import React, { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Spinner } from '@wtx/shared/ui';
 import styles from './rfq-details-card.module.css';
+import pdfIcon from '../../assets/pdf-icon.png';
+import msWordIcon from '../../assets/ms-word-icon.png';
+import imageIcon from '../../assets/image-icon.jpg';
+import Image from 'next/image';
 
 export interface AttachmentItem {
   id?: string;
@@ -166,16 +170,37 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
     setIsExpanded(!isExpanded);
   };
 
+  const handleAttachmentDownload = (item: AttachmentItem) => {
+    if (!item?.url) return;
+    
+    const fileName = item?.name || `attachment-${Date.now()}`;
+    
+    // Create a temporary anchor element to trigger download
+    const link = document.createElement('a');
+    link.href = item.url;
+    link.download = fileName;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    
+    // Append to body, click, and remove
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const getFileIcon = (item: AttachmentItem) => {
     const url = item?.url || '';
-    const fileType = url.split('.').pop()?.toLowerCase() || '';
+    const name = item?.name || '';
+    const fileType = (url.split('.').pop() || name.split('.').pop() || '').toLowerCase();
     
     if (fileType === 'pdf') {
-      return '📄';
+      return <Image src={pdfIcon} alt="PDF" width={20} height={20} />;
     } else if (fileType === 'doc' || fileType === 'docx') {
-      return '📝';
+      return <Image src={msWordIcon} alt="Word Document" width={20} height={20} />;
+    } else if (fileType === 'jpg' || fileType === 'jpeg' || fileType === 'png' || fileType === 'gif' || fileType === 'webp' || fileType === 'svg') {
+      return <Image src={imageIcon} alt="Image" width={20} height={20} />;
     } else {
-      return '📎';
+      return <Image src={imageIcon} alt="File" width={20} height={20} />;
     }
   };
 
@@ -261,7 +286,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
     : (directExpectedPrice || 'N/A');
 
   const formatPreferredVendorLocation = (): string => {
-    if (!isRawDataMode) return directPreferredVendorLocation || '';
+    if (isRawDataMode) return directPreferredVendorLocation || '';
     
     const buyerAddresses = (rfqDetails as any)?.buyerData?.address || [];
     if (!buyerAddresses || buyerAddresses.length === 0) {
@@ -433,7 +458,20 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
               {processedAttachments.length > 0 && (
                 <div className={styles.attachmentsSection}>
                   {processedAttachments.map((item, index) => (
-                    <div key={index} className={styles.attachmentItem}>
+                    <div 
+                      key={index} 
+                      className={styles.attachmentItem}
+                      onClick={() => handleAttachmentDownload(item)}
+                      style={{ cursor: 'pointer' }}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleAttachmentDownload(item);
+                        }
+                      }}
+                    >
                       <span className={styles.attachmentIcon}>{getFileIcon(item)}</span>
                       <span className={styles.attachmentText}>
                         {item?.name || 'Attachment'}

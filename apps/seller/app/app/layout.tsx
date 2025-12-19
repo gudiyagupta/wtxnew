@@ -232,9 +232,9 @@ export default function RootLayout({
             <section
             className={`container-fluid ${
               pathname.includes('/new-rfq') ? "bg-white" : ""
-            } ${isMobile ? "mt-0" : "mt-14"}`}
+            } `}
           
-              style={{ height: '100vh' }}
+              style={{ height: '100vh' , marginTop: isMobile ? '0' : '75px' }}
             >
               {children}
             </section>

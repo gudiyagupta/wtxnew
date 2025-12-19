@@ -51,6 +51,8 @@ type GraphQLOngoingRfqItem = {
   unit?: string | null;
   integrityTracker?: boolean | null;
   productUnitPrice?: number | null;
+  productQuotePrice?: number | null;
+
   estimateTime?: number[] | number | null;
   acceptedQuote?: {
     quoteDetails?: {
@@ -104,8 +106,8 @@ const mapOngoingGraphQLRfqToRfqItem = (
   const unit = item?.unit ? String(item.unit) : undefined;
 
   const productQuotePrice =
-    typeof item?.productUnitPrice === 'number'
-      ? item.productUnitPrice
+    typeof item?.productQuotePrice === 'number'
+      ? item.productQuotePrice
       : undefined;
 
   const estimateDays = (() => {
