@@ -83,7 +83,7 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({
       </button>
       <p className='rfq-doc-hint mt-2 '
       >
-        Attach any supporting document (optional) Note you can upload maximum{' '}
+          You can upload up to 6 files (Images, PDF, or DOC). Maximum size: 10MB each.
         {maxFiles} document{maxFiles > 1 ? 's' : ''}
       </p>
       {files.length > 0 && (

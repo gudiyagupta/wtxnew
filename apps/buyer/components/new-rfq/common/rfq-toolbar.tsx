@@ -1,6 +1,7 @@
 import { ChangeEvent, ReactNode } from 'react';
 import { ActionButton, ButtonVariant } from '../ui component/rfq-ui';
 import styles from './new-toolbar.module.css';
+import { getKycStatus } from 'apps/buyer/utils/functions';
 
 export interface FilterOption<T extends string> {
   label: string;
@@ -16,6 +17,7 @@ export interface ToolbarAction {
   hidden?: boolean;
   manualclass?: string;
   placeholder?: string;
+  buyerData?: any;
 }
 
 export interface RfqToolbarProps<
@@ -43,6 +45,8 @@ export interface RfqToolbarProps<
   showDateFilter?: boolean;
   showAiFilter?: boolean;
   dateFilterContent?: ReactNode;
+  buyerData?: any;
+
 }
 
 export const RfqToolbar = <
@@ -70,6 +74,7 @@ export const RfqToolbar = <
   showDateFilter,
   showAiFilter,
   dateFilterContent,
+  buyerData
 }: RfqToolbarProps<StatusValue, SortValue>) => (
   <>
     <div className={styles.toolbar}>
@@ -138,7 +143,7 @@ export const RfqToolbar = <
           <div className={styles.selectWrapper}>{dateFilterContent}</div>
         )}
       </div>
-      {actionButton && (
+      {actionButton &&   getKycStatus(buyerData?.kyc) === false && (
         <div>
           <button
             className={styles.actionButtonprimary}

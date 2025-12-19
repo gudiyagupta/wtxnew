@@ -185,6 +185,7 @@ const AddressSelector: React.FC<AddressSelectorProps> = ({
               .filter(Boolean)
               .join(', ')
 
+            const radioId = `address-${address.id}`
             return (
               <div
                 key={address.id}
@@ -201,7 +202,7 @@ const AddressSelector: React.FC<AddressSelectorProps> = ({
                   }
                 }}
               >
-                <div className='address-content'>
+                <label htmlFor={radioId} className='address-content' onClick={(e) => e.stopPropagation()}>
                   <p className='address-title'>
                     {address.contactName || address.title || 'Address'}
                   </p>
@@ -225,13 +226,15 @@ const AddressSelector: React.FC<AddressSelectorProps> = ({
                         Remove
                       </button>
                     )}
-                </div>
+                </label>
                 <div className='address-radio'>
                   <input
                     type='radio'
-                    name={`address-${label}`}
+                    name={`address-${label || 'default'}`}
+                    id={radioId}
                     checked={selectedAddress === address.id}
                     onChange={() => onSelect(address.id)}
+                    onClick={(e) => e.stopPropagation()}
                   />
                   <span></span>
                 </div>

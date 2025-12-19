@@ -151,7 +151,15 @@ export default function GoxOrder({
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
           <div className={styles.currentOwner}>
-            <span>Current Owner - {orderData.nftDetails?.nftHolder}</span>
+            <span>Current Owner -    {orderData?.nftDetails?.nftHolder ===
+                                    'TRANSX_DRIVER' ||
+                                    orderData?.nftDetails?.nftHolder ===
+                                    'TRANSX_Driver'
+                                    ? 'GOX Driver'
+                                    : orderData?.nftDetails?.nftHolder || 'N/A'}
+              
+           
+              </span>
           </div>
         </div>
 

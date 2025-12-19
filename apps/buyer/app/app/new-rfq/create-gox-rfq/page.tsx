@@ -24,6 +24,10 @@ import type { Address } from 'apps/buyer/components/new-rfq/create-gox-rfq'
 import { GER_ADDRESS, SAVE_ADDRESS, CREATE_GOX_RFQ } from 'apps/buyer/graphql/queries/new-rfq/new-rfq'
 import './styles.css'
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader'
+import { IoWarning, IoCalendarOutline } from 'react-icons/io5'
+import ReactDatePicker from 'react-datepicker'
+import 'react-datepicker/dist/react-datepicker.css'
+import styles from '../create-rfq/raise-open-rfq.module.css'
 
 interface Document {
   id?: string | null
@@ -69,6 +73,7 @@ const CreateGoxPage = () => {
   const [showDeliveryAddressForm, setShowDeliveryAddressForm] = useState(false)
   const [savingAddress, setSavingAddress] = useState(false)
   const [open, setOpen] = useState(false)
+  const [expectedPrice, setExpectedPrice] = useState('')
   const searchParams = useSearchParams()
   const ppdpoid = searchParams.get('ppdPoId');
   // Helper function to reset address form
@@ -669,6 +674,15 @@ const CreateGoxPage = () => {
     setFieldValue('preferredVendorLocations', preferredVendorLocations.filter((_, i) => i !== index))
   }
 
+  const handleExpectedPriceChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setFieldValue: (field: string, value: any) => void
+  ) => {
+    const value = e.target.value
+    setExpectedPrice(value)
+    setFieldValue('expectedPrice', value)
+  }
+
   const matchTopRfq = async (values: FormValues, rfqId: any) => {
     try {
       await axios.post(
@@ -780,7 +794,7 @@ const CreateGoxPage = () => {
           ? String(values.expectedPrice).trim() || null
           : null,
         expiryDate: formatDate(values.rfqExpiryDate),
-        integrityTracker: false, // Required field - set to false by default
+        integrityTracker: false,
         deliveryData: deliveryData,
         pickupAddress: {
           addressLine1: selectedPickupAddress.addressLine1 || null,
@@ -806,7 +820,6 @@ const CreateGoxPage = () => {
           input: input
         }
       })
-
       if (data?.createTransxRFQ?.success) {
         toast.success(data.createTransxRFQ.message || 'RFQ created successfully!')
         setOpen(true)
@@ -840,7 +853,8 @@ const CreateGoxPage = () => {
             touched,
             setFieldValue,
             handleChange,
-            handleBlur
+            handleBlur,
+            setFieldTouched
           }) => (
             <Form>
               <TopHeader 
@@ -870,19 +884,38 @@ const CreateGoxPage = () => {
               <h5 className='create-gox-card-heading mb-4'>Explain in Details</h5>
               <div className='create-gox-card-content'>
 
-
-                <RichTextEditor
-                  // label='Explain in Details'
-                  value={values.requirementDetails}
-                  onChange={(value: string) => setFieldValue('requirementDetails', value)}
-                  placeholder='Type here'
-                  error={
-                    touched.requirementDetails && errors.requirementDetails
-                      ? errors.requirementDetails
-                      : undefined
-                  }
-                  required
-                />
+              <div className={`${styles.fieldGroup} ${styles.noMargin}`}>
+                              {errors.requirementDetails &&
+                                touched.requirementDetails && (
+                                  <div className={styles.errorMessage}>
+                                    <IoWarning className={styles.errorIcon} size={15} />
+                                    <span>{errors.requirementDetails}</span>
+                                  </div>
+                                )}
+                              <textarea
+                                id="detailRequirements"
+                                name="detailRequirements"
+                                className={`${styles.textareaControl} ${errors.requirementDetails && touched.requirementDetails
+                                  ? styles.inputError
+                                  : ''
+                                  }`}
+                                rows={6}
+                                placeholder="Type here*"
+                                value={values.requirementDetails}
+                                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                                  setFieldValue('requirementDetails', e.target.value)
+                                }
+                                onBlur={() => {
+                                  setFieldValue(
+                                    'detailRequirements',
+                                    values.requirementDetails
+                                  );
+                                  setFieldTouched('requirementDetails', true);
+                                }}
+                              />
+                            </div>
+                          
+              
                 <DocumentUpload
                   files={documents}
                   onFileUpload={(e) => handleUploadDocx(e, values, setFieldValue)}
@@ -894,73 +927,189 @@ const CreateGoxPage = () => {
               </div>
 
               {/* Specify Needs */}
-              <div className='create-gox-card mb-4'>
-                <h5 className='create-gox-card-heading mb-4'>Specify Needs</h5>
-                <div className='create-gox-card-content'>
-                <div className='row g-3'>
-                  <div className='col-12 col-md-6'>
-                    <DatePickerField
-                      selected={values.expectedPickupDate}
-                      onChange={(date: Date | null) =>
-                        setFieldValue('expectedPickupDate', date)
-                      }
-                      placeholder='DDMMYY'
-                      error={
-                        touched.expectedPickupDate && errors.expectedPickupDate
-                          ? String(errors.expectedPickupDate)
-                          : undefined
-                      }
-                      required
-                    />
-                  </div>
-                  <div className='col-12 col-md-6'>
-                    <DatePickerField
-                      selected={values.expectedDeliveryDate}
-                      onChange={(date: Date | null) =>
-                        setFieldValue('expectedDeliveryDate', date)
-                      }
-                      placeholder='DDMMYY'
-                      minDate={values.expectedPickupDate}
-                      error={
-                        touched.expectedDeliveryDate &&
-                        errors.expectedDeliveryDate
-                          ? String(errors.expectedDeliveryDate)
-                          : undefined
-                      }
-                      required
-                    />
-                  </div>
-                  <div className='col-12 col-md-6'>
-                    <FormInput
-                      name='expectedPrice'
-                      type='number'
-                      placeholder='$100.49'
-                      value={values.expectedPrice}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      error={
-                        touched.expectedPrice && errors.expectedPrice
-                          ? errors.expectedPrice
-                          : undefined
-                      }
-                      required
-                    />
-                  </div>
-                  <div className='col-12 col-md-6'>
-                    <TransportTypeSelect
-                      value={values.transportType}
-                      onChange={(value: string) => setFieldValue('transportType', value)}
-                      error={
-                        touched.transportType && errors.transportType
-                          ? errors.transportType
-                          : undefined
-                      }
-                      required
-                    />
+              <section className={styles.sectionCard}>
+                <h5 className={styles.sectionCardHeading}>Specify Needs</h5>
+                <div className={styles.sectionCardBody}>
+                  <div className={styles.specifyNeedsGrid}>
+                    <div className={styles.specifyNeedsItem}>
+                      {errors.expectedPickupDate &&
+                        touched.expectedPickupDate && (
+                          <div className={styles.errorMessage}>
+                            <IoWarning className={styles.errorIcon} size={15} />
+                            <span>{errors.expectedPickupDate}</span>
+                          </div>
+                        )}
+                      <div
+                        className={`${styles.specifyPillContainer} ${errors.expectedPickupDate &&
+                          touched.expectedPickupDate
+                          ? styles.pillError
+                          : ''
+                          }`}
+                      >
+                        <div className={styles.expectedDatePickerInline}>
+                          <ReactDatePicker
+                            placeholderText="Expected Pickup Date*"
+                            dateFormat="dd/MM/yyyy"
+                            selected={
+                              values.expectedPickupDate
+                                ? new Date(values.expectedPickupDate as any)
+                                : null
+                            }
+                            onChange={(date) => {
+                              setFieldValue('expectedPickupDate', date);
+                            }}
+                            onBlur={() => {
+                              setFieldTouched('expectedPickupDate', true);
+                            }}
+                            minDate={new Date()}
+                          />
+                        </div>
+                        <div className={styles.datePickerSeparator}></div>
+                        <div className={styles.datePickerIconWrapper}>
+                          <span className={styles.datePickerPlaceholder}>DDMMYY</span>
+                          <IoCalendarOutline className={styles.datePickerIcon} size={20} />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className={styles.specifyNeedsItem}>
+                      {errors.expectedDeliveryDate &&
+                        touched.expectedDeliveryDate && (
+                          <div className={styles.errorMessage}>
+                            <IoWarning className={styles.errorIcon} size={15} />
+                            <span>{errors.expectedDeliveryDate}</span>
+                          </div>
+                        )}
+                      <div
+                        className={`${styles.specifyPillContainer} ${errors.expectedDeliveryDate &&
+                          touched.expectedDeliveryDate
+                          ? styles.pillError
+                          : ''
+                          }`}
+                      >
+                        <div className={styles.expectedDatePickerInline}>
+                          <ReactDatePicker
+                            placeholderText="Expected Delivery Date*"
+                            dateFormat="dd/MM/yyyy"
+                            selected={
+                              values.expectedDeliveryDate
+                                ? new Date(values.expectedDeliveryDate as any)
+                                : null
+                            }
+                            onChange={(date) => {
+                              setFieldValue('expectedDeliveryDate', date);
+                            }}
+                            onBlur={() => {
+                              setFieldTouched('expectedDeliveryDate', true);
+                            }}
+                            minDate={values.expectedPickupDate || new Date()}
+                          />
+                        </div>
+                        <div className={styles.datePickerSeparator}></div>
+                        <div className={styles.datePickerIconWrapper}>
+                          <span className={styles.datePickerPlaceholder}>DDMMYY</span>
+                          <IoCalendarOutline className={styles.datePickerIcon} size={20} />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className={styles.specifyNeedsItem}>
+                      {errors.expectedPrice && touched.expectedPrice && (
+                        <div className={styles.errorMessage}>
+                          <IoWarning className={styles.errorIcon} size={15} />
+                          <span>{errors.expectedPrice}</span>
+                        </div>
+                      )}
+                      <div
+                        className={`${styles.specifyPillContainer} ${errors.expectedPrice && touched.expectedPrice
+                          ? styles.pillError
+                          : ''
+                          }`}
+                      >
+                        <input
+                          type="number"
+                          id="expectedPrice"
+                          name="expectedPrice"
+                          className={styles.specifyInputFull}
+                          placeholder="Expected Price ($)*"
+                          value={expectedPrice}
+                          onChange={(event) =>
+                            handleExpectedPriceChange(
+                              event,
+                              setFieldValue
+                            )
+                          }
+                          onBlur={() => {
+                            setFieldValue('expectedPrice', expectedPrice);
+                            setFieldTouched('expectedPrice', true);
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className={styles.specifyNeedsItem}>
+                      {errors.transportType &&
+                        touched.transportType && (
+                          <div className={styles.errorMessage}>
+                            <IoWarning className={styles.errorIcon} size={15} />
+                            <span>{errors.transportType}</span>
+                          </div>
+                        )}
+                      <div
+                        className={`${styles.specifyPillContainer} ${styles.integrityTrackerPill} ${errors.transportType && touched.transportType
+                          ? styles.pillError
+                          : ''
+                          }`}
+                      >
+                        <div className={styles.integrityTrackerLabelGroup}>
+                          <span className={styles.specifyLabelInline}>
+                            Prefer Transport type
+                          </span>
+                          <span
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: '18px',
+                              height: '18px',
+                              borderRadius: '50%',
+                              backgroundColor: '#000000',
+                              color: '#ffffff',
+                              fontSize: '12px',
+                              fontWeight: 'bold',
+                              flexShrink: 0,
+                              lineHeight: 1,
+                              marginLeft: '4px'
+                            }}
+                          >
+                            ?
+                          </span>
+                        </div>
+                        <select
+                          className={styles.specifySelectInline}
+                          name="transportType"
+                          value={values.transportType || ''}
+                          onChange={(event) => {
+                            setFieldValue('transportType', event.target.value);
+                          }}
+                          onBlur={() => {
+                            setFieldTouched('transportType', true);
+                          }}
+                        >
+                          <option value="" disabled>
+                            Select*
+                          </option>
+                          <option value="Road">Road Transport</option>
+                          <option value="Air">Air Transport</option>
+                          <option value="Sea">Sea Transport</option>
+                          <option value="Rail">Rail Transport</option>
+                        </select>
+                      </div>
+                    </div>
+
                   </div>
                 </div>
-                </div>
-              </div>
+              </section>
 
               {/* Package Dimensions & Weight */}
               <div className='create-gox-card mb-4'>
@@ -1000,7 +1149,7 @@ const CreateGoxPage = () => {
                 <h5 className='create-gox-card-heading mb-4'>Pickup Address</h5>
                 <div className='create-gox-card-content'>
                 <AddressSelector
-                  // label='Pickup Address'
+                  // label='pickup'
                   addresses={pickupAddresses}
                   selectedAddress={values.pickupAddressId}
                   loading={addressesLoading}
@@ -1168,7 +1317,7 @@ const CreateGoxPage = () => {
                 <h5 className='create-gox-card-heading mb-4'>Delivery Address</h5>
                 <div className='create-gox-card-content'>
                 <AddressSelector
-                  // label='Delivery Address'
+                  // label='delivery'
                   addresses={deliveryAddresses}
                   selectedAddress={values.deliveryAddressId}
                   loading={addressesLoading}
