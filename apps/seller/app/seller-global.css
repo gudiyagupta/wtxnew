@@ -1,0 +1,14 @@
+.form-control.placeholder-dark::placeholder {
+    color: black;
+    opacity: 1;
+  }
+
+
+.react-select__placeholder {
+    color: black;
+}
+  
+.css-1jqq78o-placeholder {
+    color: black !important;
+}
+  

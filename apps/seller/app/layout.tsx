@@ -29,7 +29,7 @@ import { GRAPHQL_DEV_URL, GRAPHQL_PROD_URL, MIX_PANEL_TOKEN, PUBLIC_GDPR_URL } f
 import { HelpProvider } from '../contexts/HelpContext';
 import HelpModal from '../components/help/HelpModal';
 import DraggableHelpButton from '../components/help/DraggableHelpButton';
-
+import './seller-global.css';
 
 // Function to handle logout
 let hasLoggedOut = false;

@@ -253,23 +253,24 @@
 }
 
 .itemsTable thead {
-  background: #f9fafb;
+  /* background: #f9fafb; */
 }
 
 .itemsTable th {
   padding: 12px 16px;
   text-align: left;
-  font-size: 14px;
-  font-weight: 600;
-  color: #344054;
-  border-bottom: 1px solid #e5e7eb;
+  font-size: 16px;
+  font-weight: 500;
+  color: #404040;
+  border-bottom: 1px solid #D7D7D7;
   font-family: 'DM Sans', sans-serif;
 }
 
 .itemsTable td {
   padding: 12px 16px;
-  font-size: 14px;
-  color: #101828;
+  font-size: 16px;
+  color: #404040;
+  font-weight: 400;
   border-bottom: 1px solid #e5e7eb;
   font-family: 'DM Sans', sans-serif;
 }
@@ -279,16 +280,18 @@
 }
 
 .boxCell {
-  font-weight: 500;
-  color: #101828;
+  font-size: 16px;
+  font-weight: 400;
+  color: #404040;
+  font-family: 'DM Sans', sans-serif;
 }
 
 .trackerCell {
-  color: #101828;
+  color: #404040;
 }
 
 .tempDateCell {
-  color: #101828;
+  color: #404040;
 }
 
 .tempHumidityCell {
@@ -302,8 +305,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
-  color: #101828;
+  font-size: 16px;
+  color: #404040;
+  font-family: 'DM Sans', sans-serif;
   font-weight: 400;
 }
 
@@ -313,22 +317,22 @@
 }
 
 .lastUpdateCell {
-  width: 100%;
+  color: #404040;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
 }
 
-.lastUpdateWrapper {
+.statusActionsCell {
+  text-align: right;
+}
+
+.statusActionsWrapper {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.lastUpdateText {
-  font-size: 14px;
-  color: #101828;
-  font-weight: 400;
-  flex: 1;
-  min-width: 180px;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-shrink: 0;
 }
 
 .statusActions {

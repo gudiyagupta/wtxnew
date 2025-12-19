@@ -82,11 +82,10 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 6px 14px;
+  padding: 5px 15px;
   background: #ffffff;
   border: 1px solid #D7D7D7;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  border-radius: 5px;
 }
 
 .ratingValue {
