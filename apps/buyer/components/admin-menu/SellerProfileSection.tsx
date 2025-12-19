@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import { NO_IMAGE_AVAILABLE_ICON } from '../../assets';
 import styles from './SellerProfileSection.module.css';
 import SidebarSearchBar from './SidebarSearchBar';
+import maskGroupIcon from 'libs/shared/ui/src/assets/Mask group.svg';
+import starIcon from 'libs/shared/ui/src/assets/Star 28.svg';
 
 interface SellerProfileSectionProps {
   sellerData: {
@@ -64,18 +66,18 @@ export default function SellerProfileSection({
                  step1Data?.city || 
                  '';
     
-    const state = addressFromArray?.provinceState || 
-                  addressFromArray?.state || 
-                  addressFromObject?.state || 
-                  step1Data?.provinceState || 
-                  '';
+    // const state = addressFromArray?.provinceState || 
+    //               addressFromArray?.state || 
+    //               addressFromObject?.state || 
+    //               step1Data?.provinceState || 
+    //               '';
     
     const country = addressFromArray?.country || 
                    addressFromObject?.country || 
                    step1Data?.country || 
                    '';
     
-    const parts = [city, state, country].filter(Boolean);
+    const parts = [city,country].filter(Boolean);
     return parts.length > 0 ? parts.join(', ') : 'Location not set';
   }, [sellerData]);
 
@@ -124,7 +126,7 @@ export default function SellerProfileSection({
           <div className={styles.nameRow}>
             <span className={styles.name}>{sellerName}</span>
             {/* <span className={styles.verifiedBadge}>
-              <i className="bi bi-check-circle-fill"></i>
+              <Image src={maskGroupIcon} alt="Verified" width={16} height={16} />
             </span> */}
           </div>
           <div className={styles.location}>{location}</div>
@@ -132,7 +134,9 @@ export default function SellerProfileSection({
         
         <div className={styles.ratingBadge}>
           <span className={styles.ratingValue}>{displayRating}</span>
-          <span className={styles.starIcon}>★</span>
+          <span className={styles.starIcon}>
+            <Image src={starIcon} alt="Star" width={8} height={7} />
+          </span>
         </div>
       </div>
       <div className='mt-5'>
