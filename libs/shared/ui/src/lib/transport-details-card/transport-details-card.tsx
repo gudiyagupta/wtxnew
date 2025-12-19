@@ -35,6 +35,7 @@ export interface TransportDetailsCardProps {
   trackerData?: TransportTrackerData | null;
   pickupAddress?: TransportPickupAddress | null;
   integrityTracker?: boolean;
+  farmName?: string;
 }
 
 export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
@@ -42,6 +43,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   trackerData,
   pickupAddress,
   integrityTracker,
+  farmName
 }) => {
   const hasPackages = packages && packages.length > 0;
   const hasTracker = Boolean(trackerData);
@@ -144,7 +146,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
               <div className={styles.rowItem}>
                 <span className={styles.label}>Firm Name</span>
                 <span className={styles.value}>
-                  {pickupAddress?.firmName || 'N/A'}
+                  { farmName || 'N/A'}
                 </span>
               </div>
 

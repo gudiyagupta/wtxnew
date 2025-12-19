@@ -359,6 +359,19 @@ query GetOrderDetailsById($orderId: String!) {
       id
       assignedDriverId
       assignedVehicleId
+       driverData {
+        assignedVehicleNumber
+        licenseNumber
+        phone
+        vehicleType
+        firstName
+        email
+        lastName
+      }
+      farmData {
+        farmName
+        farmNumber
+      }
       buyer {
         address {
           addressLine1
