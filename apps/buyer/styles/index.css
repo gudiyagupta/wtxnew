@@ -51,6 +51,10 @@
   border: 0.5px solid white;
 }
 
+.container-fluid {
+  padding: 0 30px !important;
+}
+
 .disabled-info-msg {
   display: block;
   margin-top: 6px;
@@ -454,6 +458,10 @@
 .table > tbody > tr:nth-child(odd) > td,
 .table > tbody > tr:nth-child(odd) > th {
   background-color: #fafafa !important;
+}
+
+.navbar-vertical-nav .navbar-vertical {
+  width: 300px !important;
 }
 
 .link_button {
