@@ -104,7 +104,7 @@ const AlbyData: React.FC<{ productDetail: any; buyerToken: string }> = ({ produc
   if (error) return <p>Error loading FAQs: {error.message}</p>;
 
   return (
-    <div className="container py-4 mb-2">
+    <div >
       <ProductDetailsWithFaq
         faqs={uniqueFaqs.map((f) => ({ id: f._id, question: f.prompt,answer:f.response }))}
         handleSendQuestion={handleSendQuestion}
