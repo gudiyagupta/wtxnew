@@ -209,11 +209,9 @@ export default function GoxOrder({
           isOpen={showQRModal}
           onClose={() => setShowQRModal(false)}
           details={{
-            assignedDriver: orderData?.driverData?.firstName 
-              ? `${orderData.driverData.firstName} ${orderData.driverData.lastName || ''}`.trim()
-              : orderData?.deliveryAddress?.assignedDriverName || 'N/A',
+            assignedDriver:orderData?.assignedDriverName || 'N/A',
             connectNumber: orderData?.driverData?.phone || orderData?.deliveryAddress?.phone || 'N/A',
-            vehicle: orderData?.vehicleData?.vehicleNumber || orderData?.deliveryAddress?.assignedVehicleId || 'N/A',
+            vehicle: orderData?.assignedVehicleNumber || 'N/A',
             poId: poId || 'N/A',
             expectedDeliveryDate: orderData?.deliveryDate || undefined,
             generateData: qrData || undefined,

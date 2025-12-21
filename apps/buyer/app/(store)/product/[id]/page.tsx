@@ -39,6 +39,7 @@ import CountTimer from 'apps/buyer/components/timer/timer';
 import { NO_IMAGE_AVAILABLE_ICON } from 'apps/buyer/assets';
 import AlbyData from 'apps/buyer/components/alby/alby';
 import "../styles.css"
+import { useConvertedPrice } from 'apps/buyer/utils/currency';
 
 interface Props {
   params: { id: string };
@@ -63,6 +64,7 @@ export default function Id(props: Props) {
   const [count, setCount] = useState(1);
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(10);
+  const { convertPrice } = useConvertedPrice();
 
   // api - get product details
   const { data, loading } = useQuery(GET_PRODUCT, {
@@ -286,13 +288,13 @@ export default function Id(props: Props) {
           <div className="price-container">
             {product?.discountedPrice && (
               <span className="old-price-text">
-                <del>${product?.unitPrice || '400'}</del> Per {product?.unitType || 'Ton'}
+                <del>{convertPrice(product?.unitPrice || '400')}</del> Per {product?.unitType || 'Ton'}
               </span>
             )}
             <div className="current-price-wrapper">
-              <span className="currency-symbol">$</span>
+              {/* <span className="currency-symbol"></span> */}
               <span className="price-main">
-                {product?.discountedPrice || product?.unitPrice || '300'}
+                {convertPrice(product?.discountedPrice || product?.unitPrice || '300')}
               </span>
             </div>
           </div>
@@ -334,7 +336,7 @@ export default function Id(props: Props) {
                     <div className="price-block">
                       <div>
                         <div className="small">Item subtotal</div>
-                        <div className="value">${itemTotal.toFixed(2)}</div>
+                        <div className="value">{convertPrice(itemTotal)}</div>
                       </div>
 
                       <div className="divider" />
@@ -342,7 +344,7 @@ export default function Id(props: Props) {
                       <div>
                         <div className="small">Subtotal</div>
                         <div className="value">
-                          ${(itemTotal + subTotal).toFixed(2)}
+                          {convertPrice(itemTotal + subTotal)}
                         </div>
                       </div>
                     </div>
