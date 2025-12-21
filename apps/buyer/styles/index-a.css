@@ -402,13 +402,95 @@
 .input-spinner .button-minus,
 .input-spinner .button-plus {
   border-radius: 0 !important;
-  background: #00d07f !important;
-  height: 24px !important;
-  width: 24px !important;
-  border-radius: 4px !important;
-  color: white;
+  color: black;
   padding: 0 !important;
   margin: 0 !important;
+  width: 100% !important;
+  text-align: center;
+}
+
+.counter-container {
+  display: grid;
+  width: 234px;
+  height: 44px;
+  /* Fixed size for buttons, 1fr for the middle group */
+  grid-template-columns: 58px 1fr 58px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background-color: white;
+  overflow: hidden;
+  align-items: center;
+}
+
+.counter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #000;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+.counter-btn:hover:not(:disabled) {
+  background-color: #f8fafc;
+}
+
+/* Vertical dividers like the image */
+.counter-btn:first-child {
+  border-right: 1px solid #f1f5f9;
+}
+.counter-btn:last-child {
+  border-left: 1px solid #f1f5f9;
+}
+
+/* Grouping input and label in the dead center */
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px; /* Space between the number and "Ton" */
+}
+
+.counter-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 18px;
+  font-weight: 600;
+  color: #000;
+  text-align: right; /* Aligns toward the label */
+  padding: 0;
+  margin: 0;
+  /* Hide standard browser arrows */
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.counter-input::-webkit-outer-spin-button,
+.counter-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.unit-label {
+  font-size: 18px;
+  font-weight: 600;
+  color: #000;
+  user-select: none;
+}
+
+.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+button:disabled {
+  color: #cbd5e1;
+  cursor: not-allowed;
 }
 
 .drop-icon {
@@ -417,6 +499,399 @@
   cursor: pointer;
   margin-right: 50px;
 }
+
+/* Container styling */
+.product-info-card {
+  position: relative;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #dcdcdc; /* Light grey border from image */
+  border-radius: 12px;
+  overflow: hidden; /* Clips the ribbon */
+  padding: 20px 0;
+  margin-bottom: 20px;
+}
+
+/* Diagonal Ribbon */
+.ribbon-wrapper {
+  width: 100px;
+  height: 100px;
+  overflow: hidden;
+  position: absolute;
+  top: -1px;
+  right: -2px;
+}
+
+.ribbon-discount {
+  text-align: center;
+  transform: rotate(35deg); /* Exact angle from image */
+  position: relative;
+  top: 18px;
+  left: 2px;
+  width: 130px;
+  background-color: #ffed00; /* Bright yellow */
+  color: #333;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Grid Layout */
+.info-grid {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.info-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 30px;
+}
+
+.info-label {
+  color: #999999; /* Muted grey for "Min order" etc */
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+
+.info-value {
+  color: #333333;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* Vertical Line Divider */
+.vertical-line {
+  height: 60px; /* Does not span full container height */
+  width: 1px;
+  background-color: #eeeeee;
+}
+
+/* Pricing Section */
+.price-container {
+  margin-left: auto; /* Pushes to the right */
+  display: flex;
+  align-items: center;
+  padding-right: 50px; /* Room for ribbon */
+}
+
+.old-price-text {
+  color: #333333;
+  font-size: 18px;
+  font-weight: 500;
+  margin-right: 15px;
+}
+
+.old-price-text del {
+  text-decoration-color: #333333;
+}
+
+.current-price-wrapper {
+  display: flex;
+  align-items: flex-start;
+  color: #333333;
+}
+
+.currency-symbol {
+  font-size: 32px;
+  font-weight: 700;
+  margin-top: 8px; /* Aligns top of $ with top of numbers */
+}
+
+.price-main {
+  font-size: 60px; /* Prominent large font */
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .info-grid {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .vertical-line {
+    display: none;
+  }
+  .price-container {
+    margin-left: 0;
+    padding: 20px 30px 0 30px;
+    width: 100%;
+    border-top: 1px solid #eee;
+  }
+}
+.quotation-card1{
+  width:100
+}
+
+.quotation-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #ffffff;
+  width:100%;
+}
+
+.quotation-table {
+  border-collapse: collapse;
+  table-layout: fixed; /* Ensures perfect 50/50 split */
+}
+
+.quotation-table td {
+  padding: 12px 24px;
+  vertical-align: middle;
+}
+
+/* Label Styling - Slightly muted but clear */
+.attr-name {
+  color: #666666;
+  font-weight: 400;
+  font-size: 14px;
+  width: 20%; /* Narrower for labels */
+}
+
+/* Value Styling - Darker and bolder */
+.attr-value {
+  color: #1a1a1a;
+  font-weight: 500;
+  font-size: 14px;
+  width: 30%; /* Wider for values */
+}
+
+/* The vertical divider exactly in the middle */
+.divider-left {
+  border-left: 1px solid #e0e0e0 !important;
+}
+
+/* Remove padding-left on the very first column for a cleaner look if desired */
+.quotation-table tr td:first-child {
+  padding-left: 30px;
+}
+
+/* Responsive adjustment */
+@media (max-width: 768px) {
+  .quotation-table td {
+    display: block;
+    width: 100% !important;
+    padding: 8px 20px;
+  }
+  .divider-left {
+    border-left: none !important;
+    border-top: 1px solid #e0e0e0;
+    margin-top: 10px;
+    padding-top: 15px !important;
+  }
+}
+
+/* Card Refinement */
+.farm-seller-info-card {
+    border-color: #e0e0e0 !important;
+}
+
+.farm-seller-info-card h5 {
+    font-size: 1.15rem;
+    color: #333;
+}
+
+.farm-seller-info-card h6 {
+    font-size: 0.95rem;
+    color: #000;
+}
+
+/* Initial Box */
+.seller-initial-box {
+    width: 75px;
+    height: 75px;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #444;
+}
+
+/* Verified Badge - Exact Overlap UI */
+.verified-badge-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+    height: 32px;
+}
+
+.shield-container {
+    position: absolute;
+    left: 0;
+    z-index: 2;
+    width: 44px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.shield-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.1));
+}
+
+.verified-pill {
+    background-color: #26c976; /* Exact Green */
+    color: white;
+    padding: 4px 18px 4px 40px; /* Large left padding to make room for shield */
+    border-radius:  50px ; /* Rounded right side */
+    font-size: 14px;
+    font-weight: 600;
+    margin-left: 8px; /* Offset to allow shield to sit 'over' it */
+}
+
+/* Typography Utility */
+.text-secondary.small {
+    font-size: 0.88rem;
+    color: #6c757d !important;
+}
+
+
+/* Container */
+.review-section-container {
+  margin-top: 24px;
+  width: 100%;
+}
+
+.review-card-main {
+  background: #ffffff;
+  border: 1px solid #dcdcdc;
+  border-radius: 12px;
+  max-width: 66.5%; /* Matches your original requirement */
+  overflow: hidden;
+}
+
+/* Header */
+.review-header {
+  padding: 15px 20px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.rating-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #333;
+  margin: 0;
+}
+
+/* Tabs Styling - Exactly like image_ff3647.png */
+.review-tabs {
+  padding: 10px 20px;
+  display: flex;
+  gap: 15px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.tab-item {
+  background: none;
+  border: none;
+  padding: 8px 5px;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+  font-weight: 500;
+  position: relative;
+}
+
+.tab-item.active {
+  font-weight: 700;
+}
+
+.tab-item.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #333; /* Dark underline for active tab */
+}
+
+/* Review Body */
+.review-content-body {
+  padding: 20px;
+}
+
+.reviewer-name {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+
+.rating-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.rating-number {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.review-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #444;
+  margin-bottom: 15px;
+}
+
+/* Image Grid */
+.review-media-grid {
+  display: flex;
+  gap: 10px;
+}
+
+.review-img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Footer */
+.review-footer {
+  padding: 15px;
+  text-align: center;
+  border-top: 1px solid #eeeeee;
+}
+
+.btn-load-more {
+  background: none;
+  border: none;
+  font-weight: 700;
+  font-size: 15px;
+  color: #333;
+  cursor: pointer;
+}
+
+
+/* Responsiveness */
+@media (max-width: 768px) {
+  .review-card-main {
+    max-width: 100%;
+  }
+  .review-tabs {
+    flex-wrap: wrap;
+  }
+}
+
+
 
 .counter-value {
   background: transparent !important;

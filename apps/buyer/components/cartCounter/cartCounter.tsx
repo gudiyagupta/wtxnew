@@ -1,102 +1,79 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
+import React from 'react';
 import toast, { Toaster } from 'react-hot-toast';
-
-interface CounterProps {
-  count: number;
-  setCount: any;
-  ProductID: string;
-  price: any;
-  setItemTotal: any;
-  disabled?: boolean;
-  disableIncrement?: boolean;
-  disableDecrement?: boolean;
-  minQuantity?: any;
-  unitType?: string;
-  readOnly?: boolean;
-}
+import { FaMinus, FaPlus } from 'react-icons/fa6';
 
 const Counter = ({
   count,
   setCount,
-  ProductID,
-  price,
-  setItemTotal,
-  disabled = false,
-  disableIncrement = false,
-  disableDecrement = false,
   minQuantity = 0,
-  unitType = 'Unit',
-  readOnly = true,
+  unitType = 'Ton',
+  disabled = false,
 }: any) => {
+    
   const handleIncrement = () => {
-    const newCount = count + 1;
+    if (disabled) return;
+    const newCount = (Number(count) || 0) + 1;
     setCount(newCount);
-    localStorage.setItem('itemUnit', newCount.toString());
   };
 
   const handleDecrement = () => {
+    if (disabled) return;
     if (count > minQuantity) {
       const newCount = count - 1;
       setCount(newCount);
-      localStorage.setItem('itemUnit', newCount.toString());
     }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // const value = Number(e.target.value);
-    // setCount(value);
     const newValue = e.target.value;
-    setCount(newValue === '' ? '' : parseInt(newValue, 10)); // set '' to avoid 0 on empty
-    localStorage.setItem('itemUnit', newValue.toString());
+    setCount(newValue === '' ? '' : parseInt(newValue, 10));
   };
 
-  // const handleBlur = () => {
-  //   if (count < minQuantity) {
-  //     toast.error(`Minimum order quantity is ${minQuantity} ${unitType}`);
-  //     setCount(minQuantity);
-  //   }
-  // };
   const handleBlur = () => {
-    if (typeof count === 'string') {
-      const num = parseInt(count, 10);
-      if (isNaN(num) || num < minQuantity) {
-        toast.error(`Minimum order quantity is ${minQuantity} ${unitType}`);
-        setCount(minQuantity);
-      } else {
-        setCount(num);
-      }
+    const num = parseInt(count, 10);
+    if (isNaN(num) || num < minQuantity) {
+      toast.error(`Minimum order quantity is ${minQuantity} ${unitType}`);
+      setCount(minQuantity);
     }
   };
 
   return (
     <>
-      <div>
-        <div className="input-group input-spinner">
+      <div className={`counter-container ${disabled ? 'disabled' : ''}`}>
+        {/* Left Side: Minus Button */}
+        <button 
+            type="button" 
+            onClick={handleDecrement} 
+            className="counter-btn"
+            disabled={count <= minQuantity}
+        >
+          <FaMinus size={14} />
+        </button>
+
+        {/* Center: Input and Unit Label Grouped */}
+        <div className="input-wrapper">
           <input
-            className="button-minus btn btn-sm"
-            type="button"
-            value="-"
-            onClick={handleDecrement}
-            disabled={disabled || minQuantity === count}
-          />
-          <input
-            className="text-center mx-2 counter-value rounded-0 border"
             type="number"
-            // value={count}
-            value={count || ''} // avoid showing "0" as default if undesired
+            value={count}
             onChange={handleInputChange}
             onBlur={handleBlur}
-            min={minQuantity}
-            // disabled={readOnly}
+            className="counter-input"
+            // Dynamic width ensures the number and text stay centered together
+            style={{ width: `${String(count).length || 1}ch` }}
           />
-          <input
-            className="button-plus btn btn-sm"
-            type="button"
-            value="+"
-            onClick={handleIncrement}
-            disabled={disabled || disableIncrement}
-          />
+          <span className="unit-label">{unitType}</span>
         </div>
+
+        {/* Right Side: Plus Button */}
+        <button 
+            type="button" 
+            onClick={handleIncrement} 
+            className="counter-btn"
+        >
+          <FaPlus size={14} />
+        </button>
       </div>
       <Toaster />
     </>
