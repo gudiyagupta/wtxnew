@@ -158,7 +158,7 @@ export default function SellerOrderSummary({
 
   // Driver and Vehicle information
   const assignedDriver = orderData.assignedDriverName || orderData.driverData?.driverName || 'N/A';
-  const vehicle = orderData.assignedVehicleNumber || orderData.vehicleData?.vehicleNumber || 'N/A';
+  const vehicle = orderData.assignedVehicleNumber || orderData.vehicleData?.assignedVehicleNumber || 'N/A';
 
   // Map packageDetails to boxes array (extract packageName)
   const boxes = packageDetails && Array.isArray(packageDetails) && packageDetails.length > 0

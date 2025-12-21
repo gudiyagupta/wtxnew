@@ -413,7 +413,7 @@ export default function RFQDetailsSection({
           {/* Right column: Pickup Address + Seller Name */}
           <div className={styles.transportRight}>
             <div className={styles.detailsSubSection}>
-              <div className={styles.subSectionTitle}>Pickup Address</div>
+              <div className={styles.subSectionTitle}>Pickup Location</div>
               <div className={styles.subSectionContent}>
                 {pickupAddressLines ? (
                   <div className={styles.addressBlock}>
@@ -430,7 +430,8 @@ export default function RFQDetailsSection({
                 )}
               </div>
             </div>
-
+            <div className={styles.subSectionTitle}>{sellerName}</div>
+           
             {isTransxRFQ && (
               <div className={styles.detailsSubSection}>
                 <div className={styles.subSectionTitle}>Drop Location</div>
@@ -449,12 +450,14 @@ export default function RFQDetailsSection({
                     </div>
                   )}
                 </div>
+                <div className={styles.subSectionTitle}>{sellerName}</div>
               </div>
             )}
 
-            <div className={styles.detailsSubSection}>
+            {/* <div className={styles.detailsSubSection}>
               <div className={styles.subSectionTitle}>{sellerName}</div>
-            </div>
+              
+            </div> */}
           </div>
         </div>
       </div>

@@ -19,6 +19,7 @@ import 'apps/buyer/app/(auth)/components/auth-layout.css';
 import { show } from '@intercom/messenger-js-sdk';
 import KycCompleteModal from 'apps/buyer/components/modal/kyc/KycCompleteModal';
 import { useGetAllRFQs } from 'apps/buyer/services/rfqService';
+import { useConvertedPrice } from 'apps/buyer/utils/currency';
 
 const ACTIVE_RFQ_CREATED_FOR = ['Seller', 'PPD', 'Transx'];
 const ACTIVE_RFQ_STATUS = [
@@ -257,7 +258,7 @@ const Dashboard = () => {
 
   const firstName =
     buyerData?.fullName?.split(' ')?.[0] || buyerData?.fullName || 'Buyer';
-
+const { convertPrice } = useConvertedPrice();
   return (
     <Spinner show={profileLoader || dashboardLoader}>
       <>
@@ -391,12 +392,12 @@ const Dashboard = () => {
                 const categoryLabel = buildCategoryLabel(item);
                 const unitLabel = getUnitLabel(item);
                 const priceUnitLabel = unitLabel ? `Per ${unitLabel}` : null;
-                const discountedPriceValue =
+                const discountedPriceValue:any =
                   item?.discountedPrice ?? item?.unitPrice;
-                const primaryPrice = formatCurrency(discountedPriceValue);
+                const primaryPrice = convertPrice(discountedPriceValue);
                 const previousPrice =
                   item?.discountedPrice && item?.unitPrice
-                    ? formatCurrency(item.unitPrice)
+                    ? convertPrice(item.unitPrice)
                     : null;
                 const minOrderText = item?.minQuantity
                   ? `Min order - ${item.minQuantity}${

@@ -601,7 +601,7 @@ button:disabled {
 }
 
 .price-main {
-  font-size: 60px; /* Prominent large font */
+  font-size: 22px!important; /* Prominent large font */
   font-weight: 800;
   line-height: 1;
   letter-spacing: -1px;
