@@ -5,11 +5,11 @@ import toast from 'react-hot-toast';
 import { useMutation } from '@apollo/client';
 // custom
 import CloseIcon from '../../assets/Close.png';
+import CloudUploadIcon from '../../assets/cloudUploadIcon.png';
 import ButtonSpinner from '../loader/ButtonSpinner';
 import { replyModalvalidationSchema } from 'apps/buyer/validations/replyModalValidation';
 // api
 import { GENERATE_UPLOAD } from 'apps/buyer/graphql/mutation/disputes';
-import { BsCloudUpload } from 'react-icons/bs';
 interface Attachment {
   id: string;
   name: string;
@@ -156,7 +156,7 @@ const ReplyModal: React.FC<ReplyModalProps> = ({ isLoading = false, onClose, onS
                       style={{backgroundColor:"#E6E6E8", padding:"20px", borderRadius:"10px", cursor:"pointer", display:"inline-block", width:"100%", marginTop:"10px" }}
                     >
                       <div style={{padding:"10px", width:"fit-content", display:"flex", alignItems:"center", gap:"10px", backgroundColor:"white", borderRadius:"10px", marginLeft:"auto",marginRight:"auto"}}>
-                        <BsCloudUpload size={20} fill='black'/>
+                        <img src={CloudUploadIcon.src} alt="upload" width={20} height={18} />
                         Add Document
                       </div>
                     </label>

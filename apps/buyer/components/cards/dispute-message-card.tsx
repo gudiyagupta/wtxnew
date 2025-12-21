@@ -82,13 +82,16 @@ const DisputeMessageCard: React.FC<MessageCardProps> = ({
   attachments = [],
 }) => {
   return (
-    <div>
-      <div className="message-header">
-        <span className="message-title">Detail</span>
-        <span className="message-date">{formatDate(creationTime)}</span>
+    <div style={{padding:"10px"}}>
+      <div style={{display:"flex", justifyContent:"center", backgroundColor:"white"}}>
+        <p className="message-date" style={{marginLeft:"auto", marginRight:"auto"}}>{formatDate(creationTime).split(",")[0]}</p>
       </div>
 
-      <div className="message-body">{parseHtmlString(content)}</div>
+      <p>To: Support Team</p>
+      <div className="message-body">
+        {parseHtmlString(content)}
+        <p style={{margin:"0px", fontSize:"12px", fontWeight:"100", color:"#8C8C8C"}}>{formatDate(creationTime).split(",")[1]}</p>
+      </div>
 
       {attachments.length > 0 && (
         <div className="attachments">

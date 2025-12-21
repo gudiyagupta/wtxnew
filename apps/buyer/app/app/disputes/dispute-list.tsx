@@ -1,8 +1,10 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 // third party modules
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
+import { ArrowUpRight, CheckCircle2, Clock, } from 'lucide-react';
 // custom
 import { Spinner } from '@wtx/shared/ui';
 import CreateRequestModal from './CreateRequestModal';
@@ -15,67 +17,48 @@ import { LIST_TICKET_API } from 'apps/buyer/graphql/queries/disputes';
 import FilterModal from 'apps/buyer/components/modal/DisputeFilter';
 import Cookies from 'js-cookie';
 import styles from './dispute-list.module.css';
+import archiveIcon from "../../../assets/Vector.png"
+import progressIcon from "../../../assets/Progress.png"
+import newIcon from "../../../assets/NewIcon.png"
+
+
 
 const columns = [
   { name: 'Ticket ID', key: 'ticketID', status: false },
   { name: 'Subject', key: 'subject', status: false },
-  { name: 'Description', key: 'description', status: false },
   { name: 'Status', key: 'status', status: false },
   { name: 'Created On', key: 'createdAt', status: false },
   { name: 'Action', key: 'action', status: false },
 ];
 
 const summaryConfig = [
-  {
-    label: 'New',
-    keys: ['new'],
-    iconText: 'NEW',
-    iconBg: 'linear-gradient(180deg, #ffe9ef 0%, #ffd0da 100%)',
-    iconColor: '#1b1b1b',
-  },
-  {
-    label: 'Open',
-    keys: ['open'],
-    icon: 'bi-arrow-up-right-circle-fill',
-    iconBg: '#d7e6ff',
-    iconColor: '#2651a2',
-  },
-  {
-    label: 'In Progress',
-    keys: ['in_progress', 'pending'],
-    icon: 'bi-stopwatch-fill',
-    iconBg: '#fff4d3',
-    iconColor: '#c67d0c',
-  },
-  {
-    label: 'Closed',
-    keys: ['closed'],
-    iconSvg: (
-      <svg
-        viewBox="0 0 24 24"
-        width="24"
-        height="24"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      >
-        <rect x="3.25" y="3.25" width="17.5" height="17.5" rx="5" />
-        <path d="M12 7v5m-2.5-2.5 2.5 2.5 2.5-2.5" />
-        <path d="M8 16h8" />
-      </svg>
-    ),
-    iconBg: '#f3f3f7',
-    iconColor: '#667085',
-  },
-  {
-    label: 'Resolved',
-    keys: ['solved', 'resolved'],
-    icon: 'bi-check-circle-fill',
-    iconBg: '#dcf4df',
-    iconColor: '#1f7c44',
-  },
+  { label: 'New', keys: ['new'] },
+  { label: 'Open', keys: ['open'] },
+  { label: 'In Progress', keys: ['in_progress', 'pending'] },
+  { label: 'Closed', keys: ['closed'] },
+  { label: 'Resolved', keys: ['solved', 'resolved'] },
 ];
+
+const summaryIconMap: Record<string, JSX.Element> = {
+  New: (
+    <img src={newIcon.src} alt="New Icon" width={24} height={24}/>
+  ),
+  Open: (
+    <ArrowUpRight size={22} strokeWidth={1.8} />
+  ),
+  'In Progress': (
+    <img src={progressIcon.src} alt="progress Icon" width={24} height={24}/>
+  ),
+  Closed: (
+    <img src={archiveIcon.src} alt="archive Icon" width={24} height={24}/>
+  ),
+  Resolved: (
+    <CheckCircle2 size={22} strokeWidth={1.8} />
+  ),
+};
+
+const normalizeStatus = (status: string | null) =>
+  status?.toLowerCase().replace(/\s+/g, '_') || null;
 const DisputeList = () => {
   // states
   const [openCreateRequestModal, setOpenCreateRequestModal] =
@@ -92,7 +75,7 @@ const DisputeList = () => {
     subject: null,
     status: null,
   });
-  const [sortingParam, setSortingParam] = useState<'asc' | 'desc' | null>('desc');
+  const [sortingParam, setSortingParam] = useState<'asc' | 'desc'>('desc');
   const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const mergedList = [
@@ -100,7 +83,29 @@ const DisputeList = () => {
     ...ticketList.filter((t: any) => !optimisticTickets.some((o: any) => o.id === t.id)),
   ];
 
-  const currentItems = mergedList.slice(indexOfFirstItem, indexOfLastItem);
+  const filteredTickets = useMemo(
+    () =>
+      mergedList.filter((ticket: any) => {
+        if (filters.status) {
+          const normalizedStatus = normalizeStatus(ticket?.status);
+          if (normalizedStatus !== normalizeStatus(filters.status)) {
+            return false;
+          }
+        }
+
+        if (filters.subject) {
+          const normalizedSubject = (ticket?.subject ?? '').toLowerCase();
+          if (normalizedSubject !== filters.subject.toLowerCase()) {
+            return false;
+          }
+        }
+
+        return true;
+      }),
+    [mergedList, filters]
+  );
+
+  const currentItems = filteredTickets.slice(indexOfFirstItem, indexOfLastItem);
 
   const toggleSortOrder = () => {
     setSortingParam((current) => (current === 'asc' ? 'desc' : 'asc'));
@@ -118,6 +123,14 @@ const DisputeList = () => {
     skip: !currentSeller,
   });
 
+  const normalizedFilters = useMemo(() => {
+    const normalizedStatus = normalizeStatus(filters.status);
+    return {
+      ...(filters.subject ? { subject: filters.subject } : {}),
+      ...(normalizedStatus ? { status: normalizedStatus } : {}),
+    };
+  }, [filters]);
+
   // api - get tickets list
   const {
     data: ticketListData,
@@ -126,10 +139,7 @@ const DisputeList = () => {
   } = useQuery(LIST_TICKET_API, {
     variables: {
       sortOrder: sortingParam || 'desc',
-      filters: {
-        ...(filters.subject ? { subject: filters.subject } : {}),
-        ...(filters.status ? { status: filters.status } : {}),
-      },
+      filters: normalizedFilters,
     },
     skip: !clientCreated,
     fetchPolicy: 'network-only',
@@ -222,7 +232,7 @@ const DisputeList = () => {
   }, [ticketListData]);
 
   useEffect(() => {
-    const pageCount = Math.ceil(mergedList.length / itemsPerPage);
+    const pageCount = Math.ceil(filteredTickets.length / itemsPerPage);
     if (pageCount === 0) {
       if (itemOffset !== 0) {
         setItemOffset(0);
@@ -232,17 +242,17 @@ const DisputeList = () => {
     if (itemOffset > pageCount - 1) {
       setItemOffset(pageCount - 1);
     }
-  }, [mergedList.length, itemsPerPage, itemOffset]);
+  }, [filteredTickets.length, itemsPerPage, itemOffset]);
 
   const statusCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    mergedList.forEach((ticket: any) => {
+    filteredTickets.forEach((ticket: any) => {
       const key =
         ticket?.status?.toLowerCase?.().replace(/\s+/g, '_') || '';
       counts[key] = (counts[key] || 0) + 1;
     });
     return counts;
-  }, [mergedList]);
+  }, [filteredTickets]);
 
   const formatCount = (count: number) => count.toString().padStart(2, '0');
   const summaryCards = summaryConfig.map((item) => {
@@ -250,10 +260,11 @@ const DisputeList = () => {
     return {
       ...item,
       count: formatCount(count),
+      icon: summaryIconMap[item.label],
     };
   });
 
-  const recordCount = mergedList.length;
+  const recordCount = filteredTickets.length;
 
   return (
     <>
@@ -265,31 +276,14 @@ const DisputeList = () => {
         <div className={styles.summaryRow}>
           <div className={styles.summaryGrid}>
             {summaryCards.map((item) => {
-              const hasIcon = Boolean(item.icon || item.iconText || item.iconSvg);
               return (
                 <div key={item.label} className={styles.summaryCard}>
-                  <div className={styles.summaryMeta}>
-                    <span className={styles.summaryLabel}>{item.label}</span>
-                    {hasIcon && (
-                      <span
-                        className={`${styles.summaryIcon} ${
-                          item.iconText ? styles.summaryIconText : ''
-                        }`}
-                        style={{
-                          background: item.iconBg,
-                          color: item.iconColor,
-                        }}
-                        aria-hidden="true"
-                      >
-                        {item.iconSvg
-                          ? item.iconSvg
-                          : item.iconText
-                          ? item.iconText
-                          : <i className={`bi ${item.icon}`} />}
-                      </span>
-                    )}
-                  </div>
-                  <span className={styles.summaryValue}>{item.count}</span>
+                  <p style={{ display: 'flex', flexDirection:"column", gap: '15px' }}>
+                    <span className={styles.summaryLabel}>{item.label}</span><span className={styles.summaryValue}>{item.count}</span>
+                  </p>
+                  {item.icon && (
+                    <span className={styles.summaryIcon}>{item.icon}</span>
+                  )}
                 </div>
               );
             })}
@@ -382,10 +376,6 @@ const DisputeList = () => {
                             <td className="text-truncate-container">
                               {ticket?.subject ?? 'N/A'}
                             </td>
-                            {/* Description */}
-                            <td className="text-truncate-container">
-                              {ticket?.description ?? 'N/A'}
-                            </td>
                             {/* Status */}
                             <td className={styles.statusText}>
                               {ticket?.status
@@ -415,7 +405,7 @@ const DisputeList = () => {
                       })
                     ) : (
                       <tr className="text-center py-15">
-                        <td colSpan={10}>
+                        <td colSpan={columns.length}>
                           <h3 className="m-0 text-muted py-4">
                             <i className="fa fa-warning me-2" />
                             No Tickets Found
@@ -432,7 +422,7 @@ const DisputeList = () => {
                 <div className={styles.paginationWrap}>
                   <PaginatedItems
                     itemsPerPage={itemsPerPage}
-                    items={mergedList}
+                    items={filteredTickets}
                     setItemOffset={setItemOffset}
                   />
                 </div>
@@ -464,7 +454,10 @@ const DisputeList = () => {
           currentFilters={filters}
           currentSort={sortingParam}
           onApply={(newFilters, newSort) => {
-            setFilters(newFilters);
+            setFilters({
+              subject: newFilters.subject,
+              status: normalizeStatus(newFilters.status),
+            });
             setSortingParam(newSort || 'desc');
             setItemOffset(0);
             setOpen(false);
