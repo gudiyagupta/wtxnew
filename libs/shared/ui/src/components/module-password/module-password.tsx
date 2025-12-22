@@ -6,7 +6,7 @@ import Cookies from 'js-cookie';
 import { toast } from 'react-hot-toast';
 
 export interface ModulePasswordProps {
-  /** Cookie name to check/set for password verification (e.g., 'sellerPasswordVerified') */
+  /** Cookie name to check/set for password verification  */
   cookieName: string;
   /** Expected password to verify against (from environment variable) */
   expectedPassword: string;
