@@ -415,3 +415,16 @@ export const DELETE_STEP1_ADDRESS = gql`
     }
   }
 `;
+
+export const GET_TOTAL_COST = gql`
+  mutation GetTotalCost($input: GetTotalCostInput!) {
+    getTotalCost(input: $input) {
+      data {
+        trackerFee
+        totalTrackerCost
+      }
+      message
+      success
+    }
+  }
+`;

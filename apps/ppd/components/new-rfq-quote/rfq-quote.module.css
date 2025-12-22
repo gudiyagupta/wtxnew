@@ -769,24 +769,26 @@
 }
 
 .tableLight {
-  background-color: #f8fafc;
+  /* background-color: #f8fafc; */
 }
 
 .table th,
 .table td {
-  padding: 12px;
   text-align: left;
   border-bottom: 1px solid #e5e7eb;
   vertical-align: middle;
 }
 
 .table th {
+  padding: 12px;
   font-weight: 600;
   font-size: 14px;
   color: #393939;
+  border-right: 1px solid #dfdfdf;
 }
 
 .table td {
+  padding: 0;
   font-size: 14px;
 }
 
@@ -794,8 +796,9 @@
 .table select {
   width: 100%;
   padding: 8px 10px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
+  border: none;
+  border-bottom: 1px solid #d1d5db;
+  border-right: 1px solid #d1d5db;
   font-size: 13px;
 }
 

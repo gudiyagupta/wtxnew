@@ -15,18 +15,9 @@
 
 /* Voice Navigation Trigger Button */
 .voice-nav-trigger {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border: none;
-    border-radius: 50%;
-    background: #001e2b;
-    color: white;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+   border: none;
+   background: transparent;
+   margin-bottom: 2px;
   }
   
   

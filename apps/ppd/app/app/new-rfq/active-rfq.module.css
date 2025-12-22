@@ -31,8 +31,7 @@
   align-items: flex-end;
   gap: 16px;
   background: #ffffff;
-  border-radius: 16px;
-  padding: 5px;
+  border-radius: 10px;
 }
 
 .searchField {

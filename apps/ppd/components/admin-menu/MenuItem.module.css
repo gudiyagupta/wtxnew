@@ -1,0 +1,103 @@
+.navItem {
+  list-style: none;
+  margin: 0;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  white-space: nowrap;
+  color: #393939;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  border-radius: 6px;
+  margin: 2px 8px;
+  position: relative;
+  background-color: transparent;
+  font-family: 'DM Sans', sans-serif;
+  min-height: 44px;
+}
+
+.navLink:hover {
+  background-color: #e9ecef;
+  color: #393939;
+}
+
+.navItem.active .navLink {
+  /* background-color: #ffffff; */
+  color: #393939;
+  font-weight: 500;
+}
+
+.navLinkContent {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.navLinkIcon {
+  flex-shrink: 0;
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-size: 18px;
+  color: #393939;
+  transition: color 0.2s ease;
+}
+
+.navItem.active .navLinkIcon {
+  color: #393939;
+}
+
+.navLinkText {
+  white-space: normal;
+  word-wrap: break-word;
+  word-break: break-word;
+  flex: 1;
+  line-height: 1.5;
+  font-size: 16px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  color: #393939;
+  letter-spacing: 0%;
+  transition: color 0.2s ease;
+}
+
+.navItem.active .navLinkText {
+  color: #393939;
+  font-weight: 500;
+}
+
+.badge {
+  background-color: #dc3545;
+  color: white;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 20px;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+
+/* For double-digit badges, make it slightly wider */
+.badgeDouble {
+  min-width: 24px;
+  width: auto;
+  padding: 0 6px;
+  border-radius: 12px;
+}
+

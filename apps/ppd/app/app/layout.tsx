@@ -71,7 +71,7 @@ export default function RootLayout({
             {!pathname.includes('/storefront') && <AppTopBanner brand="ppd" />}
           </div>
         </div>
-        <nav className="navbar navbar-expand-lg navbar-glass mobile-redirection-popup">
+        <nav className="navbar navbar-expand-lg navbar-glass mobile-redirection-popup" style={{borderBottom: '1px solid #D7D7D7'}}>
           <div className="container-fluid">
             <div className="d-flex justify-content-between align-items-center w-100">
               <div className="d-flex align-items-center">
@@ -102,7 +102,7 @@ export default function RootLayout({
         <div className="main-wrapper">
           <nav className="navbar-vertical-nav d-none d-xl-block ">
             <div className="navbar-vertical">
-              <div className="px-4 py-5">
+              <div className="px-4 py-3" style={{borderBottom: '1px solid #D7D7D7'}}>
                 <Link href="/" className="navbar-brand">
                   <img
                     src="https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png"
