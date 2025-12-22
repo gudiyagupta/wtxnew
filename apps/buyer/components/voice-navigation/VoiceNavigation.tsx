@@ -20,6 +20,7 @@ import './VoiceNavigation.css';
 import Cookies from 'js-cookie';
 import { TOP_MICROPHONE_URL } from 'apps/buyer/constants/env';
 import { VOICE_ICON } from 'libs/shared/new-rfq/assets';
+import microphoneIcon from 'libs/shared/ui/src/assets/microphone-icon.png';
 
 interface VoiceNavigationProps {
   onClose?: () => void;
@@ -655,9 +656,9 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       case 'permission':
         return (
           <div className="voice-nav-permission">
-            <div className="permission-icon">
-              <Mic size={64} />
-            </div>
+            <span className="permission-icon">
+              <img src={microphoneIcon.src} alt="Microphone" width={28} height={35} />
+            </span>
             <h3>Microphone Access Required</h3>
             <p>Please allow microphone access to use voice navigation. Click "Allow" when your browser asks for permission.</p>
             <div className="permission-note">
@@ -666,11 +667,11 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
               <span>Your voice data is processed locally and never stored or transmitted.</span>
             </div>
             <div className="permission-actions">
-              <button className="voice-nav-request-permission text-nowrap" onClick={requestMicrophonePermission}>
-                  <FaMicrophone size={20} /> Request Permission
-              </button>
               <button className="voice-nav-cancel" onClick={handleClose}>
                 Cancel
+              </button>
+              <button className="voice-nav-request-permission text-nowrap" onClick={requestMicrophonePermission}>
+                  <FaMicrophone size={20} /> Request Permission
               </button>
             </div>
           </div>
@@ -817,11 +818,11 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
             <h3>Speech Not Recognized</h3>
             <p>{errorMessage}</p>
             <div className="error-actions">
-              <button className="voice-nav-try-again" onClick={handleRetry}>
-                <span><BsArrowRepeat /></span> Try Again
-              </button>
               <button className="voice-nav-cancel" onClick={handleClose}>
                 Cancel
+              </button>
+              <button className="voice-nav-try-again" onClick={handleRetry}>
+                Try Again
               </button>
             </div>
           </div>

@@ -257,7 +257,7 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
             <EmptyState
               onCreate={handleCreateRequirement}
               onBrowse={() => {
-                window.location.href = '/app/products';
+                window.location.href = '/search-page';
               }}
             />
           </div>

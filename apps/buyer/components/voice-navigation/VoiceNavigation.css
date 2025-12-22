@@ -887,13 +887,15 @@
   }
   
   .permission-icon {
+    padding: 20px 16px;
+    background-color: #EFEFEF;
+    border-radius: 8px;
     margin-bottom: 20px;
-    color: #001e2b;
   }
   
   .voice-nav-permission h3 {
     color: #1f2937;
-    margin-bottom: 12px;
+    margin: 12px 0px;
     font-size: 24px;
     font-weight: 600;
   }
