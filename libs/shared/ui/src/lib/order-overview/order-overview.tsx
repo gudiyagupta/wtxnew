@@ -219,7 +219,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, classNa
 
           {/* Seller Company */}
           <div className={styles.sellerInfo}>
-            <span className={styles.sellerLabel}>Seller Company:</span>
+            <span className={styles.sellerLabel}>{}Seller Company:</span>
             <div className={styles.sellerNameContainer}>
               <span className={styles.sellerName}>{vendorName}</span>
               {isVerified && (

@@ -1,13 +1,19 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import moment from 'moment';
-import { ArrowLeft, Search } from 'lucide-react';
-import RFQStatusTracker from 'apps/buyer/components/rfq-components/rfq-status-tracker';
-import { OrderOverview } from 'apps/buyer/components/active-order';
-import RFQDetailsSection from 'apps/buyer/components/rfq-components/rfq-details-section';
-import { CenteredLoader } from 'apps/buyer/components';
+
+import {
+  AdditionalNotesSummaryCard,
+  OrderOverview,
+  TransportDetailsCard,
+} from '@wtx/shared/ui';
+
 import styles from './page.module.css';
+import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
+import { useQuery } from '@apollo/client';
+import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
+import RFQStatusTrackerPpd from 'apps/buyer/components/rfq-components/rfq-status-tracker-ppd';
+import { AdditionalProductTable } from 'apps/buyer/components/rfq-components/additional-product-table';
 
 interface PaymentInfo {
   method: string;
@@ -38,7 +44,7 @@ interface RFQData {
   additionalNotes?: string;
 }
 
-interface PPDOrderProps {
+interface SellerOrderProps {
   orderData: any;
   poId?: string;
   rfqType: string;
@@ -54,7 +60,6 @@ interface PPDOrderProps {
   rfqs: any[];
   rfqsLoading: boolean;
   searchTerm: string;
-  poType: string;
   setSearchTerm: (term: string) => void;
   selectedRFQ: string | null;
   isAssigning: boolean;
@@ -62,22 +67,17 @@ interface PPDOrderProps {
   handleAssign: () => void;
   getBoxCount: (rfq: any) => number;
   getVendorName: (rfq: any) => string;
+  refetchOrderDetails: () => void;
 }
 
-export default function PPDOrder({
+export default function PpdOrder({
   orderData,
   poId,
   rfqType,
   vendor,
-  poType,
-  paymentInfo,
   quoteData,
   rfqData,
   readyItems,
-  totalItems,
-  ppdPoId,
-  router,
-  isProcessingStatus,
   rfqs,
   rfqsLoading,
   searchTerm,
@@ -88,57 +88,65 @@ export default function PPDOrder({
   handleAssign,
   getBoxCount,
   getVendorName,
-}: PPDOrderProps) {
+  refetchOrderDetails,
+}: SellerOrderProps) {
   if (!orderData) return null;
 
-  // PPD-specific data
-  const ppdPo = orderData.ppdPo;
-  const ppdId = orderData.ppdId;
+  // Ppd-specific data
   const ppd = orderData.ppd || vendor;
-
-  // Driver and Vehicle information (PPD-specific)
-  const driverData = orderData.driverData;
-  const vehicleData = orderData.vehicleData;
-
+  const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
+  const feedetail = platformFeeData?.getPlatFormFee?.data;
+  const platformFeeItem = feedetail?.find(
+    (fee: any) => fee.feeType === 'Platform Fee'
+  );
   return (
     <>
       {/* Header Section */}
-      <header className={styles.header}>
-        <div className={styles.headerLeft}>
-          <button className={styles.backButton} onClick={() => router.back()}>
-            <ArrowLeft size={20} />
-          </button>
-          <h1 className={styles.pageTitle}>
-            {orderData.item?.name || orderData.productName || 'Order Details'}
-          </h1>
-        </div>
-      </header>
+      <TopHeader
+        title={orderData.item?.name || orderData.productName || 'Order Details'}
+        backoption={true}
+      />
 
       {/* Status Tabs */}
       <div className={styles.statusTabs}>
-        <button className={`${styles.tab} ${styles.tabActive}`}>
-          Active
-        </button>
+        <button className={`${styles.tab} ${styles.tabActive}`}>Active</button>
         <button className={styles.tab}>Open RFQ</button>
-        <button className={styles.tab}>For Seller</button>
+        <button className={styles.tab}>For PPD</button>
       </div>
 
       {/* Choose Next Step Section */}
       <div className={styles.workflowSection}>
         <div className={styles.workflowHeader}>
-          <h2 className={styles.sectionTitle}>Choose next Step</h2>
+          <h2 className={styles.sectionTitle}>PO{poId}</h2>
+
           <div className={styles.currentOwner}>
             <span>Current Owner - {orderData.nftDetails?.nftHolder}</span>
           </div>
         </div>
 
         {/* RFQ Status Tracker */}
-        <RFQStatusTracker
+        <RFQStatusTrackerPpd
+          getVendorName={getVendorName}
+          getBoxCount={getBoxCount}
+          rfqloading={rfqsLoading}
+          handleToggleSelect={handleToggleSelect}
+          handleassign={handleAssign}
+          selectedRFQ={selectedRFQ || ''}
+          isassigning={isAssigning}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          readyItems={readyItems}
+          rfqs={rfqs}
           currentStatus={orderData.orderStatus}
           orderId={orderData.id}
           rfqType={rfqType}
           poId={poId}
-          poType={poType}
+          poType="Ppd"
+          orderData={orderData}
+          vendor={ppd}
+          quoteData={quoteData}
+          rfqData={rfqData}
+          refetchOrderDetails={refetchOrderDetails}
           onPostSecondaryMarket={() => {
             window.location.href = '/app/secondary-market';
           }}
@@ -148,142 +156,33 @@ export default function PPDOrder({
         />
       </div>
 
-      {/* Transport Arrangement Section */}
-      {isProcessingStatus && (
-        <div className={styles.transportSection}>
-          {/* Header */}
-          <div className={styles.transportHeader}>
-            <h2 className={styles.transportTitle}>
-              {readyItems} {readyItems === 1 ? 'Box' : 'Boxes'} Ready for Transport lets arrange transport
-            </h2>
-          </div>
+      {/* Order Overview Section */}
+      <OrderOverview orderData={{ ...orderData, platformFeeItem }} />
+      <AdditionalProductTable
+        additionalRequiredProduct={orderData.additionalRequiredProduct}
+      />
 
-          {/* Search and Action Buttons */}
-          <div className={styles.transportControls}>
-            <div className={styles.searchWrapper}>
-              <Search size={20} className={styles.searchIcon} />
-              <input
-                type="text"
-                placeholder="Search by Quote ID or Name"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className={styles.searchInput}
-              />
-            </div>
-            <div className={styles.transportActionButtons}>
-              <button className={styles.transportButton}>
-                3rd Party Transport
-              </button>
-              <button 
-                className={styles.transportButton}
-                onClick={() => {
-                  window.location.href = `/app/new-rfq/create-gox-rfq?ppdPoId=${orderData.id}`;
-                }}
-              >
-                Post New Requirement
-              </button>
-              <button 
-                className={styles.assignButton}
-                onClick={handleAssign}
-                disabled={!selectedRFQ || isAssigning}
-              >
-                {isAssigning ? 'Assigning...' : 'Assign'}
-              </button>
-            </div>
-          </div>
-
-          {/* Table */}
-          {rfqsLoading ? (
-            <CenteredLoader />
-          ) : rfqs.length > 0 ? (
-            <div className={styles.transportTable}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Project Heading</th>
-                    <th>Posted Date</th>
-                    <th>Vendor</th>
-                    <th>No. of Box</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rfqs.map((rfq) => {
-                    const rfqId = rfq?.id || '';
-                    const isSelected = selectedRFQ === rfqId;
-                    const rfqTitle = rfq?.productName || rfq?.title || 'N/A';
-                    const postedDate = rfq?.createdAt
-                      ? moment(rfq.createdAt).format('DD MMM YYYY')
-                      : 'N/A';
-                    const vendorName = getVendorName(rfq);
-                    const boxCount = getBoxCount(rfq);
-                    // Format ID - use PO ID or RFQ ID with proper prefix
-                    let displayId = 'N/A';
-                    if (rfq.poId) {
-                      // If PO ID exists, format as PO + last 7-8 chars
-                      const poIdStr = String(rfq.poId);
-                      displayId = poIdStr.startsWith('PO') ? poIdStr : `PO${poIdStr.slice(-7)}`;
-                    } else if (rfq.id) {
-                      // For RFQ, use RFQ + last 6-7 chars
-                      const rfqIdStr = String(rfq.id);
-                      displayId = rfqIdStr.startsWith('RFQ') ? rfqIdStr : `RFQ${rfqIdStr.slice(-6)}`;
-                    }
-
-                    return (
-                      <tr key={rfqId}>
-                        <td className={styles.idColumn}>{displayId}</td>
-                        <td className={styles.headingColumn}>{rfqTitle}</td>
-                        <td className={styles.dateColumn}>{postedDate}</td>
-                        <td className={styles.vendorColumn}>
-                          {vendorName !== '--' ? (
-                            <a
-                              href="#"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                // Handle vendor click if needed
-                              }}
-                              className={styles.vendorLink}
-                            >
-                              {vendorName}
-                            </a>
-                          ) : (
-                            <span>--</span>
-                          )}
-                        </td>
-                        <td className={styles.boxColumn}>
-                          <div className={styles.boxCountWrapper}>
-                            <span>{boxCount}</span>
-                            <input
-                              type="checkbox"
-                              checked={isSelected}
-                              onChange={() => handleToggleSelect(rfqId)}
-                              className={styles.checkbox}
-                            />
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className={styles.noResults}>
-              <p>No transport requests found</p>
-            </div>
-          )}
-        </div>
+      {(quoteData.packageDimensions?.length > 0 ||
+        quoteData.pickUpAddress ||
+        quoteData.trackerData) && (
+        <TransportDetailsCard
+          packages={quoteData.packageDimensions || []}
+          trackerData={quoteData.trackerData}
+          pickupAddress={quoteData.pickUpAddress}
+          farmName={orderData?.farmData?.farmName}
+        />
       )}
 
-      {/* Order Overview Section */}
-      <OrderOverview orderData={orderData} />
-
-      {/* RFQ Details Section */}
-      <div className={styles.rfqDetailsWrapper}>
-        <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} />
-      </div>
-
-  
+      <AdditionalNotesSummaryCard
+        notes={orderData.notes || orderData.additionalNotes || 'N/A'}
+        furtherNegotiationText={
+          orderData.furtherNegotiationPossible === true
+            ? 'Yes'
+            : orderData.furtherNegotiationPossible === false
+            ? 'No'
+            : 'No'
+        }
+      />
     </>
   );
 }
