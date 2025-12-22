@@ -125,9 +125,9 @@ export default function SellerProfileSection({
         <div className={styles.profileInfo}>
           <div className={styles.nameRow}>
             <span className={styles.name}>{sellerName}</span>
-            <span className={styles.verifiedBadge}>
+            {/* <span className={styles.verifiedBadge}>
               <Image src={maskGroupIcon} alt="Verified" width={16} height={16} />
-            </span>
+            </span> */}
           </div>
           <div className={styles.location}>{location}</div>
         </div>

@@ -3,6 +3,7 @@ import styles from './quote-card.module.css';
 import { NO_IMAGE_AVAILABLE_ICON, NO_PROFILE_IMAGE } from '../../../assets';
 import PERCENT_ARC from '../../../assets/rfq/percentArc.svg';
 import VERIFY_BADGE from '../../../assets/verify-badge.png';
+import { useConvertedPrice } from 'apps/buyer/utils/currency';
 
 export interface QuoteCardData {
   id: string;
@@ -95,7 +96,7 @@ export const QuoteCard = ({
   if (quote.isHighlighted) {
     cardClasses.push(styles.quoteCardHighlighted);
   }
-
+  const { convertPrice } = useConvertedPrice();
   // Sourcing flag
   const isTransxRFQ = sourcing === 'TransxRFQ';
 
@@ -370,31 +371,33 @@ export const QuoteCard = ({
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>
                   {isTransxRFQ
-                    ? `Transport Quote Price (${quote.currency || '$'})`
-                    : `Product Quote Price (${quote.currency || '$'})`}
+                    ? `Transport Quote Price `
+                    : `Product Quote Price `}
                 </span>
                 <span className={styles.detailValue}>
-                  {quote.currency || '$'}
-                  {formatCurrency(
+                 
+                  {
                     isTransxRFQ && quote.transportQuotePrice !== undefined
-                      ? quote.transportQuotePrice
-                      : quote.productQuotePrice
-                  )}
+                      ? convertPrice(quote.transportQuotePrice)
+                      : convertPrice(quote.productQuotePrice)
+                  }
                 </span>
               </div>
             )}
             <div className={styles.detailRow}>
               <span className={styles.detailLabel}>
-                Total Estimated Value ({quote.currency || '$'})
+                Total Estimated Value 
               </span>
               <span className={styles.detailValue}>
-                {quote.currency || '$'}
-                {formatCurrency(quote.overallInvoiceAmount)}
+              
+                {convertPrice(quote.overallInvoiceAmount)}
               </span>
             </div>
             {isTransxRFQ && quote.quantity !== undefined && (
               <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Quantity for quote</span>
+                <span className={styles.detailLabel}>{
+isTransxRFQ ? 'Qty for quote' : 'Qty for Boxes'}
+                Quantity for quote</span>
                 <span className={styles.detailValue}>
                   {quote.quantity || 'N/A'} {quote.unit || ''}
                 </span>

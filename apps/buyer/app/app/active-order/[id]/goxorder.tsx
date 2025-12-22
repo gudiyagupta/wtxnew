@@ -151,7 +151,15 @@ export default function GoxOrder({
           <h2 className={styles.sectionTitle}>PO{poId}</h2>
 
           <div className={styles.currentOwner}>
-            <span>Current Owner - {orderData.nftDetails?.nftHolder}</span>
+            <span>Current Owner -    {orderData?.nftDetails?.nftHolder ===
+                                    'TRANSX_DRIVER' ||
+                                    orderData?.nftDetails?.nftHolder ===
+                                    'TRANSX_Driver'
+                                    ? 'GOX Driver'
+                                    : orderData?.nftDetails?.nftHolder || 'N/A'}
+              
+           
+              </span>
           </div>
         </div>
 
@@ -201,11 +209,9 @@ export default function GoxOrder({
           isOpen={showQRModal}
           onClose={() => setShowQRModal(false)}
           details={{
-            assignedDriver: orderData?.driverData?.firstName 
-              ? `${orderData.driverData.firstName} ${orderData.driverData.lastName || ''}`.trim()
-              : orderData?.deliveryAddress?.assignedDriverName || 'N/A',
+            assignedDriver:orderData?.assignedDriverName || 'N/A',
             connectNumber: orderData?.driverData?.phone || orderData?.deliveryAddress?.phone || 'N/A',
-            vehicle: orderData?.vehicleData?.vehicleNumber || orderData?.deliveryAddress?.assignedVehicleId || 'N/A',
+            vehicle: orderData?.assignedVehicleNumber || 'N/A',
             poId: poId || 'N/A',
             expectedDeliveryDate: orderData?.deliveryDate || undefined,
             generateData: qrData || undefined,

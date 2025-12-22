@@ -1,7 +1,7 @@
 'use client';
 // third-party
-import { useLazyQuery, useQuery } from '@apollo/client';
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@apollo/client';
+import {  useEffect, useState } from 'react';
 // custom
 import Loader from '../../../../components/Loader';
 import { ProductCard1 } from '../../../../components/cards/product-card-1';
@@ -9,7 +9,6 @@ import { elasticSearchRequest } from 'apps/buyer/utils/functions';
 // api
 import {
   GET_PRODUCT,
-  SEARCH_PRODUCT_LIST_DATA,
 } from '../../../../graphql/queries/index';
 
 export default function MoreProducts(props: any) {
@@ -24,70 +23,7 @@ export default function MoreProducts(props: any) {
   });
 
   const product = data?.getProduct?.data?.moreProducts;
-  // const getProductList = async (isLoadMore: any = false) => {
-  //   setLoading(true);
-  //   try {
-  //     const { data } = await ListProducts({
-  //       variables: {
-  //         input: {
-  //           productCategoryId: props?.ProductDetail?.productCategoryId,
-  //           productSubCategoryId: props?.ProductDetail?.productSubCategoryId,
-  //           active: true,
-  //           lastKey: isLoadMore ? lastKey : null,
-  //         },
-  //       },
-  //     });
-
-  //     if (data?.listProducts?.success) {
-  //       const list = data?.listProducts?.items?.map((item: any) => {
-  //         return {
-  //           name: item?.name,
-  //           unitPrice: `$ ${item?.unitPrice}`,
-  //           minQuantity: item?.minQuantity,
-  //           discountedPrice: `$ ${item?.discountedPrice}`,
-  //           rating: item?.rating,
-  //           id: item?.id,
-  //           image: item?.image,
-  //         };
-  //       });
-  //       const FilteredData = list?.filter(
-  //         (newItem: any) => newItem.id!== props?.ProductDetail?.id
-  //       );
-
-  //       setProductListData((prevData: any) =>
-  //         isLoadMore ? [...prevData, ...FilteredData] : FilteredData
-  //       );
-  //       setLastKey(data?.listProducts?.lastKey || null);
-  //       // setProductListData(list);
-
-  //       setLoading(false);
-  //     } else {
-  //       // toast.error(data?.ListProducts?.message);
-  //       setLoading(false);
-  //     }
-  //   } catch (err: any) {
-  //     console.log(err);
-  //     // toast.error(err.message);
-  //     setLoading(false);
-  //   }
-  // };
-
-  // const handleScroll = useCallback(() => {
-  //   const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
-
-  //   // Check if the user has scrolled to the bottom (or near the bottom)
-  //   if (scrollTop + clientHeight >= scrollHeight - 10 && lastKey && !loading) {
-  //     getProductList(true); // Load more products if lastKey exists
-  //   }
-  // }, [loading, lastKey]);
-  // useEffect(() => {
-  //   getProductList();
-  // }, []);
-  // useEffect(() => {
-  //   window.addEventListener('scroll', handleScroll);
-  //   return () => window.removeEventListener('scroll', handleScroll);
-  // }, [handleScroll]);
-  const getProductList = async () => {
+    const getProductList = async () => {
     if (props.tab === 'seller-tab') return;
 
     setLoading(true);
@@ -153,10 +89,10 @@ export default function MoreProducts(props: any) {
         <>
           <div className="d-flex justify-content-between">
             <h2 className="p-0 mb-5">
-              {' '}
+              {props?.sellerName}{' '}
               {props.tab == 'seller-tab'
-                ? 'More from seller'
-                : 'Other recommendations for your business'}
+                ? 'Other Products '
+                : 'Related Products '}
             </h2>
           </div>
 

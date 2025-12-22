@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import styles from './transport-details-card.module.css';
 
 export interface TransportPackage {
@@ -49,6 +49,16 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   const hasTracker = Boolean(trackerData);
   const hasAddress = Boolean(pickupAddress);
 
+  // State to track which package is open (only one at a time)
+  const [openPackageIndex, setOpenPackageIndex] = useState<number | null>(
+    hasPackages && packages.length > 0 ? 0 : null
+  );
+
+  const togglePackage = (index: number) => {
+    // If clicking the same package, close it; otherwise open the clicked one
+    setOpenPackageIndex(openPackageIndex === index ? null : index);
+  };
+
   const formatUnit = (unit?: string, fallback: string = '') =>
     unit ? unit.toUpperCase() : fallback;
 
@@ -78,44 +88,61 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
       <div className={styles.body}>
         <div className={styles.leftColumn}>
           {hasPackages &&
-            packages.map((pkg, index) => (
-              <div key={index} className={styles.section}>
-                <div className={styles.sectionTitle}>Package dimension/weight</div>
+            packages.map((pkg, index) => {
+              const isOpen = openPackageIndex === index;
+              return (
+                <div key={index} className={styles.packageAccordion}>
+                  <button
+                    className={styles.packageHeader}
+                    onClick={() => togglePackage(index)}
+                    aria-expanded={isOpen}
+                  >
+                    <span className={styles.packageTitle}>Package {index + 1}</span>
+                    <span className={styles.packageIcon}>{isOpen ? '−' : '+'}</span>
+                  </button>
+                  {isOpen && (
+                    <div className={styles.packageContent}>
+                      <div className={styles.section}>
+                        <div className={styles.sectionTitle}>Package dimension/weight</div>
 
-                <div className={styles.rowItem}>
-                  <span className={styles.label}>Length</span>
-                  <span className={styles.value}>
-                    {pkg.length ?? 'N/A'} {formatUnit(pkg.measurementUnit)}
-                  </span>
-                </div>
+                        <div className={styles.rowItem}>
+                          <span className={styles.label}>Length</span>
+                          <span className={styles.value}>
+                            {pkg.length ?? 'N/A'} {formatUnit(pkg.measurementUnit)}
+                          </span>
+                        </div>
 
-                <div className={styles.rowItem}>
-                  <span className={styles.label}>Width</span>
-                  <span className={styles.value}>
-                    {pkg.width ?? 'N/A'} {formatUnit(pkg.measurementUnit)}
-                  </span>
-                </div>
+                        <div className={styles.rowItem}>
+                          <span className={styles.label}>Width</span>
+                          <span className={styles.value}>
+                            {pkg.width ?? 'N/A'} {formatUnit(pkg.measurementUnit)}
+                          </span>
+                        </div>
 
-                <div className={styles.rowItem}>
-                  <span className={styles.label}>Height</span>
-                  <span className={styles.value}>
-                    {pkg.height ?? 'N/A'} {formatUnit(pkg.measurementUnit)}
-                  </span>
-                </div>
+                        <div className={styles.rowItem}>
+                          <span className={styles.label}>Height</span>
+                          <span className={styles.value}>
+                            {pkg.height ?? 'N/A'} {formatUnit(pkg.measurementUnit)}
+                          </span>
+                        </div>
 
-                <div className={styles.rowItem}>
-                  <span className={styles.label}>Weight (Per Box)</span>
-                  <span className={styles.value}>
-                    {pkg.weight ?? 'N/A'} {formatUnit(pkg.unit)}
-                  </span>
-                </div>
+                        <div className={styles.rowItem}>
+                          <span className={styles.label}>Weight (Per Box)</span>
+                          <span className={styles.value}>
+                            {pkg.weight ?? 'N/A'} {formatUnit(pkg.unit)}
+                          </span>
+                        </div>
 
-                <div className={styles.rowItem}>
-                  <span className={styles.label}>No. of Boxes</span>
-                  <span className={styles.value}>{pkg.boxCount ?? 'N/A'}</span>
+                        <div className={styles.rowItem}>
+                          <span className={styles.label}>No. of Boxes</span>
+                          <span className={styles.value}>{pkg.boxCount ?? 'N/A'}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
 
           {hasTracker && integrityTracker && (
             <div className={styles.section}>

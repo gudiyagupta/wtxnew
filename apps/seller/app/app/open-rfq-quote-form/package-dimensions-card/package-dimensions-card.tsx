@@ -120,7 +120,7 @@ export const PackageDimensionsCard: React.FC<PackageDimensionsCardProps> = ({
               value={packageItem.dimension.unit || ''}
               onChange={(e) => handleDimensionChange(index, 'unit', e.target.value)}
             >
-              <option value="">CM</option>
+              <option value="">Select</option>
               <option value="cm">CM</option>
               <option value="in">IN</option>
             </select>
@@ -219,7 +219,7 @@ export const PackageDimensionsCard: React.FC<PackageDimensionsCardProps> = ({
               value={packageItem.weight.unit || ''}
               onChange={(e) => handleWeightChange(index, 'unit', e.target.value)}
             >
-              <option value="">KG</option>
+              <option value="">Select</option>
               <option value="kg">KG</option>
               <option value="lbs">LBS</option>
             </select>
