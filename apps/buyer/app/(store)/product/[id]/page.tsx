@@ -442,7 +442,7 @@ export default function Id(props: Props) {
       <tbody>
         {attributeRows?.map((row, rowIndex) => (
           <tr key={rowIndex}>
-            {row.map((data, idx) => (
+            {row.map((data:any, idx:any) => (
               <React.Fragment key={idx}>
                 {/* Apply divider only to the second label in the row */}
                 <td className={`attr-name ${idx === 1 ? 'divider-left' : ''}`}>
