@@ -4,7 +4,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, useMemo, useEffect } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import moment from 'moment';
-import { ArrowLeft, Printer, MoreVertical } from 'lucide-react';
+import { ArrowLeft, MoreVertical } from 'lucide-react';
+import printIcon from 'apps/buyer/assets/print-icon.png';
 import {
   QuoteCard,
   QuoteCardData,
@@ -853,7 +854,7 @@ export default function QuoteDetailPage({
                   aria-label="Print"
                   onClick={downloadHTML}
                 >
-                  <Printer size={30} />
+                  <img src={printIcon.src} alt="Print" width={21} height={21} />
                 </button>
               )
             }

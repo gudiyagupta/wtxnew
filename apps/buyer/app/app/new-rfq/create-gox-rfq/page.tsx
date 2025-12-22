@@ -1113,7 +1113,7 @@ const CreateGoxPage = () => {
               </section>
 
               {/* Package Dimensions & Weight */}
-              <div className='create-gox-card mb-4'>
+              <div className='create-gox-card my-4'>
                 <div className='create-gox-card-content'>
                 <PackageDimensionsForm
                   packages={packages}
