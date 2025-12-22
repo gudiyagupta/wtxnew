@@ -104,9 +104,7 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     rating: quote?.averageRating || 0, // Not available in current query
     address: address,
     farmName: quote?.farmName || rfq?.farmName || '',
-    isSelectedForPayment: sourcing === 'PpdrRFQ' 
-      ? (quote?.isSelectedForPayment || false)
-      : (rfq?.isSelectedForPayment || false),
+    isSelectedForPayment: (quote?.isSelectedForPayment || rfq?.isSelectedForPayment || false),
     aiMatch: aiMatch,
     estimatedDays: Array.isArray(quote?.estimateTime) 
       ? Number(quote.estimateTime[0]) || 0
@@ -132,11 +130,13 @@ const mapToQuoteCardData = (rfqData: any, quoteData: any, sourcing?: string): Qu
     quotationDate: quote?.createdAt || quote?.quoteCreatedAt || rfq?.createdAt || '',
     quantity: rfq?.quantity,
     unit: rfq?.unit,
+    ppdName: quote?.ppdName || rfq?.ppdName || 'N/A',
     integrityTracker: rfq?.integrityTracker,
     transportType:
       sourcing === 'TransxRFQ'
         ? quote?.transportType || quote?.transportedBy || rfq?.transportedBy || ''
         : quote?.transportType || quote?.transportedBy || rfq?.transportedBy || '',
+      
   };
 };
 
@@ -719,9 +719,8 @@ export default function QuoteDetailPage({
     const cardData = mapToQuoteCardData(rfqData, quoteData, sourcing);
     return {
       ...cardData,
-      isSelectedForPayment: sourcing === 'PpdrRFQ'
-        ? (quoteData?.isSelectedForPayment || false)
-        : (rfqData?.isSelectedForPayment || false),
+      isSelectedForPayment: 
+        (quoteData?.isSelectedForPayment||rfqData?.isSelectedForPayment || false),
     };
   }, [rfqData, quoteData, sourcing]);
 
@@ -741,7 +740,7 @@ export default function QuoteDetailPage({
 
           <TopHeader title={rfqData?.productName } backoption={true} />
           <div>
-            {rfqData?.isSelectedForPayment ? (
+            {(quoteData?.isSelectedForPayment||rfqData?.isSelectedForPayment )? (
                 <button
                   onClick={handleUnselectPayment}
                   className={styles.moreButton}
@@ -841,13 +840,13 @@ export default function QuoteDetailPage({
                 Active
               </button>
               <button className={styles.statusButton}>Open RFQ</button>
-              <button className={styles.statusButton}>For {sourcing === 'TransxRFQ' ? 'Transx' : 'Seller'}</button>
+              <button className={styles.statusButton}>For {sourcing === 'TransxRFQ' ? 'GOX' : sourcing === 'PpdrRFQ' ? 'PPD' : 'SELLER'}</button>
              
              
             
             </div>
             {
-              !rfqData?.isSelectedForPayment && (
+              !(rfqData?.isSelectedForPayment || quoteData?.isSelectedForPayment )&& (
                 <button 
                   className={styles.statusButton} 
                   aria-label="Print"
@@ -860,7 +859,7 @@ export default function QuoteDetailPage({
            
             <div className={styles.actionButtons}>
             {quoteData?.furtherNegotiationPossible &&
-                !(sourcing === 'PpdrRFQ' ? quoteData?.isSelectedForPayment : rfqData?.isSelectedForPayment) && (
+                !( quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) && (
                   <button
                     className={styles.statusButton}
                     onClick={() => {
@@ -879,7 +878,7 @@ export default function QuoteDetailPage({
                   </button>
                 )}
              
-              {!rfqData?.isSelectedForPayment && (
+              {!(rfqData?.isSelectedForPayment || quoteData?.isSelectedForPayment )&& (
                 <button
                   className={`${styles.actionButton} ${styles.acceptButton}`}
                   onClick={() => {
@@ -895,7 +894,7 @@ export default function QuoteDetailPage({
                 </button>
               )}
 
-              {!(sourcing === 'PpdrRFQ' ? quoteData?.isSelectedForPayment : rfqData?.isSelectedForPayment) && (
+              {!( quoteData?.isSelectedForPayment|| rfqData?.isSelectedForPayment) && (
                 <button
                   className={`${styles.actionButton} ${styles.rejectButton}`}
                   onClick={() => {
@@ -914,14 +913,14 @@ export default function QuoteDetailPage({
           </div>
 
           {/* Status Tracker with Pay Button - Always show when selected for payment */}
-          { rfqData?.isSelectedForPayment  && (
+          { (rfqData?.isSelectedForPayment || quoteData?.isSelectedForPayment ) && (
             <RFQStatusTracker
               currentStatus={currentOrderStatus}
               rfqId={rfqId || quoteId}
               rfqType={rfqType}
-              isSelectedForPayment={sourcing === 'PpdrRFQ' 
-                ? quoteData?.isSelectedForPayment 
-                : rfqData?.isSelectedForPayment}
+              isSelectedForPayment={
+                quoteData?.isSelectedForPayment 
+                || rfqData?.isSelectedForPayment}
               totalAmount={totalAmount}
               currency="$"
               showPayButton={showPayButton && !showPaymentSection}
@@ -944,7 +943,7 @@ export default function QuoteDetailPage({
           )}
 
           {/* Payment Completion Section */}
-          {(sourcing === 'PpdrRFQ' ? quoteData?.isSelectedForPayment : rfqData?.isSelectedForPayment) && showPaymentSection && (
+          {( quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) && showPaymentSection && (
             <PaymentSection
               onPaymentModeChange={(mode) => setSelectedPaymentMode(mode)}
               selectedPaymentMode={selectedPaymentMode}
@@ -1022,7 +1021,7 @@ export default function QuoteDetailPage({
                 {/* Logo Section */}
                
                    
-                      <img src={quoteData?.sellerImage?.image || PROFILE_LOG_ICON.src} className={styles.logoSection} alt="Profile Logo" width={58} height={58} />
+                      <img src={quoteData?.sellerImage?.image||quoteData?.ppdImage?.image||quoteData?.transxImage?.image || PROFILE_LOG_ICON.src} className={styles.logoSection} alt="Profile Logo" width={58} height={58} />
                    
                     
               
@@ -1145,27 +1144,7 @@ export default function QuoteDetailPage({
             </div>
           )}
 
-          {/* RFQ Details Section - Summary, Combined Details, and Additional Notes */}
          
-          {/* <TransportDetailsCard
-            packages={quoteData?.packageDimensions || []}
-            trackerData={quoteData?.trackerData}
-            pickupAddress={quoteData?.pickUpAddress}
-            farmName={rfqData?.farmName}
-          /> */}
-        
-
-        {/* Additional Notes Card */}
-        {/* <AdditionalNotesSummaryCard
-          notes={rfqData?.notes || rfqData?.additionalNotes ||rfqData?.detailRequirements || 'N/A'}
-          furtherNegotiationText={
-            rfqData.furtherNegotiationPossible === true
-              ? 'Yes'
-              : rfqData.furtherNegotiationPossible === false
-              ? 'No'
-              : 'No'
-          }
-        /> */}
           <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} sourcing={sourcing} />
         </div>
       </div>
@@ -1185,45 +1164,7 @@ export default function QuoteDetailPage({
         />
       )}
 
-      {/* {optionMethod && (
-        <PayxConfirmationModal
-          OrderDetail={Rfq_Quote_Detail}
-          prefixType={sourcing === 'TransxRFQ' ? 'transx' : 'seller'}
-          ordertype="rfq"
-          onClose={() => {
-            setOptionMethod(false);
-            setAcceptOpen(false);
-          }}
-          setplatformamount={setplatformamount}
-          setsendamount={setsendamount}
-          TrackerCost={QuoteDetail?.trackerData?.trackerCost
-            ? parseFloat(QuoteDetail.trackerData.trackerCost).toFixed(2)
-            : '0.00'}
-          actualorder={parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2)}
-          TrackerNumber={QuoteDetail?.trackerData?.trackerRequired}
-          orderAmount={
-            QuoteDetail?.trackerData?.trackerCost
-              ? (
-                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-                  parseFloat(QuoteDetail?.overallPrice || '0')
-                ).toFixed(2)
-              : parseFloat(QuoteDetail?.overallPrice || '0').toFixed(2)
-          }
-          integrityTracker={Rfq_Quote_Detail?.integrityTracker}
-          loading={loading}
-          successHandler={() => {}}
-          PayxSuccessHandler={() => {
-            setPAyxOpen(true);
-            setAcceptOpen(false);
-            setOptionMethod(false);
-          }}
-          DirectBankSuccessHandler={() => {
-            setDirectOpen(true);
-            setAcceptOpen(false);
-            setOptionMethod(false);
-          }}
-        />
-      )} */}
+     
 
       {PayxOpen && (
         <PayXPaymentModal

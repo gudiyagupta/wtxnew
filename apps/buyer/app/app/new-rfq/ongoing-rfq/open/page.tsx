@@ -126,6 +126,7 @@ const mapQuoteToCardData = (
     transportType: transportType,
     vehicleType: undefined,
     transxName: transxName,
+    ppdName: quote?.ppdName || 'N/A',
   };
 };
 

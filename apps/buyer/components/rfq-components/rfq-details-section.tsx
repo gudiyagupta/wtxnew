@@ -31,6 +31,16 @@ interface RFQDetailsSectionProps {
       unit?: string;
       boxCount?: number;
     };
+    packageDimensions?: Array<{
+      length?: number;
+      width?: number;
+      height?: number;
+      weight?: number;
+      measurementUnit?: string;
+      dimensionUnit?: string;
+      unit?: string;
+      boxCount?: number;
+    }>;
     deliveryData?: Array<{
       PackageDimesions?: {
         length?: number;
@@ -52,7 +62,7 @@ interface RFQDetailsSectionProps {
       zipCode?: string;
       phone?: string;
     };
-    deliveryAddress?: {
+    pickUpAddress?: {
       addressLine1?: string;
       addressLine2?: string;
       city?: string;
@@ -61,6 +71,23 @@ interface RFQDetailsSectionProps {
       zipCode?: string;
       phone?: string;
     };
+    deliveryAddress?: {
+      addressLine1?: string;
+      addressLine2?: string;
+      city?: string;
+      state?: string;
+      country?: string;
+      zipCode?: string;
+      phone?: string;
+    } | Array<{
+      addressLine1?: string;
+      addressLine2?: string;
+      city?: string;
+      state?: string;
+      country?: string;
+      zipCode?: string;
+      phone?: string;
+    }>;
   };
   quoteData?: {
     id?: string;
@@ -103,6 +130,15 @@ interface RFQDetailsSectionProps {
       phone?: string;
     };
     deliveryAddress?: {
+      addressLine1?: string;
+      addressLine2?: string;
+      city?: string;
+      state?: string;
+      country?: string;
+      zipCode?: string;
+      phone?: string;
+    };
+    materialsDeliveryAddress?: {
       addressLine1?: string;
       addressLine2?: string;
       city?: string;
@@ -211,15 +247,43 @@ export default function RFQDetailsSection({
   };
 
   // Get pickup address from quote first, then rfq level
-  const pickupAddress = quoteData?.pickUpAddress || quoteData?.pickupAddress || rfqData?.pickupAddress;
+  // Handle both pickupAddress and pickUpAddress (with capital U) for compatibility
+  const pickupAddress = 
+    quoteData?.pickUpAddress || 
+    quoteData?.pickupAddress || 
+    rfqData?.pickUpAddress ||
+    rfqData?.pickupAddress;
   const pickupAddressLines = formatPickupAddress(pickupAddress);
-  const dropAddress =
-    quoteData?.deliveryAddress ||
+  
+  // Get delivery address - handle both single object and array, and check materialsDeliveryAddress for PPD RFQ
+  const getDeliveryAddress = () => {
+    // For PPD RFQ, check materialsDeliveryAddress in quote first
+    if (sourcing === 'PpdrRFQ' && quoteData?.materialsDeliveryAddress) {
+      return quoteData.materialsDeliveryAddress;
+    }
+    // Check quote deliveryAddress
+    if (quoteData?.deliveryAddress) {
+      return Array.isArray(quoteData.deliveryAddress) ? quoteData.deliveryAddress[0] : quoteData.deliveryAddress;
+    }
+    // Check legacy casing
     // @ts-ignore legacy casing safeguards
-    (quoteData as any)?.DeliveryAddress ||
-    rfqData?.deliveryAddress ||
+    if ((quoteData as any)?.DeliveryAddress) {
+      // @ts-ignore legacy casing safeguards
+      return (quoteData as any).DeliveryAddress;
+    }
+    // Check rfq deliveryAddress (can be array or single object)
+    if (rfqData?.deliveryAddress) {
+      return Array.isArray(rfqData.deliveryAddress) ? rfqData.deliveryAddress[0] : rfqData.deliveryAddress;
+    }
+    // Check legacy casing
     // @ts-ignore legacy casing safeguards
-    (rfqData as any)?.DeliveryAddress;
+    if ((rfqData as any)?.DeliveryAddress) {
+      // @ts-ignore legacy casing safeguards
+      return (rfqData as any).DeliveryAddress;
+    }
+    return null;
+  };
+  const dropAddress = getDeliveryAddress();
   const dropAddressLines = formatAddressLines(dropAddress);
   
   // Determine seller/transx name based on sourcing type
@@ -228,12 +292,16 @@ export default function RFQDetailsSection({
     : quoteData?.sellerData?.businessName || quoteData?.sellerName|| quoteData?.ppdName || 'N/A';
   
   // Resolve package dimensions - Transx can have multiple from deliveryData
+  // For PPD RFQ, check rfqData.packageDimensions first, then quote level
   const packageList = useMemo(() => {
     const deliveryPackages = Array.isArray(rfqData?.deliveryData)
       ? (rfqData?.deliveryData as Array<any>)
       : [];
     const sellerPackages = Array.isArray(quoteData?.packageDimensions)
       ? (quoteData?.packageDimensions as Array<any>)
+      : [];
+    const rfqPackages = Array.isArray(rfqData?.packageDimensions)
+      ? (rfqData?.packageDimensions as Array<any>)
       : [];
 
     if (isTransxRFQ) {
@@ -247,12 +315,23 @@ export default function RFQDetailsSection({
       return [];
     }
 
+    // For PPD RFQ, prioritize rfqData.packageDimensions
+    if (sourcing === 'PpdrRFQ' && rfqPackages.length) {
+      return rfqPackages;
+    }
+
+    // Check quote level packageDimensions
     if (sellerPackages.length) {
-      return [sellerPackages[0]];
+      return sellerPackages;
+    }
+
+    // Fallback to rfq level packageDimensions for other sourcing types
+    if (rfqPackages.length) {
+      return rfqPackages;
     }
 
     return [];
-  }, [isTransxRFQ, quoteData?.PackageDimesions, quoteData?.packageDimensions, rfqData?.PackageDimesions, rfqData?.deliveryData]);
+  }, [isTransxRFQ, sourcing, quoteData?.PackageDimesions, quoteData?.packageDimensions, rfqData?.PackageDimesions, rfqData?.packageDimensions, rfqData?.deliveryData]);
 
   return (
     <div className={className}>
@@ -272,7 +351,7 @@ export default function RFQDetailsSection({
               </div>
               <div className={styles.subSectionContent}>
                 {packageList.length > 0 ? (
-                  isTransxRFQ ? (
+                  (isTransxRFQ || (sourcing === 'PpdrRFQ' && packageList.length > 1)) ? (
                     <div className={styles.packageList}>
                       {packageList.map((pkg: any, index: number) => {
                         const isOpen = packageOpenState[index] ?? true;
@@ -293,21 +372,21 @@ export default function RFQDetailsSection({
                                 <div className={styles.detailItem}>
                                   <span className={styles.detailLabel}>Length</span>
                                   <span className={styles.detailValue}>
-                                    {pkg?.length}{' '}
+                                    {pkg?.length || 'N/A'}{' '}
                                     {pkg?.measurementUnit || pkg?.dimensionUnit || ''}
                                   </span>
                                 </div>
                                 <div className={styles.detailItem}>
                                   <span className={styles.detailLabel}>Width</span>
                                   <span className={styles.detailValue}>
-                                    {pkg?.width}{' '}
+                                    {pkg?.width || 'N/A'}{' '}
                                     {pkg?.measurementUnit || pkg?.dimensionUnit || ''}
                                   </span>
                                 </div>
                                 <div className={styles.detailItem}>
                                   <span className={styles.detailLabel}>Height</span>
                                   <span className={styles.detailValue}>
-                                    {pkg?.height}{' '}
+                                    {pkg?.height || 'N/A'}{' '}
                                     {pkg?.measurementUnit || pkg?.dimensionUnit || ''}
                                   </span>
                                 </div>
@@ -316,7 +395,7 @@ export default function RFQDetailsSection({
                                     Weight (Per Box)
                                   </span>
                                   <span className={styles.detailValue}>
-                                    {pkg?.weight}{' '}
+                                    {pkg?.weight || 'N/A'}{' '}
                                     {pkg?.unit || ''}
                                   </span>
                                 </div>
@@ -337,21 +416,21 @@ export default function RFQDetailsSection({
                       <div className={styles.detailItem}>
                         <span className={styles.detailLabel}>Length</span>
                         <span className={styles.detailValue}>
-                          {packageList[0]?.length}{' '}
+                          {packageList[0]?.length || 'N/A'}{' '}
                           {packageList[0]?.measurementUnit || packageList[0]?.dimensionUnit || ''}
                         </span>
                       </div>
                       <div className={styles.detailItem}>
                         <span className={styles.detailLabel}>Width</span>
                         <span className={styles.detailValue}>
-                          {packageList[0]?.width}{' '}
+                          {packageList[0]?.width || 'N/A'}{' '}
                           {packageList[0]?.measurementUnit || packageList[0]?.dimensionUnit || ''}
                         </span>
                       </div>
                       <div className={styles.detailItem}>
                         <span className={styles.detailLabel}>Height</span>
                         <span className={styles.detailValue}>
-                          {packageList[0]?.height}{' '}
+                          {packageList[0]?.height || 'N/A'}{' '}
                           {packageList[0]?.measurementUnit || packageList[0]?.dimensionUnit || ''}
                         </span>
                       </div>
@@ -360,7 +439,7 @@ export default function RFQDetailsSection({
                           Weight (Per Box)
                         </span>
                         <span className={styles.detailValue}>
-                          {packageList[0]?.weight}{' '}
+                          {packageList[0]?.weight || 'N/A'}{' '}
                           {packageList[0]?.unit || ''}
                         </span>
                       </div>
@@ -432,7 +511,7 @@ export default function RFQDetailsSection({
             </div>
             <div className={styles.subSectionTitle}>{sellerName}</div>
            
-            {isTransxRFQ && (
+            {(isTransxRFQ || sourcing === 'PpdrRFQ' )&& (
               <div className={styles.detailsSubSection}>
                 <div className={styles.subSectionTitle}>Drop Location</div>
                 <div className={styles.subSectionContent}>

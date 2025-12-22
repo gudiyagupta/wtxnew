@@ -154,7 +154,7 @@ const MovingCard = (props: any) => {
                         </p>
                         <p className="nft-subtitle">
                           Sold By:{
-                            sourcing === 'TransxRFQ' ? OngoingInviteDetail?.quote?.transxName : sourcing === 'PpdRFQ' ? 
+                            sourcing === 'TransxRFQ' ? OngoingInviteDetail?.quote?.transxName : sourcing === 'PpdrRFQ' ? 
                             OngoingInviteDetail?.quote?.ppdName:
                              OngoingInviteDetail?.quote?.sellerName
                           
