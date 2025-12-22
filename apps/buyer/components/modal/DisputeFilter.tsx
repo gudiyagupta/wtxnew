@@ -11,6 +11,22 @@ interface FilterModalProps {
     currentSort: 'asc' | 'desc' | null;
 }
 
+const issueTypeOptions: Array<{ label: string; value: string }> = [
+    { label: 'Payment Related', value: 'payment related' },
+    { label: 'Order Related', value: 'order related' },
+    { label: 'Generic', value: 'generic' },
+];
+
+const statusOptions: Array<{ label: string; value: string }> = [
+    { label: 'New', value: 'new' },
+    { label: 'Open', value: 'open' },
+    { label: 'Pending', value: 'pending' },
+    { label: 'Solved', value: 'solved' },
+    { label: 'Hold', value: 'hold' },
+    { label: 'In Progress', value: 'in_progress' },
+    { label: 'Resolved', value: 'resolved' },
+];
+
 const FilterModal = ({ onClose, onApply, currentFilters, currentSort, }: FilterModalProps) => {
     return (
         <div className="modal show d-block" id="exampleModalCenter" role="dialog">
@@ -83,17 +99,17 @@ const FilterModal = ({ onClose, onApply, currentFilters, currentSort, }: FilterM
                                 {/* Subject Radio */}
                                 <div className="form-group">
                                     <label className="fw-bold d-block mb-2">Issue Type</label>
-                                    {['payment related', 'order related', 'generic'].map((value) => (
-                                        <div className="form-check" key={value}>
+                                    {issueTypeOptions.map((option) => (
+                                        <div className="form-check" key={option.value}>
                                             <Field
                                                 className="form-check-input"
                                                 type="radio"
                                                 name="subject"
-                                                value={value}
-                                                id={`subject-${value}`}
+                                                value={option.value}
+                                                id={`subject-${option.value}`}
                                             />
-                                            <label className="form-check-label" htmlFor={`subject-${value}`}>
-                                                {value.charAt(0).toUpperCase() + value.slice(1)}
+                                            <label className="form-check-label" htmlFor={`subject-${option.value}`}>
+                                                {option.label}
                                             </label>
                                         </div>
                                     ))}
@@ -102,17 +118,17 @@ const FilterModal = ({ onClose, onApply, currentFilters, currentSort, }: FilterM
                                 {/* Status Radio */}
                                 <div className="form-group mt-3">
                                     <label className="fw-bold d-block mb-2">Status</label>
-                                    {['new', 'open', 'pending', 'solved', 'hold', 'in progress'].map((value) => (
-                                        <div className="form-check" key={value}>
+                                    {statusOptions.map((option) => (
+                                        <div className="form-check" key={option.value}>
                                             <Field
                                                 className="form-check-input"
                                                 type="radio"
                                                 name="status"
-                                                value={value}
-                                                id={`status-${value}`}
+                                                value={option.value}
+                                                id={`status-${option.value}`}
                                             />
-                                            <label className="form-check-label" htmlFor={`status-${value}`}>
-                                                {value.charAt(0).toUpperCase() + value.slice(1)}
+                                            <label className="form-check-label" htmlFor={`status-${option.value}`}>
+                                                {option.label}
                                             </label>
                                         </div>
                                     ))}

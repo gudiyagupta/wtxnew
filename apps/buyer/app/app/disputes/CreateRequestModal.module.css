@@ -150,12 +150,12 @@
   justify-content: center;
   gap: 10px;
   border: 1px solid #d8d8d8;
-  background: #f6f6f6;
+  background:white !important;
   color: #3f3f3f;
   font-weight: 600;
   font-size: 16px;
   border-radius: 12px;
-  padding: 14px 12px;
+  padding: 10px 20px 10px 20px;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
 }
@@ -224,7 +224,7 @@
 
 .submitButton {
   width: 180px;
-  height: 40px;
+  height: 46px;
   border: none;
   border-radius: 12px;
   background: #0f324f;

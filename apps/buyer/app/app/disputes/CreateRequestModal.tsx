@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 // third party
 import { useMutation, useQuery } from '@apollo/client';
@@ -14,6 +15,7 @@ import styles from './CreateRequestModal.module.css';
 // api
 import { CREATE_TICKET_API, GENERATE_UPLOAD } from 'apps/buyer/graphql/mutation/disputes';
 import { GET_TRANSACTIONS, LIST_ORDERS } from 'apps/buyer/graphql/queries/disputes';
+import cloudUploadIcon from '../../../assets/CloudUploadIcon.png';
 
 interface requestProps {
   userEmail: string;
@@ -222,6 +224,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
     }
   };
 
+
   const issueTypes = ['Order related', 'Payment related', 'Generic'];
 
   const orderOptions = orders.map((o: any) => ({
@@ -233,6 +236,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
     label: `${t?.id} (PO: ${t?.orderId || 'N/A'}, Type: ${t?.paymentBy || 'N/A'})`,
     value: t?.id,
   }));
+
 
   const selectMenuPortalTarget = typeof document !== 'undefined' ? document.body : null;
 
@@ -248,7 +252,8 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
           validationSchema={createRequestValidationSchema}
           onSubmit={(values, { resetForm }) => handleSubmitRequest(values, resetForm)}
         >
-          {({ values, errors, touched, handleChange, handleSubmit, setFieldValue }) => (
+          {({ values, errors, touched, handleChange, handleSubmit, setFieldValue }) => {
+            return(
             <form onSubmit={handleSubmit} className={styles.form}>
               <div className={styles.header}>
                 <h5 className={styles.title}>Create New Support Ticket</h5>
@@ -300,7 +305,9 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
                     value={orderOptions?.find((o) => o.value === values.referenceId) || null}
                     onChange={(selected) => setFieldValue('referenceId', selected?.value)}
                     placeholder="Associated Order"
+                    isSearchable={false}
                     isClearable
+                    noOptionsMessage={() => 'No orders found'}
                     styles={selectStyles}
                     menuPortalTarget={selectMenuPortalTarget || undefined}
                   />
@@ -317,7 +324,9 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
                     value={transactionOptions?.find((t) => t.value === values.referenceId) || null}
                     onChange={(selected) => setFieldValue('referenceId', selected?.value)}
                     placeholder="Select Transaction"
+                    isSearchable={false}
                     isClearable
+                    noOptionsMessage={() => 'No transactions found'}
                     styles={selectStyles}
                     menuPortalTarget={selectMenuPortalTarget || undefined}
                   />
@@ -358,10 +367,13 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
                     accept=".jpg,.png,.pdf,.doc,.docx"
                     multiple
                   />
-                  <label htmlFor="supporting-files" className={styles.uploadButton}>
-                    <FiUploadCloud size={20} />
+                  <div style={{display:"flex",alignItems:"center",justifyContent:"center",backgroundColor:"#E6E6E8",width:"100%",height:"78px"}}>
+                         <label htmlFor="supporting-files" className={styles.uploadButton}>
+                    <img src={cloudUploadIcon.src} alt="cloudUpload Icon" width={20} height={16} />
                     <span>Add Document</span>
                   </label>
+                  </div>
+               
                   {values.attachments.length > 0 && (
                     <ul className={styles.attachList}>
                       {values.attachments.map((file: any, index: number) => (
@@ -394,7 +406,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
                 </button>
               </div>
             </form>
-          )}
+          )}}
         </Formik>
       </div>
     </div>

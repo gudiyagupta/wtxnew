@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 // third-party
 import React, { useEffect, useState } from 'react';
@@ -138,10 +139,6 @@ const DetailPage = () => {
             <div className={styles.infoGrid}>
               <div className={styles.infoLeft}>
                 <div className={styles.infoRow}>
-                  <span className={styles.label}>To</span>
-                  <span className={styles.value}>Support Team</span>
-                </div>
-                <div className={styles.infoRow}>
                   <span className={styles.label}>Status</span>
                   <span className={styles.value}>{formattedStatus}</span>
                 </div>
@@ -150,84 +147,28 @@ const DetailPage = () => {
                   <span className={styles.value}>{subjectValue}</span>
                 </div>
               </div>
-              <div className={styles.verticalDivider} />
-              <div className={styles.infoRight}>
+              {/* <div className={styles.infoRight}>
                 <div className={styles.infoRow}>
                   <span className={styles.label}>From</span>
                   <span className={styles.value}>{requesterEmail || 'N/A'}</span>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
-
-          <div className={styles.sectionCard}>
-            <div className={styles.sectionHeader}>Attachments</div>
-            <div className={styles.sectionDivider} />
-            <div className={styles.attachmentWrap}>
-              {attachments?.length ? (
-                <div className={styles.attachmentGrid}>
-                  {attachments?.map((attachment: any, index: number) => {
-                    const url = attachment?.content_url || attachment?.url;
-                    const isImage =
-                      attachment?.content_type?.startsWith('image') ||
-                      (url && /\.(png|jpe?g|gif|webp)$/i.test(url));
-
-                    return (
-                      <div
-                        key={attachment?.id || attachment?.file_name || index}
-                        className={styles.attachmentItem}
-                      >
-                        {isImage && url ? (
-                          <a
-                            href={url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.previewLink}
-                          >
-                            <img
-                              src={url}
-                              alt={attachment?.file_name || 'Attachment'}
-                              className={styles.attachmentImage}
-                            />
-                          </a>
-                        ) : (
-                          <a
-                            href={url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.fileLink}
-                          >
-                            {attachment?.file_name || 'View file'}
-                          </a>
-                        )}
-                        {attachment?.file_name && (
-                          <span className={styles.attachmentName}>
-                            {attachment?.file_name}
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className={styles.emptyText}>No attachments added.</p>
-              )}
-            </div>
-          </div>
-
           {ticketDetails?.comments?.length ? (
             <div className={styles.sectionCard}>
               <div className={styles.sectionDivider} />
               <div className={styles.messageList}>
-                {ticketDetails?.comments?.map((item: any) => (
+                {ticketDetails?.comments?.map((item: any) => {
+                  return(
                   <DisputeMessageCard
                     key={item?.id}
-                    from={item?.via?.channel}
-                    content={item?.html_body}
-                    creationTime={item?.created_at}
-                    attachments={item?.attachments}
+                    from={item?.via?.channel || ''}
+                    content={item?.html_body || ''}
+                    creationTime={item?.created_at || ''}
+                    attachments={item?.attachments || []}
                   />
-                ))}
+                )})}
               </div>
             </div>
           ) : null}

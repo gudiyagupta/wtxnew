@@ -100,7 +100,7 @@ export function useConvertedPrice() {
       converted % 1 === 0 ? converted.toFixed(0) : converted.toFixed(2);
 
     const symbol = currencySymbols[currency] || currency;
-    return `${symbol} ${formatted}`;
+    return `${symbol}${formatted}`;
   };
 
   return { convertPrice, currency, rate };
