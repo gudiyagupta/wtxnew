@@ -11,7 +11,7 @@ export default function Index() {
 
   useEffect(() => {
     // Check if password is verified
-    const verified = Cookies.get('sellerPasswordVerified') === 'true';
+    const verified = Cookies.get('PasswordVerified') === 'true';
     setIsVerified(verified);
   }, []);
 
@@ -19,7 +19,7 @@ export default function Index() {
   if (isVerified === false) {
     return (
       <ModulePassword
-        cookieName="sellerPasswordVerified"
+        cookieName="PasswordVerified"
         expectedPassword={SELLER_MODULE_PASSWORD || ''}
         cookieExpirationDays={7}
         defaultRedirect="/"

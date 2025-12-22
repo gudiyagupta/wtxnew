@@ -139,7 +139,7 @@ export function ModulePassword({
                     className="form-control"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder={`Enter  password`}
+                    placeholder={`Enter password`}
                     autoFocus
                     disabled={loading}
                   />

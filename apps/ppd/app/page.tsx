@@ -31,7 +31,7 @@ const Dashboard = () => {
 
   useEffect(() => {
     // Check if password is verified
-    const verified = Cookies.get('sellerPasswordVerified') === 'true';
+    const verified = Cookies.get('PasswordVerified') === 'true';
     setIsVerified(verified);
   }, []);
 
@@ -39,7 +39,7 @@ const Dashboard = () => {
   if (isVerified === false) {
     return (
       <ModulePassword
-        cookieName="ppdPasswordVerified"
+        cookieName="PasswordVerified"
         expectedPassword={PPD_MODULE_PASSWORD || ''}
         cookieExpirationDays={7}
         defaultRedirect="/"

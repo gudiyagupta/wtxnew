@@ -98,10 +98,10 @@ export function middleware(request: NextRequest) {
 
   // Check seller password for ALL routes except '/' (password check happens on '/' page itself)
   if (path !== '/') {
-    const sellerPasswordVerified =
-      request.cookies.get('sellerPasswordVerified')?.value === 'true';
+    const PasswordVerified =
+      request.cookies.get('PasswordVerified')?.value === 'true';
 
-    if (!sellerPasswordVerified) {
+    if (!PasswordVerified) {
       // Redirect to '/' where password form will be shown
       const redirectUrl = new URL('/', request.url);
       if (path !== '/') {

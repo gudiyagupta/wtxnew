@@ -270,7 +270,7 @@ export default function RootLayout({
 
   useEffect(() => {
     // Check if password is verified
-    const verified = Cookies.get('sellerPasswordVerified') === 'true';
+    const verified = Cookies.get('PasswordVerified') === 'true';
     setIsVerified(verified);
   }, []);
   return (
@@ -371,7 +371,7 @@ export default function RootLayout({
                 <HelpProvider appType="BUYER" platform="WEB_APP">
                   {isVerified === false ? (
                     <ModulePassword
-                      cookieName="buyerPasswordVerified"
+                      cookieName="PasswordVerified"
                       expectedPassword={BUYER_MODULE_PASSWORD || ''}
                       cookieExpirationDays={7}
                       defaultRedirect="/"
