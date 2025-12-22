@@ -455,34 +455,34 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         )}
         {poType === 'Ppd' && (
           <PPDOrder
-            orderData={orderData}
-            poId={poId}
-            rfqType={rfqType}
-            vendor={orderData.ppd}
-            paymentInfo={{
-              method: paymentMethod,
-              currency,
-              status: paymentStatus,
-              date: paymentDate,
-            }}
-            quoteData={quoteData}
-            rfqData={rfqData}
-            readyItems={readyItems}
-            totalItems={totalItems}
-            ppdPoId={ppdPoId}
-            poType={poType}
-            router={router}
-            isProcessingStatus={isProcessingStatus}
-            rfqs={filteredRFQs}
-            rfqsLoading={rfqsLoading}
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            selectedRFQ={selectedRFQ}
-            isAssigning={isAssigning}
-            handleToggleSelect={handleToggleSelect}
-            handleAssign={handleAssign}
-            getBoxCount={getBoxCount}
-            getVendorName={getVendorName}
+          orderData={orderData}
+          poId={poId}
+          rfqType={rfqType}
+          vendor={orderData.seller}
+          paymentInfo={{
+            method: paymentMethod,
+            currency,
+            status: paymentStatus,
+            date: paymentDate,
+          }}
+          quoteData={quoteData}
+          rfqData={rfqData}
+          readyItems={readyItems}
+          totalItems={totalItems}
+          ppdPoId={ppdPoId}
+          router={router}
+          isProcessingStatus={isProcessingStatus}
+          rfqs={filteredRFQs}
+          rfqsLoading={rfqsLoading}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          selectedRFQ={selectedRFQ}
+          isAssigning={isAssigning}
+          handleToggleSelect={handleToggleSelect}
+          handleAssign={handleAssign}
+          getBoxCount={getBoxCount}
+          getVendorName={getVendorName}
+          refetchOrderDetails={refetchOrderDetails}
           />
         )}
         {(poType === 'Transx' || poType === 'GOX') && (
