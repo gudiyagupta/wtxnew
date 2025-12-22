@@ -68,7 +68,6 @@ const uploadLink = createUploadLink({
   },
 });
 
-
 const plaidLink = new HttpLink({
   uri: process.env.NEXT_PUBLIC_PLAID_URL,
 });
@@ -95,29 +94,29 @@ const link = ApolloLink.split(
     ApolloLink.split(
       (operation) => operation.getContext().clientName === 'payx',
       payxLink,
-       ApolloLink.split(
-    (operation) => operation.getContext().clientName === 'gdpr',
-    gdpRLink,
       ApolloLink.split(
-        ({ query }) => {
-          const definition = getMainDefinition(query);
-          return (
-            definition.kind === 'OperationDefinition' &&
-            definition.operation === 'mutation' &&
-            query.definitions.some(
-              (def: any) =>
-                'name' in def &&
-                (def.name?.value.toLowerCase().includes('upload') ||
-                  def.name?.value.toLowerCase().includes('generate'))
-            )
-          );
-        },
-        uploadLink, // Use uploadLink for file uploads
-        httpLink // Default to normal HTTP link
+        (operation) => operation.getContext().clientName === 'gdpr',
+        gdpRLink,
+        ApolloLink.split(
+          ({ query }) => {
+            const definition = getMainDefinition(query);
+            return (
+              definition.kind === 'OperationDefinition' &&
+              definition.operation === 'mutation' &&
+              query.definitions.some(
+                (def: any) =>
+                  'name' in def &&
+                  (def.name?.value.toLowerCase().includes('upload') ||
+                    def.name?.value.toLowerCase().includes('generate'))
+              )
+            );
+          },
+          uploadLink, // Use uploadLink for file uploads
+          httpLink // Default to normal HTTP link
+        )
       )
     )
   )
-)
 );
 
 import '@aws-amplify/ui-react/styles.css';
@@ -135,11 +134,12 @@ import { MixpanelUserReset } from '../utils/mixPanel';
 import { clearAllCookies } from '../utils/functions';
 import Script from 'next/script';
 import AppEngagementModal from '../components/app-promo/AppEngagementModal';
-import { PUBLIC_GDPR_URL } from '../constants/env';
+import { BUYER_MODULE_PASSWORD, PUBLIC_GDPR_URL } from '../constants/env';
 import { CurrencyProvider } from '../hooks/currencycontext';
 import { HelpProvider } from '../contexts/HelpContext';
 import HelpModal from '../components/help/HelpModal';
 import DraggableHelpButton from '../components/help/DraggableHelpButton';
+import { ModulePassword } from '@wtx/shared/ui';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -191,7 +191,7 @@ export default function RootLayout({
     sessionStorage.clear();
 
     clearAllCookies();
-    Cookies.remove("onboardedStatus");
+    Cookies.remove('onboardedStatus');
     Cookies.remove('refreshAccessToken');
     Cookies.remove('accessToken');
     MixpanelUserReset();
@@ -263,18 +263,24 @@ export default function RootLayout({
     const timer = window.setTimeout(() => {
       setInitialDelayDone(true);
     }, 2000);
-  
+
     return () => clearTimeout(timer);
   }, [pathname]);
+  const [isVerified, setIsVerified] = useState<boolean | null>(null);
 
+  useEffect(() => {
+    // Check if password is verified
+    const verified = Cookies.get('PasswordVerified') === 'true';
+    setIsVerified(verified);
+  }, []);
   return (
     <html>
       <head>
-          <meta
+        <meta
           name="description"
           content="World TradeX connects buyers, sellers, processors, and logistics providers in one seamless platform, revolutionizing the B2B marketplace experience."
         />
-       
+
         <link
           href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
           rel="stylesheet"
@@ -348,7 +354,6 @@ export default function RootLayout({
         ></script>
       </head>
       <body>
-     
         <Provider store={store}>
           <PersistGate
             persistor={persistor}
@@ -362,57 +367,77 @@ export default function RootLayout({
             }
           >
             <ApolloProvider client={client}>
-                <CurrencyProvider>
-            <HelpProvider appType="BUYER" platform="WEB_APP">
-              {/* Show loader overlay until initialDelayDone is true */}
-              {!initialDelayDone ? (
-                <div
-                  className="d-flex justify-content-center align-items-lg-center"
-                  style={{ height: '30rem' }}
-                >
-                  <div className="spinner-border primary" role="status"></div>
-                </div>
-              ) : (
-                <>
-                  {!hide && !isAuthRoute && <Header />}
-                  <main
-                    className={
-                      isAuthRoute
-                        ? ''
-                        : pathname.includes('/app')
-                        ? 'mt-18 mt-sm-12'
-                        : pathname === '/'
-                        ? 'mt-10 mt-sm-0'
-                        : !hide
-                        ? 'mt-10 mt-sm-0'
-                        : ''
-                    }
-                  >
-                    {children}
-                  </main>
-                  {/* App engagement modal - mobile web only */}
-                  {width < 600 && !isAuthRoute && (
-                    <AppEngagementModal cooldownHours={5 / 60} />
+              <CurrencyProvider>
+                <HelpProvider appType="BUYER" platform="WEB_APP">
+                  {isVerified === false ? (
+                    <ModulePassword
+                      cookieName="PasswordVerified"
+                      expectedPassword={BUYER_MODULE_PASSWORD || ''}
+                      cookieExpirationDays={7}
+                      defaultRedirect="/"
+                      passwordLabel="Enter Password"
+                      description="Please enter the password to access this platform"
+                      title="Platform Locked"
+                      successMessage="Access granted!"
+                      errorMessage="Invalid password. Please try again."
+                      onVerifySuccess={() => setIsVerified(true)}
+                      skipAutoRedirect={false}
+                    />
+                  ) : (
+                    <>
+                      {!initialDelayDone ? (
+                        <div
+                          className="d-flex justify-content-center align-items-lg-center"
+                          style={{ height: '30rem' }}
+                        >
+                          <div
+                            className="spinner-border primary"
+                            role="status"
+                          ></div>
+                        </div>
+                      ) : (
+                        <>
+                          {!hide && !isAuthRoute && <Header />}
+                          <main
+                            className={
+                              isAuthRoute
+                                ? ''
+                                : pathname.includes('/app')
+                                ? 'mt-18 mt-sm-12'
+                                : pathname === '/'
+                                ? 'mt-10 mt-sm-0'
+                                : !hide
+                                ? 'mt-10 mt-sm-0'
+                                : ''
+                            }
+                          >
+                            {children}
+                          </main>
+                          {/* App engagement modal - mobile web only */}
+                          {width < 600 && !isAuthRoute && (
+                            <AppEngagementModal cooldownHours={5 / 60} />
+                          )}
+                          <Toaster containerStyle={{ zIndex: 9999999999 }} />
+                          {!pathname.includes('/app') &&
+                            !hide &&
+                            !isAuthRoute && <Footer />}
+                          {!pathname.includes('/ai') && pathname !== '/' && (
+                            <div className="ai-search-bar mb-5">
+                              {!hide && <SearchBar />}
+                            </div>
+                          )}
+
+                          <HelpModal />
+                          <DraggableHelpButton />
+                        </>
+                      )}
+                    </>
                   )}
-                  <Toaster containerStyle={{ zIndex: 9999999999 }} />
-                  {!pathname.includes('/app') && !hide && !isAuthRoute && <Footer />}
-                  {!pathname.includes('/ai') && pathname !== '/' && (
-                    <div className="ai-search-bar mb-5">
-                      {!hide && <SearchBar />}
-                    </div>
-                  )}
-                
-            
-                   <HelpModal />
-                   <DraggableHelpButton />
-                   </>
-              )}
-              </HelpProvider>
+                </HelpProvider>
               </CurrencyProvider>
             </ApolloProvider>
           </PersistGate>
         </Provider>
-     
       </body>
     </html>
   );
