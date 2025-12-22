@@ -7,6 +7,7 @@ import styles from './active-order-card.module.css';
 export interface ActiveOrderCardProps {
   order: {
     id: string;
+    title?: string;
     additionalNotes?: string;
     productName?: string;
     item?: {
@@ -73,7 +74,7 @@ const getBusinessName = (order: ActiveOrderCardProps['order']) => {
 };
 
 const getProductName = (order: ActiveOrderCardProps['order']) => {
-  return order.productName || order.item?.name || 'N/A';
+  return order.productName || order.item?.name || order?.title||'N/A';
 };
 
 const MoreIcon = () => (
