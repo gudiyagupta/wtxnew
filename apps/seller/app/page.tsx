@@ -1,13 +1,45 @@
-import { PAGE_TITLE } from '@wtx/helper';
-import { Metadata } from 'next';
+'use client';
+
 import LandingPage from './LandingPage';
+import { ModulePassword } from '@wtx/shared/ui';
+import { SELLER_MODULE_PASSWORD } from '../constants/env';
+import { useEffect, useState } from 'react';
+import Cookies from 'js-cookie';
 
-export const metadata: Metadata = {
-  title: PAGE_TITLE,
-  description: '',
-};
+export default function Index() {
+  const [isVerified, setIsVerified] = useState<boolean | null>(null);
 
-export default async function Index() {
+  useEffect(() => {
+    // Check if password is verified
+    const verified = Cookies.get('sellerPasswordVerified') === 'true';
+    setIsVerified(verified);
+  }, []);
+
+  // Show password form if not verified
+  if (isVerified === false) {
+    return (
+      <ModulePassword
+        cookieName="sellerPasswordVerified"
+        expectedPassword={SELLER_MODULE_PASSWORD || ''}
+        cookieExpirationDays={7}
+        defaultRedirect="/"
+        passwordLabel="Enter Password"
+        description="Please enter the password to access this platform"
+        title="Platform Locked"
+        successMessage="Access granted!"
+        errorMessage="Invalid password. Please try again."
+        onVerifySuccess={() => setIsVerified(true)}
+        skipAutoRedirect={false}
+      />
+    );
+  }
+
+  // Show loading while checking
+  if (isVerified === null) {
+    return null;
+  }
+
+  // Show landing page if verified
   return (
     <section>
       <LandingPage />

@@ -1,14 +1,14 @@
 export * from './lib/admin-menu/admin-menu';
-export {AdminPageHeader} from './lib/admin-page-header/admin-page-header';
-export {ClientHeader} from './lib/client-header/client-header';
-export {ImageSlider} from './lib/image-slider/image-slider';
+export { AdminPageHeader } from './lib/admin-page-header/admin-page-header';
+export { ClientHeader } from './lib/client-header/client-header';
+export { ImageSlider } from './lib/image-slider/image-slider';
 export * from './lib/modal/modal';
 export * from './lib/privacyPolicy/privacyPolacy';
 export * from './lib/shared-ui';
 export * from './lib/spinner/spinner';
 export * from './lib/swiperCarousel/swiperCarousel';
 export * from './lib/chart/chart';
-export * from './lib/table-header/TableHeader'
+export * from './lib/table-header/TableHeader';
 export * from './lib/dynamic-form-fields';
 export * from './lib/profile';
 export * from './lib/rfq-card';
@@ -29,3 +29,4 @@ export * from './lib/quote-details-card';
 export * from './lib/transport-details-card';
 export * from './lib/order-overview';
 export * from './lib/order-status-stepper';
+export * from './components/module-password';
