@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { UPDATE_ONHOLD_STATUS } from 'apps/buyer/graphql/queries/order';
@@ -23,10 +23,6 @@ const ppdSteps = [
   'In Transit',
   'Delivered',
 ];
-
-// Communication Stage: first 4 steps (0-3)
-// Delivery Stage: remaining steps (4-7)
-const COMMUNICATION_STAGE_COUNT = 4;
 const PPD_COMMUNICATION_STAGE_COUNT = 6; // Includes "Process" and "Deliver to PPD"
 
 interface RFQStatusTrackerProps {
@@ -133,10 +129,7 @@ export default function RFQStatusTrackerPpd({
   getBoxCount,
   rfqloading,
 }: RFQStatusTrackerProps) {
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [selectedOrders, setSelectedOrders] = useState<Record<number, any[]>>(
-    {}
-  ); // Track multiple selected orders for each material
+  const [isProcessing, setIsProcessing] = useState(false);// Track multiple selected orders for each material
 
   // API: Get Current Order Status by Order ID (for order detail pages)
   const {
@@ -174,39 +167,6 @@ export default function RFQStatusTrackerPpd({
   // Determine if this is PPD RFQ - check both sourcing and poType
   const isPpdrRFQ = poType === 'Ppd';
   const stepsToUse = ppdSteps;
-
-  // Get PPD name for display
-  const ppdName =
-    isPpdrRFQ && ppdrData?.getPPDRFQDetails?.data?.quote?.ppdName
-      ? ppdrData.getPPDRFQDetails.data.quote.ppdName
-      : 'PPD';
-
-  // Handle order selection for a material - add to array
-  const handleOrderSelect = (materialIndex: number, order: any) => {
-    setSelectedOrders((prev) => {
-      const existingOrders = prev[materialIndex] || [];
-      // Check if order already exists
-      const exists = existingOrders.some((o: any) => o.id === order.id);
-      if (!exists) {
-        return {
-          ...prev,
-          [materialIndex]: [...existingOrders, order],
-        };
-      }
-      return prev;
-    });
-  };
-
-  // Handle order removal (when Change is clicked)
-  const handleOrderChange = (materialIndex: number, orderId: string) => {
-    setSelectedOrders((prev) => {
-      const existingOrders = prev[materialIndex] || [];
-      return {
-        ...prev,
-        [materialIndex]: existingOrders.filter((o: any) => o.id !== orderId),
-      };
-    });
-  };
 
   // Determine if we have a valid status to highlight
   const hasValidStatus = !!statusToUse;
@@ -347,18 +307,7 @@ export default function RFQStatusTrackerPpd({
       {orderStatusData?.getCurrentOrderStatus?.data?.orderStatus ===
         'PROCESS' && (
         <div className={styles.ppdMaterialSections}>
-          <MaterialProvisioningCard
-            materialName="Material"
-            materialIndex={0}
-            ppdName={ppdName || 'PPD'}
-            onOrderSelect={handleOrderSelect}
-            onOrderChange={handleOrderChange}
-            selectedOrders={selectedOrders[0] || []}
-            ppdPoId={poId || orderId}
-            productIdIndex={ppdrData?.getPPDRFQDetails?.data?.quote?.additionalRequiredProduct?.findIndex(
-              (m: any) => m.provider === 'Buyer' || m.provider === 'buyer'
-            )}
-          />
+          <MaterialProvisioningCard orderData={orderData} />
         </div>
       )}
       {/* Seller Order Summary - Map transxOrderDetails array to show multiple cards */}
