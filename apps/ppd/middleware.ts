@@ -103,6 +103,20 @@ export function middleware(request: NextRequest) {
 
   const onboardStatus =
     request.cookies.get('onboardedStatus')?.value === 'true';
+  // Check seller password for ALL routes except '/' (password check happens on '/' page itself)
+  if (path !== '/') {
+    const PasswordVerified =
+      request.cookies.get('PasswordVerified')?.value === 'true';
+
+    if (!PasswordVerified) {
+      // Redirect to '/' where password form will be shown
+      const redirectUrl = new URL('/', request.url);
+      if (path !== '/') {
+        redirectUrl.searchParams.set('redirect', path);
+      }
+      return NextResponse.redirect(redirectUrl);
+    }
+  }
 
   // Allow hybrid routes unconditionally
   if (hybridRoutes.includes(path)) {

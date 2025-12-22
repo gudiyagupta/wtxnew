@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const guestRoutes = ['/login', '/register', '/user-selection','/product','/update-password'];
+const guestRoutes = [
+  '/login',
+  '/register',
+  '/user-selection',
+  '/product',
+  '/update-password',
+];
 const hybridRoutes = ['/'];
 
 export function middleware(request: NextRequest) {
@@ -9,10 +15,24 @@ export function middleware(request: NextRequest) {
 
   const onboardStatus =
     request.cookies.get('onboardedStatus')?.value === 'true';
-  
+
   // Allow hybrid routes unconditionally
   if (hybridRoutes.includes(path)) {
     return enhanceRequest(request);
+  }
+  // Check seller password for ALL routes except '/' (password check happens on '/' page itself)
+  if (path !== '/') {
+    const PasswordVerified =
+      request.cookies.get('PasswordVerified')?.value === 'true';
+
+    if (!PasswordVerified) {
+      // Redirect to '/' where password form will be shown
+      const redirectUrl = new URL('/', request.url);
+      if (path !== '/') {
+        redirectUrl.searchParams.set('redirect', path);
+      }
+      return NextResponse.redirect(redirectUrl);
+    }
   }
 
   // Handle /onboarding route - only allow if user has token but is not onboarded
