@@ -1,4 +1,5 @@
 .product {
+  left: 10px;
   position: absolute;
   top: 0%;
   transform: translateY(0%);

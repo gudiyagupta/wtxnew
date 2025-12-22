@@ -193,7 +193,7 @@ export default function RootLayout({
               pathname.includes('/orders') || pathname.includes('/dashboard')
                 ? `w-100 overflow-x-scroll px-5 mt-12 mt-md-5 ${pathname.includes('/orders') ? '' : ''
                 }`
-                : 'w-100 px-0 px-md-4 mt-12 mt-md-0'
+                : 'w-100 px-0 px-md-4 mt-12 mt-md-5'
             }
           >
             <section className="container-fluid back-content">
