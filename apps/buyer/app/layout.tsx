@@ -380,7 +380,7 @@ export default function RootLayout({
                       isAuthRoute
                         ? ''
                         : pathname.includes('/app')
-                        ? 'mt-18 mt-sm-15'
+                        ? 'mt-18 mt-sm-12'
                         : pathname === '/'
                         ? 'mt-10 mt-sm-0'
                         : !hide

@@ -1,9 +1,12 @@
 'use client';
 
 import { ReactNode, useEffect, useMemo, useState } from 'react';
+import { Spinner } from '@wtx/shared/ui';
 import styles from './dynamic-table.module.css';
 
 export type DynamicTableAlignment = 'start' | 'center' | 'end';
+
+export type SortDirection = 'asc' | 'desc' | null;
 
 export interface DynamicTableColumn<T> {
   key: keyof T | string;
@@ -29,6 +32,10 @@ export interface DynamicTableColumn<T> {
    * Hide this column in the mobile card view.
    */
   hideOnMobile?: boolean;
+  /**
+   * Enable sorting for this column.
+   */
+  sortable?: boolean;
 }
 
 export interface DynamicTableProps<T> {
@@ -80,6 +87,22 @@ export interface DynamicTableProps<T> {
    * Mobile cards always trigger `onRowClick` when defined.
    */
   enableRowClickOnTable?: boolean;
+  /**
+   * Show loading state inside the table.
+   */
+  loading?: boolean;
+  /**
+   * Current sort column key.
+   */
+  sortColumn?: string;
+  /**
+   * Current sort direction.
+   */
+  sortDirection?: SortDirection;
+  /**
+   * Callback when a column header is clicked for sorting.
+   */
+  onSort?: (columnKey: string, direction: SortDirection) => void;
 }
 
 const alignmentClassName = (align?: DynamicTableAlignment) => {
@@ -91,6 +114,37 @@ const alignmentClassName = (align?: DynamicTableAlignment) => {
     default:
       return '';
   }
+};
+
+const SortIcon = ({ direction }: { direction: SortDirection }) => {
+  if (direction === null) {
+    return (
+      <span style={{ display: 'inline-flex', flexDirection: 'column', marginLeft: '4px', verticalAlign: 'middle' }}>
+        <svg width="10" height="5" viewBox="0 0 8 4" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ marginBottom: '2px' }}>
+          <path d="M4 0L0 4H8L4 0Z" fill="#393939"/>
+        </svg>
+        <svg width="10" height="5" viewBox="0 0 8 4" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 4L0 0H8L4 4Z" fill="#393939" />
+        </svg>
+      </span>
+    );
+  }
+  if (direction === 'asc') {
+    return (
+      <span style={{ display: 'inline-flex', marginLeft: '4px', verticalAlign: 'middle' }}>
+        <svg width="8" height="4" viewBox="0 0 8 4" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 0L0 4H8L4 0Z" fill="#404040"/>
+        </svg>
+      </span>
+    );
+  }
+  return (
+    <span style={{ display: 'inline-flex', marginLeft: '4px', verticalAlign: 'middle' }}>
+      <svg width="8" height="4" viewBox="0 0 8 4" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 4L0 0H8L4 4Z" fill="#404040"/>
+      </svg>
+    </span>
+  );
 };
 
 export function DynamicTable<T>({
@@ -106,6 +160,10 @@ export function DynamicTable<T>({
   renderMobileCard,
   onRowClick,
   enableRowClickOnTable = false,
+  loading = false,
+  sortColumn,
+  sortDirection,
+  onSort,
 }: DynamicTableProps<T>) {
   const [isMobile, setIsMobile] = useState(false);
 
@@ -151,6 +209,18 @@ export function DynamicTable<T>({
     const value = (row as Record<string, unknown>)[String(column.key)] as ReactNode;
     return value ?? '';
   };
+
+  const loadingState = (
+    <tr className={styles.emptyRow}>
+      <td colSpan={columns.length || 1} className={styles.emptyCell}>
+        <div style={{ padding: '40px', textAlign: 'center' }}>
+          <Spinner show={true}>
+            <div style={{ minHeight: '100px' }}>Loading...</div>
+          </Spinner>
+        </div>
+      </td>
+    </tr>
+  );
 
   const defaultEmptyState = (
     <tr className={styles.emptyRow}>
@@ -203,7 +273,15 @@ export function DynamicTable<T>({
   return (
     <div className={wrapperClasses}>
       {shouldRenderCards ? (
-        dataLength > 0 ? (
+        loading ? (
+          <div className={styles.emptyWrapper}>
+            <Spinner show={true}>
+              <div style={{ padding: '40px', textAlign: 'center', minHeight: '200px' }}>
+                Loading...
+              </div>
+            </Spinner>
+          </div>
+        ) : dataLength > 0 ? (
           <div className={styles.cardList}>
             {data.map((row, rowIndex) => {
               const key = rowKey ? rowKey(row, rowIndex) : rowIndex;
@@ -228,48 +306,78 @@ export function DynamicTable<T>({
           <table className={tableClasses}>
             <thead>
               <tr className={styles.headRow}>
-                {columns.map((column) => (
-                  <th
-                    key={String(column.key)}
-                    className={[
-                      styles.headerCell,
-                      column.headerClassName ?? '',
-                      alignmentClassName(column.align),
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    scope="col"
-                  >
-                    {column.header}
-                  </th>
-                ))}
+                {columns.map((column) => {
+                  const columnKey = String(column.key);
+                  const isSortable = column.sortable && !!onSort;
+                  const isCurrentSortColumn = sortColumn === columnKey;
+                  const currentDirection: SortDirection = isCurrentSortColumn && sortDirection ? sortDirection : null;
+                  
+                  const handleSortClick = () => {
+                    if (!isSortable || !onSort) return;
+                    
+                    let newDirection: SortDirection = 'asc';
+                    if (isCurrentSortColumn && sortDirection === 'asc') {
+                      newDirection = 'desc';
+                    } else if (isCurrentSortColumn && sortDirection === 'desc') {
+                      newDirection = null;
+                    }
+                    
+                    onSort(columnKey, newDirection);
+                  };
+                  
+                  return (
+                    <th
+                      key={columnKey}
+                      className={[
+                        styles.headerCell,
+                        column.headerClassName ?? '',
+                        alignmentClassName(column.align),
+                        isSortable ? styles.sortableHeader : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      scope="col"
+                      onClick={handleSortClick}
+                      style={isSortable ? { cursor: 'pointer', userSelect: 'none' } : {}}
+                    >
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        {column.header}
+                        {isSortable && <SortIcon direction={currentDirection} />}
+                      </span>
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
             <tbody>
-              {dataLength > 0
-                ? data.map((row, rowIndex) => (
-                    <tr
-                      key={rowKey ? rowKey(row, rowIndex) : rowIndex}
-                      className={styles.row}
-                      onClick={tableRowClickEnabled ? () => onRowClick(row, rowIndex) : undefined}
-                    >
-                      {columns.map((column) => (
-                        <td
-                          key={String(column.key)}
-                          className={[
-                            styles.cell,
-                            column.cellClassName ?? '',
-                            alignmentClassName(column.align),
-                          ]
-                            .filter(Boolean)
-                            .join(' ')}
-                        >
-                          {renderTableCell(row, column, rowIndex)}
-                        </td>
-                      ))}
-                    </tr>
-                  ))
-                : emptyState ?? defaultEmptyState}
+              {loading ? (
+                loadingState
+              ) : dataLength > 0 ? (
+                data.map((row, rowIndex) => (
+                  <tr
+                    key={rowKey ? rowKey(row, rowIndex) : rowIndex}
+                    className={styles.row}
+                    onClick={tableRowClickEnabled ? () => onRowClick(row, rowIndex) : undefined}
+                  >
+                    {columns.map((column) => (
+                      <td
+                        key={String(column.key)}
+                        className={[
+                          styles.cell,
+                          column.cellClassName ?? '',
+                          alignmentClassName(column.align),
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                      >
+                        {renderTableCell(row, column, rowIndex)}
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              ) : (
+                emptyState ?? defaultEmptyState
+              )}
             </tbody>
           </table>
         </div>

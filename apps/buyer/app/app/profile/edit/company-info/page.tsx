@@ -4,7 +4,7 @@ import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import PhoneInput from 'react-phone-number-input';
-import { Spinner } from '@wtx/shared/ui';
+import { Spinner, DynamicInput, DynamicSelect, DynamicTextarea } from '@wtx/shared/ui';
 import clsx from 'clsx';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
@@ -491,9 +491,9 @@ export default function RegisterControl() {
               </button>
               <div className={styles.titleWrapper}>
                 <h1 className={styles.pageTitle}>Edit Profile</h1>
-                <p className={styles.pageSubtitle}>
+                {/* <p className={styles.pageSubtitle}>
                   Update your personal and business information.
-                </p>
+                </p> */}
               </div>
             </div>
           </header>
@@ -529,14 +529,14 @@ export default function RegisterControl() {
                         className={styles.avatarImage}
                       />
                     </div>
-                    <div className={styles.profileDetails}>
+                    {/* <div className={styles.profileDetails}>
                       <p className={styles.profileName}>
                         {values.full_name || buyerData?.fullName || 'Buyer'}
                       </p>
                       {buyerData?.email && (
                         <p className={styles.profileEmail}>{buyerData.email}</p>
                       )}
-                    </div>
+                    </div> */}
                   </div>
                 </section>
 
@@ -546,53 +546,40 @@ export default function RegisterControl() {
                   </div>
                   <div className={styles.fieldGrid}>
                     <div className={styles.fieldGroup}>
-                      <label className={styles.label} htmlFor="full_name">
-                        Full Name<span className={styles.required}>*</span>
-                      </label>
-                      <input
-                        type="text"
-                        id="full_name"
-                        className={styles.input}
+                      <DynamicInput
                         name="full_name"
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        value={values.full_name}
+                        label="Full Name"
+                        isRequired
+                        fullWidth
+                        inputClassName={styles.input}
+                        field={{ name: 'full_name', value: values.full_name, onChange: handleChange, onBlur: handleBlur }}
+                        form={{ touched, errors } as any}
                       />
-                      {errors.full_name && touched.full_name && (
-                        <p className={styles.error}>{errors.full_name}</p>
-                      )}
                     </div>
                     <div className={styles.fieldGroup}>
-                      <label className={styles.label} htmlFor="country">
-                        Country<span className={styles.required}>*</span>
-                      </label>
-                      <select
-                        className={clsx(styles.input, styles.select)}
+                      <DynamicSelect
                         name="country"
-                        onChange={handleChange}
-                        value={values.country}
-                        required
-                      >
-                        <option value="">Select</option>
-                        {countriesList?.map((country: any) => (
-                          <option key={country.code} value={country.code}>
-                            {country.name}
-                          </option>
-                        ))}
-                      </select>
-                      {errors.country && touched.country && (
-                        <p className={styles.error}>{errors.country}</p>
-                      )}
+                        label="Country"
+                        isRequired
+                        fullWidth
+                        selectClassName={clsx(styles.input, styles.select)}
+                        options={countriesList?.map((country: any) => ({
+                          label: country.name,
+                          value: country.code,
+                        })) || []}
+                        field={{ name: 'country', value: values.country, onChange: handleChange, onBlur: handleBlur }}
+                        form={{ touched, errors } as any}
+                      />
                     </div>
                     <div
                       className={clsx(styles.fieldGroup, styles.fieldGroupWide)}
                     >
-                      <label className={styles.label} htmlFor="mobileNumber">
+                      {/* <label className={styles.label} htmlFor="mobileNumber">
                         Phone Number<span className={styles.required}>*</span>
-                      </label>
+                      </label> */}
                       <PhoneInput
                         name="mobileNumber"
-                        placeholder="Eg. 9999065439"
+                        placeholder="Phone Number*"
                         defaultCountry="US"
                         className={styles.phoneInput}
                         value={values.mobileNumber}
@@ -611,41 +598,30 @@ export default function RegisterControl() {
                   </div>
                   <div className={styles.fieldGrid}>
                     <div className={styles.fieldGroup}>
-                      <label className={styles.label} htmlFor="name">
-                        Business Name<span className={styles.required}>*</span>
-                      </label>
-                      <input
-                        type="text"
-                        id="name"
-                        className={styles.input}
+                      <DynamicInput
                         name="name"
-                        onChange={handleChange}
+                        label="Business Name"
+                        isRequired
+                        fullWidth
                         disabled
-                        value={values.name}
+                        inputClassName={styles.input}
+                        field={{ name: 'name', value: values.name, onChange: handleChange, onBlur: handleBlur }}
+                        form={{ touched, errors } as any}
                       />
-                      {errors.name && touched.name && (
-                        <p className={styles.error}>{errors?.name}</p>
-                      )}
                     </div>
                     <div
                       className={clsx(styles.fieldGroup, styles.fieldGroupWide)}
                     >
-                      <label className={styles.label} htmlFor="description">
-                        Business Description{' '}
-                        <span className={styles.optional}>(Optional)</span>
-                      </label>
-                      <textarea
+                      <DynamicTextarea
                         name="description"
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        value={values.description}
-                        className={styles.textarea}
                         id="description"
+                        label="Business Description (Optional)"
                         placeholder="Enter description"
+                        fullWidth
+                        textareaClassName={styles.textarea}
+                        field={{ name: 'description', value: values.description, onChange: handleChange, onBlur: handleBlur }}
+                        form={{ touched, errors } as any}
                       />
-                      {errors.description && touched.description && (
-                        <p className={styles.error}>{errors?.description}</p>
-                      )}
                     </div>
                   </div>
                 </section>
@@ -658,17 +634,14 @@ export default function RegisterControl() {
                     <div
                       className={clsx(styles.fieldGroup, styles.fieldGroupWide)}
                     >
-                      <label className={styles.label} htmlFor="addressLine1">
-                        Address Line 1
-                      </label>
-                      <input
-                        type="text"
+                      <DynamicInput
+                        name="address.addressLine1"
                         id="addressLine1"
-                        className={styles.input}
+                        label="Address Line 1"
                         placeholder="Street address"
-                        name={`address.addressLine1`}
-                        value={values?.address?.addressLine1}
-                        onChange={(e) => {
+                        fullWidth
+                        inputClassName={styles.input}
+                        field={{ name: 'address.addressLine1', value: values?.address?.addressLine1, onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
                           handleChange(e);
                           setInitialValues((prevValues) => ({
                             ...prevValues,
@@ -677,23 +650,21 @@ export default function RegisterControl() {
                               addressLine1: e.target.value,
                             },
                           }));
-                        }}
-                        onBlur={handleBlur}
+                        }, onBlur: handleBlur }}
+                        form={{ touched, errors } as any}
                       />
                     </div>
                     <div
                       className={clsx(styles.fieldGroup, styles.fieldGroupWide)}
                     >
-                      <label className={styles.label} htmlFor="addressLine2">
-                        Address Line 2
-                      </label>
-                      <input
-                        type="text"
+                      <DynamicInput
+                        name="address.addressLine2"
                         id="addressLine2"
-                        className={styles.input}
+                        label="Address Line 2"
                         placeholder="Apartment, suite, etc."
-                        name={`address.addressLine2`}
-                        onChange={(e) => {
+                        fullWidth
+                        inputClassName={styles.input}
+                        field={{ name: 'address.addressLine2', value: values?.address?.addressLine2, onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
                           handleChange(e);
                           setInitialValues((prevValues) => ({
                             ...prevValues,
@@ -702,18 +673,21 @@ export default function RegisterControl() {
                               addressLine2: e.target.value,
                             },
                           }));
-                        }}
-                        value={values?.address?.addressLine2}
+                        }, onBlur: handleBlur }}
+                        form={{ touched, errors } as any}
                       />
                     </div>
                     <div className={styles.fieldGroup}>
-                      <label className={styles.label} htmlFor="address.country">
-                        Country
-                      </label>
-                      <select
-                        className={clsx(styles.input, styles.select)}
-                        name={`address.country`}
-                        onChange={(e) => {
+                      <DynamicSelect
+                        name="address.country"
+                        label="Country"
+                        fullWidth
+                        selectClassName={clsx(styles.input, styles.select)}
+                        options={countriesAndStates?.map((item: any, index: number) => ({
+                          label: item?.name,
+                          value: item?.name,
+                        })) || []}
+                        field={{ name: 'address.country', value: values?.address?.country, onChange: (e: React.ChangeEvent<HTMLSelectElement>) => {
                           handleChange(e);
                           handleCountryChange(e);
                           setInitialValues((prevValues) => ({
@@ -723,28 +697,21 @@ export default function RegisterControl() {
                               country: e.target.value,
                             },
                           }));
-                        }}
-                        value={values?.address?.country}
-                      >
-                        <option value="">Select</option>
-                        {countriesAndStates?.map(
-                          (item: any, index: number) => (
-                            <option key={index} value={item?.name}>
-                              {item?.name}
-                            </option>
-                          )
-                        )}
-                      </select>
+                        }, onBlur: handleBlur }}
+                        form={{ touched, errors } as any}
+                      />
                     </div>
                     <div className={styles.fieldGroup}>
-                      <label className={styles.label} htmlFor="address.state">
-                        State
-                      </label>
-                      <select
-                        className={clsx(styles.input, styles.select)}
-                        name={`address.state`}
-                        value={values?.address?.state}
-                        onChange={(e) => {
+                      <DynamicSelect
+                        name="address.state"
+                        label="State"
+                        fullWidth
+                        selectClassName={clsx(styles.input, styles.select)}
+                        options={states?.map((item: any, index: number) => ({
+                          label: item?.name,
+                          value: item?.name,
+                        })) || []}
+                        field={{ name: 'address.state', value: values?.address?.state, onChange: (e: React.ChangeEvent<HTMLSelectElement>) => {
                           handleChange(e);
                           getCities(
                             e.target.value,
@@ -757,25 +724,21 @@ export default function RegisterControl() {
                               state: e.target.value,
                             },
                           }));
-                        }}
-                      >
-                        <option value="">Select</option>
-                        {states?.map((item: any, index: number) => (
-                          <option key={index} value={item?.name}>
-                            {item?.name}
-                          </option>
-                        ))}
-                      </select>
+                        }, onBlur: handleBlur }}
+                        form={{ touched, errors } as any}
+                      />
                     </div>
                     <div className={styles.fieldGroup}>
-                      <label className={styles.label} htmlFor="address.city">
-                        City
-                      </label>
-                      <select
-                        className={clsx(styles.input, styles.select)}
-                        name={`address.city`}
-                        value={values?.address?.city}
-                        onChange={(e) => {
+                      <DynamicSelect
+                        name="address.city"
+                        label="City"
+                        fullWidth
+                        selectClassName={clsx(styles.input, styles.select)}
+                        options={cities?.map((item: any, index: number) => ({
+                          label: item,
+                          value: item,
+                        })) || []}
+                        field={{ name: 'address.city', value: values?.address?.city, onChange: (e: React.ChangeEvent<HTMLSelectElement>) => {
                           handleChange(e);
                           setInitialValues((prevValues) => ({
                             ...prevValues,
@@ -784,28 +747,19 @@ export default function RegisterControl() {
                               city: e.target.value,
                             },
                           }));
-                        }}
-                      >
-                        <option value="">Select</option>
-                        {cities?.map((item: any, index: number) => (
-                          <option key={index} value={item}>
-                            {item}
-                          </option>
-                        ))}
-                      </select>
+                        }, onBlur: handleBlur }}
+                        form={{ touched, errors } as any}
+                      />
                     </div>
                     <div className={styles.fieldGroup}>
-                      <label className={styles.label} htmlFor="address.zipCode">
-                        Zip Code
-                      </label>
-                      <input
-                        type="text"
+                      <DynamicInput
+                        name="address.zipCode"
                         id="zipCode"
-                        className={styles.input}
+                        label="Zip Code"
                         placeholder="358896"
-                        name={`address.zipCode`}
-                        value={values?.address?.zipCode}
-                        onChange={(e) => {
+                        fullWidth
+                        inputClassName={styles.input}
+                        field={{ name: 'address.zipCode', value: values?.address?.zipCode, onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
                           handleChange(e);
                           setInitialValues((prevValues) => ({
                             ...prevValues,
@@ -814,7 +768,8 @@ export default function RegisterControl() {
                               zipCode: e.target.value,
                             },
                           }));
-                        }}
+                        }, onBlur: handleBlur }}
+                        form={{ touched, errors } as any}
                       />
                     </div>
                   </div>
@@ -828,44 +783,31 @@ export default function RegisterControl() {
                   </div>
                   <div className={styles.fieldGrid}>
                     <div className={styles.fieldGroup}>
-                      <label className={styles.label} htmlFor="business_type">
-                        User Type<span className={styles.required}>*</span>
-                      </label>
-                      <input
-                        type="text"
-                        id="business_type"
-                        className={styles.input}
+                      <DynamicInput
                         name="business_type"
-                        onChange={handleChange}
+                        id="business_type"
+                        label="User Type"
+                        isRequired
+                        fullWidth
                         disabled
-                        value={values.business_type}
+                        inputClassName={styles.input}
+                        field={{ name: 'business_type', value: values.business_type, onChange: handleChange, onBlur: handleBlur }}
+                        form={{ touched, errors } as any}
                       />
-                      {errors.business_type && touched.business_type && (
-                        <p className={styles.error}>
-                          {errors?.business_type as string}
-                        </p>
-                      )}
                     </div>
                     {values.business_type === 'Other' && (
                       <div className={styles.fieldGroup}>
-                        <label className={styles.label} htmlFor="other_reason">
-                          Enter business type
-                        </label>
-                        <input
-                          type="text"
-                          id="other_reason"
-                          required
-                          className={styles.input}
-                          placeholder="Enter business type"
+                        <DynamicInput
                           name="other_reason"
-                          onChange={handleChange}
-                          value={values.other_reason}
+                          id="other_reason"
+                          label="Enter business type"
+                          placeholder="Enter business type"
+                          isRequired
+                          fullWidth
+                          inputClassName={styles.input}
+                          field={{ name: 'other_reason', value: values.other_reason, onChange: handleChange, onBlur: handleBlur }}
+                          form={{ touched, errors } as any}
                         />
-                        {errors.other_reason && touched.other_reason && (
-                          <p className={styles.error}>
-                            {errors?.other_reason as string}
-                          </p>
-                        )}
                       </div>
                     )}
                   </div>
@@ -964,7 +906,7 @@ export default function RegisterControl() {
                         Saving
                       </>
                     ) : (
-                      'Save Changes'
+                      'Save'
                     )}
                   </button>
                 </div>

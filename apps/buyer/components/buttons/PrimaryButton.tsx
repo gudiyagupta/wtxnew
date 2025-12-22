@@ -7,6 +7,7 @@ interface buttonProps {
   btnText: string;
   mainClassName?: string;
   btnClassName?: string;
+  widthClassName?: string;
 }
 
 const PrimaryButton: React.FC<buttonProps> = ({
@@ -14,6 +15,7 @@ const PrimaryButton: React.FC<buttonProps> = ({
   btnText = '',
   mainClassName = '',
   btnClassName = '',
+  widthClassName = 'w-30',
 }) => {
   return (
     <>
@@ -22,7 +24,7 @@ const PrimaryButton: React.FC<buttonProps> = ({
       >
         <button
           type="submit"
-          className={`btn-custom w-30 ${btnClassName}`}
+          className={`btn-custom btn-custom-radius ${widthClassName} ${btnClassName}`}
           data-dismiss="modal"
           disabled={isLoading}
         >

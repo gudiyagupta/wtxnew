@@ -216,6 +216,25 @@ export default function RegisterControl() {
                     )}
                   </button>
                 </div>
+                <div className="text-center">
+              <button
+                type="button"
+                onClick={() => router.push('/forgot-password')}
+                className="btn btn-link text-decoration-none p-0 d-inline-flex align-items-center back-arrow"
+                style={{ 
+                  fontSize: '14px',
+                 
+                  fontWeight: 500
+                }}
+              >
+                <i 
+                  className="fa fa-angle-left me-2" 
+                  style={{ fontSize: '18px' }}
+                  aria-hidden="true"
+                ></i>
+                Back
+              </button>
+            </div>
               </form>
             )}
           </Formik>

@@ -121,8 +121,8 @@ const Detail = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '36px',
-              height: '36px',
+              width: '24px',
+              height: '24px',
               border: 'none',
               background: 'none',
               padding: 0,
@@ -148,7 +148,7 @@ const Detail = () => {
             </svg>
           </button>
           <h3 style={{ margin: 0, fontSize: '20px', fontWeight: 600, color: '#1f2933' }}>
-            Training detail
+            Training Resources detail
           </h3>
         </div>
 

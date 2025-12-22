@@ -262,7 +262,7 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
   }, []);
 
   const handleBrowse = useCallback(() => {
-    window.location.href = '/app/products';
+    window.location.href = '/search-page';
   }, []);
   // Render loading state
   if (showLoading) {

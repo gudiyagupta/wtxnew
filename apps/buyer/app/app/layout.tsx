@@ -191,11 +191,10 @@ export default function RootLayout({
           <main
             className={
               pathname.includes('/orders') || pathname.includes('/dashboard')
-                ? `w-100 overflow-x-scroll ${pathname.includes('/orders') ? '' : ''
+                ? `w-100 overflow-x-scroll px-5 mt-12 mt-md-5 ${pathname.includes('/orders') ? '' : ''
                 }`
-                : 'w-100 '
+                : 'w-100 px-0 px-md-4 mt-12 mt-md-0'
             }
-            style={{ padding: '0 30px' }}
           >
             <section className="container-fluid back-content">
               {children}

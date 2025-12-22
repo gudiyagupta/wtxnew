@@ -62,15 +62,15 @@ const PayXLoginModal: React.FC<requestProps> = ({
         }}
       >
         {({ handleSubmit }) => (
-          <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
+          <form onSubmit={handleSubmit} className="d-flex flex-column gap-6">
             <DynamicFormFields
               fields={formFields}
-              fieldSpacing="gap-3"
+              fieldSpacing="gap-6"
               layout="vertical"
             />
 
             <div className="pt-1">
-              <PrimaryButton btnText="Login" isLoading={payxloading} />
+              <PrimaryButton btnText="Log In" isLoading={payxloading} widthClassName="w-100"/>
             </div>
           </form>
         )}
