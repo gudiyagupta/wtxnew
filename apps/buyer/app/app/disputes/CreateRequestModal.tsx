@@ -15,7 +15,7 @@ import styles from './CreateRequestModal.module.css';
 // api
 import { CREATE_TICKET_API, GENERATE_UPLOAD } from 'apps/buyer/graphql/mutation/disputes';
 import { GET_TRANSACTIONS, LIST_ORDERS } from 'apps/buyer/graphql/queries/disputes';
-import cloudUploadIcon from '../../../assets/CloudUploadIcon.png';
+import cloudUploadIcon from '../../../assets/cloudUploadIcon.png';
 
 interface requestProps {
   userEmail: string;
