@@ -32,6 +32,7 @@ export interface QuoteCardData {
   transportType?: string;
   vehicleType?: string;
   transxName?: string;
+  ppdName?: string;
   quantity?: number;
   unit?: string;
   integrityTracker?: boolean;
@@ -99,6 +100,7 @@ export const QuoteCard = ({
   const { convertPrice } = useConvertedPrice();
   // Sourcing flag
   const isTransxRFQ = sourcing === 'TransxRFQ';
+  const isPpdrRFQ = sourcing === 'PpdrRFQ';
 
   // Calculate star fill
   const fullStars = Math.floor(quote.rating);
@@ -320,9 +322,10 @@ export const QuoteCard = ({
             <div className={styles.leftBottom}>
               <div className={styles.firmNameRow}>
                 <p className={styles.firmName}>
-                  {isTransxRFQ && quote.transxName
-                    ? quote.transxName
-                    : quote.sellerName}
+                  {isTransxRFQ? quote.transxName
+                    : isPpdrRFQ ? quote.ppdName 
+                    : quote.sellerName||'N/A'}
+                  
                 </p>
                 <div className={styles.stars}>
                   {[...Array(5)].map((_, i) => (
