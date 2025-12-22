@@ -102,6 +102,7 @@ query GetAllRFQs($input: GetRFQInput!) {
         transportedBy
         estimateTime
         productName
+        packageCount
         transxId
         tranxName
         integrityTracker
@@ -1784,4 +1785,33 @@ export const GET_PPDRFQ_DETAILS = gql`
       message
     }
   }
+`
+export const CONNECTED_PPD_ORDERS=gql`
+mutation ConnectToPPDOrder($input: ConnectToPPDOrderInput!) {
+  connectToPPDOrder(input: $input) {
+    success
+    message
+    data {
+      poId
+      pendingConnection
+      ppdPoId
+      productIdIndex
+    }
+  }
+}
+`
+export const DISCONNECTED_PPD_ORDERS=gql`
+mutation DisconnectFromPPDOrder($input: DisconnectFromPPDOrderInput!) {
+  disconnectFromPPDOrder(input: $input) {
+    success
+    message
+    data {
+      poId
+      pendingConnection
+      ppdPoId
+      productIdIndex
+    }
+    
+  }
+}
 `
