@@ -77,7 +77,7 @@ const mapApiStatusToStep = (apiStatus: string): string => {
     PAYMENT_VERIFIED: 'Payment Verified',
     ON_HOLD: 'On Hold',
     PROCESSING: 'Processing',
-    PROCESS: 'Processing',
+    // PROCESS: 'Processing',
     READY_FOR_PICKUP: 'Ready To Pick-up',
     READY_FOR_PICKUP_SELLER: 'Ready To Pick-up',
     READY_FOR_PICKUP_BUYER: 'Ready To Pick-up',

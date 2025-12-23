@@ -51,16 +51,19 @@
 
 .title {
   margin: 0 0 16px 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #101828;
+  font-family: DM Sans;
+font-weight: 700;
+font-style: Bold;
+font-size: 20px;
+  color: #404040;
 }
 
 .message {
-  margin: 0;
-  font-size: 14px;
-  color: #667085;
-  line-height: 1.6;
+  font-family: DM Sans;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 16px;
+  color: #404040;
 }
 
 .modalFooter {
@@ -92,9 +95,9 @@
 }
 
 .downloadButton {
-  background: #344054;
+  background: #404040;
   color: #ffffff;
-  border-color: #344054;
+  border-color: #404040;
 }
 
 .downloadButton:hover {
