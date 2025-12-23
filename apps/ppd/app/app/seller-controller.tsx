@@ -25,6 +25,7 @@ import { MARK_AS_READ_MUTATION } from 'apps/ppd/graphql/mutation/query';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 import { PPD_PREFERRED_LANGUAGE } from 'apps/ppd/constants/mix_panel_constant';
 import VoiceNavigation from 'apps/ppd/components/voice-navigation';
+import { Globe } from 'lucide-react';
 
 const SellerController = () => {
   const pathname = usePathname();
@@ -173,7 +174,7 @@ const SellerController = () => {
           <VoiceNavigation />
         </li>
 
-        <li className="dropdown ms-4">
+        <li className="dropdown ms-3">
           <a
             href=""
             role="button"
@@ -262,7 +263,8 @@ const SellerController = () => {
           </div>
         </li>
 
-        <li>
+        <li className='d-flex align-items-center ms-3'>
+          <Globe size={22} className="text-dark " />
           <div id="google_translate_element"></div>{' '}
         </li>
       </ul>
