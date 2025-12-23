@@ -113,8 +113,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: 8px;
+  padding: 8px 15px;
+  border-radius: 10px;
   border: 1px solid #e6e6e8;
   background: #ffffff;
   font-family: Inter;
@@ -125,8 +125,8 @@
 }
 
 .statusButtonActive {
-  border: 1px solid #1fc16b;
-  color: #1fc16b;
+  border: 1px solid #1FC16B;
+  color: #1FC16B;
 }
 
 .actionButtons {
@@ -136,11 +136,11 @@
 }
 
 .actionButton {
-  padding: 10px 24px;
+  padding: 8px 22px;
   border-radius: 10px;
   border: 1px solid #e6e6e8;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: 'DM Sans', sans-serif;

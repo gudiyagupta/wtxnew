@@ -5,7 +5,7 @@
 
 .stageLabelsContainer {
   display: flex;
-  width: 100%;
+  width: 91%;
   position: relative;
 }
 
@@ -27,12 +27,12 @@
 .stepperContainer {
   position: relative;
   width: 100%;
-  padding: 24px 10px 16px 10px;
+  padding: 16px 10px 16px 10px;
 }
 
 .stepperLine {
   position: absolute;
-  top: calc(24px + 7px); /* padding-top + half marker height to align with marker centers */
+  top: calc(16px + 7px); /* padding-top + half marker height to align with marker centers */
   /* Position line container to start exactly at center of first marker and end exactly at center of last marker */
   /* Position and width are set dynamically via JavaScript based on actual marker positions */
   height: 3px;
@@ -188,7 +188,7 @@
   }
 
   .stepperContainer {
-    padding: 20px 8px 12px 8px;
+    padding: 16px 8px 12px 8px;
   }
 
   .stepLabel {
