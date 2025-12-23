@@ -9,7 +9,7 @@ interface ConfirmationModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
-  onDownloadLabel: () => void;
+  onDownloadLabel: any;
 }
 
 const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
@@ -28,36 +28,41 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
 
   return createPortal(
     <div
-      className={styles.modalOverlay}
-      onClick={onClose}
+      className="modal show d-block"
+      style={{ background: '#00000080' }}
+      id="qrPickupModal"
       role="dialog"
-      aria-modal="true"
+      aria-labelledby="qrPickupModalTitle"
+      aria-hidden="true"
+      onClick={onClose}
     >
-      <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
-        <button className={styles.closeButton} onClick={onClose}>
-          <X size={20} />
-        </button>
-
-        <div className={styles.modalBody}>
-          <h2 className={styles.title}>Please Confirm Before Proceeding</h2>
-          <p className={styles.message}>
-            Make sure you have downloaded the shipping label and securely attached it to your package before continuing.
-          </p>
-        </div>
-
-        <div className={styles.modalFooter}>
-          <button
-            className={styles.yesButton}
-            onClick={onConfirm}
-          >
-            Yes, Done
+      <div className="modal-dialog modal-dialog-centered" role="document" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-content position-relative">
+          <button className={styles.closeButton} onClick={onClose}>
+            <X size={20} />
           </button>
-          <button
-            className={styles.downloadButton}
-            onClick={onDownloadLabel}
-          >
-            Download Label
-          </button>
+
+          <div className="modal-body" style={{ padding: '40px 24px 24px' }}>
+            <h2 className={styles.title}>Please Confirm Before Proceeding</h2>
+            <p className={styles.message}>
+              Make sure you have downloaded the shipping label and securely attached it to your package before continuing.
+            </p>
+          </div>
+
+          <div className={styles.modalFooter}>
+            <button
+              className={styles.yesButton}
+              onClick={onConfirm}
+            >
+              Yes, Done
+            </button>
+            <button
+              className={styles.downloadButton}
+              onClick={onDownloadLabel}
+            >
+              Download Label
+            </button>
+          </div>
         </div>
       </div>
     </div>,

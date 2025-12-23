@@ -221,22 +221,17 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   // Handler for Shipping Label - show package selection
   const handleShippingLabel = () => {
-    if (selectedPackages.length === 0) {
-      toast.error('Please add items first');
-      return;
-    }
-    setShowPackageSelectionModal(true);
+    setShowConfirmationModal(true);
   };
 
   // Handler for package selection in shipping label
-  const handlePackageSelect = async (packageName: string) => {
+  const handlePackageSelect = async () => {
     setLabelLoading(true);
     const toastId = toast.loading('Generating shipping label...');
     try {
       const { data } = await GenerateLabel({
         variables: {
-          poId: poId,
-          packageName: packageName,
+          poId: orderData?.id,
         },
       });
       if (data?.generateLabel?.success && data?.generateLabel?.labelUrl) {
@@ -244,6 +239,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         // Download the label
         window.open(data.generateLabel.labelUrl, '_blank');
         toast.dismiss(toastId);
+        setShowConfirmationModal(false);
       } else {
         toast.error(data?.generateLabel?.message || 'Failed to generate label');
         toast.dismiss(toastId);
@@ -255,15 +251,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       setLabelLoading(false);
     }
   };
-
-  // Handler for Confirm button
-  const handleConfirm = () => {
-    setShowConfirmationModal(true);
-  };
-
   // Handler for confirmation modal - Yes, Done
   const handleConfirmationYes = () => {
-    setConfirmed(true);
     setShowConfirmationModal(false);
   };
 
@@ -398,7 +387,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   onStatusUpdate={() => {
                     // Refetch order details if needed
                   }}
-                  onShippingLabel={showActionButtons && itemsAdded ? handleShippingLabel : undefined}
+                  onShippingLabel={handleShippingLabel}
                   onAddItems={showActionButtons ? () => handleAddItems(transxDetail?.transxPo?.rfqId) : undefined}
                   onGenerateQR={showActionButtons ? handleGenerateQR : undefined}
                   onComm={() => {
@@ -432,7 +421,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               onStatusUpdate={() => {
                 // Refetch order details if needed
               }}
-              onShippingLabel={showActionButtons && itemsAdded ? handleShippingLabel : undefined}
+              onShippingLabel={ handleShippingLabel}
               onAddItems={showActionButtons ? () => handleAddItems(orderData?.sellerPo?.rfqId || orderData?.transxPo?.rfqId) : undefined}
               onGenerateQR={showActionButtons ? handleGenerateQR : undefined}
               onComm={() => {
@@ -547,7 +536,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           isOpen={showConfirmationModal}
           onClose={() => setShowConfirmationModal(false)}
           onConfirm={handleConfirmationYes}
-          onDownloadLabel={handleConfirmationDownloadLabel}
+          onDownloadLabel={handlePackageSelect}
         />
       )}
   {showNftReceivedCard && (

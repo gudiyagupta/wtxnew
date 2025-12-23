@@ -398,6 +398,11 @@ export default function ShipmentTrackingCard({
                   Add Items
                 </button>
               )}
+               {isReadyForPickupSeller && isAllItemsAdded && onShippingLabel && (
+            <button className={styles.actionButton} onClick={onShippingLabel}>
+              Shipping Label
+            </button>
+            )}
               {/* Show Generate QR when status is READY_FOR_PICKUP_SELLER and items are added */}
               {isReadyForPickupSeller && isAllItemsAdded && onGenerateQR && (
                 <button className={styles.generateQRButton} onClick={onGenerateQR}>
@@ -419,11 +424,7 @@ export default function ShipmentTrackingCard({
               </button>
             
           )}
-              {/* {onShippingLabel && (
-            <button className={styles.actionButton} onClick={onShippingLabel}>
-              Shipping Label
-            </button>
-               )} */}
+           
               <button className={styles.moreButton}>
                 <MoreVertical size={16} />
               </button>
