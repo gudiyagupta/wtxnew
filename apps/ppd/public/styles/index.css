@@ -3398,14 +3398,14 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
     calc(100% - 25px) calc(1em + 6px), 100% 0;
   background-size: 5px 5px, 5px 5px, 2.5em 2.5em;
   background-repeat: no-repeat;
-  background-color: #eeeeee;
+  /* background-color: #eeeeee; */
 }
 .goog-te-gadget {
   color: transparent !important;
 }
 
 #google_translate_element {
-  height: 56px;
+  height: 42px;
 }
 
 #google_translate_element select option {
@@ -3413,10 +3413,11 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 
 #google_translate_element {
-  width: 300px;
+  width: 100px;
   float: right;
   text-align: right;
   display: block;
+  margin-bottom: 6px;
 }
 
 .goog-te-banner-frame.skiptranslate {
