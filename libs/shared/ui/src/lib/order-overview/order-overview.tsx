@@ -10,6 +10,9 @@ export interface OrderOverviewProps {
     seller?: any;
     ppd?: any;
     transx?: any;
+    title?: string;
+    transportedBy?: string;
+    poType?: string;
     item?: {
       name?: string;
       image?: string;
@@ -82,17 +85,17 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, classNa
   const isVerified = vendor?.isVerified || false;
 
   // Product information
-  const productName = orderData.item?.name || orderData.productName || 'N/A';
+  const productName = orderData.item?.name || orderData.productName || orderData.title || 'N/A';
   const productImage = orderData.item?.image || '';
-  const hsCode = orderData.item?.HSNCode || 'N/A';
-  const category = orderData.categoryName || orderData.item?.categoryName || 'N/A';
+  const hsCode = orderData.item?.HSNCode || orderData?.transportedBy || null;
+  const category = orderData.categoryName || orderData.item?.categoryName || null;
   const subCategory =
-    orderData.subcategoryName || orderData.item?.subCategoryName || 'N/A';
-  const productCode = hsCode !== 'N/A' && hsCode ? hsCode : 'N/A';
+    orderData.subcategoryName || orderData.item?.subCategoryName || null;
+  const productCode = hsCode !== 'N/A' && hsCode ? hsCode : null;
   const productCategories = [
     category !== 'N/A' ? category : null,
     subCategory !== 'N/A' ? subCategory : null
-  ].filter(Boolean).join(', ') || 'N/A';
+  ].filter(Boolean).join(', ') || null;
 
   // Rating - default to 4.7 if not available
   const rating = orderData.averageRating || 0;
@@ -219,7 +222,7 @@ export const OrderOverview: React.FC<OrderOverviewProps> = ({ orderData, classNa
 
           {/* Seller Company */}
           <div className={styles.sellerInfo}>
-            <span className={styles.sellerLabel}>{}Seller Company:</span>
+            <span className={styles.sellerLabel}>{orderData.poType === 'Ppd' ? 'PPD Company:' : 'Seller Company:'}</span>
             <div className={styles.sellerNameContainer}>
               <span className={styles.sellerName}>{vendorName}</span>
               {isVerified && (

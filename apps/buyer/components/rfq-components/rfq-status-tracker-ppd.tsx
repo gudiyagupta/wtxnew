@@ -307,7 +307,7 @@ export default function RFQStatusTrackerPpd({
       {orderStatusData?.getCurrentOrderStatus?.data?.orderStatus ===
         'PROCESS' && (
         <div className={styles.ppdMaterialSections}>
-          <MaterialProvisioningCard orderData={orderData} />
+          <MaterialProvisioningCard orderData={orderData} refetchOrderDetails={refetchOrderDetails} />
         </div>
       )}
       {/* Seller Order Summary - Map transxOrderDetails array to show multiple cards */}

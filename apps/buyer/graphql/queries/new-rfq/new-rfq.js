@@ -15,6 +15,7 @@ query GetAllRFQs($input: GetRFQInput!) {
         createdFor
         status
         createdAt
+        canBeConnected
         updatedAt
         expiryDate
         expectedDeliveryDate
@@ -95,6 +96,7 @@ query GetAllRFQs($input: GetRFQInput!) {
           
         createdFor
         status
+        canBeConnected
         buyerId
         expectedDeliveryDate
         preferredLocation
@@ -1186,50 +1188,103 @@ query SearchOrders($input: OrdersListInput!) {
 }
 `
 export const GET_ORDER_DETAIL=gql`
-query GetOrder($getOrderId: String!) {
+query Data($getOrderId: String!) {
   getOrder(id: $getOrderId) {
-    success
-    message
     data {
       id
       createdAt
-        averageRating
+      title
+      notes
+      currency
+      total
+      assignedDriverId
+      assignedDriverName
+      assignedVehicleId
+      assignedVehicleNumber
+      assignedVehicleType
+      averageRating
+      subTotal
+      taxTotal
+      deliveryTotal
+      rfqType
+      transportedBy
+      orderStatus
+      currentLocationStatus
+      nftCardId
+      integrityTracker
+      pickupDate
+      isReviewAdded
+      isPPDReviewAdded
+      isTransxReviewAdded
+      reviewAt
+      categoryName
+      subcategoryName
+      sellerPoIds
+      transxOrderId
+      transXOrderType
+      transxNotes
+      bstPOId
+      isBST
+      isBuyerToBuyerDelivery
+      serviceType
+      masterTrackingNumber
+      thirdPartyServiceType
+      thirdPartyOrderType
+      logisticsBy
+      labelData
+      paymentFees
+      trackerFee
+      isSampleOrder
+      isFutureHarvest
+      futureHarvestStatus
+      buyerId
+      ppdId
+      sellerId
+      transxId
+      quoteData
+      easyPostShipment
+      easyPostShipmentStatus
+      easyPostClaim
+      easyPostClaimStatus
+      remainingBoxes
+      packageDetails
+      transxOrders
+      transxOrderDetails
+      sellerOrderDetails
+      materialsDeliveryAddress
+      expectedDeliveryDate
       attachments {
         url
         name
         desc
         type
       }
-      assignedDriverName
-      assignedVehicleNumber
-      assignedVehicleType
-      farmData {
-        farmNumber
-        farmName
-        location {
-          latitude
-          longitude
-          zipCode
-          state
-          country
-          city
-          addressLine2
+      deliveryData {
+        PackageDimesions {
+          unit
+          boxCount
+          length
+          width
+          weight
+          measurementUnit
+          height
+        }
+        deliveryAddress {
           addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
         }
       }
-      notes
-      currency
-      total
-      subTotal
-      taxTotal
-      deliveryTotal
       changeLog {
         userId
         message
         timestamp
         orderStatus
       }
-      rfqType
       item {
         id
         name
@@ -1278,8 +1333,6 @@ query GetOrder($getOrderId: String!) {
         email
         phone
       }
-      transportedBy
-      orderStatus
       pickupAddress {
         pickupDate
         addressLine1
@@ -1345,12 +1398,11 @@ query GetOrder($getOrderId: String!) {
         poId
         transxOrderId
       }
-      currentLocationStatus
-      nftCardId
       nftDetails {
         nftHolder
         tokenId
         nftHash
+        holderId
       }
       packageDimensions {
         boxCount
@@ -1362,8 +1414,6 @@ query GetOrder($getOrderId: String!) {
         unit
         dimensionUnit
       }
-      integrityTracker
-      pickupDate
       shipmentDetails {
         trackingNumber
         trackingLink
@@ -1394,10 +1444,6 @@ query GetOrder($getOrderId: String!) {
           }
         }
       }
-      isReviewAdded
-      isPPDReviewAdded
-      isTransxReviewAdded
-      reviewAt
       farmData {
         farmNumber
         farmName
@@ -1431,8 +1477,6 @@ query GetOrder($getOrderId: String!) {
           customAttributes
         }
       }
-      categoryName
-      subcategoryName
       trackerData {
         pallets
         boxesPerPallet
@@ -1443,7 +1487,7 @@ query GetOrder($getOrderId: String!) {
         trackerOrderStatus
         trackingLink
       }
-      additionalRequiredProduct {
+       additionalRequiredProduct {
         productId
         name
         HSNCode
@@ -1463,10 +1507,14 @@ query GetOrder($getOrderId: String!) {
         labelData
         provider
         mandatory
+        title
+        createdAt
+        rfqId
+        connectedAt
+        isPending
+        hubName
+        connectedOrder
       }
-      transxOrderId
-      transXOrderType
-      transxNotes
       subOrders {
         id
         transxId
@@ -1506,37 +1554,10 @@ query GetOrder($getOrderId: String!) {
           phone
         }
       }
-      bstPOId
-      isBST
-      isBuyerToBuyerDelivery
-      serviceType
-      masterTrackingNumber
-      thirdPartyServiceType
-      thirdPartyOrderType
-      logisticsBy
-      labelData
-      paymentFees
-      trackerFee
-      isSampleOrder
-      isFutureHarvest
-      futureHarvestStatus
       futureHarvestDateRange {
         startDate
         endDate
       }
-      buyerId
-      ppdId
-      sellerId
-      transxId
-      quoteData
-      easyPostShipment
-      easyPostShipmentStatus
-      easyPostClaim
-      easyPostClaimStatus
-      remainingBoxes
-      packageDetails
-      transxOrders
-      transxOrderDetails
     }
   }
 }
