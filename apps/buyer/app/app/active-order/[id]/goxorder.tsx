@@ -10,11 +10,12 @@ import { useState } from 'react';
 import ShowQRPickupModal from 'apps/buyer/components/modal/ShowQRPickupModal';
 import toast from 'react-hot-toast';
 import { GENERATE_BUYER_QR } from 'apps/buyer/graphql/queries/order';
-import { useMutation, useQuery } from '@apollo/client';
-import { GENERATE_QR_DATA_B2B_BUYER } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
+import { GENERATE_LABEL, GENERATE_QR_DATA_B2B_BUYER } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import { AdditionalNotesSummaryCard, TransportDetailsCard } from '@wtx/shared/ui';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
+import ConfirmationModal from 'apps/buyer/components/modal/ConfirmationModal';
 
 interface PaymentInfo {
   method: string;
@@ -82,7 +83,9 @@ export default function GoxOrder({
   const [showQRModal, setShowQRModal] = useState(false);
   const [qrData, setQrData] = useState<any>(null);
   const [qrLoading, setQrLoading] = useState(false);
+  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const [GenerateQRDataB2B] = useMutation(GENERATE_QR_DATA_B2B_BUYER);
+  const [GenerateLabel] = useLazyQuery(GENERATE_LABEL);
   const { data: platformFeeData } = useQuery(GET_PLATFORM_FEE);
   const feedetail = platformFeeData?.getPlatFormFee?.data;
   const platformFeeItem = feedetail?.find(
@@ -124,7 +127,35 @@ export default function GoxOrder({
       setQrLoading(false);
     }
   };
-
+  const handleShippingLabel = () => {
+    setShowConfirmationModal(true);
+  };
+  // Handler for package selection in shipping label
+  const handlePackageSelect = async () => {
+    const toastId = toast.loading('Generating shipping label...');
+    try {
+      const { data } = await GenerateLabel({
+        variables: {
+          poId: orderData?.id,
+        },
+      });
+      if (data?.generateLabel?.success && data?.generateLabel?.labelUrl) {
+        toast.success(data?.generateLabel?.message || 'Label generated successfully');
+        // Download the label
+        window.open(data.generateLabel.labelUrl, '_blank');
+        toast.dismiss(toastId);
+        setShowConfirmationModal(false);
+      } else {
+        toast.error(data?.generateLabel?.message || 'Failed to generate label');
+        toast.dismiss(toastId);
+      }
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to generate label');
+      toast.dismiss(toastId);
+    } finally {
+    
+    }
+  };
   return (
     <>
       {/* Header Section */}
@@ -169,6 +200,7 @@ export default function GoxOrder({
           orderId={orderData.id}
           onGenerateQR={handleGenerateQR}
           qrLoading={qrLoading}
+          onShippingLabel={handleShippingLabel}
         />
    
       </div>
@@ -204,6 +236,14 @@ export default function GoxOrder({
       {/* <div className={styles.rfqDetailsWrapper}>
         <RFQDetailsSection rfqData={rfqData} quoteData={quoteData} />
       </div> */}
+         {showConfirmationModal && (
+        <ConfirmationModal
+          isOpen={showConfirmationModal}
+          onClose={() => setShowConfirmationModal(false)}
+          onConfirm={() => setShowConfirmationModal(false)}
+          onDownloadLabel={handlePackageSelect}
+        />
+      )}
       {showQRModal && (
         <ShowQRPickupModal
           isOpen={showQRModal}
