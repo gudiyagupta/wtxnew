@@ -1,25 +1,32 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Formik, FormikHelpers } from 'formik';
 import * as yup from 'yup';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation } from '@apollo/client';
 import toast from 'react-hot-toast';
+import moment from 'moment';
 import { GET_RFQ_VIEW_DETAIL, GET_USER_DATA } from '../../graphql/queries/index';
-import { SEND_QUOTE_BY_PPD, UPDATE_QUOTE_BY_PPD } from '../../graphql/mutation/query/index';
+import { SEND_QUOTE_BY_PPD, UPDATE_QUOTE_BY_PPD, ADD_STEP1_ADDRESS, GET_TOTAL_COST } from '../../graphql/mutation/query/index';
 import Cookies from 'js-cookie';
+import { 
+  PageHeader, 
+  Badge, 
+  RFQDetailsCard, 
+  QuotationFormCard, 
+  PickupAddressCard, 
+  Address,
+  TrackerRequirementCard,
+  PackageDimensionsCard,
+  AdditionalNotesCard,
+  Package
+} from '@wtx/shared/ui';
 
 // Components
-import RfqHeader from './components/RfqHeader';
-import QuoteDetailsSection from './components/QuoteDetailsSection';
 import RequiredMaterialsTable from './components/RequiredMaterialsTable';
-import AddressSelection from './components/AddressSelection';
-import PackageDimensionsTable from './components/PackageDimensionsTable';
-import TrackerRequirement from './components/TrackerRequirement';
-import AdditionalNotes from './components/AdditionalNotes';
 import ConfirmationModal from './components/ConfirmationModal';
-import TopPanel from './components/TopPanel';
+import BuyerProfileModal from './components/BuyerProfileModal';
 
 // Styles
 import styles from './rfq-quote.module.css';
@@ -106,6 +113,38 @@ const RfqSubmit = () => {
   const isUpdateMode = searchParams?.get('mode') === 'update';
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteCallback, setDeleteCallback] = useState<(() => void) | null>(null);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [showAddAddressForm, setShowAddAddressForm] = useState(false);
+  const [newAddress, setNewAddress] = useState({
+    addressLine1: '',
+    addressLine2: '',
+    city: '',
+    state: '',
+    country: '',
+    zipCode: '',
+    contactName: '',
+  });
+  const addressLine1Ref = useRef<HTMLInputElement | null>(null);
+  const autocompleteRef = useRef<any>(null);
+
+  // Format date function for RFQDetailsCard
+  const formatDate = (dateValue: any, format: string = 'MM/DD/YYYY, HH:mm'): string => {
+    if (!dateValue) return 'N/A';
+    
+    try {
+      const date = moment(dateValue);
+      if (!date.isValid()) return 'N/A';
+      
+      if (format === 'MM/DD/YYYY, HH:mm') {
+        return date.format('MM/DD/YYYY, HH:mm');
+      }
+      
+      return date.format(format);
+    } catch {
+      return 'N/A';
+    }
+  };
 
   // Fetch RFQ details
   const { data, loading, error } = useQuery(GET_RFQ_VIEW_DETAIL, {
@@ -123,12 +162,18 @@ const RfqSubmit = () => {
   const userId = Cookies.get('userId');
 
   // Fetch user data to get addresses
-  const { data: userData } = useQuery(GET_USER_DATA, {
+  const { data: userData, refetch: refetchUserData } = useQuery(GET_USER_DATA, {
     variables: {
       getUserId: userId || '',
     },
     skip: !userId,
   });
+
+  // Mutations for address management
+  const [addAddressMutation] = useMutation(ADD_STEP1_ADDRESS);
+
+  // Mutation for getting tracker cost
+  const [getTotalCostMutation] = useMutation(GET_TOTAL_COST);
 
   // Mutations for sending/updating quote
   const [sendQuotation, { loading: submitLoading }] = useMutation(SEND_QUOTE_BY_PPD);
@@ -163,7 +208,11 @@ const RfqSubmit = () => {
               length: pkg.length?.toString() || '',
               width: pkg.width?.toString() || '',
               height: pkg.height?.toString() || '',
-              unit: pkg.measurementUnit || pkg.unit || 'meters',
+              unit: (() => {
+                const unit = pkg.measurementUnit || pkg.unit || 'cm';
+                // Convert 'meters' to 'cm' if needed
+                return unit === 'meters' ? 'cm' : (unit === 'cm' || unit === 'in' ? unit : 'cm');
+              })(),
               weight: pkg.weight?.toString() || '',
               noOfBoxes: pkg.boxCount?.toString() || '',
             }))
@@ -171,15 +220,15 @@ const RfqSubmit = () => {
               length: '', 
               width: '', 
               height: '', 
-              unit: 'meters', 
+              unit: 'cm', 
               weight: '', 
               noOfBoxes: '' 
             }],
         trackerRequirement: {
-          requiredTrackers: rfqData.integrityTracker ? 20 : 0,
+          requiredTrackers: 0,
           perBox: 'Per Box',
-          totalTrackers: rfqData.integrityTracker ? 20 : 0,
-          cost: rfqData.integrityTracker ? 2000 : 0,
+          totalTrackers: 0,
+          cost: 0,
         },
         additionalNotes: rfqData.quoteAdditionalNotes || rfqData.additionalNotes || '',
         furtherNegotiation: rfqData.furtherNegotiationPossible || false,
@@ -208,15 +257,15 @@ const RfqSubmit = () => {
       length: '', 
       width: '', 
       height: '', 
-      unit: 'meters', 
+      unit: 'cm', 
       weight: '', 
       noOfBoxes: '' 
     }],
     trackerRequirement: {
-      requiredTrackers: 20,
+      requiredTrackers: 0,
       perBox: 'Per Box',
-      totalTrackers: 20,
-      cost: 2000,
+      totalTrackers: 0,
+      cost: 0,
     },
     additionalNotes: '',
     furtherNegotiation: false,
@@ -397,7 +446,7 @@ const RfqSubmit = () => {
 
         if (result?.sendQuotation?.success) {
           toast.success(result.sendQuotation.message || 'Quote submitted successfully!');
-          router.push(`/app/onGoing-rfq-view-quote/${rfqId}`);
+          router.push(`/app/ongoing-rfq`);
         } else {
           toast.error(result?.sendQuotation?.message || 'Failed to submit quote');
         }
@@ -413,6 +462,353 @@ const RfqSubmit = () => {
   const handleBack = () => {
     router.back();
   };
+
+  const handleViewProfile = () => {
+    if (!rfqData?.buyerId) {
+      console.error('Buyer ID not available');
+      return;
+    }
+    setIsProfileModalOpen(true);
+  };
+
+  const handleCloseProfileModal = () => {
+    setIsProfileModalOpen(false);
+  };
+
+  // Format address for comparison
+  const areAddressesEqual = (addr1: any, addr2: any): boolean => {
+    return (
+      addr1.addressLine1 === addr2.addressLine1 &&
+      addr1.city === addr2.city &&
+      addr1.state === addr2.state &&
+      addr1.country === addr2.country &&
+      addr1.zipCode === addr2.zipCode
+    );
+  };
+
+  // Load addresses from API and transform to PickupAddressCard format
+  useEffect(() => {
+    if (!userData?.getUser?.data?.step1Data?.addresses) return;
+
+    const userAddresses = userData.getUser.data.step1Data.addresses || [];
+    const registeredBusinessName = userData.getUser.data.step1Data.registeredBusinessName || '';
+
+    // Convert API addresses to PickupAddressCard format
+    const formattedAddresses: Address[] = userAddresses.map((addr: any, index: number) => ({
+      id: `user-addr-${index}`,
+      companyName: registeredBusinessName || undefined,
+      addressLine1: addr.addressLine1 || '',
+      addressLine2: addr.addressLine2 || undefined,
+      city: addr.city || '',
+      state: addr.state || '',
+      country: addr.country || '',
+      zipCode: addr.zipCode || '',
+      contactName: addr.contactName || undefined,
+      phone: addr.phone || undefined,
+      email: addr.email || undefined,
+    }));
+
+    // Add pickUpAddress from RFQ if it exists and is not already in the list
+    if (rfqData?.pickUpAddress) {
+      let pickupAddr: any;
+      if (typeof rfqData.pickUpAddress === 'string') {
+        try {
+          pickupAddr = JSON.parse(rfqData.pickUpAddress);
+        } catch {
+          pickupAddr = null;
+        }
+      } else {
+        pickupAddr = rfqData.pickUpAddress;
+      }
+
+      if (pickupAddr && (pickupAddr.addressLine1 || pickupAddr.address_line1)) {
+        const pickupFormatted: Address = {
+          id: 'rfq-pickup-addr',
+          companyName: registeredBusinessName || undefined,
+          addressLine1: pickupAddr.addressLine1 || pickupAddr.address_line1 || '',
+          addressLine2: pickupAddr.addressLine2 || pickupAddr.address_line2 || undefined,
+          city: pickupAddr.city || '',
+          state: pickupAddr.state || '',
+          country: pickupAddr.country || '',
+          zipCode: pickupAddr.zipCode || pickupAddr.zip_code || pickupAddr.postal_code || '',
+          contactName: pickupAddr.contactName || pickupAddr.contactPerson || undefined,
+          phone: pickupAddr.phone || undefined,
+          email: pickupAddr.email || undefined,
+        };
+
+        // Check if pickup address already exists in user addresses
+        const exists = formattedAddresses.some((addr) =>
+          areAddressesEqual(addr, pickupFormatted)
+        );
+
+        if (!exists) {
+          formattedAddresses.unshift(pickupFormatted);
+        }
+      }
+    }
+
+    setAddresses(formattedAddresses);
+
+    // Pre-select the pickup address from RFQ
+    if (rfqData?.pickUpAddress && formattedAddresses.length > 0) {
+      let pickupAddr: any;
+      if (typeof rfqData.pickUpAddress === 'string') {
+        try {
+          pickupAddr = JSON.parse(rfqData.pickUpAddress);
+        } catch {
+          pickupAddr = null;
+        }
+      } else {
+        pickupAddr = rfqData.pickUpAddress;
+      }
+
+      if (pickupAddr) {
+        const selectedAddr = formattedAddresses.find((addr) =>
+          areAddressesEqual(addr, {
+            addressLine1: pickupAddr.addressLine1 || pickupAddr.address_line1 || '',
+            city: pickupAddr.city || '',
+            state: pickupAddr.state || '',
+            country: pickupAddr.country || '',
+            zipCode: pickupAddr.zipCode || pickupAddr.zip_code || pickupAddr.postal_code || '',
+          })
+        );
+        if (selectedAddr && !initialValues.pickupDeliveryAddress) {
+          // This will be handled in Formik's initialValues
+        }
+      }
+    }
+  }, [userData, rfqData]);
+
+  // Handle address selection
+  const handleAddressSelect = (address: Address, setFieldValue: (field: string, value: any) => void) => {
+    setFieldValue('pickupDeliveryAddress', address.id);
+  };
+
+  // Handle adding new address
+  const handleAddNewAddress = () => {
+    setShowAddAddressForm(true);
+  };
+
+  // Save new address
+  const handleSaveAddress = async () => {
+    const { addressLine1, city, state, country, zipCode, addressLine2 } = newAddress;
+    if (!addressLine1 || !city || !state || !country || !zipCode) {
+      toast.error('Please fill all required fields');
+      return;
+    }
+
+    try {
+      const { data } = await addAddressMutation({
+        variables: {
+          input: {
+            addresses: [
+              {
+                addressLine1: addressLine1.trim(),
+                addressLine2: addressLine2?.trim() || null,
+                city: city.trim(),
+                state: state.trim(),
+                country: country.trim(),
+                zipCode: zipCode.trim(),
+              },
+            ],
+            address: {
+              addressLine1: addressLine1.trim(),
+              addressLine2: addressLine2?.trim() || null,
+              city: city.trim(),
+              state: state.trim(),
+              country: country.trim(),
+              zipCode: zipCode.trim(),
+            },
+          },
+        },
+      });
+
+      if (data?.addStep1Address?.success) {
+        toast.success('Address added successfully!');
+        await refetchUserData();
+        setShowAddAddressForm(false);
+        setNewAddress({
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          state: '',
+          country: '',
+          zipCode: '',
+          contactName: '',
+        });
+      } else {
+        toast.error(data?.addStep1Address?.message || 'Failed to add address');
+      }
+    } catch (error: any) {
+      console.error('Error adding address:', error);
+      toast.error(error.message || 'Failed to add address');
+    }
+  };
+
+  // Initialize Google Places Autocomplete for address line 1
+  useEffect(() => {
+    if (!showAddAddressForm) {
+      // Cleanup when form is hidden
+      if (autocompleteRef.current) {
+        (window as any).google?.maps?.event?.clearInstanceListeners?.(autocompleteRef.current);
+        autocompleteRef.current = null;
+      }
+      return;
+    }
+
+    // Wait for the input element to be available
+    const initAutocomplete = () => {
+      if (!addressLine1Ref.current) {
+        // Retry after a short delay if ref isn't ready
+        setTimeout(initAutocomplete, 100);
+        return;
+      }
+
+      if (typeof window === 'undefined' || !(window as any)?.google?.maps?.places) {
+        console.warn('Google Maps Places API not loaded');
+        return;
+      }
+
+      // Clean up existing autocomplete if any
+      if (autocompleteRef.current) {
+        (window as any).google?.maps?.event?.clearInstanceListeners?.(autocompleteRef.current);
+      }
+
+      const parsePlace = (place: google.maps.places.PlaceResult) => {
+        const addressComponents: any = {
+          country: '',
+          state: '',
+          city: '',
+          zipCode: '',
+        };
+        const lineParts: string[] = [];
+        const extraParts: string[] = [];
+
+        place.address_components?.forEach((component) => {
+          const type = component.types[0];
+          if (type === 'country') addressComponents.country = component.long_name;
+          else if (type === 'administrative_area_level_1') addressComponents.state = component.long_name;
+          else if (type === 'locality' || type === 'sublocality') addressComponents.city = component.long_name;
+          else if (type === 'postal_code') addressComponents.zipCode = component.long_name;
+          else if (['street_number', 'route', 'neighborhood', 'premise'].includes(type))
+            lineParts.push(component.long_name);
+          else if (['subpremise', 'intersection', 'landmark', 'sublocality_level_1'].includes(type))
+            extraParts.push(component.long_name);
+        });
+
+        setNewAddress((prev) => ({
+          ...prev,
+          addressLine1: lineParts.length ? lineParts.join(' ') : place.formatted_address || prev.addressLine1,
+          addressLine2: extraParts.join(' '),
+          country: addressComponents.country || prev.country,
+          state: addressComponents.state || prev.state,
+          city: addressComponents.city || prev.city,
+          zipCode: addressComponents.zipCode || prev.zipCode,
+        }));
+      };
+
+      try {
+        autocompleteRef.current = new (window as any).google.maps.places.Autocomplete(addressLine1Ref.current, {
+          fields: ['formatted_address', 'address_components', 'name'],
+          types: ['address'],
+        });
+        autocompleteRef.current.addListener('place_changed', () => {
+          const place = autocompleteRef.current.getPlace();
+          if (place) parsePlace(place);
+        });
+      } catch (error) {
+        console.error('Error initializing Google Places Autocomplete:', error);
+      }
+    };
+
+    // Initialize with a small delay to ensure DOM is ready
+    const timeoutId = setTimeout(initAutocomplete, 100);
+
+    // Cleanup function
+    return () => {
+      clearTimeout(timeoutId);
+      if (autocompleteRef.current) {
+        try {
+          (window as any).google?.maps?.event?.clearInstanceListeners?.(autocompleteRef.current);
+        } catch (error) {
+          // Ignore cleanup errors
+        }
+        autocompleteRef.current = null;
+      }
+    };
+  }, [showAddAddressForm]);
+
+  // Calculate expiry status and days left
+  const getExpiryStatus = () => {
+    if (!rfqData?.expiryDate && !rfqData?.expectedDeliveryDate) return null;
+    
+    const expiryDate = new Date(rfqData.expiryDate || rfqData.expectedDeliveryDate);
+    const currentDate = new Date();
+    currentDate.setHours(0, 0, 0, 0);
+    expiryDate.setHours(0, 0, 0, 0);
+    
+    const diffTime = expiryDate.getTime() - currentDate.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const isExpired = diffDays < 0;
+    
+    return {
+      isExpired,
+      daysLeft: isExpired ? 0 : diffDays,
+    };
+  };
+
+  const expiryStatus = getExpiryStatus();
+
+  // Map rfqData to RFQDetailsCard format
+  const rfqDetailsForCard = useMemo(() => {
+    if (!rfqData) return null;
+    
+    return {
+      id: rfqData.id,
+      productName: rfqData.productName,
+      categoryName: rfqData.categoryName,
+      createdAt: rfqData.createdAt,
+      expiryDate: rfqData.expiryDate || rfqData.expectedDeliveryDate,
+      quantity: rfqData.quantity,
+      unit: rfqData.unit,
+      detailRequirements: rfqData.detailRequirements,
+      integrityTracker: rfqData.integrityTracker,
+      expectedPrice: rfqData.expectedPrice,
+      productUnitPrice: rfqData.productUnitPrice,
+      price: rfqData.price,
+      buyerData: {
+        image: rfqData.buyerImage,
+        buyerName: rfqData.buyerName || rfqData.businessName,
+        buyerRating: rfqData.buyerRating,
+        address: rfqData.buyerAddress ? [rfqData.buyerAddress] : [],
+      },
+    };
+  }, [rfqData]);
+
+  const attachmentsForCard = useMemo(() => {
+    if (!rfqData?.attachments) return [];
+    return rfqData.attachments.map((att: any) => ({
+      url: att.url || att.link,
+      type: att.type,
+      name: att.name || att.desc,
+    }));
+  }, [rfqData]);
+
+  const businessDetailsForCard = useMemo(() => {
+    if (!rfqData) return undefined;
+    return {
+      businessName: rfqData.buyerName || rfqData.businessName,
+      companyName: rfqData.buyerName || rfqData.businessName,
+      rating: rfqData.buyerRating,
+      ratingValue: rfqData.buyerRating,
+      address: rfqData.buyerAddress ? [rfqData.buyerAddress] : [],
+    };
+  }, [rfqData]);
+
+  const businessAddressForCard = useMemo(() => {
+    if (!rfqData?.buyerAddress) return undefined;
+    return rfqData.buyerAddress;
+  }, [rfqData]);
 
   if (loading) {
     return (
@@ -441,8 +837,37 @@ const RfqSubmit = () => {
   return (
     <div className={styles.pageWrapper}>
       <div className={styles.inner}>
-      <RfqHeader onBack={handleBack} />
-        <TopPanel rfqData={rfqData} />
+        <PageHeader 
+          title="Post your Quotation"
+          onBack={handleBack}
+          leftBadges={
+            <>
+              <Badge variant="active">Active</Badge>
+              <Badge variant="default">Open RFQ</Badge>
+              <Badge variant="default">For PPD</Badge>
+            </>
+          }
+          rightBadges={
+            expiryStatus && !expiryStatus.isExpired && expiryStatus.daysLeft > 0 ? (
+              <Badge variant="days">
+                {expiryStatus.daysLeft === 1 
+                  ? 'Expiring in 1 More Day' 
+                  : `Expiring in ${expiryStatus.daysLeft} More Days`}
+              </Badge>
+            ) : null
+          }
+        />
+        {rfqDetailsForCard && (
+          <RFQDetailsCard
+            rfqDetails={rfqDetailsForCard}
+            attachments={attachmentsForCard}
+            businessDetails={businessDetailsForCard}
+            businessAddress={businessAddressForCard}
+            formatDate={formatDate}
+            onViewProfile={handleViewProfile}
+            preferredVendorLocation={rfqData?.preferredLocation}
+          />
+        )}
         <Formik
           initialValues={initialValues}
           validationSchema={rfqValidationSchema}
@@ -453,10 +878,24 @@ const RfqSubmit = () => {
         >
           {({ values, errors, touched, isSubmitting, handleSubmit, submitForm, setFieldValue }) => (
             <form onSubmit={handleSubmit} className={styles.form}>
-              <QuoteDetailsSection 
-                values={values}
-                errors={errors}
-                touched={touched}
+              <QuotationFormCard
+                productQuotePrice={values.productQuotePrice}
+                onProductQuotePriceChange={(value) => setFieldValue('productQuotePrice', value)}
+                estimatedPreparationTime={values.estimatedPreparationTime}
+                onEstimatedPreparationTimeChange={(value) => {
+                  if (value.length <= 3) {
+                    setFieldValue('estimatedPreparationTime', value);
+                  }
+                }}
+                totalEstimatedValue={values.totalEstimatedValue}
+                onTotalEstimatedValueChange={(value) => setFieldValue('totalEstimatedValue', value)}
+                productQuotePriceError={touched.productQuotePrice ? errors.productQuotePrice as string : undefined}
+                productQuotePriceTouched={!!touched.productQuotePrice}
+                estimatedPreparationTimeError={touched.estimatedPreparationTime ? errors.estimatedPreparationTime as string : undefined}
+                estimatedPreparationTimeTouched={!!touched.estimatedPreparationTime}
+                totalEstimatedValueError={touched.totalEstimatedValue ? errors.totalEstimatedValue as string : undefined}
+                totalEstimatedValueTouched={!!touched.totalEstimatedValue}
+                productSelectComponent={<></>}
               />
 
               <RequiredMaterialsTable 
@@ -465,26 +904,272 @@ const RfqSubmit = () => {
                 onDeleteConfirmation={handleDeleteConfirmation}
               />
 
-              <AddressSelection 
-                values={values}
-                errors={errors}
-                touched={touched}
-                setFieldValue={setFieldValue}
-                rfqData={rfqData}
+              {/* Address Selection Error */}
+              {errors.pickupDeliveryAddress && touched.pickupDeliveryAddress && (
+                <div style={{ color: '#ef4444', fontSize: '14px', marginBottom: '8px' }}>
+                  {typeof errors.pickupDeliveryAddress === 'string' ? errors.pickupDeliveryAddress : ''}
+                </div>
+              )}
+
+              <PickupAddressCard
+                addresses={addresses}
+                selectedAddressId={values.pickupDeliveryAddress}
+                onAddressSelect={(address) => handleAddressSelect(address, setFieldValue)}
+                onAddNewAddress={handleAddNewAddress}
+                showAddAddressForm={showAddAddressForm}
+                addAddressFormContent={
+                  showAddAddressForm ? (
+                    <div style={{ padding: '16px', borderTop: '1px solid #e5e7eb', background: '#fff', borderRadius: '8px' }}>
+                      <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))' }}>
+                        <input
+                          className={styles.inputControl}
+                          placeholder="Address Line 1*"
+                          ref={addressLine1Ref}
+                          value={newAddress.addressLine1}
+                          onChange={(e) => setNewAddress((p) => ({ ...p, addressLine1: e.target.value }))}
+                        />
+                        <input
+                          className={styles.inputControl}
+                          placeholder="Address Line 2"
+                          value={newAddress.addressLine2}
+                          onChange={(e) => setNewAddress((p) => ({ ...p, addressLine2: e.target.value }))}
+                        />
+                        <input
+                          className={styles.inputControl}
+                          placeholder="City*"
+                          value={newAddress.city}
+                          onChange={(e) => setNewAddress((p) => ({ ...p, city: e.target.value }))}
+                        />
+                        <input
+                          className={styles.inputControl}
+                          placeholder="State*"
+                          value={newAddress.state}
+                          onChange={(e) => setNewAddress((p) => ({ ...p, state: e.target.value }))}
+                        />
+                        <input
+                          className={styles.inputControl}
+                          placeholder="Country*"
+                          value={newAddress.country}
+                          onChange={(e) => setNewAddress((p) => ({ ...p, country: e.target.value }))}
+                        />
+                        <input
+                          className={styles.inputControl}
+                          placeholder="Zip / Postal Code*"
+                          value={newAddress.zipCode}
+                          onChange={(e) => setNewAddress((p) => ({ ...p, zipCode: e.target.value }))}
+                        />
+                        <input
+                          className={styles.inputControl}
+                          placeholder="Contact Name (optional)"
+                          value={newAddress.contactName}
+                          onChange={(e) => setNewAddress((p) => ({ ...p, contactName: e.target.value }))}
+                        />
+                      </div>
+                      <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
+                        <button
+                          type="button"
+                          className={styles.submitButton}
+                          onClick={handleSaveAddress}
+                          style={{ padding: '10px 16px' }}
+                        >
+                          Save Address
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.cancelButton}
+                          onClick={() => {
+                            setShowAddAddressForm(false);
+                            setNewAddress({
+                              addressLine1: '',
+                              addressLine2: '',
+                              city: '',
+                              state: '',
+                              country: '',
+                              zipCode: '',
+                              contactName: '',
+                            });
+                          }}
+                          style={{ padding: '10px 16px' }}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : null
+                }
               />
 
-              <PackageDimensionsTable 
-                values={values}
-                onDeleteConfirmation={handleDeleteConfirmation}
+              <PackageDimensionsCard
+                packages={values.packageDimensions.map((pkg) => ({
+                  dimension: {
+                    length: pkg.length,
+                    width: pkg.width,
+                    height: pkg.height,
+                    unit: (pkg.unit === 'cm' || pkg.unit === 'in' ? pkg.unit : (pkg.unit === 'meters' ? 'cm' : '')) as 'cm' | 'in' | '',
+                  },
+                  weight: {
+                    noOfboxes: pkg.weight,
+                    unit: 'kg' as 'kg' | 'lbs' | '',
+                  },
+                  numberOfBoxes: pkg.noOfBoxes,
+                }))}
+                onDimensionChange={(index, key, value) => {
+                  const updated = [...values.packageDimensions];
+                  updated[index] = {
+                    ...updated[index],
+                    [key]: value,
+                  };
+                  setFieldValue('packageDimensions', updated);
+                }}
+                onWeightChange={(index, key, value) => {
+                  const updated = [...values.packageDimensions];
+                  if (key === 'noOfboxes') {
+                    updated[index] = {
+                      ...updated[index],
+                      weight: value,
+                    };
+                  } else if (key === 'unit') {
+                    // Weight unit - we store it but the current structure doesn't have a separate weight unit field
+                    // So we'll just update the weight value
+                    updated[index] = {
+                      ...updated[index],
+                    };
+                  }
+                  setFieldValue('packageDimensions', updated);
+                }}
+                onNumberOfBoxesChange={(index, value) => {
+                  const updated = [...values.packageDimensions];
+                  updated[index] = {
+                    ...updated[index],
+                    noOfBoxes: value,
+                  };
+                  setFieldValue('packageDimensions', updated);
+                }}
+                onAddPackage={() => {
+                  setFieldValue('packageDimensions', [
+                    ...values.packageDimensions,
+                    {
+                      length: '',
+                      width: '',
+                      height: '',
+                      unit: 'cm',
+                      weight: '',
+                      noOfBoxes: '',
+                    },
+                  ]);
+                }}
+                removeIcon={
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="m19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                }
+                onRemovePackage={(index) => {
+                  handleDeleteConfirmation(() => {
+                    const updated = values.packageDimensions.filter((_, i) => i !== index);
+                    setFieldValue('packageDimensions', updated);
+                  });
+                }}
+                packageError={touched.packageDimensions && errors.packageDimensions ? (typeof errors.packageDimensions === 'string' ? errors.packageDimensions : 'Package dimensions are required') : undefined}
               />
 
-              <TrackerRequirement values={values} />
+              <TrackerRequirementCard
+                requiredTrackersOn={values.trackerRequirement.perBox === 'Per Box' ? 'per_box' : 'per_pallet'}
+                onRequiredTrackersOnChange={(value) => {
+                  setFieldValue('trackerRequirement', {
+                    ...values.trackerRequirement,
+                    perBox: value === 'per_box' ? 'Per Box' : 'Per Pallet',
+                  });
+                }}
+                totalTrackersRequired={values.trackerRequirement.totalTrackers.toString()}
+                onTotalTrackersRequiredChange={(value) => {
+                  const trackerValue = parseInt(value) || 0;
+                  setFieldValue('trackerRequirement', {
+                    ...values.trackerRequirement,
+                    totalTrackers: trackerValue,
+                    // Reset cost to 0 if tracker value is 0 or empty
+                    cost: trackerValue <= 0 ? 0 : values.trackerRequirement.cost,
+                  });
+                }}
+                trackerCost={values.trackerRequirement.cost.toString()}
+                integrityTrackerRequired={rfqData?.integrityTracker !== false}
+                trackerDetailsError={touched.trackerRequirement && errors.trackerRequirement ? (typeof errors.trackerRequirement === 'string' ? errors.trackerRequirement : undefined) : undefined}
+                onGetTotalCost={async (trackerRequired: number) => {
+                  try {
+                    // Only call API if trackerRequired is a valid number
+                    if (!trackerRequired || trackerRequired <= 0) {
+                      setFieldValue('trackerRequirement', {
+                        ...values.trackerRequirement,
+                        cost: 0,
+                      });
+                      return;
+                    }
 
-              <AdditionalNotes 
-                values={values}
-                errors={errors}
-                touched={touched}
-                setFieldValue={setFieldValue}
+                    const { data } = await getTotalCostMutation({
+                      variables: {
+                        input: {
+                          trackerRequired: trackerRequired,
+                        },
+                      },
+                    });
+
+                    if (data?.getTotalCost?.success && data?.getTotalCost?.data) {
+                      const totalCost = data.getTotalCost.data.totalTrackerCost || data.getTotalCost.data.trackerFee || 0;
+                      // Update the cost in the form
+                      setFieldValue('trackerRequirement', {
+                        ...values.trackerRequirement,
+                        cost: totalCost,
+                      });
+                    } else {
+                      console.error('Failed to get total cost:', data?.getTotalCost?.message);
+                      toast.error(data?.getTotalCost?.message || 'Failed to get tracker cost');
+                    }
+                  } catch (error: any) {
+                    console.error('Error getting total cost:', error);
+                    toast.error(error.message || 'Failed to get tracker cost');
+                  }
+                }}
+              />
+
+              <AdditionalNotesCard
+                notes={values.additionalNotes}
+                onNotesChange={(value) => setFieldValue('additionalNotes', value)}
+                documents={values.supportingDocs.map((doc) => ({
+                  id: doc.id,
+                  name: doc.name,
+                  file: doc.file,
+                }))}
+                onAddDocument={() => {
+                  const input = document.createElement('input');
+                  input.type = 'file';
+                  input.accept = 'image/*,.pdf,.doc,.docx';
+                  input.onchange = (e: any) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      const newDoc = {
+                        id: `doc-${Date.now()}`,
+                        name: file.name,
+                        file: file,
+                      };
+                      setFieldValue('supportingDocs', [...values.supportingDocs, newDoc]);
+                    }
+                  };
+                  input.click();
+                }}
+                onRemoveDocument={(id) => {
+                  setFieldValue('supportingDocs', values.supportingDocs.filter((doc) => doc.id !== id));
+                }}
+                notesError={touched.additionalNotes && errors.additionalNotes ? (typeof errors.additionalNotes === 'string' ? errors.additionalNotes : undefined) : undefined}
+                notesTouched={!!touched.additionalNotes}
               />
 
               {/* Submit Buttons */}
@@ -531,7 +1216,20 @@ const RfqSubmit = () => {
             title="Confirm Deletion"
             subtitle="Are you sure you want to delete this item?"
             onConfirm={confirmDelete}
-            onClose={() => setShowDeleteModal(false)}
+            onClose={() => {
+              setShowDeleteModal(false);
+              setDeleteCallback(null);
+            }}
+          />
+        )}
+
+        {/* Buyer Profile Modal */}
+        {rfqData?.buyerId && (
+          <BuyerProfileModal
+            isOpen={isProfileModalOpen}
+            onClose={handleCloseProfileModal}
+            buyerId={rfqData.buyerId}
+            userType="BUYER"
           />
         )}
       </div>

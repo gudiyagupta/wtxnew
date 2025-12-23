@@ -11,6 +11,7 @@ import { FaMicrophone } from "react-icons/fa6";
 import { BsArrowRepeat } from "react-icons/bs";
 import { PiNavigationArrowFill } from "react-icons/pi";
 import { FaSearch } from "react-icons/fa";
+import { VOICE_ICON } from 'libs/shared/new-rfq/assets';
 import { 
   VoiceNavigationHandler,
   getNavigationActionDescription,
@@ -844,7 +845,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
         onClick={handleMicClick}
         title="Voice Navigation"
       >
-        <Mic size={18} />
+        <img src={VOICE_ICON.src} alt="Voice Navigation" width={26} height={26} />
       </button>
 
       {/* Modal using Portal */}

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Field, FieldArray, ErrorMessage } from 'formik';
+import { Trash2 } from 'lucide-react';
 import styles from '../rfq-quote.module.css';
 
 interface Material {
@@ -26,14 +27,6 @@ const RequiredMaterialsTable: React.FC<RequiredMaterialsTableProps> = ({
       <header className={styles.sectionHeader}>
         <div className={styles.sectionHeaderContent}>
           <h2 className={styles.sectionTitle}>Required Materials</h2>
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <button type="button" className={styles.addButton}>
-              Download Format
-            </button>
-            <button type="button" className={styles.addButton}>
-              Upload Data
-            </button>
-          </div>
         </div>
       </header>
 
@@ -138,8 +131,20 @@ const RequiredMaterialsTable: React.FC<RequiredMaterialsTableProps> = ({
                             }
                           }}
                           disabled={values.requiredMaterials.length === 1}
+                          style={{
+                            background: 'transparent',
+                            border: 'none',
+                            cursor: values.requiredMaterials.length === 1 ? 'not-allowed' : 'pointer',
+                            padding: '4px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: values.requiredMaterials.length === 1 ? '#9ca3af' : '#ef4444',
+                            opacity: values.requiredMaterials.length === 1 ? 0.5 : 1,
+                            margin: '0 auto'
+                          }}
                         >
-                          🗑️
+                          <Trash2 size={18} />
                         </button>
                       </td>
                     </tr>

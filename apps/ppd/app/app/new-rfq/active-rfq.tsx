@@ -7,7 +7,7 @@ import {
   FilterOption,
   RfqToolbar,
 } from 'apps/ppd/components/new-rfq/rfq-toolbar';
-import { RfqCard } from 'apps/ppd/components/new-rfq/rfq-card';
+import { RfqCard } from '@wtx/shared/ui';
 import { RfqItem, RfqStatus } from 'apps/ppd/components/new-rfq/types';
 import { GET_COMBINED_RFQS } from 'apps/ppd/graphql/queries/rfq';
 import Cookies from 'js-cookie';
@@ -114,8 +114,11 @@ const sortOptions: FilterOption<SortKey>[] = [
   { label: 'Oldest To Latest', value: 'OLD_TO_NEW' },
 ];
 
-const formatCountLabel = () => {
-  return 'New Request for Quotation Found for You';
+const formatCountLabel = (count: number) => {
+  if (count === 0) {
+    return 'New Request for Quotation Found for You';
+  }
+  return `${count} New Request${count === 1 ? '' : 's'} for Quotation Found for You`;
 };
 
 const ActiveRfq = ({
@@ -228,7 +231,7 @@ const ActiveRfq = ({
         <header className={styles.header}>
           <div>
             <h3 className={styles.pageTitle}>
-              {formatCountLabel()}
+              {formatCountLabel(totalItems)}
             </h3>
           </div>
         </header>
@@ -263,7 +266,17 @@ const ActiveRfq = ({
           <>
             <div className={styles.rfqGrid}>
               {rfqs.map((rfq) => (
-                <RfqCard key={rfq.id} rfq={rfq} styles={styles} />
+                <RfqCard 
+                  key={rfq.id} 
+                  rfq={rfq}
+                  onSubmitQuotation={(rfqId) => {
+                    window.location.href = `/app/new-rfq-details/${rfqId}`;
+                  }}
+                  onMenuClick={(rfqId, e) => {
+                    e.stopPropagation();
+                    // TODO: Implement menu dropdown functionality
+                  }}
+                />
               ))}
             </div>
             {!propRfqs && totalItems > pageSize && (

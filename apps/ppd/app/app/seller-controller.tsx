@@ -9,7 +9,7 @@ import { useApolloClient, useMutation, useQuery } from '@apollo/client';
 import moment from 'moment';
 // custom
 import messageIcon from '../../../ppd/assets/message-icon.svg';
-import notificationIcon from '../../../ppd/assets/message-icon.svg';
+import { BELL_ICON } from 'libs/shared/new-rfq/assets';
 import Message from './message';
 import { usePathname, useRouter } from 'next/navigation';
 import { handleDeleteFCM, handleGlobalLogout } from 'apps/ppd/utils/functions';
@@ -167,9 +167,7 @@ const SellerController = () => {
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0 px-2 px-md-0">
         {/* <p className='mt-3'>Welcome, {user?.name}</p> */}
         {/* google translate */}
-        <li>
-          <div id="google_translate_element"></div>{' '}
-        </li>
+       
 
         <li className="ms-3">
           <VoiceNavigation />
@@ -187,30 +185,13 @@ const SellerController = () => {
             }}
           >
             <img
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7nt53eowbn5.png"
+              src={BELL_ICON.src}
               alt="bell"
               height={24}
               width={24}
             />
             <div className="msg-count">{NotificationCount || 0}</div>
           </a>
-          <Link
-            href="/app/message"
-            aria-expanded="false"
-            className="position-relative"
-          >
-            <img
-              className="messageIcon"
-              src={messageIcon.src}
-              alt="message"
-              height={24}
-            />
-            {unreadCount > 0 && (
-              <div className="msg-count">
-                {unreadCount > 99 ? '99+' : unreadCount}
-              </div>
-            )}
-          </Link>
           <div
             className="dropdown-menu dropdown-menu-end p-0 nots-menu"
             style={{
@@ -280,80 +261,9 @@ const SellerController = () => {
             </div>
           </div>
         </li>
-        <li className="dropdown ms-2 ms-md-4 ">
-          <a
-            href="#"
-            role="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            {userProfile?.getUser?.data?.image ? (
-              <img
-                src={userProfile?.getUser?.data?.image}
-                width={200}
-                alt=""
-                className="avatar avatar-md rounded-circle"
-              />
-            ) : (
-              <img
-                src="https://wtx-cdn.s3.amazonaws.com/img/profile.png"
-                width={200}
-                alt=""
-                className="avatar avatar-md rounded-circle"
-              />
-            )}
-          </a>
-          <div className="dropdown-menu dropdown-menu-end p-0">
-            <div className="border-top px-1 py-1">
-              <div>
-                {/* {sellers?.length > 0 && (
-                  <>
-                    <ul className="list-unstyled px-2 py-3">
-                      {sellers?.map((item: any, index: number) => (
-                        <li key={index} className="mb-1">
-                          <div
-                            className="d-flex gap-1 align-items-center cursor-pointer"
-                            onClick={() => handleGetPresentSeller(item)}
-                          >
-                            <img
-                              src={
-                                item?.seller?.image ||
-                                'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
-                              }
-                              alt=""
-                              width={200}
-                              className="avatar avatar-md rounded-circle"
-                            />
-                            <p>{item?.seller?.name}</p>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                    <hr className="p-0 m-0" />
-                  </>
-                )} */}
-                <ul className="list-unstyled py-3">
-                  <li>
-                    <button className="dropdown-item" onClick={handleProfile}>
-                      My Profile
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      className="dropdown-item"
-                      onClick={async () => {
-                        setIsLoggedIn(false);
-                        await handleDeleteFCM(client);
-                        handleGlobalLogout();
-                      }}
-                    >
-                      Logout
-                    </button>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
+
+        <li>
+          <div id="google_translate_element"></div>{' '}
         </li>
       </ul>
     </div>

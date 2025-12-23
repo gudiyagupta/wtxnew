@@ -10,9 +10,8 @@ import {
 import { RfqItem, RfqStatus } from 'apps/ppd/components/new-rfq/types';
 import { GET_COMBINED_RFQS } from 'apps/ppd/graphql/queries/rfq';
 import Cookies from 'js-cookie';
-import { Spinner } from '@wtx/shared/ui';
+import { Spinner, OngoingRfqCard } from '@wtx/shared/ui';
 import CustomPaginationPPD from 'apps/ppd/components/pagination/CustomPaginationPPD';
-import OngoingRfqCard from 'apps/ppd/components/cards/ongoingRfq-card';
 
 type SortKey = 'Sort By' | 'NEW_TO_OLD' | 'OLD_TO_NEW';
 
