@@ -263,7 +263,7 @@ const SellerController = () => {
           </div>
         </li>
 
-        <li className='d-flex align-items-center ms-3'>
+        <li className='d-flex align-items-center ms-3 gap-1'>
           <Globe size={22} className="text-dark " />
           <div id="google_translate_element"></div>{' '}
         </li>
