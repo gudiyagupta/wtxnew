@@ -44,7 +44,7 @@ export const SearchBar: React.FC<SearchBarProps> = React.memo(
                 className={materialStyles.materialFilterSelect} 
                 aria-label="Filter by status"
                 value={statusFilter || 'all'}
-                onChange={(e) => onStatusFilterChange(e.target.value as StatusFilter)}
+                onChange={(e) => onStatusFilterChange(e.target.value as any)}
               >
                 <option value="all">Order Type</option>
                 <option value="Raised">Raised</option>
@@ -59,7 +59,7 @@ export const SearchBar: React.FC<SearchBarProps> = React.memo(
                 aria-label="Filter by posted date"
                 value={datePreset || 'all'}
                 onChange={(e) => {
-                  const preset = e.target.value as DatePresetKey;
+                  const preset = e.target.value as any;
                   onDatePresetChange(preset);
                 }}
               >
