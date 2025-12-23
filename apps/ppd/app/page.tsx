@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Header from '../components/header/header';
 import Footer from '../components/footer/footer';
 import SearchBar from '../components/aisearchBar/SearchBar';
@@ -13,6 +13,8 @@ import Sustainability from '../components/landingPage/Sustainability';
 import CTASection from '../components/landingPage/CTASection';
 import MainHero from '../components/landingPage/MainHero';
 import Cookies from 'js-cookie';
+import { ModulePassword } from '@wtx/shared/ui';
+import { PPD_MODULE_PASSWORD } from '../constants';
 
 const Dashboard = () => {
   const capabilitiesRef = useRef<HTMLDivElement>(null);
@@ -25,6 +27,37 @@ const Dashboard = () => {
       capabilitiesRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   };
+  const [isVerified, setIsVerified] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    // Check if password is verified
+    const verified = Cookies.get('wtxRedirectToDashboard') === 'true';
+    setIsVerified(verified);
+  }, []);
+
+  // Show password form if not verified
+  if (isVerified === false) {
+    return (
+      <ModulePassword
+        cookieName="wtxRedirectToDashboard"
+        expectedPassword={PPD_MODULE_PASSWORD || ''}
+        cookieExpirationDays={7}
+        defaultRedirect="/"
+        passwordLabel="Enter Password"
+        description="Please enter the password to access this platform"
+        title="Platform Locked"
+        successMessage="Access granted!"
+        errorMessage="Invalid password. Please try again."
+        onVerifySuccess={() => setIsVerified(true)}
+        skipAutoRedirect={false}
+      />
+    );
+  }
+
+  // Show loading while checking
+  if (isVerified === null) {
+    return null;
+  }
 
   return (
     <>

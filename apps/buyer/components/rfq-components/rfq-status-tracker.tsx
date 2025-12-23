@@ -208,40 +208,8 @@ export default function RFQStatusTracker({
   // Determine if this is PPD RFQ - check both sourcing and poType
   const isPpdrRFQ = poType === 'Ppd';
   const stepsToUse = isPpdrRFQ ? ppdSteps : allSteps;
-  const communicationStageCount = isPpdrRFQ ? PPD_COMMUNICATION_STAGE_COUNT : COMMUNICATION_STAGE_COUNT;
-  
-  // Get PPD name for display
-  const ppdName = isPpdrRFQ && ppdrData?.getPPDRFQDetails?.data?.quote?.ppdName
-    ? ppdrData.getPPDRFQDetails.data.quote.ppdName
-    : 'PPD';
-
-  // Handle order selection for a material - add to array
-  const handleOrderSelect = (materialIndex: number, order: any) => {
-    setSelectedOrders(prev => {
-      const existingOrders = prev[materialIndex] || [];
-      // Check if order already exists
-      const exists = existingOrders.some((o: any) => o.id === order.id);
-      if (!exists) {
-        return {
-          ...prev,
-          [materialIndex]: [...existingOrders, order],
-        };
-      }
-      return prev;
-    });
-  };
-
-  // Handle order removal (when Change is clicked)
-  const handleOrderChange = (materialIndex: number, orderId: string) => {
-    setSelectedOrders(prev => {
-      const existingOrders = prev[materialIndex] || [];
-      return {
-        ...prev,
-        [materialIndex]: existingOrders.filter((o: any) => o.id !== orderId),
-      };
-    });
-  };
-  
+ 
+ 
   // Determine if we have a valid status to highlight
   const hasValidStatus = !!statusToUse;
   
@@ -275,152 +243,13 @@ export default function RFQStatusTracker({
       : -1;
   }
   
-  // If status is null or not found, set activeStepIndex to -1 (no highlighting)
-  const activeStepIndex = hasValidStatus && currentStepIndex >= 0 ? currentStepIndex : -1;
 
-  const isInTransit:boolean =
-    timeline?.IN_TRANSIT === true ||
-    timeline?.IN_TRANSIT_PPD === true ||
-    normalizedStatus?.toLowerCase() === 'in transit';
-    
   
-  // Use timeline data if available to determine completed steps
-  const isStepCompleted = (index: number) => {
-    if (timeline) {
-      // Check completed steps based on timeline
-      if (isPpdrRFQ) {
-        switch (index) {
-          case 0: // Accepted
-            return timeline.ACCEPTED === true;
-          case 1: // Payment Initiated
-            return timeline.PAYMENT_INITIATED === true;
-          case 2: // Payment Verified
-            return timeline.PAYMENT_PROCESSING === true || timeline.ON_HOLD === true;
-          case 3: // On Hold
-            return timeline.ON_HOLD === true;
-          case 4: // Deliver to PPD
-            return timeline.ON_HOLD === true || timeline.PROCESSING === true;
-          case 5: // Processing
-            return timeline.PROCESSING === true;
-          case 6: // Ready To Pick-up
-            return timeline.READY_FOR_PICKUP_SELLER === true || timeline.READY_FOR_PICKUP_PPD === true;
-          case 7: // In Transit
-            return timeline.IN_TRANSIT === true;
-          case 8: // Delivered
-            return timeline.DELIVERED === true;
-          default:
-            return false;
-        }
-      } else {
-        switch (index) {
-          case 0: // Accepted
-            return timeline.ACCEPTED === true;
-          case 1: // Payment Initiated
-            return timeline.PAYMENT_INITIATED === true;
-          case 2: // Payment Verified
-            return timeline.PAYMENT_PROCESSING === true || timeline.ON_HOLD === true;
-          case 3: // On Hold
-            return timeline.ON_HOLD === true;
-          case 4: // Processing
-            return timeline.PROCESSING === true;
-          case 5: // Ready To Pick-up
-            return timeline.READY_FOR_PICKUP_SELLER === true;
-          case 6: // In Transit
-            return timeline.IN_TRANSIT === true;
-          case 7: // Delivered
-            return timeline.DELIVERED === true;
-          default:
-            return false;
-        }
-      }
-    }
-    // Fallback to index-based completion
-    return activeStepIndex >= 0 && index < activeStepIndex;
-  };
-  
-  const isStepActive = (index: number) => activeStepIndex >= 0 && index === activeStepIndex;
 
-
-  // Determine if On Hold actions should be shown
-
-
-  // Calculate progress fill width based on timeline or status
-  const calculateProgressWidth = () => {
-    const totalSteps = stepsToUse.length;
-    if (timeline) {
-      // Find the highest completed step index
-      let highestCompletedIndex = -1;
-      
-      if (timeline.ACCEPTED === true) highestCompletedIndex = 0;
-      if (timeline.PAYMENT_INITIATED === true) highestCompletedIndex = 1;
-      if (timeline.PAYMENT_PROCESSING === true) highestCompletedIndex = 2; // Payment Verified
-      if (timeline.ON_HOLD === true) highestCompletedIndex = isPpdrRFQ ? 4 : 3; // On Hold or Deliver to PPD
-      if (timeline.PROCESSING === true) highestCompletedIndex = isPpdrRFQ ? 5 : 4;
-      if (timeline.READY_FOR_PICKUP_SELLER === true || timeline.READY_FOR_PICKUP_PPD === true) highestCompletedIndex = isPpdrRFQ ? 6 : 5;
-      if (timeline.IN_TRANSIT === true) highestCompletedIndex = isPpdrRFQ ? 7 : 6;
-      if (timeline.DELIVERED === true) highestCompletedIndex = isPpdrRFQ ? 8 : 7;
-      
-      if (highestCompletedIndex < 0) return '0%';
-      if (highestCompletedIndex === 0) {
-        return `${(1 / (totalSteps - 1)) * 100}%`;
-      }
-      const progress = ((highestCompletedIndex + 0.5) / (totalSteps - 1)) * 100;
-      return `${Math.min(progress, 100)}%`;
-    }
-    
-    // Fallback to status-based calculation
-    if (activeStepIndex < 0) return '0%';
-    if (activeStepIndex === 0) {
-      return `${(1 / (totalSteps - 1)) * 100}%`;
-    }
-    const progress = ((activeStepIndex + 0.5) / (totalSteps - 1)) * 100;
-    return `${Math.min(progress, 100)}%`;
-  };
-  
 
   return (
     <div className={`${styles.progressTracker} ${className}`}>
-      {/* <div className={styles.stageLabelsContainer}>
-        <div className={styles.stageLabelWrapper} style={{ flex: communicationStageCount }}>
-          <div className={styles.stageLabel}>Communication Stage</div>
-        </div>
-        <div className={styles.stageLabelWrapper} style={{ flex: stepsToUse.length - communicationStageCount }}>
-          <div className={styles.stageLabel}>Delivery Stage</div>
-        </div>
-      </div>
-      <div className={styles.stepperContainer}>
-        <div className={styles.stepperLine}>
-          <div 
-            className={styles.stepperLineFill}
-            style={{ 
-              width: calculateProgressWidth()
-            }}
-          ></div>
-        </div>
-        <div className={styles.stepperSteps}>
-          {stepsToUse.map((step, index) => {
-            const completed = isStepCompleted(index);
-            const active = isStepActive(index);
-            
-            return (
-              <div key={step} className={styles.stepperStep}>
-                <div 
-                  className={`${styles.stepMarker} ${
-                    completed || active ? styles.stepMarkerActive : styles.stepMarkerInactive
-                  }`}
-                ></div>
-                <span 
-                  className={`${styles.stepLabel} ${
-                    completed || active ? styles.stepLabelActive : styles.stepLabelInactive
-                  }`}
-                >
-                  {step}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </div> */}
+     
       <OrderStatusStepper currentStatus={statusToUse} timeline={timeline} />
 
       {/* Pay Button Section - Show based on timeline and status */}
@@ -521,25 +350,7 @@ export default function RFQStatusTracker({
         </div>
       )}
 
-      {/* PPD RFQ Material Provisioning Sections */}
-      {poType === 'Ppd' && (<div className={styles.ppdMaterialSections}>
-        <div className={styles.materialHeader}>
-          <h3 className={styles.materialHeaderTitle}>
-            Material your need to provide to {ppdName || 'PPD'}
-          </h3>
-        </div>
-        
-        <MaterialProvisioningCard
-          materialName="Material"
-          materialIndex={0}
-          ppdName={ppdName || 'PPD'}
-          onOrderSelect={handleOrderSelect}
-          onOrderChange={handleOrderChange}
-          selectedOrders={selectedOrders[0] || []}
-          ppdPoId={poId || orderId}
-          productIdIndex={ppdrData?.getPPDRFQDetails?.data?.quote?.additionalRequiredProduct?.findIndex((m: any) => m.provider === 'Buyer' || m.provider === 'buyer')}
-        />
-      </div>)}
+ 
       {/* Seller Order Summary - Map transxOrderDetails array to show multiple cards */}
       {poType === 'Seller' && orderData?.transxOrderDetails && Array.isArray(orderData.transxOrderDetails) && orderData.transxOrderDetails.length > 0  && orderData?.remainingBoxes === 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', marginTop: '24px' }}>

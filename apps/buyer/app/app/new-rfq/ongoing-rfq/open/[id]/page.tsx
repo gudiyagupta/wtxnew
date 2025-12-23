@@ -56,6 +56,7 @@ import { usePathname } from 'next/navigation';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 import { PROFILE_LOG_ICON } from 'libs/shared/new-rfq/assets';
 import { AdditionalNotesSummaryCard, TransportDetailsCard } from '@wtx/shared/ui';
+import { AdditionalProductTable } from 'apps/buyer/components/rfq-components/additional-product-table';
 
 /**
  * Maps API response to QuoteCardData format
@@ -1109,39 +1110,8 @@ export default function QuoteDetailPage({
           {/* Required Materials Table - Only for PpdrRFQ */}
           {sourcing === 'PpdrRFQ' && ppdrData?.getPPDRFQDetails?.data?.quote?.additionalRequiredProduct && 
            ppdrData.getPPDRFQDetails.data.quote.additionalRequiredProduct.length > 0 && (
-            <div className={styles.materialsSection}>
-              <h2 className={styles.materialsTitle}>Required Materials</h2>
-              <div className={styles.materialsTableWrapper}>
-                <table className={styles.materialsTable}>
-                  <thead>
-                    <tr>
-                      <th>Material</th>
-                      <th>Unit Type</th>
-                      <th>Quantity</th>
-                      <th>Provider</th>
-                      <th>Mandatory</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ppdrData.getPPDRFQDetails.data.quote.additionalRequiredProduct.map((material: any, index: number) => (
-                      <tr key={material.productId || index}>
-                        <td>{material.name || '-'}</td>
-                        <td>{material.unit || '-'}</td>
-                        <td>{material.quantity || '-'}</td>
-                        <td>
-                          {material.provider === 'PPD' || material.provider === 'ppd'
-                            ? 'PPD will provide'
-                            : material.provider === 'Buyer' || material.provider === 'buyer'
-                            ? 'Buyer will Provide'
-                            : material.provider || '-'}
-                        </td>
-                        <td>{material.mandatory ? 'Yes' : 'No'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <AdditionalProductTable additionalRequiredProduct={ppdrData.getPPDRFQDetails.data.quote.additionalRequiredProduct} />
+           
           )}
 
          
