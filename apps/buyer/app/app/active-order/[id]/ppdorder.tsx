@@ -103,7 +103,7 @@ export default function PpdOrder({
     <>
       {/* Header Section */}
       <TopHeader
-        title={orderData.item?.name || orderData.productName || 'Order Details'}
+        title={orderData.title || 'Order Details'}
         backoption={true}
       />
 
@@ -157,7 +157,7 @@ export default function PpdOrder({
       </div>
 
       {/* Order Overview Section */}
-      <OrderOverview orderData={{ ...orderData, platformFeeItem }} />
+      <OrderOverview orderData={{ ...orderData, platformFeeItem , poType: 'Ppd' }} />
       <AdditionalProductTable
         additionalRequiredProduct={orderData.additionalRequiredProduct}
       />

@@ -1,0 +1,154 @@
+'use client';
+
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useMutation } from '@apollo/client';
+import { DISCONNECTED_PPD_ORDERS } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
+import toast from 'react-hot-toast';
+import {
+  MaterialProvisioningCardProps,
+  AdditionalRequiredProduct,
+  OrderData,
+} from './types';
+import { PendingActionList } from './components/PendingActionList';
+import { MaterialProvisioningCardContent } from './MaterialProvisioningCardContent';
+
+export default function MaterialProvisioningCard({
+  orderData,
+  refetchOrderDetails,
+}: MaterialProvisioningCardProps) {
+  const additionalRequiredProducts = useMemo(() => {
+    return (
+      orderData?.additionalRequiredProduct ||
+      []
+    );
+  }, [orderData]);
+
+  const ppdPoId = useMemo(() => {
+    return orderData?.ppdPo?.poId || orderData?.id || '';
+  }, [orderData]);
+
+  // Shared state for accordion expansion across all products
+  const [expandedAccordions, setExpandedAccordions] = useState<Record<string, boolean>>({});
+
+  // By default open the first accordion
+  useEffect(() => {
+    if (
+      additionalRequiredProducts.length > 0 &&
+      Object.keys(expandedAccordions).length === 0
+    ) {
+      setExpandedAccordions({ '0': true });
+    }
+  }, [additionalRequiredProducts, expandedAccordions]);
+
+  // Handle pending action - navigate to order details using seller PO id
+  const handlePendingAction = useCallback((poId: string) => {
+    window.location.href = `/app/active-order/${poId}?PoType=Seller`;
+  }, []);
+
+  // Handle change order from pending action table - disconnect order
+  const [disconnectFromPPDOrder] = useMutation(DISCONNECTED_PPD_ORDERS);
+
+  const handleChangeOrderFromTable = useCallback(async (item: AdditionalRequiredProduct, productIndex: number) => {
+    // First check if rfqId exists in additionalRequiredProduct
+    let rfqId = item.rfqId;
+
+    // If rfqId is not present, check in sellerOrderDetails
+    if (!rfqId && item.sellerPoId && orderData?.sellerOrderDetails) {
+      const matchingSellerOrder = orderData.sellerOrderDetails.find(
+        (sellerOrder) => sellerOrder.sellerPo?.poId === item.sellerPoId
+      );
+      if (matchingSellerOrder?.sellerPo?.rfqId) {
+        rfqId = matchingSellerOrder.sellerPo.rfqId;
+      }
+    }
+
+    // Fall back to sellerPoId if rfqId is still not found
+    const rfqOrPoId = rfqId || item.sellerPoId;
+
+    if (!rfqOrPoId) {
+      toast.error('RFQ ID or Seller PO ID is missing');
+      return;
+    }
+
+    if (!ppdPoId) {
+      toast.error('PPD PO ID is missing');
+      return;
+    }
+
+    try {
+      const { data } = await disconnectFromPPDOrder({
+        variables: {
+          input: {
+            ppdPoId: ppdPoId,
+            productIdIndex: productIndex.toString(),
+            rfqId: rfqOrPoId,
+          },
+        },
+      });
+
+      if (data?.disconnectFromPPDOrder?.success) {
+        toast.success(
+          data.disconnectFromPPDOrder.message || 'Order disconnected successfully'
+        );
+        // Refetch order details instead of reloading
+        if (refetchOrderDetails) {
+          await refetchOrderDetails();
+        } else {
+          setTimeout(() => {
+            window.location.reload();
+          }, 1000);
+        }
+      } else {
+        toast.error(
+          data?.disconnectFromPPDOrder?.message || 'Failed to disconnect order'
+        );
+      }
+    } catch (error: unknown) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'Failed to disconnect order';
+      console.error('Error disconnecting order:', error);
+      toast.error(errorMessage);
+    }
+  }, [disconnectFromPPDOrder, ppdPoId, orderData, refetchOrderDetails]);
+
+  return (
+    <>
+      {/* Pending Action List - Above All Product Sections */}
+      <PendingActionList
+        materials={additionalRequiredProducts}
+        onPendingAction={handlePendingAction}
+        onChangeOrder={handleChangeOrderFromTable}
+      />
+     
+
+      {/* Product Accordions */}
+      {additionalRequiredProducts.map(
+        (material: AdditionalRequiredProduct, materialIndex: number) => {
+          // Skip rendering accordion and tables if sellerPoId or rfqId is present
+          if (material?.sellerPoId || material?.rfqId) {
+            return null;
+          }
+
+          const materialName = material?.name || 'Material';
+          const productIdIndex = materialIndex;
+
+          return (
+            <MaterialProvisioningCardContent
+              key={material?.productId || materialIndex}
+              materialName={materialName}
+              productIdIndex={productIdIndex}
+              ppdPoId={ppdPoId}
+              orderData={orderData}
+              expandedAccordions={expandedAccordions}
+              setExpandedAccordions={setExpandedAccordions}
+              onPendingAction={handlePendingAction}
+              onChangeAction={handleChangeOrderFromTable}
+              refetchOrderDetails={refetchOrderDetails}
+            />
+          );
+        }
+      )}
+    </>
+  );
+}
+
