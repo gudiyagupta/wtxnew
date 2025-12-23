@@ -1,18 +1,28 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { GET_RFQ_VIEW_DETAIL } from '../../graphql/queries/index';
 import styles from './rfq-quote.module.css';
-import TopPanel from './components/TopPanel';
+import {
+  PageHeader,
+  Badge,
+  RFQDetailsCard,
+  QuoteDetailsCard,
+  TransportDetailsCard,
+  AdditionalNotesSummaryCard,
+  ChangeRequestCard,
+  Spinner,
+} from '@wtx/shared/ui';
+import BuyerProfileModal from './components/BuyerProfileModal';
 
 const RfqDetailsView: React.FC = () => {
   const router = useRouter();
   const params = useParams();
   const rfqId = params?.id as string;
-  const [activePackageIndex, setActivePackageIndex] = React.useState(0);
+  const [isProfileModalOpen, setIsProfileModalOpen] = React.useState(false);
 
   // Fetch RFQ details
   const { data, loading, error } = useQuery(GET_RFQ_VIEW_DETAIL, {
@@ -31,9 +41,39 @@ const RfqDetailsView: React.FC = () => {
   const firstChangeRequest = changeRequest?.[0];
   const hasChangeRequest = !!firstChangeRequest?.message;
 
-  const formatDate = (date: string) => {
-    if (!date) return '';
-    return moment(date).format('DD MMM YYYY h:mm A');
+  const formatDate = (dateValue: any, format: string = 'MM/DD/YYYY, HH:mm'): string => {
+    if (!dateValue) return 'N/A';
+    try {
+      const date = new Date(dateValue);
+      if (isNaN(date.getTime())) return 'N/A';
+      if (format === 'MM/DD/YYYY, HH:mm') {
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const year = date.getFullYear();
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        return `${month}/${day}/${year}, ${hours}:${minutes}`;
+      }
+      return moment(dateValue).format(format);
+    } catch {
+      return 'N/A';
+    }
+  };
+
+  const formatRelativeTime = (date: string): string => {
+    if (!date) return 'Recently';
+    const dateObj = new Date(date);
+    const now = new Date();
+    const diffMs = now.getTime() - dateObj.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins} ${diffMins === 1 ? 'Minute' : 'Minutes'} Ago`;
+    if (diffHours < 24) return `${diffHours} ${diffHours === 1 ? 'Hour' : 'Hours'} Ago`;
+    if (diffDays < 7) return `${diffDays} ${diffDays === 1 ? 'Day' : 'Days'} Ago`;
+    return dateObj.toLocaleDateString();
   };
 
   const formatAddress = (address: any) => {
@@ -56,17 +96,114 @@ const RfqDetailsView: React.FC = () => {
     return parts.join(', ') || '—';
   };
 
+  const handleBack = () => {
+    router.back();
+  };
+
   const handleUpdateQuotation = () => {
     router.push(`/app/new-rfq-details/${rfqId}?mode=update`);
   };
+
+  const handleReplyOnChat = () => {
+    router.push('/app/message');
+  };
+
+  const handleViewProfile = () => {
+    if (!rfqData?.buyerId) {
+      console.error('Buyer ID not available');
+      return;
+    }
+    setIsProfileModalOpen(true);
+  };
+
+  const handleCloseProfileModal = () => {
+    setIsProfileModalOpen(false);
+  };
+
+  // Map data for shared components
+  const rfqDetailsForCard = useMemo(() => {
+    if (!rfqData) return undefined;
+    return {
+      id: rfqData.id,
+      productName: rfqData.productName,
+      categoryName: rfqData.category,
+      createdAt: rfqData.createdAt,
+      expiryDate: rfqData.expiryDate,
+      quantity: String(rfqData.quantity || ''),
+      unit: rfqData.unit,
+      detailRequirements: rfqData.detailRequirements,
+      integrityTracker: rfqData.integrityTracker,
+      expectedPrice: rfqData.expectedPrice,
+      productUnitPrice: rfqData.productQuotePrice,
+      price: rfqData.productQuotePrice,
+      buyerData: {
+        image: rfqData.buyerImage,
+        address: rfqData.buyerAddress ? [rfqData.buyerAddress] : [],
+        buyerRating: rfqData.buyerRating,
+        buyerName: rfqData.buyerName,
+      },
+      buyerName: rfqData.buyerName,
+      address: rfqData.buyerAddress,
+    };
+  }, [rfqData]);
+
+  const attachmentsForCard = useMemo(() => {
+    if (!rfqData?.attachments) return [];
+    return rfqData.attachments.map((att: any) => ({
+      id: att.id,
+      url: att.url,
+      type: att.type,
+      name: att.name || att.desc,
+    }));
+  }, [rfqData]);
+
+  const businessDetailsForCard = useMemo(() => {
+    if (!rfqData) return undefined;
+    return {
+      businessName: rfqData.buyerName || rfqData.businessName,
+      companyName: rfqData.businessName,
+      rating: rfqData.buyerRating,
+      ratingValue: rfqData.buyerRating,
+      address: rfqData.buyerAddress ? [rfqData.buyerAddress] : [],
+    };
+  }, [rfqData]);
+
+  const businessAddressForCard = useMemo(() => {
+    if (!rfqData?.buyerAddress) return undefined;
+    return {
+      address_line1: rfqData.buyerAddress.addressLine1,
+      addressLine1: rfqData.buyerAddress.addressLine1,
+      address_line2: rfqData.buyerAddress.addressLine2,
+      addressLine2: rfqData.buyerAddress.addressLine2,
+      city: rfqData.buyerAddress.city,
+      state: rfqData.buyerAddress.state,
+      country: rfqData.buyerAddress.country,
+      postal_code: rfqData.buyerAddress.pincode,
+      postalCode: rfqData.buyerAddress.pincode,
+      zipCode: rfqData.buyerAddress.pincode,
+    };
+  }, [rfqData]);
+
+  // Calculate expiry days
+  const expiryDays = useMemo(() => {
+    if (!rfqData?.expiryDate) return null;
+    const now = new Date();
+    const expiry = new Date(rfqData.expiryDate);
+    const diffInMs = expiry.getTime() - now.getTime();
+    const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
+    if (Number.isNaN(diffInDays)) return null;
+    return diffInDays;
+  }, [rfqData]);
 
   if (loading) {
     return (
       <div className={styles.pageWrapper} style={{ paddingTop: 12 }}>
         <div className={styles.inner}>
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-            <div>Loading...</div>
-          </div>
+          <Spinner show={loading}>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
+              <div>Loading...</div>
+            </div>
+          </Spinner>
         </div>
       </div>
     );
@@ -85,59 +222,86 @@ const RfqDetailsView: React.FC = () => {
   }
 
   const packages = rfqData.packageDimensions || [];
-  const activePackage = packages[activePackageIndex] ?? packages[0];
   const requiredMaterials = rfqData.additionalRequiredProduct || [];
   const quotationDate = formatDate(rfqData.quoteUpdated || rfqData.createdAt);
-  const estimatedTime = rfqData.estimatedDeliveryTime?.[0] || rfqData.estimateTime || '—';
-  const expiryDate = rfqData.expiryDate ? moment(rfqData.expiryDate).fromNow() : '—';
+  const estimatedTime = rfqData.estimatedDeliveryTime?.[0] || rfqData.estimateTime || 'N/A';
+  const expiryDate = rfqData.expiryDate ? formatRelativeTime(rfqData.expiryDate) : 'N/A';
 
   return (
     <div className={styles.pageWrapper} style={{ paddingTop: 12 }}>
       <div className={styles.inner}>
-        {/* Top Card */}
-        <TopPanel 
-          isViewRfq 
-          isChangeRequest={!!hasChangeRequest} 
-          rfqData={rfqData}
-          onUpdateQuotation={hasChangeRequest ? handleUpdateQuotation : undefined}
+        {/* Page Header */}
+        <PageHeader
+          title="Ongoing RFQ Details"
+          onBack={handleBack}
+          leftBadges={
+            <>
+              <Badge variant="active">Active</Badge>
+              <Badge>Open RFQ</Badge>
+              <Badge>For PPD</Badge>
+            </>
+          }
+          rightBadges={
+            expiryDays !== null && expiryDays > 0 ? (
+              <Badge variant="days">Expiring in {expiryDays} More Days</Badge>
+            ) : null
+          }
         />
 
-        {/* Quote Details */}
-        <section className={styles.sectionCard} style={{ marginTop: 16 }}>
-          <header className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Quote Details</h2>
-          </header>
-          <div className={styles.tableResponsive}>
-            <table className={styles.table}>
-              <tbody>
-                <tr>
-                  <td>Quotation Date</td>
-                  <td>{quotationDate}</td>
-                  <td>Qty for quote</td>
-                  <td>{rfqData.quantity || '—'}</td>
-                </tr>
-                <tr>
-                  <td>Estimated Preparation Time (days)</td>
-                  <td>{estimatedTime}</td>
-                  <td>Integrity Tracker Required</td>
-                  <td>{rfqData.integrityTracker ? 'Yes' : 'No'}</td>
-                </tr>
-                <tr>
-                  <td>Product Quote Price ($)</td>
-                  <td>${rfqData.productQuotePrice || '—'}</td>
-                  <td>Expiring in</td>
-                  <td>{expiryDate}</td>
-                </tr>
-                <tr>
-                  <td>Total Estimated Value ($)</td>
-                  <td>${rfqData.totalEstimatedValue || rfqData.overallPrice || '—'}</td>
-                  <td />
-                  <td />
-                </tr>
-              </tbody>
-            </table>
+        {/* Change Request Card */}
+        {hasChangeRequest && (
+          <div style={{ marginTop: 16 }}>
+            <ChangeRequestCard
+              buyerBusinessName={rfqData.buyerName || rfqData.businessName}
+              changeRequest={changeRequest}
+              updatedAt={firstChangeRequest?.updatedAt || rfqData.updatedAt}
+              onUpdateQuotation={handleUpdateQuotation}
+              onReplyOnChat={handleReplyOnChat}
+              formatRelativeTime={formatRelativeTime}
+            />
           </div>
-        </section>
+        )}
+
+        {/* RFQ Details Card */}
+        <div style={{ marginTop: 16 }}>
+          <RFQDetailsCard
+            rfqDetails={rfqDetailsForCard}
+            attachments={attachmentsForCard}
+            businessDetails={businessDetailsForCard}
+            businessAddress={businessAddressForCard}
+            onViewProfile={handleViewProfile}
+            formatDate={formatDate}
+          />
+        </div>
+
+        {/* Quote Details Card */}
+        <div style={{ marginTop: 16 }}>
+          <QuoteDetailsCard
+            quotationDate={quotationDate}
+            estimatedPreparationText={String(estimatedTime)}
+            productQuotePrice={
+              rfqData.productQuotePrice
+                ? `$${Number(rfqData.productQuotePrice).toLocaleString('en-US', {
+                    maximumFractionDigits: 2,
+                  })}`
+                : 'N/A'
+            }
+            totalEstimatedValue={
+              rfqData.totalEstimatedValue || rfqData.overallPrice
+                ? `$${Number(rfqData.totalEstimatedValue || rfqData.overallPrice).toLocaleString('en-US', {
+                    maximumFractionDigits: 2,
+                  })}`
+                : 'N/A'
+            }
+            quantityText={
+              rfqData.quantity
+                ? `${rfqData.quantity}${rfqData.unit ? ` ${rfqData.unit}` : ''}`
+                : 'N/A'
+            }
+            integrityTrackerText={rfqData.integrityTracker ? 'Yes' : 'No'}
+            expiringInText={expiryDate}
+          />
+        </div>
 
         {/* Required Materials */}
         {requiredMaterials.length > 0 && (
@@ -174,83 +338,71 @@ const RfqDetailsView: React.FC = () => {
 
         {/* Transport Details */}
         {packages.length > 0 && (
-          <section className={styles.sectionCard} style={{ marginTop: 16 }}>
-            <header className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>Transport Details</h2>
-            </header>
-            <div className={styles.transportGrid}>
-              <div className={styles.packageList}>
-                {packages.map((p: any, idx: number) => {
-                  const isOpen = activePackageIndex === idx;
-
-                  return (
-                    <div key={idx} className={`${styles.packageItem} ${isOpen ? styles.isOpen : ''}`}>
-                      <button
-                        type="button"
-                        className={styles.packageHeader}
-                        onClick={() => setActivePackageIndex(idx)}
-                        aria-expanded={isOpen}
-                        aria-controls={`package-${idx}`}
-                      >
-                        <span className={styles.packageTitle}>Package {idx + 1}</span>
-                        <span className={styles.packageToggle}>{isOpen ? '-' : '+'}</span>
-                      </button>
-                      {isOpen && (
-                        <div id={`package-${idx}`} className={styles.packageBody}>
-                          <div className={styles.packageSection}>
-                            <div className={styles.packageSectionTitle}>Package dimension/weight</div>
-                            <div className={styles.packageGrid}>
-                              <span className={styles.packageLabel}>Length</span>
-                              <span className={styles.packageValue}>{p.length ? `${p.length} ${p.unit || p.measurementUnit || ''}` : '—'}</span>
-                              <span className={styles.packageLabel}>Width</span>
-                              <span className={styles.packageValue}>{p.width ? `${p.width} ${p.unit || p.measurementUnit || ''}` : '—'}</span>
-                              <span className={styles.packageLabel}>Height</span>
-                              <span className={styles.packageValue}>{p.height ? `${p.height} ${p.unit || p.measurementUnit || ''}` : '—'}</span>
-                              <span className={styles.packageLabel}>Weight (Per Box)</span>
-                              <span className={styles.packageValue}>{p.weight ? `${p.weight} ${p.unit || p.measurementUnit || ''}` : '—'}</span>
-                              <span className={styles.packageLabel}>No. of Boxes</span>
-                              <span className={styles.packageValue}>{p.boxCount || '—'}</span>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {activePackage && (
-                <div className={styles.addressPanel}>
-                  <div className={styles.addressSection}>
-                    <div className={styles.addressTitle}>Materials Delivery Address for Preparation</div>
-                    <div className={styles.addressText}>
-                      {formatAddress(rfqData.materialsDeliveryAddress || rfqData.pickupAddress)}
-                    </div>
-                  </div>
-                  <div className={styles.addressSection}>
-                    <div className={styles.addressTitle}>Pickup Address for final delivery</div>
-                    <div className={styles.addressText}>
-                      {formatAddress(rfqData.pickUpAddress || rfqData.pickupAddress)}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </section>
+          <div style={{ marginTop: 16 }}>
+            <TransportDetailsCard
+              packages={packages.map((p: any) => ({
+                length: p.length,
+                width: p.width,
+                height: p.height,
+                measurementUnit: p.measurementUnit || p.unit,
+                weight: p.weight,
+                unit: p.unit,
+                boxCount: p.boxCount,
+              }))}
+              trackerData={
+                rfqData.integrityTracker && rfqData.trackerRequired
+                  ? {
+                      trackerRequired: rfqData.trackerRequired,
+                      trackerCost: rfqData.trackerCost,
+                    }
+                  : null
+              }
+              pickupAddress={
+                rfqData.pickUpAddress || rfqData.pickupAddress
+                  ? {
+                      firmName: rfqData.buyerName || rfqData.businessName,
+                      addressLine1:
+                        (rfqData.pickUpAddress || rfqData.pickupAddress)?.addressLine1 ||
+                        (typeof (rfqData.pickUpAddress || rfqData.pickupAddress) === 'string'
+                          ? ''
+                          : ''),
+                      addressLine2:
+                        (rfqData.pickUpAddress || rfqData.pickupAddress)?.addressLine2 || '',
+                      city: (rfqData.pickUpAddress || rfqData.pickupAddress)?.city || '',
+                      state: (rfqData.pickUpAddress || rfqData.pickupAddress)?.state || '',
+                      country: (rfqData.pickUpAddress || rfqData.pickupAddress)?.country || '',
+                      zipCode:
+                        (rfqData.pickUpAddress || rfqData.pickupAddress)?.zipCode ||
+                        (rfqData.pickUpAddress || rfqData.pickupAddress)?.pincode ||
+                        '',
+                      contactPerson: rfqData.buyerName || '',
+                      phoneNumber: rfqData.phoneNo || '',
+                    }
+                  : null
+              }
+              integrityTracker={rfqData.integrityTracker}
+              farmName={rfqData.buyerName || rfqData.businessName}
+            />
+          </div>
         )}
 
         {/* Additional Notes */}
-        <section className={styles.sectionCard} style={{ marginTop: 16 }}>
-          <header className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Additional Notes</h2>
-          </header>
-          <div className={styles.sectionContent} style={{ padding: 16 }}>
-            {rfqData.quoteAdditionalNotes || rfqData.additionalNotes || 'No additional notes provided.'}
-          </div>
-          <div style={{ marginTop: 12, color: '#111827', fontWeight: 600, padding: 16, borderTop: '1px solid #e5e7eb' }}>
-            Further Negotiation Possible: {rfqData.furtherNegotiationPossible ? 'Yes' : 'No'}
-          </div>
-        </section>
+        <div style={{ marginTop: 16 }}>
+          <AdditionalNotesSummaryCard
+            notes={rfqData.quoteAdditionalNotes || rfqData.additionalNotes || 'N/A'}
+            furtherNegotiationText={rfqData.furtherNegotiationPossible ? 'Yes' : 'No'}
+          />
+        </div>
+
+        {/* Profile Modal */}
+        {rfqData?.buyerId && (
+          <BuyerProfileModal
+            isOpen={isProfileModalOpen}
+            onClose={handleCloseProfileModal}
+            buyerId={rfqData.buyerId}
+            userType="BUYER"
+          />
+        )}
       </div>
     </div>
   );

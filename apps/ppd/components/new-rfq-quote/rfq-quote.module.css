@@ -120,9 +120,9 @@
 }
 .sectionTitle {
   margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #0f172a;
+  font-size: 18px;
+  font-weight: 700;
+  color: #404040;
 }
 
 .fieldGroup {
@@ -777,6 +777,8 @@
   text-align: left;
   border-bottom: 1px solid #e5e7eb;
   vertical-align: middle;
+  border-right: 1px solid #dfdfdf;
+  padding: 9px 16px;
 }
 
 .table th {
@@ -788,17 +790,19 @@
 }
 
 .table td {
-  padding: 0;
+  /* padding: 0; */
   font-size: 14px;
+}
+
+.table tr:last-child td {
+  border-bottom: 1px solid #e5e7eb !important;
 }
 
 .table input,
 .table select {
   width: 100%;
-  padding: 8px 10px;
+  /* padding: 8px 10px; */
   border: none;
-  border-bottom: 1px solid #d1d5db;
-  border-right: 1px solid #d1d5db;
   font-size: 13px;
 }
 
@@ -850,8 +854,9 @@
 .addMoreButton{
   background: transparent;
   border:none;
-  color: #393939;
+  color: #0088FF;
   font-size: 16px;
+  font-weight: 400;
   cursor: pointer;
   transition: all 0.2s ease;
   padding: 16px;

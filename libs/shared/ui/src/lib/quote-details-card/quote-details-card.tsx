@@ -26,14 +26,22 @@ export const QuoteDetailsCard: React.FC<QuoteDetailsCardProps> = ({
   integrityTrackerText = 'N/A',
   expiringInText = 'N/A',
   productImageUrl,
-  productName = 'N/A',
-  productMeta = '',
+  productName,
+  productMeta,
   ratingValue,
 }) => {
   const ratingText =
     ratingValue !== undefined && ratingValue !== null
       ? Number(ratingValue).toFixed(1)
       : undefined;
+
+  // Only show product section if at least one product-related prop is explicitly provided
+  const shouldShowProductSection = Boolean(
+    productImageUrl || 
+    (productName && productName !== 'N/A') || 
+    (productMeta && productMeta.trim() !== '') || 
+    ratingText
+  );
 
   return (
     <div className={styles.card}>
@@ -77,30 +85,36 @@ export const QuoteDetailsCard: React.FC<QuoteDetailsCardProps> = ({
         </div>
       </div>
 
-      <div className={styles.productRow}>
-        <div className={styles.productImageWrapper}>
-          {productImageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={productImageUrl}
-              alt={productName}
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-          ) : null}
-        </div>
-
-        <div className={styles.productDetails}>
-          <h4 className={styles.productName}>{productName}</h4>
-          {productMeta && <p className={styles.productMeta}>{productMeta}</p>}
-        </div>
-
-        {ratingText && (
-          <div className={styles.ratingBox}>
-            <span>{ratingText}</span>
-            <span className={styles.ratingStar}>★</span>
+      {shouldShowProductSection && (
+        <div className={styles.productRow}>
+          <div className={styles.productImageWrapper}>
+            {productImageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={productImageUrl}
+                alt={productName || 'Product'}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            ) : null}
           </div>
-        )}
-      </div>
+
+          <div className={styles.productDetails}>
+            {productName && productName !== 'N/A' && (
+              <h4 className={styles.productName}>{productName}</h4>
+            )}
+            {productMeta && productMeta.trim() !== '' && (
+              <p className={styles.productMeta}>{productMeta}</p>
+            )}
+          </div>
+
+          {ratingText && (
+            <div className={styles.ratingBox}>
+              <span>{ratingText}</span>
+              <span className={styles.ratingStar}>★</span>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

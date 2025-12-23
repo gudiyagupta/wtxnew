@@ -446,7 +446,7 @@ const RfqSubmit = () => {
 
         if (result?.sendQuotation?.success) {
           toast.success(result.sendQuotation.message || 'Quote submitted successfully!');
-          router.push(`/app/onGoing-rfq-view-quote/${rfqId}`);
+          router.push(`/app/ongoing-rfq`);
         } else {
           toast.error(result?.sendQuotation?.message || 'Failed to submit quote');
         }
