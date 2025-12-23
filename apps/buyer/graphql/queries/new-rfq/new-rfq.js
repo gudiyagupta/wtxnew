@@ -1602,6 +1602,15 @@ mutation GenerateQRDataB2B($poId: String!) {
   }
 }
 `
+export const GENERATE_LABEL=gql`
+query GenerateLabel($poId: String!) {
+  generateLabel(poId: $poId) {
+    message
+    success
+    labelUrl
+  }
+}
+`
 
 export const GET_PPDRFQ_DETAILS = gql`
   query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {

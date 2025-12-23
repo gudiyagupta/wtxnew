@@ -45,6 +45,7 @@ interface RFQStatusTrackerProps {
   onPayButtonClick?: () => void;
   showPayButton?: boolean;
   onGenerateQR?: () => void;
+  onShippingLabel?:any;
   qrLoading?: boolean;
   refetchOrderDetails?: () => void;
   // Props for SellerOrderSummary
@@ -97,6 +98,7 @@ export default function RFQStatusTrackerGox({
   orderId,
   onGenerateQR,
   qrLoading,
+  onShippingLabel,
 }: RFQStatusTrackerProps) {
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -300,6 +302,7 @@ export default function RFQStatusTrackerGox({
               statusToUse === 'PROCESSING' ? (
                 <button
                 className={styles.secondaryButton}
+                onClick={onShippingLabel}
               >Shipping Label</button>
             ) : ''}
           </div>
