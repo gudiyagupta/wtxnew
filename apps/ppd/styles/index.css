@@ -3623,10 +3623,11 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 
 #google_translate_element {
-  width: 40px;
+  width: 100px;
   float: right;
   text-align: right;
   display: block;
+  margin-bottom: 6px;
 }
 
 .goog-te-banner-frame.skiptranslate {
