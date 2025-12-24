@@ -82,11 +82,6 @@ export const removeEmptyKeys = (obj: any) => {
     )
   );
 };
-
-export const formatDate = (dateValue: any, format?: any) => {
-  const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
-  return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
-};
 // ai queries
 export const fetchAiQuery = async (user_query: string , page?: string) => {
   const authToken = typeof window !== "undefined" ? Cookies.get("accessToken") : "";

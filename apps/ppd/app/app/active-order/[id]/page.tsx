@@ -17,7 +17,7 @@ import PackageSelectionModal from 'apps/ppd/components/modal/PackageSelectionMod
 import ConfirmationModal from 'apps/ppd/components/modal/ConfirmationModal';
 import ShowQRPickupModal from 'apps/ppd/components/modal/ShowQRPickupModal';
 import { PageHeader, Badge, RFQDetailsCard, TransportDetailsCard, AdditionalNotesSummaryCard } from '@wtx/shared/ui';
-import { formatDate } from 'apps/ppd/utils/functions';
+import { formatDate } from 'apps/ppd/utils/utils';
 import styles from './page.module.css';
 import NftSentCard from 'apps/ppd/app/nft-card/nft-sent/page';
 import NftReceivedCard from 'apps/ppd/app/nft-card/nft-received/page';
