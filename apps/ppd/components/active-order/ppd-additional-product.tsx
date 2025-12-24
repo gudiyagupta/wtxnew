@@ -6,7 +6,6 @@ import styles from './ppd-additional-product.module.css';
 import alertBadge from '../../assets/question-badge.png';
 import { ConfirmItemsModal } from '../modal/confirm-items-modal';
 import QRCodeModal from '../modal/qr-code-modal';
-import NftReceivedCard from '../nft-received/page';
 
 interface DriverData {
   firstName?: string;

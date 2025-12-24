@@ -4,7 +4,7 @@ import moment from 'moment';
 import { Star } from 'apps/seller/components/star/star';
 import { CheckCircle2 } from 'lucide-react';
 import { useQuery } from '@apollo/client';
-import { GET_PLATFORM_FEE } from 'apps/seller/graphql/queries/payment';
+import { GET_PLATFORM_FEE } from 'apps/ppd/graphql/queries/new-rfq';
 import { useMemo } from 'react';
 import styles from './order-overview.module.css';
 
