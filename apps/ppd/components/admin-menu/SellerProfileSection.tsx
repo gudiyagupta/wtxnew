@@ -9,10 +9,7 @@ import starIcon from 'libs/shared/ui/src/assets/Star 28.svg';
 interface SellerProfileSectionProps {
   sellerData: {
     fullName?: string;
-    images?: Array<{
-      url?: string;
-      type?: string;
-    }>;
+    image?: any
     step1Data?: {
       addresses?: Array<{
         city?: string;
@@ -42,12 +39,11 @@ export default function SellerProfileSection({
   const [imageError, setImageError] = useState(false);
   
   const profileImageUrl = useMemo(() => {
-    if (sellerData?.images && sellerData.images.length > 0) {
-      const profileImage = sellerData.images.find(img => img.type === 'profile');
-      return profileImage?.url || sellerData.images[0]?.url;
+    if (sellerData?.image) {
+      return sellerData.image 
     }
     return null;
-  }, [sellerData?.images]);
+  }, [sellerData?.image]);
 
   const hasProfileImage = useMemo(() => {
     return profileImageUrl && !imageError;

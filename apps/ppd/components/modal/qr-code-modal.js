@@ -1,129 +1,211 @@
+'use client';
 import React, { useState } from 'react';
+import { CONFIRM_DELIVERY_QR_SCAN } from 'apps/ppd/graphql/queries/new-rfq';
 import QrScanner from 'react-qr-scanner';
-import { useMutation } from '@apollo/client';
-import toast from 'react-hot-toast';
-import { Spinner } from '@wtx/shared/ui';
 
-import CloseIcon from '../../assets/Close.png';
-import { VERIFY_QR_FOR_PPD } from '../../graphql/mutation/query/index';
+import toast from 'react-hot-toast';
+import { useMutation } from '@apollo/client';
+import styles from './qr.module.css';
 
 const QRCodeModal = (props) => {
   const [scanned, setScanned] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  const { setshowNftReceivedCard, handleClick, setFlyDown, setFlyUp } = props;
-
-  const [verifyQRPPD] = useMutation(VERIFY_QR_FOR_PPD);
-
-  const callQuery = async (senderId, poId) => {
-    const toastId = toast.loading('NFT is being transferred...');
-    setLoading(true);
+  const { setshowNftReceivedCard, setFlyDown, type, displaydata } = props;
+  const [verifyQRPPD] = useMutation(CONFIRM_DELIVERY_QR_SCAN);
+  const formatDate = (dateString) => {
+    if (!dateString) return 'N/A';
+    try {
+      return new Date(dateString).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    } catch {
+      return dateString;
+    }
+  };
+  const callQuery = async (senderId, poId, mainOrderId) => {
     try {
       const { data } = await verifyQRPPD({
         variables: {
-          poId: poId,
           senderId: senderId,
+          transxOrderId: poId,
+          poId: mainOrderId,
         },
       });
+
       if (data?.verifyQRPPD?.success) {
         toast.dismiss(toastId);
-        toast.success(data?.verifyQRPPD?.message);
+        SuccessId = toast.loading('NFT is being transferred...');
         props.onClose();
-        setshowNftReceivedCard(true);
-        setFlyDown(true);
-        setFlyUp(false);
+        // setshowNftReceivedCard(true);
+        setTimeout(() => {
+          toast.dismiss(SuccessId);
+        }, 1000);
+        // setFlyDown(true);
         setTimeout(() => {
           setFlyDown(false);
-          refetch();
         }, 500);
-
-        setLoading(false);
+        setTimeout(() => {
+          window.location.reload();
+        }, 5000);
       } else {
+        toast.error(data?.verifyQRPPD?.message || 'Failed to confirm delivery');
+        props.onClose();
         toast.dismiss(toastId);
-        toast.error(data?.verifyQRPPD?.message);
-        setLoading(false);
+        // setshowNftReceivedCard(false);
       }
     } catch (err) {
-      toast.dismiss(toastId);
       console.log(err);
-      toast.error(err.message);
-      setLoading(false);
+      toast.error(err.message || 'An error occurred while confirming delivery');
+      toast.dismiss(toastId);
+      // setshowNftReceivedCard(false);
     }
   };
+  let toastId;
+  let SuccessId;
 
   const handleScan = (result) => {
-    // Extract query parameters
-    if (result && !scanned) {
-      const urlObj = new URL(result?.text);
+    if (!result || scanned) return;
+
+    // react-qr-scanner returns the decoded string, not an object.
+    const qrText =
+      typeof result === 'string' ? result : result?.text || result?.data || '';
+
+    if (!qrText) {
+      toast.error('Invalid QR code');
+      return;
+    }
+
+    try {
+      const urlObj = new URL(qrText);
+      console.log('qrText', qrText);
+      console.log('urlObj', urlObj);
       setScanned(true);
+      toastId = toast.loading('QR scanning..');
       const params = new URLSearchParams(urlObj.search);
+      console.log('params', params);
       const senderId = params.get('senderId');
       const poId = params.get('poId');
-      callQuery(senderId, poId);
+      const mainOrderId = params.get('mainOrderId');
+      callQuery(senderId, poId, mainOrderId);
+    } catch (error) {
+      console.log('QR parse error', error);
+      toast.error('Could not read QR code');
     }
   };
 
   const handleError = (err) => {
-    console.error(err);
+    console.log('error', err);
+    toast.error(err);
+    toast.dismiss(toastId);
   };
 
   return (
-    <>
-      <Spinner show={loading}>
-        <div className="modal-wrapper">
-          <div
-            className="modal show d-block"
-            style={{
-              background: ' #00000080',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            id="exampleModalCenter"
-            role="dialog"
-            aria-labelledby="exampleModalCenterTitle"
-            aria-hidden="true"
-          >
-            <div
-              className="modal-dialog  modal-dialog-centered modal-sm justify-content-center"
-              role="document"
+    <div
+      className="modal show d-block"
+      style={{ background: '#00000080' }}
+      id="qrPickupModal"
+      role="dialog"
+      aria-labelledby="qrPickupModalTitle"
+      aria-hidden="true"
+      onClick={props.onClose}
+    >
+      <div
+        className="modal-dialog modal-dialog-centered"
+        role="document"
+        onClick={(e) => e.stopPropagation()}
+        style={{ width: '410px' }}
+      >
+        <div className="modal-content" style={{ borderRadius: '10px' }}>
+          <div className="d-flex justify-content-end pt-2 pe-2 close_icon">
+            <span
+              className="cursor-pointer"
+              onClick={props.onClose}
+              style={{ fontSize: '24px', color: '#667085', padding: '4px 8px' }}
             >
-              <div
-                className="modal-content position-relative"
-                style={{ width: 300 }}
-              >
-                <div
-                  className="position-absolute cursor-pointer"
-                  style={{ right: '10px', top: '10px', zIndex: 999 }}
-                >
-                  <img
-                    src={CloseIcon.src}
-                    alt="close"
-                    className="cursor-pointer"
-                    onClick={() => props.onClose()}
-                  />
-                </div>
+              ×
+            </span>
+          </div>
+          <div className="modal-body">
+            <div className="col-lg-3 col-md-4 col-12 mb-lg-0 w-100">
+              <div className="container">
+                <div className="row">
+                  {/* QR Code Section */}
+                  <div className="d-flex justify-content-center mb-3">
+                    <QrScanner
+                      delay={300}
+                      constraints={{ video: { facingMode: 'environment' } }}
+                      onError={handleError}
+                      onScan={handleScan}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                      }}
+                    />
+                  </div>
 
-                <div className="modal-header">
-                  <h5 className="mt-4">Camera Open for QR Scan</h5>
-                </div>
-                <div
-                  className="modal-body px-3 py-1"
-                  style={{ marginTop: '-20px', background: '' }}
-                >
-                  <QrScanner
-                    delay={300}
-                    onError={handleError}
-                    onScan={handleScan}
-                    style={{ width: '100%' }}
-                  />
+                  {/* Title */}
+                  <div className="text-center">
+                    <h3 className={styles.qrTitle}> Scan QR from Driver App</h3>
+                  </div>
+
+                  {/* Details Section */}
+                  <div className={styles.detailsSection}>
+                    <div className={styles.detailRow}>
+                      <span className={styles.detailLabel}>
+                        Assigned Drive:
+                      </span>
+                      <span className={styles.detailValue}>
+                        {displaydata?.assignedDriverName || 'N/A'}
+                      </span>
+                    </div>
+                    <div className={styles.detailRow}>
+                      <span className={styles.detailLabel}>
+                        Connect Number:
+                      </span>
+                      <span className={styles.detailValue}>
+                        {displaydata?.connectNumber || 'N/A'}
+                      </span>
+                    </div>
+                    <div className={styles.detailRow}>
+                      <span className={styles.detailLabel}>Vehicle:</span>
+                      <span className={styles.detailValue}>
+                        {displaydata?.assignedVehicleType || 'N/A'}
+                      </span>
+                    </div>
+                    <div className={styles.detailRow}>
+                      <span className={styles.detailLabel}>PO ID:</span>
+                      <span className={styles.detailValue}>
+                        {displaydata?.id || 'N/A'}
+                      </span>
+                    </div>
+                    {/* {displayDetails.expectedDeliveryDate && ( */}
+                    <div className={styles.detailRow}>
+                      <span className={styles.detailLabel}>
+                        Expected Pickup Date:
+                      </span>
+                      <span className={styles.detailValue}>
+                        {formatDate(displaydata?.pickupDate) || 'N/A'}
+                      </span>
+                    </div>
+                    <div className={styles.detailRow}>
+                      <span className={styles.detailLabel}>
+                        Expected Delivery Date:
+                      </span>
+                      <span className={styles.detailValue}>
+                        {formatDate(displaydata?.expectedDeliveryDate) || 'N/A'}
+                      </span>
+                    </div>
+                    {/* )} */}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </Spinner>
-    </>
+      </div>
+    </div>
   );
 };
 

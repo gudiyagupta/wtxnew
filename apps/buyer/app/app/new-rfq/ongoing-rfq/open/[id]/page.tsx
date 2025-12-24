@@ -740,7 +740,7 @@ export default function QuoteDetailPage({
         <div className={styles.inner}>
           <div className='d-flex justify-content-between align-items-center'>
 
-          <TopHeader title={rfqData?.productName } backoption={true} />
+          <TopHeader title={rfqData?.productName ||rfqData?.title } backoption={true} />
           <div>
             {(quoteData?.isSelectedForPayment||rfqData?.isSelectedForPayment )? (
                 <button

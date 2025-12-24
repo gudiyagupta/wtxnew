@@ -74,7 +74,19 @@ export const findCommonDates = (messagesByDate: any) => {
   }
   return commonDates;
 };
+// function to remove empty key-value pairs
+export const removeEmptyKeys = (obj: any) => {
+  return Object.fromEntries(
+    Object.entries(obj).filter(
+      ([_, v]) => v !== '' && v !== null && v !== undefined
+    )
+  );
+};
 
+export const formatDate = (dateValue: any, format?: any) => {
+  const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
+  return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
+};
 // ai queries
 export const fetchAiQuery = async (user_query: string , page?: string) => {
   const authToken = typeof window !== "undefined" ? Cookies.get("accessToken") : "";

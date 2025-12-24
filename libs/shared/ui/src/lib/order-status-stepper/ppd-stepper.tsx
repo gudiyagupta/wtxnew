@@ -11,7 +11,9 @@ interface Timeline {
   ON_HOLD?: boolean;
   PROCESS?: boolean;
   DELIVER_TO_PPD?: boolean;
+  DELIVERED_TO_PPD?: boolean;
   PROCESSING?: boolean;
+  READY_FOR_PICKUP?: boolean;
   READY_FOR_PICKUP_SELLER?: boolean;
   READY_FOR_PICKUP_PPD?: boolean;
   IN_TRANSIT?: boolean;
@@ -43,6 +45,7 @@ const mapApiStatusToStep = (apiStatus: string, steps: string[]): string => {
     ON_HOLD: ['On Hold'],
     PROCESS: ['Process'],
     DELIVER_TO_PPD: ['Deliver to PPD'],
+    DELIVERED_TO_PPD: ['Deliver to PPD'],
     PROCESSING: ['Processing'],
     READY_FOR_PICKUP: [
       'Ready To Pick-up',
@@ -130,6 +133,7 @@ export function PpdStepper({
       if (index >= 0) return index;
     }
     if (
+      timeline.READY_FOR_PICKUP === true ||
       timeline.READY_FOR_PICKUP_SELLER === true ||
       timeline.READY_FOR_PICKUP_PPD === true
     ) {
@@ -143,7 +147,7 @@ export function PpdStepper({
       const index = steps.findIndex((s) => s.toLowerCase() === 'processing');
       if (index >= 0) return index;
     }
-    if (timeline.DELIVER_TO_PPD === true) {
+    if (timeline.DELIVER_TO_PPD === true || timeline.DELIVERED_TO_PPD === true) {
       const index = steps.findIndex(
         (s) =>
           s.toLowerCase().includes('deliver to ppd') ||
@@ -304,13 +308,14 @@ export function PpdStepper({
         stepName.includes('deliver to ppd') ||
         (stepName.includes('deliver') && stepName.includes('ppd'))
       ) {
-        return timeline.DELIVER_TO_PPD === true;
+        return timeline.DELIVER_TO_PPD === true || timeline.DELIVERED_TO_PPD === true;
       }
       if (stepName === 'processing') {
         return timeline.PROCESSING === true;
       }
       if (stepName.includes('pick') || stepName.includes('pickup')) {
         return (
+          timeline.READY_FOR_PICKUP === true ||
           timeline.READY_FOR_PICKUP_SELLER === true ||
           timeline.READY_FOR_PICKUP_PPD === true
         );
