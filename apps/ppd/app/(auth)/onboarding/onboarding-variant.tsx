@@ -18,7 +18,6 @@ import AdditionalBusinessInfo from '../../app/onboarding/additional_business_inf
 import PersonalInfo from '../../app/onboarding/personal_info';
 import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
 import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
-import { handleRequestKyc } from 'apps/ppd/utils';
 import { PPD_AUTH_ONBOARDING } from 'apps/ppd/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 import Cookies from 'js-cookie';
