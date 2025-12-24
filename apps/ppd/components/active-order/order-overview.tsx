@@ -1,7 +1,7 @@
 'use client';
 
 import moment from 'moment';
-import { Star } from 'apps/seller/components/star/star';
+import Star from 'apps/ppd/components/star/star';
 import { CheckCircle2 } from 'lucide-react';
 import { useQuery } from '@apollo/client';
 import { GET_PLATFORM_FEE } from 'apps/ppd/graphql/queries/new-rfq';
