@@ -1012,3 +1012,47 @@ query OrderStatusCheck($orderId: String!, $orderStatus: OrderStatus!) {
     totalCount
   }
 }`
+export const UPDATE_PPD_PROCESSING=gql`
+mutation UpdateOrderStatusProcessing($poId: String!) {
+  updateOrderStatusProcessing(poId: $poId) {
+    success
+    message
+    errors
+    data
+    totalCount
+  }
+}
+`
+
+export const GET_MATCHING_BOXES_FOR_TRANSX_RFQ = gql`
+  query GetMatchingBoxesForTransxRFQ($orderId: String!, $rfqId: String!) {
+    getMatchingBoxesForTransxRFQ(orderId: $orderId, rfqId: $rfqId) {
+      success
+      message
+      boxes {
+        packageName
+        boxCount
+        length
+        width
+        height
+        weight
+        measurementUnit
+        transxId
+      }
+      totalMatchingBoxes
+      remainingBoxesToAssign
+      boxesToAssign
+    }
+  }
+`;
+
+export const ASSIGN_BOXES_TO_TRANSX_RFQ = gql`
+  mutation AssignBoxesToTransxRFQ($input: AssignBoxesToTransxInput!) {
+    assignBoxesToTransxRFQ(input: $input) {
+      success
+      message
+      assignedCount
+      remainingBoxesToAssign
+    }
+  }
+`;

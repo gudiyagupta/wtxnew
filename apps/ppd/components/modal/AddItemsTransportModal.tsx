@@ -6,7 +6,8 @@ import { useQuery, useMutation } from '@apollo/client';
 import { X, Thermometer, Droplets } from 'lucide-react';
 import moment from 'moment';
 import toast from 'react-hot-toast';
-import { GET_MATCHING_BOXES_FOR_TRANSX_RFQ, ASSIGN_BOXES_TO_TRANSX_RFQ } from 'apps/seller/graphql/queries/order';
+
+import { GET_MATCHING_BOXES_FOR_TRANSX_RFQ, ASSIGN_BOXES_TO_TRANSX_RFQ } from 'apps/ppd/graphql/queries/new-rfq';
 import styles from './AddItemsTransportModal.module.css';
 
 export interface PackageItem {

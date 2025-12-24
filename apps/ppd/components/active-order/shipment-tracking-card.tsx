@@ -3,13 +3,10 @@
 import { useState, forwardRef } from 'react';
 import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
-import {
-  GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,
-  CONFIRM_PICKUP_DATE,
-} from 'apps/seller/graphql/queries/new-rfq';
+import { CONFIRM_PICKUP_DATE,GET_CURRENT_ORDER_STATUS_BY_ORDER_ID } from 'apps/ppd/graphql/queries/new-rfq';
 import { PpdStepper } from '@wtx/shared/ui';
 import styles from './shipment-tracking-card.module.css';
-import { UPDATE_ORDER_STATUS } from 'apps/ppd/graphql/queries/new-rfq';
+import { UPDATE_ORDER_STATUS ,UPDATE_PPD_PROCESSING} from 'apps/ppd/graphql/queries/new-rfq';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
@@ -173,6 +170,7 @@ export default function ShipmentTrackingCard({
   const [showDatePicker, setShowDatePicker] = useState(true);
   const [isConfirmingDate, setIsConfirmingDate] = useState(false);
   const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
+  const [updateOrderStatusProcessing] = useMutation(UPDATE_PPD_PROCESSING);
   // API: Get Current Order Status by RFQ ID
   const rfqId = transxPo?.rfqId;
   const { data: orderStatusData, refetch: refetchOrderStatus } = useQuery(
@@ -261,7 +259,7 @@ export default function ShipmentTrackingCard({
       )}
 
       {/* Date Selection Section - Show when status is OPEN */}
-      {/* {statusToUse === 'DELIVERED_TO_PPD' && (
+      {statusToUse === 'DELIVERED_TO_PPD' && (
         <div className={styles.paymentVerifiedSection}>
           <>
             <p className={styles.paymentVerifiedMessage}>
@@ -278,7 +276,7 @@ export default function ShipmentTrackingCard({
 
                 setIsProcessing(true);
                 try {
-                  const { data } = await updateOrderStatus({
+                  const { data } = await updateOrderStatusProcessing({
                     variables: {
                     
                         poId: orderId,
@@ -286,14 +284,14 @@ export default function ShipmentTrackingCard({
                     },
                   });
 
-                  if (!data?.updateOrderStatus?.success) {
+                  if (!data?.updateOrderStatusProcessing?.success) {
                     toast.error(
-                      data?.updateOrderStatus?.message ||
+                      data?.updateOrderStatusProcessing?.message ||
                         'Failed to update order status'
                     );
                   } else {
                     toast.success(
-                      data?.updateOrderStatus?.message ||
+                      data?.updateOrderStatusProcessing?.message ||
                         'Order status updated to Processing'
                     );
                     // Refetch order status to update the tracker
@@ -312,8 +310,8 @@ export default function ShipmentTrackingCard({
             </button>
           </>
         </div>
-      )} */}
-      {statusToUse === 'DELIVERED_TO_PPD' && (
+      )}
+      {statusToUse === 'PROCESSING' && (
         <div className={styles.paymentVerifiedSection}>
           {showDatePicker && !isDateConfirmed ? (
             <>
