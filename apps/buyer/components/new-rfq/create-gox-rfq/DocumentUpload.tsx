@@ -1,6 +1,8 @@
 'use client'
 
 import React, { useRef } from 'react'
+import Image from 'next/image'
+import { imageIcon, pdfIcon, msWordIcon, deleteIcon, uploadIcon } from 'libs/shared/ui/src/assets'
 
 interface Document {
   id?: string | null
@@ -56,6 +58,47 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({
     fileInputRef.current?.click()
   }
 
+  // Helper function to get file icon based on file type
+  const getFileIcon = (file: Document) => {
+    const fileName = file.name || file.url || ''
+    const fileExtension = fileName.split('.').pop()?.toLowerCase() || ''
+    const lowerFileName = fileName.toLowerCase()
+
+    // Check if PDF
+    const isPDF =
+      fileExtension === 'pdf' ||
+      file.type === 'pdf' ||
+      file.type === 'application/pdf' ||
+      lowerFileName.endsWith('.pdf')
+
+    // Check if Word document
+    const isWord =
+      fileExtension === 'doc' ||
+      fileExtension === 'docx' ||
+      file.type === 'word' ||
+      file.type === 'application/msword' ||
+      file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+      lowerFileName.endsWith('.doc') ||
+      lowerFileName.endsWith('.docx')
+
+    // Check if Image
+    const isImage =
+      file.type?.startsWith('image/') ||
+      ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].includes(fileExtension) ||
+      lowerFileName.match(/\.(jpg|jpeg|png|gif|webp|bmp)$/)
+
+    if (isPDF) {
+      return pdfIcon
+    } else if (isWord) {
+      return msWordIcon
+    } else if (isImage) {
+      return imageIcon
+    }
+    
+    // Default icon (could be a generic file icon)
+    return null
+  }
+
   return (
     <div className='rfq-form-field mt-4'>
       {label && <label className='rfq-field-label'>{label}</label>}
@@ -85,7 +128,14 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({
                                   className={styles.addDocButton}
                                 
                                 >
-                                  <i className="bi bi-cloud-upload me-2"></i>
+                                  <Image
+                                    src={uploadIcon}
+                                    alt='Upload'
+                                    width={16}
+                                    height={16}
+                                    className='me-2'
+                                    style={{ objectFit: 'contain' }}
+                                  />
                                   Add Document
                                 </button>
                                 <span className={styles.docHint}>
@@ -95,22 +145,42 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({
      
       {files.length > 0 && (
         <div className='rfq-docs-list'>
-          {files.map((file, index) => (
-            <div key={index} className='rfq-doc-item'>
-              <div className='d-flex align-items-center'>
-                <i className='bi bi-file-earmark me-2'></i>
-                <span className='rfq-doc-name'>{file.name || 'Untitled'}</span>
+          {files.map((file, index) => {
+            const fileIcon = getFileIcon(file)
+            return (
+              <div key={index} className='rfq-doc-item'>
+                <div className='d-flex align-items-center'>
+                  {fileIcon ? (
+                    <Image
+                      src={fileIcon}
+                      alt={file.name || 'Document'}
+                      width={20}
+                      height={20}
+                      className='me-2'
+                      style={{ objectFit: 'contain' }}
+                    />
+                  ) : (
+                    <i className='bi bi-file-earmark me-2'></i>
+                  )}
+                  <span className='rfq-doc-name'>{file.name || 'Untitled'}</span>
+                </div>
+                <button
+                  type='button'
+                  className='rfq-doc-remove'
+                  onClick={() => onRemove(index)}
+                  aria-label='Remove document'
+                >
+                  <Image
+                    src={deleteIcon}
+                    alt='Delete'
+                    width={16}
+                    height={16}
+                    style={{ objectFit: 'contain' }}
+                  />
+                </button>
               </div>
-              <button
-                type='button'
-                className='rfq-doc-remove'
-                onClick={() => onRemove(index)}
-                aria-label='Remove document'
-              >
-                <i className='bi bi-trash'></i>
-              </button>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
     </div>

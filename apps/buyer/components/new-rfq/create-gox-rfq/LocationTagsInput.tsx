@@ -57,7 +57,14 @@ const LocationTagsInput: React.FC<LocationTagsInputProps> = ({
           const locationText = place.formatted_address || place.name || ''
           if (locationText) {
             setSearchQuery(locationText)
-            // User can press Enter to add as chip
+            // Automatically add the location when selected from autocomplete
+            const normalized = locationText.trim()
+            if (normalized && !locations.some(
+              (loc) => loc.toLowerCase() === normalized.toLowerCase()
+            )) {
+              onAdd(normalized)
+              setSearchQuery('')
+            }
           }
         }
       })
@@ -74,7 +81,7 @@ const LocationTagsInput: React.FC<LocationTagsInputProps> = ({
     return () => {
       clearInterval(checkGoogle)
     }
-  }, [])
+  }, [locations, onAdd])
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const query = e.target.value

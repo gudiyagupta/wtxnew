@@ -582,7 +582,7 @@ select.selectControl {
   flex: 1;
   border: none !important;
   border-radius: 0;
-  padding: 0;
+  padding-left: 20px;
   font-family: DM Sans;
   font-weight: 400;
   font-size: 16px;
@@ -1068,6 +1068,29 @@ select.specifySelectInline {
   margin-left: 0;
   margin-right: 0;
   width: 100%;
+  max-height: 420px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+}
+
+/* Custom scrollbar styling for address list */
+.addressList::-webkit-scrollbar {
+  width: 6px;
+}
+
+.addressList::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.addressList::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+.addressList::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 .addressCard {
@@ -1630,4 +1653,62 @@ select.specifySelectInline {
   .quickLocationGroup {
     gap: 8px;
   }
+}
+
+/* Global classes for DocumentUpload component - using wrapper pattern */
+.documentUploadWrapper :global(.rfq-docs-list) {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.documentUploadWrapper :global(.rfq-doc-item) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: #fff;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #333;
+  border: 1px solid #e0e0e0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  min-height: 48px;
+  width: fit-content;
+  max-width: 100%;
+  gap: 12px;
+}
+
+.documentUploadWrapper :global(.rfq-doc-item:hover) {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.documentUploadWrapper :global(.rfq-doc-name) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-left: 8px;
+  font-weight: 400;
+}
+
+.documentUploadWrapper :global(.rfq-doc-remove) {
+  background: none;
+  border: none;
+  color: #dc3545;
+  cursor: pointer;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  border-radius: 4px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.documentUploadWrapper :global(.rfq-doc-remove:hover) {
+  background: #fee;
+  color: #c82333;
 }
