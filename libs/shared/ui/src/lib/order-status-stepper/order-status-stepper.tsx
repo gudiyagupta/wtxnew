@@ -26,7 +26,10 @@ interface Timeline {
   PAYMENT_VERIFIED?: boolean;
   ON_HOLD?: boolean;
   PROCESSING?: boolean;
+  READY_FOR_PICKUP?: boolean;
   READY_FOR_PICKUP_SELLER?: boolean;
+  READY_FOR_PICKUP_BUYER?: boolean;
+  READY_FOR_PICKUP_PPD?: boolean;
   IN_TRANSIT?: boolean;
   DELIVERED?: boolean;
 }
@@ -89,7 +92,7 @@ export function OrderStatusStepper({
     // Determine active step from timeline
     if (timeline.DELIVERED === true) currentStepIndex = 7;
     else if (timeline.IN_TRANSIT === true) currentStepIndex = 6;
-    else if (timeline.READY_FOR_PICKUP_SELLER === true) currentStepIndex = 5;
+    else if (timeline.READY_FOR_PICKUP === true || timeline.READY_FOR_PICKUP_SELLER === true || timeline.READY_FOR_PICKUP_BUYER === true || timeline.READY_FOR_PICKUP_PPD === true) currentStepIndex = 5;
     else if (timeline.PROCESSING === true) currentStepIndex = 4;
     else if (timeline.ON_HOLD === true) currentStepIndex = 3;
     else if (timeline.PAYMENT_PROCESSING === true) currentStepIndex = 2; // Payment Verified
@@ -174,7 +177,7 @@ export function OrderStatusStepper({
         case 4: // Processing
           return timeline.PROCESSING === true;
         case 5: // Ready for Pickup
-          return timeline.READY_FOR_PICKUP_SELLER === true;
+          return timeline.READY_FOR_PICKUP === true || timeline.READY_FOR_PICKUP_SELLER === true || timeline.READY_FOR_PICKUP_BUYER === true || timeline.READY_FOR_PICKUP_PPD === true;
         case 6: // In Transport
           return timeline.IN_TRANSIT === true;
         case 7: // Delivered
@@ -202,7 +205,7 @@ export function OrderStatusStepper({
       if (timeline.PAYMENT_PROCESSING === true) highestCompletedIndex = 2; // Payment Verified
       if (timeline.ON_HOLD === true) highestCompletedIndex = 3; // Process (On Hold)
       if (timeline.PROCESSING === true) highestCompletedIndex = 4;
-      if (timeline.READY_FOR_PICKUP_SELLER === true) highestCompletedIndex = 5;
+      if (timeline.READY_FOR_PICKUP === true || timeline.READY_FOR_PICKUP_SELLER === true || timeline.READY_FOR_PICKUP_BUYER === true || timeline.READY_FOR_PICKUP_PPD === true) highestCompletedIndex = 5;
       if (timeline.IN_TRANSIT === true) highestCompletedIndex = 6;
       if (timeline.DELIVERED === true) highestCompletedIndex = 7;
       
