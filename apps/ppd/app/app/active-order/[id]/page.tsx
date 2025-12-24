@@ -398,8 +398,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                     // Refetch order details if needed
                   }}
                   onShippingLabel={handleShippingLabel}
-                  onAddItems={showActionButtons ? () => handleAddItems(transxDetail?.transxPo?.rfqId) : undefined}
-                  onGenerateQR={showActionButtons ? handleGenerateQR : undefined}
+                  onAddItems={ () => handleAddItems(transxDetail?.transxPo?.rfqId)}
+                  onGenerateQR={  handleGenerateQR }
                   onComm={() => {
                     // Handle communication
                   }}

@@ -227,7 +227,7 @@ export default function ShipmentTrackingCard({
   };
 
   // Check if order status is READY_FOR_PICKUP_SELLER
-  const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_SELLER';
+  const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_PPD';
   const isInTransit = orderStatus === 'IN_TRANSIT';
   return (
     <div className={styles.shipmentCard}>
