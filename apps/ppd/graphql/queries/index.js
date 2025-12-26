@@ -29,6 +29,31 @@ export const GET_REVIE_LIST = gql`
     }
   }
 `;
+
+export const GET_MY_REVIEWS = gql`
+  query GetMyReviews {
+    getMyReviews {
+      items {
+        createdAt
+        comment
+        productName
+        questionRatings {
+          question {
+            question
+          }
+          rating
+        }
+        reviewerBusinessName
+        reviewerAddress
+        revieweeImage
+      }
+      totalCount
+      totalReviewAverage
+    }
+  }
+`;
+
+
 export const ADD_LOGISTIC = gql`
   mutation AddLogisticOrder(
     $orderId: String!
