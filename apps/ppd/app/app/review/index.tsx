@@ -3,45 +3,15 @@
 import React, { useState } from 'react';
 
 // Static imports
-import Tabs from '../../../components/tabs';
 import Filters from '../../../components/modal/reviews-filters';
 import SellerReviews from './seller-reviews';
-import CarrierReviews from './carrier-reviews';
 
 const RFQ = () => {
   const [open, setOpen] = useState(false);
-  const [options, setOptions] = useState([
-    {
-      name: 'Review by Seller',
-      status: true,
-    },
-    {
-      name: 'Review by Carriers',
-      status: false,
-    },
-  ]);
-
-  const updateOptions = (index: number) => {
-    const updatedStatus = options.map((opt: any, index1: number) => {
-      if (index === index1) return { ...opt, status: true };
-      else return { ...opt, status: false };
-    });
-    setOptions(updatedStatus);
-  };
   return (
     <div className="table-tabs rounded poContainer">
-      <Tabs options={options} updateState={updateOptions} />
       <div className="mt-5">
-        {options[0]?.status && (
-          <>
-            <SellerReviews onOpenFilters={() => setOpen(true)} />
-          </>
-        )}
-        {options[1]?.status && (
-          <>
-            <CarrierReviews />
-          </>
-        )}
+        <SellerReviews onOpenFilters={() => setOpen(true)} />
       </div>
       {open && <Filters onClose={() => setOpen(false)} />}
     </div>
