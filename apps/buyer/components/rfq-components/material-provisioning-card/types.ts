@@ -128,6 +128,7 @@ export interface RFQTableProps {
 
 export interface PendingActionListProps {
   materials: AdditionalRequiredProduct[];
+  orderData?: OrderData;
   onPendingAction: (poId: string) => void;
   onChangeOrder: (item: AdditionalRequiredProduct, productIndex: number) => void;
 }
