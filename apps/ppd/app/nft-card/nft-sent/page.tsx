@@ -4,7 +4,7 @@ import { useSpring, animated, config } from '@react-spring/web';
 import Image from 'next/image';
 import Logo from '../../../assets/wtx-logo.png';
 import QR from '../../../assets/qr.png';
-import '../nft-card.css';
+import "../nft-card.css";
 
 const NftSentCard = (props: any) => {
   const { order, handleUpdate } = props;

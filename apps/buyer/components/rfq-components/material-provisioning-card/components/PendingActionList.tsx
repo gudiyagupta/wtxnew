@@ -2,17 +2,57 @@
 
 import React, { useMemo, useCallback } from 'react';
 import { PendingActionListProps, AdditionalRequiredProduct } from '../types';
+import { formatDate, getStatusDisplay } from '../utils';
 import materialStyles from '../../material-provisioning-card.module.css';
 
 export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
-  ({ materials, onPendingAction, onChangeOrder }) => {
-    const pendingItems = useMemo(() => {
-      if (!materials || !Array.isArray(materials)) return [];
-      return materials
+  ({ materials, orderData, onPendingAction, onChangeOrder }) => {
+    // Helper function to get seller order details for an item
+    const getSellerOrderDetails = useCallback((item: AdditionalRequiredProduct) => {
+      if (!orderData?.sellerOrderDetails || !item.sellerPoId) return null;
+      return orderData.sellerOrderDetails.find(
+        (sellerOrder) => sellerOrder.sellerPo?.poId === item.sellerPoId
+      );
+    }, [orderData]);
+
+    // Split items into list items and table items based on orderStatus
+    // Group table items by product name
+    const { listItems, tableItemsByProduct } = useMemo(() => {
+      if (!materials || !Array.isArray(materials)) return { listItems: [], tableItemsByProduct: {} };
+
+      const allItems = materials
         .map((item, index) => ({ item, originalIndex: index }))
         .filter(({ item }) => {
           return item.sellerPoId || item.rfqId;
         });
+
+      const list: typeof allItems = [];
+      const tableByProduct: Record<string, typeof allItems> = {};
+
+      allItems.forEach(({ item, originalIndex }) => {
+        const status = item.orderStatus;
+        // Show as list if status is null, "Accepted", or "payment_initiated" (case-insensitive)
+        const normalizedStatus = status?.toLowerCase();
+        if (
+          status === null ||
+          status === undefined ||
+          status === 'Accepted' ||
+          status === 'ACCEPTED' ||
+          normalizedStatus === 'payment_initiated' ||
+          normalizedStatus === 'PAYMENT_INITIATED'
+        ) {
+          list.push({ item, originalIndex });
+        } else {
+          // Group by product name
+          const productName = item.name || 'Other Products';
+          if (!tableByProduct[productName]) {
+            tableByProduct[productName] = [];
+          }
+          tableByProduct[productName].push({ item, originalIndex });
+        }
+      });
+
+      return { listItems: list, tableItemsByProduct: tableByProduct };
     }, [materials]);
 
     const handlePendingActionClick = useCallback(
@@ -31,45 +71,155 @@ export const PendingActionList: React.FC<PendingActionListProps> = React.memo(
       [onChangeOrder]
     );
 
-    if (pendingItems.length === 0) {
+    const handleTrackOrder = useCallback(
+      (e: React.MouseEvent, sellerPoId: string) => {
+        e.stopPropagation();
+        window.location.href = `/app/active-order/${sellerPoId}?PoType=Seller`;
+      },
+      []
+    );
+
+    // Check if we should show Track Order column (only for IN_TRANSIT or DELIVERED)
+    const shouldShowTrackOrder = useCallback((status: string) => {
+      const normalizedStatus = status?.toUpperCase();
+      return normalizedStatus === 'IN_TRANSIT' || normalizedStatus === 'DELIVERED';
+    }, []);
+
+    if (listItems.length === 0 && Object.keys(tableItemsByProduct).length === 0) {
       return null;
     }
 
     return (
       <div className={materialStyles.pendingActionListContainer}>
-        {pendingItems.map(({ item, originalIndex }, idx: number) => {
-          const orderId = item.sellerPoId || item.rfqId || '';
-          const productName = item.name || 'N/A';
-          const displayId = item.sellerPoId || item.rfqId || '';
+        {/* List View - for null, Accepted, payment_initiated */}
+        {listItems.length > 0 && (
+          <div>
+            {listItems.map(({ item, originalIndex }, idx: number) => {
+              const orderId = item.sellerPoId || item.rfqId || '';
+              const productName = item.name || 'N/A';
+              const displayId = item.sellerPoId || item.rfqId || '';
+
+              return (
+                <div key={`${orderId}-${idx}`} className={materialStyles.pendingActionListItem}>
+                  <div className={materialStyles.pendingActionListContent}>
+                    <span className={materialStyles.pendingActionListText}>
+                      {displayId} {productName}
+                    </span>
+                  </div>
+                  <div className={materialStyles.pendingActionListActions}>
+                    <button
+                      className={materialStyles.changeButton}
+                      onClick={(e) => handleChangeClick(e, item, originalIndex)}
+                      aria-label="Change order"
+                    >
+                      Change
+                    </button>
+                    <button
+                      className={materialStyles.pendingActionButton}
+                      onClick={(e) => {
+                        if(item.sellerPoId){  
+                          window.location.href = `/app/active-order/${item.sellerPoId}?PoType=Seller`;
+                        } else if(item.rfqId){
+                          window.location.href = `/app/new-rfq`;
+                        }
+                      }}
+                      aria-label="Pending action"
+                    >
+                      Pending Action
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Table View - grouped by product name */}
+        {Object.entries(tableItemsByProduct).map(([productName, tableItems]) => {
+          // Check if any item in this group should show Track Order
+          const hasTrackOrder = tableItems.some(({ item }) => {
+            const status = item.orderStatus || getSellerOrderDetails(item)?.orderStatus || '';
+            return shouldShowTrackOrder(status);
+          });
 
           return (
-            <div key={`${orderId}-${idx}`} className={materialStyles.pendingActionListItem}>
-              <div className={materialStyles.pendingActionListContent}>
-                <span className={materialStyles.pendingActionListText}>
-                  {displayId} {productName}
-                </span>
+            <div key={productName} className={materialStyles.pendingActionTableWrapper}>
+              {/* Product Name Heading */}
+              <div className={materialStyles.pendingActionTableHeader}>
+                <h3 className={materialStyles.pendingActionTableTitle}>{productName}</h3>
               </div>
-              <div className={materialStyles.pendingActionListActions}>
-                <button
-                  className={materialStyles.changeButton}
-                  onClick={(e) => handleChangeClick(e, item, originalIndex)}
-                  aria-label="Change order"
-                >
-                  Change
-                </button>
-                <button
-                  className={materialStyles.pendingActionButton}
-                  onClick={(e) => {
-                    if(item.sellerPoId){  
-                      window.location.href = `/app/active-order/${item.sellerPoId}?PoType=Seller`;
-                    } else if(item.rfqId){
-                      window.location.href = `/app/new-rfq`;
-                    }
-                  }}
-                  aria-label="Pending action"
-                >
-                  Pending Action
-                </button>
+              
+              {/* Table */}
+              <div className={materialStyles.materialTableContainer}>
+                <table className={materialStyles.materialTable}>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Project Heading</th>
+                      <th>Posted Date</th>
+                      <th>Vendor</th>
+                      <th>Status</th>
+                      {hasTrackOrder && <th>Action</th>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tableItems.map(({ item, originalIndex }, idx: number) => {
+                      const orderId = item.sellerPoId || item.rfqId || '';
+                      const sellerOrderDetails = getSellerOrderDetails(item);
+                      const projectHeading = sellerOrderDetails?.productName || sellerOrderDetails?.item?.name || item.name || 'N/A';
+                      const postedDate = formatDate(sellerOrderDetails?.createdAt || sellerOrderDetails?.sellerPo?.date);
+                      const vendor = sellerOrderDetails?.seller?.businessName || '—';
+                      const status = item.orderStatus || sellerOrderDetails?.orderStatus || '—';
+                      const displayStatus = getStatusDisplay(status);
+                      const showTrackOrder = shouldShowTrackOrder(status);
+
+                      return (
+                        <tr key={`${orderId}-${idx}`}>
+                          <td className={materialStyles.idColumn}>{orderId}</td>
+                          <td className={materialStyles.headingColumn}>{projectHeading}</td>
+                          <td className={materialStyles.dateColumn}>{postedDate}</td>
+                          <td className={materialStyles.vendorColumn}>
+                            {vendor !== '—' ? (
+                              <span className={materialStyles.vendorLink}>{vendor}</span>
+                            ) : (
+                              <span>—</span>
+                            )}
+                          </td>
+                          <td className={materialStyles.statusColumn}>
+                            <span style={{ color: (status?.toUpperCase() === 'IN_TRANSIT' || status?.toUpperCase() === 'DELIVERED' || displayStatus === 'In Transit' || displayStatus === 'Delivered') ? '#0fac6a' : '#404040' }}>
+                              {displayStatus}
+                            </span>
+                          </td>
+                          {hasTrackOrder && (
+                            <td>
+                              {showTrackOrder && item.sellerPoId ? (
+                                <a
+                                  href="#"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    handleTrackOrder(e, item.sellerPoId!);
+                                  }}
+                                  style={{ 
+                                    color: '#007bff', 
+                                    textDecoration: 'underline',
+                                    cursor: 'pointer',
+                                    fontFamily: 'DM Sans, sans-serif',
+                                    fontSize: '14px'
+                                  }}
+                                  aria-label="Track order"
+                                >
+                                  Track Order
+                                </a>
+                              ) : (
+                                <span>—</span>
+                              )}
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </div>
           );
