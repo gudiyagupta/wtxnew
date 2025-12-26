@@ -118,6 +118,7 @@ export default function MaterialProvisioningCard({
       {/* Pending Action List - Above All Product Sections */}
       <PendingActionList
         materials={additionalRequiredProducts}
+        orderData={orderData}
         onPendingAction={handlePendingAction}
         onChangeOrder={handleChangeOrderFromTable}
       />

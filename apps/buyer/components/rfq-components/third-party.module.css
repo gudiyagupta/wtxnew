@@ -143,6 +143,9 @@ font-size: 16px;
   border: 1px solid #e5e7eb;
   background: #ffffff;
   width: 100%;
+  max-height: 300px;
+  overflow-y: auto;
+  display: block;
 }
 
 .table {
@@ -152,11 +155,19 @@ font-size: 16px;
   margin: 0;
   border-radius: 10px;
   table-layout: auto;
+  display: table;
 }
 
 .table thead {
   background: #ffffff;
   border-bottom: 1px solid #D7D7D7;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.table tbody {
+  display: table-row-group;
 }
 
 .table tbody tr:last-child td {

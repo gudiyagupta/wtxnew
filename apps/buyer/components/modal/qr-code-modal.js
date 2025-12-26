@@ -35,6 +35,7 @@ const QRCodeModal = (props) => {
               variables: {
                 transxOrderId: poId,
                 senderId: senderId,
+                ...(mainOrderId && { poId: mainOrderId }),
               },
             })
           : await confirmDelivery({
