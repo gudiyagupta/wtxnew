@@ -577,6 +577,128 @@
   color: #9ca3af;
 }
 
+.errorMessage {
+  color: #ef4444;
+  font-size: 12px;
+  margin-top: 8px;
+  /* padding: 8px 12px; */
+  /* background: #fef2f2; */
+  /* border: 1px solid #fecaca; */
+  /* border-radius: 6px; */
+}
+
+.ratingMedia {
+  margin-top: 20px;
+}
+
+.uploadSection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.uploadButton {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  color: #2d3748;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.uploadButton:hover:not(:disabled) {
+  background: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.uploadButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.uploadNote {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.uploadedFiles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.uploadedFileItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  gap: 12px;
+}
+
+.fileName {
+  font-size: 14px;
+  color: #2d3748;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.removeFileButton {
+  background: transparent;
+  border: none;
+  color: #ef4444;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.removeFileButton:hover {
+  background: #fee2e2;
+}
+
+.ratingActions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.submitButton {
+  background: #2d3748;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 24px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.submitButton:hover:not(:disabled) {
+  background: #1a202c;
+}
+
+.submitButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Tracker Info Table */
 .trackerTableWrapper {
   overflow-x: auto;
@@ -819,6 +941,24 @@
 
   .ratingQuestionText {
     min-width: 200px;
+  }
+
+  .uploadSection {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .uploadNote {
+    font-size: 11px;
+  }
+
+  .ratingActions {
+    justify-content: stretch;
+  }
+
+  .submitButton {
+    width: 100%;
   }
 
   .trackerTableWrapper {

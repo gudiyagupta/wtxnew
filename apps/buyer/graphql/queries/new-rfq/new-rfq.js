@@ -1845,3 +1845,37 @@ mutation DisconnectFromPPDOrder($input: DisconnectFromPPDOrderInput!) {
   }
 }
 `
+export const GET_REVIEW_QUESTION=gql`
+query GetFeedbackQuestions($target: FeedbackQuestionTarget!) {
+  getFeedbackQuestions(target: $target) {
+    success
+    message
+    items {
+      id
+      question
+      target
+      isActive
+      createdAt
+      updatedAt
+    }
+  }
+}
+`
+export const ADD_FEEDBACK_REVIEW=gql`
+mutation AddOrderReview($input: OrderReviewInput!) {
+  addOrderReview(input: $input) {
+    success
+    message
+    isBankAdded
+    data
+    statusCounts {
+      new
+      pending
+      open
+      solved
+      closed
+    }
+    totalCount
+  }
+}
+`
