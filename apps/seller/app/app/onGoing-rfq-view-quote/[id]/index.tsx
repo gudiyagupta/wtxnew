@@ -41,6 +41,7 @@ import Cookies from 'js-cookie';
 import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
 import CancelQuoteModal from 'apps/seller/components/modal/cancel-quote-modal';
 import { AddSellerQuoteRecommendation } from 'apps/seller/utils/axiosClient';
+import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 // import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
@@ -124,6 +125,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
   const [rfqStatus, setRfqStatus] = useState('');
   const [loading, setLoading] = useState(false);
   const [rfqDetails, setRfqDetails] = useState<RfqProps>();
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
   const [businessAddress, setBusinessAddress] =
@@ -806,6 +808,15 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       businessAddress={businessAddress}
                       formatDate={formatDate}
                       preferredVendorLocation={rfqDetails?.preferredLocation}
+                      onViewProfile={() => {
+                        const buyerId = productInfo?.getProductByQuoteID?.data?.buyerId || 
+                                       productInfo?.getProductByQuoteID?.data?.buyerData?.id;
+                        if (!buyerId) {
+                          console.error('Buyer ID not available');
+                          return;
+                        }
+                        setIsProfileModalOpen(true);
+                      }}
                     />
                   </div>
                 </div>
@@ -1909,6 +1920,16 @@ const OngoingRfqSumbitQuote = (props: any) => {
           </div>
         </div>
       </div>
+
+      {/* Buyer Profile Modal */}
+      {(productInfo?.getProductByQuoteID?.data?.buyerId || productInfo?.getProductByQuoteID?.data?.buyerData?.id) && (
+        <BuyerProfileModal
+          isOpen={isProfileModalOpen}
+          onClose={() => setIsProfileModalOpen(false)}
+          buyerId={productInfo?.getProductByQuoteID?.data?.buyerId || productInfo?.getProductByQuoteID?.data?.buyerData?.id}
+          userType="BUYER"
+        />
+      )}
     </section>
   );
 }

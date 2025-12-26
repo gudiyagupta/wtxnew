@@ -1082,63 +1082,65 @@ const RfqSubmit = () => {
                 packageError={touched.packageDimensions && errors.packageDimensions ? (typeof errors.packageDimensions === 'string' ? errors.packageDimensions : 'Package dimensions are required') : undefined}
               />
 
-              <TrackerRequirementCard
-                requiredTrackersOn={values.trackerRequirement.perBox === 'Per Box' ? 'per_box' : 'per_pallet'}
-                onRequiredTrackersOnChange={(value) => {
-                  setFieldValue('trackerRequirement', {
-                    ...values.trackerRequirement,
-                    perBox: value === 'per_box' ? 'Per Box' : 'Per Pallet',
-                  });
-                }}
-                totalTrackersRequired={values.trackerRequirement.totalTrackers.toString()}
-                onTotalTrackersRequiredChange={(value) => {
-                  const trackerValue = parseInt(value) || 0;
-                  setFieldValue('trackerRequirement', {
-                    ...values.trackerRequirement,
-                    totalTrackers: trackerValue,
-                    // Reset cost to 0 if tracker value is 0 or empty
-                    cost: trackerValue <= 0 ? 0 : values.trackerRequirement.cost,
-                  });
-                }}
-                trackerCost={values.trackerRequirement.cost.toString()}
-                integrityTrackerRequired={rfqData?.integrityTracker !== false}
-                trackerDetailsError={touched.trackerRequirement && errors.trackerRequirement ? (typeof errors.trackerRequirement === 'string' ? errors.trackerRequirement : undefined) : undefined}
-                onGetTotalCost={async (trackerRequired: number) => {
-                  try {
-                    // Only call API if trackerRequired is a valid number
-                    if (!trackerRequired || trackerRequired <= 0) {
-                      setFieldValue('trackerRequirement', {
-                        ...values.trackerRequirement,
-                        cost: 0,
-                      });
-                      return;
-                    }
-
-                    const { data } = await getTotalCostMutation({
-                      variables: {
-                        input: {
-                          trackerRequired: trackerRequired,
-                        },
-                      },
+              {rfqData?.integrityTracker !== 'No' && rfqData?.integrityTracker !== false && (
+                <TrackerRequirementCard
+                  requiredTrackersOn={values.trackerRequirement.perBox === 'Per Box' ? 'per_box' : 'per_pallet'}
+                  onRequiredTrackersOnChange={(value) => {
+                    setFieldValue('trackerRequirement', {
+                      ...values.trackerRequirement,
+                      perBox: value === 'per_box' ? 'Per Box' : 'Per Pallet',
                     });
+                  }}
+                  totalTrackersRequired={values.trackerRequirement.totalTrackers.toString()}
+                  onTotalTrackersRequiredChange={(value) => {
+                    const trackerValue = parseInt(value) || 0;
+                    setFieldValue('trackerRequirement', {
+                      ...values.trackerRequirement,
+                      totalTrackers: trackerValue,
+                      // Reset cost to 0 if tracker value is 0 or empty
+                      cost: trackerValue <= 0 ? 0 : values.trackerRequirement.cost,
+                    });
+                  }}
+                  trackerCost={values.trackerRequirement.cost.toString()}
+                  integrityTrackerRequired={rfqData?.integrityTracker !== false}
+                  trackerDetailsError={touched.trackerRequirement && errors.trackerRequirement ? (typeof errors.trackerRequirement === 'string' ? errors.trackerRequirement : undefined) : undefined}
+                  onGetTotalCost={async (trackerRequired: number) => {
+                    try {
+                      // Only call API if trackerRequired is a valid number
+                      if (!trackerRequired || trackerRequired <= 0) {
+                        setFieldValue('trackerRequirement', {
+                          ...values.trackerRequirement,
+                          cost: 0,
+                        });
+                        return;
+                      }
 
-                    if (data?.getTotalCost?.success && data?.getTotalCost?.data) {
-                      const totalCost = data.getTotalCost.data.totalTrackerCost || data.getTotalCost.data.trackerFee || 0;
-                      // Update the cost in the form
-                      setFieldValue('trackerRequirement', {
-                        ...values.trackerRequirement,
-                        cost: totalCost,
+                      const { data } = await getTotalCostMutation({
+                        variables: {
+                          input: {
+                            trackerRequired: trackerRequired,
+                          },
+                        },
                       });
-                    } else {
-                      console.error('Failed to get total cost:', data?.getTotalCost?.message);
-                      toast.error(data?.getTotalCost?.message || 'Failed to get tracker cost');
+
+                      if (data?.getTotalCost?.success && data?.getTotalCost?.data) {
+                        const totalCost = data.getTotalCost.data.totalTrackerCost || data.getTotalCost.data.trackerFee || 0;
+                        // Update the cost in the form
+                        setFieldValue('trackerRequirement', {
+                          ...values.trackerRequirement,
+                          cost: totalCost,
+                        });
+                      } else {
+                        console.error('Failed to get total cost:', data?.getTotalCost?.message);
+                        toast.error(data?.getTotalCost?.message || 'Failed to get tracker cost');
+                      }
+                    } catch (error: any) {
+                      console.error('Error getting total cost:', error);
+                      toast.error(error.message || 'Failed to get tracker cost');
                     }
-                  } catch (error: any) {
-                    console.error('Error getting total cost:', error);
-                    toast.error(error.message || 'Failed to get tracker cost');
-                  }
-                }}
-              />
+                  }}
+                />
+              )}
 
               <AdditionalNotesCard
                 notes={values.additionalNotes}

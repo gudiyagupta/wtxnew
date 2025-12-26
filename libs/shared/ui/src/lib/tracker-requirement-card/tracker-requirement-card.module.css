@@ -79,6 +79,7 @@
   align-items: center;
   justify-content: center;
   min-width: 80px;
+  padding: 0px 4px;
 }
 
 .cellValue:last-child {
@@ -110,7 +111,7 @@
 
 .inputField {
   width: 100%;
-  padding: 0;
+  padding: 10px;
   border: none;
   border-radius: 0;
   background: transparent;

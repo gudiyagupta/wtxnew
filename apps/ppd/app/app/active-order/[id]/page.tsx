@@ -23,6 +23,7 @@ import NftSentCard from 'apps/ppd/app/nft-card/nft-sent/page';
 import NftReceivedCard from 'apps/ppd/app/nft-card/nft-received/page';
 import { ConfirmItemsModal } from 'apps/ppd/components/modal/confirm-items-modal';
 import { AdditionalProductTable } from 'apps/ppd/components/active-order/additional-product-table';
+import BuyerProfileModal from 'apps/ppd/components/new-rfq-quote/components/BuyerProfileModal';
 
 
 
@@ -49,6 +50,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [initial, setInitial] = useState(false);
   const [isflyDown, setFlyDown] = useState(true);
   const [isflyUp, setFlyUp] = useState(true);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const orderId = params.id;
   
   const [GenerateQRDataPPD] = useMutation(GENERATE_QR_PPD);
@@ -276,6 +278,21 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     setShowAddItemsModal(true);
   };
 
+  // Handler for View Profile button
+  const handleViewProfile = () => {
+    const buyerId = orderData?.buyer?.id || orderData?.buyerId;
+    if (!buyerId) {
+      console.error('Buyer ID not available');
+      return;
+    }
+    setIsProfileModalOpen(true);
+  };
+
+  // Handler for closing profile modal
+  const handleCloseProfileModal = () => {
+    setIsProfileModalOpen(false);
+  };
+
 
   // Parse packageDetails from API (it might be a JSON string or already an array)
   const parsePackageDetails = (packageDetails: any): any[] => {
@@ -475,6 +492,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             zipCode: orderData.pickupAddress.zipCode || orderData.pickupAddress.postalCode,
           } : undefined}
           formatDate={formatDate}
+          onViewProfile={handleViewProfile}
         />
         {/* Order Overview Section */}
         <OrderOverview orderData={{ ...orderData, platformFeeItem }} />
@@ -585,6 +603,16 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             expectedDeliveryDate: orderData?.deliveryDate || undefined,
             generateData: qrData || undefined,
           }}
+        />
+      )}
+
+      {/* Buyer Profile Modal */}
+      {(orderData?.buyer?.id || orderData?.buyerId) && (
+        <BuyerProfileModal
+          isOpen={isProfileModalOpen}
+          onClose={handleCloseProfileModal}
+          buyerId={orderData?.buyer?.id || orderData?.buyerId}
+          userType="BUYER"
         />
       )}
     </div>
