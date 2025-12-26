@@ -266,7 +266,6 @@ export default function RegisterControl() {
                         name="email"
                         placeholder="Enter Email ID"
                         onChange={handleChange}
-                        value={values.email}
                       />
                       {errors.email && touched.email && (
                         <span className="auth-error-text">{errors?.email}</span>
@@ -283,7 +282,6 @@ export default function RegisterControl() {
                           name="password"
                           placeholder="Enter Password"
                           onChange={handleChange}
-                          value={values.password}
                         />
                         <span
                           className="auth-password-toggle"

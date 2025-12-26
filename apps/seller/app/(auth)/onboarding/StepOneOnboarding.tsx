@@ -183,7 +183,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   return (
     <>
       {/* title */}
-      <div className="d-flex align-items-center gap-2 mb-3">
+      <div className="d-flex align-items-center gap-2">
         <h4 className="fw-bold info-title mb-0">Business Identification </h4>
         <Tooltip>
           Please enter the official business name, registered address, and (if you’re a U.S. seller) the USDA Farm Number exactly as they appear on your legal documents; this helps us verify your identity before progressing to document uploads.
@@ -251,7 +251,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
 
               {/* Registered Business Address - Required */}
               {/* title */}
-              <h5 className="fw-bold my-6">
+              <h5 className="fw-bold my-2">
                 Registered Business Address{' '}
                 <span className="form-label-required">*</span>
               </h5>
@@ -341,9 +341,9 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
             </div>
 
             {/* skip & next button */}
-            <div className={`${layoutStyles.actions} d-flex flex-wrap gap-3 w-100`}>
+            <div className={`${layoutStyles.actions} d-flex flex-nowrap w-100`}>
               <button
-                className="flex-grow-1 btn_light_blue"
+                className={`${layoutStyles.actionButton} btn_light_blue`}
                 type="button"
                 onClick={handleSkipStep}
                 disabled={stepWiseOnboardingLoading}
@@ -356,7 +356,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
               </button>
               {/* Next */}
               <button
-                className="flex-grow-1 btn_dark_blue"
+                className={`${layoutStyles.actionButton} btn_dark_blue`}
                 type="submit"
                 disabled={stepWiseOnboardingLoading}
               >

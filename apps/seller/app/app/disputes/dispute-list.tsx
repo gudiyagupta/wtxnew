@@ -14,6 +14,10 @@ import { CREATE_CLIENT_API } from 'apps/seller/graphql/mutation/disputes';
 import { LIST_TICKET_API } from 'apps/seller/graphql/queries/disputes';
 import Cookies from 'js-cookie';
 import styles from './dispute-list.module.css';
+import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import archiveIcon from "../../../assets/Vector.png"
+import progressIcon from "../../../assets/Progress.png"
+import newIcon from "../../../assets/NewIcon.png"
 
 const columns = [
   { name: 'Ticket ID', key: 'ticketID', status: false },
@@ -27,53 +31,30 @@ const summaryConfig = [
   {
     label: 'New',
     keys: ['new'],
-    iconText: 'NEW',
-    iconBg: 'linear-gradient(180deg, #ffe9ef 0%, #ffd0da 100%)',
-    iconColor: '#1b1b1b',
+    icon: <img src={newIcon.src} alt="New Icon" width={24} height={24}/>,
   },
   {
     label: 'Open',
     keys: ['open'],
-    icon: 'bi-arrow-up-right-circle-fill',
-    iconBg: '#d7e6ff',
-    iconColor: '#2651a2',
+    icon: <ArrowUpRight size={22} strokeWidth={1.8} />,
   },
   {
     label: 'In Progress',
     keys: ['in_progress', 'pending'],
-    icon: 'bi-stopwatch-fill',
-    iconBg: '#fff4d3',
-    iconColor: '#c67d0c',
+    icon: <img src={progressIcon.src} alt="progress Icon" width={24} height={24}/>,
   },
   {
     label: 'Closed',
     keys: ['closed'],
-    iconSvg: (
-      <svg
-        viewBox="0 0 24 24"
-        width="24"
-        height="24"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      >
-        <rect x="3.25" y="3.25" width="17.5" height="17.5" rx="5" />
-        <path d="M12 7v5m-2.5-2.5 2.5 2.5 2.5-2.5" />
-        <path d="M8 16h8" />
-      </svg>
-    ),
-    iconBg: '#f3f3f7',
-    iconColor: '#667085',
+    icon: <img src={archiveIcon.src} alt="archive Icon" width={24} height={24}/>,
   },
   {
     label: 'Resolved',
     keys: ['solved', 'resolved'],
-    icon: 'bi-check-circle-fill',
-    iconBg: '#dcf4df',
-    iconColor: '#1f7c44',
+    icon: <CheckCircle2 size={22} strokeWidth={1.8} />,
   },
 ];
+
 
 type IssueTypeFilterValue = 'all' | 'payment related' | 'order related' | 'generic';
 type StatusFilterValue =
@@ -81,10 +62,12 @@ type StatusFilterValue =
   | 'new'
   | 'open'
   | 'pending'
-  | 'solved'
+  | 'closed'
   | 'hold'
   | 'in_progress';
 type SortOrderValue = 'asc' | 'desc';
+
+type SortOrderDraftValue = SortOrderValue | '';
 
 const issueTypeOptions: Array<{ label: string; value: IssueTypeFilterValue }> = [
   { label: 'Payment related', value: 'payment related' },
@@ -96,7 +79,7 @@ const statusFilterOptions: Array<{ label: string; value: StatusFilterValue }> = 
   { label: 'New', value: 'new' },
   { label: 'Open', value: 'open' },
   { label: 'Pending', value: 'pending' },
-  { label: 'Solved', value: 'solved' },
+  { label: 'closed', value: 'closed' },
   { label: 'Hold', value: 'hold' },
   { label: 'In progress', value: 'in_progress' },
 ];
@@ -107,13 +90,13 @@ const sortOptions: Array<{ label: string; value: SortOrderValue }> = [
 ];
 
 type FilterDraft = {
-  sortOrder: SortOrderValue;
+  sortOrder: SortOrderDraftValue;
   issueType: IssueTypeFilterValue;
   status: StatusFilterValue;
 };
 
 const defaultFilterDraft: FilterDraft = {
-  sortOrder: 'desc',
+  sortOrder: '',
   issueType: 'all',
   status: 'all',
 };
@@ -133,6 +116,7 @@ const DisputeList = () => {
   const [filterDraft, setFilterDraft] = useState<FilterDraft>(() => ({
     ...defaultFilterDraft,
   }));
+  const [sortSelectionApplied, setSortSelectionApplied] = useState<boolean>(false);
   // pagination
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10); // Set the number of items per page
@@ -146,6 +130,7 @@ const DisputeList = () => {
 
   const toggleSortOrder = () => {
     setSortingParam((current) => (current === 'asc' ? 'desc' : 'asc'));
+    setSortSelectionApplied(true);
     setItemOffset(0);
   };
 
@@ -245,7 +230,7 @@ const DisputeList = () => {
 
   const openFilterModal = () => {
     setFilterDraft({
-      sortOrder: sortingParam,
+      sortOrder: sortSelectionApplied ? sortingParam : '',
       issueType: issueTypeFilter,
       status: statusFilter,
     });
@@ -258,10 +243,12 @@ const DisputeList = () => {
 
   const resetDraftFilters = () => {
     setFilterDraft({ ...defaultFilterDraft });
+    setSortSelectionApplied(false);
   };
 
   const applyFilters = () => {
-    setSortingParam(filterDraft.sortOrder);
+    setSortingParam(filterDraft.sortOrder || 'desc');
+    setSortSelectionApplied(Boolean(filterDraft.sortOrder));
     setIssueTypeFilter(filterDraft.issueType);
     setStatusFilter(filterDraft.status);
     setItemOffset(0);
@@ -351,31 +338,13 @@ const DisputeList = () => {
         <div className={styles.summaryRow}>
           <div className={styles.summaryGrid}>
             {summaryCards.map((item) => {
-              const hasIcon = Boolean(item.icon || item.iconText || item.iconSvg);
               return (
                 <div key={item.label} className={styles.summaryCard}>
-                  <div className={styles.summaryMeta}>
-                    <span className={styles.summaryLabel}>{item.label}</span>
-                    {hasIcon && (
-                      <span
-                        className={`${styles.summaryIcon} ${
-                          item.iconText ? styles.summaryIconText : ''
-                        }`}
-                        style={{
-                          background: item.iconBg,
-                          color: item.iconColor,
-                        }}
-                        aria-hidden="true"
-                      >
-                        {item.iconSvg
-                          ? item.iconSvg
-                          : item.iconText
-                          ? item.iconText
-                          : <i className={`bi ${item.icon}`} />}
-                      </span>
-                    )}
+                  <div >
+                    <p className={styles.summaryLabel}>{item.label}</p>
+                    <p className={styles.summaryValue}>{item.count}</p>
                   </div>
-                  <span className={styles.summaryValue}>{item.count}</span>
+                  {item?.icon}
                 </div>
               );
             })}
@@ -440,25 +409,26 @@ const DisputeList = () => {
                 <p className={styles.filterSectionTitle}>Sort Order</p>
                 <div className={styles.filterRadioList}>
                   {sortOptions.map((option) => (
-                    <label
-                      key={option.value}
-                      className={styles.filterRadioLabel}
-                    >
-                      <input
-                        type="radio"
-                        name="filter-sort-order"
-                        value={option.value}
-                        checked={filterDraft.sortOrder === option.value}
-                        onChange={() =>
-                          setFilterDraft((prev) => ({
-                            ...prev,
-                            sortOrder: option.value,
-                          }))
-                        }
-                      />
-                      <span>{option.label}</span>
-                    </label>
-                  ))}
+                        <label
+                          key={option.value}
+                          className={styles.filterRadioLabel}
+                        >
+                          <input
+                            type="radio"
+                            name="filter-sort-order"
+                            value={option.value}
+                            checked={filterDraft.sortOrder === option.value}
+                            onChange={() => {
+                              setSortSelectionApplied(true);
+                              setFilterDraft((prev) => ({
+                                ...prev,
+                                sortOrder: option.value,
+                              }));
+                            }}
+                          />
+                          <span>{option.label}</span>
+                        </label>
+                      ))}
                 </div>
               </div>
 

@@ -84,159 +84,159 @@ export default function RegisterControl() {
 
   return (
     <>
-      {!showVerification ? (
-        <AuthLayout>
-          {/* Page Title */}
-          <div className="text-center mb-3">
-            <h5 className="fw-bold fs-3 my-8 auth-page-title-custom">
-              New Password
-            </h5>
-          </div>
+      <AuthLayout>
+        {/* Page Title */}
+        <div className="text-center mb-3">
+          <h5 className="fw-bold fs-3 my-8 auth-page-title-custom">
+            New Password
+          </h5>
+        </div>
 
-          {/* Instruction Text */}
-          {/* <p className="auth-instruction-text mb-4">
-            Must be at least 8 characters
-          </p> */}
+        {/* Instruction Text */}
+        {/* <p className="auth-instruction-text mb-4">
+          Must be at least 8 characters
+        </p> */}
 
-          {/* Form */}
-          <Formik
-            initialValues={initialValues}
-            enableReinitialize
-            validationSchema={validationSchema}
-            onSubmit={(values, { setSubmitting }) => {
-              verifyOtp(values);
-            }}
-          >
-            {({
-              values,
-              errors,
-              touched,
-              handleChange,
-              handleBlur,
-              handleSubmit,
-              isSubmitting,
-              setFieldValue,
-              isValid,
-              dirty,
-            }) => (
-              <form onSubmit={handleSubmit}>
-                {/* Verification Code */}
-                <div className="mb-3">
+        {/* Form */}
+        <Formik
+          initialValues={initialValues}
+          enableReinitialize
+          validationSchema={validationSchema}
+          onSubmit={(values, { setSubmitting }) => {
+            verifyOtp(values);
+          }}
+        >
+          {({
+            values,
+            errors,
+            touched,
+            handleChange,
+            handleBlur,
+            handleSubmit,
+            isSubmitting,
+            setFieldValue,
+            isValid,
+            dirty,
+          }) => (
+            <form onSubmit={handleSubmit}>
+              {/* Verification Code */}
+              <div className="mb-3">
+                <input
+                  type="text"
+                  id="code"
+                  className="auth-form-input"
+                  placeholder="Enter Verification Code"
+                  name="code"
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  value={values.code}
+                />
+                {errors.code && touched.code && (
+                  <div className="auth-error-text mt-2">{errors.code}</div>
+                )}
+              </div>
+
+              {/* New Password */}
+              <div className="mb-3">
+                <div className="auth-password-wrapper">
                   <input
-                    type="text"
-                    id="code"
+                    type={!show?.new ? 'password' : 'text'}
+                    id="password"
                     className="auth-form-input"
-                    placeholder="Enter Verification Code"
-                    name="code"
+                    placeholder="Enter New Password"
+                    name="password"
                     onChange={handleChange}
                     onBlur={handleBlur}
-                    value={values.code}
+                    value={values.password}
                   />
-                  {errors.code && touched.code && (
-                    <div className="auth-error-text mt-2">{errors.code}</div>
-                  )}
-                </div>
-
-                {/* New Password */}
-                <div className="mb-3">
-                  <div className="auth-password-wrapper">
-                    <input
-                      type={!show?.new ? 'password' : 'text'}
-                      id="password"
-                      className="auth-form-input"
-                      placeholder="Enter New Password"
-                      name="password"
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      value={values.password}
-                    />
-                    <span
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setShow({ ...show, new: !show.new });
-                      }}
-                      className="auth-password-toggle"
-                    >
-                      <i
-                        className={`feather-icon icon-${
-                          !show?.new ? 'eye-off' : 'eye'
-                        }`}
-                      ></i>
-                    </span>
-                  </div>
-                  {errors.password && touched.password && (
-                    <div className="auth-error-text mt-2">{errors.password}</div>
-                  )}
-                </div>
-
-                {/* Confirm Password */}
-                <div className="mb-4">
-                  <div className="auth-password-wrapper">
-                    <input
-                      type={!show?.old ? 'password' : 'text'}
-                      id="confirm_password"
-                      className="auth-form-input"
-                      placeholder="Enter Confirm New Password"
-                      name="confirm_password"
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      value={values.confirm_password}
-                    />
-                    <span
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setShow({ ...show, old: !show.old });
-                      }}
-                      className="auth-password-toggle"
-                    >
-                      <i
-                        className={`feather-icon icon-${
-                          !show?.old ? 'eye-off' : 'eye'
-                        }`}
-                      ></i>
-                    </span>
-                  </div>
-                  {errors.confirm_password && touched.confirm_password && (
-                    <div className="auth-error-text mt-2">
-                      {errors.confirm_password}
-                    </div>
-                  )}
-                </div>
-
-                {/* Submit Button */}
-                <div className="d-grid mb-4">
-                  <button
-                    type="submit"
-                    disabled={loading || !dirty || !isValid}
-                    className="auth-btn-primary"
+                  <span
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setShow({ ...show, new: !show.new });
+                    }}
+                    className="auth-password-toggle"
                   >
-                    {!loading ? (
-                      'Proceed'
-                    ) : (
-                      <>
-                        <span
-                          className="spinner-border spinner-border-sm me-2"
-                          role="status"
-                          aria-hidden="true"
-                        ></span>
-                        Resetting...
-                      </>
-                    )}
-                  </button>
+                    <i
+                      className={`feather-icon icon-${
+                        !show?.new ? 'eye-off' : 'eye'
+                      }`}
+                    ></i>
+                  </span>
                 </div>
-              </form>
-            )}
-          </Formik>
-        </AuthLayout>
-      ) : (
-        <OtpPage
-          title="Password Changed!"
-          subtitle="Your password has been changed successfully."
-          btnName="Back to Sign In"
-          backButton={backToSignup}
-          successHandler={successHandler}
-        />
-      )}
+                {errors.password && touched.password && (
+                  <div className="auth-error-text mt-2">{errors.password}</div>
+                )}
+              </div>
+
+              {/* Confirm Password */}
+              <div className="mb-4">
+                <div className="auth-password-wrapper">
+                  <input
+                    type={!show?.old ? 'password' : 'text'}
+                    id="confirm_password"
+                    className="auth-form-input"
+                    placeholder="Enter Confirm New Password"
+                    name="confirm_password"
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    value={values.confirm_password}
+                  />
+                  <span
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setShow({ ...show, old: !show.old });
+                    }}
+                    className="auth-password-toggle"
+                  >
+                    <i
+                      className={`feather-icon icon-${
+                        !show?.old ? 'eye-off' : 'eye'
+                      }`}
+                    ></i>
+                  </span>
+                </div>
+                {errors.confirm_password && touched.confirm_password && (
+                  <div className="auth-error-text mt-2">
+                    {errors.confirm_password}
+                  </div>
+                )}
+              </div>
+
+              {/* Submit Button */}
+              <div className="d-grid mb-4">
+                <button
+                  type="submit"
+                  disabled={loading || !dirty || !isValid}
+                  className="auth-btn-primary"
+                >
+                  {!loading ? (
+                    'Proceed'
+                  ) : (
+                    <>
+                      <span
+                        className="spinner-border spinner-border-sm me-2"
+                        role="status"
+                        aria-hidden="true"
+                      ></span>
+                      Resetting...
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
+        </Formik>
+
+        {showVerification && (
+          <OtpPage
+            title="Password Changed!"
+            subtitle="Your password has been changed successfully."
+            btnName="Back to Sign In"
+            backButton={backToSignup}
+            successHandler={successHandler}
+          />
+        )}
+      </AuthLayout>
     </>
   );
 }
