@@ -22,6 +22,7 @@ import { PageHeader, Badge, RFQDetailsCard, TransportDetailsCard, AdditionalNote
 import { formatDate } from 'apps/seller/utils/functions';
 import styles from './page.module.css';
 import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
+import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 
 interface OrderDetailsPageProps {
   params: { id: string };
@@ -46,6 +47,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [initial, setInitial] = useState(false);
   const [isflyDown, setFlyDown] = useState(true);
   const [isflyUp, setFlyUp] = useState(true);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const orderId = params.id;
   
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
@@ -463,6 +465,14 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             zipCode: orderData.pickupAddress.zipCode || orderData.pickupAddress.postalCode,
           } : undefined}
           formatDate={formatDate}
+          onViewProfile={() => {
+            const buyerId = orderData?.buyer?.id || orderData?.buyerId;
+            if (!buyerId) {
+              console.error('Buyer ID not available');
+              return;
+            }
+            setIsProfileModalOpen(true);
+          }}
         />
         {/* Order Overview Section */}
         <OrderOverview orderData={{ ...orderData, platformFeeItem }} />
@@ -570,6 +580,16 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             expectedDeliveryDate: orderData?.deliveryDate || undefined,
             generateData: qrData || undefined,
           }}
+        />
+      )}
+
+      {/* Buyer Profile Modal */}
+      {(orderData?.buyer?.id || orderData?.buyerId) && (
+        <BuyerProfileModal
+          isOpen={isProfileModalOpen}
+          onClose={() => setIsProfileModalOpen(false)}
+          buyerId={orderData?.buyer?.id || orderData?.buyerId}
+          userType="BUYER"
         />
       )}
     </div>

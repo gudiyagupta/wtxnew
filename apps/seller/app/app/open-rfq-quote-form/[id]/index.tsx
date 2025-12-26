@@ -52,6 +52,7 @@ import StockWarningModal from '../../../../components/modal/StockWarningModal';
 import moment from 'moment';
 import { Edit3, MessageCircle } from 'lucide-react';
 import { PackageDimensionsCard } from '../package-dimensions-card';
+import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -114,6 +115,7 @@ const RfqOpenSendQuote = (props: any) => {
   const [showAddAddressForm, setShowAddAddressForm] = useState(false);
   const [showProductMenu, setShowProductMenu] = useState(false);
   const [supportingDocs, setSupportingDocs] = useState<any[]>([]);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [newAddressData, setNewAddressData] = useState({
     addressLine1: '',
     addressLine2: '',
@@ -1046,6 +1048,14 @@ console.log("formdata",formData)
                           businessAddress={businessAddress}
                           formatDate={formatDate}
                           preferredVendorLocation={rfqDetails?.preferredLocation}
+                          onViewProfile={() => {
+                            const buyerId = matchedItem?.buyerId || matchedItem?.buyerData?.id;
+                            if (!buyerId) {
+                              console.error('Buyer ID not available');
+                              return;
+                            }
+                            setIsProfileModalOpen(true);
+                          }}
                         />
                       ) : (
                         <>
@@ -1556,6 +1566,16 @@ console.log("formdata",formData)
         onProceed={handleStockWarningProceed}
         isLoading={loading}
       />
+
+      {/* Buyer Profile Modal */}
+      {(matchedItem?.buyerId || matchedItem?.buyerData?.id) && (
+        <BuyerProfileModal
+          isOpen={isProfileModalOpen}
+          onClose={() => setIsProfileModalOpen(false)}
+          buyerId={matchedItem?.buyerId || matchedItem?.buyerData?.id}
+          userType="BUYER"
+        />
+      )}
     </section>
   );
 };
