@@ -1,54 +1,315 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
+import { useQuery, useMutation } from '@apollo/client';
+import { Storage } from 'aws-amplify';
+import toast from 'react-hot-toast';
+import { useFormik } from 'formik';
+import * as yup from 'yup';
+import { GET_REVIEW_QUESTION, ADD_FEEDBACK_REVIEW } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
 import styles from '../page.module.css';
 
-interface RatingData {
-  responsive: number;
-  productAsDescribed: number;
-  priceFair: number;
-  packagingProper: number;
-  comments: string;
+interface Question {
+  id: string;
+  question: string;
+  target: string;
+  isActive: boolean;
 }
 
-export default function SellerRatingSection() {
-  const [ratings, setRatings] = useState<RatingData>({
-    responsive: 0,
-    productAsDescribed: 0,
-    priceFair: 0,
-    packagingProper: 0,
-    comments: '',
+interface QuestionRating {
+  questionId: string;
+  rating: number;
+}
+
+interface MediaFile {
+  id: string;
+  name: string;
+  type: string;
+  url: string;
+}
+
+export interface SellerRatingSectionRef {
+  submitFeedback: () => Promise<void>;
+}
+
+interface SellerRatingSectionProps {
+  orderData: any;
+  onSuccess?: () => void;
+}
+
+const SellerRatingSection = forwardRef<SellerRatingSectionRef, SellerRatingSectionProps>(
+  ({ orderData, onSuccess }, ref) => {
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [mediaFiles, setMediaFiles] = useState<MediaFile[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Get order details
+  const orderId = orderData?.id || '';
+  const transxId = orderData?.transxId || '';
+  const productId = orderData?.item?.id || null;
+
+  // Fetch review questions
+  const { loading: questionsLoading, data: questionsData } = useQuery(GET_REVIEW_QUESTION, {
+    variables: {
+      target: 'Transx', // Based on user requirement
+    },
+    skip: !orderId,
   });
 
-  const handleStarClick = (category: keyof Omit<RatingData, 'comments'>, value: number) => {
-    setRatings((prev) => ({
-      ...prev,
-      [category]: value,
-    }));
+  // Add feedback mutation
+  const [addFeedback] = useMutation(ADD_FEEDBACK_REVIEW);
+
+  // Validation schema
+  const validationSchema = yup.object().shape({
+    questionRatings: yup
+      .object()
+      .test('has-ratings', 'At least one rating is required', function (value) {
+        if (!value) return false;
+        return Object.values(value).some((rating: any) => Number(rating) > 0);
+      }),
+    mediaFiles: yup
+      .array()
+      .min(1, 'At least one attachment is required')
+      .required('Attachments are required'),
+    comments: yup
+      .string()
+      .trim()
+      .required('Comments are required')
+      .min(1, 'Comments cannot be empty'),
+  });
+
+  // Formik form
+  const formik = useFormik({
+    initialValues: {
+      questionRatings: {} as Record<string, number>,
+      comments: '',
+      mediaFiles: [] as MediaFile[],
+    },
+    validationSchema,
+    onSubmit: async (values) => {
+      await handleSubmitFeedback(values);
+    },
+  });
+
+  useEffect(() => {
+    if (questionsData?.getFeedbackQuestions?.success && questionsData?.getFeedbackQuestions?.items) {
+      const activeQuestions = questionsData.getFeedbackQuestions.items.filter(
+        (q: Question) => q.isActive
+      );
+      setQuestions(activeQuestions);
+      // Initialize ratings for all questions
+      const initialRatings: Record<string, number> = {};
+      activeQuestions.forEach((q: Question) => {
+        initialRatings[q.id] = 0;
+      });
+      formik.setFieldValue('questionRatings', initialRatings);
+    }
+  }, [questionsData]);
+
+  const handleStarClick = (questionId: string, value: number) => {
+    const updatedRatings = {
+      ...formik.values.questionRatings,
+      [questionId]: value,
+    };
+    formik.setFieldValue('questionRatings', updatedRatings);
+    // Clear rating error when user selects a rating
+    if (formik.errors.questionRatings) {
+      formik.setFieldError('questionRatings', undefined);
+    }
   };
 
   const handleCommentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setRatings((prev) => ({
-      ...prev,
-      comments: e.target.value,
-    }));
+    formik.setFieldValue('comments', e.target.value);
+    // Clear comment error when user types
+    if (formik.errors.comments) {
+      formik.setFieldError('comments', undefined);
+    }
   };
 
-  const handleNoThanks = () => {
-    // Handle "No Thanks" action
-    console.log('No Thanks clicked');
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const allowedTypes = [
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'application/pdf',
+      'video/mp4',
+    ];
+    const maxFileSize = 10 * 1024 * 1024; // 10MB
+    const maxFiles = 5;
+
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+
+      if (file.size === 0) {
+        toast.error('The selected file is empty. Please upload a valid file.');
+        return;
+      }
+
+      if (file.size > maxFileSize) {
+        toast.error('File exceeds the 10 MB size limit. Please upload a smaller file.');
+        return;
+      }
+
+      if (!allowedTypes.includes(file.type)) {
+        toast.error(
+          'Unsupported file type. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.'
+        );
+        return;
+      }
+
+      if (mediaFiles.length >= maxFiles) {
+        toast.error('You can upload a maximum of 5 files.');
+        return;
+      }
+
+      const toastId = toast.loading('Uploading...');
+      try {
+        setIsUploading(true);
+
+        const fileExt = file.name.split('.').pop();
+        const result: any = await Storage.put(
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExt}`,
+          file,
+          { contentType: file.type }
+        );
+
+        const url = await Storage.get(result.key, { level: 'public' });
+        const cleanUrl = url.split('?')[0];
+
+        const newFile: MediaFile = {
+          id: result.key,
+          name: result.key,
+          type: file.type.split('/')[0],
+          url: cleanUrl,
+        };
+
+        const updatedFiles = [...mediaFiles, newFile];
+        setMediaFiles(updatedFiles);
+        formik.setFieldValue('mediaFiles', updatedFiles);
+        // Clear attachment error when user uploads a file
+        if (formik.errors.mediaFiles) {
+          formik.setFieldError('mediaFiles', undefined);
+        }
+        toast.success('File uploaded successfully');
+      } catch (error) {
+        console.error('File upload error:', error);
+        toast.error('File upload failed. Please try again.');
+      } finally {
+        setIsUploading(false);
+        toast.dismiss(toastId);
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
+      }
+    }
   };
 
-  const handleGiveRating = () => {
-    // Handle "Give Seller Rating" action
-    console.log('Rating submitted:', ratings);
+  const handleRemoveFile = (fileId: string) => {
+    const updatedFiles = mediaFiles.filter((f) => f.id !== fileId);
+    setMediaFiles(updatedFiles);
+    formik.setFieldValue('mediaFiles', updatedFiles);
   };
 
-  const StarRating = ({ 
-    category, 
-    value 
-  }: { 
-    category: keyof Omit<RatingData, 'comments'>; 
+  const handleSubmitFeedback = async (values: typeof formik.values) => {
+    if (!orderId) {
+      toast.error('Order ID is missing.');
+      return;
+    }
+
+    if (!transxId) {
+      toast.error('Transx ID is missing.');
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+
+      // Map question ratings to the required format
+      const questionRatingsArray: QuestionRating[] = Object.entries(values.questionRatings)
+        .filter(([_, rating]) => rating > 0)
+        .map(([questionId, rating]) => ({
+          questionId,
+          rating,
+        }));
+
+      // Map media files to the required format
+      const mediaArray = values.mediaFiles.map((file) => ({
+        id: file.id,
+        name: file.name,
+        type: file.type,
+        url: file.url,
+      }));
+
+      const input = {
+        target: 'Transx',
+        revieweeId: transxId,
+        reviewType: 'Delivery',
+        questionRatings: questionRatingsArray,
+        orderId: orderId,
+        comment: values.comments || null,
+        media: mediaArray.length > 0 ? mediaArray : null,
+      };
+
+      const { data } = await addFeedback({
+        variables: {
+          input,
+        },
+      });
+
+      if (data?.addOrderReview?.success) {
+        toast.success(data.addOrderReview.message || 'Feedback submitted successfully!');
+        // Reset form
+        const initialRatings: Record<string, number> = {};
+        questions.forEach((q) => {
+          initialRatings[q.id] = 0;
+        });
+        formik.resetForm({
+          values: {
+            questionRatings: initialRatings,
+            comments: '',
+            mediaFiles: [],
+          },
+        });
+        setMediaFiles([]);
+        // Call onSuccess callback if provided
+        if (onSuccess) {
+          onSuccess();
+        }
+      } else {
+        toast.error(data?.addOrderReview?.message || 'Failed to submit feedback.');
+      }
+    } catch (error: any) {
+      console.error('Error submitting feedback:', error);
+      toast.error(error.message || 'Failed to submit feedback. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Expose submit function via ref
+  useImperativeHandle(ref, () => ({
+    submitFeedback: async () => {
+      // Validate form before submitting
+      const errors = await formik.validateForm();
+      if (Object.keys(errors).length > 0) {
+        formik.setTouched({
+          questionRatings: true as any,
+          mediaFiles: true as any,
+          comments: true,
+        });
+        return;
+      }
+      await formik.submitForm();
+    },
+  }));
+
+  const StarRating = ({
+    questionId,
+    value,
+  }: {
+    questionId: string;
     value: number;
   }) => {
     return (
@@ -57,7 +318,7 @@ export default function SellerRatingSection() {
           <i
             key={star}
             className={`bi ${star <= value ? 'bi-star-fill' : 'bi-star'}`}
-            onClick={() => handleStarClick(category, star)}
+            onClick={() => handleStarClick(questionId, star)}
             style={{
               color: star <= value ? '#E4A11B' : '#d1d5db',
               fontSize: '20px',
@@ -71,61 +332,125 @@ export default function SellerRatingSection() {
     );
   };
 
+  // Split questions into two columns
+  const leftColumnQuestions = questions.filter((_, index) => index % 2 === 0);
+  const rightColumnQuestions = questions.filter((_, index) => index % 2 === 1);
+
+  if (questionsLoading) {
+    return (
+      <div className={styles.ratingSection}>
+        <div className={styles.ratingHeader}>
+          <h6 className={styles.ratingTitle}>Post your Feedback and Confirm order</h6>
+        </div>
+        <div style={{ textAlign: 'center', padding: '20px' }}>Loading questions...</div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.ratingSection}>
       <div className={styles.ratingHeader}>
         <h6 className={styles.ratingTitle}>Post your Feedback and Confirm order</h6>
-        {/* <div className={styles.ratingButtons}>
-          <button
-            className={styles.noThanksButton}
-            onClick={handleNoThanks}
-          >
-            No Thanks
-          </button>
-          <button
-            className={styles.giveRatingButton}
-            onClick={handleGiveRating}
-          >
-            
-          </button>
-        </div> */}
       </div>
 
-      <div className={styles.ratingQuestions}>
-        <div className={styles.ratingColumn}>
-          <div className={styles.ratingQuestion}>
-            <p className={styles.ratingQuestionText}>Was the driver polite and responsive?
-            </p>
-            <StarRating category="responsive" value={ratings.responsive} />
+      {questions.length > 0 ? (
+        <>
+          <div className={styles.ratingQuestions}>
+            <div className={styles.ratingColumn}>
+              {leftColumnQuestions.map((question) => (
+                <div key={question.id} className={styles.ratingQuestion}>
+                  <p className={styles.ratingQuestionText}>{question.question}</p>
+                  <StarRating questionId={question.id} value={formik.values.questionRatings[question.id] || 0} />
+                </div>
+              ))}
+            </div>
+            <div className={styles.ratingColumn}>
+              {rightColumnQuestions.map((question) => (
+                <div key={question.id} className={styles.ratingQuestion}>
+                  <p className={styles.ratingQuestionText}>{question.question}</p>
+                  <StarRating questionId={question.id} value={formik.values.questionRatings[question.id] || 0} />
+                </div>
+              ))}
+            </div>
           </div>
-          <div className={styles.ratingQuestion}>
-            <p className={styles.ratingQuestionText}>Was the delivery on time?</p>
-            <StarRating category="productAsDescribed" value={ratings.productAsDescribed} />
-          </div>
+          {formik.touched.questionRatings && formik.errors.questionRatings && (
+            <div className={styles.errorMessage}>
+              {typeof formik.errors.questionRatings === 'string' ? formik.errors.questionRatings : 'At least one rating is required'}
+            </div>
+          )}
+        </>
+      ) : (
+        <div style={{ textAlign: 'center', padding: '20px', color: '#718096' }}>
+          No review questions available.
         </div>
-        <div className={styles.ratingColumn}>
-          <div className={styles.ratingQuestion}>
-            <p className={styles.ratingQuestionText}>Was the packaging handled properly?
-           </p>
-            <StarRating category="priceFair" value={ratings.priceFair} />
-          </div>
-          <div className={styles.ratingQuestion}>
-            <p className={styles.ratingQuestionText}> Was the overall service worth the price?</p>
-            <StarRating category="packagingProper" value={ratings.packagingProper} />
-          </div>
-        </div>
-      </div>
+      )}
 
       <div className={styles.ratingComments}>
         <textarea
           className={styles.commentsTextarea}
-          placeholder="Type your Comments (optional)"
-          value={ratings.comments}
+          placeholder="Type your Comments (required)"
+          value={formik.values.comments}
           onChange={handleCommentChange}
           rows={4}
         />
+        {formik.touched.comments && formik.errors.comments && (
+          <div className={styles.errorMessage}>
+            {formik.errors.comments}
+          </div>
+        )}
+      </div>
+
+      <div className={styles.ratingMedia}>
+        <div className={styles.uploadSection}>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/jpg,image/png,application/pdf,video/mp4"
+            onChange={handleFileUpload}
+            style={{ display: 'none' }}
+            disabled={isUploading || mediaFiles.length >= 5}
+          />
+          <button
+            type="button"
+            className={styles.uploadButton}
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isUploading || mediaFiles.length >= 5}
+          >
+            <i className="bi bi-cloud-upload" style={{ marginRight: '8px' }}></i>
+            Upload Media
+          </button>
+          <span className={styles.uploadNote}>
+            Attach any supporting document (required) Note you can upload maximum 5 document
+          </span>
+        </div>
+        {formik.touched.mediaFiles && formik.errors.mediaFiles && (
+          <div className={styles.errorMessage}>
+            {typeof formik.errors.mediaFiles === 'string' ? formik.errors.mediaFiles : 'At least one attachment is required'}
+          </div>
+        )}
+
+        {mediaFiles.length > 0 && (
+          <div className={styles.uploadedFiles}>
+            {mediaFiles.map((file) => (
+              <div key={file.id} className={styles.uploadedFileItem}>
+                <span className={styles.fileName}>{file.name}</span>
+                <button
+                  type="button"
+                  className={styles.removeFileButton}
+                  onClick={() => handleRemoveFile(file.id)}
+                >
+                  <i className="bi bi-x"></i>
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
-}
+});
+
+SellerRatingSection.displayName = 'SellerRatingSection';
+
+export default SellerRatingSection;
 

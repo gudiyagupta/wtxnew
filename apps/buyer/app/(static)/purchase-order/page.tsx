@@ -264,9 +264,9 @@ export default function PurchaseOrderPage() {
           </div>
 
           {/* Seller Rating Section - Only for GOX PO */}
-          {poType === 'GOX' && 'trackerItems' in currentData && (
+          {/* {poType === 'GOX' && 'trackerItems' in currentData && (
             <SellerRatingSection />
-          )}
+          )} */}
 
           {/* Tracker Info Table - Only for GOX PO */}
           {poType === 'GOX' && 'trackerItems' in currentData && (

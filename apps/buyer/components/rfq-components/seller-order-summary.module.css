@@ -295,6 +295,17 @@
 .primaryButton:hover {
   background: #0b1220;
 }
+.successButton {
+  background: #ecf9f2;
+  color: #00B555;
+  padding: 6px 15px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-family: Inter;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 16px;
+}
 
 .secondaryButton {
   background: #ffffff;
