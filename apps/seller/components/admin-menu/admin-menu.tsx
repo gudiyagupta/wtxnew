@@ -122,13 +122,14 @@ export function AdminMenu() {
       { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon:ACTIVE_ORDER_ICON},
       { name: 'Completed Order', href: '/app/completed-order', icon: COMPLETED_ORDER_ICON},
       { name: 'Tracker Manager', href: '/app/tracker-manager', icon: TRACKER_ICON },
+      { name: 'Transaction History', href:'/app/payment', icon: TRANSACTION_ICON }
     ];
   }, []);
 
-  const transactionItem = useMemo(() => {
-    const item = items.find((item: any) => item.name === 'Payments');
-    return { name: 'Transaction History', href: item?.href || '/app/payment', icon: TRANSACTION_ICON };
-  }, []);
+  // const transactionItem = useMemo(() => {
+  //   const item = items.find((item: any) => item.name === 'Payments');
+  //   return 
+  // }, []);
 
   const otherItems = useMemo(() => {
     const trainingItem = items.find((item: any) => item.name === 'Training Resources');
@@ -182,14 +183,14 @@ export function AdminMenu() {
         <MenuCategory title="Order" items={orderItems} onItemClick={handleMenuClick} />
 
         {/* Transaction History - Separate */}
-        <div className="menu-section">
+        {/* <div className="menu-section">
           <MenuItem
             name={transactionItem.name}
             href={transactionItem.href}
             icon={transactionItem.icon}
             onClick={handleMenuClick}
           />
-        </div>
+        </div> */}
 
         {/* Others Category */}
         <MenuCategory title="Others" items={otherItems} onItemClick={handleMenuClick} />

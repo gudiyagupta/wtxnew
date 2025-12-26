@@ -24,6 +24,7 @@ export interface RfqItem {
   totalEstimatedValue?: number;
   estimatedPreparationTimeDays?: number;
   hasChangeRequest?: boolean;
+  isSampleOrder?: boolean;
 }
 
 export interface RfqCardProps {

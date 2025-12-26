@@ -243,6 +243,13 @@ export const RfqCard: React.FC<RfqCardProps> = ({
           {rfq?.preferredLocation && (
             <span className={styles.badge}>{rfq.preferredLocation}</span>
           )}
+          {rfq?.isSampleOrder && (
+            <span
+              className={styles.badge}
+            >
+              Sample Product
+            </span>
+          )}
         </div>
         <div
           className={`${styles.expiryBadge} ${styles[`expiry${expiryTone.charAt(0).toUpperCase() + expiryTone.slice(1)}`]}`}

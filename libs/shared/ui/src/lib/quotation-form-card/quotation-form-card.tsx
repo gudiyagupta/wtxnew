@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ContentCard } from '../content-card';
 import DynamicInput from '../dynamic-form-fields/DynamicInput';
 import DynamicFormFields from '../dynamic-form-fields/DynamicFormFields';
@@ -80,6 +80,31 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
   disabled = false,
   productSelectComponent,
 }) => {
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    if (isDropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isDropdownOpen]);
+
+  const handleRemove = () => {
+    onRemoveProduct?.();
+    setIsDropdownOpen(false);
+  };
+
   return (
     <div
       style={{
@@ -310,36 +335,39 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                         flexShrink: 0,
                       }}
                     >
-                      {/* Rating Badge - Always Display */}
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          backgroundColor: '#fff',
-                          border: '1px solid #e5e7eb',
-                          padding: '6px 12px',
-                          borderRadius: '8px',
-                          fontSize: '14px',
-                          fontWeight: 600,
-                          color: '#111827',
-                          boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
-                        }}
-                      >
-                        <span>
-                          {(productDetails.rating ||
-                            productDetails.ratingValue ||
-                            0.0)?.toFixed(1)}
-                        </span>
-                        <span style={{ color: '#000', fontSize: '16px', lineHeight: '1' }}>★</span>
-                      </div>
+                      {/* Rating Badge - Only show if rating > 0 */}
+                      {(() => {
+                        const ratingValue = Number(productDetails.rating || productDetails.ratingValue || 0);
+                        return ratingValue > 0 ? (
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              backgroundColor: '#fff',
+                              border: '1px solid #e5e7eb',
+                              padding: '6px 12px',
+                              borderRadius: '8px',
+                              fontSize: '14px',
+                              fontWeight: 600,
+                              color: '#111827',
+                              boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
+                            }}
+                          >
+                            <span>
+                              {ratingValue.toFixed(1)}
+                            </span>
+                            <span style={{ color: '#000', fontSize: '16px', lineHeight: '1' }}>★</span>
+                          </div>
+                        ) : null;
+                      })()}
 
-                      {/* Three Dots Menu Icon */}
+                      {/* Three Dots Menu Icon with Dropdown */}
                       {onRemoveProduct && (
-                        <div style={{ position: 'relative' }}>
+                        <div style={{ position: 'relative' }} ref={dropdownRef}>
                           <button
                             type="button"
-                            onClick={onRemoveProduct}
+                            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                             disabled={disabled}
                             style={{
                               background: 'transparent',
@@ -355,6 +383,48 @@ export const QuotationFormCard: React.FC<QuotationFormCardProps> = ({
                           >
                             <i className="bi bi-three-dots-vertical"></i>
                           </button>
+                          {isDropdownOpen && (
+                            <div
+                              style={{
+                                position: 'absolute',
+                                top: '100%',
+                                right: 0,
+                                marginTop: '8px',
+                                background: '#fff',
+                                border: '1px solid #D7D7D7',
+                                borderRadius: '8px',
+                                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+                                zIndex: 1050,
+                                minWidth: '160px',
+                              }}
+                            >
+                              <button
+                                type="button"
+                                onClick={handleRemove}
+                                disabled={disabled}
+                                style={{
+                                  width: '100%',
+                                  padding: '12px 16px',
+                                  border: 'none',
+                                  background: 'transparent',
+                                  textAlign: 'left',
+                                  cursor: disabled ? 'not-allowed' : 'pointer',
+                                  fontSize: '14px',
+                                  color: '#404040',
+                                }}
+                                onMouseEnter={(e) => {
+                                  if (!disabled) {
+                                    e.currentTarget.style.background = '#f9fafb';
+                                  }
+                                }}
+                                onMouseLeave={(e) => {
+                                  e.currentTarget.style.background = 'transparent';
+                                }}
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>

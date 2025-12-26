@@ -7,6 +7,9 @@ interface MessageDropdownProps {
   orderId: string;
   orderDetails?: any;
   className?: string;
+  isOpen?: boolean;
+  onToggle?: (isOpen: boolean) => void;
+  hideButton?: boolean;
 }
 
 interface User {
@@ -23,9 +26,25 @@ interface User {
 const MessageDropdown: React.FC<MessageDropdownProps> = ({
   orderId,
   orderDetails,
-  className = ''
+  className = '',
+  isOpen: externalIsOpen,
+  onToggle,
+  hideButton = false
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [internalIsOpen, setInternalIsOpen] = useState(false);
+  
+  // Use external state if provided, otherwise use internal state
+  const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
+  
+  const setIsOpen = (value: boolean) => {
+    if (externalIsOpen !== undefined && onToggle) {
+      // Controlled mode - use callback
+      onToggle(value);
+    } else {
+      // Uncontrolled mode - use internal state
+      setInternalIsOpen(value);
+    }
+  };
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -117,6 +136,8 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
 
   // Close dropdown when clicking outside
   useEffect(() => {
+    if (!isOpen) return;
+    
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsOpen(false);
@@ -127,7 +148,7 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, []);
+  }, [isOpen]);
 
   // Handle user selection
   const handleUserSelect = (user: User) => {
@@ -181,28 +202,30 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
 
   return (
     <div className={`position-relative ${className}`} ref={dropdownRef}>
-      {/* Message Button with Dropdown */}
-      <div className="d-flex align-items-center">
-        <button
-          type="button"
-          className="btn btn-dark d-flex align-items-center"
-          onClick={() => setIsOpen(!isOpen)}
-        >
-          <span>Message</span>
-          <i className={`bi bi-chevron-down ms-2 ${isOpen ? 'rotate-180' : ''}`}></i>
-        </button>
-      </div>
+      {/* Message Button with Dropdown - only show if hideButton is false */}
+      {!hideButton && (
+        <div className="d-flex align-items-center">
+          <button
+            type="button"
+            className="btn btn-dark d-flex align-items-center"
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            <span>Message</span>
+            <i className={`bi bi-chevron-down ms-2 ${isOpen ? 'rotate-180' : ''}`}></i>
+          </button>
+        </div>
+      )}
 
       {/* Dropdown Menu */}
       {isOpen && (
         <div 
           className="position-absolute bg-white border rounded shadow-lg"
           style={{
-            top: '100%',
+            top: hideButton ? 0 : '100%',
             right: 0,
             minWidth: '280px',
             zIndex: 1050,
-            marginTop: '8px'
+            marginTop: hideButton ? 0 : '8px'
           }}
         >
           <div className="p-3 border-bottom">

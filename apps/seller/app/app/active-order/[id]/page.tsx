@@ -22,7 +22,14 @@ import { PageHeader, Badge, RFQDetailsCard, TransportDetailsCard, AdditionalNote
 import { formatDate } from 'apps/seller/utils/functions';
 import styles from './page.module.css';
 import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
+import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
+import OrderDetailModal from '../../order/OrderDetailModal';
 import BuyerProfileModal from '../../../../components/new-rfq/BuyerProfileModal';
+import MessageDropdown from '../../../../components/message/message-dropdown';
+import { Download, MoreVertical } from 'lucide-react';
+import Image from 'next/image';
+import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
+import printIcon from '../../../../../../libs/shared/ui/src/assets/print-icon.png';
 
 interface OrderDetailsPageProps {
   params: { id: string };
@@ -48,6 +55,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [isflyDown, setFlyDown] = useState(true);
   const [isflyUp, setFlyUp] = useState(true);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<'Active' | 'Open RFQ' | 'For Seller'>('Active');
+  const [showNft, setShowNft] = useState<boolean>(false);
+  const [isLoadingFirst, setIsLoadingFirst] = useState(true);
+  const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const [isMessageDropdownOpen, setIsMessageDropdownOpen] = useState(false);
   const orderId = params.id;
   
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
@@ -226,6 +238,20 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     setShowConfirmationModal(true);
   };
 
+  // Handler for View DSR / NFT Card
+  const handleViewCardClick = () => {
+    if (isLoadingFirst) {
+      const toastId = toast.loading('Loading..');
+      setTimeout(() => {
+        setShowNft(true);
+        toast.dismiss(toastId);
+        setIsLoadingFirst(false);
+      }, 3000);
+    } else {
+      setShowNft(true);
+    }
+  };
+
   // Handler for package selection in shipping label
   const handlePackageSelect = async () => {
     setLabelLoading(true);
@@ -341,16 +367,115 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         <PageHeader
           title={orderData.item?.name || orderData.productName || 'Order Details'}
           onBack={() => router.back()}
+          leftBadges={
+            <>
+              <button
+                onClick={() => setActiveFilter('Active')}
+                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0 }}
+              >
+                <Badge variant={activeFilter === 'Active' ? 'active' : 'default'}>
+                  Active
+                </Badge>
+              </button>
+              <button
+                onClick={() => setActiveFilter('Open RFQ')}
+                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0 }}
+              >
+                <Badge variant={activeFilter === 'Open RFQ' ? 'active' : 'default'}>
+                  Open RFQ
+                </Badge>
+              </button>
+              <button
+                onClick={() => setActiveFilter('For Seller')}
+                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0 }}
+              >
+                <Badge variant={activeFilter === 'For Seller' ? 'active' : 'default'}>
+                  For Seller
+                </Badge>
+              </button>
+            </>
+          }
+          rightBadges={
+            <>
+              <div style={{ position: 'relative', display: 'inline-block' }}>
+                <button
+                  onClick={() => setIsMessageDropdownOpen(!isMessageDropdownOpen)}
+                  style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  aria-label="Chat"
+                >
+                  <Badge>
+                    <Image src={messageIcon} alt="Chat" width={18} height={18} />
+                  </Badge>
+                </button>
+                {orderData && (
+                  <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: '8px', zIndex: 1050 }}>
+                    <MessageDropdown 
+                      orderId={orderData?.id || orderId}
+                      orderDetails={orderData}
+                      className=""
+                      isOpen={isMessageDropdownOpen}
+                      onToggle={setIsMessageDropdownOpen}
+                      hideButton={true}
+                    />
+                  </div>
+                )}
+              </div>
+              <button
+                onClick={() => console.log('Print clicked')}
+                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                aria-label="Print"
+              >
+                <Badge>
+                  <Image src={printIcon} alt="Print" width={18} height={18} />
+                </Badge>
+              </button>
+              <button
+                onClick={() => console.log('Download clicked')}
+                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0 }}
+              >
+                {/* <Badge>
+                  Download
+                  <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ marginLeft: '6px' }}>
+                    <path d="M1 1L4 4L7 1" stroke="#666666" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </Badge> */}
+              </button>
+              <button
+                onClick={handleViewCardClick}
+                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0 }}
+              >
+                <Badge>
+                  View DSR
+                  <span style={{
+                    width: '18px',
+                    height: '18px',
+                    borderRadius: '4px',
+                    background: 'transparent',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    border: '2px solid black',
+                    justifyContent: 'center',
+                    fontSize: '6px',
+                    fontWeight: 600,
+                    color: 'black',
+                    marginLeft: '6px',
+                  }}>
+                    DSR
+                  </span>
+                </Badge>
+              </button>
+              <button
+                onClick={() => console.log('More options clicked')}
+                style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                aria-label="More options"
+              >
+                <Badge>
+                  <MoreVertical size={18} color="#666666" />
+                </Badge>
+              </button>
+            </>
+          }
         />
-
-        {/* Status Tabs */}
-        {/* <div className={styles.statusTabs}>
-          <button className={`${styles.tab} ${styles.tabActive}`}>
-            Active
-          </button>
-          <button className={styles.tab}>Open RFQ</button>
-          <button className={styles.tab}>For Seller</button>
-        </div> */}
 
           {/* Shipment Tracking Cards - Render all transxOrderDetails */}
           {transxOrderDetails.length > 0 ? (
@@ -590,6 +715,27 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           onClose={() => setIsProfileModalOpen(false)}
           buyerId={orderData?.buyer?.id || orderData?.buyerId}
           userType="BUYER"
+        />
+      )}
+
+      {/* NFT Card Preview */}
+      {showNft && (
+        <NftCardPreview
+          order={orderData}
+          onClose={() => setShowNft(false)}
+          handleQRClick={(e: any) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setShowOrderDetailsModal(true);
+          }}
+        />
+      )}
+
+      {/* Order Detail Modal - shows on click QR of card preview */}
+      {showOrderDetailsModal && (
+        <OrderDetailModal
+          orderDetails={orderData}
+          onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
     </div>
