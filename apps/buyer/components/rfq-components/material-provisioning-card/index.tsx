@@ -17,9 +17,11 @@ export default function MaterialProvisioningCard({
   refetchOrderDetails,
 }: MaterialProvisioningCardProps) {
   const additionalRequiredProducts = useMemo(() => {
-    return (
-      orderData?.additionalRequiredProduct ||
-      []
+    const products = orderData?.additionalRequiredProduct || [];
+    // Filter to show only products where provider is 'Buyer' or 'buyer'
+    return products.filter(
+      (product: AdditionalRequiredProduct) =>
+        product?.provider === 'Buyer' || product?.provider === 'buyer'
     );
   }, [orderData]);
 

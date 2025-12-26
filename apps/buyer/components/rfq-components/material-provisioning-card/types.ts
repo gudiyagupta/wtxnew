@@ -11,6 +11,7 @@ export interface AdditionalRequiredProduct {
   orderStatus?: string;
   rfqId?: string;
   quoteId?: string;
+  provider?: string;
 }
 
 export interface OrderData {
