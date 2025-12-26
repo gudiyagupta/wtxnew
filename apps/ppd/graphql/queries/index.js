@@ -1523,19 +1523,19 @@ export const FETCH_BANK_LIST = gql`
 
 export const GET_DASHBOARD_STATS = gql`
   query GetDashboardData {
-    getDashboardData {
-      data {
-        rfqRequest
-        poReceived
-        totalEarnings
-        vehicles
-        drivers
-        expenses
+   getDashboardData {
+    data {
+      totalEarnings
+      recentOrders {
+        rfqId
+        buyerName
+        rfqType
+        buyerCountry
+        total
       }
-      success
-      message
     }
   }
+}
 `;
 
 export const GET_TRANSACTION_DATA = gql`

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import {
@@ -17,15 +17,20 @@ import {
 import AddressModal from 'apps/ppd/components/modal/addressModal';
 import { getKycStatus } from 'apps/ppd/utils';
 import { Spinner } from '@wtx/shared/ui';
+import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
+import BarChart from 'libs/shared/ui/src/lib/bar-chart/chart';
 import moment from 'moment';
 import Cookies from 'js-cookie';
 import AlertWarningModal from 'apps/ppd/components/modal/AlertWarningModal';
+import KycCompleteModal from 'apps/ppd/components/modal/KycCompleteModal';
+import './dashboard-variant.css';
 
 const Dashboard = () => {
   const router = useRouter();
   const [userId, setUserId] = useState('');
   const [showOnboardingAlert, setShowOnboardingAlert] = useState(false);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
+  const [showKycComplete, setShowKycComplete] = useState(false);
 
   const validateAuth = () => {
     const loggedIn = Cookies.get('accessToken');
@@ -88,6 +93,14 @@ const Dashboard = () => {
       setShowOnboardingAlert(false);
       setShowAddressPopup(true);
     }
+    if (PpdUserDetail?.kyc?.status === 'verification.accepted') {
+      const dismissed =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('ppdKycCompleteSeen') === 'true';
+      if (!dismissed) {
+        setShowKycComplete(true);
+      }
+    }
   }, [PpdUserDetail]);
 
   useSocketHook();
@@ -102,159 +115,276 @@ const Dashboard = () => {
     trackMixpanelEvent(PPD_DASHBOARD_VIEW);
   }, []);
 
+  const dashboardData = useMemo(() => {
+    const rawData = dashboardStatsData?.getDashboardData?.data;
+    if (Array.isArray(rawData)) {
+      return rawData?.[0];
+    }
+    return rawData;
+  }, [dashboardStatsData]);
+
+  const monthlyOrders = useMemo(() => {
+    const counts = Array(12).fill(0);
+    if (!orderData?.length) {
+      return counts;
+    }
+    orderData.forEach((order: any) => {
+      if (!order?.createdAt) return;
+      const date = moment(order.createdAt);
+      if (!date.isValid()) return;
+      const monthIndex = date.month();
+      counts[monthIndex] += 1;
+    });
+    return counts;
+  }, [orderData]);
+
+  const statusChartData = useMemo(() => {
+    const counts: Record<string, number> = {};
+    orderData?.forEach((order: any) => {
+      const status = order?.orderStatus || 'UNKNOWN';
+      counts[status] = (counts[status] || 0) + 1;
+    });
+    return {
+      labels: Object.keys(counts),
+      dataSet: Object.values(counts),
+    };
+  }, [orderData]);
+
+  const totalOrdersCount = orderData?.length || 0;
+  const rfqRequestCount = dashboardData?.rfqRequest || 0;
+  const poReceivedCount = dashboardData?.poReceived || 0;
+  const totalEarningsValue = dashboardData?.totalEarnings || 0;
+
+  const displayName =
+    PpdUserDetail?.fullName?.split(' ')?.[0] ||
+    PpdUserDetail?.fullName ||
+    'User';
+
+  const formatStatusLabel = (status?: string) => {
+    switch (status) {
+      case 'READY_FOR_PICKUP':
+        return 'Ready for Pickup (PPD)';
+      case 'PROCESSING':
+        return 'Processing';
+      case 'IN_TRANSIT':
+        return 'In Transit (PPD)';
+      case 'PROCESS':
+        return 'Process';
+      case 'DELIVERED':
+        return 'Delivered (PPD)';
+      case 'OPEN':
+        return 'Open';
+      default:
+        return status || 'Status pending';
+    }
+  };
+
+  const normalizedRecentOrders = useMemo(() => {
+    if (dashboardData?.recentOrders?.length) {
+      return dashboardData.recentOrders.map((order: any, index: number) => ({
+        key: order?.rfqId || index,
+        poId: order?.rfqId || '—',
+        title: order?.buyerName
+          ? `Order for ${order.buyerName}`
+          : 'Recent order request',
+        statusLabel: order?.rfqType || 'Active',
+        buyerLabel: order?.buyerName || 'Buyer pending',
+        locationLabel: order?.buyerCountry || 'Country pending',
+        amountLabel:
+          typeof order?.total === 'number'
+            ? `$${Number(order.total).toFixed(2)}`
+            : 'Amount pending',
+        link: order?.rfqId
+          ? `/app/order-history/${order?.rfqId}?ppd-poID=${order?.rfqId}`
+          : undefined,
+      }));
+    }
+
+    if (orderData?.length) {
+      return orderData.slice(0, 5).map((order: any, index: number) => {
+        const createdDate = order?.createdAt
+          ? moment(order?.createdAt).format('MM/DD/YYYY, HH:mm')
+          : 'Date pending';
+        return {
+          key: order?.id || index,
+          poId: order?.id || '—',
+          title: truncateText(order?.item?.name, 8) || 'Order',
+          statusLabel: formatStatusLabel(order?.orderStatus),
+          buyerLabel: order?.buyer?.fullName || 'Buyer pending',
+          locationLabel:
+            order?.deliveryAddress?.country ||
+            order?.deliveryAddress?.state ||
+            order?.deliveryAddress?.city ||
+            order?.buyer?.country ||
+            undefined,
+          amountLabel: order?.total ? `$${order.total}` : 'Amount pending',
+          metaLabel: createdDate,
+          link: order?.id
+            ? `/app/order-history/${order?.id}?ppd-poID=${order?.ppdPo?.poId}`
+            : undefined,
+        };
+      });
+    }
+
+    return [];
+  }, [dashboardData?.recentOrders, orderData]);
+
   return (
     <>
-      <div className="mt-10">
-        <div className="container">
-          <>
-            <Spinner show={dashboardLoader || loading}>
-              <div className="row ">
-                <div className="col-12 col-md-4 col-lg-3 mb-4">
-                  <div
-                    className="cardDiv cursor-pointer"
-                    onClick={() => {
-                      window.location.href = '/app/rfq';
-                      window.localStorage.setItem('rfqTabIndex', '0');
-                    }}
-                  >
-                    <h2>
-                      {dashboardStatsData?.getDashboardData?.data?.rfqRequest ||
-                        0}
-                    </h2>
-                    <p className="mb-0 text-dark">RFQ Requests</p>
-                  </div>
+      <div className="ppd-dashboard">
+        <Spinner show={dashboardLoader || loading}>
+          <section className="ppd-dashboard__inner">
+            <h1 className="ppd-dashboard__title">Welcome, {displayName}</h1>
+
+            <div className="ppd-dashboard__chart-grid">
+              <div className="ppd-chart-card">
+                <div className="ppd-chart-card__header">
+                  <p className="ppd-chart-card__title">Total Orders by Months</p>
                 </div>
-                <div className="col-12 col-md-4 col-lg-3 mb-4">
-                  <div
-                    className="cardDiv cursor-pointer"
-                    onClick={() => {
-                      window.location.href = '/app/rfq';
-                      window.localStorage.setItem('rfqTabIndex', '2');
-                    }}
-                  >
-                    <h2>
-                      {dashboardStatsData?.getDashboardData?.data?.poReceived ||
-                        0}
-                    </h2>
-                    <p className="mb-0 text-dark">PO Received</p>
-                  </div>
+                <div className="ppd-chart-card__body ppd-chart-card__body--bar">
+                  <BarChart data={monthlyOrders}  />
                 </div>
-                <div className="col-12 col-md-4 col-lg-3 mb-4">
-                  <div className="cardDiv">
-                    <h2>
-                      $
-                      {dashboardStatsData?.getDashboardData?.data?.totalEarnings
-                        ? dashboardStatsData?.getDashboardData?.data?.totalEarnings.toFixed(
-                            2
-                          )
-                        : 0}
-                    </h2>
-                    <p className="mb-0 text-dark">Earnings</p>
-                  </div>
-                </div>
-                {/* <div className="col-12 col-md-4 col-lg-3 mb-4">
-            <div className="cardDiv">
-              <h2>{dashboardStatsData?.getDashboardData?.data?.vehicles || 0}</h2>
-              <p className="mb-0 text-dark">Vehicles</p>
-            </div>
-          </div> */}
-                {/* <div className="col-12 col-md-4 col-lg-3 mb-4">
-            <div className="cardDiv">
-              <h2>{dashboardStatsData?.getDashboardData?.data?.drivers || 0}</h2>
-              <p className="mb-0 text-dark">Drivers</p>
-            </div>
-          </div> */}
-                {/* <div className="col-12 col-md-4 col-lg-2 mb-4">
-            <div className="cardDiv">
-              <h2>
-                $
-                {dashboardStatsData?.getDashboardData?.data?.expenses
-                  ? dashboardStatsData?.getDashboardData?.data?.expenses.toFixed(2)
-                  : 0}
-              </h2>
-              <p className="pt-3 text-dark">Expenses</p>
-            </div>
-          </div> */}
               </div>
-              <div className="card-body p-0 mt-5">
-                <div className="table-responsive bg-white">
-                  <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
-                    <thead className="">
-                      <tr>
-                        <th>PO ID</th>
-                        <th>Product Name</th>
-                        <th>Buyer Name</th>
-                        <th>Total Amount</th>
-                        <th>Created At</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {orderData?.length > 0 ? (
-                        orderData
-                          ?.slice(0, 5)
-                          ?.map((order: any, index: number) => (
-                            <>
-                              <tr key={index} className="tables-font-size">
-                                <td
-                                  className="cursor-pointer"
-                                  onClick={() => {
-                                    window.location.href = `/app/order-history/${order?.id}?ppd-poID=${order?.ppdPo?.poId}`;
+
+              <div className="ppd-chart-card">
+                <div className="ppd-chart-card__header">
+                  <p className="ppd-chart-card__title">Total Orders by Status</p>
+                </div>
+                <div className="ppd-chart-card__body ppd-chart-card__body--center">
+                  {statusChartData.labels.length ? (
+                    <DoughnutChart
+                      data={statusChartData}
+                      total={statusChartData?.dataSet?.length}
+                    />
+                  ) : (
+                    <div className="ppd-chart-card__empty">
+                      No orders available
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="ppd-dashboard__stat-grid">
+              <article
+                className="ppd-stat-card cursor-pointer"
+                onClick={() => {
+                  window.location.href = '/app/rfq';
+                  window.localStorage.setItem('rfqTabIndex', '0');
+                }}
+              >
+                <div className="ppd-stat-card__head">
+                  <p className="ppd-stat-card__label">RFQ Requests</p>
+                </div>
+                <p className="ppd-stat-card__value">{rfqRequestCount}</p>
+              </article>
+
+              <article
+                className="ppd-stat-card cursor-pointer"
+                onClick={() => {
+                  window.location.href = '/app/rfq';
+                  window.localStorage.setItem('rfqTabIndex', '2');
+                }}
+              >
+                <div className="ppd-stat-card__head">
+                  <p className="ppd-stat-card__label">PO Received</p>
+                </div>
+                <p className="ppd-stat-card__value">{poReceivedCount}</p>
+              </article>
+
+              <article className="ppd-stat-card">
+                <div className="ppd-stat-card__head">
+                  <p className="ppd-stat-card__label">Earnings</p>
+                </div>
+                <p className="ppd-stat-card__value">
+                  $
+                  {totalEarningsValue
+                    ? Number(totalEarningsValue).toFixed(2)
+                    : 0}
+                </p>
+              </article>
+            </div>
+
+            <div className="ppd-recent-orders">
+              <header className="ppd-recent-orders__header">
+                <h3>Recent Orders</h3>
+              </header>
+              <div className="ppd-recent-orders__list">
+                {normalizedRecentOrders?.length > 0 ? (
+                  normalizedRecentOrders.map((order: any, index: number) => (
+                    <article
+                      className="ppd-recent-order-card"
+                      key={order?.key || index}
+                    >
+                      <div className="ppd-recent-order-card__header">
+                        <div>
+                          <p className="ppd-recent-order-card__id">
+                            PO ID:{' '}
+                            {order?.link ? (
+                              <button
+                                type="button"
+                                className="ppd-link-button"
+                                onClick={() => {
+                                  window.location.href = order?.link;
+                                  if (order?.key) {
                                     trackMixpanelEvent(
                                       PPD_ORDER_HISTORY_VIEW_ORDER_DETAIL,
-                                      {
-                                        orderId: order?.id,
-                                      }
+                                      { orderId: order?.key }
                                     );
-                                  }}
-                                >
-                                  {order?.id}
-                                </td>
-                                <td
-                                  className="text-truncate"
-                                  data-toggle="tooltip"
-                                  title={order?.item?.name}
-                                >
-                                  {truncateText(order?.item?.name, 2)}
-                                </td>
-                                <td>{order?.buyer?.fullName}</td>
-                                {/* <td>
-                                     {order.shipmentDetails !== null ? 'Logistics' : 'PPD'}
-                                   </td> */}
-                                <td>${order?.total}</td>
-                                <td>
-                                  {moment(order?.createdAt).format(
-                                    'MM/DD/YYYY, HH:mm'
-                                  )}
-                                </td>
-                                <td>
-                                  {order?.orderStatus === 'READY_FOR_PICKUP'
-                                    ? 'Ready for Pickup (PPD)'
-                                    : order?.orderStatus === 'PROCESSING'
-                                    ? 'Processing'
-                                    : order?.orderStatus === 'IN_TRANSIT'
-                                    ? 'In Transit (PPD)'
-                                    : order?.orderStatus === 'PROCESS'
-                                    ? 'Process'
-                                    : order?.orderStatus === 'DELIVERED'
-                                    ? 'Delivered (PPD)'
-                                    : order?.orderStatus}
-                                </td>
-                              </tr>
-                            </>
-                          ))
-                      ) : (
-                        <tr>
-                          <td className='text-center'  colSpan={12}>No order found</td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
+                                  }
+                                }}
+                              >
+                                {order?.poId}
+                              </button>
+                            ) : (
+                              <span>{order?.poId}</span>
+                            )}
+                          </p>
+                          <p className="ppd-recent-order-card__title">
+                            {order?.title}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="ppd-recent-order-card__separator" />
+
+                      <div className="ppd-recent-order-card__footer">
+                        <div className="ppd-recent-order-card__tags">
+                          <span className="ppd-recent-order-card__chip ppd-recent-order-card__chip--active">
+                            {order?.statusLabel}
+                          </span>
+                          <span className="ppd-recent-order-card__chip">
+                            {order?.buyerLabel}
+                          </span>
+                          <span className="ppd-recent-order-card__chip">
+                            {order?.locationLabel || 'Country pending'}
+                          </span>
+                          {order?.amountLabel ? (
+                            <span className="ppd-recent-order-card__chip">
+                              {order?.amountLabel}
+                            </span>
+                          ) : null}
+                        </div>
+                        {order?.metaLabel ? (
+                          <div className="ppd-recent-order-card__footer-actions">
+                            <span className="ppd-recent-order-card__accepted">
+                              {order?.metaLabel}
+                            </span>
+                          </div>
+                        ) : null}
+                      </div>
+                    </article>
+                  ))
+                ) : (
+                  <div className="ppd-recent-orders__empty">
+                    <h4>No orders available yet</h4>
+                    <p>New orders will display here once available.</p>
+                  </div>
+                )}
               </div>
-            </Spinner>
-          </>
-        </div>
+            </div>
+          </section>
+        </Spinner>
 
         {/* Activities Section */}
         {showAddressPopUp && (
@@ -272,9 +402,22 @@ const Dashboard = () => {
             handleClose={handleClose}
           />
         )}
+        {showKycComplete && (
+          <KycCompleteModal
+            onClose={() => {
+              setShowKycComplete(false);
+              if (typeof window !== 'undefined') {
+                window.localStorage.setItem('ppdKycCompleteSeen', 'true');
+              }
+              router.push('/app/dashboard');
+            }}
+          />
+        )}
       </div>
     </>
   );
 };
 
 export default Dashboard;
+
+
