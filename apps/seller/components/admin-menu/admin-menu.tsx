@@ -112,7 +112,7 @@ export function AdminMenu() {
     return [
       { name: 'New RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: NEW_RFQ_ICON, badge: newRfqCount > 0 ? newRfqCount : null },
       { name: 'Ongoing', href: '/app/ongoing-rfq', icon: ONGOING_ICON},
-      { name: 'Awarded', href: '/app/awarded-rfq', icon: AWARDED_ICON},
+      // { name: 'Awarded', href: '/app/awarded-rfq', icon: AWARDED_ICON},
     ];
   }, [newRfqCount]);
 
