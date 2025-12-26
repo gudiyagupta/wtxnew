@@ -444,7 +444,6 @@ const CreateGoxPage = () => {
     transportType: Yup.string().required('Transport type is required'),
     preferredVendorLocations: Yup.array()
       .of(Yup.string())
-      .min(1, 'At least one preferred vendor location is required')
       .required('Preferred vendor location is required'),
     pickupAddressId: Yup.string()
       .required('Pickup address is required')
@@ -594,7 +593,7 @@ const CreateGoxPage = () => {
       'video/mp4',
     ]
     const maxFileSize = 10 * 1024 * 1024 // 10MB
-    const maxFiles = 3
+    const maxFiles = 6
 
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0]
@@ -664,14 +663,17 @@ const CreateGoxPage = () => {
     setDocuments(documents.filter((_, i) => i !== index))
   }
 
-  const handleAddLocation = (location: string, setFieldValue: (field: string, value: any) => void, preferredVendorLocations: string[]) => {
+  const handleAddLocation = (location: string, setFieldValue: (field: string, value: any) => void, setFieldTouched: (field: string, touched?: boolean) => void, preferredVendorLocations: string[]) => {
     if (location && !preferredVendorLocations.includes(location)) {
       setFieldValue('preferredVendorLocations', [...preferredVendorLocations, location])
+      setFieldTouched('preferredVendorLocations', true)
     }
   }
 
-  const handleRemoveLocation = (index: number, setFieldValue: (field: string, value: any) => void, preferredVendorLocations: string[]) => {
-    setFieldValue('preferredVendorLocations', preferredVendorLocations.filter((_, i) => i !== index))
+  const handleRemoveLocation = (index: number, setFieldValue: (field: string, value: any) => void, setFieldTouched: (field: string, touched?: boolean) => void, preferredVendorLocations: string[]) => {
+    const newLocations = preferredVendorLocations.filter((_, i) => i !== index)
+    setFieldValue('preferredVendorLocations', newLocations)
+    setFieldTouched('preferredVendorLocations', true)
   }
 
   const handleExpectedPriceChange = (
@@ -920,7 +922,7 @@ const CreateGoxPage = () => {
                   files={documents}
                   onFileUpload={(e) => handleUploadDocx(e, values, setFieldValue)}
                   onRemove={handleRemoveDocument}
-                  maxFiles={3}
+                  maxFiles={6}
                   disabled={isLoading}
                   styles={styles}
                 />
@@ -1132,8 +1134,8 @@ const CreateGoxPage = () => {
                 <LocationTagsInput
                   // label='Preferred Vendor Location'
                   locations={values.preferredVendorLocations}
-                  onAdd={(location: string) => handleAddLocation(location, setFieldValue, values.preferredVendorLocations)}
-                  onRemove={(index: number) => handleRemoveLocation(index, setFieldValue, values.preferredVendorLocations)}
+                  onAdd={(location: string) => handleAddLocation(location, setFieldValue, setFieldTouched, values.preferredVendorLocations)}
+                  onRemove={(index: number) => handleRemoveLocation(index, setFieldValue, setFieldTouched, values.preferredVendorLocations)}
                   placeholder='Type a city, state, or country'
                   error={
                     touched.preferredVendorLocations &&
@@ -1150,7 +1152,7 @@ const CreateGoxPage = () => {
                 <h5 className='create-gox-card-heading mb-4'>Pickup Address</h5>
                 <div className='create-gox-card-content'>
                 <AddressSelector
-                  // label='pickup'
+                  radioGroupName='pickup'
                   addresses={pickupAddresses}
                   selectedAddress={values.pickupAddressId}
                   loading={addressesLoading}
@@ -1318,7 +1320,7 @@ const CreateGoxPage = () => {
                 <h5 className='create-gox-card-heading mb-4'>Delivery Address</h5>
                 <div className='create-gox-card-content'>
                 <AddressSelector
-                  // label='delivery'
+                  radioGroupName='delivery'
                   addresses={deliveryAddresses}
                   selectedAddress={values.deliveryAddressId}
                   loading={addressesLoading}

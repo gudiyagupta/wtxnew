@@ -35,6 +35,7 @@ import { PUBLIC_AI_TOP_MATCH } from 'apps/buyer/constants/env';
 import styles from './raise-open-rfq.module.css';
 import { useSearchParams } from 'next/navigation';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
+import { DocumentUpload } from 'apps/buyer/components/new-rfq/create-gox-rfq';
 
 type IntegrityTrackerOption = 'Yes' | 'No' | '';
 
@@ -970,76 +971,34 @@ const ViewRaisedDetails = () => {
                               />
                             </div>
                             <div className={`${styles.fieldGroup} ${styles.noMargin}`}>
-                              {errors.attachments &&
-                                touched.attachments &&
-                                typeof errors.attachments === 'string' && (
-                                  <div className={styles.errorMessage}>
-                                    <IoWarning className={styles.errorIcon} size={15} />
-                                    <span>{errors.attachments}</span>
-                                  </div>
-                                )}
-                              <div className={styles.attachmentUploadRow}>
-                                <input
-                                  id="attachment-upload"
-                                  type="file"
-                                  disabled={isLoading}
-                                  className={styles.uploadInput}
-                                  accept=".png,.jpeg,.jpg,.pdf,.mp4"
-                                  onChange={(event) =>
-                                    handleUploadDocx(event, values, setFieldValue)
-                                  }
-                                />
-                                <button
-                                  type="button"
-                                  className={styles.addDocButton}
-                                  onClick={() => {
-                                    const input = document.getElementById('attachment-upload') as HTMLInputElement;
-                                    if (input) input.click();
+                              <div className={styles.documentUploadWrapper}>
+                                <DocumentUpload
+                                  files={values.attachments?.map((media: any) => ({
+                                    id: media?.id || null,
+                                    name: media?.name || media?.id || null,
+                                    url: media?.url || null,
+                                    type: media?.type || null,
+                                  })) || []}
+                                  onFileUpload={(e) => handleUploadDocx(e, values, setFieldValue)}
+                                  onRemove={(index: number) => {
+                                    const updatedMedias = values.attachments?.filter(
+                                      (_: any, mediaIndex: number) => mediaIndex !== index
+                                    ) || [];
+                                    setFiles(updatedMedias);
+                                    setFieldValue('attachments', updatedMedias);
                                   }}
-                                  disabled={values.attachments?.length >= 6 || isLoading}
-                                >
-                                  <i className="bi bi-cloud-upload me-2"></i>
-                                  Add Document
-                                </button>
-                                <span className={styles.docHint}>
-                                  You can upload up to 6 files (Images, PDF, or DOC). Maximum size: 10MB each.
-                                </span>
+                                  maxFiles={6}
+                                  disabled={isLoading}
+                                  error={
+                                    errors.attachments &&
+                                    touched.attachments &&
+                                    typeof errors.attachments === 'string'
+                                      ? errors.attachments
+                                      : undefined
+                                  }
+                                  styles={styles}
+                                />
                               </div>
-                              {values.attachments?.length > 0 && (
-                                <div className={styles.docsList}>
-                                  {values.attachments.map(
-                                    (media: any, index: number) => (
-                                      <div
-                                        key={media?.id || index}
-                                        className={styles.docItem}
-                                      >
-                                        <span className={styles.docName}>
-                                          {media?.name || media?.id || 'Untitled'}
-                                        </span>
-                                        <button
-                                          type="button"
-                                          className={styles.docRemove}
-                                          onClick={() => {
-                                            const updatedMedias =
-                                              values.attachments?.filter(
-                                                (_: any, mediaIndex: number) =>
-                                                  mediaIndex !== index
-                                              );
-                                            setFiles(updatedMedias);
-                                            setFieldValue(
-                                              'attachments',
-                                              updatedMedias
-                                            );
-                                          }}
-                                          aria-label="Remove document"
-                                        >
-                                          <RiDeleteBinLine size={23} color="#404040" />
-                                        </button>
-                                      </div>
-                                    )
-                                  )}
-                                </div>
-                              )}
                             </div>
                           </div>
                         </div>

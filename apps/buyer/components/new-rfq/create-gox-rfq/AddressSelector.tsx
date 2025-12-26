@@ -23,6 +23,7 @@ interface AddressSelectorProps {
   onSelect: (addressId: string) => void
   onAddNew: () => void
   label?: string
+  radioGroupName?: string
   error?: string
   loading?: boolean
   onRemoveAddress?: (addressId: string) => void
@@ -36,6 +37,7 @@ const AddressSelector: React.FC<AddressSelectorProps> = ({
   onSelect,
   onAddNew,
   label,
+  radioGroupName,
   error,
   loading = false,
   onRemoveAddress,
@@ -230,7 +232,7 @@ const AddressSelector: React.FC<AddressSelectorProps> = ({
                 <div className='address-radio'>
                   <input
                     type='radio'
-                    name={`address-${label || 'default'}`}
+                    name={`address-${radioGroupName || label || 'default'}`}
                     id={radioId}
                     checked={selectedAddress === address.id}
                     onChange={() => onSelect(address.id)}
