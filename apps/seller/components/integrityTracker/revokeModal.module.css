@@ -101,6 +101,8 @@
   color: #0f183d;
   background: #fff;
   font-weight: 500;
+  border-radius: 10px !important;
+  --bs-btn-border-radius: 10px;
 }
 
 .cancelButton:disabled {
@@ -108,8 +110,8 @@
 }
 
 .cancelButton.btn {
-  --bs-btn-border-radius: 1px;
-  border-radius: 1px !important;
+  --bs-btn-border-radius: 10px;
+  border-radius: 10px !important;
 }
 
 .primaryButton {
@@ -118,6 +120,8 @@
   border: none;
   color: #fff;
   font-weight: 500;
+  border-radius: 10px !important;
+  --bs-btn-border-radius: 10px;
 }
 
 .primaryButton:disabled {
@@ -125,16 +129,16 @@
 }
 
 .primaryButton.btn {
-  --bs-btn-border-radius: 2px;
-  border-radius: 2px !important;
+  --bs-btn-border-radius: 10px;
+  border-radius: 10px !important;
 }
 
 :global(.btn).cancelButton {
-  --bs-btn-border-radius: 2px;
-  border-radius: 2px !important;
+  --bs-btn-border-radius: 10px;
+  border-radius: 10px !important;
 }
 
 :global(.btn).primaryButton {
-  --bs-btn-border-radius: 2px;
-  border-radius: 2px !important;
+  --bs-btn-border-radius: 10px;
+  border-radius: 10px !important;
 }

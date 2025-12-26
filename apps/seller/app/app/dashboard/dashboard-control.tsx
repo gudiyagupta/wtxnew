@@ -17,6 +17,8 @@ import UpdateStockModal from 'apps/seller/components/modal/UpdateStockModal';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import toast from 'react-hot-toast';
 import './dashboard-control.css';
+import messageIcon from "../../../assets/messageIcon_lee.png"
+import orderIcon from "../../../assets/orderIcon_lee.png"
 
 const DashboardControl = () => {
   // storing sellerId
@@ -66,6 +68,8 @@ const DashboardControl = () => {
     },
     skip: !currentSeller,
   });
+
+  
 
   // Update stock mutation
   const [updateStockMutation] = useMutation(UPDATE_STOCK);
@@ -264,6 +268,8 @@ const DashboardControl = () => {
   const totalCustomersCount = DashboardDetail?.totalCustomers ?? 0;
   const totalEarningsValue = DashboardDetail?.totalEarnings ?? 0;
   const recentOrders = DashboardDetail?.recentOrders || [];
+
+
   const formattedEarnings = totalEarningsValue
     ? Number(totalEarningsValue).toLocaleString(undefined, {
         minimumFractionDigits: 2,
@@ -288,7 +294,6 @@ const DashboardControl = () => {
           <div className="chart-card">
             <div className="chart-card__header">
               <p className="chart-card__title">Total Orders by Months</p>
-              <span className="chart-card__count">{totalOrdersCount}</span>
             </div>
             <div className="chart-card__body">
               <BarChart data={(valuesArray && valuesArray) || []} total={valuesArray?.length} />
@@ -340,20 +345,15 @@ const DashboardControl = () => {
           <div className="recent-orders__list">
             {recentOrders.length > 0 ? (
               recentOrders.map((order: any, index: number) => {
-                const orderTotal = order?.total ? `$${Number(order.total).toFixed(2)}` : 'Total N/A';
-                const formattedDate = order?.createdAt ? formatDate(order.createdAt) : 'Date pending';
-                const friendlyStatus = getFriendlyStatusLabel(order?.orderStatus);
-                const isActiveStatus = ['OPEN', 'PROCESSING', 'READY_FOR_PICKUP_SELLER'].includes(order?.orderStatus);
-                const paymentChip = order?.orderStatus === 'PROCESSING' ? 'Payment In Process' : 'Payment Pending';
                 const sellerLocation = SellerDetail?.address?.state || SellerDetail?.address?.country
                   ? `${SellerDetail?.address?.state ? `${SellerDetail.address.state}, ` : ''}${SellerDetail?.address?.country ?? ''}`.trim().replace(/, $/, '')
                   : SellerDetail?.country || 'Location pending';
                 const acceptedLabel = getAcceptedLabel(order?.createdAt);
                 const chips = [
-                  { label: isActiveStatus ? 'Active' : friendlyStatus || 'Status pending', primary: isActiveStatus },
-                  { label: paymentChip },
+                  { label: order?.orderStatus },
                   { label: 'Open RFQ' },
                   { label: sellerLocation },
+                  {label: order?.buyerName}
                 ];
                 const heroTitle = order?.buyerName ? `Request for ${order.buyerName}` : 'Required items request';
                 return (
@@ -365,22 +365,28 @@ const DashboardControl = () => {
                       </div>
                       <div className="recent-order-card__actions">
                         <button
-                          className="recent-order-card__icon-btn"
+                          style={{
+                            border:"none",
+                            background:"transparent"
+                          }}
                           onClick={() => {
                             window.location.href = `/app/order/${order?.orderNumber}`;
                           }}
                           type="button"
                         >
-                          <i className="bi bi-file-earmark-text" />
+                          <img src={orderIcon.src} alt="Order Icon"  width={25} height={25}/>
                         </button>
                         <button
-                          className="recent-order-card__icon-btn"
+                          style={{
+                            border:"none",
+                            background:"transparent"
+                          }}
                           onClick={() => {
                             toast('Chat coming soon!');
                           }}
                           type="button"
                         >
-                          <i className="bi bi-chat-left-text" />
+                          <img src={messageIcon.src} alt="Message Icon" width={25} height={25} />
                         </button>
                       </div>
                     </div>
@@ -389,7 +395,7 @@ const DashboardControl = () => {
                       <div className="recent-order-card__tags">
                         {chips.map((chip) => (
                           <span
-                            className={`recent-order-card__chip ${chip.primary ? 'recent-order-card__chip--active' : ''}`}
+                            className={`recent-order-card__chip`}
                             key={`${chip.label}-${index}`}
                           >
                             {chip.label}
@@ -424,7 +430,7 @@ const DashboardControl = () => {
             <div className="table-responsive">
               <table className="table table-centered  table-borderless text-nowrap table-hover">
                 <thead>
-                  <tr>
+                  <tr style={{color:"black", fontWeight:"600"}}>
                     <th scope="col">Product</th>
                     <th scope="col">Category</th>
                     <th scope="col">Current Stock</th>
@@ -439,7 +445,7 @@ const DashboardControl = () => {
                     currentStockAlerts?.map((alert: any, index: any) => {
                       const stockStatusColor = getStockStatusColor(alert.alertType);
                       return (
-                        <tr key={index}>
+                        <tr key={index} style={{backgroundColor:"white"}}>
                           <td className="fw-semibold">{alert.productName}</td>
                           <td>{alert.categoryName}</td>
                           <td>

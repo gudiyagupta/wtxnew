@@ -3,8 +3,6 @@ import Image from 'next/image';
 import { useRef, useState } from 'react';
 import styles from './Tooltip.module.css';
 import { usePathname } from 'next/navigation';
-import { ALERT_ICON } from 'apps/seller/assets';
-
 
 const Tooltip = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
@@ -12,6 +10,7 @@ const Tooltip = ({ children }: { children: React.ReactNode }) => {
   const [openAbove, setOpenAbove] = useState(false);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const iconRef = useRef<HTMLSpanElement>(null);
+
 
   const handleMouseEnter = () => {
     if (!iconRef.current) return;
@@ -47,7 +46,31 @@ const Tooltip = ({ children }: { children: React.ReactNode }) => {
         {children}
       </div>
       <span ref={iconRef} className="cursor-pointer">
-        <Image src={ALERT_ICON} height={20} width={20} alt="help" />
+            <button
+                    type="button"
+                    aria-label="About company description guidance"
+                    aria-describedby="about-company-tooltip"
+                    
+                  style={{
+                    width: '28px',
+                    height: '28px',
+                    borderRadius: '50%',
+                    backgroundColor: '#0d1c3f',
+                    color: '#ffffff',
+                    fontWeight: '600',
+                    fontSize: '16px',
+                    border: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    lineHeight: '1',
+                    cursor: 'pointer',
+                    padding: '0',
+                    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.25)'
+                  }}
+                  >
+                    ?
+                  </button>
       </span>
     </div>
   );

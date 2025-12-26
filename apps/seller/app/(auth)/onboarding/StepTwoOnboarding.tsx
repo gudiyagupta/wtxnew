@@ -9,6 +9,7 @@ import {
   ButtonSpinner,
   CustomDropdown,
   CustomInput,
+  CustomTextArea,
 } from 'apps/seller/components';
 import stepTwoValidationSchema from 'apps/seller/validations/onboarding/stepTwoValidation';
 import { StepOnboardingProps } from './interface';
@@ -121,7 +122,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
   return (
     <>
       {/* title */}
-      <h4 className="fw-bold info-title">
+      <h4 className="fw-bold mb-0">
         Additional Business Identification 
       </h4>
 
@@ -224,7 +225,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
               {/* About Company  (Input field) - Not Required */}
               <div className={stepTwoStyles.aboutCompanyWrapper}>
                 <Field
-                  component={CustomInput}
+                  component={CustomTextArea}
                   name="aboutCompany"
                   placeHolder="Provide a short overview of your company and its services?"
                   className="form-control onboarding-long-input"
@@ -257,9 +258,9 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
             </div>
 
             {/* skip & next button */}
-            <div className={`${layoutStyles.actions} d-flex flex-column flex-sm-row gap-3 w-100`}>
+            <div className={`${layoutStyles.actions} d-flex flex-column flex-sm-row w-100`}>
               <button
-                className="btn_light_blue flex-fill text-nowrap"
+                className={`${layoutStyles.actionButton} btn_light_blue text-nowrap`}
                 type="button"
                 onClick={handleSkipStep}
                 disabled={stepWiseOnboardingLoading}
@@ -271,7 +272,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                 )}
               </button>
               <button
-                className="btn_dark_blue flex-fill text-nowrap"
+                className={`${layoutStyles.actionButton} btn_dark_blue text-nowrap`}
                 type="submit"
                 disabled={stepWiseOnboardingLoading}
               >

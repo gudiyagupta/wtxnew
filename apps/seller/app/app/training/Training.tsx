@@ -62,6 +62,7 @@ const Training = () => {
             {tutorials?.length > 0 ? (
               tutorials?.map((tutorial: any) => {
                 const imageAtatchment = tutorial?.thumbnail;
+                console.log(tutorial)
                 return (
                   <div className="training-row " key={tutorial?.id}>
                     <div className="training-row-info">

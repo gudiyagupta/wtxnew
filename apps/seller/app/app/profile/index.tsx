@@ -778,7 +778,7 @@ const UserProfile = () => {
 
   return (
     <Spinner show={loading || farmLoading || onboardingProgressDataLoading}>
-      <div className={clsx('container', profileStyles.page)}>
+      <div className={clsx('container', profileStyles.page)} style={{paddingTop:"10px"}}>
         <ProfileCard
           title="Seller Profile"
           actions={

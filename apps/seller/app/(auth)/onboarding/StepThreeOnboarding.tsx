@@ -336,9 +336,9 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
               </div>
             </div>
 
-            <div className={`${layoutStyles.actions} d-flex flex-column flex-sm-row gap-3 w-100`}>
+            <div className={`${layoutStyles.actions} d-flex flex-column flex-sm-row w-100`}>
               <button
-                className="btn_light_blue flex-fill text-nowrap order-2 order-sm-1"
+                className={`${layoutStyles.actionButton} btn_light_blue text-nowrap order-2 order-sm-1`}
                 type="button"
                 onClick={handleSkipStep}
                 disabled={stepWiseOnboardingLoading}
@@ -350,7 +350,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                 )}
               </button>
               <button
-                className="btn_dark_blue flex-fill text-nowrap order-1 order-sm-2"
+                className={`${layoutStyles.actionButton} btn_dark_blue text-nowrap order-1 order-sm-2`}
                 type="submit"
                 disabled={stepWiseOnboardingLoading}
               >

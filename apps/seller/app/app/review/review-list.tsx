@@ -108,11 +108,11 @@ const ReviewList = () => {
 
   return (
     <section>
-      <div className={'container p-0 m-0'}>
-        <div className="row ">
+      <div className={'container p-0 mt-3'}>
+        
           <div className="col-xl-12 col-12 mb-5">
             <div className={`card h-100 card-lg  disputes-card ${styles.card}`}>
-              <div className={`px-md-4 ${styles.toolbarWrapper}`}>
+              <div className={` ${styles.toolbarWrapper}`}>
                 <div className={styles.controlsRow}>
                   <div className={styles.searchWrapper}>
                     <Image
@@ -154,7 +154,7 @@ const ReviewList = () => {
                   <div className="spinner-border primary" role="status"></div>
                 </div>
               ) : (
-                <div className="card-body pt-2 px-md-4 px-3">
+                <div className="card-body">
                   <div className={`${styles.tableContainer}`}>
                     <table className={`table mb-0 ${styles.table}`}>
                       <thead>
@@ -198,10 +198,10 @@ const ReviewList = () => {
                         {currentItems && currentItems.length > 0 ? (
                           currentItems.map((item: any, index: number) => (
                             <tr className={styles.tableRow} key={index}>
-                              <td className={styles.imageCol}>
+                              <td className={styles.imageCol} data-label="Image">
                                 <img
                                   onError={({ currentTarget }) => {
-                                    currentTarget.onerror = null; // prevents looping
+                                    currentTarget.onerror = null;
                                     currentTarget.src =
                                       'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
                                   }}
@@ -213,10 +213,12 @@ const ReviewList = () => {
                                   className={styles.productImage}
                                 />
                               </td>
-                              <td className={styles.productName}>
+
+                              <td className={styles.productName} data-label="Product Name">
                                 {item?.productName || '-'}
                               </td>
-                              <td className="text-center">
+
+                              <td className="text-center" data-label="Status">
                                 <span
                                   className={`${styles.statusBadge} ${
                                     item?.status === 'inactive'
@@ -224,12 +226,11 @@ const ReviewList = () => {
                                       : styles.statusActive
                                   }`}
                                 >
-                                  {item?.status === 'inactive'
-                                    ? 'Inactive'
-                                    : 'Active'}
+                                  {item?.status === 'inactive' ? 'Inactive' : 'Active'}
                                 </span>
                               </td>
-                              <td className="text-center">
+
+                              <td className="text-center" data-label="Rating">
                                 <div className={styles.ratingWrap}>
                                   <Star rating={item?.rating} maxRating={5} />
                                   <span className={styles.ratingValue}>
@@ -237,7 +238,8 @@ const ReviewList = () => {
                                   </span>
                                 </div>
                               </td>
-                              <td className="text-center">
+
+                              <td className="text-center" data-label="Action">
                                 <button
                                   type="button"
                                   className={styles.viewButton}
@@ -253,9 +255,7 @@ const ReviewList = () => {
                         ) : (
                           <tr className="text-center py-3">
                             <td colSpan={7}>
-                              <h3 className="m-0 text-muted">
-                                No Reviews found
-                              </h3>
+                              <h3 className="m-0 text-muted">No Reviews found</h3>
                             </td>
                           </tr>
                         )}
@@ -278,7 +278,6 @@ const ReviewList = () => {
               )}
             </div>
           </div>
-        </div>
       </div>
   </section>
   );
