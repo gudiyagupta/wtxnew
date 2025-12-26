@@ -78,9 +78,9 @@ export function AdminMenu() {
     
     return [
       { name: 'New RFQs', href: newRfqItem?.href || '/app/new-rfq', icon: NEW_RFQ_ICON },
-      { name: 'RFQ & PO', href: rfqItem?.href || '/app/rfq', icon: NEW_RFQ_ICON },
+      // { name: 'RFQ & PO', href: rfqItem?.href || '/app/rfq', icon: NEW_RFQ_ICON },
       { name: 'Ongoing', href: '/app/ongoing-rfq', icon: ONGOING_ICON },
-      { name: 'Awarded', href: '/app/awarded-rfq', icon: AWARDED_ICON },
+      // { name: 'Awarded', href: '/app/awarded-rfq', icon: AWARDED_ICON },
     ];
   }, []);
 
@@ -90,7 +90,7 @@ export function AdminMenu() {
     
     return [
       { name: 'Active Orders', href: activeOrderItem?.href || '/app/active-order', icon: ACTIVE_ORDER_ICON },
-      { name: 'Orders', href: orderItem?.href || '/app/order', icon: ACTIVE_ORDER_ICON },
+      // { name: 'Orders', href: orderItem?.href || '/app/order', icon: ACTIVE_ORDER_ICON },
       { name: 'Completed Order', href: '/app/completed-order', icon: COMPLETED_ORDER_ICON },
     ];
   }, []);

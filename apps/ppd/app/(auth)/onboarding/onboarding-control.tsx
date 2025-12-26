@@ -12,7 +12,7 @@ import PlacesAutocomplete, {
   geocodeByPlaceId,
 } from 'react-places-autocomplete';
 import awsExports from 'src/aws-exports';
-import { isValidImageFileUploaded } from 'apps/ppd/utils';
+import { isValidImageFileUploaded } from 'apps/ppd/utils/utils';
 
 const Onboarding = () => {
   Amplify.configure(awsExports);

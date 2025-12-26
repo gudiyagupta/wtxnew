@@ -1,10 +1,11 @@
 'use client';
-import React, { useEffect } from 'react';
-import { useSpring, animated } from '@react-spring/web';
+import React from 'react';
+import { useSpring } from '@react-spring/web';
 import Image from 'next/image';
 
 import Logo from '../../assets/wtx-logo.png';
 import QR from '../../assets/qr.png';
+import '../../app/nft-card/nft-card.css';
 
 const NftReceivedCard = (props: any) => {
   const {

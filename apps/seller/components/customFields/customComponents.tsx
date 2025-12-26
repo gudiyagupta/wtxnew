@@ -91,7 +91,7 @@ export const CustomTextArea: React.FC<customInputProp> = ({
 
   return (
     <>
-      <div className="row mt-3 ">
+      <div className="row mt-3 " >
         {showLabel && (
           <div className="col-4">
             <label className="form-label-custom " htmlFor={name}>
@@ -102,8 +102,8 @@ export const CustomTextArea: React.FC<customInputProp> = ({
             </label>
           </div>
         )}
-        <div className="col-8">
-          <textarea id={name} placeholder={placeHolder} {...field} {...props} />
+        <div className="col-8" style={{width:"100%"}}>
+          <textarea id={name} placeholder={placeHolder} {...field} {...props} rows={10}/>
           {showError && error && touch && (
             <p className="text-danger">{error}</p>
           )}

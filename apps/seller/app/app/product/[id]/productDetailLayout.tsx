@@ -401,11 +401,8 @@ const ProductDetailLayout = () => {
                   {product?.productName || ''}
                 </h3>
                 <div className="product-summary-pricing mt-2">
-                  <div className="d-flex align-items-center gap-2">
-                    <span className="price-label">Price:</span>
-                    <span className="price-value">{basePriceDisplay}</span>
-                  </div>
-                  {product?.discountedPrice && (
+
+                  {product?.discountedPrice ? (
                     <div className="d-flex align-items-center gap-2 discounted-price-line">
                       <span className="price-label">Discounted Price:</span>
                       <span className="discounted-price-value">
@@ -414,6 +411,11 @@ const ProductDetailLayout = () => {
                       <span className="original-price-value">
                         {basePriceDisplay}
                       </span>
+                    </div>
+                  ):(
+                    <div className="d-flex align-items-center gap-2">
+                      <span className="price-label">Price:</span>
+                      <span className="price-value">{basePriceDisplay}</span>
                     </div>
                   )}
                 </div>
@@ -446,9 +448,14 @@ const ProductDetailLayout = () => {
                     </button>
                   )}
                 <button
-                  className={`btn btn-outline-secondary sub_button summary-action-button ${
-                    product?.status ? 'summary-action-unpublish' : ''
-                  }`}
+                  style={{
+                    backgroundColor:"#183B59",
+                    color:"white",
+                    height:"41px",
+                    borderRadius:"10px",
+                    padding:"7px 14px",
+                    width:"170px"
+                  }}
                   disabled={
                     isLoading ||
                     productMeta?.productStatus === 'pending' ||

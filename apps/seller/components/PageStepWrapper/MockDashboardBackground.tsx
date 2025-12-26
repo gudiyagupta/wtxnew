@@ -113,7 +113,7 @@ const MockDashboardBackground: React.FC<MockDashboardBackgroundProps> = ({ selle
   const greetingName = displayName.split(' ')[0] || 'Mical';
 
   return (
-    <div className={styles.mockBackground} aria-hidden="true">
+    <div className={styles.mockBackground} aria-hidden="true" >
       <aside className={styles.mockSidebar}>
         <div className={styles.profile}>
           <div className={styles.avatar} />

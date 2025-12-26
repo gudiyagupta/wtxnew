@@ -43,19 +43,20 @@ const PageStepWrapper: React.FC<PageStepWrapperProps> = ({
             )}
             <h4 className={styles.pageTitle}>Seller Onboarding</h4>
           </div>
-          <div className={styles.headerDivider} />
+       
+          <div className={styles.progressTrack} aria-hidden="true" style={{marginBottom:"8px"}}>
+            <div
+              className={styles.progressFill}
+              style={{ width: `${percentage}%` }}
+            />
+          </div>
           <div className={styles.metaRow}>
             <span className={styles.stepLabel}>
               Step {currentStep} of {totalSteps}
             </span>
             <span className={styles.progressLabel}>{percentage}% Complete</span>
           </div>
-          <div className={styles.progressTrack} aria-hidden="true">
-            <div
-              className={styles.progressFill}
-              style={{ width: `${percentage}%` }}
-            />
-          </div>
+
           {/* <div className={styles.divider} /> */}
           <div className={styles.cardBody}>{children}</div>
         </div>

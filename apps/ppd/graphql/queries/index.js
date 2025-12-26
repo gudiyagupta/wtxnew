@@ -29,6 +29,31 @@ export const GET_REVIE_LIST = gql`
     }
   }
 `;
+
+export const GET_MY_REVIEWS = gql`
+  query GetMyReviews {
+    getMyReviews {
+      items {
+        createdAt
+        comment
+        productName
+        questionRatings {
+          question {
+            question
+          }
+          rating
+        }
+        reviewerBusinessName
+        reviewerAddress
+        revieweeImage
+      }
+      totalCount
+      totalReviewAverage
+    }
+  }
+`;
+
+
 export const ADD_LOGISTIC = gql`
   mutation AddLogisticOrder(
     $orderId: String!
@@ -1523,19 +1548,19 @@ export const FETCH_BANK_LIST = gql`
 
 export const GET_DASHBOARD_STATS = gql`
   query GetDashboardData {
-    getDashboardData {
-      data {
-        rfqRequest
-        poReceived
-        totalEarnings
-        vehicles
-        drivers
-        expenses
+   getDashboardData {
+    data {
+      totalEarnings
+      recentOrders {
+        rfqId
+        buyerName
+        rfqType
+        buyerCountry
+        total
       }
-      success
-      message
     }
   }
+}
 `;
 
 export const GET_TRANSACTION_DATA = gql`

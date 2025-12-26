@@ -1,0 +1,351 @@
+/* Additional Required Products Section */
+.additionalProductsSection {
+  padding: 20px;
+  border-top: 1px solid #d7d7d7;
+  border-bottom: 1px solid #d7d7d7;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.productTableWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* RFQ Header */
+.rfqHeader {
+  font-size: 16px;
+  font-weight: 400;
+  color: #404040;
+  font-family: 'DM Sans', sans-serif;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #d7d7d7;
+  margin-bottom: 12px;
+}
+
+/* PO Header Row */
+.poHeaderRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 16px;
+}
+
+.poHeader {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-style: Bold;
+  font-size: 16px;
+  color: #404040;
+}
+
+.productTitle {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-style: Bold;
+  font-size: 16px;
+  color: #404040;
+}
+
+.deliveryStatus {
+  font-weight: 400;
+  color: #6b7280;
+}
+
+.productTableContainer {
+  position: relative;
+}
+
+.productTable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #ffffff;
+  margin-bottom: 16px;
+  font-family: 'DM Sans', sans-serif;
+  border: 1px solid #e5e7eb;
+  border-radius: 0;
+}
+
+.productTable thead {
+  background: #f9fafb;
+}
+
+.productTable th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid #e5e7eb;
+  border-right: 1px solid #e5e7eb;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.productTable th:last-child {
+  border-right: none;
+}
+
+.productTable td {
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #101828;
+  font-weight: 400;
+  border-bottom: 1px solid #e5e7eb;
+  border-right: 1px solid #e5e7eb;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.productTable td:last-child {
+  border-right: none;
+}
+
+.productTable tbody tr:hover {
+  background: #f9fafb;
+}
+
+.productTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.vendorCell {
+  color: #3b82f6;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  cursor: pointer;
+}
+
+.deliveredStatus {
+  color: #10b981;
+  font-weight: 500;
+}
+
+.actionsCell {
+  white-space: nowrap;
+}
+
+.productActions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.trackOrderButton {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #d0d5dd;
+  background: #ffffff;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.trackOrderButton:hover {
+  background: #f9fafb;
+  border-color: #98a2b3;
+}
+
+.acceptOrderButton {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #d0d5dd;
+  background: #ffffff;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: not-allowed;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  font-family: 'DM Sans', sans-serif;
+  opacity: 0.6;
+}
+
+.acceptOrderButton:hover {
+  background: #ffffff;
+  border-color: #d0d5dd;
+}
+
+.acceptOrderButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: #404040;
+  color: #ffffff;
+}
+
+.acceptOrderButtonActive {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #475467;
+  background: #404040;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.acceptOrderButtonActive:hover {
+  background: #1f2937;
+  border-color: #1f2937;
+}
+
+.driverInfoPopup {
+  margin-top: 12px;
+  margin-bottom: 12px;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  min-width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.driverInfoRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.driverInfoLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: #6b7280;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.driverInfoValue {
+  font-size: 14px;
+  font-weight: 400;
+  color: #101828;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Simple Product Display (RFQ Only) */
+.productSimpleWrapper {
+  padding: 16px 0px;
+  background: #ffffff;
+  border-bottom: 1px solid #d7d7d7;
+}
+
+.productSimpleInfo {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+
+.productInfoLeft {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.productName {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-style: Bold;
+  font-size: 16px;
+  color: #404040;
+}
+
+.productRfqId {
+  font-family: DM Sans;
+  font-weight: 700;
+  font-style: Bold;
+  font-size: 16px;
+  color: #404040;
+}
+
+/* Under Processing Badge */
+.underProcessingBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background-color: #ffeedc;
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.badgeText {
+  font-family: DM Sans;
+  font-weight: 500;
+  font-style: Medium;
+  font-size: 16px;
+
+  color: #ff8d28;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Tooltip Styles */
+.tooltipContainer {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.tooltipIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #9a3412;
+  width: 16px;
+  height: 16px;
+}
+
+.rfqTooltip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  padding: 12px 16px;
+  background-color: #404040;
+  border-radius: 8px;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  width: 320px;
+  max-width: calc(100vw - 40px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  pointer-events: none;
+  font-size: 13px;
+  font-weight: 400;
+  color: #ffffff;
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  word-wrap: break-word;
+}
+
+.tooltipRight {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.tooltipLeft {
+  right: 0;
+  left: auto;
+  transform: translateX(0);
+}

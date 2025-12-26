@@ -312,6 +312,7 @@ export default function StorefrontCustomizer() {
     GET_PRODUCT_LIST_STOREFRONT,
     { fetchPolicy: 'network-only' }
   );
+
   const { data: onboardingData, loading, error } = useQuery(GET_ONBOARDING_PROGRESS)
   const onboarding = onboardingData?.getOnboardingProgress;
   const registeredBusinessName = onboardingData?.getOnboardingProgress?.step1Data?.registeredBusinessName || '';
@@ -800,7 +801,8 @@ export default function StorefrontCustomizer() {
                     (activeProductTab === 'all'
                       ? productsData.getProductListStoreFront.data.filter((p: any) => !p.isFeatureProductInStoreFront)
                       : productsData.getProductListStoreFront.data
-                    ).map((product: Product) => (
+                    ).map((product: Product) => {
+                      return(
                       <div key={product.id} className="flex items-center gap-3 p-3 border rounded-lg">
                         <Checkbox
                           checked={selectedProducts.includes(product.id)}
@@ -809,10 +811,12 @@ export default function StorefrontCustomizer() {
                         <img src={product.image} alt={product.name} className="w-12 h-12 rounded object-cover" />
                         <div>
                           <div>{product.name}</div>
-                          <div>${product.unitPrice}</div>
+                          <div>${product.unitPrice}</div><p>Rating: {product?.averageRating}</p>
                         </div>
+
+                        
                       </div>
-                    ))
+                    )})
                   )}
                 </div>
               )}
