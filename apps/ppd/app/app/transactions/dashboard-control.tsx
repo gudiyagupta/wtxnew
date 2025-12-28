@@ -203,7 +203,7 @@ const RFQ = () => {
                         <td>
                           {moment(transaction?.createdAt).format('MM/DD/YYYY')}
                         </td>
-                        <td className="payment-action">
+                        <td>
                           <button
                             type="button"
                             className="payment-view-btn"

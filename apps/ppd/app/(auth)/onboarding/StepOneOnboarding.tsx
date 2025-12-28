@@ -26,6 +26,7 @@ import {
 import CustomAddressInput from './CustomAddressInput';
 import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 import layoutStyles from './OnboardingLayout.module.css';
+import headerTooltipStyles from './StepOneOnboarding.module.css';
 
 const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
@@ -184,7 +185,29 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   return (
     <>
       {/* title */}
-      <h4 className="fw-bold info-title mb-4">Business Identification</h4>
+      <div className="d-flex align-items-center gap-2 mb-3">
+        <h4 className="fw-bold info-title mb-0">Business Identification</h4>
+        <div className={headerTooltipStyles.tooltipWrapper}>
+          <button
+            type="button"
+            className={headerTooltipStyles.tooltipIcon}
+            aria-describedby="step1-header-tooltip"
+          >
+            ?
+          </button>
+          <div
+            className={headerTooltipStyles.tooltipTip}
+            role="tooltip"
+            id="step1-header-tooltip"
+          >
+            <p className="mb-0">
+              Please enter the official business name, registered address, and (if you&apos;re a
+              U.S. seller) the USDA Farm Number exactly as they appear on your legal documents; this
+              helps us verify your identity before progressing to document uploads.
+            </p>
+          </div>
+        </div>
+      </div>
 
       <Formik
         initialValues={stepOneInitialValues}
@@ -196,7 +219,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
       >
         {({ values, setFieldValue, handleChange, handleSubmit, errors, touched }) => (
           <form onSubmit={handleSubmit} className={layoutStyles.form}>
-            <div className={layoutStyles.scrollArea}>
+            <div className={`modal-body ${layoutStyles.scrollArea}`}>
               <div className="d-flex flex-column gap-3">
                 <Field
                   component={CustomInput}
@@ -348,9 +371,9 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
               </div>
             </div>
 
-            <div className={`${layoutStyles.actions} d-flex flex-wrap gap-3`}>
+            <div className={`${layoutStyles.actions}`}>
               <button
-                className="flex-grow-1 btn_light_blue"
+                className={`${layoutStyles.actionButton} btn_light_blue`}
                 type="button"
                 onClick={handleSkipStep}
                 disabled={stepWiseOnboardingLoading}
@@ -362,7 +385,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                 )}
               </button>
               <button
-                className="flex-grow-1 btn_dark_blue"
+                className={`${layoutStyles.actionButton} btn_dark_blue`}
                 type="submit"
                 disabled={stepWiseOnboardingLoading}
               >

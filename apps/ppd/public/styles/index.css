@@ -29,29 +29,14 @@
   object-fit: cover;
 }
 .btn_dark_blue {
-  padding: 8px 15px !important;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  letter-spacing: 0em;
   background: #183b59;
-  border: none;
   color: white;
-  white-space: nowrap;
 }
 .btn_light_blue {
-  height: 32px;
-  padding: 8px 15px !important;
-  border-radius: 4px;
+  
   background-color: white;
-  border: 1px solid #183b59 !important;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  letter-spacing: 0em;
+  
   color: #183b59;
-  white-space: nowrap;
 }
 .chat-fixed-height {
   height: calc(100vh - 155px) !important;
@@ -1728,8 +1713,13 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 
 .custom-check .form-check-input:checked {
-  /* color: #1A96F0 !important;
-  background-color: #1A96F0 !important; */
+    /* color: #1A96F0 !important;
+    background-color: #1A96F0 !important; */
+  }
+  
+.form-check-input:checked {
+  background-color: #183b59 !important;
+  border-color: #183b59 !important;
 }
 
 .form-check-input[type='checkbox'] {

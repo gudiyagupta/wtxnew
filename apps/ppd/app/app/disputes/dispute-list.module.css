@@ -20,7 +20,7 @@
 .headerActions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 2px;
 }
 
 .summaryRow {
@@ -36,8 +36,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
   flex-wrap: wrap;
 }
 
@@ -56,9 +54,15 @@
   border-radius: 12px;
   padding: 12px 14px;
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.summaryMeta {
+  display: flex;
   flex-direction: column;
   gap: 6px;
-  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.06);
 }
 
 .summaryLabel {
@@ -85,23 +89,34 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: #3b4250;
+}
+
+.summaryIcon img {
+  width: 24px;
+  height: 24px;
 }
 
 .summaryIcon svg {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
 }
 
 .summaryNewBadge {
   display: inline-flex;
-  border-radius: 999px;
-  border: 1px solid #374151;
-  padding: 2px 8px;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.4px solid #3b4250;
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #111827;
-  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #3b4250;
 }
 
 .recordRow {
@@ -126,7 +141,6 @@
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
-  box-shadow: 0 10px 24px rgba(24, 59, 89, 0.18);
   transition: all 0.15s ease;
 }
 
@@ -138,7 +152,6 @@
 .card {
   border: 1px solid #e8ecf4;
   border-radius: 14px;
-  box-shadow: 0 10px 30px rgba(24, 59, 89, 0.08);
   background: #ffffff;
 }
 
@@ -151,7 +164,6 @@
   border-radius: 12px;
   overflow: hidden;
   background: #ffffff;
-  box-shadow: 0 6px 16px rgba(17, 24, 39, 0.04);
 }
 
 .table {

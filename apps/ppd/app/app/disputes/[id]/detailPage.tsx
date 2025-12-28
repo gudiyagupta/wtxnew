@@ -1,7 +1,5 @@
 'use client';
 // third-party
-'use client';
-// third-party
 import React, { useEffect, useState } from 'react';
 import { useMutation } from '@apollo/client';
 import { useParams } from 'next/navigation';
@@ -36,6 +34,10 @@ const DetailPage = () => {
     ? capitalizeString(ticketDetails?.status?.replace(/_/g, ' '))
     : 'New';
   const subjectValue = ticketDetails?.subject || 'Order related';
+  const conversationDate =
+    ticketDetails?.comments?.[0]?.created_at ||
+    ticketDetails?.created_at ||
+    null;
 
   // api
   const [getTicketAction, { loading: getTicketLoading }] =
@@ -101,6 +103,17 @@ const DetailPage = () => {
     }
   }, [id]);
 
+  const formatDateOnly = (dateString: string | null) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleDateString('en-US', {
+      month: '2-digit',
+      day: '2-digit',
+      year: 'numeric',
+    });
+  };
+
   return (
     <>
       <Spinner show={getTicketLoading}>
@@ -122,111 +135,59 @@ const DetailPage = () => {
             </span>
             <div>
               <h1 className={styles.pageTitle}>Disputes Detail</h1>
-              <p className={styles.subTitle}>
-                Ticket ID: {ticketDetails?.id || id || 'N/A'}
-              </p>
             </div>
           </div>
 
           <div className={styles.detailCard}>
-            <div className={styles.statusRow}>
-              <span className={styles.statusBadge}>{formattedStatus}</span>
-            </div>
-            <div className={styles.infoGrid}>
-              <div className={styles.infoColumn}>
-                <div className={styles.infoRow}>
-                  <span className={styles.label}>To</span>
-                  <span className={styles.value}>Support Team</span>
+            <div className={styles.ticketHeader}>
+              <div className={styles.ticketTitleRow}>
+                <span className={styles.ticketLabel}>Ticket ID: </span>
+                <span className={styles.ticketValue}>
+                  {ticketDetails?.id || id || 'N/A'}
+                </span>
+              </div>
+              <div className={styles.sectionDivider} />
+              <div className={styles.ticketMetaRows}>
+                <div className={styles.metaRow}>
+                  <span className={styles.label}>Status</span>
+                  <span className={styles.value}>{formattedStatus}</span>
                 </div>
-                <div className={styles.infoRow}>
+                <div className={styles.metaRow}>
                   <span className={styles.label}>Subject</span>
                   <span className={styles.value}>{subjectValue}</span>
                 </div>
               </div>
-              <div className={styles.infoColumn}>
-                <div className={styles.infoRow}>
-                  <span className={styles.label}>From</span>
-                  <span className={styles.value}>{requesterEmail || 'N/A'}</span>
-                </div>
-              </div>
             </div>
+            <div className={styles.sectionDivider} />
           </div>
 
-          <div className={styles.sectionCard}>
-            <div className={styles.sectionHeader}>Attachments</div>
-            <div className={styles.sectionDivider} />
-            <div className={styles.attachmentWrap}>
-              {attachments?.length ? (
-                <div className={styles.attachmentGrid}>
-                  {attachments?.map((attachment: any, index: number) => {
-                    const url = attachment?.content_url || attachment?.url;
-                    const isImage =
-                      attachment?.content_type?.startsWith('image') ||
-                      (url && /\.(png|jpe?g|gif|webp)$/i.test(url));
-
-                    return (
-                      <div
-                        key={attachment?.id || attachment?.file_name || index}
-                        className={styles.attachmentItem}
-                      >
-                        {isImage && url ? (
-                          <a
-                            href={url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.previewLink}
-                          >
-                            <img
-                              src={url}
-                              alt={attachment?.file_name || 'Attachment'}
-                              className={styles.attachmentImage}
-                            />
-                          </a>
-                        ) : (
-                          <a
-                            href={url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.fileLink}
-                          >
-                            {attachment?.file_name || 'View file'}
-                          </a>
-                        )}
-                        {attachment?.file_name && (
-                          <span className={styles.attachmentName}>
-                            {attachment?.file_name}
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+          <div className={styles.conversationCard}>
+            <div className={styles.conversationHeader}>
+              {conversationDate ? (
+                <span className={styles.dateChip}>
+                  {formatDateOnly(conversationDate)}
+                </span>
+              ) : null}
+            </div>
+            <div className={styles.messageList}>
+              {ticketDetails?.comments?.length ? (
+                ticketDetails?.comments?.map((item: any) => (
+                  <DisputeMessageCard
+                    key={item?.id}
+                    from={item?.via?.channel || ''}
+                    content={item?.html_body}
+                    attachments={item?.attachments}
+                    creationTime={item?.created_at}
+                  />
+                ))
               ) : (
-                <p className={styles.emptyText}>No attachments added.</p>
+                <p className={styles.emptyText}>No conversation yet.</p>
               )}
             </div>
           </div>
 
-          {ticketDetails?.comments?.length ? (
-            <div className={styles.sectionCard}>
-              <div className={styles.sectionHeader}>Conversation</div>
-              <div className={styles.sectionDivider} />
-              <div className={styles.messageList}>
-                {ticketDetails?.comments?.map((item: any) => (
-                  <DisputeMessageCard
-                    key={item?.id}
-                    from={item?.via?.channel}
-                    content={item?.html_body}
-                    creationTime={item?.created_at}
-                    attachments={item?.attachments}
-                  />
-                ))}
-              </div>
-            </div>
-          ) : null}
-
           {ticketDetails?.status !== 'solved' && (
-            <div className={styles.replyRow}>
+            <div className={styles.replyRow} style={{position:"sticky", bottom:"0"}}>
               <button className={styles.replyButton} onClick={openReplyModal}>
                 Reply
               </button>

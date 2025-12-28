@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import CloseIcon from '../../../assets/Close.png';
+import DeleteIcon from '../../../assets/deleteIcon.png';
 
 interface Props {
   show: boolean;
@@ -19,12 +20,16 @@ const DeleteAccountModal: React.FC<Props> = ({
 
   return (
     <div
-      className="modal show d-block"
-      style={{ background: '#00000080' }}
+      className="modal show d-flex"
+      style={{
+        background: '#00000080',
+        alignItems: 'flex-end',
+        justifyContent: 'center',
+      }}
       role="dialog"
       aria-modal="true"
     >
-      <div className="modal-dialog modal-dialog-centered" role="document">
+      <div className="modal-dialog" role="document">
         <div className="modal-content p-4 position-relative rounded-3">
           {/* Close Button */}
           <img
@@ -37,8 +42,24 @@ const DeleteAccountModal: React.FC<Props> = ({
 
           {/* Header */}
           <div className="text-center">
-            <AlertTriangle size={36} className="text-danger mb-2" />
             <h5 className="fw-bold">Close Your World TradeX Account</h5>
+            <div
+              className="my-3 d-inline-flex align-items-center justify-content-center"
+              style={{
+                background: '#f44336',
+                borderRadius: '50%',
+                width: 64,
+                height: 64,
+              }}
+            >
+              <img
+                src={DeleteIcon.src}
+                alt="Delete account"
+                width={28}
+                height={28}
+                style={{ filter: 'brightness(0) invert(1)' }}
+              />
+            </div>
             <p className="text-muted mb-3">This action cannot be undone</p>
           </div>
 
@@ -72,13 +93,18 @@ const DeleteAccountModal: React.FC<Props> = ({
 
           {/* Buttons */}
           <div className="d-flex justify-content-end gap-2">
-            <button className="btn btn-outline-secondary" onClick={onClose}>
+            <button
+              className="btn btn-outline-secondary"
+              style={{ borderRadius: "10px" }}
+              onClick={onClose}
+            >
               Cancel
             </button>
 
             <button
               onClick={onConfirmDelete}
               className="btn btn-danger"
+              style={{ borderRadius: 10 }}
               disabled={isloading}
             >
               {isloading ? (
@@ -87,12 +113,12 @@ const DeleteAccountModal: React.FC<Props> = ({
                     className="spinner-border spinner-border-sm me-2"
                     role="status"
                     aria-hidden="true"
-                  ></span>
-                  loading...
-                </>
-              ) : (
-                ' Confirm Delete'
-              )}
+              ></span>
+              loading...
+            </>
+          ) : (
+            'Delete Account'
+          )}
             </button>
           </div>
         </div>

@@ -1,0 +1,112 @@
+.table-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+  width: 100%;
+}
+
+.table-header__search {
+  position: relative;
+  flex: 1 1 320px;
+}
+
+.table-header__input {
+  width:50%;
+  height: 48px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 0 14px 0 42px;
+  background: #ffffff;
+  font-size: 14px;
+  color: #4b5563;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.table-header__input::placeholder {
+  color: #9ca3af;
+}
+
+.table-header__input:focus {
+  outline: none;
+  border-color: #d1d5db;
+  box-shadow: 0 4px 10px rgba(24, 59, 89, 0.12);
+}
+
+.table-header__search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+}
+
+.table-header__search-icon-img {
+  width: 16px;
+  height: 16px;
+  opacity: 0.65;
+}
+
+.table-header__select {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.table-header__select-input {
+  min-width: 180px;
+  height: 46px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 0 40px 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+  appearance: none;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.table-header__select-input:focus {
+  outline: none;
+  border-color: #d1d5db;
+  box-shadow: 0 4px 10px rgba(24, 59, 89, 0.12);
+}
+
+.table-header__select-chevron {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-35%);
+  pointer-events: none;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid #6b7280;
+}
+
+.table-header__calendar {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 640px) {
+  .table-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .table-header__select,
+  .table-header__calendar {
+    width: 100%;
+  }
+
+  .table-header__select-input {
+    width: 100%;
+  }
+}

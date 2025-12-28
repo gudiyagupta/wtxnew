@@ -201,9 +201,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
     <>
       {fcmCalled && <FcmTokenComp />}
       {/* title */}
-      <h4 className="fw-bold info-title mb-4">
-        Upload Business Documents
-      </h4>
+      <h4 className="fw-bold info-title">Upload Business Documents</h4>
       <Formik
         initialValues={stepThreeInitialValues}
         validationSchema={stepThreeValidationSchema}
@@ -219,11 +217,12 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
           handleSubmit,
         }) => (
           <form onSubmit={handleSubmit} className={layoutStyles.form}>
-            <div className={layoutStyles.scrollArea}>
+            <div className={`modal-body ${layoutStyles.scrollArea}`}>
               <div className={styles.sectionsCard}>
                 <UploadSection
                   title="Business Registration Certificate"
                   description="Upload a valid copy of your business registration certificate."
+                  tooltipText="Upload your official business registration document. For international sellers, provide the equivalent certificate used in your country."
                 >
                   <Field
                     name="businessRegistrationCertificate"
@@ -231,13 +230,13 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                     multiple
                     maxFiles={3}
                     accept=".png,.jpg,.jpeg,.pdf"
+                    tileCount={3}
                   />
                 </UploadSection>
 
                 <UploadSection
                   title="Additional Certifications"
                   description="Upload supporting certificates in PDF, JPG, or PNG format."
-                  optional
                 >
                   <FieldArray name="additionalCertificates">
                     {({ push, remove }) => (
@@ -284,8 +283,9 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                                   name={filesPath}
                                   component={DocumentTileUploader}
                                   multiple
-                                  maxFiles={3}
+                                  maxFiles={1}
                                   accept=".png,.jpg,.jpeg,.pdf"
+                                  tileCount={1}
                                 />
 
                                 {index !== 0 && (
@@ -315,7 +315,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                             })
                           }
                         >
-                          + Add another certificate
+                          + Add Another Certificate
                         </button>
                       </div>
                     )}
@@ -347,6 +347,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                     multiple
                     maxFiles={3}
                     accept=".png,.jpg,.jpeg,.mp4,.mov"
+                    tileCount={3}
                   />
                 </UploadSection>
 
@@ -361,14 +362,15 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                     multiple
                     maxFiles={3}
                     accept=".png,.jpg,.jpeg,.pdf"
+                    tileCount={3}
                   />
                 </UploadSection>
               </div>
             </div>
 
-            <div className={`${layoutStyles.actions} d-flex flex-column flex-sm-row gap-3 w-100`}>
+            <div className={`${layoutStyles.actions} d-flex flex-column flex-sm-row w-100`}>
               <button
-                className="btn_light_blue flex-fill text-nowrap"
+                className={`${layoutStyles.actionButton} btn_light_blue text-nowrap order-2 order-sm-1`}
                 type="button"
                 onClick={handleSkipStep}
                 disabled={stepWiseOnboardingLoading}
@@ -380,7 +382,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                 )}
               </button>
               <button
-                className="btn_dark_blue flex-fill text-nowrap"
+                className={`${layoutStyles.actionButton} btn_dark_blue text-nowrap order-1 order-sm-2`}
                 type="submit"
                 disabled={stepWiseOnboardingLoading}
               >
@@ -405,6 +407,7 @@ interface UploadSectionProps {
   description: string;
   optional?: boolean;
   helperText?: string;
+  tooltipText?: string;
   children: React.ReactNode;
 }
 
@@ -413,14 +416,27 @@ const UploadSection: React.FC<UploadSectionProps> = ({
   description,
   optional = false,
   helperText,
+  tooltipText,
   children,
 }) => (
   <div className={styles.sectionRow}>
     <div className={styles.sectionHeader}>
-      <p className={styles.sectionTitle}>
-        {title}
-        {optional && <span className={styles.optionalTag}>(optional)</span>}
-      </p>
+      <div className={styles.titleRow}>
+        <p className={styles.sectionTitle}>
+          {title}
+          {optional && <span className={styles.optionalTag}>(optional)</span>}
+        </p>
+        {tooltipText && (
+          <div className={styles.tooltipWrapper}>
+            <button type="button" className={styles.tooltipIcon} aria-label={`${title} info`}>
+              ?
+            </button>
+            <div className={styles.tooltipTip} role="tooltip">
+              <p className="mb-0">{tooltipText}</p>
+            </div>
+          </div>
+        )}
+      </div>
       <p className={styles.sectionDescription}>{description}</p>
       {helperText && <p className={styles.helperText}>{helperText}</p>}
     </div>

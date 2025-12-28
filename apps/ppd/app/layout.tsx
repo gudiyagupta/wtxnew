@@ -431,7 +431,10 @@ export default function RootLayout({
             </main>
             {/* App engagement modal - mobile web only */}
             {width < 600 && <AppEngagementModal cooldownHours={5/60} />}
-            <Toaster />
+            <Toaster
+              containerStyle={{ zIndex: 2147483647 }}
+              toastOptions={{ style: { zIndex: 2147483647 } }}
+            />
             
             {/* Help System Components */}
             <HelpModal />
