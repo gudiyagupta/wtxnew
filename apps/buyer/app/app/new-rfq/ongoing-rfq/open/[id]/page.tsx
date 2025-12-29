@@ -39,6 +39,7 @@ import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
 import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
 import UploadReceiptModal from 'apps/buyer/components/modal/upload-receipt-modal';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import BuyerProfileModal from 'apps/buyer/components/new-rfq/BuyerProfileModal';
 
 // Import animations and utilities
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
@@ -177,6 +178,9 @@ export default function QuoteDetailPage({
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<'bank' | 'payx'>('bank');
   const [showPaymentSection, setShowPaymentSection] = useState(false);
   const [showPayButton, setShowPayButton] = useState(true);
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [profileUserId, setProfileUserId] = useState<string>('');
+  const [profileUserType, setProfileUserType] = useState<string>('SELLER');
 
   const quoteId = params.id;
   const rfqId = searchParams?.get('rfqId') || '';
@@ -1072,15 +1076,28 @@ export default function QuoteDetailPage({
                   <button
                     className={styles.viewProfileButton}
                     onClick={() => {
-                      // Navigate to seller/transx profile page
+                      // Determine userId and userType based on sourcing
+                      let userId = '';
+                      let userType = 'SELLER';
+                      
                       if (sourcing === 'TransxRFQ' && quoteData?.transxId) {
-                        // Handle TransxRFQ profile navigation if needed
-                        // window.location.href = `/transx/${quoteData.transxId}`;
+                        userId = quoteData.transxId;
+                        userType = 'TRANSX';
+                      } else if (sourcing === 'PpdrRFQ' && quoteData?.ppdId) {
+                        userId = quoteData.ppdId;
+                        userType = 'PPD';
                       } else if (quoteData?.sellerId) {
-                        window.location.href = `/product/${quoteData.productId}/${quoteData.sellerId}`;
+                        userId = quoteData.sellerId;
+                        userType = 'SELLER';
+                      }
+                      
+                      if (userId) {
+                        setProfileUserId(userId);
+                        setProfileUserType(userType);
+                        setShowProfileModal(true);
                       }
                     }}
-                    disabled={sourcing === 'TransxRFQ' || !quoteData?.sellerId}
+                    disabled={!quoteData?.sellerId && !quoteData?.transxId && !quoteData?.ppdId}
                   >
                     View Profile
                   </button>
@@ -1171,6 +1188,20 @@ export default function QuoteDetailPage({
      
 
     
+      {/* Buyer Profile Modal */}
+      {showProfileModal && profileUserId && (
+        <BuyerProfileModal
+          isOpen={showProfileModal}
+          onClose={() => {
+            setShowProfileModal(false);
+            setProfileUserId('');
+            setProfileUserType('SELLER');
+          }}
+          userId={profileUserId}
+          userType={profileUserType}
+        />
+      )}
+
       {/* Animation Component */}
       {isComponentVisible && (
         <MovingCard

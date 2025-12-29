@@ -422,8 +422,8 @@ const CreateGoxPage = () => {
   const validationSchema = Yup.object().shape({
     requirementTitle: Yup.string()
       .trim()
-      .required('Requirement title is required')
-      .min(3, 'Requirement title must be at least 3 characters'),
+      .required('Requirement title is required'),
+      // .min(3, 'Requirement title must be at least 3 characters'),
     requirementDetails: Yup.string()
       .trim()
       .required('Requirement details are required')
