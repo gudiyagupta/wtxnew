@@ -34,31 +34,24 @@ export const RFQTableRow: React.FC<RFQTableRowProps> = React.memo(
         </td>
         {showBoxCount ? (
           <td className={materialStyles.boxColumn}>
-            <div className={materialStyles.boxCountWrapper}>
-              <span>{rfq.packageCount || '—'}</span>
-              <input
-                type="checkbox"
-                checked={isSelected}
-                onChange={onSelect}
-                className={materialStyles.checkbox}
-                aria-label={`Select RFQ ${formatted.id}`}
-              />
-            </div>
+            <span>{rfq.packageCount || '—'}</span>
           </td>
         ) : (
           <td className={materialStyles.statusColumn}>
-            <div className={materialStyles.statusWrapper}>
-              <span>{getStatusDisplay(formatted.status)}</span>
-              <input
-                type="checkbox"
-                checked={isSelected}
-                onChange={onSelect}
-                className={materialStyles.checkbox}
-                aria-label={`Select RFQ ${formatted.id}`}
-              />
-            </div>
+            <span>{getStatusDisplay(formatted.status)}</span>
           </td>
         )}
+        <td className={materialStyles.actionColumn}>
+          <div className={materialStyles.checkboxWrapper}>
+            <input
+              type="checkbox"
+              checked={isSelected}
+              onChange={onSelect}
+              className={materialStyles.checkbox}
+              aria-label={`Select RFQ ${formatted.id}`}
+            />
+          </div>
+        </td>
       </tr>
     );
   }

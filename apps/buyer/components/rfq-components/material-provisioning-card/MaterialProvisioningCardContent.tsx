@@ -22,6 +22,7 @@ import { getVendorName, getProjectHeading, formatDate, createProductSlug } from 
 import { TabButton } from './components/TabButton';
 import { SearchBar } from './components/SearchBar';
 import { RFQTable } from './components/RFQTable';
+import { CustomPagination } from 'apps/buyer/components';
 
 export function MaterialProvisioningCardContent({
   materialName,
@@ -48,6 +49,10 @@ export function MaterialProvisioningCardContent({
   const [datePreset, setDatePreset] = useState<DatePresetKey>('all');
   const [connecting, setConnecting] = useState(false);
   const [selectedOrders, setSelectedOrders] = useState<FormattedRFQ[]>([]);
+  const [currentPage, setCurrentPage] = useState<number>(0); // 0-based for CustomPagination
+  const [pageSize] = useState<number>(10);
+  const [totalCount, setTotalCount] = useState<number>(0);
+  const [allFilteredRFQs, setAllFilteredRFQs] = useState<RFQData[]>([]);
   const router = useRouter();
   
   const [connectToPPDOrder] = useMutation(CONNECTED_PPD_ORDERS);
@@ -86,6 +91,8 @@ export function MaterialProvisioningCardContent({
   useEffect(() => {
     if (!buyerId || activeTab === 'Find Product') {
       setRfqs([]);
+      setAllFilteredRFQs([]);
+      setTotalCount(0);
       return;
     }
 
@@ -94,6 +101,8 @@ export function MaterialProvisioningCardContent({
         const filterConfig = RFQ_FILTERS[activeTab];
         if (!filterConfig) {
           setRfqs([]);
+          setAllFilteredRFQs([]);
+          setTotalCount(0);
           return;
         }
 
@@ -104,9 +113,12 @@ export function MaterialProvisioningCardContent({
           ? [...filterConfig.status]
           : apiStatus.filter(s => filterConfig.status.includes(s as any));
 
+        // Fetch all items (use large size) to filter client-side by canBeConnected
         const input: GetAllRFQsInput = {
           buyerId,
-          ...RFQ_FETCH_CONFIG,
+          sort: RFQ_FETCH_CONFIG.sort,
+          size: 1000, // Fetch a large number to get all matching items for client-side filtering
+          from: 0,
           createdFor: [...filterConfig.createdFor],
           status: finalStatus.length > 0 ? finalStatus : [...filterConfig.status],
           isConnected: filterConfig.isConnected,
@@ -157,19 +169,35 @@ export function MaterialProvisioningCardContent({
           const filteredRFQs = response.items.filter(
             (rfq: RFQData) => rfq.canBeConnected === true
           );
-          setRfqs(filteredRFQs);
+          setAllFilteredRFQs(filteredRFQs);
+          setTotalCount(filteredRFQs.length);
         } else {
-          setRfqs([]);
+          setAllFilteredRFQs([]);
+          setTotalCount(0);
         }
       } catch (error) {
         console.error('Error fetching RFQs:', error);
         toast.error('Failed to load RFQs');
-        setRfqs([]);
+        setAllFilteredRFQs([]);
+        setTotalCount(0);
       }
     };
 
     loadRFQs();
   }, [activeTab, searchQuery, statusFilter, datePreset, buyerId, fetchRFQs]);
+
+  // Client-side pagination of filtered RFQs
+  useEffect(() => {
+    const startIndex = currentPage * pageSize;
+    const endIndex = startIndex + pageSize;
+    const paginatedRFQs = allFilteredRFQs.slice(startIndex, endIndex);
+    setRfqs(paginatedRFQs);
+  }, [allFilteredRFQs, currentPage, pageSize]);
+
+  // Reset to page 0 when filters, search, or tab changes
+  useEffect(() => {
+    setCurrentPage(0);
+  }, [statusFilter, datePreset, searchQuery, activeTab]);
 
   // Handle order/RFQ select
   const handleOrderSelect = useCallback(
@@ -180,6 +208,11 @@ export function MaterialProvisioningCardContent({
     },
     [formatRFQForDisplay]
   );
+
+  // Function to handle page change (0-based)
+  const handlePageChange = useCallback((selectedPage: number) => {
+    setCurrentPage(selectedPage);
+  }, []);
 
   // Handle Proceed button
   const handleProceed = useCallback(async () => {
@@ -250,7 +283,7 @@ export function MaterialProvisioningCardContent({
   const proceedButtonText = useMemo(() => {
     if (connecting) return 'Connecting...';
     if (rfqsLoading) return 'Loading...';
-    return isTransportTab ? 'Assign' : 'Proceed';
+    return isTransportTab ? 'Assign' : 'Assign';
   }, [connecting, rfqsLoading, isTransportTab]);
 
   // Toggle accordion - allow multiple open; default first open
@@ -382,6 +415,18 @@ export function MaterialProvisioningCardContent({
                       : 'Loading orders...'
                   }
                 />
+                
+                {/* Pagination Controls */}
+                {rfqs.length > 0 && totalCount > pageSize && (
+                  <div style={{ marginTop: '2rem', padding: '1rem' }}>
+                    <CustomPagination
+                      totalItems={totalCount}
+                      currentPage={currentPage}
+                      pageSize={pageSize}
+                      onPageChange={handlePageChange}
+                    />
+                  </div>
+                )}
               </div>
             )}
           </div>

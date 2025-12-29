@@ -297,21 +297,16 @@
 }
 
 .pendingActionTableHeader {
-  padding: 16px 20px;
-  background: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 16px;
 }
 
 .pendingActionTableTitle {
   font-size: 16px;
   font-weight: 600;
+  padding: 10px 12px;
   color: #101828;
   margin: 0;
-  padding:4px;
   font-family: 'DM Sans', sans-serif;
-  line-height: 1.5;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 .pendingActionTableRow {
@@ -494,22 +489,11 @@
 .pendingActionListContainer {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 0;
   margin-bottom: 24px;
-}
-
-.pendingActionListContainer > div:first-child {
   background: #ffffff;
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.pendingActionTableWrapper {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: 0px;
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
@@ -671,15 +655,13 @@ font-size: 16px;
 
 .materialTableContainer {
   overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
   background: #ffffff;
   width: 100%;
+  max-height: 300px;
+  overflow-y: auto;
   position: relative;
-}
-
-.pendingActionTableWrapper .materialTableContainer {
-  border: none;
-  border-radius: 0;
-  border-top: 1px solid #e5e7eb;
 }
 
 /* Table */
@@ -688,12 +670,16 @@ font-size: 16px;
   border-collapse: collapse;
   background: #ffffff;
   margin: 0;
+  border-radius: 10px;
   table-layout: auto;
 }
 
 .materialTable thead {
-  background: #f9fafb;
-  border-bottom: 1px solid #e5e7eb;
+  background: #ffffff;
+  border-bottom: 2px solid #e5e7eb;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
 .materialTable tbody tr:last-child td {
@@ -701,7 +687,7 @@ font-size: 16px;
 }
 
 .materialTable th {
-  padding: 16px 20px;
+  padding: 14px 16px;
   text-align: left;
   font-family: 'DM Sans', sans-serif;
   font-weight: 600;
@@ -709,14 +695,14 @@ font-size: 16px;
   font-size: 14px;
   color: #101828;
   white-space: nowrap;
-  background: #f9fafb;
-  border-bottom: 1px solid #e5e7eb;
+  background: #ffffff;
+  border-bottom: 2px solid #e5e7eb;
   text-transform: none;
   letter-spacing: 0;
 }
 
 .materialTable td {
-  padding: 16px 20px;
+  padding: 14px 16px;
   text-align: left;
   font-family: 'DM Sans', sans-serif;
   font-weight: 400;
