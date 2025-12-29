@@ -797,7 +797,9 @@ const ProfileControl = () => {
                                           profileStyles.button,
                                           profileStyles.buttonPrimary
                                         )}
-                                        onClick={() => handleRequestKyc(RequestKYC)}
+                                        onClick={()=>{
+                                          window.location.href="/app/dashboard"
+                                        }}
                                       >
                                         Verify Profile
                                       </button>

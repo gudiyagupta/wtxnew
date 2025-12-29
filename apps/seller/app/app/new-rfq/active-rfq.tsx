@@ -13,6 +13,10 @@ import Cookies from 'js-cookie';
 import { Spinner } from '@wtx/shared/ui';
 import CustomPaginationSeller from 'apps/seller/components/pagination/CustomPaginationSeller';
 import CenteredLoader from 'apps/seller/components/spinner/CenteredLoader';
+import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import AlertWarningModal from 'apps/seller/components/modal/AlertWarningModal';
+import { getKycStatus } from 'apps/seller/utils';
+import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 
 type SortKey = 'Sort By' | 'NEW_TO_OLD' | 'OLD_TO_NEW';
 
@@ -134,6 +138,19 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
   const [currentSeller, setCurrentSeller] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize] = useState(10);
+  const [showOnboardingAlert, SetShowOnboardingAlert] = useState<boolean>(false)
+
+  const [alertText, setAlertText] = useState<{
+    title: string;
+    line1: string;
+    line2?: string;
+    ctaLabel?: string;
+  }>({
+    title: 'KYC Verification',
+    line1: '',
+    line2: '',
+    ctaLabel: 'Start',
+  })
 
   // Get seller ID from cookies
   useEffect(() => {
@@ -178,6 +195,42 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
       input: queryInput,
     },
   });
+    // api - get user details
+    const { data: sellerData } = useQuery(GET_USER_DETAILS, {
+      variables: {
+        sellerId: currentSeller
+      },
+      skip: !currentSeller,
+      errorPolicy: 'all'
+    })
+    const {
+      loading: bankLoader,
+      data: bankListData,
+      refetch: refetchBankList,
+    } = useQuery(FETCH_PLAID_DETAILS, {
+      variables: {
+        userType: 'SELLER',
+      },
+      context: { clientName: 'plaid' }, // Set the endpoint context
+      fetchPolicy: 'network-only',
+    });
+
+  
+    const SellerDetail = sellerData?.getSellerDetailsById?.data;
+    const handleCheckOnboarding = () => {
+      const isBankAccountAdded = SellerDetail && SellerDetail?.isAccountAdded
+      if (!isBankAccountAdded && !bankListData?.fetchPlaidDetail?.accounts) {
+        SetShowOnboardingAlert(true)
+        setAlertText({
+          title: 'Add Bank Account',
+          line1: 'Please add your bank account before sending a quote.',
+          line2: 'Click Add to continue.',
+          ctaLabel: 'Add',
+        })
+        return false
+      }
+      return true
+    }
 
   // Map GraphQL data to RfqItem format
   const graphqlRfqs = useMemo(() => {
@@ -231,7 +284,11 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
 
   const handleSubmitQuotation = (rfqId: string) => {
     if (rfqId) {
-      window.location.href = `/app/open-rfq-quote-form/${rfqId}`;
+      const isAllowed: boolean = handleCheckOnboarding();
+      if (isAllowed) {
+        window.location.href = `/app/open-rfq-quote-form/${rfqId}`;
+      }
+    
     }
   };
 
@@ -295,6 +352,23 @@ const ActiveRfq = ({ rfqs: propRfqs }: ActiveRfqProps) => {
               </>
             )}
           </>
+        )}
+             {showOnboardingAlert && (
+        <AlertWarningModal
+          // variant="kyc"
+          
+          title={alertText.title}
+          primaryCtaLabel={alertText.ctaLabel || 'Start'}
+          handleAlert={() => {
+            SetShowOnboardingAlert(false)
+            window.location.href = '/app/profile'
+          }}
+          handleClose={() => {
+            SetShowOnboardingAlert(false)
+          }}
+          textLine1={alertText.line1}
+          textLine2={alertText.line2}
+        />
         )}
       </div>
     </section>
