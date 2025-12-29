@@ -34,6 +34,7 @@ export interface TransportDetailsCardProps {
   packages?: TransportPackage[];
   trackerData?: TransportTrackerData | null;
   pickupAddress?: TransportPickupAddress | null;
+  deliveryAddress?: TransportPickupAddress | null;
   integrityTracker?: boolean;
   farmName?: string;
 }
@@ -42,12 +43,14 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
   packages = [],
   trackerData,
   pickupAddress,
+  deliveryAddress,
   integrityTracker,
   farmName
 }) => {
   const hasPackages = packages && packages.length > 0;
   const hasTracker = Boolean(trackerData);
   const hasAddress = Boolean(pickupAddress);
+  const hasDeliveryAddress = Boolean(deliveryAddress);
 
   // State to track which package is open (only one at a time)
   const [openPackageIndex, setOpenPackageIndex] = useState<number | null>(
@@ -77,6 +80,19 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
         pickupAddress.state,
         pickupAddress.country,
         pickupAddress.zipCode,
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : '';
+
+  const fullDeliveryAddress = deliveryAddress
+    ? [
+        deliveryAddress.addressLine1,
+        deliveryAddress.addressLine2,
+        deliveryAddress.city,
+        deliveryAddress.state,
+        deliveryAddress.country,
+        deliveryAddress.zipCode,
       ]
         .filter(Boolean)
         .join(' ')
@@ -173,7 +189,7 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
               <div className={styles.rowItem}>
                 <span className={styles.label}>Firm Name</span>
                 <span className={styles.value}>
-                  { farmName || 'N/A'}
+                  {pickupAddress?.firmName || farmName || 'N/A'}
                 </span>
               </div>
 
@@ -188,6 +204,33 @@ export const TransportDetailsCard: React.FC<TransportDetailsCardProps> = ({
               {pickupAddress?.phoneNumber && (
                 <div className={styles.contactPhone}>
                   {pickupAddress.phoneNumber}
+                </div>
+              )}
+            </div>
+          )}
+          
+          {hasDeliveryAddress && (
+            <div className={styles.section} style={{ marginTop: hasAddress ? '24px' : '0' }}>
+              <div className={styles.sectionTitle}>Materials Delivery Address</div>
+
+              <div className={styles.rowItem}>
+                <span className={styles.label}>Firm Name</span>
+                <span className={styles.value}>
+                  {deliveryAddress?.firmName || farmName || 'N/A'}
+                </span>
+              </div>
+
+              <div className={styles.addressBlock}>
+                <span className={styles.label}>Address</span>
+                <div className={styles.addressLine}>{fullDeliveryAddress || 'N/A'}</div>
+              </div>
+
+              {deliveryAddress?.contactPerson && (
+                <div className={styles.contactName}>{deliveryAddress.contactPerson}</div>
+              )}
+              {deliveryAddress?.phoneNumber && (
+                <div className={styles.contactPhone}>
+                  {deliveryAddress.phoneNumber}
                 </div>
               )}
             </div>

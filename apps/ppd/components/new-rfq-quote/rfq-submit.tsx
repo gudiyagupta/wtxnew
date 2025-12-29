@@ -838,7 +838,7 @@ const RfqSubmit = () => {
     <div className={styles.pageWrapper}>
       <div className={styles.inner}>
         <PageHeader 
-          title="Post your Quotation"
+          title={rfqData?.productName || "Post your Quotation"}
           onBack={handleBack}
           leftBadges={
             <>

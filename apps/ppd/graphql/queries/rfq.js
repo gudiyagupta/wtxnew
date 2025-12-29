@@ -1,71 +1,87 @@
 import { gql } from '@apollo/client';
 
 export const GET_OPEN_RFQ_LIST = gql`
-  query GetOpenRFQList($filter: RFQFilter) {
-    getOpenRFQList(filter: $filter) {
-      success
-      message
-      data {
+query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
+  getCombinedRFQs(input: $input) {
+    success
+    message
+    total
+    items {
+      id
+      typename
+      buyerName
+      unit
+      createdFor
+      status
+      buyerId
+      quantity
+      additionalNotes
+      estimateTime
+      expectedPrice
+      orderStatus
+      updateType
+      createdAt
+      updatedAt
+      expiryDate
+      productName
+      quoteId
+      currentBids
+      deleted
+      ppdPoId
+      quoteSenderIds
+      cancelledQuoteSenderIds
+      totalView
+      totalNewQuote
+      preferredLocation
+      estimatedDeliveryTime
+      productQuotePrice
+      totalEstimatedValue
+      integrityTracker
+      attachments {
+        url
+        desc
+        name
+        type
         id
-        buyerId
-        createdAt
-        detailRequirements
-        expiryDate
-        productImage
-        productName
-        quantity
-        status
+      }
+      packageDimensions {
+        boxCount
+        height
+        length
+        measurementUnit
         unit
-        updatedAt
-        buyerName
-        currentBids
-        integrityTracker
-        buyerData {
-          address {
-            address_line1
-            address_line2
-            city
-            country
-            country_code
-            label
-            latitude
-            location
-            longitude
-            postal_code
-            state
-            state_code
-          }
-          businessName
-          businessType
-          createdAt
-          fullName
-          name
-          onboardedStatus
-          phone
-          registeredEmail
+        weight
+        width
+      }
+      acceptedQuote {
+        quoteDetails {
+          id
+          overallPrice
+          estimateTime
+          quoteStatus
+          quoteUpdated
+          newQuote
           updatedAt
-          userStatus
+          quoteAdditionalNotes
+          furtherNegotiationPossible
+          productExtraImage {
+            url
+            desc
+            name
+            type
+            id
+          }
         }
-        attachments {
-          id
-          name
-          type
-          url
-        }
-        isSampleOrder
-        sampleQuantityMax
-        samplePricePerPiece
-        sampleDescription
-        sampleTotalPrice
-        customizationDetails {
-          id
-          name
-          type
-          url
-        }
+        sellerId
+        quoteId
+      }
+      changeRequest {
+        message
+        read
       }
     }
   }
+}
 `;
 
 export const GET__INVITED_RFQ_LIST = gql`

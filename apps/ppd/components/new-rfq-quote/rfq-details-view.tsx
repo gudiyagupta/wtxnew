@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
+import Image from 'next/image';
 import { GET_RFQ_VIEW_DETAIL } from '../../graphql/queries/index';
 import styles from './rfq-quote.module.css';
 import {
@@ -17,12 +18,20 @@ import {
   Spinner,
 } from '@wtx/shared/ui';
 import BuyerProfileModal from './components/BuyerProfileModal';
+import CancelQuoteModal from '../modal/cancel-quote-modal';
+import messageIcon from '../../../../libs/shared/ui/src/assets/message-icon.png';
+import MessageDropdown from '../message/message-dropdown';
+// @ts-ignore - TypeScript path resolution issue
+import { DropdownMenu } from '../../../../libs/shared/ui/src/lib/dropdown-menu/dropdown-menu';
 
 const RfqDetailsView: React.FC = () => {
   const router = useRouter();
   const params = useParams();
   const rfqId = params?.id as string;
   const [isProfileModalOpen, setIsProfileModalOpen] = React.useState(false);
+  const [showCancelQuoteModal, setShowCancelQuoteModal] = useState(false);
+  const [showMessageDropdown, setShowMessageDropdown] = useState(false);
+  const messageButtonRef = useRef<HTMLButtonElement>(null);
 
   // Fetch RFQ details
   const { data, loading, error } = useQuery(GET_RFQ_VIEW_DETAIL, {
@@ -119,6 +128,18 @@ const RfqDetailsView: React.FC = () => {
   const handleCloseProfileModal = () => {
     setIsProfileModalOpen(false);
   };
+
+  const handleCancelQuote = () => {
+    setShowCancelQuoteModal(true);
+  };
+
+  const handleCloseCancelQuoteModal = () => {
+    setShowCancelQuoteModal(false);
+  };
+
+  // const handleChat = () => {
+  //   setShowMessageDropdown(!showMessageDropdown);
+  // };
 
   // Map data for shared components
   const rfqDetailsForCard = useMemo(() => {
@@ -232,7 +253,7 @@ const RfqDetailsView: React.FC = () => {
       <div className={styles.inner}>
         {/* Page Header */}
         <PageHeader
-          title="Ongoing RFQ Details"
+          title={rfqData?.productName || "Ongoing RFQ Details"}
           onBack={handleBack}
           leftBadges={
             <>
@@ -242,9 +263,59 @@ const RfqDetailsView: React.FC = () => {
             </>
           }
           rightBadges={
-            expiryDays !== null && expiryDays > 0 ? (
-              <Badge variant="days">Expiring in {expiryDays} More Days</Badge>
-            ) : null
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              {expiryDays !== null && expiryDays > 0 && (
+                <Badge variant="days">Expiring in {expiryDays} More Days</Badge>
+              )}
+              <div style={{ position: 'relative' }}>
+                <button
+                  ref={messageButtonRef}
+                  // onClick={handleChat}
+                  style={{
+                    background: '#fff',
+                    border: '1px solid #D7D7D7',
+                    borderRadius: '8px',
+                    padding: '8px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: '36px',
+                    height: '36px',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = '#f9fafb';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = '#fff';
+                  }}
+                  aria-label="Message"
+                >
+                  <Image src={messageIcon} alt="Message" width={18} height={18} />
+                </button>
+                {showMessageDropdown && rfqData && (
+                  <MessageDropdown
+                    orderId={rfqId}
+                    orderDetails={rfqData}
+                    className={styles.messageDropdown}
+                    isOpen={showMessageDropdown}
+                    onToggle={setShowMessageDropdown}
+                    hideButton={true}
+                    triggerRef={messageButtonRef}
+                  />
+                )}
+              </div>
+              <DropdownMenu
+                items={[
+                  {
+                    label: 'Cancel Quote',
+                    onClick: handleCancelQuote,
+                    danger: true,
+                  },
+                ]}
+                align="right"
+              />
+            </div>
           }
         />
 
@@ -380,6 +451,29 @@ const RfqDetailsView: React.FC = () => {
                     }
                   : null
               }
+              deliveryAddress={
+                rfqData.materialsDeliveryAddress || rfqData.deliveryAddress
+                  ? {
+                      firmName: rfqData.buyerName || rfqData.businessName,
+                      addressLine1:
+                        (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.addressLine1 ||
+                        (typeof (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress) === 'string'
+                          ? ''
+                          : ''),
+                      addressLine2:
+                        (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.addressLine2 || '',
+                      city: (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.city || '',
+                      state: (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.state || '',
+                      country: (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.country || '',
+                      zipCode:
+                        (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.zipCode ||
+                        (rfqData.materialsDeliveryAddress || rfqData.deliveryAddress)?.pincode ||
+                        '',
+                      contactPerson: rfqData.buyerName || '',
+                      phoneNumber: rfqData.phoneNo || '',
+                    }
+                  : null
+              }
               integrityTracker={rfqData.integrityTracker}
               farmName={rfqData.buyerName || rfqData.businessName}
             />
@@ -401,6 +495,15 @@ const RfqDetailsView: React.FC = () => {
             onClose={handleCloseProfileModal}
             buyerId={rfqData.buyerId}
             userType="BUYER"
+          />
+        )}
+
+        {/* Cancel Quote Modal */}
+        {showCancelQuoteModal && (
+          <CancelQuoteModal
+            quoteId={rfqData?.quoteId || rfqData?.id}
+            onClose={handleCloseCancelQuoteModal}
+            type="detail"
           />
         )}
       </div>

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import moment from 'moment';
 import toast from 'react-hot-toast';
 import Image from 'next/image';
-import { Printer, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { GET_ORDER_DETAIL,   } from 'apps/ppd/graphql/queries/new-rfq';
 import { GENERATE_LABEL ,GENERATE_QR_PPD,CHECK_ORDER_STATUS} from 'apps/ppd/graphql/queries/new-rfq';
 import { GET_PLATFORM_FEE } from 'apps/ppd/graphql/queries/new-rfq';
@@ -29,6 +29,7 @@ import { AdditionalProductTable } from 'apps/ppd/components/active-order/additio
 import BuyerProfileModal from 'apps/ppd/components/new-rfq-quote/components/BuyerProfileModal';
 import MessageDropdown from 'apps/ppd/components/message/message-dropdown';
 import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
+import printIcon from '../../../../../../libs/shared/ui/src/assets/print-icon.png';
 import NftCardPreview from 'apps/ppd/components/nft-card-preview';
 import OrderDetailModal from '../../order-history/OrderDetailModal';
 
@@ -439,7 +440,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 onClick={handlePrint}
                 aria-label="Print"
               >
-                <Printer size={20} />
+                <Image
+                  src={printIcon}
+                  alt="Print"
+                  width={20}
+                  height={20}
+                />
               </button>
               <button
                 className={styles.downloadButton}

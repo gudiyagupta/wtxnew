@@ -53,7 +53,7 @@ export const RfqToolbar = <
       <SearchIcon className={styles.searchIcon} />
       <input
         type="search"
-        placeholder="Search by product name"
+        placeholder="Search by RFQ ID or Name'"
         value={searchValue}
         onChange={onSearchChange}
         className={styles.searchInput}

@@ -490,6 +490,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               // Parse package details for this specific transx order
               const detailPackageData = parsePackageDetails(transxDetail?.packageDetails);
 
+              // Extract product image from extraImage array or image field
+              const productImageUrl = orderData.item?.extraImage?.[0]?.url || orderData.item?.image || null;
+
               return (
                 <ShipmentTrackingCard
                   key={transxDetail?.id || index}
@@ -509,6 +512,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   trackerList={orderData.trackerList}
                   pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
                   deliveryDate={transxDetail.expectedDeliveryDate}
+                  productImage={productImageUrl}
                   onPostSecondaryMarket={() => {
                     window.location.href = '/app/secondary-market';
                   }}
@@ -540,7 +544,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               driverData={orderData.driverData}
               vehicleData={orderData.vehicleData}
               packageDetails={packageData}
-              
+              productImage={orderData.item?.extraImage?.[0]?.url || orderData.item?.image || null}
               trackerList={orderData.trackerList}
               pickupDate={orderData.pickupDate}
               deliveryDate={orderData.deliveryDate}
