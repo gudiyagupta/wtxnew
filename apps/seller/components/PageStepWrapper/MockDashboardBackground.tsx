@@ -14,6 +14,8 @@ import {
   Globe,
   Bell,
 } from 'lucide-react';
+import BarChart from 'libs/shared/ui/src/lib/bar-chart/chart';
+import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
 import styles from './PageStepWrapper.module.css';
 
 const navSections = [
@@ -63,39 +65,28 @@ const monthlyOrders = [
 const maxMonthlyOrderValue = Math.max(...monthlyOrders.map((order) => order.value));
 
 const statusData = [
-  { label: 'On Hold', color: '#0f172a', value: 30 },
-  { label: 'Payment Initiated', color: '#163b8e', value: 20 },
-  { label: 'Open', color: '#1d4ed8', value: 15 },
-  { label: 'Ready for Pickup Seller', color: '#2563eb', value: 12 },
-  { label: 'Delivered', color: '#3b82f6', value: 11 },
-  { label: 'In Transit', color: '#60a5fa', value: 12 },
+  { label: 'On Hold', color: '#0b2a45', value: 30 },
+  { label: 'Payment Initiated', color: '#143d5f', value: 20 },
+  { label: 'Open', color: '#1e5887', value: 15 },
+  { label: 'Ready for Pickup Seller', color: '#2a75aa', value: 12 },
+  { label: 'Delivered', color: '#57a3d9', value: 11 },
+  { label: 'In Transit', color: '#9fcbf4', value: 12 },
 ];
-
-const statusGradient = (() => {
-  const total = statusData.reduce((sum, item) => sum + item.value, 0);
-  let start = 0;
-  return statusData
-    .map((item) => {
-      const slice = (item.value / total) * 360;
-      const segment = `${item.color} ${start}deg ${start + slice}deg`;
-      start += slice;
-      return segment;
-    })
-    .join(', ');
-})();
 
 const recentOrders = [
   {
     id: 'RFQ ID: 4638394',
-    description: 'Required dragon fruit, for this Sunday’s party.',
-    status: 'Active',
-    details: ['Payment In Process', 'Open RFQ', 'Mical Jordan', 'USA California'],
+    description: 'Request for fresh dragon fruit',
+    status: 'Open',
+    acceptedLabel: 'Accepted today',
+    details: ['Open RFQ', 'Payment in process', 'Michael Jordan', 'USA California'],
   },
   {
     id: 'RFQ ID: 4638394',
-    description: 'Required dragon fruit, for this Sunday’s party.',
-    status: 'Active',
-    details: ['Payment In Process', 'Open RFQ', 'Mical Jordan', 'USA California'],
+    description: 'Required dragon fruit, weekend batch',
+    status: 'Processing',
+    acceptedLabel: 'Accepted 3 days ago',
+    details: ['Processing', 'Open RFQ', 'Michael Jordan', 'USA California'],
   },
 ];
 
@@ -111,9 +102,13 @@ interface MockDashboardBackgroundProps {
 const MockDashboardBackground: React.FC<MockDashboardBackgroundProps> = ({ sellerName }) => {
   const displayName = sellerName || 'Mical Jordan';
   const greetingName = displayName.split(' ')[0] || 'Mical';
+  const pieData = {
+    labels: statusData.map((item) => item.label),
+    dataSet: statusData.map((item) => item.value),
+  };
 
   return (
-    <div className={styles.mockBackground} aria-hidden="true" >
+    <div className={styles.mockBackground} aria-hidden="true">
       <aside className={styles.mockSidebar}>
         <div className={styles.profile}>
           <div className={styles.avatar} />
@@ -168,42 +163,14 @@ const MockDashboardBackground: React.FC<MockDashboardBackgroundProps> = ({ selle
         <div className={styles.chartGrid}>
           <div className={styles.chartCard}>
             <p className={styles.chartTitle}>Total Orders by Months</p>
-            <div className={styles.barChart}>
-              {monthlyOrders.map((entry) => {
-                const chartHeight = 140;
-                const height = Math.max(16, (entry.value / maxMonthlyOrderValue) * chartHeight);
-                return (
-                  <div key={entry.month} className={styles.barColumn}>
-                    <span
-                      className={styles.bar}
-                      style={{ height: `${height}px` }}
-                      aria-hidden="true"
-                    />
-                    <span className={styles.barLabel}>{entry.month}</span>
-                  </div>
-                );
-              })}
+            <div className={styles.barChartEmbed}>
+              <BarChart data={monthlyOrders.map((entry) => entry.value)} total={monthlyOrders.length} />
             </div>
           </div>
           <div className={styles.chartCard}>
             <p className={styles.chartTitle}>Total Orders By Status</p>
             <div className={styles.donutChart}>
-              <div
-                className={styles.donutRing}
-                style={{ background: `conic-gradient(${statusGradient})` }}
-              />
-              <div className={styles.donutLabels}>
-                {statusData.map((status) => (
-                  <span key={status.label} className={styles.donutLabel}>
-                    <span
-                      className={styles.donutBullet}
-                      style={{ background: status.color }}
-                      aria-hidden="true"
-                    />
-                    {status.label}
-                  </span>
-                ))}
-              </div>
+              <DoughnutChart data={pieData} total={pieData.dataSet.length} />
             </div>
           </div>
         </div>
@@ -234,6 +201,10 @@ const MockDashboardBackground: React.FC<MockDashboardBackgroundProps> = ({ selle
                     {detail}
                   </span>
                 ))}
+              </div>
+              <div className={styles.orderFooter}>
+                <span className={styles.orderAccepted}>{order.acceptedLabel}</span>
+                <span className={styles.orderMore}>...</span>
               </div>
             </article>
           ))}

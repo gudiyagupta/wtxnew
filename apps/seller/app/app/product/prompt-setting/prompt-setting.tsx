@@ -253,16 +253,18 @@ const AIManagement = () => {
           </div>
 
           <div className="ai-management__section-header-row">
-            <div className="ai-management__section-header-group">
+            <div className="ai-management__section-header-group" >
               <h5 className="fw-semibold mb-0">Your Product Prompts</h5>
-              <button
+                <button
                 className="btn_dark_blue ai-management__add-prompt"
                 onClick={() => setShowModal(true)}
-              >
-                <Plus size={14} /> Add Custom Prompt
-              </button>
+                style={{padding:"6px 10px"}}
+                >
+                <Plus size={14} strokeWidth={2.5} style={{marginRight:"5px"}}/> Add Custom Prompt
+                </button>
             </div>
-            <div className="ai-management__section-header-group ai-management__section-header-group--right">
+
+            <div className="ai-management__section-header-group">
               <h5 className="fw-semibold mb-0">AI Prompt Suggestions</h5>
               <button
                 className="btn_light_blue d-flex align-items-center gap-1 ai-management__generate-btn"
@@ -290,7 +292,7 @@ const AIManagement = () => {
             </Col>
             <Col xs={12} md={6} className="text-md-end">
               {suggestions.length === 0 && !generating && (
-                <p className="ai-management__subtitle mb-0">
+                <p className="ai-management__subtitle mb-0" style={{textAlign:"left"}}>
                   Click “Generate New Prompts” to get suggestions.
                 </p>
               )}
@@ -315,23 +317,22 @@ const AIManagement = () => {
                         {prompt.response}
                       </p>
                     </div>
-                    <div className="d-flex gap-2 ms-3 ai-management__actions">
-                      <Button
-                        size="sm"
-                        variant="link"
-                        className="p-1 text-danger"
-                        disabled={deleting[prompt._id || '']}
-                        onClick={() =>
+
+                    {deleting[prompt._id || ''] ? (
+                      <Spinner animation="border" size="sm" />
+                    ) : (
+                      <Trash size={16} 
+                        onClick={() =>{
+                          if(deleting[prompt._id || '']){
+                            return;
+                          }
                           prompt._id && handleDeletePrompt(prompt._id)
+                          }
                         }
-                      >
-                        {deleting[prompt._id || ''] ? (
-                          <Spinner animation="border" size="sm" />
-                        ) : (
-                          <Trash size={16} />
-                        )}
-                      </Button>
-                    </div>
+                        style={{color:"red"}}
+                      />
+                    )}
+
                   </Card.Body>
                 </Card>
               ))}
@@ -341,7 +342,7 @@ const AIManagement = () => {
             <Col xs={12} md={6} className="ps-md-3 ai-management__column">
               {suggestions?.map((sug, i) => (
                 <Card key={i} className="mb-3 ai-management__suggestion-card">
-                  <Card.Body className="p-3 d-flex justify-content-between align-items-start ai-management__card-body">
+                  <Card.Body className="p-3 d-flex justify-content-between align-items-start ai-management__card-body ai-management-AI-prompt">
                     <div className="ai-management__card-text">
                       <h6 className="fw-semibold">{sug.prompt}</h6>
                       <p className="text-muted mb-2 small">{sug.response}</p>

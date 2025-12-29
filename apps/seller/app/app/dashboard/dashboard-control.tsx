@@ -340,7 +340,6 @@ const DashboardControl = () => {
         <div className="recent-orders">
           <header className="recent-orders__header">
             <h3>Recent Orders</h3>
-            <span>{recentOrders.length} Orders</span>
           </header>
           <div className="recent-orders__list">
             {recentOrders.length > 0 ? (
