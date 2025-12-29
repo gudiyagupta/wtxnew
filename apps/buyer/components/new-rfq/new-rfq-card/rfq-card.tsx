@@ -20,26 +20,25 @@ const statusMeta: Record<
   expired: { label: 'Expired', tone: 'Danger' },
 };
 
-const formatExpiryLabel = (expiresOn?: string) => {
+const formatExpiryLabel = (expiresOn?: string): string => {
   if (!expiresOn) {
     return 'No expiry date';
   }
 
-  // Normalize dates to UTC start of day for accurate day calculation
-  const now = new Date();
   const expiry = new Date(expiresOn);
-  
-  // Get UTC dates at start of day
-  const nowUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const expiryUTC = new Date(Date.UTC(expiry.getUTCFullYear(), expiry.getUTCMonth(), expiry.getUTCDate()));
-  
-  // Calculate difference in days
-  const diffInMs = expiryUTC.getTime() - nowUTC.getTime();
-  const diffInDays = Math.round(diffInMs / (1000 * 60 * 60 * 24));
-
-  if (Number.isNaN(diffInDays)) {
+  if (Number.isNaN(expiry.getTime())) {
     return 'No expiry date';
   }
+
+  // Normalize both dates to start of the day (prevents time issues)
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const expiryDate = new Date(expiry);
+  expiryDate.setHours(0, 0, 0, 0);
+
+  const diffInMs = expiryDate.getTime() - today.getTime();
+  const diffInDays = Math.round(diffInMs / (1000 * 60 * 60 * 24));
 
   if (diffInDays > 1) {
     return `Expiring in ${diffInDays} days`;
@@ -54,12 +53,11 @@ const formatExpiryLabel = (expiresOn?: string) => {
   }
 
   const absDays = Math.abs(diffInDays);
-  if (absDays === 1) {
-    return 'Expired 1 day ago';
-  }
-
-  return `Expired ${absDays} days ago`;
+  return absDays === 1
+    ? 'Expired 1 day ago'
+    : `Expired ${absDays} days ago`;
 };
+
 
 const getExpiryTone = (expiresOn?: string): ToneKey => {
   if (!expiresOn) {

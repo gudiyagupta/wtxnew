@@ -139,7 +139,10 @@ const Dashboard = () => {
   const { data: recentlyViewedData } = useQuery(BROWSING_HISTORY);
   const recentlyViewed: RecentlyViewedItem[] =
     recentlyViewedData?.getRecentlyViewedProducts?.items ?? [];
+  const hasRecentlyViewed = recentlyViewed.length > 0;
   const recentRef = React.useRef<HTMLDivElement>(null);
+
+  console.log(recentlyViewed)
 
   const scrollRecent = (direction: 'left' | 'right') => {
     if (!recentRef.current) return;
@@ -371,105 +374,111 @@ const { convertPrice } = useConvertedPrice();
               <div>
                 <p className="section-pill">Recently Viewed</p>
               </div>
-              <div className="nav-buttons">
-                <button
-                  className="icon-btn"
-                  onClick={() => scrollRecent('left')}
-                >
-                  <FiChevronLeft size={18} />
-                </button>
-                <button
-                  className="icon-btn"
-                  onClick={() => scrollRecent('right')}
-                >
-                  <FiChevronRight size={18} />
-                </button>
-              </div>
+              {hasRecentlyViewed && (
+                <div className="nav-buttons">
+                  <button
+                    className="icon-btn"
+                    onClick={() => scrollRecent('left')}
+                  >
+                    <FiChevronLeft size={18} />
+                  </button>
+                  <button
+                    className="icon-btn"
+                    onClick={() => scrollRecent('right')}
+                  >
+                    <FiChevronRight size={18} />
+                  </button>
+                </div>
+              )}
             </div>
-            <div className="recent-list" ref={recentRef}>
-              {recentlyViewed.map((item) => {
-                const title = item?.name ?? item?.title ?? 'Product';
-                const categoryLabel = buildCategoryLabel(item);
-                const unitLabel = getUnitLabel(item);
-                const priceUnitLabel = unitLabel ? `Per ${unitLabel}` : null;
-                const discountedPriceValue:any =
-                  item?.discountedPrice ?? item?.unitPrice;
-                const primaryPrice = convertPrice(discountedPriceValue);
-                const previousPrice =
-                  item?.discountedPrice && item?.unitPrice
-                    ? convertPrice(item.unitPrice)
-                    : null;
-                const minOrderText = item?.minQuantity
-                  ? `Min order - ${item.minQuantity}${
-                      unitLabel ? ` ${unitLabel}` : ''
-                    }`
-                  : item?.minOrder;
-                const imageSrc = item?.image || PRODUCT_PLACEHOLDER_IMAGE;
-                const ratingLabel =
-                  item?.rating !== undefined && item?.rating !== null
-                    ? Number(item.rating).toFixed(1)
-                    : null;
+            {hasRecentlyViewed ? (
+              <div className="recent-list" ref={recentRef}>
+                {recentlyViewed.map((item) => {
+                  const title = item?.name ?? item?.title ?? 'Product';
+                  const categoryLabel = buildCategoryLabel(item);
+                  const unitLabel = getUnitLabel(item);
+                  const priceUnitLabel = unitLabel ? `Per ${unitLabel}` : null;
+                  const discountedPriceValue:any =
+                    item?.discountedPrice ?? item?.unitPrice;
+                  const primaryPrice = convertPrice(discountedPriceValue);
+                  const previousPrice =
+                    item?.discountedPrice && item?.unitPrice
+                      ? convertPrice(item.unitPrice)
+                      : null;
+                  const minOrderText = item?.minQuantity
+                    ? `Min order - ${item.minQuantity}${
+                        unitLabel ? ` ${unitLabel}` : ''
+                      }`
+                    : item?.minOrder;
+                  const imageSrc = item?.image || PRODUCT_PLACEHOLDER_IMAGE;
+                  const ratingLabel =
+                    item?.rating !== undefined && item?.rating !== null
+                      ? Number(item.rating).toFixed(1)
+                      : null;
 
-                return (
-                  <div key={item.id} className="recent-card">
-                    <div className="recent-image-wrap">
-                      <img
-                        src={imageSrc}
-                        alt={title}
-                        className="recent-image"
-                      />
-                      {ratingLabel && (
-                        <span className="rating-pill">
-                          <i className="fa fa-star me-1" aria-hidden="true" />{' '}
-                          {ratingLabel}
-                        </span>
-                      )}
-                    </div>
-                    <div className="recent-body">
-                      <div className="recent-info">
-                        <p className="recent-title">{title}</p>
-                        {categoryLabel && (
-                          <p className="recent-subtitle">{categoryLabel}</p>
+                  return (
+                    <div key={item.id} className="recent-card">
+                      <div className="recent-image-wrap">
+                        <img
+                          src={imageSrc}
+                          alt={title}
+                          className="recent-image"
+                        />
+                        {ratingLabel && (
+                          <span className="rating-pill">
+                            <i className="fa fa-star me-1" aria-hidden="true" />{' '}
+                            {ratingLabel}
+                          </span>
                         )}
                       </div>
-                      <div className="recent-divider" />
-                      <div className="recent-bottom-row">
-                        <div className="recent-price-block">
-                          <div className="recent-price-row">
-                            {primaryPrice && (
-                              <span className="price-main">
-                                {primaryPrice}
-                              </span>
-                            )}
-                            {previousPrice && (
-                              <span className="price-strike">
-                                {previousPrice}
-                              </span>
-                            )}
-                            {priceUnitLabel && (
-                              <span className="price-unit">
-                                {priceUnitLabel}
-                              </span>
-                            )}
-                          </div>
-                          {minOrderText && (
-                            <p className="recent-meta">{minOrderText}</p>
+                      <div className="recent-body">
+                        <div className="recent-info">
+                          <p className="recent-title">{title}</p>
+                          {categoryLabel && (
+                            <p className="recent-subtitle">{categoryLabel}</p>
                           )}
                         </div>
-                        {item.flag && (
-                          <div className="recent-flag">
-                            <img
-                              src={item.flag}
-                              alt={item.country ?? 'country flag'}
-                            />
+                        <div className="recent-divider" />
+                        <div className="recent-bottom-row">
+                          <div className="recent-price-block">
+                            <div className="recent-price-row">
+                              {primaryPrice && (
+                                <span className="price-main">
+                                  {primaryPrice}
+                                </span>
+                              )}
+                              {previousPrice && (
+                                <span className="price-strike">
+                                  {previousPrice}
+                                </span>
+                              )}
+                              {priceUnitLabel && (
+                                <span className="price-unit">
+                                  {priceUnitLabel}
+                                </span>
+                              )}
+                            </div>
+                            {minOrderText && (
+                              <p className="recent-meta">{minOrderText}</p>
+                            )}
                           </div>
-                        )}
+                          {item.flag && (
+                            <div className="recent-flag">
+                              <img
+                                src={item.flag}
+                                alt={item.country ?? 'country flag'}
+                              />
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="rfq-loading">No recently viewed products yet.</p>
+            )}
           </section>
         </div>
 

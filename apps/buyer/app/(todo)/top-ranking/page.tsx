@@ -100,6 +100,12 @@ export default function TopRanking(props: any) {
         </div>
       </div>
 
+      <div className="breadcrumb-bar mb-4">
+        <div className="container p-0 m-0 max-width-none">
+          <p className="breadcrumb-text mb-0">Category &gt; Sub Category &gt; Top Ranking</p>
+        </div>
+      </div>
+
       <div className="overflow-hidden">
         <Tabs options={options} updateState={updateOptions} />
       </div>
@@ -108,56 +114,92 @@ export default function TopRanking(props: any) {
         <Loader />
       ) : listData?.length > 0 && listData[0]?.products?.length > 0 ? (
         <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
-          <div className="row p-0">
+          <div className="row g-4 p-0">
             {listData?.map((item: any) => (
-              <div key={item.categoryId} className="col-xl-4 col-lg-6 col-md-6 col-12 p-0">
-                <div className="card card-3 overflow-y-scroll p-3">
-                    <>
-                      <div className="d-flex justify-content-between" style={{ height: 50 }}>
-                        <p className="text-truncate card-3-label1">{item?.categoryName}</p>
-                        <img
-                          src="/data/next.png"
-                          onClick={() => router.push(`/top-ranking/category/${item?.categoryId}`)}
-                          alt="next"
-                          className="arrowRight"
-                        />
-                      </div>
-                      <div className="container p-0" style={{ height: 230 }}>
-                        <div className="row w-100 h-100 m-0">
-                          {item?.products?.map((prod: any) => (
-                            <a
-                              key={prod.id}
-                              href={`/product/${prod.id}`}
-                              className="col-4 p-1 h-100 cursor-pointer"
-                            >
-                              <img
-                                onError={({ currentTarget }) => {
-                                  currentTarget.onerror = null;
-                                  currentTarget.src = NO_IMG_ICON;
-                                }}
-                                src={prod.image || NO_IMG_ICON}
-                                alt={prod.name}
-                                className="card-3-image"
-                              />
-                              <div className="d-flex flex-column align-items-start mt-2">
-                                <p className="text-truncate card-1-label1 w-100">{prod?.name}</p>
-                                <p className="card-1-label">
-                                  Price: {prod?.unitPrice ? `$${prod?.unitPrice}` : 'N/A'}
-                                </p>
-                                <p style={{ color: '#000' }}>
-                                  Min Order: {prod?.minQuantity ? prod?.minQuantity + ' ' + prod?.unitType : '0'}
-                                </p>
+              <div key={item.categoryId} className="col-12 col-md-6 col-lg-4 p-0">
+                <div className="card top-ranking-card h-100">
+                  <div className="top-ranking-card__header">
+                    <p className="top-ranking-card__title text-truncate mb-0">{item?.categoryName}</p>
+                  </div>
+
+                  <div className="top-ranking-card__list">
+                    {item?.products?.map((prod: any) => {
+                      const ratingValue = prod?.averageRating ?? prod?.rating;
+                      const displayRating =
+                        typeof ratingValue === 'number'
+                          ? ratingValue.toFixed(1)
+                          : ratingValue || null;
+                      const displayPrice = prod?.discountedPrice ?? prod?.unitPrice;
+                      const originalPrice =
+                        prod?.discountedPrice && prod?.unitPrice && prod?.unitPrice !== displayPrice
+                          ? prod?.unitPrice
+                          : null;
+                      const categoryLabel = [item?.categoryName, item?.subcategoryName]
+                        .filter(Boolean)
+                        .join(', ');
+                      const minOrder = prod?.minQuantity
+                        ? `${prod.minQuantity} ${prod?.unitType || ''}`.trim()
+                        : 'N/A';
+
+                      return (
+                        <a
+                          key={prod.id}
+                          href={`/product/${prod.id}`}
+                          className="top-ranking-card__item text-decoration-none"
+                        >
+                          <div className="top-ranking-card__image-wrap">
+                            <img
+                              onError={({ currentTarget }) => {
+                                currentTarget.onerror = null;
+                                currentTarget.src = NO_IMG_ICON;
+                              }}
+                              src={prod.image || NO_IMG_ICON}
+                              alt={prod.name}
+                              className="top-ranking-card__image"
+                            />
+                            {displayRating && (
+                              <div className="top-ranking-card__rating">
+                                {displayRating} <span className="top-ranking-card__rating-star">★</span>
                               </div>
-                            </a>
-                          ))}
-                        </div>
-                      </div>
-                    </>
+                            )}
+                          </div>
+
+                          <div className="top-ranking-card__content">
+                            <p className="top-ranking-card__product-title text-truncate mb-1">{prod?.name}</p>
+                            {categoryLabel && (
+                              <p className="top-ranking-card__category text-truncate mb-2">{categoryLabel}</p>
+                            )}
+                            <div className="top-ranking-card__price-row mb-0">
+                              {displayPrice ? (
+                                <span className="top-ranking-card__price-current">${displayPrice}</span>
+                              ) : (
+                                <span className="top-ranking-card__price-current">N/A</span>
+                              )}
+                              {originalPrice && (
+                                <span className="top-ranking-card__price-old">${originalPrice}</span>
+                              )}
+                              {prod?.unitType && (
+                                <span className="top-ranking-card__price-unit">Per {prod.unitType}</span>
+                              )}
+                              <span className="top-ranking-card__meta">Min order– {minOrder}</span>
+                            </div>
+                          </div>
+                        </a>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="top-ranking-card__footer"
+                    onClick={() => router.push(`/top-ranking/category/${item?.categoryId}`)}
+                  >
+                    View All
+                  </button>
                 </div>
               </div>
             ))}
           </div>
-          
         </div>
       ) : (
         <NoDataFound type="Data" />
