@@ -178,7 +178,7 @@ export const CustomDropdown: React.FC<any> = ({
               </option>
             )}
             {options?.map((item: any) => (
-              <option key={item.id} value={item.name}>
+              <option key={item.id} value={item.name} style={{color:"black"}}>
                 {item?.label}
               </option>
             ))}
