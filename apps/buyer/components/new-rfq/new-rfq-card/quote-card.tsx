@@ -238,8 +238,15 @@ export const QuoteCard = ({
               <button
                 className={styles.actionButton}
                 onClick={(e) => {
-                  e.stopPropagation();
-                  onViewProduct?.(quote);
+                  if(isTransxRFQ){
+                    window.location.href = `/app/price_comparison`;
+                    return;
+                  }
+                  else{
+
+                    e.stopPropagation();
+                    onViewProduct?.(quote);
+                  }
                 }}
               >
                 {viewProductLabel}

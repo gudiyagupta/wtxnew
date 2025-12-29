@@ -328,7 +328,10 @@ export default function QuoteDetailPage({
     // if (!QuoteDetail) return;
 
     toastId = toast.loading('Payment Initiated');
-    setIsComponentVisible(true);
+    
+      if(sourcing !== 'TransxRFQ'){
+        setIsComponentVisible(true);
+    }
     setTranferLoader(true);
     const UserId = getUserId();
     
@@ -477,7 +480,7 @@ export default function QuoteDetailPage({
           : sourcing === 'TransxRFQ'
           ? data?.acceptTransxRFQ?.data?.sellerPoId
           : data?.acceptRFQPPD?.id;
-        
+        if(sourcing !== 'TransxRFQ'){
         setPoIdData(poId || '');
         setShowRedirectButton(true);
         setIsComponentVisible(true);
@@ -485,6 +488,10 @@ export default function QuoteDetailPage({
         // Animation handling
         setCardMove(false);
         setApiSuccess(true);
+        }
+        else{
+          window.location.href = '/app/active-order';
+        }
 
         // window.localStorage.setItem('rfqTabIndex', '2');
       } else {
