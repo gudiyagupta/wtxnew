@@ -258,7 +258,7 @@ export const QuoteCard = ({
               </button>
             )}
 
-            {(showAllTopButtons || showMoreButton) && (
+            {/* {(showAllTopButtons || showMoreButton) && (
               <button
                 className={styles.actionButton}
                 onClick={(e) => {
@@ -268,7 +268,7 @@ export const QuoteCard = ({
               >
                 More
               </button>
-            )}
+            )} */}
           </div>
         )}
       </div>

@@ -122,6 +122,7 @@ const ViewRaisedDetails = () => {
   const formRef = useRef<FormikProps<RaiseOpenRfqFormValues>>(null);
   const preferredLocationInputRef = useRef<HTMLInputElement>(null);
   const addressLine1Ref = useRef<HTMLInputElement>(null);
+  const addPreferredLocationRef = useRef<((location: string) => void) | null>(null);
 
   const searchParams = useSearchParams();
   const sourcing = searchParams.get('sourcing');
@@ -256,8 +257,13 @@ const ViewRaisedDetails = () => {
           // Use formatted_address or name
           const locationText = place.formatted_address || place.name || '';
           if (locationText) {
-            setPreferredLocationInput(locationText);
-            // User can press Enter to add as chip
+            // Automatically add the location when selected from autocomplete
+            if (addPreferredLocationRef.current) {
+              addPreferredLocationRef.current(locationText);
+            } else {
+              // Fallback: just set the input value if ref is not available
+              setPreferredLocationInput(locationText);
+            }
           }
         }
       });
@@ -745,6 +751,9 @@ const ViewRaisedDetails = () => {
                 setFieldValue('preferredLocations', updated);
                 setPreferredLocationInput('');
               };
+
+              // Store the function in ref so autocomplete can access it
+              addPreferredLocationRef.current = addPreferredLocation;
 
               const handlePreferredLocationSubmit = () => {
                 addPreferredLocation(preferredLocationInput);

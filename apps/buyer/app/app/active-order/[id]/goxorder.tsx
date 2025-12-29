@@ -1,21 +1,25 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Printer, ChevronDown } from 'lucide-react';
+import { useState, useRef } from 'react';
+import Image from 'next/image';
 import RFQStatusTrackerGox from 'apps/buyer/components/rfq-components/rfq-status-tracker-gox';
 import { OrderOverview } from 'apps/buyer/components/active-order';
 import RFQDetailsSection from 'apps/buyer/components/rfq-components/rfq-details-section';
 import styles from './page.module.css';
-import { useState } from 'react';
 import ShowQRPickupModal from 'apps/buyer/components/modal/ShowQRPickupModal';
 import toast from 'react-hot-toast';
 import { GENERATE_BUYER_QR } from 'apps/buyer/graphql/queries/order';
 import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 import { GENERATE_LABEL, GENERATE_QR_DATA_B2B_BUYER } from 'apps/buyer/graphql/queries/new-rfq/new-rfq';
-import { AdditionalNotesSummaryCard, TransportDetailsCard } from '@wtx/shared/ui';
+import { AdditionalNotesSummaryCard, TransportDetailsCard, PageHeader, Badge } from '@wtx/shared/ui';
+import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
-import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
 import ConfirmationModal from 'apps/buyer/components/modal/ConfirmationModal';
+import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
+import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
+import OrderDetailModal from '../../orders/OrderDetailModal';
 
 interface PaymentInfo {
   method: string;
@@ -91,6 +95,49 @@ export default function GoxOrder({
   const platformFeeItem = feedetail?.find(
     (fee: any) => fee.feeType === 'Platform Fee'
   );
+
+  // State for action buttons
+  const [showMessageDropdown, setShowMessageDropdown] = useState(false);
+  const [showNft, setShowNft] = useState<boolean>(false);
+  const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const messageButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Handlers for action buttons
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const handleViewDSR = () => {
+    setShowNft(true);
+  };
+
+  const handleChat = () => {
+    // Extract Transx/GoX data
+    const transx = orderData.transx;
+    const userId = transx?.id || orderData.transxId;
+    const userName = transx?.businessName || transx?.name;
+    
+    if (userId && userName) {
+      // Store user data in localStorage for message page
+      const messageUserData = {
+        userType: 'transx',
+        userId,
+        userName,
+        userInfo: {
+          transxId: userId,
+          name: userName,
+          image: transx?.image || null
+        }
+      };
+      
+      localStorage.setItem('messageUserData', JSON.stringify(messageUserData));
+      
+      // Redirect to message page
+      window.location.href = '/app/message';
+    } else {
+      toast.error('GoX information not available');
+    }
+  };
   
   // Handler for Generate QR button - called on click
   const handleGenerateQR = async () => {
@@ -159,22 +206,61 @@ export default function GoxOrder({
   return (
     <>
       {/* Header Section */}
-    
-
-    
-      <TopHeader 
-      title={orderData.item?.name || orderData.productName || 'Order Details'}
-      backoption={true}
-    />
-
-      {/* Status Tabs */}
-      <div className={styles.statusTabs}>
-        <button className={`${styles.tab} ${styles.tabActive}`}>
-          Active
-        </button>
-        <button className={styles.tab}>Open RFQ</button>
-        <button className={styles.tab}>For Gox</button>
-      </div>
+      <PageHeader
+        title={orderData.item?.name || orderData.productName || 'Order Details'}
+        onBack={() => router.back()}
+        leftBadges={
+          <div className='d-flex gap-2 flex-wrap align-items-center'>
+            <Badge variant="active">Active</Badge>
+            <Badge variant="default">Open RFQ</Badge>
+            <Badge variant="default">For Gox</Badge>
+          </div>
+        }
+        rightBadges={
+          <div className={styles.actionButtonsRow}>
+            <div className={styles.messageDropdownWrapper}>
+              <button
+                ref={messageButtonRef}
+                className={styles.actionIconButton}
+                onClick={handleChat}
+                aria-label="Chat"
+              >
+                <Image
+                  src={messageIcon}
+                  alt="Chat"
+                  width={20}
+                  height={20}
+                />
+              </button>
+            </div>
+            <button
+              className={styles.actionIconButton}
+              onClick={handlePrint}
+              aria-label="Print"
+            >
+              <Printer size={20} />
+            </button>
+            <button
+              className={styles.downloadButton}
+              aria-label="Download"
+            >
+              <span>Download</span>
+              <ChevronDown size={16} />
+            </button>
+            <button
+              className={styles.viewDsrButton}
+              onClick={handleViewDSR}
+            >
+              <span>View DSR</span>
+              <div className={styles.dsrBadge}>DSR</div>
+            </button>
+            <DropdownMenu
+              items={[]}
+              align="right"
+            />
+          </div>
+        }
+      />
 
       {/* Choose Next Step Section */}
       <div className={styles.workflowSection}>
@@ -257,7 +343,28 @@ export default function GoxOrder({
             generateData: qrData || undefined,
           }}
         />
-      )} 
+      )}
+
+      {/* NFT Card Preview */}
+      {showNft && (
+        <NftCardPreview
+          order={orderData}
+          onClose={() => setShowNft(false)}
+          handleQRClick={(e: any) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setShowOrderDetailsModal(true);
+          }}
+        />
+      )}
+
+      {/* Order Detail Modal - shows on click QR of card preview */}
+      {showOrderDetailsModal && (
+        <OrderDetailModal
+          orderDetails={orderData}
+          onClose={() => setShowOrderDetailsModal(false)}
+        />
+      )}
     </>
   );
 }
