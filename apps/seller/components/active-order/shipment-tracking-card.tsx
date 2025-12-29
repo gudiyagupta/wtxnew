@@ -1,6 +1,6 @@
 'use client';
 
-import { useState,forwardRef } from 'react';
+import { useState, useEffect, forwardRef } from 'react';
 import { MoreVertical, Thermometer, Droplets } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client';
 import { GET_CURRENT_ORDER_STATUS, GET_CURRENT_ORDER_STATUS_BY_ORDER_ID,CONFIRM_PICKUP_DATE } from 'apps/seller/graphql/queries/new-rfq';
@@ -81,6 +81,7 @@ interface ShipmentTrackingCardProps {
   poId: string;
   orderStatus: string;
   orderId: string;
+  refetchOrder?: () => void;
   rfqType: string;
   title?: string; // Transport company name
   transx?: TransxData;
@@ -129,6 +130,7 @@ export default function ShipmentTrackingCard({
   trackerList = [],
   pickupDate,
   deliveryDate,
+  refetchOrder,
   onPostSecondaryMarket,
   onStatusUpdate,
   onShippingLabel,
@@ -147,6 +149,27 @@ export default function ShipmentTrackingCard({
   const [isDateConfirmed, setIsDateConfirmed] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(true);
   const [isConfirmingDate, setIsConfirmingDate] = useState(false);
+
+  // Initialize selectedDate from pickupDate prop if available
+  useEffect(() => {
+    if (pickupDate) {
+      try {
+        const parsedDate = moment(pickupDate).toDate();
+        if (parsedDate && !isNaN(parsedDate.getTime())) {
+          setSelectedDate(parsedDate);
+          setIsDateConfirmed(true);
+          setShowDatePicker(false);
+        }
+      } catch (error) {
+        console.error('Error parsing pickup date:', error);
+      }
+    } else {
+      // Reset state if pickupDate is null
+      setSelectedDate(null);
+      setIsDateConfirmed(false);
+      setShowDatePicker(true);
+    }
+  }, [pickupDate]);
 
   // API: Get Current Order Status by RFQ ID
   const rfqId = transxPo?.rfqId;
@@ -210,7 +233,7 @@ export default function ShipmentTrackingCard({
 
   // Check if order status is READY_FOR_PICKUP_SELLER
   const isReadyForPickupSeller = orderStatus === 'READY_FOR_PICKUP_SELLER';
-  const isInTransit = orderStatus === 'IN_TRANSIT';
+  const isInTransit = (orderStatus === 'IN_TRANSIT'||orderStatus === 'DELIVERED');
   return (
     <div className={styles.shipmentCard}>
       {/* Header */}
@@ -270,6 +293,7 @@ export default function ShipmentTrackingCard({
                       setShowDatePicker(false);
                       // Refetch order status to update the tracker
                       await refetchOrderStatus();
+                       refetchOrder?.();
                       onStatusUpdate?.();
                     }
                   } catch (err: any) {
@@ -409,7 +433,7 @@ export default function ShipmentTrackingCard({
                   Generate QR
                 </button>
               )}
-                {isInTransit && (
+             {isInTransit && (
 
               <button
               className={styles.actionButton} 
@@ -422,8 +446,8 @@ export default function ShipmentTrackingCard({
               >
                 Track Order
               </button>
-            
-          )}
+             )}
+             
            
               <button className={styles.moreButton}>
                 <MoreVertical size={16} />

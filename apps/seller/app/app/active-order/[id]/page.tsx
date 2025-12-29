@@ -505,6 +505,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   driverData={orderData.driverData}
                   vehicleData={orderData.vehicleData}
                   packageDetails={detailPackageData}
+                  refetchOrder={refetchOrderDetails}
                   trackerList={orderData.trackerList}
                   pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
                   deliveryDate={transxDetail.expectedDeliveryDate}
@@ -533,6 +534,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               nftHolder={orderData.nftDetails?.nftHolder}
               rfqType={rfqType}
               title={orderData.title}
+              refetchOrder={refetchOrderDetails}
               transx={orderData.transx}
               pickupAddress={orderData.pickupAddress}
               driverData={orderData.driverData}

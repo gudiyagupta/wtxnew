@@ -101,20 +101,20 @@ const formatRfqId = (id: string): string => {
   return numbers ? `RFQ${numbers}` : id.toUpperCase();
 };
 
-const defaultFormatDate = (dateValue: any, format: string = 'MM/DD/YYYY, HH:mm'): string => {
+const defaultFormatDate = (dateValue: any, format: string = 'MM/DD/YYYY'): string => {
   if (!dateValue) return 'N/A';
   
   try {
     const date = new Date(dateValue);
     if (isNaN(date.getTime())) return 'N/A';
     
-    if (format === 'MM/DD/YYYY, HH:mm') {
+    if (format === 'MM/DD/YYYY') {
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const day = String(date.getDate()).padStart(2, '0');
       const year = date.getFullYear();
       const hours = String(date.getHours()).padStart(2, '0');
       const minutes = String(date.getMinutes()).padStart(2, '0');
-      return `${month}/${day}/${year}, ${hours}:${minutes}`;
+      return `${month}/${day}/${year}`;
     }
     
     return date.toLocaleString();
@@ -241,19 +241,19 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
 
   const rfqRaisedDate = isRawDataMode
     ? (rfqDetails?.createdAt 
-        ? formatDate(rfqDetails.createdAt, 'MM/DD/YYYY, HH:mm') 
+        ? formatDate(rfqDetails.createdAt, 'MM/DD/YYYY') 
         : 'N/A')
     : (directRfqRaisedDate || 'N/A');
 
   let expectedDeliveryDate = 'N/A';
   if (isRawDataMode) {
     if (rfqDetails?.expiryDate) {
-      expectedDeliveryDate = formatDate(rfqDetails.expiryDate, 'MM/DD/YYYY, HH:mm');
+      expectedDeliveryDate = formatDate(rfqDetails.expiryDate, 'MM/DD/YYYY');
     } else if (rfqDetails?.createdAt) {
       const createdDate = new Date(rfqDetails.createdAt);
       const deliveryDate = new Date(createdDate);
       deliveryDate.setDate(deliveryDate.getDate() + 30);
-      expectedDeliveryDate = formatDate(deliveryDate.toISOString(), 'MM/DD/YYYY, HH:mm');
+      expectedDeliveryDate = formatDate(deliveryDate.toISOString(), 'MM/DD/YYYY');
     }
   } else {
     expectedDeliveryDate = directExpectedDeliveryDate || 'N/A';
