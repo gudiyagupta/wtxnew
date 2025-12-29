@@ -64,10 +64,17 @@ const getExpiryTone = (expiresOn?: string): ToneKey => {
     return 'Neutral';
   }
 
+  // Normalize dates to UTC start of day for accurate day calculation
   const now = new Date();
   const expiry = new Date(expiresOn);
-  const diffInMs = expiry.getTime() - now.getTime();
-  const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
+  
+  // Get UTC dates at start of day
+  const nowUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const expiryUTC = new Date(Date.UTC(expiry.getUTCFullYear(), expiry.getUTCMonth(), expiry.getUTCDate()));
+  
+  // Calculate difference in days
+  const diffInMs = expiryUTC.getTime() - nowUTC.getTime();
+  const diffInDays = Math.round(diffInMs / (1000 * 60 * 60 * 24));
 
   // Expired RFQs show in red
   if (diffInDays < 0) {
