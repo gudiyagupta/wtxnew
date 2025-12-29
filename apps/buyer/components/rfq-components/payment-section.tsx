@@ -223,7 +223,7 @@ export default function PaymentSection({
                 <div className={styles.priceItem}>
                   <span className={styles.priceLabel}>item subtotal:</span>
                   <span className={styles.priceLabel}>
-                    {finalPaymentBreakdown?.currency || '$'} {integrityTracker && trackerCost 
+                    { '$'} {integrityTracker && trackerCost 
                       ? (parseFloat(String(orderAmount || 0)) - parseFloat(String(trackerCost))).toFixed(2)
                       : (orderAmount ? parseFloat(String(orderAmount)).toFixed(2) : finalPaymentBreakdown?.itemSubtotal.toFixed(2) || '0.00')}
                   </span>
@@ -232,7 +232,7 @@ export default function PaymentSection({
                   <div className={styles.priceItem}>
                     <span className={styles.priceLabel}>Tracker Cost ({trackerNumber || 'N/A'}):</span>
                     <span className={styles.priceLabel}>
-                      {finalPaymentBreakdown?.currency || '$'} {parseFloat(String(trackerCost)).toFixed(2)}
+                      {'$'} {parseFloat(String(trackerCost)).toFixed(2)}
                     </span>
                   </div>
                 )}
@@ -242,7 +242,7 @@ export default function PaymentSection({
                       Platform Fee ({platformFeeItem?.feeValue}%):
                     </span>
                     <span className={styles.priceLabel}>
-                      {finalPaymentBreakdown?.currency || '$'} {finalPaymentBreakdown?.platformCharge.toFixed(2) || '0.00'}
+                      {'$'} {finalPaymentBreakdown?.platformCharge.toFixed(2) || '0.00'}
                     </span>
                   </div>
                 )}
@@ -252,7 +252,7 @@ export default function PaymentSection({
                       Dsr Fee ({dsrFeeItem?.feeValue}%):
                     </span>
                     <span className={styles.priceLabel}>
-                      {finalPaymentBreakdown?.currency || '$'} {finalPaymentBreakdown?.platformCharge.toFixed(2) || '0.00'}
+                      {'$'} {finalPaymentBreakdown?.platformCharge.toFixed(2) || '0.00'}
                     </span>
                   </div>
                 )}
@@ -260,7 +260,7 @@ export default function PaymentSection({
               <div className={styles.totalAmount}>
                 <span className={styles.totalLabel}>Total:</span>
                 <span className={styles.totalValue}>
-                  {finalPaymentBreakdown?.currency || '$'} {finalPaymentBreakdown?.total.toFixed(2) || '0.00'}
+                  { '$'} {finalPaymentBreakdown?.total.toFixed(2) || '0.00'}
                 </span>
               </div>
             </>
@@ -315,7 +315,7 @@ Please ensure you mention your RFQ or Invoice Number in the payment reference. O
               onClick={handlePayClick}
               disabled={platformFeeLoading}
             >
-              Pay {finalPaymentBreakdown?.currency || '$'} {finalPaymentBreakdown?.total.toFixed(2) || '0.00'}
+              Pay { '$'} {finalPaymentBreakdown?.total.toFixed(2) || '0.00'}
             </button>
           </div>
         </div>

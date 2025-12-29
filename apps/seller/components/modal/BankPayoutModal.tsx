@@ -12,8 +12,6 @@ const BankPayoutModal = ({
   setopenplaid,
 }: any) => {
   const hasPlaidAccount = Boolean(UserData?.payxAccountId);
-  console.log("UserData98",UserData);
-  
   const headerDescriptionStyle = {
     marginTop: '12px',
     paddingTop: '12px',

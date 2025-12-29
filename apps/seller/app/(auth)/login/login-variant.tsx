@@ -234,28 +234,32 @@ export default function RegisterControl() {
       {fcmCalled && <FcmTokenComp />}
       <AuthLayout>
         {!showVerification ? (
-          <>
-            {/* Instruction Text */}
-            <p className="auth-instruction-text px-2">
-              Enter your email and password <br />to access your account.
-            </p>
+          <div
+            className="d-flex flex-column justify-content-between h-100"
+            style={{ minHeight: '100%' }}
+          >
+            <div>
+              {/* Instruction Text */}
+              <p className="auth-instruction-text px-2 mt-5">
+                Enter your email and password <br />
+                to access your account.
+              </p>
 
-            <Formik
-              initialValues={initialValues}
-              enableReinitialize
-              validationSchema={validationSchema}
-              onSubmit={(values) => {
-                handleLoginSubmit(values);
-              }}
-            >
-              {({
-                values,
-                errors,
-                touched,
-                handleChange,
-                handleSubmit,
-              }) => (
-                <>
+              <Formik
+                initialValues={initialValues}
+                enableReinitialize
+                validationSchema={validationSchema}
+                onSubmit={(values) => {
+                  handleLoginSubmit(values);
+                }}
+              >
+                {({
+                  values,
+                  errors,
+                  touched,
+                  handleChange,
+                  handleSubmit,
+                }) => (
                   <form onSubmit={handleSubmit}>
                     {/* Email Field */}
                     <div className="mb-3 mt-3">
@@ -266,6 +270,7 @@ export default function RegisterControl() {
                         name="email"
                         placeholder="Enter Email ID"
                         onChange={handleChange}
+                        value={values.email}
                       />
                       {errors.email && touched.email && (
                         <span className="auth-error-text">{errors?.email}</span>
@@ -282,6 +287,7 @@ export default function RegisterControl() {
                           name="password"
                           placeholder="Enter Password"
                           onChange={handleChange}
+                          value={values.password}
                         />
                         <span
                           className="auth-password-toggle"
@@ -291,8 +297,9 @@ export default function RegisterControl() {
                           }}
                         >
                           <i
-                            className={`feather-icon icon-${!show?.new ? 'eye-off' : 'eye'
-                              }`}
+                            className={`feather-icon icon-${
+                              !show?.new ? 'eye-off' : 'eye'
+                            }`}
                           ></i>
                         </span>
                       </div>
@@ -353,7 +360,10 @@ export default function RegisterControl() {
                             e.preventDefault();
                             signInWithPopup(auth, provider)
                               .then((data: any) => {
-                                verifySignInWithSocials(data.user.accessToken, 'Google');
+                                verifySignInWithSocials(
+                                  data.user.accessToken,
+                                  'Google'
+                                );
                               })
                               .catch((err) => console.log('err', err));
                           } catch (err) {
@@ -377,7 +387,10 @@ export default function RegisterControl() {
                             e.preventDefault();
                             signInWithPopup(auth, appleProvider)
                               .then((data: any) => {
-                                verifySignInWithSocials(data.user.accessToken, 'Apple');
+                                verifySignInWithSocials(
+                                  data.user.accessToken,
+                                  'Apple'
+                                );
                               })
                               .catch((error) => {
                                 console.log(error.message);
@@ -396,22 +409,20 @@ export default function RegisterControl() {
                         Apple
                       </button>
                     </div>
-
                   </form>
-                  {/* Footer Link */}
-                  <p className="text-center text-secondary mb-0" style={{ fontSize: '14px', marginTop:'140px' }}>
-                    Don't have an account?&nbsp; {' '}
-                    <span
-                      className="auth-footer-link"
-                      onClick={() => (window.location.href = '/user-selection')}
-                    >
-                      Sign Up
-                    </span>
-                  </p>
-                </>
-              )}
-            </Formik>
-          </>
+                )}
+              </Formik>
+            </div>
+            <p className="text-center auth-footer-text mb-0">
+              Don't have an account?{' '}
+              <span
+                className="auth-footer-link"
+                onClick={() => router.push('/user-selection')}
+              >
+                Sign Up
+              </span>
+            </p>
+          </div>
         ) : (
           <OtpPage
             title="Validate OTP"
