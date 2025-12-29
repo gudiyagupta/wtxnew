@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import moment from 'moment';
 import toast from 'react-hot-toast';
+import Image from 'next/image';
+import { Printer, ChevronDown } from 'lucide-react';
 import { GET_ORDER_DETAIL,   } from 'apps/ppd/graphql/queries/new-rfq';
 import { GENERATE_LABEL ,GENERATE_QR_PPD,CHECK_ORDER_STATUS} from 'apps/ppd/graphql/queries/new-rfq';
 import { GET_PLATFORM_FEE } from 'apps/ppd/graphql/queries/new-rfq';
@@ -17,6 +19,7 @@ import PackageSelectionModal from 'apps/ppd/components/modal/PackageSelectionMod
 import ConfirmationModal from 'apps/ppd/components/modal/ConfirmationModal';
 import ShowQRPickupModal from 'apps/ppd/components/modal/ShowQRPickupModal';
 import { PageHeader, Badge, RFQDetailsCard, TransportDetailsCard, AdditionalNotesSummaryCard } from '@wtx/shared/ui';
+import { DropdownMenu } from '../../../../../../libs/shared/ui/src/lib/dropdown-menu';
 import { formatDate } from 'apps/ppd/utils/utils';
 import styles from './page.module.css';
 import NftSentCard from 'apps/ppd/app/nft-card/nft-sent/page';
@@ -24,6 +27,10 @@ import NftReceivedCard from 'apps/ppd/app/nft-card/nft-received/page';
 import { ConfirmItemsModal } from 'apps/ppd/components/modal/confirm-items-modal';
 import { AdditionalProductTable } from 'apps/ppd/components/active-order/additional-product-table';
 import BuyerProfileModal from 'apps/ppd/components/new-rfq-quote/components/BuyerProfileModal';
+import MessageDropdown from 'apps/ppd/components/message/message-dropdown';
+import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
+import NftCardPreview from 'apps/ppd/components/nft-card-preview';
+import OrderDetailModal from '../../order-history/OrderDetailModal';
 
 
 
@@ -51,6 +58,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [isflyDown, setFlyDown] = useState(true);
   const [isflyUp, setFlyUp] = useState(true);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [showMessageDropdown, setShowMessageDropdown] = useState(false);
+  const [showNft, setShowNft] = useState<boolean>(false);
+  const [isLoadingFirst, setIsLoadingFirst] = useState(true);
+  const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+  const messageButtonRef = useRef<HTMLButtonElement>(null);
   const orderId = params.id;
   
   const [GenerateQRDataPPD] = useMutation(GENERATE_QR_PPD);
@@ -293,6 +305,30 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     setIsProfileModalOpen(false);
   };
 
+  // Handler for Print
+  const handlePrint = () => {
+    window.print();
+  };
+
+  // Handler for View DSR / NFT Card
+  const handleViewDSR = () => {
+    if (isLoadingFirst) {
+      const toastId = toast.loading('Loading..');
+      setTimeout(() => {
+        setShowNft(true);
+        toast.dismiss(toastId);
+        setIsLoadingFirst(false);
+      }, 3000);
+    } else {
+      setShowNft(true);
+    }
+  };
+
+  // Handler for Chat
+  const handleChat = () => {
+    setShowMessageDropdown(!showMessageDropdown);
+  };
+
 
   // Parse packageDetails from API (it might be a JSON string or already an array)
   const parsePackageDetails = (packageDetails: any): any[] => {
@@ -364,6 +400,67 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         <PageHeader
           title={orderData.title || orderData.productName || 'Order Details'}
           onBack={() => router.back()}
+          leftBadges={
+            <div className='d-flex gap-2 flex-wrap align-items-center'>
+              <Badge variant="active">Active</Badge>
+              <Badge variant="default">Open RFQ</Badge>
+            </div>
+          }
+          rightBadges={
+            <div className={styles.actionButtonsRow}>
+              <div className={styles.messageDropdownWrapper}>
+                <button
+                  ref={messageButtonRef}
+                  className={styles.actionIconButton}
+                  onClick={handleChat}
+                  aria-label="Chat"
+                >
+                  <Image
+                    src={messageIcon}
+                    alt="Chat"
+                    width={20}
+                    height={20}
+                  />
+                </button>
+                {orderData && showMessageDropdown && (
+                  <MessageDropdown
+                    orderId={orderData?.id || orderId}
+                    orderDetails={orderData}
+                    className={styles.messageDropdown}
+                    isOpen={showMessageDropdown}
+                    onToggle={setShowMessageDropdown}
+                    hideButton={true}
+                    triggerRef={messageButtonRef}
+                  />
+                )}
+              </div>
+              <button
+                className={styles.actionIconButton}
+                onClick={handlePrint}
+                aria-label="Print"
+              >
+                <Printer size={20} />
+              </button>
+              <button
+                className={styles.downloadButton}
+                aria-label="Download"
+              >
+                <span>Download</span>
+                <ChevronDown size={16} />
+              </button>
+              <button
+                className={styles.viewDsrButton}
+                onClick={handleViewDSR}
+              >
+                <span>View DSR</span>
+                <div className={styles.dsrBadge}>DSR</div>
+              </button>
+              <DropdownMenu
+                items={[]}
+                align="right"
+              />
+            </div>
+          }
         />
 
         {/* Status Tabs */}
@@ -603,6 +700,28 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             expectedDeliveryDate: orderData?.deliveryDate || undefined,
             generateData: qrData || undefined,
           }}
+        />
+      )}
+
+      {/* NFT Card Preview */}
+      {showNft && (
+        <NftCardPreview
+          order={orderData}
+          show={showNft}
+          onClose={() => setShowNft(false)}
+          handleQRClick={(e: any) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setShowOrderDetailsModal(true);
+          }}
+        />
+      )}
+
+      {/* Order Detail Modal - shows on click QR of card preview */}
+      {showOrderDetailsModal && (
+        <OrderDetailModal
+          orderDetails={orderData}
+          onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
 

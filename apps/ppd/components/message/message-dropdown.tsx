@@ -7,6 +7,10 @@ interface MessageDropdownProps {
   orderId: string;
   orderDetails?: any;
   className?: string;
+  isOpen?: boolean;
+  onToggle?: (isOpen: boolean) => void;
+  hideButton?: boolean;
+  triggerRef?: React.RefObject<HTMLButtonElement>;
 }
 
 interface User {
@@ -23,9 +27,26 @@ interface User {
 const MessageDropdown: React.FC<MessageDropdownProps> = ({
   orderId,
   orderDetails,
-  className = ''
+  className = '',
+  isOpen: externalIsOpen,
+  onToggle,
+  hideButton = false,
+  triggerRef
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [internalIsOpen, setInternalIsOpen] = useState(false);
+  
+  // Use external state if provided, otherwise use internal state
+  const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
+  
+  const setIsOpen = (value: boolean) => {
+    if (externalIsOpen !== undefined && onToggle) {
+      // Controlled mode - use callback
+      onToggle(value);
+    } else {
+      // Uncontrolled mode - use internal state
+      setInternalIsOpen(value);
+    }
+  };
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -120,15 +141,21 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        // Also check if click is on trigger button
+        if (triggerRef?.current && triggerRef.current.contains(event.target as Node)) {
+          return;
+        }
         setIsOpen(false);
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, []);
+  }, [isOpen, triggerRef]);
 
   // Handle user selection
   const handleUserSelect = (user: User) => {
@@ -184,17 +211,19 @@ const MessageDropdown: React.FC<MessageDropdownProps> = ({
 
   return (
     <div className={`position-relative ${className}`} ref={dropdownRef}>
-      {/* Message Button with Dropdown */}
-      <div className="d-flex align-items-center">
-        <button
-          type="button"
-          className="btn btn-dark d-flex align-items-center"
-          onClick={() => setIsOpen(!isOpen)}
-        >
-          <span>Message</span>
-          <i className={`bi bi-chevron-down ms-2 ${isOpen ? 'rotate-180' : ''}`}></i>
-        </button>
-      </div>
+      {/* Message Button with Dropdown - Hide if hideButton is true */}
+      {!hideButton && (
+        <div className="d-flex align-items-center">
+          <button
+            type="button"
+            className="btn btn-dark d-flex align-items-center"
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            <span>Message</span>
+            <i className={`bi bi-chevron-down ms-2 ${isOpen ? 'rotate-180' : ''}`}></i>
+          </button>
+        </div>
+      )}
 
       {/* Dropdown Menu */}
       {isOpen && (
