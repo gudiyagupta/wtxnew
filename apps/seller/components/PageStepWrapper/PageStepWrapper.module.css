@@ -22,18 +22,17 @@
   color: #0f172a;
   pointer-events: none;
   z-index: 0;
-  filter: saturate(0.8) contrast(0.95) blur(1px);
+  filter: blur(1px);
 }
 
 .mockSidebar {
   width: clamp(220px, 15vw, 260px);
-  background: #faf8f8;
-  border-right: 1px solid #e9ecf3;
+  background:#F7F7F7;
+  border-right: 1px solid #e6ebf4;
   padding: 1.5rem 1rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
 }
 
 .profile {
@@ -306,7 +305,7 @@
   border-radius: 18px;
   padding: 1.2rem;
   box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
-  border: 1px solid #edf0f5;
+  border: 1px solid #e4ebf4;
 }
 
 .chartTitle {
@@ -322,8 +321,15 @@
   gap: 0.5rem;
   height: 160px;
   padding-bottom: 0.6rem;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e4ebf4;
   margin-top: 0.4rem;
+}
+
+.barChartEmbed {
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .barColumn {
@@ -336,7 +342,7 @@
 .bar {
   width: 18px;
   border-radius: 12px;
-  background: linear-gradient(180deg, #1d4ed8, #0f172a);
+  background: #133049;
   transition: opacity 0.2s ease;
 }
 
@@ -349,8 +355,8 @@
 .donutChart {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-  justify-content: space-between;
+  gap: 1rem;
+  justify-content: center;
 }
 
 .donutRing {
@@ -358,7 +364,7 @@
   height: 180px;
   border-radius: 50%;
   padding: 8px;
-  background: #e5e7eb;
+  background: #f1f5f9;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -377,7 +383,7 @@
 .donutLabels {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.25rem;
   min-width: 180px;
 }
 
@@ -386,7 +392,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.9rem;
-  color: #475467;
+  color: #1c2230;
 }
 
 .donutBullet {
@@ -394,6 +400,7 @@
   height: 12px;
   border-radius: 50%;
   display: inline-block;
+  border: 1px solid #dfe4f2;
 }
 
 .statRow {
@@ -408,13 +415,13 @@
   background: #ffffff;
   border-radius: 16px;
   padding: 1rem 1.2rem;
-  border: 1px solid #edf0f5;
+  border: 1px solid #e6ebf4;
   box-shadow: 0 18px 30px rgba(15, 23, 42, 0.06);
 }
 
 .statTitle {
   font-size: 0.85rem;
-  color: #94a3b8;
+  color: #7a8799;
   margin: 0;
 }
 
@@ -422,13 +429,14 @@
   margin: 0.3rem 0 0;
   font-size: 1.6rem;
   font-weight: 800;
+  color: #1c2230;
 }
 
 .section {
   background: #ffffff;
   border-radius: 18px;
   padding: 1.3rem;
-  border: 1px solid #edf0f5;
+  border: 1px solid #e6ebf4;
   box-shadow: 0 16px 32px rgba(15, 23, 42, 0.08);
 }
 
@@ -444,10 +452,11 @@
 
 .orderCard {
   padding: 1rem;
-  border-radius: 14px;
-  background: #f8fafc;
-  border: 1px solid #e1e8f4;
-  margin-bottom: 0.75rem;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #dfe4f2;
+  margin-bottom: 0.85rem;
+  box-shadow: 0 12px 28px rgba(18, 21, 35, 0.05);
 }
 
 .orderRow {
@@ -466,9 +475,10 @@
   font-size: 0.75rem;
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  background: #dcfce7;
-  color: #166534;
+  background: #eef2fa;
+  color: #1c2230;
   font-weight: 600;
+  border: 1px solid #dfe4f2;
 }
 
 .orderDescription {
@@ -484,11 +494,32 @@
 
 .tag {
   font-size: 0.75rem;
-  color: #0f172a;
-  padding: 0.2rem 0.65rem;
+  color: #1c2230;
+  padding: 0.25rem 0.75rem;
   border-radius: 999px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: #f8f9ff;
+  border: 1px solid #e5e9f3;
+}
+
+.orderFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+  color: #7a8799;
+}
+
+.orderAccepted {
+  font-size: 0.85rem;
+}
+
+.orderMore {
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 0.25rem 0.5rem;
+  border-radius: 10px;
+  background: #f1f3f8;
+  border: 1px solid #e5e9f3;
 }
 
 .stockTable {
