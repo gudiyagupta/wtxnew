@@ -1,9 +1,10 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { ContentCard } from '../content-card';
 import DynamicTextarea from '../dynamic-form-fields/DynamicTextarea';
-import { CloudUpload } from 'lucide-react';
+import uploadIcon from '../../assets/upload.png';
 
 export interface DocumentItem {
   id: string;
@@ -109,8 +110,12 @@ export const AdditionalNotesCard: React.FC<AdditionalNotesCardProps> = ({
               }
             }}
           >
-            <CloudUpload size={20} color="#404040" />
-            {/* <img src={uploadIcon} alt="Upload" width={20} height={20} /> */}
+            <Image
+              src={uploadIcon}
+              alt="Upload"
+              width={22}
+              height={18}
+            />
             {/* <svg
               width="20"
               height="20"

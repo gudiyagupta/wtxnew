@@ -158,7 +158,7 @@ const formatCountLabel = (count: number) => {
     count === 1
       ? 'Ongoing Discussion Found for You'
       : 'Ongoing Discussions Found for You';
-  return ` ${suffix} `;
+  return `${count} ${suffix}`;
 };
 
 const OngoingRfqPage = () => {

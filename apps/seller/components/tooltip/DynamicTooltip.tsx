@@ -52,13 +52,13 @@ const Tooltip = ({ children }: { children: React.ReactNode }) => {
                     aria-describedby="about-company-tooltip"
                     
                   style={{
-                    width: '28px',
-                    height: '28px',
+                    width: '20px',
+                    height: '20px',
                     borderRadius: '50%',
                     backgroundColor: '#0d1c3f',
                     color: '#ffffff',
                     fontWeight: '600',
-                    fontSize: '16px',
+                    fontSize: '12px',
                     border: 'none',
                     display: 'flex',
                     alignItems: 'center',
