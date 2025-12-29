@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useMutation, useQuery } from '@apollo/client';
+import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
 // custom
 import { Spinner, TableHeader } from '@wtx/shared/ui';
 import disputeListData from '../../../data/disputeList.json';
@@ -16,6 +17,9 @@ import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
 import { LIST_TICKET_API } from 'apps/ppd/graphql/queries/disputes';
 import Cookies from 'js-cookie';
 import styles from './dispute-list.module.css';
+import archiveIcon from '../../../assets/Vector.png';
+import progressIcon from '../../../assets/Progress.png';
+import newIcon from '../../../assets/NewIcon.png';
 
 const summaryConfig = [
   { label: 'New', keys: ['new'] },
@@ -27,119 +31,19 @@ const summaryConfig = [
 
 const summaryIconMap: Record<string, JSX.Element> = {
   New: (
-    <span className={styles.summaryNewBadge} aria-hidden>
-      NEW
-    </span>
+    <img src={newIcon.src} alt="New Icon" width={24} height={24} />
   ),
   Open: (
-    <svg
-      width="28"
-      height="28"
-      viewBox="0 0 32 32"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <circle
-        cx="16"
-        cy="16"
-        r="14"
-        stroke="#374151"
-        strokeWidth="1.5"
-        fill="none"
-      />
-      <path
-        d="M11 21L21 11"
-        stroke="#374151"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M17 11H21V15"
-        stroke="#374151"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <ArrowUpRight size={22} strokeWidth={1.8} />
   ),
   'In Progress': (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <circle
-        cx="12"
-        cy="12"
-        r="8.5"
-        stroke="#374151"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M12 6V12L16 14"
-        stroke="#374151"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <img src={progressIcon.src} alt="In Progress Icon" width={24} height={24} />
   ),
   Closed: (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <rect
-        x="5"
-        y="5"
-        width="14"
-        height="14"
-        rx="2"
-        stroke="#374151"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M12 7V13"
-        stroke="#374151"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M9.5 11.5L12 14L14.5 11.5"
-        stroke="#374151"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
+    <img src={archiveIcon.src} alt="Closed Icon" width={24} height={24} />
   ),
   Resolved: (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <circle
-        cx="12"
-        cy="12"
-        r="8.5"
-        stroke="#374151"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M8 12.5L10.5 15L16 9.5"
-        stroke="#374151"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <CheckCircle2 size={22} strokeWidth={1.8} />
   ),
 };
 
@@ -327,13 +231,13 @@ const DisputeList = () => {
           <div className={styles.summaryGrid}>
             {summaryCards.map((item) => (
               <div key={item.label} className={styles.summaryCard}>
-                <span className={styles.summaryLabel}>{item.label}</span>
-                <div className={styles.summaryFooter}>
+                <div className={styles.summaryMeta}>
+                  <span className={styles.summaryLabel}>{item.label}</span>
                   <span className={styles.summaryValue}>{item.count}</span>
-                  {item.icon && (
-                    <span className={styles.summaryIcon}>{item.icon}</span>
-                  )}
                 </div>
+                {item.icon && (
+                  <span className={styles.summaryIcon}>{item.icon}</span>
+                )}
               </div>
             ))}
           </div>
@@ -361,7 +265,7 @@ const DisputeList = () => {
           </div>
         </div>
 
-        <div className={`card h-100 card-lg py-3 disputes-card ${styles.card}`}>
+        <div className={`card h-100 card-lg  disputes-card ${styles.card}`}>
           <Spinner show={ticketListLoading}>
             <div className={`card-body ${styles.cardBody}`}>
               <div className={styles.tableContainer}>
@@ -423,7 +327,7 @@ const DisputeList = () => {
                 </table>
               </div>
 
-              {recordCount > 0 && (
+              {recordCount > 10 && (
                 <div className={styles.paginationWrap}>
                   <PaginatedItems
                     itemsPerPage={itemsPerPage}

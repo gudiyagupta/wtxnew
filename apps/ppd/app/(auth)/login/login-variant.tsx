@@ -243,7 +243,7 @@ export default function RegisterControl() {
             style={{ minHeight: '100%' }}
           >
             <div>
-              <p className="auth-instruction-text px-2 mt-10">
+              <p className="auth-instruction-text px-2 mt-5">
                 Enter your email and password <br />
                 to access your account.
               </p>

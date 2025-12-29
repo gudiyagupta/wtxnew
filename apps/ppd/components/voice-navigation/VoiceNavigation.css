@@ -71,7 +71,7 @@
   
   /* Additional resets to prevent inheritance */
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 30px !important;
   border: none !important;
   outline: none !important;
   box-sizing: border-box !important;
@@ -102,11 +102,12 @@
     border-bottom: 1px solid #e5e7eb;
   }
   
-  .voice-nav-title {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 600;
-    color: #1f2937;
+.voice-nav-title {
+    margin: 8px 0 16px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #2c2c2c;
+    text-align: center;
   }
   
   .voice-nav-close {
@@ -117,6 +118,9 @@
     border-radius: 8px;
     color: #6b7280;
     transition: all 0.2s ease;
+    position: absolute;
+    top: 16px;
+    right: 30px;
   }
   
   .voice-nav-close:hover {
@@ -126,7 +130,8 @@
   
   /* Modal Content */
   .voice-nav-content {
-    padding: 32px 24px;
+    padding: 0;
+    margin-top: 8px;
     text-align: center;
     overflow-y: auto;
     flex: 1;
@@ -496,7 +501,8 @@
     }
   
     .voice-nav-content {
-      padding: 24px 20px;
+      padding: 0;
+      margin-top: 8px;
     }
   
     .voice-nav-mic-button {
@@ -607,22 +613,23 @@
   }
   
   .voice-nav-cancel {
-    background: #6b7280;
-    color: white;
-    border: none;
+    background: #ffffff;
+    color: #1f2937;
+    border: 1px solid #d7d7d7;
     padding: 12px 24px;
-    border-radius: 12px;
+    border-radius: 10px;
     font-size: 16px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    box-shadow: none;
   }
   
   .voice-nav-cancel:hover {
-    background: #4b5563;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(107, 114, 128, 0.4);
+    background: #f6f7f8;
+    border-color: #cfd2d4;
+    transform: none;
+    box-shadow: none;
   }
   
   /* Animation utilities */
@@ -638,43 +645,71 @@
   /* Permission State */
   .voice-nav-permission {
     text-align: center;
-    padding: 20px 0;
+    padding: 0;
   }
   
   .permission-icon {
-    margin-bottom: 20px;
+    width: 64px;
+    height: 64px;
+    margin: 8px auto 20px;
     color: #001e2b;
+    background: #f5f6f7;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
   
   .voice-nav-permission h3 {
     color: #1f2937;
-    margin-bottom: 12px;
-    font-size: 24px;
-    font-weight: 600;
+    margin-bottom: 10px;
+    font-size: 20px;
+    font-weight: 700;
   }
   
   .voice-nav-permission p {
-    color: #6b7280;
-    margin-bottom: 20px;
+    color: #4b5563;
+    margin-bottom: 18px;
     font-size: 16px;
     line-height: 1.5;
   }
   
-  .permission-note {
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
+.permission-note {
+    background: #eaf3ff;
+    border: 1px solid #d6e6ff;
     border-radius: 8px;
-    padding: 12px;
+    padding: 14px 16px;
     margin-bottom: 24px;
     display: flex;
-    align-items: center;
-    gap: 8px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 5px;
     font-size: 14px;
-    color: #001e2b;
+    color: #364256;
+    text-align: left;
   }
   
   .info-icon {
     font-size: 16px;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-top: 12px;
+    color: #364256;
+  }
+  .info-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  .permission-note-text {
+    margin: 0;
+    line-height: 1.4;
+    text-align: left;
+    flex: 1;
   }
   
   .permission-actions {
@@ -682,22 +717,35 @@
     gap: 12px;
     justify-content: center;
     align-items: center;
+    width: 100%;
+    margin-top: 24px;
+  }
+
+  .permission-actions button {
+    flex: 1;
+    min-width: 0;
   }
   
   .voice-nav-request-permission {
-    background: #001e2b;
+    background: #113149;
     color: white;
-    border: none;
+    border: 1px solid #113149;
     padding: 12px 24px;
-    border-radius: 12px;
+    border-radius: 10px;
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: background-color 0.2s ease;
     display: flex;
     align-items: center;
-    gap: 8px;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    gap: 0;
+    box-shadow: none;
+    justify-content: center;
+  }
+
+  .voice-nav-request-permission:hover {
+    background: #0d263a;
+    border-color: #0d263a;
   }
   
   /* Permission Denied State */

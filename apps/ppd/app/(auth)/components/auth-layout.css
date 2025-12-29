@@ -5,6 +5,7 @@
 .form-section-height{
     max-height: 100vh!important;
     overflow-y: scroll!important;
+    overflow-x: hidden !important;
 
 }
 

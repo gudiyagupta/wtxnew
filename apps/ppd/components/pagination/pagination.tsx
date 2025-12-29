@@ -25,8 +25,8 @@ const PaginatedItems: React.FC<PaginatedItemsProps> = ({
 
   return (
     <>
-      <div className="mt-2 nb-8">
         {items?.length > 10 && (
+      <div className="mt-2 nb-8">
           <ReactPaginate
             breakLabel="..."
             nextLabel={nextLabel}
@@ -42,8 +42,8 @@ const PaginatedItems: React.FC<PaginatedItemsProps> = ({
             disabledClassName={'disabled'}
             forcePage={currentPage}
           />
-        )}
       </div>
+        )}
     </>
   );
 };

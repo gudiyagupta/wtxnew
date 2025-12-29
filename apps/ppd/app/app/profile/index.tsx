@@ -651,7 +651,7 @@ const ProfileControl = () => {
                       </ul>
         </div>
         {activeTab === 'profile' ? (
-          <div className={clsx('container', profileStyles.page)}>
+          <div className={clsx('container', profileStyles.page)} style={{paddingTop:"5px"}}>
                           <ProfileCard
                             title="PPD Profile"
                             actions={

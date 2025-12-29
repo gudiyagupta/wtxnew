@@ -6,11 +6,11 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, Mic, X } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { IoInformationCircleSharp } from "react-icons/io5";
 import { FaMicrophone } from "react-icons/fa6";
 import { BsArrowRepeat } from "react-icons/bs";
 import { PiNavigationArrowFill } from "react-icons/pi";
 import { FaSearch } from "react-icons/fa";
+import { AiOutlineInfoCircle } from "react-icons/ai";
 import { VOICE_ICON } from 'libs/shared/new-rfq/assets';
 import { 
   VoiceNavigationHandler,
@@ -136,7 +136,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
         } else if (event.error !== 'aborted') {
           setTimeout(() => {
             setModalState('error');
-            setErrorMessage('Speech recognition failed. Please try again.');
+            setErrorMessage('Command not recognized. Please try again.');
           }, 0);
         }
       };
@@ -510,7 +510,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       console.error('Error processing voice command:', error);
       setTimeout(() => {
         setModalState('error');
-        setErrorMessage('Failed to process voice command. Please try again.');
+        setErrorMessage('Command Not Recognized. Please try again.');
         // toast.error('Network error. Please check your connection.');
       }, 0);
     }
@@ -657,21 +657,21 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
         return (
           <div className="voice-nav-permission">
             <div className="permission-icon">
-              <Mic size={64} />
+              <Mic size={26} style={{ width: '32px', height: '32px' }} />
             </div>
             <h3>Microphone Access Required</h3>
             <p>Please allow microphone access to use voice navigation. Click &quot;Allow&quot; when your browser asks for permission.</p>
             <div className="permission-note">
-              <div className="info-icon"><IoInformationCircleSharp size={20}/>
+              <div className="info-icon"><AiOutlineInfoCircle size={20} />
               </div>
-              <span>Your voice data is processed locally and never stored or transmitted.</span>
+              <p className="permission-note-text">Your voice data is processed locally and never stored or transmitted.</p>
             </div>
             <div className="permission-actions">
-              <button className="voice-nav-request-permission" onClick={requestMicrophonePermission}>
-                  <FaMicrophone size={20} /> Request Permission
-              </button>
               <button className="voice-nav-cancel" onClick={handleClose}>
                 Cancel
+              </button>
+              <button className="voice-nav-request-permission" onClick={requestMicrophonePermission}>
+                Request Permission
               </button>
             </div>
           </div>
@@ -851,18 +851,12 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       {/* Modal using Portal */}
       {modalState !== 'closed' && portalContainer && createPortal(
         <div className="voice-nav-overlay">
-          <div className="voice-nav-modal"
-            style={{position:"relative", width:"486px", padding:"30px"}}
-          >
-              <button className="voice-nav-close" onClick={handleClose}
-                style={{position:"absolute", top:"10px", right:"10px"}}
-              >
+          <div className="voice-nav-modal">
+              <button className="voice-nav-close" onClick={handleClose}>
                 <X size={25} />
               </button>
-              <h2 className="voice-nav-title"
-                style={{textAlign:"center", fontSize:"30px", fontWeight:"bold", padding:"10px", paddingTop:"30px"}}
-              >Voice Navigation</h2>
-            <div className="voice-nav-content" style={{padding:"10px", paddingTop:"0px"}}>
+              <h2 className="voice-nav-title">Voice Navigation</h2>
+            <div className="voice-nav-content">
               {renderModalContent()}
             </div>
           </div>

@@ -18,6 +18,7 @@ import { businessTypeDropdown, industryTypeDropdown } from './constant';
 import stepTwoValidationSchema from 'apps/ppd/validations/onboarding/stepTwoValidation';
 import layoutStyles from './OnboardingLayout.module.css';
 import { CustomTextArea } from 'apps/ppd/components/customFields/customComponents';
+import stepTwoStyles from './StepTwoOnboarding.module.css';
 
 const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
@@ -121,9 +122,9 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
   return (
     <>
       {/* title */}
-      <h4 className="fw-bold info-title mb-4">
-        Additional Business Information
-      </h4>
+      <div className="d-flex align-items-center gap-2 mb-2">
+        <h4 className="fw-bold mb-0">Additional Business Identification</h4>
+      </div>
 
       <Formik
         initialValues={stepTwoInitialValues}
@@ -142,7 +143,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
           handleSubmit,
         }) => (
           <form onSubmit={handleSubmit} className={layoutStyles.form}>
-            <div className={layoutStyles.scrollArea}>
+            <div className={`modal-body ${layoutStyles.scrollArea}`}>
               {/* Business Registration Number - Required */}
               <Field
                 component={CustomInput}
@@ -206,7 +207,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                   defaultCountry="US"
                   placeholder="Business Phone number"
                   value={values?.businessPhoneNumber}
-                  className="custom-pinput w-100"
+                  className="w-100"
                   onChange={(e) => {
                     setFieldValue('businessPhoneNumber', e);
                   }}
@@ -233,47 +234,66 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
               />
 
               {/* About Company  (Input field) - Not Required */}
-              <Field
-                component={CustomTextArea}
-                name="aboutCompany"
-                placeHolder="Provide a short overview of your company and its services."
-                className="form-control"
-                rows={5}
-                style={{ minHeight: '160px' }}
-                type="string"
-                showLabel={false}
-                showInputBelow
-                isRequired={false}
-              />
+              <div className={stepTwoStyles.aboutCompanyWrapper}>
+                <Field
+                  component={CustomTextArea}
+                  name="aboutCompany"
+                  placeHolder="Provide a short overview of your company and its services?"
+                  className="form-control onboarding-long-input"
+                  type="string"
+                  showLabel={false}
+                  showInputBelow
+                  isRequired={false}
+                />
+                <div className={stepTwoStyles.tooltipWrapper}>
+                  <button
+                    type="button"
+                    aria-label="About company description guidance"
+                    aria-describedby="about-company-tooltip"
+                    className={stepTwoStyles.tooltipIcon}
+                  >
+                    ?
+                  </button>
+                  <div
+                    className={stepTwoStyles.tooltipTip}
+                    role="tooltip"
+                    id="about-company-tooltip"
+                  >
+                    <p className="mb-0 ">
+                      Briefly describe what your business does, the products you sell, and your main
+                      market focus (e.g., farmer growing organic vegetables, dairy producer supplying
+                      local markets, or exporter of grains).
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* navigation buttons */}
-            <div className={`${layoutStyles.actions} d-flex flex-column gap-3`}>
-              <div className="d-flex flex-column flex-sm-row gap-3 w-100">
-                <button
-                  className="btn_light_blue flex-fill text-nowrap"
-                  type="button"
-                  onClick={handleSkipStep}
-                  disabled={stepWiseOnboardingLoading}
-                >
-                  {skipStep && stepWiseOnboardingLoading ? (
-                    <ButtonSpinner />
-                  ) : (
-                    'Skip & Go next'
-                  )}
-                </button>
-                <button
-                  className="btn_dark_blue flex-fill text-nowrap"
-                  type="submit"
-                  disabled={stepWiseOnboardingLoading}
-                >
-                  {!skipStep && stepWiseOnboardingLoading ? (
-                    <ButtonSpinner />
-                  ) : (
-                    'Next'
-                  )}
-                </button>
-              </div>
+            <div className={`${layoutStyles.actions} d-flex flex-column flex-sm-row w-100`}>
+              <button
+                className={`${layoutStyles.actionButton} btn_light_blue text-nowrap`}
+                type="button"
+                onClick={handleSkipStep}
+                disabled={stepWiseOnboardingLoading}
+              >
+                {skipStep && stepWiseOnboardingLoading ? (
+                  <ButtonSpinner />
+                ) : (
+                  'Skip & Go next'
+                )}
+              </button>
+              <button
+                className={`${layoutStyles.actionButton} btn_dark_blue text-nowrap`}
+                type="submit"
+                disabled={stepWiseOnboardingLoading}
+              >
+                {!skipStep && stepWiseOnboardingLoading ? (
+                  <ButtonSpinner />
+                ) : (
+                  'Next'
+                )}
+              </button>
             </div>
           </form>
         )}

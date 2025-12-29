@@ -19,7 +19,14 @@ export default function LogoutBtn() {
     });
 
     if (data) {
-      localStorage.clear();
+    const keysToKeep = ["ppdKycCompleteSeen"];
+
+    Object.keys(localStorage).forEach((key) => {
+      if (!keysToKeep.includes(key)) {
+        localStorage.removeItem(key);
+      }
+    });
+
       clearUserData();
       Cookies.remove('accessToken');
       router.push('/');

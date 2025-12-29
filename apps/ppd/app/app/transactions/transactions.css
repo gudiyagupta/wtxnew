@@ -94,6 +94,7 @@
 .payment-table thead tr {
   background: none;
   border-bottom: 2px solid #d8dce2;
+  text-align: center;
 }
 
 .payment-table th {
@@ -103,6 +104,7 @@
   color: #111827;
   border-bottom: none;
   background: none;
+  text-align: center;
 }
 
 .payment-table td {
@@ -111,6 +113,7 @@
   color: #374151;
   border: none;
   background: none;
+  text-align: center;
 }
 
 .payment-table tbody tr:first-child td {
@@ -122,6 +125,7 @@
   align-items: center;
   gap: 6px;
   white-space: nowrap;
+  justify-content: center;
 }
 
 .payment-sort {

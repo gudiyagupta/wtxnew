@@ -3882,6 +3882,10 @@ body {
   background-color: #e59500;
   border-color: #e59500;
 }
+.form-check-input:checked {
+  background-color: #183b59 !important;
+  border-color: #183b59 !important;
+}
 .bg-primary-color{
   background-color: #183b59 !important;
 }
