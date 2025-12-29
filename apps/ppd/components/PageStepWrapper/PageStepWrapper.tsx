@@ -27,22 +27,23 @@ const PageStepWrapper: React.FC<PageStepWrapperProps> = ({
   const percentage = Math.round((safeCompleted / totalSteps) * 100);
   const showDashboard = backgroundVariant !== 'default';
 
+  const handleBack = onBack || (() => window.location.href = '/register');
+
   return (
-    <section className={styles.wrapper}>
+    <section className={styles.wrapper }>
       {showDashboard && <MockDashboardBackground sellerName={welcomeName} />}
-      <div className={styles.content}>
-        <div className={styles.card}>
+        <div className={styles.card} >
           <div className={styles.headerRow}>
-            {onBack && (
+            
               <button
                 type="button"
                 className={styles.backButton}
                 aria-label="Go back"
-                onClick={onBack}
+                onClick={handleBack}
               >
                 <ArrowLeft size={20} strokeWidth={2.5} />
               </button>
-            )}
+      
             <h4 className={styles.pageTitle}>PPD Onboarding</h4>
           </div>
 
@@ -61,7 +62,6 @@ const PageStepWrapper: React.FC<PageStepWrapperProps> = ({
 
           <div className={styles.cardBody}>{children}</div>
         </div>
-      </div>
     </section>
   );
 };
