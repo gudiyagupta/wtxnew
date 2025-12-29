@@ -6,11 +6,11 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, Mic, X } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { IoInformationCircleSharp } from "react-icons/io5";
 import { FaMicrophone } from "react-icons/fa6";
 import { BsArrowRepeat } from "react-icons/bs";
 import { PiNavigationArrowFill } from "react-icons/pi";
 import { FaSearch } from "react-icons/fa";
+import { AiOutlineInfoCircle } from "react-icons/ai";
 import { VOICE_ICON } from 'libs/shared/new-rfq/assets';
 import { 
   VoiceNavigationHandler,
@@ -510,7 +510,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       console.error('Error processing voice command:', error);
       setTimeout(() => {
         setModalState('error');
-        setErrorMessage('Failed to process voice command. Please try again.');
+        setErrorMessage('Command Not Recognized. Please try again.');
         // toast.error('Network error. Please check your connection.');
       }, 0);
     }
@@ -662,7 +662,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
             <h3>Microphone Access Required</h3>
             <p>Please allow microphone access to use voice navigation. Click &quot;Allow&quot; when your browser asks for permission.</p>
             <div className="permission-note">
-              <div className="info-icon"><IoInformationCircleSharp size={20}/>
+              <div className="info-icon"><AiOutlineInfoCircle size={20} />
               </div>
               <p className="permission-note-text">Your voice data is processed locally and never stored or transmitted.</p>
             </div>

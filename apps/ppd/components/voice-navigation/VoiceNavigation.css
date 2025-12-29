@@ -697,9 +697,13 @@
     justify-content: center;
     width: 18px;
     height: 18px;
-    color: black;
     flex-shrink: 0;
     margin-top: 12px;
+    color: #364256;
+  }
+  .info-icon svg {
+    width: 18px;
+    height: 18px;
   }
   .permission-note-text {
     margin: 0;

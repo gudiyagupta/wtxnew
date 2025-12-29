@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import {
   LayoutDashboard,
   Package,
@@ -14,7 +15,12 @@ import {
   Globe,
   Bell,
 } from 'lucide-react';
+import appleBadge from '../../assets/appleplay.png';
+import googleBadge from '../../assets/googleplay.png';
 import styles from './PageStepWrapper.module.css';
+
+const BAR_COLOR = 'rgb(19, 48, 73)';
+const DOUGHNUT_COLORS = ['#0b2a45', '#143d5f', '#1e5887', '#2a75aa', '#57a3d9', '#9fcbf4'];
 
 const navSections = [
   {
@@ -63,38 +69,43 @@ const monthlyOrders = [
 const maxMonthlyOrderValue = Math.max(...monthlyOrders.map((order) => order.value));
 
 const statusData = [
-  { label: 'On Hold', color: '#0f172a', value: 30 },
-  { label: 'Payment Initiated', color: '#163b8e', value: 20 },
-  { label: 'Open', color: '#1d4ed8', value: 15 },
-  { label: 'Ready for Pickup Seller', color: '#2563eb', value: 12 },
-  { label: 'Delivered', color: '#3b82f6', value: 11 },
-  { label: 'In Transit', color: '#60a5fa', value: 12 },
+  { label: 'On Hold', color: DOUGHNUT_COLORS[0], value: 30 },
+  { label: 'Payment Initiated', color: DOUGHNUT_COLORS[1], value: 20 },
+  { label: 'Open', color: DOUGHNUT_COLORS[2], value: 15 },
+  { label: 'Ready for Pickup Seller', color: DOUGHNUT_COLORS[3], value: 12 },
+  { label: 'Delivered', color: DOUGHNUT_COLORS[4], value: 11 },
+  { label: 'In Transit', color: DOUGHNUT_COLORS[5], value: 12 },
 ];
 
 const statusGradient = (() => {
   const total = statusData.reduce((sum, item) => sum + item.value, 0);
+  const gapDeg = 2.2;
   let start = 0;
-  return statusData
-    .map((item) => {
-      const slice = (item.value / total) * 360;
-      const segment = `${item.color} ${start}deg ${start + slice}deg`;
-      start += slice;
-      return segment;
-    })
-    .join(', ');
+  const segments: string[] = [];
+
+  statusData.forEach((item) => {
+    const slice = (item.value / total) * 360;
+    const end = start + slice;
+    const usableEnd = Math.max(start, end - gapDeg);
+    segments.push(`${item.color} ${start.toFixed(3)}deg ${usableEnd.toFixed(3)}deg`);
+    if (usableEnd < end) {
+      segments.push(`#ffffff ${usableEnd.toFixed(3)}deg ${end.toFixed(3)}deg`);
+    }
+    start = end;
+  });
+
+  return segments.join(', ');
 })();
 
 const recentOrders = [
   {
     id: 'RFQ ID: 4638394',
     description: 'Required dragon fruit, for this Sundayƒ?Ts party.',
-    status: 'Active',
     details: ['Payment In Process', 'Open RFQ', 'Mical Jordan', 'USA California'],
   },
   {
     id: 'RFQ ID: 4638394',
     description: 'Required dragon fruit, for this Sundayƒ?Ts party.',
-    status: 'Active',
     details: ['Payment In Process', 'Open RFQ', 'Mical Jordan', 'USA California'],
   },
 ];
@@ -141,15 +152,17 @@ const MockDashboardBackground: React.FC<MockDashboardBackgroundProps> = ({ selle
         <div className={styles.appBadges}>
           <p className={styles.appBadgesLabel}>Available on</p>
           <div className={styles.appBadgeRow}>
-            <img
-              src="/data/app-store.png"
-              alt="Available on the App Store"
+            <Image
+              src={appleBadge}
+              alt="Download on the App Store"
               className={styles.appBadgeGraphic}
+              priority
             />
-            <img
-              src="/data/googleplay.png"
+            <Image
+              src={googleBadge}
               alt="Get it on Google Play"
               className={styles.appBadgeGraphic}
+              priority
             />
           </div>
         </div>
@@ -176,7 +189,7 @@ const MockDashboardBackground: React.FC<MockDashboardBackgroundProps> = ({ selle
                   <div key={entry.month} className={styles.barColumn}>
                     <span
                       className={styles.bar}
-                      style={{ height: `${height}px` }}
+                      style={{ height: `${height}px`, backgroundColor: BAR_COLOR }}
                       aria-hidden="true"
                     />
                     <span className={styles.barLabel}>{entry.month}</span>
@@ -221,13 +234,13 @@ const MockDashboardBackground: React.FC<MockDashboardBackgroundProps> = ({ selle
           <header className={styles.sectionHeader}>
             <p className={styles.sectionTitle}>Recent Orders</p>
           </header>
-          {recentOrders.map((order) => (
+          {recentOrders.slice(0, 1).map((order) => (
             <article key={order.id} className={styles.orderCard}>
               <div className={styles.orderRow}>
                 <p className={styles.orderId}>{order.id}</p>
-                <span className={styles.orderStatus}>{order.status}</span>
               </div>
               <p className={styles.orderDescription}>{order.description}</p>
+              <div className={styles.orderSeparator} />
               <div className={styles.orderTags}>
                 {order.details.map((detail) => (
                   <span key={detail} className={styles.tag}>

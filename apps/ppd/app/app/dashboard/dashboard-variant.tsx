@@ -161,7 +161,9 @@ const Dashboard = () => {
     'User';
 
   const formatStatusLabel = (status?: string) => {
-    switch (status) {
+    const normalizedStatus = status?.toUpperCase?.();
+
+    switch (normalizedStatus) {
       case 'READY_FOR_PICKUP':
         return 'Ready for Pickup (PPD)';
       case 'PROCESSING':
@@ -173,7 +175,7 @@ const Dashboard = () => {
       case 'DELIVERED':
         return 'Delivered (PPD)';
       case 'OPEN':
-        return 'Open';
+        return 'Active';
       default:
         return status || 'Status pending';
     }
@@ -184,10 +186,10 @@ const Dashboard = () => {
       return dashboardData.recentOrders.map((order: any, index: number) => ({
         key: order?.rfqId || index,
         poId: order?.rfqId || '—',
-        title: order?.buyerName
-          ? `Order for ${order.buyerName}`
-          : 'Recent order request',
-        statusLabel: order?.rfqType || 'Active',
+        title: order?.title || 'Recent order request',
+        statusLabel: order?.rfqType
+          ? formatStatusLabel(order?.rfqType)
+          : 'Active',
         buyerLabel: order?.buyerName || 'Buyer pending',
         locationLabel: order?.buyerCountry || 'Country pending',
         amountLabel:

@@ -19,7 +19,6 @@ import stepTwoValidationSchema from 'apps/ppd/validations/onboarding/stepTwoVali
 import layoutStyles from './OnboardingLayout.module.css';
 import { CustomTextArea } from 'apps/ppd/components/customFields/customComponents';
 import stepTwoStyles from './StepTwoOnboarding.module.css';
-import Tooltip from 'apps/ppd/components/tooltip/DynamicTooltip';
 
 const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
