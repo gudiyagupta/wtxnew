@@ -858,6 +858,7 @@ console.log("formdata",formData)
             toast.error(data?.insertOpenRFQQuote?.message);
           }
         } else {
+          // setShoBankConfimation(true);
           toast.dismiss(toastId);
           toast.success(data?.insertOpenRFQQuote?.message);
           AddSellerQuoteRecommendation({
