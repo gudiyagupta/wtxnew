@@ -237,9 +237,7 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
       )
     : directAddress;
 
-  const rfqId = isRawDataMode
-    ? formatRfqId(rfqDetails?.id || '')
-    : (directRfqId || 'N/A');
+  const rfqId = rfqDetails?.id;
 
   const rfqRaisedDate = isRawDataMode
     ? (rfqDetails?.createdAt 
@@ -285,30 +283,41 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
         : 'N/A')
     : (directExpectedPrice || 'N/A');
 
-  const formatPreferredVendorLocation = (): string => {
-    if (isRawDataMode) return directPreferredVendorLocation || '';
-    
-    const buyerAddresses = (rfqDetails as any)?.buyerData?.address || [];
-    if (!buyerAddresses || buyerAddresses.length === 0) {
-      return '';
+  const formatPreferredVendorLocation = (): string[] => {
+    if (isRawDataMode) {
+      // Process from rfqDetails data - get addresses from buyerData
+      const buyerAddresses = (rfqDetails as any)?.buyerData?.address || [];
+      if (buyerAddresses && buyerAddresses.length > 0) {
+        return buyerAddresses
+          .map((addr: any) => {
+            const parts = [
+              addr.city,
+              addr.state,
+              addr.country,
+            ].filter(Boolean);
+            return parts.join(', ');
+          })
+          .filter(Boolean);
+      }
+      // If no addresses in buyerData, check if directPreferredVendorLocation was passed
+      if (directPreferredVendorLocation) {
+        return directPreferredVendorLocation.split(',').map(loc => loc.trim()).filter(Boolean);
+      }
+      return [];
     }
     
-    return buyerAddresses
-      .map((addr: any) => {
-        const parts = [
-          addr.city,
-          addr.state,
-          addr.country,
-        ].filter(Boolean);
-        return parts.join(', ');
-      })
-      .filter(Boolean)
-      .join(', ');
+    // Direct mode - parse from directPreferredVendorLocation string
+    if (directPreferredVendorLocation) {
+      return directPreferredVendorLocation.split(',').map(loc => loc.trim()).filter(Boolean);
+    }
+    return [];
   };
 
-  const preferredVendorLocation = isRawDataMode
-    ? formatPreferredVendorLocation()
-    : directPreferredVendorLocation;
+  // Get preferred locations as an array
+  const preferredVendorLocations = formatPreferredVendorLocation();
+
+  // For backward compatibility, also provide as string
+  const preferredVendorLocation = preferredVendorLocations.join(', ');
 
   const requirementTitle = isRawDataMode
     ? ((rfqDetails as any)?.productName 
@@ -436,10 +445,27 @@ export const RFQDetailsCard: React.FC<RFQDetailsCardProps> = ({
       {isExpanded && (
         <div className={styles.expandedSection}>
           {/* Preferred Vendor Location */}
-          {preferredVendorLocation && (
+          {preferredVendorLocations.length > 0 && (
             <div className={styles.expandedSectionItem}>
               <h6 className={styles.expandedSectionTitle}>Preferred Vendor Location</h6>
-              <p className={styles.expandedSectionContent}>{preferredVendorLocation}</p>
+              {preferredVendorLocations.length === 1 ? (
+                <p className={styles.expandedSectionContent}>{preferredVendorLocations[0]}</p>
+              ) : (
+                <ul className={styles.preferredLocationList} style={{ 
+                  margin: 0, 
+                  paddingLeft: '20px',
+                  listStyle: 'disc'
+                }}>
+                  {preferredVendorLocations.map((location, index) => (
+                    <li key={index} className={styles.expandedSectionContent} style={{ 
+                      marginBottom: '8px',
+                      paddingLeft: '4px'
+                    }}>
+                      {location}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
 

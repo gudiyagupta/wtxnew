@@ -30,7 +30,9 @@ import {
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 import { formatDate, getFileType } from 'apps/seller/utils/functions';
 import moment from 'moment';
-import { Edit3, MessageCircle } from 'lucide-react';
+import { Edit3 } from 'lucide-react';
+import Image from 'next/image';
+import messageIcon from '../../../../../../libs/shared/ui/src/assets/message-icon.png';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import Filters from '../../../../components/modal/view-full-screen';
@@ -168,6 +170,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
   const [openconfirmation, setOpenConfirmation] = useState(false)
   const [openCancel, setOpenCancel] = useState(false)
   const [QuoteId, setQuoteId] = useState('')
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [selectedSubCategoryId, setSelectedSubCategoryId] = useState('');
   const [productList, setProductList] = useState<any>();
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -212,6 +215,45 @@ const OngoingRfqSumbitQuote = (props: any) => {
   });
 
   const matchedItem = productInfo?.getProductByQuoteID?.data;
+
+  // Calculate expiry status and days left
+  const getExpiryStatus = () => {
+    if (!rfqDetails?.expiryDate) return null;
+    
+    const expiryDate = new Date(rfqDetails.expiryDate);
+    const currentDate = new Date();
+    currentDate.setHours(0, 0, 0, 0);
+    expiryDate.setHours(0, 0, 0, 0);
+    
+    const diffTime = expiryDate.getTime() - currentDate.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const isExpired = diffDays < 0;
+    
+    return {
+      isExpired,
+      daysLeft: isExpired ? 0 : diffDays,
+    };
+  };
+
+  const expiryStatus = getExpiryStatus();
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (isDropdownOpen && !target.closest('[data-dropdown-container]')) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    if (isDropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isDropdownOpen]);
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
@@ -690,6 +732,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
                   onBack={() => router.back()}
                   leftBadges={
                     <>
+                      {expiryStatus && (
+                        <Badge variant={expiryStatus.isExpired ? 'expired' : 'active'}>
+                          {expiryStatus.isExpired ? 'Expired' : 'Active'}
+                        </Badge>
+                      )}
                       {businessAddress?.country && (
                         <Badge>
                           {businessAddress.country} {businessAddress.state}
@@ -723,34 +770,81 @@ const OngoingRfqSumbitQuote = (props: any) => {
                           e.currentTarget.style.background = '#fff';
                         }}
                       >
-                        <MessageCircle size={18} color="#404040" />
+                        <Image src={messageIcon} alt="Message" width={18} height={18} />
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          // TODO: Open menu
-                        }}
-                        style={{
-                          background: '#fff',
-                          border: '1px solid #D7D7D7',
-                          borderRadius: '8px',
-                          padding: '8px',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          width: '36px',
-                          height: '36px',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = '#f9fafb';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = '#fff';
-                        }}
-                      >
-                        <i className="bi bi-three-dots-vertical" style={{ fontSize: '18px', color: '#404040' }}></i>
-                      </button>
+                      <div style={{ position: 'relative' }} data-dropdown-container>
+                        <button
+                          type="button"
+                          onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                          style={{
+                            background: '#fff',
+                            border: '1px solid #D7D7D7',
+                            borderRadius: '8px',
+                            padding: '8px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '36px',
+                            height: '36px',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.background = '#f9fafb';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.background = '#fff';
+                          }}
+                        >
+                          <i className="bi bi-three-dots-vertical" style={{ fontSize: '18px', color: '#404040' }}></i>
+                        </button>
+                        {isDropdownOpen && (
+                          <div
+                            style={{
+                              position: 'absolute',
+                              top: '100%',
+                              right: 0,
+                              marginTop: '8px',
+                              background: '#fff',
+                              border: '1px solid #D7D7D7',
+                              borderRadius: '8px',
+                              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+                              zIndex: 1050,
+                              minWidth: '160px',
+                            }}
+                            onMouseLeave={() => setIsDropdownOpen(false)}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const quoteId = matchedItem?.quoteId || productInfo?.getProductByQuoteID?.data?.quoteId;
+                                if (quoteId) {
+                                  setQuoteId(quoteId);
+                                  setOpenConfirmation(true);
+                                }
+                                setIsDropdownOpen(false);
+                              }}
+                              style={{
+                                width: '100%',
+                                padding: '12px 16px',
+                                border: 'none',
+                                background: 'transparent',
+                                textAlign: 'left',
+                                cursor: 'pointer',
+                                fontSize: '14px',
+                                color: '#404040',
+                              }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.background = '#f9fafb';
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.background = 'transparent';
+                              }}
+                            >
+                              Cancel Quote
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   }
                 />
@@ -1904,7 +1998,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                     )}
                     {openCancel && (
                       <CancelQuoteModal
-                        quoteId={rfqDetails?.quoteId}
+                        quoteId={QuoteId || rfqDetails?.quoteId}
                         type="detail"
                         onClose={() => {
                           setOpenCancel(false);

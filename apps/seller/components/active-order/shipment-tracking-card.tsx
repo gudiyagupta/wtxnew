@@ -215,7 +215,7 @@ export default function ShipmentTrackingCard({
     <div className={styles.shipmentCard}>
       {/* Header */}
       <div className={styles.cardHeader}>
-        <h2 className={styles.poId}>{poId}</h2>
+        <h2 className={styles.poId}>PO{' '}{orderId}</h2>
         <div className={styles.currentOwner}>Current Owner - { nftHolder || 'N/A' }</div>
       </div>
 
@@ -287,7 +287,7 @@ export default function ShipmentTrackingCard({
           ) : (
             <>
               <p className={styles.paymentVerifiedMessage}>
-                {selectedDate ? `Pickup date confirmed: ${moment(selectedDate).format('DD MMM YYYY')}` : 'Pickup date confirmed'}
+                {selectedDate ? `You have set the ready for pickup date as : ${moment(selectedDate).format('DD MMM YYYY')}` : 'Pickup date confirmed'}
               </p>
               <button
                 className={styles.postSecondaryButton}

@@ -30,7 +30,7 @@ const CancelQuoteModal = (props: any) => {
         toast.success(data?.cancelQuote?.message);
         props.onClose();
         if(props?.type==="detail"){
-          window.location.href="/app/rfq"
+          window.location.href="/app/ongoing-rfq"
           
         }
         else{

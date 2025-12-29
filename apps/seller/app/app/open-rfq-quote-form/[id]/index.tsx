@@ -1179,22 +1179,31 @@ console.log("formdata",formData)
                                 category={selectedCategory}
                                 subCategory={selectedSubCategory}
                                 productSelectComponent={
-                                  <div className="row mb-3">
+                                  <div className="row mb-3" key={productId || 'empty'}>
                                     <div className="col-md-12">
                                       <Select
                                         name="product"
                                         placeholder="Select Product"
                                         options={productList}
-                                        value={productList?.find(
+                                        value={productId ? productList?.find(
                                           (item: any) => item?.id === productId
-                                        )}
+                                        ) : null}
                                         onChange={(e: any) => {
-                                          setFormData((prev: any) => ({
-                                            ...prev,
-                                            product: e?.id,
-                                          }));
-                                          setProductId(e?.id);
+                                          if (e) {
+                                            setFormData((prev: any) => ({
+                                              ...prev,
+                                              product: e?.id,
+                                            }));
+                                            setProductId(e?.id);
+                                          } else {
+                                            setFormData((prev: any) => ({
+                                              ...prev,
+                                              product: '',
+                                            }));
+                                            setProductId('');
+                                          }
                                         }}
+                                        isClearable
                                       />
                                     </div>
                                   </div>
