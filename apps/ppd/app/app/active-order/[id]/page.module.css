@@ -661,3 +661,95 @@
   }
 }
 
+/* Action Buttons Row */
+.actionButtonsRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.actionIconButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #404040;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.actionIconButton:hover {
+  background: #f9fafb;
+  border-color: #d0d5dd;
+}
+
+.downloadButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #404040;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.downloadButton:hover {
+  background: #f9fafb;
+  border-color: #d0d5dd;
+}
+
+.viewDsrButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #404040;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.viewDsrButton:hover {
+  background: #f9fafb;
+  border-color: #d0d5dd;
+}
+
+.dsrBadge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 20px;
+  padding: 2px 4px;
+  border-radius: 5px;
+  border: 1px solid black;
+  background: transparent;
+  color: black;
+  font-size: 8px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.messageDropdownWrapper {
+  position: relative;
+  display: inline-block;
+}
+
