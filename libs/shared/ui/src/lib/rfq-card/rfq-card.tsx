@@ -162,6 +162,7 @@ export const RfqCard: React.FC<RfqCardProps> = ({
   onSubmitQuotation,
   onMenuClick,
   className = '',
+  verificationStatus,
 }) => {
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
@@ -171,6 +172,12 @@ export const RfqCard: React.FC<RfqCardProps> = ({
   const rfqId = formatRfqId(rfq.id);
 
   const handleSubmitQuotation = () => {
+    const isVerified = !verificationStatus || verificationStatus === 'Verified';
+    if (!isVerified) {
+      window.location.href = '/app/dashboard';
+      return;
+    }
+
     if (onSubmitQuotation) {
       onSubmitQuotation(rfq.id);
     } else if (rfq.id) {

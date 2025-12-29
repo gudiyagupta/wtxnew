@@ -32,5 +32,5 @@ export interface RfqCardProps {
   onSubmitQuotation?: (rfqId: string) => void;
   onMenuClick?: (rfqId: string, event: React.MouseEvent) => void;
   className?: string;
+  verificationStatus?: string;
 }
-

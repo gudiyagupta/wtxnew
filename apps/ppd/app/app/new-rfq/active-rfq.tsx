@@ -10,9 +10,11 @@ import {
 import { RfqCard } from '@wtx/shared/ui';
 import { RfqItem, RfqStatus } from 'apps/ppd/components/new-rfq/types';
 import { GET_COMBINED_RFQS } from 'apps/ppd/graphql/queries/rfq';
+import { GET_USER_DATA } from 'apps/ppd/graphql/queries/index';
 import Cookies from 'js-cookie';
 import { Spinner } from '@wtx/shared/ui';
 import CustomPaginationPPD from 'apps/ppd/components/pagination/CustomPaginationPPD';
+import { KycStatus } from 'apps/ppd/utils';
 
 type SortKey = 'Sort By' | 'NEW_TO_OLD' | 'OLD_TO_NEW';
 
@@ -175,6 +177,18 @@ const ActiveRfq = ({
     },
   });
 
+  // Fetch user data to determine KYB verification status
+  const { data: userData } = useQuery(GET_USER_DATA, {
+    variables: {
+      getUserId: currentPPD,
+    },
+    skip: !currentPPD,
+  });
+
+  const verificationStatus = userData?.getUser?.data
+    ? KycStatus(userData.getUser.data.kyc?.status || '')
+    : undefined;
+
   // Map GraphQL data to RfqItem format
   const graphqlRfqs = useMemo(() => {
     // If there's an error, return empty array
@@ -269,6 +283,7 @@ const ActiveRfq = ({
                 <RfqCard 
                   key={rfq.id} 
                   rfq={rfq}
+                  verificationStatus={verificationStatus}
                   onSubmitQuotation={(rfqId) => {
                     window.location.href = `/app/new-rfq-details/${rfqId}`;
                   }}
