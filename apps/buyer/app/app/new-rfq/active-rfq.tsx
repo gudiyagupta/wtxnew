@@ -294,6 +294,8 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
     );
   }
 
+  console.log(rfqs)
+
   // Render main content (with toolbar, results, or no results)
   return (
     <section className={styles.container}>
