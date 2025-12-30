@@ -2222,7 +2222,7 @@ const RFQDetails = (props: any) => {
                         <div className="d-flex align-items-center info-item1 mb-3">
                           <div className="row w-100">
                             <div className="col-4">
-                              <p className="tit-8">Drop Location</p>
+                              <p className="tit-8">Delivery Location</p>
                             </div>
                             <div className="col-8">
                               {data?.getRfqViewDetail?.data?.deliveryAddress ==
