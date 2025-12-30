@@ -1,6 +1,6 @@
 /* Chat Sidebar Styles */
 .chat-sidebar-search-container {
-  padding: 20px 16px;
+  padding: 15px 15px;
   background: #fff;
   border-bottom: 1px solid #e0e0e0;
 }
@@ -126,7 +126,7 @@
 .chat-sidebar-search-container .form-control {
   border-radius: 8px;
   border: 1px solid #e0e0e0;
-  padding: 10px 12px;
+  padding: 10px 12px 10px 45px !important;
   font-size: 14px;
 }
 

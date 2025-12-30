@@ -1583,7 +1583,7 @@ console.log("formdata",formData)
           isOpen={isProfileModalOpen}
           onClose={() => setIsProfileModalOpen(false)}
           buyerId={matchedItem?.buyerId || matchedItem?.buyerData?.id}
-          userType="BUYER"
+          userType="buyer"
         />
       )}
     </section>

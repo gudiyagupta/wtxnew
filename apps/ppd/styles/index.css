@@ -6,6 +6,15 @@ html {
 .messageIcon {
   padding: 0 0 0 16px;
 }
+
+.btn.btn-custom-radius {
+  border-radius: 10px !important;
+}
+
+.padding-0 {
+  padding: 0 !important;
+}
+
 .msg-count {
   position: absolute;
   right: -4px;
@@ -58,7 +67,7 @@ html {
   white-space: nowrap;
 }
 .chat-fixed-height {
-  height: calc(100vh - 155px) !important;
+  height: calc(100vh - 125px) !important;
   overflow: auto;
   box-sizing: border-box;
   -ms-overflow-style: none; /* IE and Edge */
@@ -1362,12 +1371,21 @@ html {
   scrollbar-width: none; /* Firefox */
 }
 .message-fixed-height {
-  height: calc(100vh - 362px) !important;
+  height: calc(100vh - 275px) !important;
   overflow: auto;
   box-sizing: border-box;
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
 }
+
+.message-fixed-height-with-content {
+  height: calc(100vh - 375px) !important;
+  overflow: auto;
+  box-sizing: border-box;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
 .message-fixed-height2 {
   height: calc(100vh - 376px) !important;
   overflow: auto;

@@ -720,7 +720,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           isOpen={isProfileModalOpen}
           onClose={() => setIsProfileModalOpen(false)}
           buyerId={orderData?.buyer?.id || orderData?.buyerId}
-          userType="BUYER"
+          userType="buyer"
         />
       )}
 

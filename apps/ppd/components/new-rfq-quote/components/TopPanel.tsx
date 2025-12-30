@@ -235,7 +235,7 @@ const TopPanel: React.FC<TopPanelProps> = ({ isViewRfq = false, isChangeRequest 
           isOpen={isProfileModalOpen}
           onClose={handleCloseProfileModal}
           buyerId={rfqData.buyerId}
-          userType="BUYER"
+          userType="buyer"
         />
       )}
     </div>

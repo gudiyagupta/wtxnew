@@ -28,6 +28,8 @@ interface ChatComponentProps {
   messageLoading: boolean;
   isOtherTyping?: boolean;
   onReply?: (message: any) => void;
+  replyToMessage?: any;
+  taggedProduct?: any;
 }
 
 const ChatComponent: React.FC<ChatComponentProps> = ({
@@ -48,14 +50,19 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   messageLoading,
   isOtherTyping,
   onReply,
+  replyToMessage,
+  taggedProduct,
 }) => {
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerAttachments, setViewerAttachments] = useState<any[]>([]);
   const [viewerInitialIndex, setViewerInitialIndex] = useState(0);
   const messageRefs = React.useRef<{ [key: string]: HTMLDivElement | null }>({});
   const getMessageClass = () => {
-    if (media?.length > 0) return 'message-fixed-height1';
+    // Check if reply, attachment, or tagged product is present
+    const hasContent = replyToMessage || media?.length > 0 || taggedProduct;
+    
     if (searchMessage?.length > 0) return '';
+    if (hasContent) return 'message-fixed-height-with-content';
     if (mentionedPoList?.length || mentionedRfqList?.length)
       return 'message-fixed-height2';
     return 'message-fixed-height';

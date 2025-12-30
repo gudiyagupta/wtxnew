@@ -405,3 +405,81 @@
     border-color: #007bff;
     color: white;
   }
+
+/* New Reply Bubble Styles - Light Gray Theme */
+.reply-indicator {
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.reply-bubble {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  padding: 12px 16px;
+  position: relative;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.reply-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.reply-sender-name {
+  color: #495057;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-right: 12px;
+}
+
+.reply-timestamp {
+  color: #6c757d;
+  font-size: 0.8rem;
+}
+
+.reply-content {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+}
+
+.reply-line {
+  width: 3px;
+  background: #007bff;
+  border-radius: 2px;
+  margin-right: 12px;
+  min-height: 20px;
+}
+
+.reply-text {
+  color: #495057;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  flex: 1;
+}
+
+.reply-close-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: none;
+  border: none;
+  color: #6c757d;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.reply-close-btn:hover {
+  background: rgba(0, 0, 0, 0.1);
+  color: #495057;
+}

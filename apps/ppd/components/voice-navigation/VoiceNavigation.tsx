@@ -431,7 +431,8 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
         },
         body: JSON.stringify({
           types: 'ppd',
-          text: text.trim()
+          text: text.trim(),
+          platform: 'WEB_APP'
         }),
       });
 

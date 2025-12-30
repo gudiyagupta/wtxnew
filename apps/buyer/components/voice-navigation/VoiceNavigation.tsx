@@ -431,7 +431,8 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
         },
         body: JSON.stringify({
           types: 'buyer',
-          text: text.trim()
+          text: text.trim(),
+          platform: 'WEB_APP'
         }),
       });
 
@@ -510,7 +511,7 @@ const VoiceNavigation: React.FC<VoiceNavigationProps> = ({ onClose }) => {
       console.error('Error processing voice command:', error);
       setTimeout(() => {
         setModalState('error');
-        setErrorMessage('Failed to process voice command. Please try again.');
+        setErrorMessage('Command not recognized. Please try again.');
         // toast.error('Network error. Please check your connection.');
       }, 0);
     }

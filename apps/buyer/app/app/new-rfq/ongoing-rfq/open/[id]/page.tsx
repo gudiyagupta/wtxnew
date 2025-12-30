@@ -180,7 +180,7 @@ export default function QuoteDetailPage({
   const [showPayButton, setShowPayButton] = useState(true);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [profileUserId, setProfileUserId] = useState<string>('');
-  const [profileUserType, setProfileUserType] = useState<string>('SELLER');
+  const [profileUserType, setProfileUserType] = useState<string>('seller');
 
   const quoteId = params.id;
   const rfqId = searchParams?.get('rfqId') || '';
@@ -1085,17 +1085,17 @@ export default function QuoteDetailPage({
                     onClick={() => {
                       // Determine userId and userType based on sourcing
                       let userId = '';
-                      let userType = 'SELLER';
+                      let userType = 'seller';
                       
                       if (sourcing === 'TransxRFQ' && quoteData?.transxId) {
                         userId = quoteData.transxId;
-                        userType = 'TRANSX';
+                        userType = 'transx';
                       } else if (sourcing === 'PpdrRFQ' && quoteData?.ppdId) {
                         userId = quoteData.ppdId;
-                        userType = 'PPD';
+                        userType = 'ppd';
                       } else if (quoteData?.sellerId) {
                         userId = quoteData.sellerId;
-                        userType = 'SELLER';
+                        userType = 'seller';
                       }
                       
                       if (userId) {
@@ -1202,7 +1202,7 @@ export default function QuoteDetailPage({
           onClose={() => {
             setShowProfileModal(false);
             setProfileUserId('');
-            setProfileUserType('SELLER');
+            setProfileUserType('seller');
           }}
           userId={profileUserId}
           userType={profileUserType}

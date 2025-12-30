@@ -59,7 +59,7 @@ const ChatSidebarSearch: React.FC<ChatSearchProps> = ({
       {/* Search Bar with Filter and New Chat Button */}
       <div className="d-flex align-items-center gap-2 mb-3">
         <div className="flex-grow-1 position-relative">
-          <i className="bi bi-search position-absolute" style={{ left: '4px', top: '50%', transform: 'translateY(-50%)', color: '#6c757d', zIndex: 10 }}></i>
+          <i className="bi bi-search position-absolute" style={{ left: '20px', top: '50%', transform: 'translateY(-50%)', color: 'black', zIndex: 10 }}></i>
           <input
             className="form-control ps-5"
             placeholder="Search by Name"

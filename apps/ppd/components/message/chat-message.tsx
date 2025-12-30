@@ -27,6 +27,8 @@ interface ChatComponentProps {
   setReplyToMessage?: (message: any) => void;
   isOtherTyping?: boolean;
   selectedUser?: any;
+  replyToMessage?: any;
+  taggedProduct?: any;
 }
 
 const ChatComponent: React.FC<ChatComponentProps> = ({
@@ -48,6 +50,8 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   setReplyToMessage,
   isOtherTyping,
   selectedUser,
+  replyToMessage,
+  taggedProduct,
 }) => {
    // Attachment viewer state
    const [isAttachmentViewerOpen, setIsAttachmentViewerOpen] = useState(false);
@@ -78,8 +82,11 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
      }
    };
   const getMessageClass = () => {
-    if (media?.length > 0) return 'message-fixed-height1';
+    // Check if reply, attachment, or tagged product is present
+    const hasContent = replyToMessage || media?.length > 0 || taggedProduct;
+    
     if (searchMessage?.length > 0) return '';
+    if (hasContent) return 'message-fixed-height-with-content';
     if (mentionedPoList?.length || mentionedRfqList?.length)
       return 'message-fixed-height2';
     return 'message-fixed-height';
