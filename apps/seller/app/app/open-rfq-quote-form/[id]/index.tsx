@@ -462,15 +462,34 @@ const RfqOpenSendQuote = (props: any) => {
       .catch((error) => console.log('error', error));
   };
 
+  // Initialize Google Places Autocomplete for pickup address form
   useEffect(() => {
-    setTimeout(() => {
-      const autocomplete: any = new google.maps.places.Autocomplete(
-        document.getElementById('addressLine1') as HTMLInputElement
-      );
+    if (!showAddAddressForm) return;
+
+    const checkGoogleAndInit = () => {
+      // Check if Google Maps API is loaded
+      if (typeof window === 'undefined' || !(window as any).google?.maps?.places) {
+        return false;
+      }
+
+      // Wait for the input element to be rendered
+      const addressInput = document.getElementById('addressLine1') as HTMLInputElement;
+      if (!addressInput) {
+        return false;
+      }
+
+      // Initialize autocomplete
+      const autocomplete: any = new google.maps.places.Autocomplete(addressInput, {
+        fields: ['address_components', 'formatted_address'],
+      });
+
       let state: any;
       let country: any;
+
       google.maps.event.addListener(autocomplete, 'place_changed', async () => {
         const place = autocomplete.getPlace();
+        if (!place.address_components) return;
+
         let address: any = place.address_components;
         let newAdd: any = [];
         let newAdd1: any = [];
@@ -491,6 +510,7 @@ const RfqOpenSendQuote = (props: any) => {
         } catch (error) {
           console.log('error', error);
         }
+
         for (const item of place.address_components) {
           switch (item.types[0]) {
             case 'floor': {
@@ -557,10 +577,10 @@ const RfqOpenSendQuote = (props: any) => {
 
             case 'country': {
               country = item?.long_name;
-              setFormData((prev) => ({
+              setNewAddressData((prev) => ({
                 ...prev,
                 addressLine1:
-                  newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
+                  newAdd.length > 0 ? newAdd.join(' ') : place.formatted_address || address[0]?.long_name || '',
                 addressLine2: newAdd1.join(' '),
                 country: item.long_name,
               }));
@@ -568,21 +588,21 @@ const RfqOpenSendQuote = (props: any) => {
             }
             case 'administrative_area_level_1': {
               state = item?.long_name;
-              setFormData((prev) => ({
+              setNewAddressData((prev) => ({
                 ...prev,
                 state: item.long_name,
               }));
               break;
             }
             case 'locality': {
-              setFormData((prev) => ({
+              setNewAddressData((prev) => ({
                 ...prev,
                 city: item.long_name,
               }));
               break;
             }
             case 'postal_code': {
-              setFormData((prev) => ({
+              setNewAddressData((prev) => ({
                 ...prev,
                 zipCode: item.long_name,
               }));
@@ -592,16 +612,48 @@ const RfqOpenSendQuote = (props: any) => {
               break;
           }
         }
-        let selectedCountryData: any = await temp.find(
-          (item: any) => item?.name === country
-        );
 
-        setStates(selectedCountryData?.states || []);
-        getCities(state, country);
+        // Update states and cities after parsing address
+        if (country && temp) {
+          let selectedCountryData: any = temp.find(
+            (item: any) => item?.name === country
+          );
+          if (selectedCountryData) {
+            setStates(selectedCountryData?.states || []);
+            // Also trigger handleCountryChange to ensure states dropdown is populated
+            handleCountryChange(country);
+            if (state) {
+              getCities(state, country);
+            }
+          }
+        }
       });
-    }, 1000);
-    // autoComplete.addListener("place_changed", handlePlaceSelect)
-  }, []);
+
+      return true;
+    };
+
+    // Try to initialize immediately
+    if (checkGoogleAndInit()) {
+      return;
+    }
+
+    // If not ready, check periodically
+    const interval = setInterval(() => {
+      if (checkGoogleAndInit()) {
+        clearInterval(interval);
+      }
+    }, 100);
+
+    // Cleanup interval after 5 seconds
+    const timeout = setTimeout(() => {
+      clearInterval(interval);
+    }, 5000);
+
+    return () => {
+      clearInterval(interval);
+      clearTimeout(timeout);
+    };
+  }, [showAddAddressForm, getCities]);
 
   const handleCountryChange = (e: string) => {
     const selectedCountry = e;
@@ -1008,6 +1060,7 @@ console.log("formdata",formData)
 
   // api call - get total cost based on tracker inputs
   // Removed duplicate useEffect - API call is now handled in TrackerRequirementCard with debouncing
+
 
   return (
     <section className="mt-12">

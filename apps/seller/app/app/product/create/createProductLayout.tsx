@@ -1522,7 +1522,9 @@ setAttributes(updatedAttributes);
                                         ...prev,
                                         listingType: e.target.value,
                                       }));
+
                                     }}
+                                    disabled={disbaledproduct}
                                   >
                                     <option value="" style={{color: '#393939'}} className="placeholder-option">Select Listing</option>
                                     <option value="current">
