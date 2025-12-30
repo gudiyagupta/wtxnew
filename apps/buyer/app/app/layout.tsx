@@ -196,7 +196,7 @@ export default function RootLayout({
                 : 'w-100 px-0 px-md-4 mt-12 mt-md-5'
             }
           >
-            <section className="container-fluid back-content">
+            <section className="container-fluid">
               {children}
             </section>
              {/* {pathname !== '/' && (
