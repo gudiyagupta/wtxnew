@@ -753,16 +753,7 @@ export default function QuoteDetailPage({
 
           <TopHeader title={rfqData?.productName ||rfqData?.title } backoption={true} />
           <div>
-            {(quoteData?.isSelectedForPayment||rfqData?.isSelectedForPayment )? (
-                <button
-                  onClick={handleUnselectPayment}
-                  className={styles.moreButton}
-                  aria-label="Unselect payment"
-                  disabled={loading}
-                >
-                  <MoreVertical size={20} />
-                </button>
-              ) : null}
+          
               </div>
 
           </div>
@@ -858,17 +849,10 @@ export default function QuoteDetailPage({
              
             
             </div>
-            {
-              !(rfqData?.isSelectedForPayment || quoteData?.isSelectedForPayment )&& (
-                <button 
-                  className={styles.statusButton} 
-                  aria-label="Print"
-                  onClick={downloadHTML}
-                >
-                  <img src={printIcon.src} alt="Print" width={21} height={21} />
-                </button>
-              )
-            }
+            
+
+            
+            
            
             <div className={styles.actionButtons}>
             {quoteData?.furtherNegotiationPossible &&
@@ -890,7 +874,14 @@ export default function QuoteDetailPage({
                     Change Request
                   </button>
                 )}
-             
+                 <button 
+                  className={styles.statusButton} 
+                  aria-label="Print"
+                  onClick={downloadHTML}
+                >
+                  <img src={printIcon.src} alt="Print" width={21} height={21} />
+                </button>
+          
               {!(rfqData?.isSelectedForPayment || quoteData?.isSelectedForPayment )&& (
                 <button
                   className={`${styles.actionButton} ${styles.acceptButton}`}
@@ -923,10 +914,31 @@ export default function QuoteDetailPage({
                 </button>
               )}
             </div>
+            {(quoteData?.isSelectedForPayment||rfqData?.isSelectedForPayment )? (
+                <button
+                  onClick={handleUnselectPayment}
+                  className={styles.moreButton}
+                  aria-label="Unselect payment"
+                  disabled={loading}
+                >
+                  <MoreVertical size={20} />
+                </button>
+              ) : null}
           </div>
 
           {/* Status Tracker with Pay Button - Always show when selected for payment */}
           { (rfqData?.isSelectedForPayment || quoteData?.isSelectedForPayment ) && (
+          <div className={styles.workflowSection}>
+        <div className='d-flex justify-content-between align-items-center'>
+          <h4 className={styles.sectionTitle}>RFQ ID: {rfqId}</h4>
+
+          <div className={styles.currentOwner}>
+            <span>Current Owner - {sourcing === 'TransxRFQ' ? 'Gox' : sourcing === 'PpdrRFQ' ? 'PPD' : 'Seller'}</span>
+          </div>
+        </div>
+
+        {/* RFQ Status Tracker */}
+       
             <RFQStatusTracker
               currentStatus={currentOrderStatus}
               rfqId={rfqId || quoteId}
@@ -953,7 +965,10 @@ export default function QuoteDetailPage({
                   : refetchRFQDetails();
               }}
             />
+          
+      </div>
           )}
+      
 
           {/* Payment Completion Section */}
           {( quoteData?.isSelectedForPayment || rfqData?.isSelectedForPayment) && showPaymentSection && (
@@ -1119,6 +1134,7 @@ export default function QuoteDetailPage({
               <QuoteCard 
                 quote={quoteCardData} 
                 type="rfq-payment"
+                quoteId={quoteId}
                 
                 sourcing={sourcing}
                 handlequoteclick={(quote: any) => {

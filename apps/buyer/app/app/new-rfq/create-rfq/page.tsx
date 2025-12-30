@@ -546,7 +546,7 @@ const ViewRaisedDetails = () => {
         ...(sourcing !== 'ppd'
           ? { integrityTracker: values?.integrityTracker === 'Yes' }
           : { requiredTracker: values?.integrityTracker === 'Yes' }),
-        attachments: files,
+        ...(files && files.length > 0 ? { attachments: files } : {}),
         expiryDate: values.expiryDate,
         expectedPrice: Number(expectedPrice),
         expectedDeliveryDate: values.expectedDeliveryDate,

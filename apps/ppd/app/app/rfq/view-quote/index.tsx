@@ -207,7 +207,7 @@ const ViewQuoteControl = (props: any) => {
                     <div className="d-flex align-items-center info-item1">
                       <div className="row w-100 mb-3">
                         <div className="col-6">
-                          <p className="tit-8">Drop Location</p>
+                          <p className="tit-8">Delivery Location</p>
                         </div>
                         <div className="col-6">
                           <p className="tit-7">

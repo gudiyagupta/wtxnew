@@ -752,7 +752,7 @@ const CreateGoxPage = () => {
       // If no documents, send empty array with one null object
       const formattedAttachments = attachments.length > 0 
         ? attachments 
-        : [{ id: null, name: null, type: null, url: null }]
+        : null
 
       // Join preferred vendor locations into a single string (or use first one)
       const preferredLocation = values.preferredVendorLocations.length > 0

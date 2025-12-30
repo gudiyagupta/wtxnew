@@ -513,7 +513,7 @@ export default function RFQDetailsSection({
            
             {(isTransxRFQ || sourcing === 'PpdrRFQ' )&& (
               <div className={styles.detailsSubSection}>
-                <div className={styles.subSectionTitle}>Drop Location</div>
+                <div className={styles.subSectionTitle}>Delivery Location</div>
                 <div className={styles.subSectionContent}>
                   {dropAddressLines ? (
                     <div className={styles.addressBlock}>
@@ -551,14 +551,15 @@ export default function RFQDetailsSection({
               'No additional notes available.')}
               
           </p>
-          {
-            quoteData?.furtherNegotiationPossible && (
-              <>
-                <p className={styles.negotiationText}>Further Negotiation Possible</p>
+     
+            
                 
-              </>
-            )
-          }
+                
+            
+        </div>
+        <div className={styles.negotiationText}>
+          <p >Further Negotiation Possible</p>
+          <span>{quoteData?.furtherNegotiationPossible ? 'Yes' : 'No'}</span>
         </div>
       </div>
     </div>
