@@ -15,6 +15,7 @@ export interface RouteConfig {
    * Comprehensive route mapping for voice navigation
    * Organized by categories for better maintainability
    */
+  const create_product="create-product"
   export const VOICE_NAVIGATION_ROUTES: Record<string, RouteConfig> = {
     // ===== COMMON ROUTES =====
     home: {
@@ -70,6 +71,12 @@ export interface RouteConfig {
       path: '/app/notifications',
       requiresAuth: true,
       description: 'Notifications center',
+      category: 'common'
+    },
+    create_product: {
+      path: 'app/product/create?mode=manual',
+      requiresAuth: true,
+      description: 'Product creation',
       category: 'common'
     },
   
@@ -151,12 +158,14 @@ export interface RouteConfig {
     category: 'rfq'
   },
   
+
   rfq_rejected: {
     path: '/app/rfq',
     requiresAuth: true,
     description: 'Rejected RFQs',
     category: 'rfq'
   }
+  
   };
   
 /**

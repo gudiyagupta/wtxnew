@@ -96,6 +96,7 @@ interface ShipmentTrackingCardProps {
   };
   driverData?: DriverData;
   vehicleData?: VehicleData;
+  transxOrderDetails?: any;
   packageDetails?: PackageDetail[];
   trackerList?: TrackerInfo[];
   pickupDate?: string;
@@ -120,6 +121,7 @@ export default function ShipmentTrackingCard({
   poId,
   nftHolder,
   orderStatus,
+  transxOrderDetails,
   orderId,
   rfqType,
   title,
@@ -376,9 +378,9 @@ export default function ShipmentTrackingCard({
           <div className={styles.carrierSection}>
             <div className={styles.carrierInfo}>
               <div className={styles.carrierLogo}>
-                {productImage ? (
+                {transxOrderDetails?.transxImage  ? (
                   <img
-                    src={productImage || ''}
+                    src={transxOrderDetails?.transxImage || ''}
                     alt="Product"
                     width={48}
                     height={48}
@@ -457,7 +459,7 @@ export default function ShipmentTrackingCard({
                 // className={styles.primaryButton}
                 onClick={() => {
                   // Navigate to track order page
-                  window.location.href = `/app/active-order/track-order?id=${orderId}`;
+                  window.location.href = `/app/active-order/track-order?id=${transxOrderDetails?.id}`;
                  
                 }}
               >
@@ -490,16 +492,16 @@ export default function ShipmentTrackingCard({
             </div>
             <div className={styles.detailsColumn}>
               <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Assigned Drive</span>
-                <span className={styles.detailValueLink}>{formatDriverName()}</span>
+                <span className={styles.detailLabel}>Assigned Driver</span>
+                <span className={styles.detailValueLink}>{transxOrderDetails?.assignedDriver || 'N/A'}</span>
               </div>
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Connect Number</span>
-                <span className={styles.detailValue}>{driverData?.phone || 'N/A'}</span>
+                <span className={styles.detailValue}>{transxOrderDetails?.assignedDriverContactNumber || 'N/A'}</span>
               </div>
               <div className={styles.detailRow}>
                 <span className={styles.detailLabel}>Vehicle</span>
-                <span className={styles.detailValue}>{formatVehicle()}</span>
+                <span className={styles.detailValue}>{transxOrderDetails?.assignedVehicleNo || 'N/A'}</span>
               </div>
             </div>
           </div>

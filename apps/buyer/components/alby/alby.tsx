@@ -83,11 +83,6 @@ const AlbyData: React.FC<{ productDetail: any; buyerToken: string }> = ({ produc
 
       if (!sessionId && result.sessionId) setSessionId(result.sessionId);
 
-      // Add question to unique FAQ if not present
-      if (!uniqueFaqs.some((f) => f.prompt === finalQuestion)) {
-        setUniqueFaqs((prev) => [...prev, { _id: Date.now(), prompt: finalQuestion }]);
-      }
-
       // Add to chat history
       setChatHistory((prev) => [
         ...prev,

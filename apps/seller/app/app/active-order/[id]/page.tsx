@@ -51,6 +51,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [showNftReceivedCard, setshowNftReceivedCard] = useState(false);
   const [flipped, setFlipped] = useState(false);
   const [vanished, setVanished] = useState(false);
+  const [transxDetail, setTransxDetail] = useState<any>(null);
   const [initial, setInitial] = useState(false);
   const [isflyDown, setFlyDown] = useState(true);
   const [isflyUp, setFlyUp] = useState(true);
@@ -207,8 +208,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   };
 
   // Handler for Generate QR button
-  const handleGenerateQR = async () => {
+  const handleGenerateQR = async (transxOrderDetail: any) => {
     setQrLoading(true);
+    setTransxDetail(transxOrderDetail);
     const toastId = toast.loading('Generating QR code...');
     try {
       const { data } = await GenerateQRData({
@@ -498,6 +500,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   key={transxDetail?.id || index}
                   poId={detailPoId || orderData.id}
                   nftHolder={orderData.nftDetails?.nftHolder}
+                  transxOrderDetails={transxDetail}
                   orderStatus={transxDetail?.orderStatus || orderData.orderStatus}
                   orderId={orderData.id}
                   rfqType={rfqType}
@@ -513,6 +516,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   pickupDate={transxDetail?.pickupDate || orderData.pickupDate}
                   deliveryDate={transxDetail.expectedDeliveryDate}
                   productImage={productImageUrl}
+                  
                   onPostSecondaryMarket={() => {
                     window.location.href = '/app/secondary-market';
                   }}
@@ -521,7 +525,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   }}
                   onShippingLabel={handleShippingLabel}
                   onAddItems={showActionButtons ? () => handleAddItems(transxDetail?.transxPo?.rfqId) : undefined}
-                  onGenerateQR={showActionButtons ? handleGenerateQR : undefined}
+                  onGenerateQR={showActionButtons ?()=> handleGenerateQR(transxOrderDetail) : undefined}
                   onComm={() => {
                     // Handle communication
                   }}
@@ -556,7 +560,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               }}
               onShippingLabel={ handleShippingLabel}
               onAddItems={showActionButtons ? () => handleAddItems(orderData?.sellerPo?.rfqId || orderData?.transxPo?.rfqId) : undefined}
-              onGenerateQR={showActionButtons ? handleGenerateQR : undefined}
+              onGenerateQR={showActionButtons ?()=> handleGenerateQR(orderData?.transxOrderDetails) : undefined}
               onComm={() => {
                 // Handle communication
               }}
@@ -701,6 +705,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         <ShowQRPickupModal
           isOpen={showQRModal}
           onClose={() => setShowQRModal(false)}
+          transxDetail={transxDetail}
           details={{
             assignedDriver: orderData?.driverData?.firstName 
               ? `${orderData.driverData.firstName} ${orderData.driverData.lastName || ''}`.trim()
@@ -708,7 +713,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             connectNumber: orderData?.driverData?.phone || orderData?.deliveryAddress?.phone || 'N/A',
             vehicle: orderData?.vehicleData?.vehicleNumber || orderData?.deliveryAddress?.assignedVehicleId || 'N/A',
             poId: poId || 'N/A',
-            expectedDeliveryDate: orderData?.deliveryDate || undefined,
+            expectedPickupDate: transxDetail?.pickupDate || orderData.pickupDate,
+            expectedDeliveryDate: transxDetail.expectedDeliveryDate,
             generateData: qrData || undefined,
           }}
         />

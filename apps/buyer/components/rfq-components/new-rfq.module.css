@@ -1225,12 +1225,12 @@ color:#404040
   background: #ffffff;
   border-radius: 12px;
   border: 1px solid #D7D7D7;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
   border-radius: 10px;
 }
 
 .sectionTitle {
-  padding:10px;
+  padding: 4px 10px;
   font-family: DM Sans;
 font-weight: 700;
 font-style: Bold;
@@ -1244,7 +1244,7 @@ color:#404040;
 .notesContent {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 1px;
 }
 
 .notesText {

@@ -1,10 +1,8 @@
 'use client';
+import { ChangeEvent, useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
-import { Spinner } from '@wtx/shared/ui';
-import TableHeader from 'apps/buyer/components/table-header/TableHeader';
+import { Spinner, TableHeader } from '@wtx/shared/ui';
 import { GET_TRAINING_LIST } from 'apps/buyer/graphql/queries';
-import React, { useEffect, useState } from 'react';
-import parse from 'html-react-parser';
 import './trainingMod.css';
 import {
   BUYER_TRAINING_MANAGEMENT_FILTER,
@@ -34,27 +32,33 @@ const Training = () => {
     trackMixpanelEvent(BUYER_TRAINING_MANAGEMENT_VIEWLIST);
   }, []);
   const tutorials = data?.getTutorialDetails?.data;
+  const handleSearch = (value: string) => {
+    setSearchParam(value);
+  };
+
   return (
     <>
       <div className="training-wrapper">
         <div className="training-header">
           <h1 className="training-title">Training Resources</h1>
-          <div className="training-controls">
-            <TableHeader
-              dropdown={true}
-              statusOptions={['Latest to Oldest', 'Oldest to Latest']}
-              searchPlaceholder="Search by title"
-              onChange={(e: any) => {
-                setSearchParam(e.target.value);
-              }}
-              handleChange={(e: any) => {
-                setSelectFilter(e.target.value);
-                trackMixpanelEvent(BUYER_TRAINING_MANAGEMENT_FILTER, {
-                  filterKeyword: e.target.value,
-                });
-              }}
-            />
-          </div>
+        </div>
+
+        <div className="training-header-separator" />
+
+        <div className="training-search">
+          <TableHeader
+            dropdown
+            statusOptions={['Latest to Oldest', 'Oldest to Latest']}
+            searchPlaceholder="Search training by title"
+            handleChange={(e: ChangeEvent<HTMLSelectElement>) => {
+              const filterKeyword = e.target.value;
+              setSelectFilter(filterKeyword);
+              trackMixpanelEvent(BUYER_TRAINING_MANAGEMENT_FILTER, {
+                filterKeyword,
+              });
+            }}
+            setSearch={handleSearch}
+          />
         </div>
 
         <Spinner show={loading}>

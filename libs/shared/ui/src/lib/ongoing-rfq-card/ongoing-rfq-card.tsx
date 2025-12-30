@@ -198,9 +198,9 @@ export const OngoingRfqCard: React.FC<OngoingRfqCardProps> = ({
           </h2>
           <p className={styles.rfqSubtitle}>
             Posted by {rfq.buyer}
-            <span style={{ marginLeft: '8px', display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle' }}>
+            {/* <span style={{ marginLeft: '8px', display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle' }}>
               <Image src={maskGroupIcon} alt="Verified" width={16} height={16} />
-            </span>
+            </span> */}
           </p>
         </div>
         <div className={styles.rfqCardHeaderRight}>

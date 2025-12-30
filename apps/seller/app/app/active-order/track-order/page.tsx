@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import {
   Area,
   AreaChart,
@@ -46,21 +46,9 @@ interface BatteryRecord {
   battery: number
 }
 
-interface LocationRecord {
-  lat: string | number
-  lan: string | number
-  timeStamp: string
-}
-
-const vehicleIconUrl =
-  'data:image/svg+xml;charset=UTF-8,' +
-  encodeURIComponent(
-    `<svg width="32" height="20" viewBox="0 0 32 20" xmlns="http://www.w3.org/2000/svg"><rect x="1.5" y="6" width="29" height="9" rx="3" fill="#0D63F3"/><rect x="6" y="2" width="20" height="7" rx="2" fill="#1E7BFF"/><circle cx="8" cy="16" r="3" fill="#1B1F3B"/><circle cx="24" cy="16" r="3" fill="#1B1F3B"/><circle cx="8" cy="16" r="1.4" fill="#D7D9E0"/><circle cx="24" cy="16" r="1.4" fill="#D7D9E0"/></svg>`
-  )
-
 export default function TrackOrderPage() {
-  const params = useParams()
-  const id = params?.id as string || typeof window !== 'undefined' ? window.location.pathname.split('/').pop() || '' : ''
+  const searchParams = useSearchParams()
+  const id = searchParams?.get('id') || ''
   const token = Cookies.get('accessToken')
   
   const [trackerList, setTrackerList] = useState<any[]>([])
@@ -81,7 +69,7 @@ export default function TrackOrderPage() {
 
   // API Functions
   const getTrackerList = async () => {
-    if (!id) return
+    if (!id || !token) return
     setLoading(true)
     try {
       const response = await fetch(
@@ -110,7 +98,7 @@ export default function TrackOrderPage() {
   }
 
   const getDataByOrderId = async () => {
-    if (!id) return
+    if (!id || !token) return
     setLoading(true)
     try {
       const response = await fetch(
@@ -135,7 +123,7 @@ export default function TrackOrderPage() {
   }
 
   const getDataByTrackerID = async () => {
-    if (!id || !trackDataId || trackDataId === 'AllSummary') return
+    if (!id || !trackDataId || trackDataId === 'AllSummary' || !token) return
     setLoading(true)
     try {
       const response = await fetch(
@@ -161,64 +149,74 @@ export default function TrackOrderPage() {
 
   // Socket integration
   useEffect(() => {
-    if (!socket || !id) return
+    if (socket && id) {
+      // Clean up previous listeners to prevent duplicates
+      socket.off('successfullySubscribe')
+      socket.off('liveTrackerData')
+      socket.off('successfullySubscribeToSummarize')
+      socket.off('liveCommonTrackerData')
+      socket.off('successfullySubscribeToLocationUpdate')
+      socket.off('UpdatedLocations')
 
-    const handleLiveTrackerData = (data: any) => {
-      settrackData((prevData: any) => ({
-        ...prevData,
-        updatedAt: data?.updatedAt,
-        alertCount: data?.alertCount,
-        liveTemperature: [
-          ...(prevData?.liveTemperature || []),
-          data?.liveTemperature,
-        ],
-        liveLocation: [...(prevData?.liveLocation || []), data?.liveLocation],
-        battery: [...(prevData?.battery || []), data?.battery],
-        humidity: [...(prevData?.humidity || []), data?.humidity],
-      }))
-    }
+      if (trackDataId !== 'AllSummary') {
+        socket.on('successfullySubscribe', (data) => {
+        })
+        socket.on('liveTrackerData', (data) => {
+          settrackData((prevData: any) => ({
+            ...prevData,
+            updatedAt: data?.updatedAt,
+            alertCount: data?.alertCount,
+            liveTemperature: [
+              ...(prevData?.liveTemperature || []),
+              data?.liveTemperature,
+            ],
+            liveLocation: [...(prevData?.liveLocation || []), data?.liveLocation],
+            battery: [...(prevData?.battery || []), data?.battery],
+            humidity: [...(prevData?.humidity || []), data?.humidity],
+          }))
+        })
 
-    const handleLiveCommonTrackerData = (data: any) => {
-      settrackData((prevData: any) => ({
-        ...prevData,
-        updatedAt: data?.updatedAt,
-        alertCount: data?.alertCount,
-        liveTemperature: [
-          ...(prevData?.liveTemperature || []),
-          data?.liveTemperature,
-        ],
-        liveLocation: [...(prevData?.liveLocation || []), data?.liveLocation],
-        battery: [...(prevData?.battery || []), data?.battery],
-        humidity: [...(prevData?.humidity || []), data?.humidity],
-      }))
-    }
+        socket.emit('getTrackerData', { trackerId: trackDataId })
+      } else {
+        socket.on('successfullySubscribeToSummarize', (data) => {
+        })
+        socket.on('liveCommonTrackerData', (data) => {
+          settrackData((prevData: any) => ({
+            ...prevData,
+            updatedAt: data?.updatedAt,
+            alertCount: data?.alertCount,
+            liveTemperature: [
+              ...(prevData?.liveTemperature || []),
+              data?.liveTemperature,
+            ],
+            liveLocation: [...(prevData?.liveLocation || []), data?.liveLocation],
+            battery: [...(prevData?.battery || []), data?.battery],
+            humidity: [...(prevData?.humidity || []), data?.humidity],
+          }))
+        })
 
-    const handleUpdatedLocations = (data: any) => {
-      settrackData((prevData: any) => ({
-        ...prevData,
-        liveLocation: [...(prevData?.liveLocation || []), data?.liveLocation],
-      }))
-    }
+        socket.emit('getAllTrackerData', { orderId: id })
+      }
+      socket.on('successfullySubscribeToLocationUpdate', (data) => {
+      })
+      socket.on('UpdatedLocations', (data) => {
+        settrackData((prevData: any) => ({
+          ...prevData,
+          liveLocation: [...(prevData?.liveLocation || []), data?.liveLocation],
+        }))
+      })
 
-    if (trackDataId !== 'AllSummary') {
-      socket.on('successfullySubscribe', () => {})
-      socket.on('liveTrackerData', handleLiveTrackerData)
-      socket.emit('getTrackerData', { trackerId: trackDataId })
-    } else {
-      socket.on('successfullySubscribeToSummarize', () => {})
-      socket.on('liveCommonTrackerData', handleLiveCommonTrackerData)
-      socket.emit('getAllTrackerData', { orderId: id })
-    }
+      socket.emit('getLocationUpdates', { orderId: id })
 
-    socket.on('successfullySubscribeToLocationUpdate', () => {})
-    socket.on('UpdatedLocations', handleUpdatedLocations)
-    socket.emit('getLocationUpdates', { orderId: id })
-
-    return () => {
-      if (socket) {
-        socket.off('liveTrackerData', handleLiveTrackerData)
-        socket.off('liveCommonTrackerData', handleLiveCommonTrackerData)
-        socket.off('UpdatedLocations', handleUpdatedLocations)
+      return () => {
+        if (socket) {
+          socket.off('successfullySubscribe')
+          socket.off('liveTrackerData')
+          socket.off('successfullySubscribeToSummarize')
+          socket.off('liveCommonTrackerData')
+          socket.off('successfullySubscribeToLocationUpdate')
+          socket.off('UpdatedLocations')
+        }
       }
     }
   }, [socket, trackDataId, id])
@@ -226,6 +224,11 @@ export default function TrackOrderPage() {
   useEffect(() => {
     if (id && token) {
       getTrackerList()
+    }
+  }, [id, token])
+
+  useEffect(() => {
+    if (id && token) {
       if (trackDataId === 'AllSummary') {
         getDataByOrderId()
       } else {
@@ -619,7 +622,6 @@ export default function TrackOrderPage() {
           <div className={styles.trackerList}>
             {processedTrackers.length > 0 ? (
               processedTrackers.map((tracker, idx) => {
-                const isActive = selectedTrackerId === tracker.id
                 return (
                   <label
                     key={`${tracker.id}-${idx}`}

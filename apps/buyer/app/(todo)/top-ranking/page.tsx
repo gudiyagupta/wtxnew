@@ -71,38 +71,38 @@ export default function TopRanking(props: any) {
   };
 
   return (
-    <div className={`container-fluid custom-tab-container mt-15 ${!props?.limit ? 'my-5' : ''} px-7`}>
-      <div className="d-flex align-items-center w-100 mb-8">
-        <div className="container p-0 m-0 max-width-none">
-          <div className="row p-0 m-0">
-            <div className="col-lg-8 col-md-6 col-12 p-0 d-flex align-items-center">
-              <img
-                src="/data/backButton.png"
-                alt="back"
-                className="back-button1 cursor-pointer"
-                onClick={() => router.back()}
-              />
-              <h2 className="m-0 p-0 ms-2">Top Ranking</h2>
-            </div>
-            <div className="col-lg-4 col-md-6 col-12 p-0 mt-5 mt-md-0">
-              <form className="d-flex justify-content-end" role="search">
-                <input
-                  className="form-control max-width-none"
-                  type="search"
-                  placeholder="Search"
-                  aria-label="Search"
-                  value={subcategorySearch}
-                  onChange={handleSearchChange}
+    <div className={`container-fluid custom-tab-container mt-14 ${!props?.limit ? 'my-5' : ''} px-7`}>
+      <div>
+        <div className="top-ranking-breadcrumb">
+          <p className="breadcrumb-text mb-0">Category &gt; Sub Category &gt; Top Ranking</p>
+        </div>
+
+        <div className="d-flex align-items-center w-100 top-ranking-header-content">
+          <div className="container p-0 m-0 max-width-none">
+            <div className="row p-0 m-0">
+              <div className="col-lg-8 col-md-6 col-12 p-0 d-flex align-items-center">
+                <img
+                  src="/data/backButton.png"
+                  alt="back"
+                  className="back-button1 cursor-pointer"
+                  onClick={() => router.back()}
                 />
-              </form>
+                <h2 className="m-0 p-0 ms-2">Top Ranking</h2>
+              </div>
+              <div className="col-lg-4 col-md-6 col-12 p-0 mt-5 mt-md-0">
+                <form className="d-flex justify-content-end" role="search">
+                  <input
+                    className="form-control max-width-none top-ranking-search-input"
+                    type="search"
+                    placeholder="Search"
+                    aria-label="Search"
+                    value={subcategorySearch}
+                    onChange={handleSearchChange}
+                  />
+                </form>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div className="breadcrumb-bar mb-4">
-        <div className="container p-0 m-0 max-width-none">
-          <p className="breadcrumb-text mb-0">Category &gt; Sub Category &gt; Top Ranking</p>
         </div>
       </div>
 

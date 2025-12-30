@@ -251,8 +251,8 @@ const ProductList = () => {
 
   const handleSelectCreationMode = (mode: 'ai' | 'manual') => {
     if (mode === 'ai') {
-      setShoeCreationModal(false);
-      setShowAiUploadModal(true);
+      // setShoeCreationModal(false);
+      // setShowAiUploadModal(true);
       return;
     }
     setShoeCreationModal(false);
@@ -701,7 +701,7 @@ const ProductList = () => {
         onClose={() => {
           setShoeCreationModal(false);
         }}
-        onSelectMode={handleSelectCreationMode}
+        // onSelectMode={handleSelectCreationMode}
       />
 
       {/* onboarding alert modal */}

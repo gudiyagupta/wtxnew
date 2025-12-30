@@ -216,15 +216,15 @@ export default function RFQStatusTrackerPpd({
         steps={ppdSteps}
         communicationStageCount={PPD_COMMUNICATION_STAGE_COUNT}
       />
-      {(statusToUse === 'PAYMENT_INITIATED' || statusToUse === 'ON_HOLD') && (
+      {(statusToUse === 'PAYMENT_INITIATED' || statusToUse === 'ON_HOLD'||statusToUse === 'PROCESS') && (
         <div className={styles.paymentVerifiedSection}>
           <p className={styles.paymentVerifiedMessage}>
             {statusToUse === 'PAYMENT_INITIATED'
               ? 'Payment in in Verification process please wait it might take 1-2 days'
               : statusToUse === 'ON_HOLD'
               ? 'Payment Verified. You can now start processing this order.'
-              : statusToUse === 'PROCESSING'
-              ? `${orderData?.additionalRequiredProduct?.length} Material your need to provide to ATZ Prackaging Pvt.LTD}`
+              : statusToUse === 'PROCESS'
+              ? `${orderData?.additionalRequiredProduct?.length} Material your need to provide to ATZ Prackaging Pvt.LTD`
               : ''}
           </p>
           <div className={styles.paymentVerifiedActions}>

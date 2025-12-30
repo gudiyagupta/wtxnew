@@ -65,6 +65,7 @@ interface QuoteCardProps {
   showQuotationId?: boolean;
   /** Optional: control visibility of AI Match section */
   showAiMatch?: boolean;
+  quoteId?: string;
   type?: string;
 }
 
@@ -72,6 +73,7 @@ export const QuoteCard = ({
   quote,
   handlequoteclick,
   onPayClick,
+  quoteId,
   showpay,
   onViewProduct,
   handleMore,
@@ -180,7 +182,7 @@ export const QuoteCard = ({
         <div className={styles.topLeft}>
           {/* Quotation ID */}
           {showQuotationId && (
-            <span className={styles.quotationId}>QTI{quote.id}</span>
+            <span className={styles.quotationId}>QTI{quoteId?quoteId:quote.id}</span>
           )}
 
           {/* AI Match */}

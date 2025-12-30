@@ -2743,7 +2743,7 @@ input:disabled {
   background: #ffffff;
   border: 1px solid #e5e7eb;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  border-radius: 12px;
+  border-radius: 5px;
   padding: 4px 8px;
   font-weight: 600;
   font-size: 12px;
@@ -2794,6 +2794,41 @@ input:disabled {
 .breadcrumb-text {
   color: #4b5563;
   font-size: 14px;
+}
+
+.top-ranking-header {
+  background: #f8f8f8;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 16px 24px 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+}
+.top-ranking-breadcrumb {
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
+  background-color: rgb(255, 255, 255);
+  box-shadow: grey;
+}
+
+.top-ranking-header-content {
+  padding-top: 4px;
+  padding-bottom: 6px;
+}
+
+.top-ranking-search-input {
+  background: #f2f2f2;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  height: 48px;
+}
+
+.top-ranking-search-input:focus {
+  box-shadow: none;
+  border-color: #cbd5e1;
+  background: #f8fafc;
 }
 
 .top-ranking-card__price-current {

@@ -835,6 +835,13 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
       ppdPoId
       quoteSenderIds
       cancelledQuoteSenderIds
+      totalView
+      totalNewQuote
+      preferredLocation
+      estimatedDeliveryTime
+      productQuotePrice
+      totalEstimatedValue
+      integrityTracker
       attachments {
         url
         desc
@@ -868,6 +875,10 @@ query GetCombinedRFQs($input: GetCombinedRFQsInput!) {
             name
             type
             id
+          }
+          changeRequest {
+            message
+            read
           }
         }
         sellerId
