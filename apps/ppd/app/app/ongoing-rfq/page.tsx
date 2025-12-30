@@ -33,28 +33,82 @@ const sortOptions: FilterOption<SortKey>[] = [
 
 type GraphQLOngoingRfqItem = {
   id: string;
+  typename?: string;
   productName: string;
   buyerName: string;
-  detailRequirements?: string | null;
-  additionalNotes?: string | null;
-  status?: string | null;
-  expiryDate?: string | null;
-  createdAt: string;
-  currentBids?: number | null;
-  quoteSenderIds?: string[] | null;
-  typename?: string;
-  quantity?: number | null;
   unit?: string | null;
-  integrityTracker?: boolean | null;
-  productUnitPrice?: number | null;
+  createdFor?: string | null;
+  status?: string | null;
+  buyerId?: string | null;
+  quantity?: number | string | null;
+  additionalNotes?: string | null;
+  detailRequirements?: string | null;
   estimateTime?: number[] | number | null;
+  expectedPrice?: number | null;
+  orderStatus?: string | null;
+  updateType?: string | null;
+  createdAt: string;
+  updatedAt?: string | null;
+  expiryDate?: string | null;
+  quoteId?: string | null;
+  currentBids?: number | null;
+  deleted?: boolean | null;
+  ppdPoId?: string | null;
+  quoteSenderIds?: string[] | null;
+  cancelledQuoteSenderIds?: string[] | null;
+  totalView?: number | null;
+  totalNewQuote?: number | null;
+  preferredLocation?: string | null;
+  estimatedDeliveryTime?: number[] | null;
+  productQuotePrice?: number | null;
+  totalEstimatedValue?: number | null;
+  integrityTracker?: boolean | null;
+  attachments?: {
+    url?: string | null;
+    desc?: string | null;
+    name?: string | null;
+    type?: string | null;
+    id?: string | null;
+  }[] | null;
+  packageDimensions?: {
+    boxCount?: number | null;
+    height?: number | null;
+    length?: number | null;
+    measurementUnit?: string | null;
+    unit?: string | null;
+    weight?: number | null;
+    width?: number | null;
+  }[] | null;
   acceptedQuote?: {
     quoteDetails?: {
+      id?: string | null;
       overallPrice?: number | null;
+      estimateTime?: number | null;
+      quoteStatus?: string | null;
+      quoteUpdated?: boolean | null;
+      newQuote?: boolean | null;
+      updatedAt?: string | null;
+      quoteAdditionalNotes?: string | null;
       furtherNegotiationPossible?: boolean | null;
+      productExtraImage?: {
+        url?: string | null;
+        desc?: string | null;
+        name?: string | null;
+        type?: string | null;
+        id?: string | null;
+      }[] | null;
+      changeRequest?: {
+        message?: string | null;
+        read?: boolean | null;
+      }[] | null;
     } | null;
+    sellerId?: string | null;
+    quoteId?: string | null;
   } | null;
-  changeRequest?: { message?: string | null; read?: boolean | null }[] | null;
+  changeRequest?: {
+    message?: string | null;
+    read?: boolean | null;
+  }[] | null;
 };
 
 const normalizeOngoingStatus = (
@@ -89,15 +143,32 @@ const normalizeOngoingStatus = (
 const mapOngoingGraphQLRfqToRfqItem = (item: GraphQLOngoingRfqItem): RfqItem => {
   const status = normalizeOngoingStatus(item?.status || undefined, item?.typename);
 
-  const quantity =
-    typeof item?.quantity === 'number' ? item.quantity : undefined;
+  // Handle quantity - can be number, string, or null
+  const quantity = (() => {
+    if (typeof item?.quantity === 'number') {
+      return item.quantity;
+    }
+    if (typeof item?.quantity === 'string' && item.quantity.trim() !== '') {
+      const parsed = parseFloat(item.quantity);
+      return !isNaN(parsed) ? parsed : undefined;
+    }
+    return undefined;
+  })();
 
   const unit = item?.unit ? String(item.unit) : undefined;
 
   const productQuotePrice =
-    typeof item?.productUnitPrice === 'number' ? item.productUnitPrice : undefined;
+    typeof item?.productQuotePrice === 'number' ? item.productQuotePrice : undefined;
 
+  // Handle estimateTime - can be array or number
   const estimateDays = (() => {
+    // First check estimatedDeliveryTime (preferred for ongoing RFQs)
+    if (Array.isArray(item?.estimatedDeliveryTime) && item.estimatedDeliveryTime.length > 0) {
+      const value = item.estimatedDeliveryTime[0];
+      if (typeof value === 'number') return value;
+    }
+    
+    // Fallback to estimateTime
     const value = item?.estimateTime;
     if (Array.isArray(value) && value.length > 0 && typeof value[0] === 'number') {
       return value[0];
@@ -106,20 +177,40 @@ const mapOngoingGraphQLRfqToRfqItem = (item: GraphQLOngoingRfqItem): RfqItem => 
     return undefined;
   })();
 
+  // Calculate totalEstimatedValue - prefer from API, then from acceptedQuote, then calculate
   const totalEstimatedValue = (() => {
+    // Use totalEstimatedValue from API if available
+    if (typeof item?.totalEstimatedValue === 'number') {
+      return item.totalEstimatedValue;
+    }
+    
+    // Use overallPrice from acceptedQuote if available
     const fromQuote = item?.acceptedQuote?.quoteDetails?.overallPrice;
     if (typeof fromQuote === 'number') return fromQuote;
-    if (
-      typeof item?.productUnitPrice === 'number' &&
-      typeof item?.quantity === 'number'
-    ) {
-      return item.productUnitPrice * item.quantity;
+    
+    // Calculate from productQuotePrice and quantity
+    if (typeof item?.productQuotePrice === 'number') {
+      let qty: number | undefined;
+      if (typeof item?.quantity === 'number') {
+        qty = item.quantity;
+      } else if (typeof item?.quantity === 'string' && item.quantity.trim() !== '') {
+        const parsed = parseFloat(item.quantity);
+        qty = !isNaN(parsed) ? parsed : undefined;
+      }
+      if (typeof qty === 'number') {
+        return item.productQuotePrice * qty;
+      }
     }
     return undefined;
   })();
 
   const hasChangeRequest =
     Array.isArray(item?.changeRequest) && item.changeRequest.length > 0;
+
+  // Get preferredLocation - handle as string
+  const preferredLocation = item?.preferredLocation 
+    ? String(item.preferredLocation) 
+    : undefined;
 
   const rfq: RfqItem = {
     id: String(item?.id || ''),
@@ -130,24 +221,25 @@ const mapOngoingGraphQLRfqToRfqItem = (item: GraphQLOngoingRfqItem): RfqItem => 
     expiresOn: item?.expiryDate ? String(item.expiryDate) : undefined,
     createdAt: String(item?.createdAt || ''),
     metrics: {
-      views: Number(item?.currentBids) || 0,
+      views: typeof item?.totalView === 'number' ? item.totalView : (Number(item?.currentBids) || 0),
       replies: Array.isArray(item?.quoteSenderIds)
         ? item.quoteSenderIds.length
         : 0,
-      quotations: Array.isArray(item?.quoteSenderIds)
-        ? item.quoteSenderIds.length
-        : 0,
+      quotations: typeof item?.totalNewQuote === 'number' 
+        ? item.totalNewQuote 
+        : (Array.isArray(item?.quoteSenderIds) ? item.quoteSenderIds.length : 0),
     },
     quantity,
     unit,
     integrityTracker:
       typeof item?.integrityTracker === 'boolean'
         ? item.integrityTracker
-        : null,
+        : false, // Default to false (shows "No") when null or undefined
     productQuotePrice,
     totalEstimatedValue,
     estimatedPreparationTimeDays: estimateDays,
     hasChangeRequest,
+    preferredLocation,
   };
 
   return rfq;
@@ -246,6 +338,10 @@ const OngoingRfqPage = () => {
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
   };
+  const handleChangeRequestClick = (rfqId: string) => {
+    window.location.href = `/app/onGoing-rfq-view-quote/${rfqId}`;
+
+  };
 
   const handleStatusChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setStatusFilter(event.target.value as StatusFilterType);
@@ -300,7 +396,8 @@ const OngoingRfqPage = () => {
           <>
             <div className={styles.rfqGrid}>
               {rfqs.map((rfq) => (
-                <OngoingRfqCard key={rfq.id} rfq={rfq} />
+                <OngoingRfqCard key={rfq.id} rfq={rfq}
+                onChangeRequestClick={handleChangeRequestClick} />
               ))}
             </div>
             {totalItems > pageSize && (
