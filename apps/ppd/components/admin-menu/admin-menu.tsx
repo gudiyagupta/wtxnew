@@ -105,7 +105,7 @@ export function AdminMenu() {
     return [
       { name: 'Transaction History', href: transactionItem?.href || '/app/transactions', icon: TRANSACTION_ICON },
       { name: 'Training Resources', href: trainingItem?.href || '/app/training', icon: TRAINING_ICON },
-      { name: 'My Reviews', href: reviewItem?.href || '/app/reviews', icon: REVIEW_ICON },
+      { name: 'My Reviews', href: reviewItem?.href || '/app/review', icon: REVIEW_ICON },
       { name: 'Disputes', href: disputesItem?.href || '/app/disputes', icon: DISPUTE_ICON },
       { name: 'Profile', href: profileItem?.href || '/app/profile', icon: PROFILE_ICON },
     ];
