@@ -15,10 +15,10 @@ export default function ProductChooseModeModal({
   onSelectMode,
 }: Props) {
   const handleSelect = (mode: 'ai' | 'manual') => {
-    if (onSelectMode) {
-      onSelectMode(mode);
-      return;
-    }
+    // if (onSelectMode) {
+    //   onSelectMode(mode);
+    //   return;
+    // }
     window.location.href =
       mode === 'ai'
         ? '/app/product/create?mode=ai'

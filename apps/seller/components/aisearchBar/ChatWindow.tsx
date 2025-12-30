@@ -310,11 +310,13 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
         if (typeof window !== 'undefined') {
           sessionStorage.setItem('aiRedirectPath', routeConfig.path);
         }
+        onClose()
         // Redirect to login
         router.push('/login');
       } else {
         // User is logged in, proceed with redirect
         router.push(routeConfig.path);
+        onClose()
       }
     }
   };

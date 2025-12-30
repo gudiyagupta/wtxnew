@@ -21,19 +21,21 @@ interface ShowQRPickupModalProps {
   isOpen: boolean;
   onClose: () => void;
   details?: PickupDetails;
+  transxDetail?: any;
 }
 
 const ShowQRPickupModal: React.FC<ShowQRPickupModalProps> = ({
   isOpen,
   onClose,
   details,
+  transxDetail,
 }) => {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
-
+  console.log(transxDetail, 'transxDetail');
   if (!mounted || !isOpen) return null;
 
   // Default mock data
@@ -111,40 +113,40 @@ const ShowQRPickupModal: React.FC<ShowQRPickupModalProps> = ({
                   {/* Details Section */}
                   <div className={styles.detailsSection}>
                     <div className={styles.detailRow}>
-                      <span className={styles.detailLabel}>Assigned Drive:</span>
+                      <span className={styles.detailLabel}>Assigned Driver:</span>
                       <span className={styles.detailValue}>
-                        {displayDetails.assignedDriver || 'N/A'}
+                        {transxDetail?.assignedDriver || 'N/A'}
                       </span>
                     </div>
                     <div className={styles.detailRow}>
                       <span className={styles.detailLabel}>Connect Number:</span>
                       <span className={styles.detailValue}>
-                        {displayDetails.connectNumber || 'N/A'}
+                        {transxDetail?.assignedDriverContactNumber || 'N/A'}
                       </span>
                     </div>
                     <div className={styles.detailRow}>
                       <span className={styles.detailLabel}>Vehicle:</span>
                       <span className={styles.detailValue}>
-                        {displayDetails.vehicle || 'N/A'}
+                        {transxDetail?.assignedVehicleNo || 'N/A'}
                       </span>
                     </div>
                     <div className={styles.detailRow}>
                       <span className={styles.detailLabel}>PO ID:</span>
                       <span className={styles.detailValue}>
-                        {displayDetails.poId || 'N/A'}
+                        {transxDetail?.id || 'N/A'}
                       </span>
                     </div>
                     {/* {displayDetails.expectedDeliveryDate && ( */}
                     <div className={styles.detailRow}>
                         <span className={styles.detailLabel}>Expected Pickup Date:</span>
                         <span className={styles.detailValue}>
-                          {formatDate(displayDetails.expectedDeliveryDate) || 'N/A'}
+                          {formatDate(transxDetail?.pickupDate) || 'N/A'}
                         </span>
                       </div>
                       <div className={styles.detailRow}>
                         <span className={styles.detailLabel}>Expected Delivery Date:</span>
                         <span className={styles.detailValue}>
-                          {formatDate(displayDetails.expectedDeliveryDate) || 'N/A'}
+                          {formatDate(transxDetail?.expectedDeliveryDate) || 'N/A'}
                         </span>
                       </div>
                     {/* )} */}
