@@ -169,7 +169,7 @@ const QRCodeModal = (props) => {
                         Assigned Drive:
                       </span>
                       <span className={styles.detailValue}>
-                        {displaydata?.assignedDriverName || 'N/A'}
+                        {displaydata?.assignedDriver || 'N/A'}
                       </span>
                     </div>
                     <div className={styles.detailRow}>
@@ -177,13 +177,13 @@ const QRCodeModal = (props) => {
                         Connect Number:
                       </span>
                       <span className={styles.detailValue}>
-                        {displaydata?.connectNumber || 'N/A'}
+                        {displaydata?.assignedDriverContactNumber || 'N/A'}
                       </span>
                     </div>
                     <div className={styles.detailRow}>
                       <span className={styles.detailLabel}>Vehicle:</span>
                       <span className={styles.detailValue}>
-                        {displaydata?.assignedVehicleType || 'N/A'}
+                        {displaydata?.assignedVehicleNo || 'N/A'}
                       </span>
                     </div>
                     <div className={styles.detailRow}>

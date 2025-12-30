@@ -172,9 +172,9 @@ export default function SellerOrderSummary({
 
   // Driver and Vehicle information
   const assignedDriver =
-    orderData.assignedDriverName || orderData.driverData?.driverName || 'N/A';
+    orderData.assignedDriver || orderData.driverData?.driverName || 'N/A';
   const vehicle =
-    orderData.assignedVehicleNumber ||
+    orderData.assignedVehicleNo ||
     orderData.vehicleData?.assignedVehicleNumber ||
     'N/A';
 
