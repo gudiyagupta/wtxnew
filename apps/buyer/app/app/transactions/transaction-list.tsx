@@ -4,7 +4,7 @@ import { useQuery } from '@apollo/client';
 import moment from 'moment';
 
 import { GET_TRANSACTIONS } from '../../../graphql/queries';
-import PaginatedItems from 'apps/buyer/components/pagination/pagination';
+import CustomPagination from 'apps/buyer/components/pagination/CustomPagination';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import {
   BUYER_TRANSACTION_HISTORY_FILTER,
@@ -22,8 +22,8 @@ import type { SortDirection } from 'apps/buyer/components/table/dynamic-table';
 
 const TransactionList = () => {
   const [listTransactions, setListTransactions] = useState([]);
-  const [itemOffset, setItemOffset] = useState<number>(0);
-  const [itemsPerPage] = useState(10); // Set the number of items per page
+  const [currentPage, setCurrentPage] = useState<number>(0);
+  const pageSize = 10;
   const [selectFilter, setSelectFilter] = useState<any>('');
   const [searchId, setSearchId] = useState<string>('');
   const debouncedSearchId = useDebounce(searchId, 2000); // 2 second debounce
@@ -32,19 +32,28 @@ const TransactionList = () => {
 
   // Build sortBy parameter for API
   const sortBy = useMemo(() => {
-    if (!sortColumn || !sortDirection) return undefined;
+    if (!sortColumn || !sortDirection) return null;
     return `${sortColumn}:${sortDirection}`;
   }, [sortColumn, sortDirection]);
 
+  // Build query variables with proper null handling
+  const queryVariables = useMemo(() => {
+    return {
+      searchId: debouncedSearchId.trim() || null,
+      sortBy: sortBy || null,
+      transactionStatus: selectFilter || null,
+      skip: currentPage * pageSize,
+      limit: pageSize,
+    };
+  }, [debouncedSearchId, sortBy, selectFilter, currentPage, pageSize]);
+
   const { data, loading } = useQuery(GET_TRANSACTIONS, {
-    variables: {
-      ...(selectFilter.length ? { transactionStatus: selectFilter } : {}),
-      ...(debouncedSearchId.length ? { searchId: debouncedSearchId } : {}),
-      ...(sortBy ? { sortBy } : {}),
-    },
+    variables: queryVariables,
+    fetchPolicy: 'network-only',
   });
 
   const getData = data?.getTransactions?.items;
+  const totalCount = data?.getTransactions?.pagination?.totalCount || 0;
 
   useEffect(() => {
     if (getData) {
@@ -55,12 +64,16 @@ const TransactionList = () => {
 
   // Reset pagination when search, filter, or sort changes
   useEffect(() => {
-    setItemOffset(0);
+    setCurrentPage(0);
   }, [debouncedSearchId, selectFilter, sortColumn, sortDirection]);
 
   const handleSort = useCallback((columnKey: string, direction: SortDirection) => {
     setSortColumn(direction ? columnKey : '');
     setSortDirection(direction);
+  }, []);
+
+  const handlePageChange = useCallback((selectedPage: number) => {
+    setCurrentPage(selectedPage);
   }, []);
 
   const getTransactionStatus = (value: any) => {
@@ -87,12 +100,6 @@ const TransactionList = () => {
         return;
     }
   };
-  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = listTransactions?.slice(
-    indexOfFirstItem,
-    indexOfLastItem
-  );
 
   const handleViewTransaction = useCallback((transaction: any) => {
     window.location.href = `/app/transactions/${transaction?.id}`;
@@ -264,15 +271,15 @@ const TransactionList = () => {
 
       {!loading && (
         <div className="mb-4" style={{ fontSize: '16px', color: '#393939', fontWeight: 400 }}>
-          {listTransactions?.length === 1
+          {totalCount === 1
             ? '1 record found'
-            : `${listTransactions?.length || 0} records found`}
+            : `${totalCount || 0} records found`}
         </div>
       )}
 
       <DynamicTable
         columns={columns}
-        data={currentItems ?? []}
+        data={listTransactions ?? []}
         emptyState={emptyState}
         onRowClick={handleViewTransaction}
         rowKey={(row: any) => row?.id ?? row?.orderId ?? ''}
@@ -282,11 +289,16 @@ const TransactionList = () => {
         onSort={handleSort}
       />
 
-      <PaginatedItems
-        itemsPerPage={itemsPerPage}
-        items={listTransactions}
-        setItemOffset={setItemOffset}
-      />
+      {totalCount > pageSize && (
+        <div className="mt-4">
+          <CustomPagination
+            totalItems={totalCount}
+            currentPage={currentPage}
+            pageSize={pageSize}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      )}
     </>
   );
 };

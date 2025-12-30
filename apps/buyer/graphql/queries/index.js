@@ -3624,8 +3624,8 @@ export const GET_DASHBOARD_DATA = gql`
 `;
 
 export const GET_TRANSACTIONS = gql`
-  query GetTransactions($transactionStatus: PaymentStatusKey, $searchId: String, $sortBy: String) {
-  getTransactions(transactionStatus: $transactionStatus, searchId: $searchId, sortBy: $sortBy) {
+query GetTransactions($searchId: String, $sortBy: String, $transactionStatus: PaymentStatusKey, $skip: Int, $limit: Int) {
+  getTransactions(searchId: $searchId, sortBy: $sortBy, transactionStatus: $transactionStatus, skip: $skip, limit: $limit) {
     success
     message
     items {
@@ -3638,6 +3638,11 @@ export const GET_TRANSACTIONS = gql`
       referenceId
       image
       paymentBy
+    }
+    pagination {
+      lastEvaluatedKey
+      totalCount
+      hasMore
     }
   }
 }
