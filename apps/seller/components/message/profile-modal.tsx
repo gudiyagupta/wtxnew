@@ -300,47 +300,73 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, userData, 
       </div>
 
       {/* Profile Card */}
-      <div className="card bg-light mb-4">
-        <div className="card-body d-flex align-items-center">
-          <div className="avatar-large me-3">
-            {userInfo.companyLogo ? (
-              <img
-                src={userInfo.companyLogo}
-                alt={userInfo.name}
-                className="rounded"
-                style={{ width: '80px', height: '80px', objectFit: 'cover' }}
-              />
-            ) : (
-              <div className="bg-primary text-white d-flex align-items-center justify-content-center rounded" 
-                   style={{ width: '80px', height: '80px', fontSize: '2rem', fontWeight: 'bold' }}>
-                {userInfo.name?.split(' ').map((n: string) => n[0]).join('') || 'U'}
-              </div>
-            )}
+      <div className="card mb-4" style={{ backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
+        <div className="card-body d-flex align-items-center justify-content-between" style={{ padding: '1rem 1.5rem' }}>
+          <div className="d-flex align-items-center">
+            <div className="me-3">
+              {userInfo.companyLogo ? (
+                <img
+                  src={userInfo.companyLogo}
+                  alt={userInfo.name}
+                  style={{ 
+                    width: '48px', 
+                    height: '48px', 
+                    objectFit: 'cover',
+                    borderRadius: '8px'
+                  }}
+                />
+              ) : (
+                <div 
+                  className="d-flex align-items-center justify-content-center" 
+                  style={{ 
+                    width: '48px', 
+                    height: '48px', 
+                    backgroundColor: '#1e3a8a',
+                    borderRadius: '8px',
+                    color: 'white',
+                    fontSize: '1.25rem',
+                    fontWeight: 'bold'
+                  }}
+                >
+                  {userInfo.name?.split(' ').map((n: string) => n[0]).join('').substring(0, 2) || 'U'}
+                </div>
+              )}
+            </div>
+            <div>
+              <h5 className="mb-0" style={{ fontSize: '1rem', fontWeight: '500', color: '#495057' }}>
+                {userInfo.companyName || userInfo.name || 'Unknown User'}
+              </h5>
+            </div>
           </div>
-          <div>
-            <h5 className="card-title mb-1">{userInfo.name || 'Unknown User'}</h5>
-            {/* <p className="card-text text-muted mb-0">{userInfo.userType || 'User'} Account</p> */}
-            {userInfo.isStoreFrontEnabled && (
-              <button 
-                className="btn btn-sm btn-outline-dark mt-2"
-                onClick={() => {
-                  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL_SELLER || '';
-                  const storefrontUrl = userInfo.companyName
-                    ? `${baseUrl}/seller-storefront/${slugify(userInfo.companyName)}?userType=SELLER`
-                    : '';
-
-                  if (storefrontUrl) {
-                    window.open(storefrontUrl, '_blank', 'noopener,noreferrer');
-                  } else {
-                    console.error('Storefront URL could not be generated');
-                  }
-                }}
-              >
-                <i className="bi bi-shop me-1"></i>
-                View Storefront
-              </button>
-            )}
-          </div>
+          {userInfo.isStoreFrontEnabled && (
+            <button 
+              className="btn btn-custom-radius"
+              onClick={() => {
+                const baseUrl = process.env.NEXT_PUBLIC_BASE_URL_SELLER || '';
+                const storefrontUrl = userInfo.companyName
+                  ? `${baseUrl}/seller-storefront/${slugify(userInfo.companyName)}?userType=SELLER`
+                  : '';
+                
+                if (storefrontUrl) {
+                  window.open(storefrontUrl, '_blank', 'noopener,noreferrer');
+                } else {
+                  console.error('Storefront URL could not be generated');
+                }
+              }}
+              style={{
+                backgroundColor: 'white',
+                border: '1px solid #dee2e6',
+                borderRadius: '6px',
+                color: '#495057',
+                fontSize: '0.875rem',
+                fontWeight: '500',
+                padding: '0.5rem 1rem',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              View Storefront
+            </button>
+          )}
         </div>
       </div>
 

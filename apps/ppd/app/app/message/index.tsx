@@ -66,6 +66,7 @@ const Message = () => {
   const [selectedRFQPO, setSelectedRFQPO] = useState<any>(null);
   const [preSelectedUserType, setPreSelectedUserType] = useState<string | undefined>(undefined);
   const [replyToMessage, setReplyToMessage] = useState<any>(null);
+  const [taggedProduct, setTaggedProduct] = useState<any>(null);
   const [userName, setUserName] = useState<{
     name: string;
     index: number;
@@ -336,7 +337,7 @@ const Message = () => {
         setChatList([newUser, ...chatList]);
       }
     } else if (!selectedUser && chatList.length > 0) {
-      selectAndJoinChat(chatList[0], 0);
+      // selectAndJoinChat(chatList[0], 0);
     }
   }, [chatList]);
 
@@ -833,10 +834,10 @@ const Message = () => {
   return (
     <Spinner show={loading}>
       {!loading && chatList?.length > 0 ? (
-        <div className="container">
+        <div className="container-fluid">
           <div className="row h-100">
             <div className="col-sm-12 col-md-12 mt-5 h-100">
-              <div className="card chat-fixed-height chat-card p-0 pe-2">
+              <div className="card chat-fixed-height chat-card p-0 pe-2" style={{ border: 'none' }}>
                 <div className="card-body">
                   <div className="container-fluid h-100">
                     <div className="row h-100">
@@ -900,6 +901,8 @@ const Message = () => {
                             setReplyToMessage={setReplyToMessage}
                             isOtherTyping={isOtherTyping}
                             selectedUser={selectedUser}
+                            replyToMessage={replyToMessage}
+                            taggedProduct={taggedProduct}
                           />
 
                           <div>

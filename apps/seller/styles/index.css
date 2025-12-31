@@ -954,11 +954,14 @@
 /* message css */
 
 .chat-fixed-height {
-  height: calc(100vh - 155px) !important;
+  height: calc(100vh - 120px) !important;
   overflow: auto;
   box-sizing: border-box;
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
+}
+.padding-0 {
+  padding: 0 !important;
 }
 .custom-list-group {
   border: unset;

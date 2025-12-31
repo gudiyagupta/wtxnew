@@ -1,11 +1,13 @@
 // third-party
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import Image from 'next/image';
 // custom
-import sendIcon from '../../assets/sendIcon.png';
-import { AT_ICON, LINK_ICON } from 'apps/seller/assets';
+import attachmentIcon from '../../../../libs/shared/ui/src/assets/attachment-icon.png';
+import { AT_ICON } from 'apps/seller/assets';
+import AttachmentViewer from './attachment-viewer';
+import './attachment-viewer.css';
 
 interface MediaItem {
   id?: string;
@@ -150,107 +152,111 @@ const ChatBox: React.FC<ChatBoxProps> = ({
     setMedia((prev) => prev.filter((item) => item.url !== url));
   };
 
-  const renderMediaItem = (item: MediaItem) => {
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerAttachments, setViewerAttachments] = useState<MediaItem[]>([]);
+  const [viewerInitialIndex, setViewerInitialIndex] = useState(0);
+
+  const openAttachmentViewer = (attachments: MediaItem[], initialIndex: number = 0) => {
+    setViewerAttachments(attachments);
+    setViewerInitialIndex(initialIndex);
+    setViewerOpen(true);
+  };
+
+  const renderMediaItem = (item: MediaItem, index: number) => {
     const isImage = item.type === 'image';
     const isVideo = item.type === 'video';
-    const isWordDoc =
-      item.type.includes('application/msword') ||
-      item.type.includes('officedocument.wordprocessingml');
+
+    // Infer document type from filename or URL when type is generic like "application"
+    const nameOrUrl = (item as any)?.name || item.url || '';
+    const lowerName = nameOrUrl.toLowerCase();
+    const isWordDoc = lowerName.endsWith('.doc') || lowerName.endsWith('.docx');
+    const isPDF = lowerName.endsWith('.pdf');
+    
     const placeholderImg = isWordDoc
       ? 'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
       : 'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png';
 
     return (
-      <div key={item.id} className="mx-2 position-relative">
-        {isImage ? (
-          <a href={item.url} target="_blank" rel="noopener noreferrer">
+      <div key={item.id} className="position-relative" style={{ marginRight: '8px' }}>
+        <div 
+          className="cursor-pointer"
+          onClick={() => openAttachmentViewer(media, index)}
+          style={{ 
+            width: '90px', 
+            height: '90px', 
+            borderRadius: '8px',
+            overflow: 'hidden',
+            position: 'relative'
+          }}
+        >
+          {isImage ? (
             <img
               src={item.url}
               alt="attachment"
-              width={160}
-              height={100}
-              className="rounded object-cover"
+              style={{ 
+                width: '100%', 
+                height: '100%', 
+                objectFit: 'cover'
+              }}
             />
-          </a>
-        ) : isVideo ? (
-          <a
-            href={item.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="d-flex position-relative bg-light rounded-2"
-          >
-            <video
-              autoPlay
-              muted
-              loop
-              className="rounded"
-              width={160}
-              height={100}
-            >
-              <source src={item.url} type="video/mp4" />
-            </video>
-          </a>
-        ) : (
-          <a href={item.url} target="_blank" rel="noopener noreferrer">
-            <img
-              src={placeholderImg}
-              alt="document"
-              width={100}
-              height={100}
-              className="rounded object-contain"
-            />
-          </a>
-        )}
-        <i
-          className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-          onClick={() => handleRemoveImage(item.url)}
-        ></i>
+          ) : isVideo ? (
+            <div className="position-relative bg-light" style={{ width: '100%', height: '100%' }}>
+              <video
+                muted
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              >
+                <source src={item.url} type="video/mp4" />
+              </video>
+              <div className="position-absolute top-50 start-50 translate-middle">
+                <i className="bi bi-play-circle-fill text-white" style={{ fontSize: '1.5rem' }}></i>
+              </div>
+            </div>
+          ) : (
+            <div className="d-flex flex-column align-items-center justify-content-center bg-light h-100">
+              <img
+                src={placeholderImg}
+                alt="document"
+                style={{ width: '40px', height: '40px', objectFit: 'contain' }}
+              />
+              <small className="text-muted" style={{ fontSize: '0.7rem' }}>
+                {isWordDoc ? 'DOC' : isPDF ? 'PDF' : 'FILE'}
+              </small>
+            </div>
+          )}
+        </div>
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            handleRemoveImage(item.url);
+          }}
+          style={{
+            position: 'absolute',
+            top: '4px',
+            right: '4px',
+            width: '20px',
+            height: '20px',
+            borderRadius: '50%',
+            backgroundColor: '#ffffff',
+            border: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            padding: 0
+          }}
+        >
+          <i className="bi bi-x text-dark" style={{ fontSize: '0.75rem', fontWeight: 'bold' }}></i>
+        </button>
       </div>
     );
   };
 
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
   return (
-    <div className="input-group chat-box mb-3 ps-5 d-flex flex-column">
-      {/* Reply Preview */}
-      {replyToMessage && (
-        <div className="reply-preview-container mb-2 ms-5 p-2 border-start border-3 border-info bg-light rounded">
-          <div className="d-flex justify-content-between align-items-start">
-            <div className="flex-grow-1">
-              <small className="text-muted d-block mb-1 fw-bold">
-                <i className="bi bi-reply-fill me-1"></i>
-                {replyToMessage.sender === 'seller' ? 'You' : 
-                           selectedUser?.receiverUser?.fullName || 'User'} • {replyToMessage.updatedAt ? 
-                           new Date(replyToMessage.updatedAt).toLocaleString('en-US', {
-                             month: '2-digit',
-                             day: '2-digit',
-                             year: 'numeric',
-                             hour: '2-digit',
-                             minute: '2-digit',
-                             hour12: true
-                           }).replace(',', '') : ''}
-              </small>
-              <p className="mb-0 text-truncate small text-dark">
-                {replyToMessage.content?.text || 'Media message'}
-              </p>
-            </div>
-            <button
-              type="button"
-              className="btn-close btn-sm ms-2"
-              onClick={() => setReplyToMessage?.(null)}
-              aria-label="Cancel reply"
-            ></button>
-          </div>
-        </div>
-      )}
-
-      {media.length > 0 && (
-        <div className="d-flex pb-5 w-100 overflow-x-scroll">
-          {media.map(renderMediaItem)}
-        </div>
-      )}
-
+    <div className="mb-3 ps-5" style={{ position: 'relative' }}>
       {(mentionedPoList.length > 0 || mentionedRfqList.length > 0) && (
-        <div className="mb-md-3">
+        <div className="mb-3">
           <span className="text-black ms-5">Mentions - </span>
           {[...mentionedPoList, ...mentionedRfqList].map(({ id }) => (
             <span key={id} className="text-info me-2">
@@ -260,63 +266,223 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         </div>
       )}
 
-      <div className="d-flex align-items-center">
-        <input
-          type="text"
-          className="form-control chat-textbox mention_class chatbox-mobile"
-          value={value}
-          onChange={handleInputChange}
-          onFocus={handleInputFocus}
-          onBlur={handleInputBlur}
-          placeholder="Write a message..."
-          onKeyUp={(event) => event.key === 'Enter' && handleSend()}
-        />
+      {/* Main Input Box Container */}
+      <div
+        style={{
+          backgroundColor: 'white',
+          border: '1px solid #dee2e6',
+          borderRadius: '12px',
+          padding: '12px',
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: '60px'
+        }}
+      >
+        {/* Content Area - Expands upward when reply/attachments are added */}
+        {(replyToMessage || media.length > 0) && (
+          <div style={{ flex: '0 0 auto', marginBottom: '12px' }}>
+            {/* Reply Indicator - Inside the input box */}
+            {replyToMessage && (
+              <div className="reply-indicator mb-3 position-relative">
+                <div className="reply-bubble">
+                  <div className="reply-header">
+                    <span className="reply-sender-name">
+                      {replyToMessage.sender === 'seller' ? 'You' : selectedUser?.receiverUser?.fullName || 'User'}
+                    </span>
+                    <span className="reply-timestamp">
+                      {replyToMessage?.updatedAt ? 
+                        new Date(replyToMessage.updatedAt).toLocaleString('en-US', {
+                          month: '2-digit',
+                          day: '2-digit',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          hour12: true
+                        }).replace(',', '') : 
+                        ''}
+                    </span>
+                  </div>
+                  <div className="reply-content">
+                    <div className="reply-line"></div>
+                    <span className="reply-text">
+                      {replyToMessage?.content?.text ? (
+                        replyToMessage.content.text.length > 50 
+                          ? `${replyToMessage.content.text.substring(0, 50)}...`
+                          : replyToMessage.content.text
+                      ) : (
+                        <span className="text-muted">Media message</span>
+                      )}
+                    </span>
+                  </div>
+                  <button
+                    className="reply-close-btn"
+                    onClick={() => setReplyToMessage?.(null)}
+                    title="Cancel reply"
+                  >
+                    <i className="bi bi-x"></i>
+                  </button>
+                </div>
+              </div>
+            )}
 
-        <button className="mic-button mt-0" data-bs-toggle="dropdown">
-          <Image className="mentionIcon h-30" src={AT_ICON} alt="mention" />
-        </button>
-        <ul className="dropdown-menu">
-          <li>
-            <a
-              className="dropdown-item cursor-pointer"
-              onClick={() => setOpenMessageOrder(true)}
-            >
-              Mention PO
-            </a>
-          </li>
-          <li>
-            <a
-              className="dropdown-item cursor-pointer"
-              onClick={() => setOpenRFD(true)}
-            >
-              Mention RFQ
-            </a>
-          </li>
-        </ul>
+            {/* Attached Media Thumbnails - Top Left */}
+            {media.length > 0 && (
+              <div 
+                className="d-flex"
+                style={{ 
+                  flexWrap: 'wrap',
+                  gap: '8px'
+                }}
+              >
+                {media.map((item, index) => renderMediaItem(item, index))}
+              </div>
+            )}
+          </div>
+        )}
 
-        <button className="mic-button">
+        {/* Input and Icons Row - Fixed at Bottom */}
+        <div 
+          className="d-flex align-items-center" 
+          style={{ 
+            position: 'relative',
+            flex: '0 0 auto'
+          }}
+        >
           <input
-            id="fileUpload"
-            type="file"
-            style={{ display: 'none' }}
-            multiple
-            accept="image/*, .pdf, .doc, .docx, .mp4"
-            onChange={handleUploadImg}
+            type="text"
+            className="form-control mention_class padding-0"
+            value={value}
+            onChange={handleInputChange}
+            onFocus={handleInputFocus}
+            onBlur={handleInputBlur}
+            placeholder={replyToMessage ? "Reply message" : "Write a message..."}
+            onKeyUp={(event) => event.key === 'Enter' && handleSend()}
+            style={{
+              border: 'none',
+              outline: 'none',
+              flex: 1,
+              fontSize: '1rem',
+              backgroundColor: 'transparent'
+            }}
           />
-          <label htmlFor="fileUpload">
-            <Image
-              className="micIcon mt-0 cursor-pointer end-0"
-              src={LINK_ICON}
-              alt="attachment"
-              width={24}
-            />
-          </label>
-        </button>
+          
+          {/* Icons on the right */}
+          <div className="d-flex align-items-center" style={{ gap: '10px' }}>
+            {/* Mention Button */}
+            <button
+              type="button"
+              onClick={() => setIsDropdownOpen((prev) => !prev)}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                padding: '4px',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <Image 
+                src={AT_ICON} 
+                alt="mention" 
+                width={20} 
+                height={20}
+              />
+            </button>
+            {isDropdownOpen && (
+              <ul 
+                className="dropdown-menu show position-absolute"
+                style={{ 
+                  bottom: '100%',
+                  right: '0',
+                  marginBottom: '8px',
+                  zIndex: 1000
+                }}
+              >
+                <li>
+                  <a
+                    className="dropdown-item cursor-pointer"
+                    onClick={() => {
+                      setOpenMessageOrder(true);
+                      setIsDropdownOpen(false);
+                    }}
+                  >
+                    Mention PO
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="dropdown-item cursor-pointer"
+                    onClick={() => {
+                      setOpenRFD(true);
+                      setIsDropdownOpen(false);
+                    }}
+                  >
+                    Mention RFQ
+                  </a>
+                </li>
+              </ul>
+            )}
 
-        <button className="input-group-buttons" onClick={handleSend}>
-          <img className="send-button" src={sendIcon.src} alt="sendIcon" />
-        </button>
+            {/* Attachment Button */}
+            <button
+              type="button"
+              style={{
+                background: 'transparent',
+                border: 'none',
+                padding: '4px',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <input
+                id="fileUpload"
+                type="file"
+                style={{ display: 'none' }}
+                multiple
+                accept="image/*, .pdf, .doc, .docx, .mp4"
+                onChange={handleUploadImg}
+              />
+              <label htmlFor="fileUpload" style={{ margin: 0, cursor: 'pointer' }}>
+                <img
+                  src={attachmentIcon.src}
+                  alt="attachment"
+                  style={{ width: '14px', height: '10px' }}
+                />
+              </label>
+            </button>
+
+            {/* Send Button */}
+            <button
+              onClick={handleSend}
+              style={{
+                backgroundColor: '#183B59',
+                border: 'none',
+                borderRadius: '6px',
+                width: '32px',
+                height: '32px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                padding: 0
+              }}
+            >
+              <i className="bi bi-send-fill" style={{ color: 'white', fontSize: '16px' }}></i>
+            </button>
+          </div>
+        </div>
       </div>
+      
+      <AttachmentViewer
+        isOpen={viewerOpen}
+        onClose={() => setViewerOpen(false)}
+        attachments={viewerAttachments}
+        initialIndex={viewerInitialIndex}
+      />
     </div>
   );
 };

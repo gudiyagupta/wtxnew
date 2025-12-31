@@ -857,7 +857,7 @@ const Message = () => {
   return (
     <Spinner show={loading}>
       {!loading && chatList?.length > 0 ? (
-        <div className="container">
+        <div className="container-fluid">
           <div className="row h-100">
             <div className="col-sm-12 col-md-12 mt-1 mt-md-5 h-100">
               <div className="card chat-fixed-height p-0 pe-2 chat-card mb-4 mb-md-0" style={{border:'none'}}>
@@ -923,6 +923,8 @@ const Message = () => {
                           setReplyToMessage={setReplyToMessage}
                           isOtherTyping={isOtherTyping}
                           selectedUser={selectedUser}
+                          replyToMessage={replyToMessage}
+                          taggedProduct={taggedProduct}
                         />
 
                           <div>

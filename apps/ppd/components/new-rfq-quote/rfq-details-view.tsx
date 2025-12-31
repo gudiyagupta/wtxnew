@@ -494,7 +494,7 @@ const RfqDetailsView: React.FC = () => {
             isOpen={isProfileModalOpen}
             onClose={handleCloseProfileModal}
             buyerId={rfqData.buyerId}
-            userType="BUYER"
+            userType="buyer"
           />
         )}
 

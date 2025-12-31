@@ -2021,7 +2021,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
           isOpen={isProfileModalOpen}
           onClose={() => setIsProfileModalOpen(false)}
           buyerId={productInfo?.getProductByQuoteID?.data?.buyerId || productInfo?.getProductByQuoteID?.data?.buyerData?.id}
-          userType="BUYER"
+          userType="buyer"
         />
       )}
     </section>

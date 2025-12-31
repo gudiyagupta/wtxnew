@@ -15,7 +15,7 @@ const BuyerProfileModal: React.FC<BuyerProfileModalProps> = ({
   isOpen, 
   onClose, 
   userId,
-  userType = 'BUYER'
+  userType = 'buyer'
 }) => {
   const [userData, setUserData] = useState<any>(null);
   const [loading, setLoading] = useState(false);

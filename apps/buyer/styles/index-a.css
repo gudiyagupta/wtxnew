@@ -913,7 +913,7 @@ button:disabled {
 }
 
 .chat-fixed-height {
-  height: calc(100vh - 155px) !important;
+  height: calc(100vh - 125px) !important;
   overflow: auto;
   box-sizing: border-box;
   -ms-overflow-style: none; /* IE and Edge */
@@ -926,6 +926,10 @@ button:disabled {
   box-sizing: border-box;
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
+}
+
+.padding-0 {
+  padding: 0 !important;
 }
 
 .chat-content-height1 {
@@ -2035,14 +2039,22 @@ input:disabled {
 }
 
 .message-fixed-height1 {
-  height: calc(100vh - 462px) !important;
+  height: calc(100vh - 370px) !important;
   overflow: auto;
   box-sizing: border-box;
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
 }
 .message-fixed-height {
-  height: calc(100vh - 342px) !important;
+  height: calc(100vh - 275px) !important;
+  overflow: auto;
+  box-sizing: border-box;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+.message-fixed-height-with-content {
+  height: calc(100vh - 375px) !important;
   overflow: auto;
   box-sizing: border-box;
   -ms-overflow-style: none; /* IE and Edge */

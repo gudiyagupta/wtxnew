@@ -1231,7 +1231,7 @@ const RfqSubmit = () => {
             isOpen={isProfileModalOpen}
             onClose={handleCloseProfileModal}
             buyerId={rfqData.buyerId}
-            userType="BUYER"
+            userType="buyer"
           />
         )}
       </div>

@@ -737,7 +737,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           isOpen={isProfileModalOpen}
           onClose={handleCloseProfileModal}
           buyerId={orderData?.buyer?.id || orderData?.buyerId}
-          userType="BUYER"
+          userType="buyer"
         />
       )}
     </div>

@@ -162,8 +162,15 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
     }
   };
 
+  // Check if chat is muted
+  const isMuted = 
+    (selectedUser?.ppdId && selectedUser?.muted?.ppd) ||
+    (selectedUser?.buyerId && selectedUser?.muted?.buyer) ||
+    (selectedUser?.transxId && selectedUser?.muted?.transx);
+
   return (
-    <div className="chat-header d-flex align-items-md-center flex-column flex-md-row">
+    <>
+      <div className="chat-header d-flex align-items-md-center flex-column flex-md-row">
       <div className="avatar-container d-flex flex-row align-items-center">
         <button
           className="input-group-buttons d-block"
@@ -291,8 +298,37 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           </button>
         </div>
       </div>
-       {/* Profile Modal */}
-       <ProfileModal
+      </div>
+
+      {/* Muted Notification Banner - Below header, above border line */}
+      {isMuted && (
+        <div
+          style={{
+            backgroundColor: '#f8f9fa',
+            borderRadius: '8px',
+            padding: '6px 10px',
+            marginTop: '8px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px'
+          }}
+        >
+          <i 
+            className="bi bi-bell-slash" 
+            style={{ 
+              color: '#6c757d',
+              fontSize: '18px',
+              flexShrink: 0
+            }}
+          ></i>
+          <span style={{ color: '#6c757d', fontSize: '14px' }}>
+            This chat is muted you will not receive notifications
+          </span>
+        </div>
+      )}
+
+      {/* Profile Modal */}
+      <ProfileModal
         isOpen={isProfileOpen}
         onClose={() => {
           setIsProfileOpen(false);
@@ -301,7 +337,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         userData={profileUserData}
         loading={profileLoading}
       />
-    </div>
+    </>
   );
 };
 

@@ -1097,13 +1097,19 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   max-height: 400px;
 }
 .message-fixed-height {
-  height: calc(100vh - 342px) !important;
-}
-.message-fixed-height {
+  height: calc(100vh - 275px) !important;
   overflow: auto;
   box-sizing: border-box;
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.message-fixed-height-with-content {
+  height: calc(100vh - 390px) !important;
+  overflow: auto;
+  box-sizing: border-box;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 }
 .custom-select-dropdown {
   position: relative;
