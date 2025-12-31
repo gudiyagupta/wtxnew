@@ -41,7 +41,7 @@ export const ThirdPartySection = ({
             <Search size={20} className={styles.searchIcon} />
             <input
               type="text"
-              placeholder="Search by Quote ID or Name"
+              placeholder="Search by ID or Name"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className={styles.searchInput}
@@ -89,7 +89,7 @@ export const ThirdPartySection = ({
                 {rfqs.map((rfq: any) => {
                   const rfqId = rfq?.id || '';
                   const isSelected = selectedRFQ === rfqId;
-                  const rfqTitle = rfq?.productName || rfq?.title || 'N/A';
+                  const rfqTitle =  rfq?.title ||rfq?.productName || 'N/A';
                   const postedDate = rfq?.createdAt
                     ? moment(rfq.createdAt).format('DD MMM YYYY')
                     : 'N/A';
@@ -102,13 +102,13 @@ export const ThirdPartySection = ({
                     const poIdStr = String(rfq.poId);
                     displayId = poIdStr.startsWith('PO')
                       ? poIdStr
-                      : `PO${poIdStr.slice(-7)}`;
+                      : `PO ${poIdStr.slice(-7)}`;
                   } else if (rfq.id) {
                     // For RFQ, use RFQ + last 6-7 chars
                     const rfqIdStr = String(rfq.id);
                     displayId = rfqIdStr.startsWith('RFQ')
                       ? rfqIdStr
-                      : `RFQ${rfqIdStr.slice(-6)}`;
+                      : `RFQ ${rfqIdStr.slice(-6)}`;
                   }
 
                   return (

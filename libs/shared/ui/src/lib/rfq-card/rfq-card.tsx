@@ -247,9 +247,9 @@ export const RfqCard: React.FC<RfqCardProps> = ({
           <span className={`${styles.badge} ${styles.badgeViewed}`}>
             {rfq.metrics.views} Viewed
           </span>
-          {rfq?.preferredLocation && (
+          {/* {rfq?.preferredLocation && (
             <span className={styles.badge}>{rfq.preferredLocation}</span>
-          )}
+          )} */}
           {rfq?.isSampleOrder && (
             <span
               className={styles.badge}
