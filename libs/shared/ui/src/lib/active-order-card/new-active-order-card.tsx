@@ -187,7 +187,7 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
   const hasSubOrders = subOrdersCount > 0;
 
   // Product details
-  const productImage = order.item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/placeholders/product-placeholder.png';
+  const productImage = order.item?.image || '/noimage.jpg';
   const hsCode = order.item?.HSNCode || '';
   const category = order.categoryName || order.item?.categoryName || '';
   const subCategory = order.subcategoryName || order.item?.subCategoryName || '';
@@ -265,11 +265,11 @@ export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
           <div className={styles.productSection}>
             <div className={styles.productImageWrapper}>
               <img
-                src={productImage}
-                alt={productName}
+                src={productImage || '/noimage.jpg'}
+                alt='Product Image'
                 className={styles.productImage}
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src = 'https://wtx-cdn.s3.amazonaws.com/img/placeholders/product-placeholder.png';
+                  (e.target as HTMLImageElement).src = '/noimage.jpg';
                 }}
               />
             </div>
