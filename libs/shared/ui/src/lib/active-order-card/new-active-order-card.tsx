@@ -1,0 +1,429 @@
+'use client';
+
+import React from 'react';
+import moment from 'moment';
+import styles from './new-active-order-card.module.css';
+
+export interface NewActiveOrderCardProps {
+  order: {
+    id: string;
+    title?: string;
+    additionalNotes?: string;
+    productName?: string;
+    item?: {
+      name?: string;
+      image?: string;
+      HSNCode?: string;
+      categoryName?: string;
+      subCategoryName?: string;
+      price?: number;
+    };
+    orderStatus: string;
+    createdAt: string;
+    updatedAt?: string;
+    total?: number;
+    subTotal?: number;
+    poType?: string;
+    pickupDate?: string;
+    currency?: string;
+    categoryName?: string;
+    subcategoryName?: string;
+    seller?: {
+      businessName?: string;
+      isVerified?: boolean;
+    };
+    ppd?: {
+      businessName?: string;
+      isVerified?: boolean;
+    };
+    transx?: {
+      businessName?: string;
+      isVerified?: boolean;
+    };
+    buyer?: {
+      fullName?: string;
+    };
+  };
+  isExpanded?: boolean;
+  subOrders?: any[];
+  isLoadingSubs?: boolean;
+  onToggleSubOrders?: () => void;
+  onViewOrder?: (orderId: string, poType?: string) => void;
+  onMenuClick?: () => void;
+  notificationCount?: number;
+}
+
+const MoreIcon = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <circle cx="12" cy="12" r="1" />
+    <circle cx="12" cy="5" r="1" />
+    <circle cx="12" cy="19" r="1" />
+  </svg>
+);
+
+const ChevronDownIcon = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <polyline points="6 9 12 15 18 9"></polyline>
+  </svg>
+);
+
+const ChevronUpIcon = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <polyline points="18 15 12 9 6 15"></polyline>
+  </svg>
+);
+
+const CheckIcon = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <polyline points="20 6 9 17 4 12"></polyline>
+  </svg>
+);
+
+const StarIcon = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    stroke="currentColor"
+    strokeWidth="0"
+  >
+    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+  </svg>
+);
+
+const formatCurrency = (amount: number, currency: string = 'USD') => {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: currency,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(amount);
+};
+
+const getProductName = (order: NewActiveOrderCardProps['order']) => {
+  return order.productName || order.item?.name || order?.title || 'N/A';
+};
+
+const getVendorInfo = (order: NewActiveOrderCardProps['order']) => {
+  if (order.poType === 'Ppd' || order.poType === 'PPD') {
+    return {
+      name: order.ppd?.businessName || 'N/A',
+      isVerified: order.ppd?.isVerified || false,
+      type: 'PPD',
+    };
+  }
+  return {
+    name: order.seller?.businessName || 'N/A',
+    isVerified: order.seller?.isVerified || false,
+    type: 'Seller',
+  };
+};
+
+const getDeliveryStatus = (status: string) => {
+  const statusMap: Record<string, { label: string; className: string }> = {
+    'DELIVERED': { label: 'Delivered', className: styles.statusDelivered },
+    'IN_TRANSIT': { label: 'In Transit', className: styles.statusInTransit },
+    'IN_TRANSIT_PPD': { label: 'In Transit', className: styles.statusInTransit },
+    'PROCESSING': { label: 'Processing', className: styles.statusProcessing },
+    'PROCESS': { label: 'Processing', className: styles.statusProcessing },
+    'READY_FOR_PICKUP_SELLER': { label: 'Ready for Pickup', className: styles.statusReady },
+    'READY_FOR_PICKUP_BUYER': { label: 'Ready for Pickup', className: styles.statusReady },
+    'READY_FOR_PICKUP_PPD': { label: 'Ready for Pickup', className: styles.statusReady },
+  };
+  return statusMap[status] || { label: '--', className: styles.statusDefault };
+};
+
+export const NewActiveOrderCard: React.FC<NewActiveOrderCardProps> = ({
+  order,
+  isExpanded = false,
+  subOrders = [],
+  isLoadingSubs = false,
+  onToggleSubOrders,
+  onViewOrder,
+  onMenuClick,
+  notificationCount = 0,
+}) => {
+  const orderPrefix = order.poType === 'Transx' ? 'POI' : 'PO';
+  const productName = getProductName(order);
+  const vendorInfo = getVendorInfo(order);
+  const subOrdersCount = subOrders?.length || 0;
+  const hasSubOrders = subOrdersCount > 0;
+
+  // Product details
+  const productImage = order.item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/placeholders/product-placeholder.png';
+  const hsCode = order.item?.HSNCode || '';
+  const category = order.categoryName || order.item?.categoryName || '';
+  const subCategory = order.subcategoryName || order.item?.subCategoryName || '';
+  const productIdParts = [hsCode, category, subCategory].filter(Boolean);
+  const productId = productIdParts.length > 0 ? productIdParts.join(', ') : 'N/A';
+  const rating = 4.7; // Default rating
+
+  // Dates
+  const quotationDate = order.createdAt;
+  const acceptedDate = order.updatedAt || order.createdAt;
+  const estimatedDate = order.pickupDate;
+
+  // Pricing
+  const currency = order.currency || 'USD';
+  const productQuotePrice = order.item?.price || (order as any).subTotal || 0;
+  const totalPaid = order.total || 0;
+
+  const handleCardClick = (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest('button') || (e.target as HTMLElement).closest('a')) {
+      return;
+    }
+    onViewOrder?.(order.id, order.poType);
+  };
+
+  const handleToggleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onToggleSubOrders?.();
+  };
+
+  return (
+    <div className={styles.card} onClick={handleCardClick}>
+      {/* Top Section - Header */}
+      <div className={styles.header}>
+        <div className={styles.headerTop}>
+          <div className={styles.headerLeft}>
+            <span className={styles.dateTime}>
+              {moment(quotationDate).format('DD MMM YYYY h:mm A')}
+            </span>
+            <h3 className={styles.orderTitle}>
+              {orderPrefix}{order.id} - {productName}
+            </h3>
+            <span className={styles.forLabel}>
+              For {vendorInfo.type === 'PPD' ? 'PPD' : 'Seller'}
+            </span>
+          </div>
+          <div className={styles.headerRight}>
+            {notificationCount > 0 && (
+              <div className={styles.notificationBadge}>
+                {String(notificationCount).padStart(2, '0')}
+              </div>
+            )}
+            <button
+              className={styles.menuButton}
+              onClick={(e) => {
+                e.stopPropagation();
+                onMenuClick?.();
+              }}
+              aria-label="More options"
+            >
+              <MoreIcon />
+            </button>
+          </div>
+        </div>
+        {order?.additionalNotes && (
+          <p className={styles.description}>
+            {order.additionalNotes}
+          </p>
+        )}
+      </div>
+
+      {/* Bottom Section - Two Columns */}
+      <div className={styles.detailsSection}>
+        {/* Left Column - Product and Seller */}
+        <div className={styles.leftColumn}>
+          <div className={styles.productSection}>
+            <div className={styles.productImageWrapper}>
+              <img
+                src={productImage}
+                alt={productName}
+                className={styles.productImage}
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = 'https://wtx-cdn.s3.amazonaws.com/img/placeholders/product-placeholder.png';
+                }}
+              />
+            </div>
+            <div className={styles.productInfo}>
+              <h4 className={styles.productName}>{productName}</h4>
+              <p className={styles.productId}>{productId || 'N/A'}</p>
+            </div>
+            <div className={styles.ratingBadge}>
+              <span className={styles.ratingValue}>{rating}</span>
+              <StarIcon />
+            </div>
+          </div>
+          <div className={styles.vendorSection}>
+            <div className={styles.vendorLabel}>
+              {vendorInfo.type === 'PPD' ? 'PPD Company' : 'Seller Company'}
+            </div>
+            <div className={styles.vendorName}>
+              {vendorInfo.name}
+              {vendorInfo.isVerified && (
+                <span className={styles.verifiedIcon}>
+                  <CheckIcon />
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column - Transaction Details */}
+        <div className={styles.transactionDetails}>
+            <div className={styles.detailRow}>
+              <span className={styles.detailLabel}>Quotation Date:</span>
+              <span className={styles.detailValue}>
+                {moment(quotationDate).format('DD MMM YYYY h:mm A')}
+              </span>
+            </div>
+            <div className={styles.detailRow}>
+              <span className={styles.detailLabel}>Accepted Date:</span>
+              <span className={styles.detailValue}>
+                {moment(acceptedDate).format('DD MMM YYYY')}
+              </span>
+            </div>
+            <div className={styles.detailRow}>
+              <span className={styles.detailLabel}>Estimated Preparation Time (days):</span>
+              <span className={styles.detailValue}>
+                {estimatedDate ? moment(estimatedDate).format('DD MMM YYYY') : 'N/A'}
+              </span>
+            </div>
+            <div className={styles.detailRow}>
+              <span className={styles.detailLabel}>
+                {vendorInfo.type === 'PPD' ? 'Service Quote Price ($):' : 'Product Quote Price ($):'}
+              </span>
+              <span className={styles.detailValue}>{formatCurrency(productQuotePrice, currency)}</span>
+            </div>
+            <div className={styles.detailRow}>
+              <span className={styles.detailLabel}>Total Paid ($):</span>
+              <span className={styles.detailValue}>{formatCurrency(totalPaid, currency)}</span>
+            </div>
+          </div>
+        </div>
+
+      {hasSubOrders && (
+        <>
+          {/* Sub Orders Section */}
+          {!isExpanded ? (
+            <div className={styles.subOrdersLink} onClick={handleToggleClick}>
+              <span className={styles.subOrdersCount}>
+                {String(subOrdersCount)}&nbsp;Order{subOrdersCount > 1 ? 's' : ''}&nbsp;connected
+              </span>
+              <ChevronDownIcon />
+            </div>
+          ) : (
+            <div className={styles.subOrdersExpanded}>
+              <div className={styles.subOrdersHeader} onClick={handleToggleClick}>
+                <span className={styles.subOrdersTitle}>
+                  {subOrdersCount}&nbsp;Order{subOrdersCount > 1 ? 's' : ''}&nbsp;Connected
+                </span>
+                <ChevronUpIcon />
+              </div>
+              <div className={styles.subOrdersTable}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Project Heading</th>
+                      <th>Vendor</th>
+                      <th>Delivery Status</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {isLoadingSubs ? (
+                      <tr>
+                        <td colSpan={5} className={styles.loadingCell}>Loading...</td>
+                      </tr>
+                    ) : (
+                      subOrders.map((subOrder: any, index: number) => {
+                        const subOrderId = subOrder.id || subOrder.transxOrderId || subOrder.transxPo?.transxOrderId || subOrder.transxPo?.bstPOId || subOrder.transxPo?.ppdPOId || `N/A-${index}`;
+                        const subOrderTitle = subOrder.title || subOrder.productName || subOrder.item?.name || 'N/A';
+                        const subOrderVendor = subOrder.seller?.businessName || subOrder.ppd?.businessName || subOrder.transx?.businessName || '--';
+                        const subOrderStatus = subOrder.orderStatus || subOrder.transxPo?.orderStatus || '';
+                        const deliveryStatus = getDeliveryStatus(subOrderStatus);
+                        const isDelivered = subOrderStatus === 'DELIVERED';
+                        const hasVendor = subOrderVendor !== '--';
+                        const subOrderPoType = subOrder.poType || subOrder.transXOrderType || 'PO';
+                        const subOrderPrefix = subOrderPoType === 'Transx' || subOrderPoType === 'Transx_Delivery' ? 'RFQ' : 'PO';
+
+                        return (
+                          <tr key={subOrder.id || subOrder.transxOrderId || index}>
+                            <td>{subOrderPrefix} {subOrderId}</td>
+                            <td>{subOrderTitle}</td>
+                            <td>{subOrderVendor}</td>
+                            <td>
+                              <span className={deliveryStatus.className}>
+                                {deliveryStatus.label}
+                              </span>
+                            </td>
+                            <td>
+                              {isDelivered ? (
+                                <button
+                                  className={styles.trackButton}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onViewOrder?.(subOrder.id || subOrder.transxOrderId, subOrderPoType);
+                                  }}
+                                >
+                                  Track Order
+                                </button>
+                              ) : hasVendor ? (
+                                <button
+                                  className={styles.pendingButton}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onViewOrder?.(subOrder.id || subOrder.transxOrderId, subOrderPoType);
+                                  }}
+                                >
+                                  Pending Action
+                                </button>
+                              ) : null}
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+                <div className={styles.seeLessLink} onClick={handleToggleClick}>
+                  See Less
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+

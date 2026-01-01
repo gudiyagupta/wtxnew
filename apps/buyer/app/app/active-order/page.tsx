@@ -11,7 +11,7 @@ import { OrderCard, FilterToolbar, DatePresetKey, SortKey, FilterOption } from '
 import { ThisMonthDate, ThisWeekDate, isoDateToday } from 'apps/buyer/components/number-converter/utils';
 import styles from './active-order.module.css';
 import { TopHeader } from 'apps/buyer/components/new-rfq/common/topHeader';
-import { ActiveOrderCard } from '@wtx/shared/ui';
+import { NewActiveOrderCard } from '@wtx/shared/ui';
 
 type StatusFilter = 'all' | string;
 
@@ -403,8 +403,8 @@ const ActiveOrderPage = () => {
                 const isLoadingSubs = false;
 
                 return (
-                  <ActiveOrderCard
-                      key={order.id}
+                  <NewActiveOrderCard
+                    key={order.id}
                     order={order}
                     isExpanded={isExpanded}
                     subOrders={subOrders}
@@ -412,26 +412,8 @@ const ActiveOrderPage = () => {
                     onToggleSubOrders={() => toggleSubOrders(order)}
                     onViewOrder={handleViewOrder}
                     onMenuClick={() => {}}
-
-                  // key={order.id}
-                  // order={order}
-                  // isExpanded={isExpanded}
-                  // subOrders={subOrders}
-                  // isLoadingSubs={isLoadingSubs}
-                  // onToggleSubOrders={() => toggleSubOrders(order)}
-                  // onViewOrder={handleViewOrder}
-                  // onMenuClick={() => {}}
-                />
-                  // <OrderCard
-                  //   key={order.id}
-                  //   order={order}
-                  //   isExpanded={isExpanded}
-                  //   subOrders={subOrders}
-                  //   isLoadingSubs={isLoadingSubs}
-                  //   onToggleSubOrders={() => toggleSubOrders(order)}
-                  //   onViewOrder={handleViewOrder}
-                  //   onMenuClick={() => {}}
-                  // />
+                    // notificationCount={3}
+                  />
                 );
               })}
             </div>
