@@ -456,6 +456,107 @@ const SearchPage = ({ params }: SearchPageProps) => {
                 <i className="pi pi-sliders-h" />
               </button>
             </div>
+
+            {/* Did You Mean Banner */}
+            {showSpellCorrection && spellCorrection && (
+              <div className="spell-correction-banner my-4">
+                <div className="alert alert-info d-flex align-items-center justify-content-between">
+                  <div className="d-flex align-items-center">
+                    <i className="fa fa-lightbulb-o me-2"></i>
+                    <span>
+                      Showing products for '<strong>{searchValue}</strong>'. Search instead for '
+                      <button
+                        className="btn btn-link p-0 text-decoration-none fw-bold"
+                        onClick={() => {
+                          setSearchValue(spellCorrection);
+                          setShowSpellCorrection(false);
+                          setCurrentPage(0); // Reset pagination
+
+                          // Trigger new search with corrected term
+                          const filters = {
+                            minRating,
+                            minPrice,
+                            maxPrice,
+                            minOrder,
+                            unitType,
+                            countries: selectedCountries,
+                            listingType,
+                            productType
+                          };
+
+                          // Update search value and fetch products in one go
+                          const searchWithCorrection = async () => {
+                            setLoading(true);
+                            setSpellCorrection(null);
+                            setShowSpellCorrection(false);
+
+                            try {
+                              const searchFilters = {
+                                ...filters,
+                                minPrice: filters?.minPrice,
+                                maxPrice: filters?.maxPrice,
+                                minOrder: filters?.minOrder,
+                                unitType: filters?.unitType,
+                                averageRating: filters?.minRating,
+                                countries: filters?.countries || selectedCountries,
+                                from: 0, // Reset to first page
+                                size: pageSize
+                              };
+
+                              const result = await searchProducts(spellCorrection, searchFilters);
+
+                              // Process products
+                              const list = result.products?.map((item: any) => {
+                                return {
+                                  title: item?.name,
+                                  price: `${item?.unitPrice}`,
+                                  quantity: item?.minQuantity,
+                                  unit: item?.unitType,
+                                  discount: `${item?.discountedPrice}`,
+                                  rating: item?.rating,
+                                  country: item?.country,
+                                  Id: item?.id,
+                                  thumbnailImageSrc: item?.image || 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png',
+                                  itemImageSrc: item?.images,
+                                  isHarvest: item?.isFutureHarvest,
+                                  type: item?.isFutureHarvest === false || item?.isFutureHarvest === null ? 'Current Listing' : 'Future Listing',
+                                  status:
+                                    item?.isFutureHarvest === false || item?.isFutureHarvest === null
+                                      ? 'Harvested'
+                                      : 'Not Harvested',
+                                };
+                              });
+
+                              setProductListData(list || []);
+                              setTotalResults(result.totalHits || 0);
+                            } catch (error) {
+                              console.error('Error fetching products:', error);
+                              setProductListData([]);
+                              setTotalResults(0);
+                            } finally {
+                              setLoading(false);
+                            }
+                          };
+
+                          searchWithCorrection();
+                        }}
+                        style={{ color: '#0066cc', textDecoration: 'underline' }}
+                      >
+                        {spellCorrection}
+                      </button>
+                      '
+                    </span>
+                  </div>
+                  <button
+                    className="btn btn-sm btn-outline-secondary"
+                    onClick={() => setShowSpellCorrection(false)}
+                    style={{ fontSize: '12px' }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           <Spinner show={loading}>
