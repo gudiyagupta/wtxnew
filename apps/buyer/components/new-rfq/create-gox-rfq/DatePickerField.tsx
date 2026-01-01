@@ -14,6 +14,7 @@ interface DatePickerFieldProps {
   required?: boolean
   minDate?: Date | null
   className?: string
+  disabled?: boolean
 }
 
 const DatePickerField: React.FC<DatePickerFieldProps> = ({
@@ -24,7 +25,8 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
   error,
   required = false,
   minDate = null,
-  className = ''
+  className = '',
+  disabled = false
 }) => {
   const formatDate = (date: Date | null): string => {
     if (!date) return ''
@@ -53,6 +55,7 @@ const DatePickerField: React.FC<DatePickerFieldProps> = ({
           minDate={minDate || undefined}
           className={`rfq-field-input ${error ? 'rfq-field-error' : ''}`}
           wrapperClassName='w-100'
+          disabled={disabled}
         />
         <i
           className='bi bi-calendar3 position-absolute'
