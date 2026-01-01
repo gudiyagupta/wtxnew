@@ -121,10 +121,12 @@ export const RfqCard = ({
   rfq,
   variant = 'default',
   handleCardClick,
+  handlerfqclick,
 }: {
   rfq: RfqItem;
   variant?: CardVariant;
   handleCardClick?: (id: string, typename: any) => void;
+  handlerfqclick?: (rfqId: string, typename: any) => void;
 }) => {
   const { label, tone } = statusMeta[rfq.status];
   const expiryTone = getExpiryTone(rfq.expiresOn);
@@ -142,6 +144,9 @@ export const RfqCard = ({
       onClick={() => {
         if (handleCardClick && rfq.rfqStatus === 'Ongoing_Discussion') {
           handleCardClick(rfq?.id, rfq?.typename);
+        }
+        else{
+          handlerfqclick?.(rfq?.id, rfq?.typename);
         }
       }}
     >

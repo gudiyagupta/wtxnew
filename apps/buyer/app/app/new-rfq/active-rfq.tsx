@@ -260,6 +260,17 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
   const handleCardClick = useCallback((id: string, typename: any) => {
     window.location.href = `/app/new-rfq/ongoing-rfq/open?id=${id}&sourcing=${typename}`;
   }, []);
+  const handlerfqclick = useCallback((rfqId: string, typename: any) => {
+    if(typename === 'TransxRFQ'){
+      window.location.href = `/app/new-rfq/create-gox-rfq?rfqId=${rfqId}&mode=detail`;
+    }
+    else if(typename === 'SellerRFQ'){
+      window.location.href = `/app/new-rfq/create-rfq?rfqId=${rfqId}&mode=detail&sourcing=sellers`;
+    }
+    else if(typename === 'PpdrRFQ'){
+      window.location.href = `/app/new-rfq/create-rfq?rfqId=${rfqId}&mode=detail&sourcing=ppd`;
+    }
+  }, []);
 
   const handleBrowse = useCallback(() => {
     window.location.href = '/search-page';
@@ -330,7 +341,9 @@ const ActiveRfq = ({ rfqs: initialRfqs }: ActiveRfqProps) => {
             <div className={styles.rfqGrid}>
               {rfqs.map((rfq) => (
                 <div key={rfq.id}>
-                  <RfqCard rfq={rfq} handleCardClick={handleCardClick} />
+                  <RfqCard rfq={rfq} handleCardClick={handleCardClick} 
+                  handlerfqclick={handlerfqclick}
+                  />
                 </div>
               ))}
             </div>

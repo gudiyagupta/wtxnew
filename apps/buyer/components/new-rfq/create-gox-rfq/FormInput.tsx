@@ -13,6 +13,7 @@ interface FormInputProps {
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void
   className?: string
+  disabled?: boolean
 }
 
 const FormInput: React.FC<FormInputProps> = ({
@@ -25,7 +26,8 @@ const FormInput: React.FC<FormInputProps> = ({
   value,
   onChange,
   onBlur,
-  className = ''
+  className = '',
+  disabled = false
 }) => {
   return (
     <div className={`rfq-form-field ${className}`}>
@@ -49,6 +51,7 @@ const FormInput: React.FC<FormInputProps> = ({
         onChange={onChange}
         onBlur={onBlur}
         className={`rfq-field-input ${error ? 'rfq-field-error' : ''}`}
+        disabled={disabled}
       />
     </div>
   )
