@@ -306,7 +306,7 @@ export default function OpenRfqPage() {
       // window.location.href = `/app/vehicles`;
       return;
     }
-    window.location.href = `/product/${quote.productId}`;
+    window.open(`/product/${quote.productId}`, '_blank');
   };
   const handleMore = (quote: QuoteCardData) => {
     console.log(quote);
