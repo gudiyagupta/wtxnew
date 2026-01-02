@@ -118,6 +118,14 @@ export default function RegisterControl() {
         expires: 1,
         secure: true,
       });
+      const countryName =
+        countriesList.find((c: any) => c.code === values?.country)?.name ||
+        values?.country ||
+        '';
+      localStorage.setItem('userCountry', values?.country || '');
+      localStorage.setItem('userCountryName', countryName);
+      localStorage.setItem('userName', values?.name || '');
+      localStorage.setItem('userAddress', countryName);
       setFCMCalled(true);
       clearUserData();
       window.location.href = '/onboarding';
@@ -165,6 +173,11 @@ export default function RegisterControl() {
         });
         localStorage.setItem("email", data?.buyerSignup?.email || "");
         localStorage.setItem("userName", data?.buyerSignup?.userName || "");
+        const countryName =
+          countriesList.find((c: any) => c.code === country)?.name || country || "";
+        localStorage.setItem("userCountry", country || "");
+        localStorage.setItem("userCountryName", countryName);
+        localStorage.setItem("userAddress", countryName);
         Cookies.set("accessToken", data?.buyerSignup?.accessToken, {
           expires: 1,
           secure: true,

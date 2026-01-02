@@ -134,6 +134,7 @@ const DynamicSelect: React.FC<DynamicSelectProps> = ({
     id: id || name,
     name: field?.name || name,
     disabled,
+    required: isRequired,
     onFocus,
     style: {
       ...(hasError ? {
@@ -221,7 +222,9 @@ const DynamicSelect: React.FC<DynamicSelectProps> = ({
         {/* Select field */}
         <div className={tooltip ? 'position-relative' : ''}>
           <select {...selectProps}>
-            <option value="">{getPlaceholder()}</option>
+            <option value="" disabled hidden style={{ fontWeight: 400, color: '#9ca3af' }}>
+              {getPlaceholder()}
+            </option>
             {options.map((option, index) => (
               <option key={index} value={option.value}>
                 {option.label}
