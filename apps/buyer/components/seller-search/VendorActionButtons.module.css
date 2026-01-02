@@ -1,0 +1,65 @@
+.buttonGroup {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.postRequirementBtn,
+.chatNowBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid #D7D7D7;
+  white-space: nowrap;
+}
+
+.postRequirementBtn {
+  background: #ffffff;
+  color: #404040;
+  border-color: #d1d5db;
+}
+
+.postRequirementBtn:hover {
+  background: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.chatNowBtn {
+  background: #183B59;
+  color: #ffffff;
+  border-color: #183B59;
+}
+
+.chatNowBtn:hover {
+  background: #0f2a42;
+  border-color: #0f2a42;
+}
+
+.compact {
+  padding: 8px 16px;
+  font-size: 0.8125rem;
+}
+
+.compact svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 768px) {
+  .buttonGroup {
+    width: 100%;
+  }
+
+  .postRequirementBtn,
+  .chatNowBtn {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
